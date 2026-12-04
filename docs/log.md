@@ -2,6 +2,7 @@
 
 ## 2026-10-25
 
+- Moved the file-level quality checks into hk steps ([plan](plans/hk-quality-steps.md), [architecture](architecture/developer-tooling.md#file-level-quality-checks)): `hk.pkl` declares `swiftlint`, `swift-format`, `prettier`, `rumdl`, `codespell`, and `docc` once, and the pre-commit hook (run in the checkout through `mise x -- hk run pre-commit`, so a commit from a shell without mise activated passes the same checks), `hk check` and `hk check --staged`, and `mise run quality:lint` (`hk check --all` without the `docc` step, in CI too) run them from there. The changed-file task and runner, the staged-snapshot hook script, the markup wrappers, and the per-tool SwiftLint, swift-format, and spelling tasks are gone; `quality:format` is `hk fix --all`.
 - Adopted an [API deprecation](architecture/api-deprecation.md) policy modeled on the Composable Architecture ([research](research/tca-deprecation-practice.md)): hard deprecation for one minor release before 1.0 and until the next major release after it, `unavailable` stubs until the next major release, one banner-grouped `Deprecations.swift` per module, DocC deprecation articles and cumulative migration guides, and package traits documented as the option for staging a major release.
 
 ## 2026-10-23
