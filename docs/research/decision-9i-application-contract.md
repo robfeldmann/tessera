@@ -1,6 +1,6 @@
 ---
 type: research
-observed: 2026-10-23 # citations hold at main 9325271; the spike ran on origin/main 3b05863, which differs only by a dependency bump
+observed: 2026-10-23
 status: resolved
 description: Decision 9 (i) — how an app hands itself to TesseraHarness, and which harness names and contracts carry a 1.0 promise.
 ---
@@ -9,7 +9,7 @@ description: Decision 9 (i) — how an app hands itself to TesseraHarness, and w
 
 > Resolved 2026-10-23: the owner decided Decision 9 (i) as `Application: AnyObject` in a `TesseraRuntime` module created in Phase 4 (no `SendableMetatype`, no `@MainActor`, `@MainActor` hosts and registry factories, no host quit key, no public stepping API), the stable surface below, and the `tessera` CLI (`tessera apps`, `tessera launch NAME`, `tessera run PATH...`) in place of `tessera-dev` and `app list|run`; the spec's [Runtime isolation](../spec/phase-5-runtime-and-polish.md#runtime-isolation) section supersedes the text below wherever they differ, and [plan 036](../plans/phase-4-view-layer-and-developer-tooling.md) records the decisions.
 
-Claims with a `path:line`, a command, or a quoted compiler message were observed. Claims marked [INFERENCE] were not. Links are relative to `docs/research/`, where this record would live as `decision-9i-app-contract.md`; the amendment texts link it by that name and date the decision 2026-10-23, to be changed to the day the owner accepts it.
+Claims with a `path:line`, a command, or a quoted compiler message were observed. Claims marked [INFERENCE] were not. The citations hold at `main` 9325271; the spike ran on `origin/main` 3b05863, which differs only by a dependency bump. Links are relative to `docs/research/`, where this record would live as `decision-9i-app-contract.md`; the amendment texts link it by that name and date the decision 2026-10-23, to be changed to the day the owner accepts it.
 
 ## Question
 
@@ -191,9 +191,11 @@ Replace line 85 with:
 
 Insert after "### `tessera-dev`" section's last paragraph (after line 170) a new section:
 
-> ### Stability
->
-> `TesseraHarness`'s public names are `Application`, `ApplicationRegistry`, `Viewport`, `HarnessCLI`, `ScenarioRunner`, `ScenarioReport`, and `ScenarioFailure`; everything else is `package` or internal. Within a major version these stay as they are: the scenario grammar (statements, header keys, `term` options, locator keys, role names, and check rule ids; additions only, and an unknown statement stays a parse error); the exit codes; the JSON report's fields (added, never removed, renamed, or retyped; consumers ignore unknown fields); the commands `app list`, `app run`, `run`, `shot`, `tree`, `check`, and `help` and the flags `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`; and the `NAME.txt` and `NAME.grid.txt` formats. A check rule added in a minor version runs when named and joins bare `check` in the next major. The projection JSON from `tree` and `dump`, the trace and `replay`, the counts `expect cost` compares, SVG and PNG shots, `coverage`, `conform`, and the live-inspection socket may change in any release and carry a version field. A library rendering change can drift goldens in any release; that is the library's change, not the harness's.
+```markdown
+### Stability
+
+`TesseraHarness`'s public names are `Application`, `ApplicationRegistry`, `Viewport`, `HarnessCLI`, `ScenarioRunner`, `ScenarioReport`, and `ScenarioFailure`; everything else is `package` or internal. Within a major version these stay as they are: the scenario grammar (statements, header keys, `term` options, locator keys, role names, and check rule ids; additions only, and an unknown statement stays a parse error); the exit codes; the JSON report's fields (added, never removed, renamed, or retyped; consumers ignore unknown fields); the commands `app list`, `app run`, `run`, `shot`, `tree`, `check`, and `help` and the flags `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`; and the `NAME.txt` and `NAME.grid.txt` formats. A check rule added in a minor version runs when named and joins bare `check` in the next major. The projection JSON from `tree` and `dump`, the trace and `replay`, the counts `expect cost` compares, SVG and PNG shots, `coverage`, `conform`, and the live-inspection socket may change in any release and carry a version field. A library rendering change can drift goldens in any release; that is the library's change, not the harness's.
+```
 
 Replace the first bullet under "Open questions" (line 195) with:
 
