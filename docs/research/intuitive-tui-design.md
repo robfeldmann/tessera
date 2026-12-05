@@ -2,7 +2,7 @@
 type: research
 observed: 2026-10-27
 status: resolved
-description: How good terminal UIs make "what am I looking at, and what can I do" obvious without saying it, where Tessera's first demos fall short, and what a blind trial of the resulting skill showed.
+description: How good terminal UIs make "what am I looking at, and what can I do" obvious without saying it, where Tessera's first demos fall short, what a blind trial of the resulting skill showed, and what the skill took from Tern's design guide for native views.
 ---
 
 # Intuitive TUI design
@@ -184,10 +184,75 @@ On 2026-10-27 three agents were each given the skill (the version before this se
 
 The skill was revised for all of the above: applications first, demos as worked applications in its Tessera section, a stand-in rule for the measuring leaf and the key-hint footer, drawn extremes in sketch mode, underlined key letters, the clipping exception, focus and selection attributes, the natural-height template, computed sketch numbers, and absence.
 
+### Tern's design guide
+
+Read 2026-12-04, at the owner's direction: [Designing Views](https://docs.stencil.so/tern/guides/design.html) (also served as [Markdown](https://docs.stencil.so/tern/guides/design.md)), the design guide for Tern, whose views are trees of typed nodes (button, table, tabs, card, stats) that the host draws natively. The subject is the one this record studies, a dense keyboard-driven screen for a tool, but the medium is pixels: a UI typeface beside a monospaced one, control heights in pixels, hairlines that cost no space, a pointer, and CSS as a last resort. The skill was rewritten after this reading. It takes the guide's ideas where they hold for a grid of cells, in its own words and with its own figures, and this section records what was taken, what was changed for cells, and what was left out.
+
+**What the guide says.** It opens with ten rules, each linked to a section: open apps in the UI typeface; "Build a page, not a pile of cards"; use a typed node before a generic element; colour carries meaning only; one primary action on screen, acting on the selection; two densities; every view has four states (loading, empty, error, success); the program handles every key and shows it; the host owns the pointer; CSS last. The sections that follow give:
+
+- A page structure, top to bottom: a head row (title, quiet facts, status and page actions at the right), a strip of at most four headline numbers, tabs between views, and in each view a full-width table beside one card for the selected item, with a key legend docked below. A card holds one object and never a table, a stats strip, or another card.
+- A "What to reach for" table with three columns (what to show, the node to use, what not to do), nearly sixty rows long.
+- Colour as eight tones, each with one meaning, and the rule "Color the word or the dot, not the row"; a card takes a tone only when the whole panel is in that state.
+- Table rules: one column takes the spare width and it is the main text; numbers align right; each column has a priority and the lowest leaves first when the table narrows; a path loses its middle; rows carry state and no actions; moving the selection scrolls it into view.
+- Button rules: labels are verbs, `…` marks an action that asks for more, a busy button keeps its width, and a destructive action first shows a confirm strip in place, above the legend, with the consequence in a sentence.
+- The four states, each with what to draw and what not to, and a keyboard section: usual keys, Escape backing out one layer at a time without clearing the selection, and "Don't animate what happens a hundred times a day."
+- Recipes in code, a list of anti-patterns with before and after pictures, and a review checklist.
+
+**Taken as it stands.** These hold for cells without change, and each either agrees with something the applications above already do or fills a gap the first version of the skill had:
+
+| Tern's idea | In the skill |
+| --- | --- |
+| A screen has a fixed order from top to bottom, and panels beyond two become tabs | Rule 1 and Screen structure, which the first version lacked: it said what a pane should look like and nothing about the whole screen |
+| One primary action, on the selection; rows carry no actions | Rule 8 and Actions, new |
+| A destructive action asks first, in place, with the consequence in a sentence; an undoable one offers undo | Actions, new, with a `question` wireframe |
+| Every view has four designed states | Rule 10, which replaces the first version's narrower "design the empty, first, and extreme states"; the extremes stay in sketch mode |
+| Colour says one thing per use; tone on the word or the mark, not the row; a frame takes a tone only when the whole object is in that state | Colour: the tone table and its first three bullets. This agrees with Charm's one accent and sharpens it |
+| One stretching column, right-aligned numbers, columns that leave by priority, middle truncation | Columns, added to the first version's "like things look alike" |
+| Escape backs out one layer and never clears the selection; the usual keys | Keys |
+| Nothing that happens all day animates | State, which absorbs the first version's separate motion rule |
+| Sentence case, no colon after a label, verbs on actions | Content and Actions |
+| A three-column table of what to show, what to draw, and what not to | The What to draw table, which replaces the first version's list of anti-patterns. The form is Tern's; the rows are the skill's own, a quarter as many, and name what to draw in cells, not node kinds |
+
+**Changed for cells.** Where Tern's advice depends on native drawing, the skill keeps the intent and changes the means:
+
+| Tern | In cells | Why |
+| --- | --- | --- |
+| Cards with hairline rings; "a page, not a pile of cards" | Frames are for objects, and the rule is stricter: a table that fills the view, the head, and the headline numbers take no frame | A hairline costs nothing; a border costs two rows and two columns of a screen that may have 24 and 80 |
+| A card's head row holds title, meta, badges, and actions | The title bar sits in the frame's top border | The first version already drew names in borders, as lazygit and btop do, and it costs no row |
+| A stats strip of tiles, each with label, value, and delta | One row of label and value pairs | A tile is at least three rows tall in cells |
+| Badges and 6px status dots | The state's word in its tone, or a one-cell mark before the name | A cell is the smallest mark there is, and the word is what survives monochrome |
+| Two densities, set as control sizes in pixels | The head and key row stay one row each; spacing is whole cells | Every control is one row tall; no smaller size exists |
+| Text weights strong, default, muted, dim | Bold, the default ink, and the receding ink | A terminal has two weights and one size |
+| Tones `pending`, `muted`, and `user` | Waiting and idle states take the receding ink; the user's own value takes `info` | [Tokens](../design/tokens.md#hue-roles) decided on 2026-10-19 that Tessera has no `pending` or `user` tone |
+| Tones and tokens, never a hex value, so themes and screen readers work | Name a role, never a literal colour; every distinction must also survive monochrome | Tern's hosts always have colour. A terminal may have none (`NO_COLOR`, 16 colours, a theme that maps two roles to one colour), so the first version's monochrome rule stays and comes first |
+| A skeleton or shimmer shaped like the coming view | The view's place kept, with the work named beside a spinner, or the table's header over empty rows | Cells have no shimmer, and a block of placeholder glyphs reads as content |
+| A toast for a passing confirmation | A passing message only for an effect that is off screen | Same rule; the skill names no component for it |
+| Reach for a typed node before a generic element; CSS last | Rule 13: a component before cells of your own, and hand-placed cells take their inks from the roles | Tessera's equivalent of a generic element is a view that writes cells |
+| A sheet over the page for a longer decision | One sentence: an overlay, placed so that it does not cover what it asks about | Overlays are in Tessera's catalog but not built, so the skill does not say more than it can show |
+
+**Kept from the first version where Tern differs.**
+
+- Tern shows a key on its button and again in the legend. The skill keeps "a key that is drawn in its control needs no entry in the row": the row is one line of a screen that may be 40 cells wide, and a key printed twice costs an entry that some other action then has to give up.
+- Tern lets Escape quit a full-screen app once nothing is left to back out of. The skill keeps `q` as the only quit key, as Tessera's examples do, so that one press too many of `esc` never closes the application.
+- Tern's Tab switches views. The skill says `⇥` steps between panes or views, because a Tessera screen with two focusable panes moves focus with it.
+- Tern has nothing like "draw what is invisible" or the measuring stand-ins: its views do not teach layout. Rules 2 and 3, the viewport rule, and the sketch and review modes are unchanged in substance.
+
+**Left out.**
+
+- Typography: a UI typeface for prose and a monospaced one for machine strings, sizes in pixels, tabular figures. A terminal has one face at one size, and every figure is already tabular.
+- The pointer: cursor shapes, hover, and the rule that the host owns the pointer. The skill is about keys; where Tessera handles the mouse, the catalog's component pages say how.
+- CSS: scoping, tokens, and hairlines drawn as shadows. Nothing corresponds.
+- Icons, avatars, images, carousels, and charts. For a trend Tern says to use its drawn sparkline and not `▁▂▃▅` glyphs; in cells those glyphs are the sparkline, so the advice reverses and the skill leaves charts to the catalog.
+- The rule that the program owns every key and a button never takes focus. Tessera routes keys through focus, and a focused control is how its forms work.
+- The catalogue of controls (select, switch, slider, date field, menu bar, pager, and most of the other rows of "What to reach for"). Which component to use for what belongs to Tessera's [design catalog](../design.md), not to a skill about judgment.
+- The code recipes, which are written against Tern's node tree.
+
+**The first version's numbering.** The blind trial above cites principles by the first version's numbers. Principle 2 (draw the invisible) is now rule 3, principle 6 (like things look alike) is the first paragraph of Columns under rule 6, and principle 10 (fit the viewport) is rule 11. The rest map as: 1 the subject, now 2; 3 frames, now 4; 4 state, now 7; 5 keys, now 9; 7 content, now 12; 8 emphasis, split between rule 2 and rule 5; 9 edge states, now 10; 11 motion, now part of 7. Rules 1, 8, and 13 are new.
+
 ## Conclusion
 
 The demos are hard to read because they describe instead of show, and they give the description, the samples, and the chrome the same weight. Good TUIs do the opposite: the subject is the most prominent thing; the invisible part of it (space, bounds, focus, selection) is drawn and labelled with its measured value; each frame names itself in its border; state changes where the eye already is; keys sit in one quiet line, or inside the control they act on, and follow focus; colour comes from a few roles and still reads in monochrome; empty and loading states are designed. None of this needs a "what to watch" sentence.
 
-These findings are written up as the [`tui-design` skill](../../.agents/skills/tui-design/SKILL.md), a skill for designing useful terminal applications: general principles, a sketch mode that produces a wireframe before a screen is built, and a review mode that judges the built screen from `tessera shot` and styled grids. The blind trial above confirmed that the principles produce better demos than the current ones and showed where the first version was silent; Tessera's demos use the skill by treating each demo as a small worked application.
+These findings are written up as the [`tui-design` skill](../../.agents/skills/tui-design/SKILL.md), a skill for designing useful terminal applications: thirteen rules, a table of what to draw for each thing a screen shows, a sketch mode that produces a wireframe before a screen is built, and a review mode that judges the built screen from `tessera shot` and styled grids. The blind trial above confirmed that the rules produce better demos than the current ones and showed where the first version was silent; Tern's design guide supplied what the terminal applications studied here do not state outright: the order of a whole screen, the one primary action and the question before a destructive one, the four states of a view, and the table and colour rules. Tessera's demos use the skill by treating each demo as a small worked application.
 
 Two constraints on applying them to the demos now. Tessera has emphasis today (`Text(_:style:)` with bold, dim, reverse, underline, and colours), but not yet the catalog's roles, Box, border styles, or KeyLegend, and no view can report its size, so a demo that follows the skill now uses attributes, layout, and the skill's small, named stand-ins, not frames or role colours. The demos also follow the `Demo` contract's "every style and variant" rule, which works against hierarchy; whether to keep it is for the owner.
