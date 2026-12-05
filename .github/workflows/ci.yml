@@ -117,7 +117,7 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     # The xcode-27 label is a public preview image (actions/runner-images#14404); its leg
     # reports but cannot fail the run until the image is generally available.
     continue-on-error: ${{ matrix.required == false }}
@@ -135,8 +135,14 @@ jobs:
             os: macos-26
             xcode: "26.6"
             required: true
+          # The Linux legs on the swift.org 6.3.3 toolchain run on ubuntu-24.04, the image
+          # that toolchain targets: ubuntu-latest is Ubuntu 26.04 since November 2026,
+          # which has no libxml2.so.2 for it (actions/runner-images#14748). The `name`
+          # stays ubuntu-latest for the required status check. Drop the pin once
+          # .swift-version names a release with an Ubuntu 26.04 toolchain.
           - name: ubuntu-latest
             os: ubuntu-latest
+            runner: ubuntu-24.04
             required: true
           - name: windows-latest
             os: windows-latest
@@ -248,7 +254,8 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ubuntu-latest
+    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix.
+    runs-on: ubuntu-24.04
     # Non-required: it guards the parallel-safety rule in CONTRIBUTING.md (plan 034 Step
     # 9.8) and reports without blocking a merge.
     continue-on-error: true
@@ -289,14 +296,20 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         # macos-26-intel runs the bundle's x86_64 macOS slice, which an Apple silicon Mac
-        # without Rosetta can link but not run.
-        os: [macos-26, macos-26-intel, ubuntu-latest, windows-latest]
+        # without Rosetta can link but not run. The ubuntu-latest leg runs on ubuntu-24.04
+        # (the name stays for the required status check): see the pin in the test matrix.
+        include:
+          - os: macos-26
+          - os: macos-26-intel
+          - os: ubuntu-latest
+            runner: ubuntu-24.04
+          - os: windows-latest
     steps:
       - name: Skip for trust-only change
         if: needs.ci-gate.outputs.vouch-only == 'true'
@@ -344,7 +357,8 @@ jobs:
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: ubuntu-latest
+    # ubuntu-24.04 rather than ubuntu-latest: see the pin in the test matrix.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Skip for trust-only change
