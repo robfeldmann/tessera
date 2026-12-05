@@ -37,7 +37,7 @@ This plan merges plan 032 (Phases 8-17, its open implementation phases; Phases 1
 - [ ] 20 Docs, skill, and the conformance gate
 - [ ] 21 Intro app and Phase 4 closure
 
-Next: Slice 6.5 (the docs workspace in normalized form), the plan's only active work: its prep PR (#75) is merged, and its formatting PR (PR 2) and check PR (PR 3) follow, each to `main`. Slices 7 through 21 are paused by the owner (2026-12-05), who may rework the rest of the plan; none starts until he says. Slices 1 through 6 are merged (PRs #60, #59, #64, #65, #66, #67).
+Next: Slice 6.5 (the docs workspace in normalized form), the plan's only active work: its prep PR (#75) is merged; its formatting PR (PR 2) starts once #72 and #77 merge, since both edit `docs/`, and its check PR (PR 3) follows, each to `main`. Slices 7 through 21 are paused by the owner (2026-12-05), who may rework the rest of the plan; none starts until he says. Slices 1 through 6 are merged (PRs #60, #59, #64, #65, #66, #67).
 
 ## Approach
 
