@@ -78,6 +78,10 @@ mise run vm:macos-delete tessera-macos-26  # bases are refused
 
 `vm:macos-check` runs, in the guest's checkout, `mise install`, `npm ci`, `swift --version`, then `mise run ci:check` (the full suite and the portable quality gate), `mise run docs:lint`, and `mise run core:examples`. Output streams to your terminal, and the task exits with the guest's status.
 
+## One command per VM
+
+Only one command at a time changes a VM or runs in it, whichever checkout it comes from. Each command takes an exclusive lock on the VM it acts on, a file named after the VM in `~/.local/share/vms` (for example `tessera-macos-27.lock`), and holds it until it ends. `vm:macos-base` locks the base it builds, and `vm:macos-clone` takes the base's lock while it copies it, so it never copies a base that is still being built. A command that finds the VM in use says which command holds it, from which checkout, and waits for it to finish. The lock goes away with its process however that ends, so there is nothing to clean up after a crash. `vm:status`, `vm:macos-names`, `vm:windows-ip`, and `vm:linux-ssh` take no lock, and `vm:macos-ssh` and `vm:windows-ssh` hold it only while they start the guest, so an open shell never holds up a check; a command run in such a shell is not protected from one.
+
 ## SSH
 
 The tasks reach guests with a dedicated key, `~/.ssh/tessera-vm`, generated on first use; your own identity keys are never offered to a VM. Each Tessera instance has a host alias in a generated config, `~/.config/tessera/vm-ssh.config`, that resolves the VM's address with `tart ip`. Host keys are recorded per VM name in `~/.config/tessera/vm-known-hosts` and forgotten when an instance is cloned or deleted. Nothing edits `~/.ssh/config`; to use the aliases with plain `ssh` or `scp`, pass the config, or add an `Include` line for it to `~/.ssh/config` yourself:
