@@ -1046,6 +1046,11 @@ def windows_start(name: str) -> bool:
                     "; UTM.app was never activated since it launched, so Apple Events "
                     "time out: quit it (`mise run vm:windows-stop --quit`) and retry"
                 )
+            elif os.environ.get("SSH_CONNECTION"):
+                error += (
+                    "; UTM cannot be driven from an SSH session, which macOS denies "
+                    "Apple Events: start the guest at the Mac, then rerun this here"
+                )
             raise VMError(f"utmctl start {name} failed: {error}")
         utm_wait(name, "started")
     write_ssh_config()
