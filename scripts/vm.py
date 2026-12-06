@@ -109,14 +109,15 @@ class MacOSRelease:
         ]
 
 
-# macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.1 runs the Swift 6.4
-# lane (docs/architecture/toolchain-lanes.md).
+# macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.2 runs the Swift 6.4
+# lane (docs/architecture/toolchain-lanes.md). The 27 base's name, image, and Xcode match
+# the swift-tsp repository's, so one `base-macos-27.2-xcode-27.2` serves both.
 RELEASES = {
     "26": MacOSRelease(
         "26", "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2", "26.6.2", "26.6"
     ),
     "27": MacOSRelease(
-        "27", "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.0", "27.0", "27.1"
+        "27", "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2", "27.2", "27.2"
     ),
 }
 
@@ -307,7 +308,12 @@ def guest(name: str, script: str, *args: str, tty: bool = False, check: bool = T
 def wait_for_ssh(name: str, *, password: bool = False) -> None:
     """Wait for the guest's SSH server; with `password`, authorize the key on first contact."""
     if password:
-        authorize = "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"
+        # Idempotent, so a base that already holds the key does not get it twice.
+        authorize = (
+            "umask 077; mkdir -p ~/.ssh; key=$(cat); "
+            'grep -qxF "$key" ~/.ssh/authorized_keys 2>/dev/null '
+            '|| printf "%s\\n" "$key" >> ~/.ssh/authorized_keys'
+        )
         options = [
             "-o",
             "PubkeyAuthentication=no",
@@ -472,7 +478,15 @@ def macos_clone(major: str) -> None:
     run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
     forget_host_key(name)
     write_ssh_config(name)
-    print(f"vm: cloned {base} to {name} (stopped)")
+    # A base another repository built (the shared 27 base is swift-tsp's) holds that
+    # repository's VM key, not this one: boot once and authorize it with the password.
+    tart_start(name)
+    try:
+        wait_for_ssh(name, password=True)
+        wait_for_ssh(name)
+    finally:
+        tart_stop(name)
+    print(f"vm: cloned {base} to {name} and authorized the VM key (stopped)")
 
 
 def macos_delete(name: str) -> None:

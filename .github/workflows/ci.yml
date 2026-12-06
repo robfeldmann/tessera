@@ -147,7 +147,7 @@ jobs:
           - name: windows-latest
             os: windows-latest
             required: true
-          # Swift 6.4 lane: swift.org 6.4.1 on Linux, Xcode 27.1 on the xcode-27 preview
+          # Swift 6.4 lane: swift.org 6.4.1 on Linux, Xcode 27.2 on the xcode-27 preview
           # image. No Windows 6.4 leg yet (owner decision pending).
           - name: ubuntu-latest / swift-6.4.1
             os: ubuntu-latest
@@ -155,7 +155,7 @@ jobs:
             required: true
           - name: xcode-27
             os: xcode-27
-            xcode: "27.1"
+            xcode: "27.2"
             required: false
     steps:
       - name: Skip full platform tests for trust-only change
