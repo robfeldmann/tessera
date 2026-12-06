@@ -47,7 +47,7 @@ Two toolchains are supported, and both must pass:
 | Lane | macOS | Linux and Windows | Where it runs |
 | --- | --- | --- | --- |
 | Baseline | Xcode 26.6 (`swiftlang-6.3.3`) | swift.org Swift 6.3.3 | Required CI checks, DocC, Pages, the macOS 26, Lima, and Windows VMs |
-| Swift 6.4 | Xcode 27.1 (`swiftlang-6.4`) | swift.org Swift 6.4.1 | CI (`ubuntu-latest / swift-6.4.1`; `xcode-27`, non-required), the macOS 27 VM |
+| Swift 6.4 | Xcode 27.2 (`swiftlang-6.4`) | swift.org Swift 6.4.1 | CI (`ubuntu-latest / swift-6.4.1`; `xcode-27`, non-required), the macOS 27 VM |
 
 `.swift-version` names the baseline (6.3.3). The floor for consumers stays `swift-tools-version: 6.3` and macOS 26; code must compile on both lanes without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
 
@@ -61,7 +61,7 @@ Select a toolchain locally:
 
   (Adjust the path to where Xcode 26.6 is installed; `xcodes` installs it as `Xcode-26.6.0.app`.) CI selects `/Applications/Xcode_26.6.app` on the `macos-26` image through `.github/actions/setup-swift`, whose `xcode` input is the one place to change.
 
-- macOS VMs: `tessera-macos-26` carries Xcode 26.6 and `tessera-macos-27` carries Xcode 27.1, so `mise run vm:macos-check` runs the baseline or the 6.4 lane on a clean system ([Tessera VMs](docs/guides/vms.md)).
+- macOS VMs: `tessera-macos-26` carries Xcode 26.6 and `tessera-macos-27` carries Xcode 27.2, so `mise run vm:macos-check` runs the baseline or the 6.4 lane on a clean system ([Tessera VMs](docs/guides/vms.md)).
 - Lima: `mise run vm:linux-test` uses the baseline from `.swift-version`; `TESSERA_LINUX_SWIFT_VERSION=6.4.1 mise run vm:linux-test` runs the same suite on Swift 6.4.1, installing it with swiftly on first use (both toolchains stay installed).
 - Windows: the UTM guest carries the baseline only (`mise run vm:windows-provision` installs the Swift release named by `.swift-version`). There is no Windows 6.4 lane yet.
 - Linux cross-compilation (`mise run linux:build`) picks the Static Linux SDK that matches the active compiler from `scripts/config/swift-sdks.json`, falling back to the baseline.
@@ -191,7 +191,7 @@ mise run vm:macos-check tessera-macos-26 # ci:check, docs:lint, and core:example
 mise run vm:macos-stop tessera-macos-26
 ```
 
-Use `27` for the Swift 6.4 lane (macOS 27 with Xcode 27.1).
+Use `27` for the Swift 6.4 lane (macOS 27.2 with Xcode 27.2).
 
 ### Linux
 

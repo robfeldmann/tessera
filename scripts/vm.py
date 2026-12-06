@@ -109,14 +109,15 @@ class MacOSRelease:
         ]
 
 
-# macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.1 runs the Swift 6.4
-# lane (docs/architecture/toolchain-lanes.md).
+# macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.2 runs the Swift 6.4
+# lane (docs/architecture/toolchain-lanes.md). A base is named only by its image and Xcode,
+# so another project that builds the same one under the same TART_HOME shares it.
 RELEASES = {
     "26": MacOSRelease(
         "26", "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2", "26.6.2", "26.6"
     ),
     "27": MacOSRelease(
-        "27", "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.0", "27.0", "27.1"
+        "27", "ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2", "27.2", "27.2"
     ),
 }
 
@@ -307,7 +308,12 @@ def guest(name: str, script: str, *args: str, tty: bool = False, check: bool = T
 def wait_for_ssh(name: str, *, password: bool = False) -> None:
     """Wait for the guest's SSH server; with `password`, authorize the key on first contact."""
     if password:
-        authorize = "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"
+        # Idempotent, so a base that already holds the key does not get it twice.
+        authorize = (
+            "umask 077; mkdir -p ~/.ssh; key=$(cat); "
+            'grep -qxF "$key" ~/.ssh/authorized_keys 2>/dev/null '
+            '|| printf "%s\\n" "$key" >> ~/.ssh/authorized_keys'
+        )
         options = [
             "-o",
             "PubkeyAuthentication=no",
@@ -469,10 +475,24 @@ def macos_clone(major: str) -> None:
     if name in vms:
         raise VMError(f"{name} already exists")
     run(["tart", "clone", base, name])
-    run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
-    forget_host_key(name)
-    write_ssh_config(name)
-    print(f"vm: cloned {base} to {name} (stopped)")
+    try:
+        run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
+        forget_host_key(name)
+        write_ssh_config(name)
+        # A base holds only the VM key of whoever built it, and another project may have
+        # built a shared base: boot once and authorize this one with the password.
+        tart_start(name)
+        wait_for_ssh(name, password=True)
+        wait_for_ssh(name)
+        tart_stop(name)
+    except BaseException:
+        print(f"vm: cloning {name} failed; deleting the partial instance", file=sys.stderr)
+        run(["tart", "stop", name, "--timeout", "30"], check=False, capture=True)
+        run(["tart", "delete", name], check=False)
+        forget_host_key(name)
+        write_ssh_config()
+        raise
+    print(f"vm: cloned {base} to {name} and authorized the VM key (stopped)")
 
 
 def macos_delete(name: str) -> None:

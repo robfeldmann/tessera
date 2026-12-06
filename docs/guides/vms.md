@@ -35,8 +35,10 @@ Bases are named `base-<os>-<version>` and are never started after they are built
 | Lane      | Base                                                             | Instance           | Toolchain                      |
 | --------- | ---------------------------------------------------------------- | ------------------ | ------------------------------ |
 | Baseline  | `base-macos-26.6.2-xcode-26.6`                                   | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
-| Swift 6.4 | `base-macos-27.0-xcode-27.1`                                     | `tessera-macos-27` | Xcode 27.1                     |
+| Swift 6.4 | `base-macos-27.2-xcode-27.2`                                     | `tessera-macos-27` | Xcode 27.2                     |
 | Linux     | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both lanes            |
+
+A base is named only by its image and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
 
 Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `vm:macos-base` builds and `vm:macos-clone` copies), `TESSERA_MACOS_VM_NAME` (the instance `vm:macos-clone` creates), and `TESSERA_LINUX_VM_NAME` (the Lima instance, for example one per worktree).
 
@@ -46,14 +48,14 @@ A base starts from a Cirrus Labs vanilla image, which has user `admin` with pass
 
 ```sh
 mise run vm:macos-base 26 --xcode host     # macOS 26.6.2 with Xcode 26.6
-mise run vm:macos-base 27 --xcode host     # macOS 27.0 with Xcode 27.1
+mise run vm:macos-base 27 --xcode host     # macOS 27.2 with Xcode 27.2
 ```
 
-The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.0` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
+The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.2` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
 
 Xcode comes from one of two places:
 
-- `--xcode host` (the default) copies this Mac's Xcode into the guest over a read-only Tart directory share: `/Applications/Xcode-26.6.0.app` or `/Applications/Xcode_26.6.app` for 26, `/Applications/Xcode-27.1.0.app` or `/Applications/Xcode_27.1.app` for 27. No Apple Account is involved. An Xcode that has been used can hold files its own builds left inside the bundle (`*.dependency-scan.dia` next to `SWBBuildService`), which its signature does not cover; the task removes them from the copy, because Gatekeeper would otherwise hold the first launch at a prompt nobody can answer in a headless guest. Any other signature difference stops the task.
+- `--xcode host` (the default) copies this Mac's Xcode into the guest over a read-only Tart directory share: `/Applications/Xcode-26.6.0.app` or `/Applications/Xcode_26.6.app` for 26, `/Applications/Xcode-27.2.0.app` or `/Applications/Xcode_27.2.app` for 27. No Apple Account is involved. An Xcode that has been used can hold files its own builds left inside the bundle (`*.dependency-scan.dia` next to `SWBBuildService`), which its signature does not cover; the task removes them from the copy, because Gatekeeper would otherwise hold the first launch at a prompt nobody can answer in a headless guest. Any other signature difference stops the task.
 - `--xcode xcodes` runs [`xcodes`](https://github.com/XcodesOrg/xcodes) in the guest to download Xcode from Apple. Apple only serves Xcode to a signed-in Apple Account, so the task runs interactively and `xcodes` asks for your Apple Account email, password, and two-factor code (or reads `XCODES_USERNAME` and `XCODES_PASSWORD` from the guest environment). The task signs `xcodes` out afterwards, so the base and its clones keep no credentials.
 
 Either way the guest's Xcode is `/Applications/Xcode-<version>.0.app`, which is where `mise.toml` looks for the baseline.
