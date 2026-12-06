@@ -111,7 +111,7 @@ class MacOSRelease:
 
 # macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.2 runs the Swift 6.4
 # lane (docs/architecture/toolchain-lanes.md). The 27 base's name, image, and Xcode match
-# the swift-tsp repository's, so one `base-macos-27.2-xcode-27.2` serves both.
+# the swift-tsp repository's, so Tessera clones the base swift-tsp builds.
 RELEASES = {
     "26": MacOSRelease(
         "26", "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2", "26.6.2", "26.6"
@@ -475,17 +475,23 @@ def macos_clone(major: str) -> None:
     if name in vms:
         raise VMError(f"{name} already exists")
     run(["tart", "clone", base, name])
-    run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
-    forget_host_key(name)
-    write_ssh_config(name)
-    # A base another repository built (the shared 27 base is swift-tsp's) holds that
-    # repository's VM key, not this one: boot once and authorize it with the password.
-    tart_start(name)
     try:
+        run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
+        forget_host_key(name)
+        write_ssh_config(name)
+        # A base holds only the VM key of the repository that built it (the shared 27
+        # base may be swift-tsp's): boot once and authorize this one with the password.
+        tart_start(name)
         wait_for_ssh(name, password=True)
         wait_for_ssh(name)
-    finally:
         tart_stop(name)
+    except BaseException:
+        print(f"vm: cloning {name} failed; deleting the partial instance", file=sys.stderr)
+        run(["tart", "stop", name, "--timeout", "30"], check=False, capture=True)
+        run(["tart", "delete", name], check=False)
+        forget_host_key(name)
+        write_ssh_config()
+        raise
     print(f"vm: cloned {base} to {name} and authorized the VM key (stopped)")
 
 
