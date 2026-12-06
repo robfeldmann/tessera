@@ -355,7 +355,12 @@ def forget_host_key(name: str) -> None:
 
 def ssh_host(name: str, user: str, resolve: str, keys: list[Path]) -> list[str]:
     """One Host block; `resolve` is a shell command printing the guest's address."""
-    connect = f'exec /usr/bin/nc "$({resolve})" 22'
+    # Without an address, nc "" would reach the host's own sshd and report a changed key.
+    connect = (
+        f'address="$({resolve})" && [ -n "$address" ] || '
+        f'{{ echo "vm: no address for {name}" >&2; exit 1; }}; '
+        'exec /usr/bin/nc "$address" 22'
+    )
     return [
         f"\nHost {name}\n",
         f"  User {user}\n",
@@ -1035,27 +1040,53 @@ def windows_stop(name: str, *, force: bool = False, quit_app: bool = False) -> N
         utm_quit()
 
 
+def windows_running_mac(name: str) -> str | None:
+    """The MAC address the guest's running QEMU process was given, which UTM may have
+    changed from its config's (an imported bundle gets a new one)."""
+    disks = f"{utm_bundle(name)}/Data/"
+    for line in output(["ps", "-axww", "-o", "args="]).splitlines():
+        if disks in line and (match := re.search(r"virtio-net-pci,\S*?mac=([0-9A-Fa-f:]+)", line)):
+            return match.group(1)
+    return None
+
+
 def windows_ip(name: str) -> str:
-    """The guest's IPv4 address: UTM guest tools first, then the host's DHCP lease."""
+    """The guest's IPv4 address: UTM guest tools first, then the host's DHCP lease for the
+    running guest's MAC address or its config's."""
     if utm_app() is not None and utm_state(name) == "started":
         result = utmctl("ip-address", name, check=False)
         for line in result.stdout.splitlines():
             if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", line.strip()):
                 return line.strip()
-    mac = utm_config(name)["Network"][0]["MacAddress"]
-    wanted = [int(octet, 16) for octet in mac.split(":")]
+    # A running guest answers only at its running MAC: a lease for the config's may be an
+    # old one whose address now belongs to another VM.
+    macs = [mac] if (mac := windows_running_mac(name)) else []
+    if not macs:
+        try:
+            macs.append(utm_config(name)["Network"][0]["MacAddress"])
+        except OSError:
+            # macOS keeps UTM's container from processes it has not granted access, such
+            # as an SSH session's.
+            pass
     # Entries look like `hw_address=1,76:f9:a1:50:3c:f0`, octets without zero padding.
     leases = DHCPD_LEASES.read_text(encoding="utf-8") if DHCPD_LEASES.exists() else ""
+    addresses = {}
     for block in leases.split("}"):
         fields = dict(
             line.strip().split("=", 1) for line in block.splitlines() if "=" in line
         )
         hardware = fields.get("hw_address", "").partition(",")[2]
-        if hardware and [int(octet, 16) for octet in hardware.split(":")] == wanted:
-            return fields["ip_address"]
+        if hardware and "ip_address" in fields:
+            addresses.setdefault(
+                tuple(int(octet, 16) for octet in hardware.split(":")), fields["ip_address"]
+            )
+    for mac in macs:
+        if address := addresses.get(tuple(int(octet, 16) for octet in mac.split(":"))):
+            return address
     raise VMError(
-        f"no address for {name} ({mac}): it has not booted on this host yet, "
-        "or its lease in /var/db/dhcpd_leases expired"
+        f"no address for {name} ({', '.join(macs) or 'its MAC address is unreadable'}): "
+        "it is not running, has not booted on this host yet, or its lease in "
+        "/var/db/dhcpd_leases expired"
     )
 
 

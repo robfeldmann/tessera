@@ -95,6 +95,7 @@ The script, `scripts/provision-windows-vm.ps1`, converges the guest on the toolc
 - `PasswordNeverExpires` for the account (see [Troubleshooting](#troubleshooting)).
 - With `TESSERA_VM_CA_CERTS` set, its root certificates in the machine's Root store, before any download, and Git set to verify with that store ([Extra root certificates](vms.md#extra-root-certificates)).
 - Developer Mode, so symlinks need no elevation.
+- A Microsoft Defender exclusion for the checkout (`%USERPROFILE%\tessera`): real-time scanning of every build product slows the build. A build on a cold module cache can also fail with `Rename failed … permission denied` on a `.pcm` file, which scanning or two compile jobs building the same module may cause; build again and the warm cache passes.
 - Git 2.54 (the arm64 installer).
 - Visual Studio 2022 Community with the Desktop C++ workload and the Windows 11 SDK 26100.
 - The Swift toolchain named by `.swift-version` (the swift.org ARM64 installer).
