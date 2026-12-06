@@ -80,7 +80,7 @@ Written at close: what shipped, what did not, what to remember.
 - Progress stays first and at most two levels deep; its numbers match the Slices headings. Older plans use Phases and Steps instead of Slices; keep a plan's existing shape when resuming it.
 - Slices are vertical, each verifiable on its own and small enough for one session, ordered so the build stays green. Name files in Approach; Slices and Acceptance speak in behavior.
 - Stay under about 300 lines; a longer plan wants splitting.
-- One paragraph per line; relative `.md` links; no raw HTML (`iwe normalize` deletes it). After editing, normalize only the plan you touched: `iwe normalize -k plans/<name>` from `docs/`, never an unscoped `iwe normalize`; `hk check` (the `rumdl` and `iwe` steps) validates it.
+- One paragraph per line; relative `.md` links; no raw HTML (`iwe normalize` deletes it). After editing, normalize only the plan you edited: `hk fix docs/plans/<name>.md` (or `python3 scripts/check-iwe.py --fix docs/plans/<name>.md`), never `iwe normalize` in `docs/` yourself; `hk check` (the `rumdl` and `iwe` steps) validates it.
 
 ## Build
 

@@ -76,9 +76,11 @@ local rumdl = new Step {
 // The docs workspace is held in `iwe normalize` form. `check` is one run for the whole
 // workspace, whatever files matched: it validates the schemas, normalizes a copy of
 // `docs/` and compares, and validates links and anchors (`scripts/check-iwe.py`). `fix` is
-// scoped to the pages the step was given (`iwe normalize -k`), since only the formatting
-// commit normalizes the whole workspace, and an unscoped fix is refused. It runs after
-// rumdl, so iwe has the last word on a page's layout. `check_first = false` skips the
+// scoped to the pages the step was given: it normalizes a copy of the workspace and copies
+// back only those pages, so they match what `check` compares with (a scoped
+// `iwe normalize -k` would leave frontmatter as written). Only the formatting commit
+// rewrites the whole workspace, and an unscoped fix is refused. It runs after rumdl, so
+// iwe has the last word on a page's layout. `check_first = false` skips the
 // check-then-fix pass: the fix is cheap and idempotent.
 local iwe = new Step {
     glob = List("docs/**/*.md", "docs/**/*.yaml", "docs/.iwe/**")

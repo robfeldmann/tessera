@@ -47,4 +47,4 @@ What are we trying to find out?
 What we learned and any recommended action. Set `status: resolved` once this exists.
 ```
 
-One paragraph per line; relative `.md` links; no raw HTML. After editing, normalize only the record you touched: `iwe normalize -k research/<name>` from `docs/`, never an unscoped `iwe normalize`; `hk check` (the `rumdl` and `iwe` steps) validates it. Line citations into the spec stay as they were written: `docs/spec.md` was split into pages on 2026-10-22, and a citation like `docs/Spec.md:1234` holds at the commit it cites, so older records are not rewritten.
+One paragraph per line; relative `.md` links; no raw HTML. After editing, normalize only the record you edited: `hk fix docs/research/<name>.md` (or `python3 scripts/check-iwe.py --fix docs/research/<name>.md`), never `iwe normalize` in `docs/` yourself; `hk check` (the `rumdl` and `iwe` steps) validates it. Line citations into the spec stay as they were written: `docs/spec.md` was split into pages on 2026-10-22, and a citation like `docs/Spec.md:1234` holds at the commit it cites, so older records are not rewritten.

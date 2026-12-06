@@ -106,6 +106,51 @@ class ValidateLinksTests(Workspace):
             [f"docs/page.md: link escapes the repository: ../../{outside.name}"],
         )
 
+    def test_headings_slug_the_way_github_does(self) -> None:
+        self.write(
+            "docs/slugs.md",
+            "# Slugs\n\n## The snake_case API\n\n## A + B\n\n## Layout \u2014 flex\n\n"
+            "## Repeat\n\n## Repeat\n",
+        )
+        page = (
+            "# Page\n\n[a](slugs.md#the-snake_case-api) [b](slugs.md#a--b) "
+            "[c](slugs.md#layout--flex) [d](slugs.md#repeat-1)\n"
+        )
+        self.assertEqual(self.errors(page), [])
+
+    def test_slugs_do_not_collapse_hyphens_or_drop_underscores(self) -> None:
+        self.write("docs/slugs.md", "# Slugs\n\n## The snake_case API\n\n## A + B\n")
+        errors = self.errors(
+            "# Page\n\n[a](slugs.md#the-snakecase-api) [b](slugs.md#a-b)\n"
+        )
+        self.assertEqual(
+            errors,
+            [
+                "docs/page.md: missing link anchor: slugs.md#the-snakecase-api",
+                "docs/page.md: missing link anchor: slugs.md#a-b",
+            ],
+        )
+
+    def test_link_to_a_directory_inside_the_repository_resolves(self) -> None:
+        self.write("Sources/Tessera/View.swift", "struct View {}\n")
+        self.assertEqual(self.errors("# Page\n\n[s](../Sources/) [t](../Sources/Tessera)\n"), [])
+
+    def test_missing_directory_is_reported(self) -> None:
+        errors = self.errors("# Page\n\n[s](../Gone/)\n")
+        self.assertEqual(errors, ["docs/page.md: missing link target: ../Gone/"])
+
+    def test_link_target_must_match_the_case_on_disk(self) -> None:
+        self.write("Sources/Tessera/View.swift", "struct View {}\n")
+        page = "# Page\n\n[a](TARGET.md) [b](../sources/Tessera/View.swift) [c](../Sources/tessera)\n"
+        self.assertEqual(
+            self.errors(page),
+            [
+                "docs/page.md: missing link target: TARGET.md",
+                "docs/page.md: missing link target: ../sources/Tessera/View.swift",
+                "docs/page.md: missing link target: ../Sources/tessera",
+            ],
+        )
+
     def test_external_and_same_page_links_are_not_checked(self) -> None:
         page = "# Page\n\n[e](https://example.com/x) [m](mailto:a@b.c) [s](#page)\n"
         self.assertEqual(self.errors(page), [])
@@ -133,15 +178,33 @@ class PageKeysTests(Workspace):
             IWE.page_keys(self.root, self.docs, [str(self.root / "README.md")])
 
 
+class NormalizedCopyTests(Workspace):
+    def test_files_the_copy_changes_adds_or_loses_are_all_reported(self) -> None:
+        self.write("docs/same.md", "# Same\n")
+        self.write("docs/changed.md", "# Changed\n")
+        self.write("docs/gone.md", "# Gone\n")
+
+        def normalize(*arguments: str, cwd: Path) -> None:
+            self.assertEqual(arguments, ("normalize",))
+            (cwd / "changed.md").write_text("# Changed again\n")
+            (cwd / "gone.md").unlink()
+            (cwd / "new.md").write_text("# New\n")
+
+        with mock.patch.object(IWE, "run_iwe", side_effect=normalize):
+            differences = IWE.normalized_copy(self.docs)
+        self.assertEqual(differences, ["changed.md", "gone.md", "new.md"])
+        self.assertTrue((self.docs / "gone.md").exists())
+
+
 class FixTests(Workspace):
+    """These drive the real `iwe`, which `mise run quality:docs` puts on PATH."""
+
+    MESSY = "# Page\n\n* one\n* two\n\n\n\nText\n"
+
     def setUp(self) -> None:
         super().setUp()
-        if shutil.which("iwe") is None:
-            self.skipTest("iwe is not on PATH")
+        self.assertIsNotNone(shutil.which("iwe"), "iwe is not on PATH (mise install)")
         self.write("docs/.iwe/config.toml", 'version = 4\nformat = "markdown"\n')
-        self.messy = "# Page\n\n* one\n* two\n\n\n\nText\n"
-        self.write("docs/touched.md", self.messy)
-        self.write("docs/untouched.md", self.messy)
 
     def run_main(self, *arguments: str) -> tuple[int, str]:
         stderr = io.StringIO()
@@ -157,29 +220,81 @@ class FixTests(Workspace):
         return code, stderr.getvalue()
 
     def test_fix_normalizes_only_the_named_pages(self) -> None:
+        self.write("docs/touched.md", self.MESSY)
+        self.write("docs/untouched.md", self.MESSY)
         code, _ = self.run_main("--fix", str(self.docs / "touched.md"))
         self.assertEqual(code, 0)
-        self.assertNotEqual((self.docs / "touched.md").read_text(), self.messy)
-        self.assertEqual((self.docs / "untouched.md").read_text(), self.messy)
+        self.assertNotEqual((self.docs / "touched.md").read_text(), self.MESSY)
+        self.assertEqual((self.docs / "untouched.md").read_text(), self.MESSY)
+
+    def test_a_fixed_page_passes_the_check(self) -> None:
+        # A scoped `iwe normalize -k` leaves frontmatter as written, but the unscoped form
+        # the check compares with rewrites a double-quoted string to a single-quoted one.
+        self.write(
+            "docs/quoted.md",
+            '---\ndescription: "Probe: quoted description"\n---\n\n# Probe\n\n* a\n* b\n',
+        )
+        self.assertEqual(self.run_main()[0], 1)
+        code, _ = self.run_main("--fix", str(self.docs / "quoted.md"))
+        self.assertEqual(code, 0)
+        self.assertIn("'Probe: quoted description'", (self.docs / "quoted.md").read_text())
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_fix_leaves_a_normalized_page_untouched(self) -> None:
+        self.write("docs/page.md", "# Page\n\nText\n")
+        before = (self.docs / "page.md").stat().st_mtime_ns
+        self.assertEqual(self.run_main("--fix", str(self.docs / "page.md"))[0], 0)
+        self.assertEqual((self.docs / "page.md").stat().st_mtime_ns, before)
+
+    def test_fix_of_a_missing_page_fails(self) -> None:
+        code, message = self.run_main("--fix", str(self.docs / "missing.md"))
+        self.assertEqual(code, 1)
+        self.assertIn("missing.md: no such page", message)
 
     def test_fix_without_paths_is_refused_and_changes_nothing(self) -> None:
+        self.write("docs/touched.md", self.MESSY)
         code, message = self.run_main("--fix")
         self.assertNotEqual(code, 0)
         self.assertIn("unscoped", message)
-        self.assertEqual((self.docs / "touched.md").read_text(), self.messy)
-        self.assertEqual((self.docs / "untouched.md").read_text(), self.messy)
+        self.assertEqual((self.docs / "touched.md").read_text(), self.MESSY)
 
     def test_check_names_every_page_an_unscoped_normalize_would_change(self) -> None:
+        self.write("docs/touched.md", self.MESSY)
+        self.write("docs/untouched.md", self.MESSY)
         code, message = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn("touched.md", message)
         self.assertIn("untouched.md", message)
-        self.assertEqual((self.docs / "untouched.md").read_text(), self.messy)
+        self.assertEqual((self.docs / "untouched.md").read_text(), self.MESSY)
 
     def test_check_passes_once_every_page_is_normalized(self) -> None:
+        self.write("docs/page.md", self.MESSY)
         IWE.run_iwe("normalize", cwd=self.docs)
         code, _ = self.run_main()
         self.assertEqual(code, 0)
+
+    def test_check_fails_a_page_that_breaks_its_schema(self) -> None:
+        self.write(
+            "docs/.iwe/config.toml",
+            'version = 4\nformat = "markdown"\n\n[schemas.guide]\nmatch = "guides/**"\n',
+        )
+        self.write(
+            "docs/.iwe/schemas/guide.yaml",
+            "$schema: https://document-schema.org/draft/2026-06/schema\n"
+            "frontmatter:\n  type: object\n  required: [type]\n"
+            "  properties:\n    type: { const: guide }\n",
+        )
+        self.write("docs/guides/page.md", "# Page\n")
+        code, message = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("schema validate", message)
+
+    def test_check_fails_a_broken_link_in_a_normalized_workspace(self) -> None:
+        self.write("docs/page.md", "# Page\n\n[x](missing.txt)\n")
+        IWE.run_iwe("normalize", cwd=self.docs)
+        code, message = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("docs/page.md: missing link target: missing.txt", message)
 
 
 if __name__ == "__main__":

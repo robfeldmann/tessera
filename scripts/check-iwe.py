@@ -3,18 +3,25 @@
 
 With no arguments it validates the schemas, compares the workspace with an unscoped
 `iwe normalize` of a copy, and validates local links, without rewriting anything.
-`--fix PATH...` normalizes only the pages named, with `iwe normalize -k`; an unscoped
-normalize is the dedicated formatting commit's job, so `--fix` without paths is refused.
+`--fix PATH...` writes the pages at those paths in the form that comparison expects: it
+normalizes a copy of the workspace and copies back only the named pages, so no other file
+changes and the check is satisfied by construction (a scoped `iwe normalize -k` leaves
+frontmatter as written, which the unscoped form rewrites). An unscoped fix is refused:
+normalizing the whole workspace is the dedicated formatting commit's job.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
+from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -85,11 +92,19 @@ def run_iwe(*args: str, cwd: Path) -> None:
         raise RuntimeError(f"iwe {' '.join(args)} failed with exit {result.returncode}")
 
 
-def normalized_copy(docs: Path) -> list[str]:
+@contextlib.contextmanager
+def normalized_workspace(docs: Path) -> Iterator[Path]:
+    """A copy of `docs` after an unscoped `iwe normalize`, removed on exit."""
     with tempfile.TemporaryDirectory(prefix="iwe-normalize-") as temporary:
         copy = Path(temporary) / "docs"
         shutil.copytree(docs, copy, symlinks=True)
         run_iwe("normalize", cwd=copy)
+        yield copy
+
+
+def normalized_copy(docs: Path) -> list[str]:
+    """The files an unscoped `iwe normalize` would change, add, or remove."""
+    with normalized_workspace(docs) as copy:
         differences: list[str] = []
         for candidate in sorted(copy.rglob("*")):
             relative = candidate.relative_to(copy)
@@ -108,10 +123,19 @@ def normalized_copy(docs: Path) -> list[str]:
 
 
 def heading_slug(value: str) -> str:
+    """GitHub's slug (github-slugger, which rumdl's MD051 follows): lowercase, keep
+    letters, marks, numbers, connector punctuation (`_`) and `-`, drop the rest, and turn
+    each space into its own hyphen without collapsing runs."""
     value = re.sub(r"<[^>]+>", "", value)
-    value = re.sub(r"[`*_~]", "", value)
-    value = re.sub(r"[^\w\s-]", "", value, flags=re.UNICODE)
-    return re.sub(r"[-\s]+", "-", value.strip().lower())
+    value = re.sub(r"[`*~]", "", value)
+    kept = (
+        character
+        for character in value.strip().lower()
+        if character in " -"
+        or unicodedata.category(character)[0] in "LMN"
+        or unicodedata.category(character) == "Pc"
+    )
+    return "".join(kept).replace(" ", "-")
 
 
 def anchors(path: Path) -> set[str]:
@@ -131,9 +155,21 @@ def anchors(path: Path) -> set[str]:
     return result
 
 
+def exists_exactly(root: Path, target: Path) -> bool:
+    """Whether `target` (inside `root`) exists with the case of every part as written,
+    since the filesystem may ignore case and GitHub does not."""
+    current = root
+    for part in target.relative_to(root).parts:
+        if part not in os.listdir(current):
+            return False
+        current = current / part
+    return True
+
+
 def validate_links(root: Path, docs: Path) -> list[str]:
-    """Check every link in `docs` against the repository: the target file must exist
-    inside `root`, and a `.md` target must have the anchor the link names."""
+    """Check every link in `docs` against the repository: the target must exist inside
+    `root` (a file or a directory, with its case exact), and a `.md` target must have the
+    anchor the link names."""
     errors: list[str] = []
     resolved_root = root.resolve()
     for source in sorted(docs.rglob("*.md")):
@@ -148,17 +184,20 @@ def validate_links(root: Path, docs: Path) -> list[str]:
             parsed = urlsplit(destination)
             if parsed.scheme or parsed.netloc or destination.startswith("#"):
                 continue
-            target = (source.parent / unquote(parsed.path)).resolve()
+            target = Path(
+                os.path.normpath(source.resolve().parent / unquote(parsed.path))
+            )
             try:
                 target.relative_to(resolved_root)
             except ValueError:
                 errors.append(f"{name}: link escapes the repository: {destination}")
                 continue
-            if not target.is_file():
+            if not exists_exactly(resolved_root, target):
                 errors.append(f"{name}: missing link target: {destination}")
                 continue
             if (
                 parsed.fragment
+                and target.is_file()
                 and target.suffix.lower() == ".md"
                 and parsed.fragment not in anchors(target)
             ):
@@ -190,10 +229,18 @@ def fix(root: Path, docs: Path, paths: list[str]) -> int:
     keys = page_keys(root, docs, paths)
     if not keys:
         return 0
-    arguments = ["normalize"]
-    for key in keys:
-        arguments += ["-k", key]
-    run_iwe(*arguments, cwd=docs)
+    with normalized_workspace(docs) as copy:
+        for key in keys:
+            relative = Path(f"{key}.md")
+            if not (docs / relative).is_file():
+                raise RuntimeError(f"{relative.as_posix()}: no such page")
+            normalized = copy / relative
+            if not normalized.is_file():
+                raise RuntimeError(f"{relative.as_posix()}: iwe normalize dropped the page")
+            content = normalized.read_bytes()
+            if content != (docs / relative).read_bytes():
+                (docs / relative).write_bytes(content)
+                print(f"normalized {(docs / relative).relative_to(root).as_posix()}")
     return 0
 
 

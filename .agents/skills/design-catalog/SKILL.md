@@ -38,10 +38,10 @@ Each requirement is a backticked sentence-style Swift Testing name (matches the 
 ```fish
 scripts/check-wireframes.py docs/design/
 mise exec -- rumdl check docs/design.md docs/design
-cd docs && mise exec -- iwe normalize -k design/<page>
+mise exec -- hk fix docs/design/<page>.md
 ```
 
-The wireframe check and the hk `rumdl` and `iwe` steps also run in `mise run quality:lint` (the `quality:wireframes` task and `hk check --all`). Normalize only the pages you touched (`iwe normalize -k`, the key being the path without `.md`); never an unscoped `iwe normalize`, which is the dedicated formatting commit's. Pages carry the `kind`/`status` frontmatter of `docs/.iwe/schemas/design.yaml`; `iwe schema validate` from `docs/` checks it. One paragraph per line outside wireframes; no raw HTML.
+The wireframe check and the hk `rumdl` and `iwe` steps also run in `mise run quality:lint` (the `quality:wireframes` task and `hk check --all`). Normalize only the pages you edited, with `hk fix <path>` (or `python3 scripts/check-iwe.py --fix docs/<page>.md`); never run `iwe normalize` in `docs/` yourself, which the dedicated formatting commit alone does. Pages carry the `kind`/`status` frontmatter of `docs/.iwe/schemas/design.yaml`; `iwe schema validate` from `docs/` checks it. One paragraph per line outside wireframes; no raw HTML.
 
 ## Graduation
 
