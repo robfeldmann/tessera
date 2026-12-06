@@ -93,6 +93,7 @@ The script, `scripts/provision-windows-vm.ps1`, converges the guest on the toolc
 
 - OpenSSH Server, with the firewall rule and the host key in `C:\ProgramData\ssh\administrators_authorized_keys`.
 - `PasswordNeverExpires` for the account (see [Troubleshooting](#troubleshooting)).
+- With `TESSERA_VM_CA_CERTS` set, its root certificates in the machine's Root store, before any download, and Git set to verify with that store ([Extra root certificates](vms.md#extra-root-certificates)).
 - Developer Mode, so symlinks need no elevation.
 - Git 2.54 (the arm64 installer).
 - Visual Studio 2022 Community with the Desktop C++ workload and the Windows 11 SDK 26100.
