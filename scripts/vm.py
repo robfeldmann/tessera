@@ -40,6 +40,7 @@ import tarfile
 import tempfile
 import threading
 import time
+import unicodedata
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -200,6 +201,13 @@ def vm_lock(name: str, command: str) -> Iterator[None]:
             handle.truncate(0)
 
 
+def same_file_name(a: str, b: str) -> bool:
+    """Whether two VM names name the same file on a case-insensitive volume."""
+    return unicodedata.normalize("NFC", a).casefold() == (
+        unicodedata.normalize("NFC", b).casefold()
+    )
+
+
 def locked_vm(args: argparse.Namespace) -> str | None:
     """The VM whose lock the command takes, or None for a command that takes none."""
     command = args.command
@@ -209,8 +217,13 @@ def locked_vm(args: argparse.Namespace) -> str | None:
         return base_name(RELEASES[args.major])
     if command == "macos-clone":
         rel = RELEASES[args.major]
-        if instance_name(rel) == base_name(rel):
-            raise VMError(f"the instance and its base are both named {base_name(rel)}")
+        # The lock files' volume ignores case and normalization, so names that differ only
+        # there share one lock, which the clone would then wait on forever.
+        if same_file_name(instance_name(rel), base_name(rel)):
+            raise VMError(
+                f"the instance {instance_name(rel)} and its base {base_name(rel)} "
+                "name the same VM"
+            )
         return instance_name(rel)
     if command.startswith("macos-"):
         return args.name
