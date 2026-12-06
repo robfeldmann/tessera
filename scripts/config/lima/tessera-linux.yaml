@@ -1,8 +1,8 @@
 minimumLimaVersion: 2.0.0
 
 # Ubuntu 24.04 server, pinned by release and digest: Lima verifies the download against it.
-# The same pin as the swift-tern-sdk repository's guest. Canonical removes a dated release
-# after several months; moving to a newer one changes the location and digest together.
+# Canonical removes a dated release after several months; moving to a newer one changes the
+# location and digest together.
 images:
   - location: "https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-amd64.img"
     arch: "x86_64"

@@ -110,8 +110,8 @@ class MacOSRelease:
 
 
 # macOS 26 with Xcode 26.6 runs the baseline; macOS 27 with Xcode 27.2 runs the Swift 6.4
-# lane (docs/architecture/toolchain-lanes.md). The 27 base's name, image, and Xcode match
-# the swift-tsp repository's, so Tessera clones the base swift-tsp builds.
+# lane (docs/architecture/toolchain-lanes.md). A base is named only by its image and Xcode,
+# so another project that builds the same one under the same TART_HOME shares it.
 RELEASES = {
     "26": MacOSRelease(
         "26", "ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2", "26.6.2", "26.6"
@@ -479,8 +479,8 @@ def macos_clone(major: str) -> None:
         run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
         forget_host_key(name)
         write_ssh_config(name)
-        # A base holds only the VM key of the repository that built it (the shared 27
-        # base may be swift-tsp's): boot once and authorize this one with the password.
+        # A base holds only the VM key of whoever built it, and another project may have
+        # built a shared base: boot once and authorize this one with the password.
         tart_start(name)
         wait_for_ssh(name, password=True)
         wait_for_ssh(name)

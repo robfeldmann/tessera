@@ -38,7 +38,7 @@ Bases are named `base-<os>-<version>` and are never started after they are built
 | Swift 6.4 | `base-macos-27.2-xcode-27.2`                                     | `tessera-macos-27` | Xcode 27.2                     |
 | Linux     | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both lanes            |
 
-The 27 base is the same one the swift-tsp repository builds, from the same image with the same Xcode and the same name, so Tessera clones it when it exists. A base holds only the VM key of the repository that built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance. swift-tsp's own clone step does not authorize its key, so build the 27 base from swift-tsp rather than from Tessera. Tessera's Lima guest pins the same Ubuntu image as the swift-tern-sdk repository's.
+A base is named only by its image and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
 
 Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `vm:macos-base` builds and `vm:macos-clone` copies), `TESSERA_MACOS_VM_NAME` (the instance `vm:macos-clone` creates), and `TESSERA_LINUX_VM_NAME` (the Lima instance, for example one per worktree).
 
