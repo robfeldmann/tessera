@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Verify the docs workspace is in iwe normalize form (schemas, normalization, local links), and the check's tests"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/test_check_iwe.py
+python3 scripts/check-iwe.py
