@@ -50,3 +50,5 @@ Research records answer one question each: what was observed, with citations tha
 - 047 (2026-10-25) [Composable Architecture deprecation practice](research/tca-deprecation-practice.md)
 - 048 (2026-10-27) [Ghostty 1.4 and libghostty: what it means for Tessera](research/ghostty-1.4-review.md)
 - 049 (2026-10-27) [Intuitive TUI design](research/intuitive-tui-design.md)
+- 050 (2026-12-05) [Tessera's view layer: approaches, a recommendation, and an order](research/view-layer-approaches.md)
+- 051 (2026-12-05) [One page, two surfaces: findings](research/spike-one-page-two-surfaces.md)
