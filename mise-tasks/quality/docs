@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Test the docs workspace check (scripts/check-iwe.py); the check itself runs as the hk iwe step"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/test_check_iwe.py

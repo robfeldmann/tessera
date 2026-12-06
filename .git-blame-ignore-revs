@@ -1,0 +1,5 @@
+# Formatting-only commits that `git blame` skips. `mise run setup:hooks` points
+# blame.ignoreRevsFile here; GitHub reads this file by name.
+
+# style(docs): normalize the docs workspace with iwe (#84)
+5e6db433d215efb094a55b94051900d27ab5abc3
