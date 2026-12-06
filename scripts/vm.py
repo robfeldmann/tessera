@@ -997,9 +997,11 @@ def windows_name(args: argparse.Namespace) -> str:
     return names[0]
 
 
-def windows_start(name: str) -> None:
+def windows_start(name: str) -> bool:
+    """Start the guest unless it runs; whether this call started it."""
     utm_ensure_running()
-    if utm_state(name) != "started":
+    started = utm_state(name) != "started"
+    if started:
         # No `--hide`: it prints OSStatus -10004 twice per command (UTM issue 5509).
         result = utmctl("start", name, check=False)
         if result.returncode != 0:
@@ -1013,6 +1015,7 @@ def windows_start(name: str) -> None:
         utm_wait(name, "started")
     write_ssh_config()
     print(f"vm: {name} is started")
+    return started
 
 
 def windows_stop(name: str, *, force: bool = False, quit_app: bool = False) -> None:
@@ -1155,13 +1158,30 @@ def pinned_zig_version() -> str:
     return match.group(1)
 
 
+def windows_port_opens(name: str, timeout: float) -> bool:
+    """Whether the guest's port 22 accepts within `timeout` s; a guest that is still
+    booting has no address or SSH server for a while after UTM reports it started."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            if port_open(windows_ip(name), 22):
+                return True
+        except VMError:
+            if time.monotonic() > deadline:
+                raise
+        else:
+            if time.monotonic() > deadline:
+                return False
+        time.sleep(3)
+
+
 def windows_provision(name: str) -> None:
     """Converge the guest on the toolchain the checkout names; reboots as needed."""
-    windows_start(name)
+    booting = windows_start(name)
     swift_version = pinned_swift_version()
     zig_version = pinned_zig_version()
     if not ssh_answers(name):
-        if not port_open(windows_ip(name), 22):
+        if not windows_port_opens(name, BOOT_TIMEOUT if booting else 0):
             raise VMError(
                 f"{name} has no SSH server yet. In the guest, open an elevated PowerShell "
                 "and run\n"
@@ -1170,7 +1190,8 @@ def windows_provision(name: str) -> None:
                 f"then rerun `mise run vm:windows-provision`; it asks for {WINDOWS_USER}'s "
                 "password once and installs its key."
             )
-        print(f"vm: {name} asks for a password until its key is installed")
+        if not ssh_answers(name):
+            print(f"vm: {name} asks for a password until its key is installed")
     script = f"{WINDOWS_TEMP}/{WINDOWS_PROVISION_SCRIPT.name}"
     key = f"{WINDOWS_TEMP}/tessera-vm.pub"
     files = [str(WINDOWS_PROVISION_SCRIPT), str(SSH_KEY.with_suffix(".pub"))]
