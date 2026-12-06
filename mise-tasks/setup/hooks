@@ -18,4 +18,7 @@ if lift_path=$(command -v git-ita-lift); then
   lift="\"$lift_path\" "
 fi
 git config --local hook.hk-pre-commit.command 'test "${HK:-1}" = "0" || PATH="'"$hook_mise_dir"':$PATH" '"$lift"'mise x -- hk run pre-commit --from-hook'
+# `git blame` skips the commits listed in .git-blame-ignore-revs, such as the docs
+# workspace's formatting-only normalize; GitHub reads the file by name.
+git config --local blame.ignoreRevsFile .git-blame-ignore-revs
 echo "✅ hk hooks installed"
