@@ -343,45 +343,45 @@ Callouts (48x4, 0-based):
 
 ## State model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| text | Binding | `Binding<String>` | App-owned source of truth; every accepted edit replaces its value immediately, and external replacement is authoritative. |
-| cursor grapheme offset | NodeState | `Int` | Clamp to `0...graphemeCount(text)` on every reconciliation; if the app changes text, keep the nearest surviving grapheme boundary. |
-| selection anchor grapheme offset | NodeState | `Int` | Clamp to `0...graphemeCount(text)` on every reconciliation; equal to the cursor when no range is selected, and never points inside a grapheme. |
-| selected grapheme range | derived | `Range<Int>` | The half-open range between anchor and cursor; replacement and deletion operate on whole graphemes only. |
-| horizontal reveal offset | NodeState | `Int` display-cell offset | Clamp on every layout/update to a legal grapheme boundary between `0` and the maximum reveal; adjust minimally to keep the caret within the input line. The editing line never wraps. |
-| grapheme boundaries and display advances | derived | `[String.Index]` plus cell advances | Recompute from current `text` during layout/render; combining marks advance zero and wide clusters reserve their measured cells. |
-| input viewport width | derived | `Int` cells | Recompute from final input-line bounds on every layout; zero width yields no cursor request. |
-| effective enabled | derived | `Bool` | Recompute from the inherited enabled configuration on every update; false disables focus/edit behavior without copying text. |
-| focused | derived | `Bool` | Read from the `isFocused` environment value that `FocusManager` supplies (keys E1 and E2); if this node disappears, focus clears under Slice 4 and the cursor request disappears. |
-| has submit handler | derived | `Bool` | Recompute from the optional `onSubmit` closure on every update; true exactly when the closure is non-nil. |
-| caret terminal position | derived | `TerminalPosition?` | Recompute from bounds, reveal offset, and cursor boundary; nil unless focused, enabled, and a visible input cell exists. |
-| character limit | Environment | `Int?` | Configuration, not state: read on every render from `.characterLimit(_:)`; nil draws no counter. The limit counts but never caps input (accepted sample: 25 over 12). Owner decision, 2026-10-10. |
-| character count | derived | `Int` graphemes | Recompute as `graphemeCount(text)` on every render; the unit is grapheme clusters (owner decision, 2026-10-10). |
-| counter display | derived | `Int?` plus role | At or under the limit, including exactly `0` remaining: `limit - count` in `secondary` (owner decision, 2026-10-10). Over it: `count - limit` as `+N` in `error`. Nil without a limit; never negative. |
+| State                                    | Owner       | Type                                | Reset or clamp rule                                                                                                                                                                                    |
+| ---------------------------------------- | ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| text                                     | Binding     | `Binding<String>`                   | App-owned source of truth; every accepted edit replaces its value immediately, and external replacement is authoritative.                                                                              |
+| cursor grapheme offset                   | NodeState   | `Int`                               | Clamp to `0...graphemeCount(text)` on every reconciliation; if the app changes text, keep the nearest surviving grapheme boundary.                                                                     |
+| selection anchor grapheme offset         | NodeState   | `Int`                               | Clamp to `0...graphemeCount(text)` on every reconciliation; equal to the cursor when no range is selected, and never points inside a grapheme.                                                         |
+| selected grapheme range                  | derived     | `Range<Int>`                        | The half-open range between anchor and cursor; replacement and deletion operate on whole graphemes only.                                                                                               |
+| horizontal reveal offset                 | NodeState   | `Int` display-cell offset           | Clamp on every layout/update to a legal grapheme boundary between `0` and the maximum reveal; adjust minimally to keep the caret within the input line. The editing line never wraps.                  |
+| grapheme boundaries and display advances | derived     | `[String.Index]` plus cell advances | Recompute from current `text` during layout/render; combining marks advance zero and wide clusters reserve their measured cells.                                                                       |
+| input viewport width                     | derived     | `Int` cells                         | Recompute from final input-line bounds on every layout; zero width yields no cursor request.                                                                                                           |
+| effective enabled                        | derived     | `Bool`                              | Recompute from the inherited enabled configuration on every update; false disables focus/edit behavior without copying text.                                                                           |
+| focused                                  | derived     | `Bool`                              | Read from the `isFocused` environment value that `FocusManager` supplies (keys E1 and E2); if this node disappears, focus clears under Slice 4 and the cursor request disappears.                      |
+| has submit handler                       | derived     | `Bool`                              | Recompute from the optional `onSubmit` closure on every update; true exactly when the closure is non-nil.                                                                                              |
+| caret terminal position                  | derived     | `TerminalPosition?`                 | Recompute from bounds, reveal offset, and cursor boundary; nil unless focused, enabled, and a visible input cell exists.                                                                               |
+| character limit                          | Environment | `Int?`                              | Configuration, not state: read on every render from `.characterLimit(_:)`; nil draws no counter. The limit counts but never caps input (accepted sample: 25 over 12). Owner decision, 2026-10-10.      |
+| character count                          | derived     | `Int` graphemes                     | Recompute as `graphemeCount(text)` on every render; the unit is grapheme clusters (owner decision, 2026-10-10).                                                                                        |
+| counter display                          | derived     | `Int?` plus role                    | At or under the limit, including exactly `0` remaining: `limit - count` in `secondary` (owner decision, 2026-10-10). Over it: `count - limit` as `+N` in `error`. Nil without a limit; never negative. |
 
 ## Key table
 
 `Tab` and `Esc` deliberately bubble: focus traversal and dismissal are app policies under [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md) (key E4). Each consumed key below is a deliberate row and every unlisted key bubbles (key E3). Rows match normalized `Key` and `Modifiers` chords; rebinding belongs to apps (key E5), and there is no undo or yank (key D6). Word-wise movement uses Unicode word segmentation at legal grapheme boundaries; no byte or Unicode-scalar cursor fallback is permitted.
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| printable character | focused and effective enabled | Replaces the selected whole-grapheme range, if any, through Binding; otherwise inserts at `cursor grapheme offset`, then collapses the selection and adjusts reveal. | yes |
-| Left | focused and effective enabled | Decrements `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal. | yes |
-| Right | focused and effective enabled | Increments `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal. | yes |
-| Shift-Left/Right | focused and effective enabled | Extends the selected range from the anchor by one legal grapheme boundary and adjusts reveal. | yes |
-| Alt-Left | focused and effective enabled | Moves `cursor grapheme offset` to the preceding word boundary and adjusts reveal. | yes |
-| Alt-Right | focused and effective enabled | Moves `cursor grapheme offset` to the following word boundary and adjusts reveal. | yes |
-| Ctrl-Left | focused and effective enabled | Moves `cursor grapheme offset` to the preceding word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles. | conditional (keyboard protocol distinguishes chord) |
-| Ctrl-Right | focused and effective enabled | Moves `cursor grapheme offset` to the following word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles. | conditional (keyboard protocol distinguishes chord) |
-| Home | focused and effective enabled | Sets `cursor grapheme offset` and `horizontal reveal offset` to the leading legal boundary. | yes |
-| End | focused and effective enabled | Sets `cursor grapheme offset` to `graphemeCount(text)` and adjusts reveal to show it. | yes |
-| Backspace | focused and effective enabled and cursor grapheme offset greater than 0 | Removes the preceding whole grapheme from `text` through Binding, decrements cursor, and adjusts reveal. | yes |
-| Delete | focused and effective enabled and cursor grapheme offset less than graphemeCount(text) | Removes the following whole grapheme from `text` through Binding and adjusts reveal. | yes |
-| Enter | focused and effective enabled and has submit handler is true | Calls the app-owned `onSubmit` closure, which reads `text` from its own binding (key C3); widget state and Binding are otherwise unchanged. | yes |
-| Enter | focused and effective enabled and has submit handler is false | Leaves all state unchanged so an ancestor may handle submit. | no |
-| Tab | focused | Leaves all state unchanged so focus traversal may bubble to an app handler. | no |
-| Esc | focused | Leaves all state unchanged so dismissal or focus clearing may bubble to an app handler. | no |
+| Key                 | Precondition                                                                           | Effect                                                                                                                                                               | Consumed                                            |
+| ------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| printable character | focused and effective enabled                                                          | Replaces the selected whole-grapheme range, if any, through Binding; otherwise inserts at `cursor grapheme offset`, then collapses the selection and adjusts reveal. | yes                                                 |
+| Left                | focused and effective enabled                                                          | Decrements `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal.                                                                               | yes                                                 |
+| Right               | focused and effective enabled                                                          | Increments `cursor grapheme offset` by one legal grapheme boundary and adjusts reveal.                                                                               | yes                                                 |
+| Shift-Left/Right    | focused and effective enabled                                                          | Extends the selected range from the anchor by one legal grapheme boundary and adjusts reveal.                                                                        | yes                                                 |
+| Alt-Left            | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the preceding word boundary and adjusts reveal.                                                                                    | yes                                                 |
+| Alt-Right           | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the following word boundary and adjusts reveal.                                                                                    | yes                                                 |
+| Ctrl-Left           | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the preceding word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles.                     | conditional (keyboard protocol distinguishes chord) |
+| Ctrl-Right          | focused and effective enabled                                                          | Moves `cursor grapheme offset` to the following word boundary when the negotiated keyboard protocol distinguishes this chord; otherwise bubbles.                     | conditional (keyboard protocol distinguishes chord) |
+| Home                | focused and effective enabled                                                          | Sets `cursor grapheme offset` and `horizontal reveal offset` to the leading legal boundary.                                                                          | yes                                                 |
+| End                 | focused and effective enabled                                                          | Sets `cursor grapheme offset` to `graphemeCount(text)` and adjusts reveal to show it.                                                                                | yes                                                 |
+| Backspace           | focused and effective enabled and cursor grapheme offset greater than 0                | Removes the preceding whole grapheme from `text` through Binding, decrements cursor, and adjusts reveal.                                                             | yes                                                 |
+| Delete              | focused and effective enabled and cursor grapheme offset less than graphemeCount(text) | Removes the following whole grapheme from `text` through Binding and adjusts reveal.                                                                                 | yes                                                 |
+| Enter               | focused and effective enabled and has submit handler is true                           | Calls the app-owned `onSubmit` closure, which reads `text` from its own binding (key C3); widget state and Binding are otherwise unchanged.                          | yes                                                 |
+| Enter               | focused and effective enabled and has submit handler is false                          | Leaves all state unchanged so an ancestor may handle submit.                                                                                                         | no                                                  |
+| Tab                 | focused                                                                                | Leaves all state unchanged so focus traversal may bubble to an app handler.                                                                                          | no                                                  |
+| Esc                 | focused                                                                                | Leaves all state unchanged so dismissal or focus clearing may bubble to an app handler.                                                                              | no                                                  |
 
 ## Paste-input contract
 
@@ -393,12 +393,12 @@ Software-keyboard and dictation-produced committed characters are ordinary print
 
 Mouse support declares the Slice 5 requirement only while an enabled TextField is live. The input line is the field's one hit region (key F1). A primary press focuses a focusable node before delivery, then the click acts (key F6); click-to-caret then uses the final input-line bounds. Hit testing must not map a click onto the trailing cell of a wide cluster as an interior cursor position. Right and middle clicks have no TextField use (key F3).
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | input line | effective enabled | Maps the x cell plus `horizontal reveal offset` to the nearest legal grapheme boundary, sets `cursor grapheme offset`, adjusts reveal, and requests redraw; built-in click-to-focus occurs before this delivery. | yes |
-| double-click | input line | effective enabled | Leaves the keyboard selection anchor/cursor unchanged; word-wise pointer selection is outside this single-line interaction slice and bubbles. | no |
-| drag | input line | always | Leaves the keyboard selection anchor/cursor unchanged; pointer range selection is outside this interaction slice and bubbles. | no |
-| click | input line | effective enabled is false | Leaves `text`, cursor, and reveal unchanged. | no |
+| Event        | Region     | Precondition               | Effect                                                                                                                                                                                                           | Consumed |
+| ------------ | ---------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | input line | effective enabled          | Maps the x cell plus `horizontal reveal offset` to the nearest legal grapheme boundary, sets `cursor grapheme offset`, adjusts reveal, and requests redraw; built-in click-to-focus occurs before this delivery. | yes      |
+| double-click | input line | effective enabled          | Leaves the keyboard selection anchor/cursor unchanged; word-wise pointer selection is outside this single-line interaction slice and bubbles.                                                                    | no       |
+| drag         | input line | always                     | Leaves the keyboard selection anchor/cursor unchanged; pointer range selection is outside this interaction slice and bubbles.                                                                                    | no       |
+| click        | input line | effective enabled is false | Leaves `text`, cursor, and reveal unchanged.                                                                                                                                                                     | no       |
 
 ## Sizing
 
@@ -406,14 +406,14 @@ These exact results use the default style, label `Email address`, empty text, an
 
 Under a finite height, the rows are shared by the label, the frame, and the input line. The input line keeps its row first; the frame (chrome) drops before the label loses rows; the label then takes the remaining rows and marks its last visible row with `…`; a label left with zero rows is absent (owner decision, 2026-10-18).
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 17x4 | Ideal width is max(label 13, prompt 15) plus the two frame columns; default-style height is label plus three frame rows. |
-| 17x4 | 17x4 | Tight fit accepts the ideal width and intrinsic four-row height. |
-| 11x2 | 11x2 | Under the declared `12x4` floor, accepts the offered bounds. The input line keeps its row, the frame drops, and the label takes the one remaining row: `Email addr…` over the input line. The binding is never lost. |
-| 80x24 | 80x4 | Over maximum height stays intrinsic while offered width becomes the single-line viewport width. |
-| 12xnil | 12x5 | Label `Email address` wraps to `Email` and `address` (two rows), then the three-row frame; the editing line stays one row. |
-| 11x1 | 11x1 | The input line keeps the only row; the frame and the label drop (a zero-row label is absent); the prompt ends in `…`. |
+| Proposal  | Result | Rule                                                                                                                                                                                                                 |
+| --------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil | 17x4   | Ideal width is max(label 13, prompt 15) plus the two frame columns; default-style height is label plus three frame rows.                                                                                             |
+| 17x4      | 17x4   | Tight fit accepts the ideal width and intrinsic four-row height.                                                                                                                                                     |
+| 11x2      | 11x2   | Under the declared `12x4` floor, accepts the offered bounds. The input line keeps its row, the frame drops, and the label takes the one remaining row: `Email addr…` over the input line. The binding is never lost. |
+| 80x24     | 80x4   | Over maximum height stays intrinsic while offered width becomes the single-line viewport width.                                                                                                                      |
+| 12xnil    | 12x5   | Label `Email address` wraps to `Email` and `address` (two rows), then the three-row frame; the editing line stays one row.                                                                                           |
+| 11x1      | 11x1   | The input line keeps the only row; the frame and the label drop (a zero-row label is absent); the prompt ends in `…`.                                                                                                |
 
 ## Environment
 

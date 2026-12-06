@@ -119,16 +119,16 @@ Callouts (12x1, 0-based):
 
 ## Variants
 
-| Configuration | Tested axes | Fit-test proposal | Behavior |
-| --- | --- | --- | --- |
-| `ViewThatFits { … }` | width and height (`.all`, the default) | nil x nil | A candidate fits when its ideal width and its ideal height both fit. |
-| `ViewThatFits(in: .horizontal) { … }` | width | nil x incoming height | The unwrapped ideal width is compared; the height passes through and is not compared. |
-| `ViewThatFits(in: .vertical) { … }` | height | incoming width x nil | Content wraps at the incoming width, and its rows are compared. |
-| `ViewThatFits(in: []) { … }` | none | incoming proposal | The first candidate is always chosen. |
-| one candidate | as configured | as configured | That candidate is always chosen. |
-| no candidates | -- | -- | Reports `0x0` and places nothing. |
-| `EmptyView()`, an absent `if` branch, or an empty ForEach | -- | -- | Contributes no candidate. A candidate that shows nothing is a child that measures `0x0`. |
-| `.layoutPriority(_:)` on a candidate | -- | -- | Ignored: source order alone ranks candidates. Priority is read by a parent stack or Flex only. |
+| Configuration                                             | Tested axes                            | Fit-test proposal     | Behavior                                                                                       |
+| --------------------------------------------------------- | -------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
+| `ViewThatFits { … }`                                      | width and height (`.all`, the default) | nil x nil             | A candidate fits when its ideal width and its ideal height both fit.                           |
+| `ViewThatFits(in: .horizontal) { … }`                     | width                                  | nil x incoming height | The unwrapped ideal width is compared; the height passes through and is not compared.          |
+| `ViewThatFits(in: .vertical) { … }`                       | height                                 | incoming width x nil  | Content wraps at the incoming width, and its rows are compared.                                |
+| `ViewThatFits(in: []) { … }`                              | none                                   | incoming proposal     | The first candidate is always chosen.                                                          |
+| one candidate                                             | as configured                          | as configured         | That candidate is always chosen.                                                               |
+| no candidates                                             | --                                     | --                    | Reports `0x0` and places nothing.                                                              |
+| `EmptyView()`, an absent `if` branch, or an empty ForEach | --                                     | --                    | Contributes no candidate. A candidate that shows nothing is a child that measures `0x0`.       |
+| `.layoutPriority(_:)` on a candidate                      | --                                     | --                    | Ignored: source order alone ranks candidates. Priority is read by a parent stack or Flex only. |
 
 The candidates are the content's direct children, enumerated as a stack enumerates its children: each element of the builder block, each `ForEach` element, and the present branch of a conditional. A candidate meant to show nothing must still be a child, for example `EmptyView().frame(width: 0, height: 0)`.
 
@@ -177,12 +177,12 @@ let b = ViewThatFits(in: .horizontal) { Text("model weights"); Text("weights") }
 
 A's ideal is 11 and B's is 13; both minimums are 0, so both are flexible.
 
-| Stack proposal and children | Child frames | Rule |
-| --- | --- | --- |
-| `20x1`: `a`, `b` | A: `(0,0) 2x1` `DL`; B: `(3,0) 13x1` | Equal priority: the stack offers A `ceil(19 / 2) = 10` cells, where only `DL` fits. B is offered the remaining 17 and keeps `model weights`. |
-| `20x1`: `a.layoutPriority(1)`, `b` | A: `(0,0) 11x1` `Downloading`; B: `(12,0) 7x1` | A's tier is allocated first and keeps `Downloading`. B is offered the remaining 8 cells, where only `weights` fits. |
-| `30x1`: `a`, `b` | A: `(0,0) 11x1`; B: `(12,0) 13x1` | Both first candidates fit: A is offered 15, B the remaining 18. |
-| `8x1`: `a`, `b` | A: `(0,0) 2x1` `DL`; B: `(3,0) 5x1` `weig…` | A is offered 4 and shows `DL`. B is offered 5, where neither candidate fits, so the last draws: `weights` under a one-row budget ends in the mark ([Text](text.md#row-budget)). |
+| Stack proposal and children        | Child frames                                   | Rule                                                                                                                                                                            |
+| ---------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20x1`: `a`, `b`                   | A: `(0,0) 2x1` `DL`; B: `(3,0) 13x1`           | Equal priority: the stack offers A `ceil(19 / 2) = 10` cells, where only `DL` fits. B is offered the remaining 17 and keeps `model weights`.                                    |
+| `20x1`: `a.layoutPriority(1)`, `b` | A: `(0,0) 11x1` `Downloading`; B: `(12,0) 7x1` | A's tier is allocated first and keeps `Downloading`. B is offered the remaining 8 cells, where only `weights` fits.                                                             |
+| `30x1`: `a`, `b`                   | A: `(0,0) 11x1`; B: `(12,0) 13x1`              | Both first candidates fit: A is offered 15, B the remaining 18.                                                                                                                 |
+| `8x1`: `a`, `b`                    | A: `(0,0) 2x1` `DL`; B: `(3,0) 5x1` `weig…`    | A is offered 4 and shows `DL`. B is offered 5, where neither candidate fits, so the last draws: `weights` under a one-row budget ends in the mark ([Text](text.md#row-budget)). |
 
 In every row the stack re-measures each child at its allocation and gets the same candidate.
 
@@ -213,36 +213,36 @@ Every candidate is a structural child of the `ViewThatFits` with its own identit
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| chosen candidate | derived | `Int`, the candidate's position | Recomputed from the proposal in every `sizeThatFits` and `placeSubviews`; never stored, so nothing resets or clamps. `ViewThatFits` itself has no `NodeState`. |
-| candidate state | NodeState | each candidate's own `NodeState` | Lives on the candidate's node while the `ViewThatFits` and the candidate keep their identity. A switch neither resets nor transfers it; the candidate applies its own clamp rule on its next layout as the chosen one (a ScrollView clamps its offset). |
-| focus membership | derived | `Bool` for each `.focusable` node | Recomputed after every layout pass: only focusable nodes inside the chosen candidate are in `focusableIDs`. |
+| State            | Owner     | Type                              | Reset or clamp rule                                                                                                                                                                                                                                     |
+| ---------------- | --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| chosen candidate | derived   | `Int`, the candidate's position   | Recomputed from the proposal in every `sizeThatFits` and `placeSubviews`; never stored, so nothing resets or clamps. `ViewThatFits` itself has no `NodeState`.                                                                                          |
+| candidate state  | NodeState | each candidate's own `NodeState`  | Lives on the candidate's node while the `ViewThatFits` and the candidate keep their identity. A switch neither resets nor transfers it; the candidate applies its own clamp rule on its next layout as the chosen one (a ScrollView clamps its offset). |
+| focus membership | derived   | `Bool` for each `.focusable` node | Recomputed after every layout pass: only focusable nodes inside the chosen candidate are in `focusableIDs`.                                                                                                                                             |
 
 Each candidate's `NodeState` has exactly one owner, its own node. A view repeated in two candidates is two nodes with two states. State that must survive a switch lives above the `ViewThatFits`, in the widget's own `NodeState` or in a `Binding`.
 
 How the graph's passes treat the candidates:
 
-| Pass | Chosen candidate | Unchosen candidates |
-| --- | --- | --- |
-| update | built and reconciled | built and reconciled; they are live nodes |
-| layout | measured at `T` and `P`, then placed | measured at `T` only if they come before the chosen one; never placed |
-| render | renders into its frame | render nothing: a zero-size frame |
-| hit testing | hit-tested normally | never hit |
-| focus order | its focusable nodes are listed | their focusable nodes are left out |
-| key routing | routed while focused | never focused, so never routed |
-| terminal requirements | contributes | contributes: the union covers every live node, so a switch never toggles a terminal mode |
-| `dump()` | proposal, size, and frame | a zero-size frame at the container's origin |
+| Pass                  | Chosen candidate                     | Unchosen candidates                                                                      |
+| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| update                | built and reconciled                 | built and reconciled; they are live nodes                                                |
+| layout                | measured at `T` and `P`, then placed | measured at `T` only if they come before the chosen one; never placed                    |
+| render                | renders into its frame               | render nothing: a zero-size frame                                                        |
+| hit testing           | hit-tested normally                  | never hit                                                                                |
+| focus order           | its focusable nodes are listed       | their focusable nodes are left out                                                       |
+| key routing           | routed while focused                 | never focused, so never routed                                                           |
+| terminal requirements | contributes                          | contributes: the union covers every live node, so a switch never toggles a terminal mode |
+| `dump()`              | proposal, size, and frame            | a zero-size frame at the container's origin                                              |
 
 Focus follows the [focus model](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model). Focus is held as a `FocusID`, and the focus order is the depth-first order of `.focusable` nodes after layout. When the focused node leaves that order, focus clears to nil, the graph records it in `statistics`, and no neighbour is guessed. A switch is checked after every layout pass, a resize included, not only after an update.
 
-| Arrangement change | Focus before | Focus after | Rule |
-| --- | --- | --- | --- |
-| none: the same candidate stays chosen | `id` | `id` | Nothing moves. |
-| the newly chosen candidate also holds a focusable with the same `id` | `id` | `id`, now on the new candidate's node | The focus manager holds a `FocusID`, not a node. That node's `NodeState` is its own, not the old one's. |
-| the newly chosen candidate holds no focusable with `id` | `id` | nil, recorded in `statistics` | The focused node left the focus order; no neighbour is guessed. |
-| the focusable sits outside the `ViewThatFits`, around the whole choice | `id` | `id` | The recommended shape for widgets: a switch never touches focus. |
-| focus traversal while a candidate is unchosen | any | skips the unchosen candidates | Unplaced nodes are not in `focusableIDs`. |
+| Arrangement change                                                     | Focus before | Focus after                           | Rule                                                                                                    |
+| ---------------------------------------------------------------------- | ------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| none: the same candidate stays chosen                                  | `id`         | `id`                                  | Nothing moves.                                                                                          |
+| the newly chosen candidate also holds a focusable with the same `id`   | `id`         | `id`, now on the new candidate's node | The focus manager holds a `FocusID`, not a node. That node's `NodeState` is its own, not the old one's. |
+| the newly chosen candidate holds no focusable with `id`                | `id`         | nil, recorded in `statistics`         | The focused node left the focus order; no neighbour is guessed.                                         |
+| the focusable sits outside the `ViewThatFits`, around the whole choice | `id`         | `id`                                  | The recommended shape for widgets: a switch never touches focus.                                        |
+| focus traversal while a candidate is unchosen                          | any          | skips the unchosen candidates         | Unplaced nodes are not in `focusableIDs`.                                                               |
 
 An app that puts the same focusable in two candidates gives it the same `FocusID` in each. Only the chosen one is in the focus order, so the ID is never listed twice.
 
@@ -250,31 +250,31 @@ An app that puts the same focusable in two candidates gives it the same `FocusID
 
 Schema: [README](../../design.md#sizing-table). The Region and Deploying fixtures are the ones in [Anatomy](#anatomy).
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| Region, nil x nil | 16x1 | A nil width always fits, so candidate 0 is chosen and reports its ideal. |
-| Region, 16x1 | 16x1 | Tight: candidate 0's ideal width equals the proposal. |
-| Region, 20 x nil | 16x1 | Candidate 0 fits, and the HStack does not stretch to 20. |
-| Region, 15 x nil | 9x2 | Candidate 0 needs 16 cells; candidate 1's ideal width, 9, fits. |
-| Region, 9 x nil | 9x2 | Minimum: candidate 1 at its ideal width keeps every word whole. |
-| Region, 5 x nil | 5x4 | Under-minimum: no candidate fits, so the last is chosen, and its words break between grapheme clusters. |
-| Region, 0 x nil | 0x2 | The last candidate at zero width: each Text is `0x1` and paints nothing. |
-| Region, 80x24 | 16x1 | Over-maximum: candidate 0 fits, and extra width and height stretch nothing. |
-| Deploying, nil x nil | 22x1 | A nil height always fits; candidate 0 reports its one-row ideal. |
-| Deploying, 12 x nil | 12x2 | A nil height always fits; candidate 0 wraps at 12 columns into two rows. |
-| Deploying, 12x2 | 12x2 | Tight: candidate 0 at 12 x nil is two rows, which fit two. Width is not tested. |
-| Deploying, 12x1 | 9x1 | Candidate 0 needs two rows; candidate 1 at 12 x nil needs one. |
-| Deploying, 5x1 | 5x1 | Under-minimum: both candidates need more than one row at five columns, so the last is chosen; its one-row budget ends in the mark, `Depl…`. |
-| Deploying, 40x24 | 22x1 | Over-maximum: candidate 0 is one row and stretches nothing. |
+| Proposal             | Result | Rule                                                                                                                                        |
+| -------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region, nil x nil    | 16x1   | A nil width always fits, so candidate 0 is chosen and reports its ideal.                                                                    |
+| Region, 16x1         | 16x1   | Tight: candidate 0's ideal width equals the proposal.                                                                                       |
+| Region, 20 x nil     | 16x1   | Candidate 0 fits, and the HStack does not stretch to 20.                                                                                    |
+| Region, 15 x nil     | 9x2    | Candidate 0 needs 16 cells; candidate 1's ideal width, 9, fits.                                                                             |
+| Region, 9 x nil      | 9x2    | Minimum: candidate 1 at its ideal width keeps every word whole.                                                                             |
+| Region, 5 x nil      | 5x4    | Under-minimum: no candidate fits, so the last is chosen, and its words break between grapheme clusters.                                     |
+| Region, 0 x nil      | 0x2    | The last candidate at zero width: each Text is `0x1` and paints nothing.                                                                    |
+| Region, 80x24        | 16x1   | Over-maximum: candidate 0 fits, and extra width and height stretch nothing.                                                                 |
+| Deploying, nil x nil | 22x1   | A nil height always fits; candidate 0 reports its one-row ideal.                                                                            |
+| Deploying, 12 x nil  | 12x2   | A nil height always fits; candidate 0 wraps at 12 columns into two rows.                                                                    |
+| Deploying, 12x2      | 12x2   | Tight: candidate 0 at 12 x nil is two rows, which fit two. Width is not tested.                                                             |
+| Deploying, 12x1      | 9x1    | Candidate 0 needs two rows; candidate 1 at 12 x nil needs one.                                                                              |
+| Deploying, 5x1       | 5x1    | Under-minimum: both candidates need more than one row at five columns, so the last is chosen; its one-row budget ends in the mark, `Depl…`. |
+| Deploying, 40x24     | 22x1   | Over-maximum: candidate 0 is one row and stretches nothing.                                                                                 |
 
 ## Environment
 
 `ViewThatFits` consumes no token and no environment value, and it passes its environment to every candidate unchanged. It publishes no `stackAxis`: a candidate sees the axis of the nearest enclosing stack, and a stack inside a candidate publishes its own ([Linear stacks](stacks.md#environment)). Every candidate counts toward the graph's [terminal requirements](../../spec/phase-4/slice-04-focus-and-key-routing.md#terminal-requirements-aggregation), chosen or not (see the passes table above).
 
-| Value | Source | Default | Effect |
-| --- | --- | --- | --- |
-| `Subview.priority` | `.layoutPriority(_:)` on a candidate | 0 | ignored; the `ViewThatFits`'s own priority is read by its parent |
-| descendant `stackAxis` | the nearest enclosing stack, unchanged | -- | `ViewThatFits` publishes none; a stack inside a candidate publishes its own |
+| Value                  | Source                                 | Default | Effect                                                                      |
+| ---------------------- | -------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `Subview.priority`     | `.layoutPriority(_:)` on a candidate   | 0       | ignored; the `ViewThatFits`'s own priority is read by its parent            |
+| descendant `stackAxis` | the nearest enclosing stack, unchanged | --      | `ViewThatFits` publishes none; a stack inside a candidate publishes its own |
 
 ## Consumers
 

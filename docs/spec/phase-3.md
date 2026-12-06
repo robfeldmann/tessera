@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 3: Modern terminal protocols"
+description: 'Phase 3: Modern terminal protocols'
 ---
 
 # Phase 3: Modern terminal protocols

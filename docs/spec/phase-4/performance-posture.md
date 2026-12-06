@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 4 performance posture"
+description: Phase 4 performance posture
 ---
 
 # Phase 4 performance posture

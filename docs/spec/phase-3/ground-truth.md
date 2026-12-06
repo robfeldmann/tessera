@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 3 ground truth: the implemented substrate"
+description: 'Phase 3 ground truth: the implemented substrate'
 ---
 
 # Phase 3 ground truth: the implemented substrate

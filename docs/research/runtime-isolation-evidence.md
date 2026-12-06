@@ -21,11 +21,11 @@ Probes under `/Users/rob/Developer/robfeldmann/tessera/decision-9-spike/spikes/`
 
 ## What the skill changed or confirmed in my earlier review
 
-- Confirmed: prefer a compile-time proof to a vouch (SKILL.md principle 13); the review's concern 4 was right that the session-isolated host forecloses main-actor models, but it framed the fix as a Phase 5 choice between two shapes. The *Designing for isolation* playbook settles it: the app is the nonisolated core, the host is the thin shell, and the shared step takes `isolated any Actor` ("Preferred: an isolated parameter on the entry point"). That removes the choice.
+- Confirmed: prefer a compile-time proof to a vouch (SKILL.md principle 13); the review's concern 4 was right that the session-isolated host forecloses main-actor models, but it framed the fix as a Phase 5 choice between two shapes. The _Designing for isolation_ playbook settles it: the app is the nonisolated core, the host is the thin shell, and the shared step takes `isolated any Actor` ("Preferred: an isolated parameter on the entry point"). That removes the choice.
 - Changed: my review accepted `SendableMetatype` for Phase 4 as "what makes the session-isolated host safe". Under the shell/core split it is unnecessary and harmful: the isolated-conformance check already rejects a main-actor app on an actor host, and the refinement is what would forbid shapes 3 and 4. Drop it now, not in Phase 5.
 - Changed: the review left "where the app runs" to Phase 5 and asked only that the `draw` question be named. The playbook's "What crosses a shell boundary" rule (values cross, closures over foreign state do not) is exactly `draw`'s problem; the fix is to run the body in the caller's isolation and send the `Buffer`, and it is small enough, and source-compatible enough, to land in Phase 4.
 - Confirmed: the record's `@Sendable` factory was the one place a main-actor app could leak off the main actor (its "before `SendableMetatype`" trap). The skill's rule that the host constructs the core in its own isolation gives the fix: factories typed to the host's isolation.
-- Confirmed: *Deterministic concurrency tests* matches the Phase 5 text already there (explicit steps, bounded drain, injected clocks); the section above restates it in terms of the step and `draw`.
+- Confirmed: _Deterministic concurrency tests_ matches the Phase 5 text already there (explicit steps, bounded drain, injected clocks); the section above restates it in terms of the step and `draw`.
 
 ## (a) What this changes in Decision 9 (i) and the amendment text
 

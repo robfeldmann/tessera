@@ -64,14 +64,19 @@ Before editing, the implementer must read:
 ### Step 1.1 — Move or expose `ColorCapability` where rendering can use it
 
 - Files:
+
   - `Sources/TesseraTerminal/TerminalCapabilities.swift`
   - new or updated `Sources/TesseraTerminalANSI/ColorCapability.swift`
   - `Sources/TesseraTerminal/TerminalCapabilityDetector.swift`
   - `Tests/TesseraTerminalTests/TerminalCapabilityTests.swift`
   - `Tests/TesseraTerminalRenderingTests/RendererTests.swift`
+
 - Move `ColorCapability` from `TesseraTerminal` into `TesseraTerminalANSI` beside `Color.swift`, or otherwise place it in a lower-level module already depended on by both `TesseraTerminal` and `TesseraTerminalRendering`. Prefer `TesseraTerminalANSI` because the type controls SGR color encoding policy and the rendering target already imports ANSI.
+
 - Do not create a second renderer-only capability enum. The same public value must flow from detection/session state into renderer encoding.
+
 - If tests or files need the moved type explicitly, add `import TesseraTerminalANSI` rather than reintroducing a parallel alias in `TesseraTerminal`.
+
 - Preserve the current cases and meanings:
 
   ```swift
@@ -121,9 +126,11 @@ Acceptance:
 ### Step 2.1 — Add a pure color resolver
 
 - Files:
+
   - `Sources/TesseraTerminalANSI/Color.swift`
   - `Sources/TesseraTerminalANSI/ANSIColor.swift`
   - new or updated tests in `Tests/TesseraTerminalANSITests/ANSIEncoderTests.swift` or a focused `ColorResolutionTests.swift` in the same target
+
 - Resolve semantic `Color` to a narrower **`Color`**, not a new parallel type. Add:
 
   ```swift
@@ -137,6 +144,7 @@ Acceptance:
   Do not introduce a `ResolvedColor` enum: its cases would be identical to `Color` (`default`/`ansi`/`indexed`/`rgb`), so a second type only adds a boundary conversion with no invariant `Color` cannot already express. Every degraded result — `.rgb` → `.indexed`, `.rgb`/`.indexed` → `.ansi`, any color → `.default` — is a legal `Color`, so resolution is closed over `Color`.
 
 - Do not add `foregroundSGRParameters(for:)` / `backgroundSGRParameters(for:)`. `ControlSequence.setForeground(_:)` already emits bytes from `Color.foregroundSGRParameters` (see `ControlSequence.swift`), so resolving to a narrower `Color` first and feeding the existing `setForeground`/`setBackground` cases reuses the one byte-generation path with zero new SGR encoding: one resolver, one encoder, no drift.
+
 - `resolved(for:)` must be pure and allocation-free (a `switch` returning a `Color`); it performs no byte encoding and builds no per-cell lookup tables.
 
 Acceptance:
@@ -185,9 +193,11 @@ Acceptance:
 ### Step 3.1 — Thread color capability through SGR delta encoding
 
 - Files:
+
   - `Sources/TesseraTerminalRendering/StyleEncoding.swift`
   - `Sources/TesseraTerminalRendering/Renderer.swift`
   - `Tests/TesseraTerminalRenderingTests/RendererTests.swift`
+
 - Update `sgrDelta(from:to:into:)` and `encodeFullStyle(_:into:)` to accept a color capability, for example:
 
   ```swift
@@ -200,11 +210,15 @@ Acceptance:
   ```
 
 - Resolve `oldStyle`/`newStyle` foreground and background to their `Color.resolved(for:)` form once at the top of `sgrDelta`, then run the existing delta logic against the resolved colors. All three comparison sites must key off the resolved color or redundant SGR leaks through:
+
   - the early-out equality guard (currently `sgrAttributes`),
   - `requiresReset` (its `foreground == .default` / `background == .default` tests: under `.noColor` every color resolves to `.default`, so a raw-color test would spuriously force a reset + full repaint), and
   - the per-field `oldStyle.foreground != newStyle.foreground` guards. If two semantic colors resolve to the same color under the active capability, no color SGR is emitted between them.
+
 - Preserve damage tracking semantics: `BufferDiff` should still see raw `Style` equality so changing a semantic color repaints the cell. The SGR delta may then emit no color bytes if the two colors resolve identically under the active capability, but it must still emit the cell content so the terminal state is correct after damage.
+
 - Under `.noColor`, if old/new foreground or background differs only in color, do not emit foreground/background SGR. If an attribute is added/removed, emit the existing attribute SGR exactly as today.
+
 - Keep final frame reset (`SGR 0`) in place. Resetting all attributes at frame end is not a colorized output choice; it is renderer state cleanup.
 
 Acceptance:
@@ -287,6 +301,7 @@ Acceptance:
 ### Step 4.3 — Run narrow validation commands
 
 - Run only narrow commands for touched targets; do not run formatters, linters, broad builds, or whole-package tests for this slice unless a reviewer explicitly requests them.
+
 - Suggested commands after implementation:
 
   ```bash

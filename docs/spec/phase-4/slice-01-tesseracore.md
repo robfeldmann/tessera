@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 1: TesseraCore — View, ViewGraph, reconciliation, Text"
+description: 'Slice 1: TesseraCore — View, ViewGraph, reconciliation, Text'
 ---
 
 # Slice 1: TesseraCore — `View`, `ViewGraph`, reconciliation, `Text`
@@ -251,4 +251,4 @@ There is no `@Environment` property wrapper in slice 1. Composite views receive 
 3. **Resist adding `@State` "just for demos."** The moment it exists, the architecture-agnostic story is dead. Demos use a plain model object and the loop.
 4. **Do not use SwiftUI as Tessera's oracle.** SwiftUI informs API feel, but Tessera's correctness oracle is this spec plus exact terminal-cell tests.
 
----
+------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 ---
 type: guide
-description: "Local Development State"
+description: Local Development State
 ---
 
 # Local Development State

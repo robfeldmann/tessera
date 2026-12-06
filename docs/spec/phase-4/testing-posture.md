@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Testing posture: Tessera-native oracles"
+description: 'Testing posture: Tessera-native oracles'
 ---
 
 # Testing posture: Tessera-native oracles

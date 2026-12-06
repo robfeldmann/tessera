@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 2.5: Flex and final SplitView negotiation"
+description: 'Phase 2.5: Flex and final SplitView negotiation'
 ---
 
 # Phase 2.5: Flex and final SplitView negotiation
@@ -34,16 +34,16 @@ Spacing and every cell extent are nonnegative. Percentage is in `0...100`; ratio
 
 For each child, Flex measures the ideal with an unspecified main-axis proposal and the minimum with a zero main-axis proposal. It reserves spacing before resolving a finite container extent. Every public constraint and SplitView range lowers to one resolver item:
 
-| Input | Floor | Initial allocation | Growth cap | Weight | Compression |
-| --- | --- | --- | --- | --- | --- |
-| `length(n)` | `n` | `n` | `n` | 0 | fixed |
-| `percentage(p)` | resolved percentage | `floor(available * p / 100)` | initial | 0 | fixed |
-| `ratio(n, d)` | resolved ratio | `floor(available * n / d)` | initial | 0 | fixed |
-| `max(n)` | measured ideal clamped to `n` | measured ideal clamped to `n` | initial | 0 | fixed |
-| `min(n)` | max(measured minimum, `n`) | max(measured ideal, floor) | nil | 1 | minimum |
-| `fill(weight)` | 0 | measured ideal, or 0 for zero weight | nil | `weight` | fill |
-| no `.flex` value | measured minimum | max(measured ideal, measured minimum) | nil | 1 | minimum |
-| SplitView range adapter | controlled minimum | controlled requested ideal | controlled maximum or nil | 1 | minimum |
+| Input                   | Floor                         | Initial allocation                    | Growth cap                | Weight   | Compression |
+| ----------------------- | ----------------------------- | ------------------------------------- | ------------------------- | -------- | ----------- |
+| `length(n)`             | `n`                           | `n`                                   | `n`                       | 0        | fixed       |
+| `percentage(p)`         | resolved percentage           | `floor(available * p / 100)`          | initial                   | 0        | fixed       |
+| `ratio(n, d)`           | resolved ratio                | `floor(available * n / d)`            | initial                   | 0        | fixed       |
+| `max(n)`                | measured ideal clamped to `n` | measured ideal clamped to `n`         | initial                   | 0        | fixed       |
+| `min(n)`                | max(measured minimum, `n`)    | max(measured ideal, floor)            | nil                       | 1        | minimum     |
+| `fill(weight)`          | 0                             | measured ideal, or 0 for zero weight  | nil                       | `weight` | fill        |
+| no `.flex` value        | measured minimum              | max(measured ideal, measured minimum) | nil                       | 1        | minimum     |
+| SplitView range adapter | controlled minimum            | controlled requested ideal            | controlled maximum or nil | 1        | minimum     |
 
 `initial` precedes parent remainder, `floor` bounds the listed compression phase, and a nil growth cap is unbounded. Priority remains separate child metadata.
 
@@ -72,4 +72,4 @@ Collapsed panes retain their complete bound sizing but contribute no resolver it
 3. Pane-set breakpoints (which panes show at which width) are application policy, not SplitView contract; the SplitView demo of plan 032 Phase 15 carries SplitView's fixtures at the canonical 40x16 and 80x24 sizes.
 4. Grid and Table remain Slice 6 consumers of this established geometry rather than pulling their unrelated scope forward.
 
----
+------------------------------------------------------------------------

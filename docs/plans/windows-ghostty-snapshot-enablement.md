@@ -106,6 +106,7 @@ This plan closes all three:
 ### Step 3.1 — Gate `CGhosttyVT` on Windows by environment opt-in; link the static library
 
 - Files: `Package.swift`.
+
 - Replace the `#if !os(Windows)` guards around the `CGhosttyVT` forward declaration (line 116), target append (line 158), snapshot-support platform dependencies (lines 377–383), and the Ghostty VT build-output block (line 423) with one manifest constant:
 
   ```swift
@@ -120,7 +121,9 @@ This plan closes all three:
   and `if GhosttyVTEnabled { … }` around the target/dependency/linker wiring.
 
 - In the build-output block: add `GhosttyVTPlatform = "windows"`; extend `defaultGhosttyVTOutputRoot` so Windows falls back to `LOCALAPPDATA\tessera\libghostty-vt` (keep `GHOSTTY_VT_OUTPUT_DIR` as the primary override — Frost sets it); Windows linker flags are `["-L<lib>", "-lghostty-vt-static"]` — no `-rpath` (POSIX flags unchanged).
+
 - If `ghostty-vt-static.lib` fails to link under Swift/MSVC (undefined compiler-rt symbols are the plausible failure), fall back to `-lghostty-vt` (import lib) and add the artifact `bin` `PATH` prepend to `run-windows-frost-tests.ps1` in Phase 4; record which path was taken in the investigation.
+
 - Acceptance: on macOS, `swift package describe` and the snapshot-support tests are unchanged. In the Frost guest: without `TESSERA_GHOSTTY_WINDOWS`, `swift build` succeeds with Ghostty compiled out; with `TESSERA_GHOSTTY_WINDOWS=1` + `GHOSTTY_VT_OUTPUT_DIR` set, `swift build --target TesseraTerminalSnapshotSupport` links against the Phase 2 artifact.
 
 ### Step 3.2 — Convert source guards from `#if !os(Windows)` to `#if canImport(CGhosttyVT)`

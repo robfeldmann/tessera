@@ -236,7 +236,9 @@ A key review point is scope control: this slice diffs whole buffers and emits be
 ### Step 4.1 — Replace static full-repaint renderer with synchronous `Renderer` state
 
 - Files: `Sources/TesseraTerminalRendering/Renderer.swift`.
+
 - Do not add `TesseraTerminalIO` to `TesseraTerminalRendering`; the renderer must remain pure with respect to IO and only encode bytes.
+
 - Replace the public static full-repaint API with a package-internal mutable renderer:
 
   ```swift
@@ -253,8 +255,11 @@ A key review point is scope control: this slice diffs whole buffers and emits be
   ```
 
 - Internal state should include current terminal `Style`, believed cursor position, and an “erase before next repaint” flag set by `invalidate()`/resize. The last-drawn buffer is owned/committed by `TerminalSession`, which passes it as `previous`.
+
 - `previous == nil` means the screen is unknown: encode `eraseInDisplay(.all)` and a full repaint before returning to damage tracking.
+
 - `invalidate()` discards renderer terminal assumptions and causes the next encoded frame to erase and repaint conservatively.
+
 - Acceptance: package-level renderer tests encode two buffers and observe that the second frame emits only damage bytes, with no actor or IO seam required.
 
 ### Step 4.2 — Add render transactions, frame lifecycle, and synchronized-output policy

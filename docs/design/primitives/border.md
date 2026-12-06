@@ -12,13 +12,7 @@ status: ready
 - Ratatui `Block`: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/block.rs` — copy explicit border glyph selection and edge-aware rendering. Reject coupling title, padding, and all decoration configuration into the simple Border modifier.
 - Ratatui border glyph support: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/borders.rs` — reference for named box-drawing sets and custom glyph sets; Tessera names sets in [tokens.md](../tokens.md#border-sets) rather than as ad hoc codepoints.
 - Tessera [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md) — owns `BorderStyle`, the public modifier signature, and the one-cell-inset direction.
-- omp2 has no Border component; the [translation key](../translation-key.md#coverage) maps its `border`, `bc`, `edge`, and `bleed` attributes ([vocab][omp2-border-attrs]), which `Cached` draws as chrome around any component ([paints_border][omp2-chrome], [paint_border][omp2-paint-border]). Copy the glyph families ([Border][omp2-border-enum], [charset][omp2-border-charset]): `Square` is `.single`, `Round` is `.rounded`, `Heavy` and `Double` keep their names, and the ASCII charset is `.ascii` (key K4). Copy an unstyled ring drawing in the theme's `border` colour, Tessera's `border` role (keys B5 and J1). Reject `Dash` (key K4: dashes exist only as divider glyphs), border titles and footers (key B5: a title is Box's, a footer is rejected), `bc` gradient ramps (key B13), and the `paints_border` opt-out: Border is a wrapper node, so a view opts out by not applying it (key G3).
-
-[omp2-border-attrs]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L41-L62
-[omp2-chrome]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94
-[omp2-paint-border]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1177-L1293
-[omp2-border-enum]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L96-L108
-[omp2-border-charset]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L82-L96
+- omp2 has no Border component; the [translation key](../translation-key.md#coverage) maps its `border`, `bc`, `edge`, and `bleed` attributes ([vocab](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L41-L62)), which `Cached` draws as chrome around any component ([paints_border](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94), [paint_border](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1177-L1293)). Copy the glyph families ([Border](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L96-L108), [charset](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L82-L96)): `Square` is `.single`, `Round` is `.rounded`, `Heavy` and `Double` keep their names, and the ASCII charset is `.ascii` (key K4). Copy an unstyled ring drawing in the theme's `border` colour, Tessera's `border` role (keys B5 and J1). Reject `Dash` (key K4: dashes exist only as divider glyphs), border titles and footers (key B5: a title is Box's, a footer is rejected), `bc` gradient ramps (key B13), and the `paints_border` opt-out: Border is a wrapper node, so a view opts out by not applying it (key G3).
 
 ## Anatomy
 
@@ -138,13 +132,13 @@ extension View {
 
 Schema: [README](../../design.md#sizing-table). The child measured here has a ten-by-two ideal.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 12x4 | reports the child ideal (10x2) plus one border cell on each edge |
-| 12x4 | 12x4 | tight fit: interior proposes 10x2; the ring fills reserved edges |
-| 1x1 | 1x1 | under-minimum: interior clamps to 0x0; only the corner paints |
-| 40x20 | 12x4 | over-proposed: child measures its ideal; parent slack is unused |
-| 6x nil | 6 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; Text content wraps and gets every row |
+| Proposal  | Result                                | Rule                                                                                |
+| --------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| nil x nil | 12x4                                  | reports the child ideal (10x2) plus one border cell on each edge                    |
+| 12x4      | 12x4                                  | tight fit: interior proposes 10x2; the ring fills reserved edges                    |
+| 1x1       | 1x1                                   | under-minimum: interior clamps to 0x0; only the corner paints                       |
+| 40x20     | 12x4                                  | over-proposed: child measures its ideal; parent slack is unused                     |
+| 6x nil    | 6 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; Text content wraps and gets every row |
 
 Border reduces the child proposal by two cells on each axis, flooring the interior at zero. It reports the child's measured size plus the ring; it never stretches to fill slack a `Frame` should own. Border adds no text of its own and truncates nothing: Text inside wraps at the interior width or marks its own cut under a row budget (see [Text](text.md#row-budget)); the ring clips only non-text geometry.
 

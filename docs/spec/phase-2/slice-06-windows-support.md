@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 6: Windows support for PlatformIO (SetConsoleMode, ReadConsoleInput, Windows signal equivalents)"
+description: 'Slice 6: Windows support for PlatformIO (SetConsoleMode, ReadConsoleInput, Windows signal equivalents)'
 ---
 
 # Slice 6: Windows support for `PlatformIO` (SetConsoleMode, ReadConsoleInput, Windows signal equivalents)
@@ -26,9 +26,7 @@ The practical consequence: **slices 2, 4, and 5 work on Windows unchanged.** No 
 ## The three problems this slice solves
 
 1. **Mode setup is different.** Windows has no `termios`; it has `GetConsoleMode` / `SetConsoleMode` with a set of bit flags. The flags-to-set and flags-to-clear differ from POSIX, and you do them on two separate handles (input and output).
-
 2. **There are no signals.** Windows has `SetConsoleCtrlHandler`, which catches Ctrl-C / Ctrl-Break / window close / logoff / shutdown. The lifecycle is different: handlers run on a dedicated thread, not in the interrupted thread's context, and the process is given a short window to clean up before being killed.
-
 3. **No `poll` or `select` on stdin.** Windows uses `WaitForSingleObject` (or `WaitForMultipleObjects`) on console handles. The async-input pattern from slice 3 needs to be rebuilt against this primitive. The shape is similar — wait with a timeout, read available bytes, yield — but the API is foreign.
 
 ## The Windows `PlatformIO`
@@ -243,7 +241,6 @@ The detection-and-clear-error pattern is the right move for any unsupported envi
 Two things to set up:
 
 1. **Windows in the GitHub Actions matrix** is finally not skipped. The `swift build` / `swift test` jobs run on `windows-latest`, and `TesseraTerminalTests` + `TesseraTests` execute normally. This validates the encoder, parser, buffer, renderer, and `PlatformIO` mode logic on Windows.
-
 2. **Snapshot tests already run on macOS and Linux** via the direct libghostty-vt from-source build that Slice 1 shipped (the `CGhosttyVT` module plus the scripted zig build, cached in CI). Windows snapshot coverage waits until that build path is proven on Windows runners — attempt it in this slice; if the zig/libghostty-vt toolchain fights back, document the skip and move on. Cross-platform correctness for Windows in the meantime is inferred from the encoder/parser unit tests (which run identically on all platforms) plus macOS/Linux snapshot coverage.
 
 The reasoning for accepting a temporary Windows gap: byte streams are platform-independent, so macOS/Linux snapshot tests prove the _encoding_ is right; the platform-specific code in `PlatformIO` is small, well-isolated, and verified by its own targeted tests on each platform.
@@ -286,11 +283,9 @@ Roughly 15-25 Windows-specific tests, plus the existing platform-independent tes
 ## Three things to flag
 
 1. **Requiring Windows 10 1809+ is a real but defensible cost.** It's been seven years; corporate environments may still have Windows 10 LTSC versions without it, but those users are already constrained in many other ways. A clearer-error-than-segfault on older Windows ("Tessera requires Windows 10 version 1809 or newer for VT support") is the right move. Worth documenting prominently.
-
 2. **The `INPUT_RECORD` event filtering inside the read loop is the most subtle code in slice 6.** Specifically: when the input handle is signaled, you don't always want to call `ReadFile` — sometimes the only queued event is a non-character event, and `ReadFile` would block waiting for actual characters. The `PeekConsoleInput` + selective drain pattern handles this correctly but is easy to get subtly wrong. Worth writing carefully and commenting heavily; future-you will not remember why this loop is shaped the way it is.
-
 3. **The "two parallel implementations behind one public API" structure** is the right call for slice 6 but it does increase the project's surface area meaningfully. From here forward, every change to `PlatformIO`'s public API needs to be implemented twice. The duplication is bounded (~300 LOC per side) and the platforms diverge fundamentally enough that _attempting_ to unify them would be worse — but worth being explicit that this is the project's cross-platform tax, paid in one specific place.
 
----
+------------------------------------------------------------------------
 
 That's slice 6, and with it Phase 2 is complete. `TesseraTerminal` is now a publishable-as-alpha cross-platform terminal foundation: cell-accurate buffer, damage-tracking renderer, full legacy input parser, robust teardown discipline, and demonstrable parity across macOS, Linux, and Windows.

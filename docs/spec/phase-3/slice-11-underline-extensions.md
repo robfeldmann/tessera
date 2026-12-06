@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 11: Underline extensions"
+description: 'Slice 11: Underline extensions'
 ---
 
 # Slice 11: Underline extensions

@@ -59,9 +59,11 @@ Phase 4 may later let focused components declare cursor style requirements, such
 ### Step 1.1 — Add cursor shape and color policy types
 
 - Files:
+
   - new `Sources/TesseraTerminalANSI/CursorStyle.swift`
   - `Sources/TesseraTerminalANSI/ControlSequence.swift`
   - `Sources/TesseraTerminalANSI/ANSIByteEncoding.swift` if its OSC helper must be reused or clarified
+
 - Add these public value types in `TesseraTerminalANSI`, alphabetizing conformances as the surrounding codebase does:
 
   ```swift
@@ -99,15 +101,20 @@ Phase 4 may later let focused components declare cursor style requirements, such
   ```
 
 - `shape == nil` means Tessera must not emit DECSCUSR for this session. `color == nil` means Tessera must not emit OSC 12 or OSC 112 for this session.
+
 - `CursorShape.defaultUserShape` is allowed only as an explicit opt-in shape request or as the restore shape. It is not the same as `nil`; `nil` means untouched.
+
 - `CursorColor` is RGB-only and encodes as `#RRGGBB`. Do not reuse `Color` directly for OSC 12: SGR defaults, 16-color names, and 256-color palette indexes are terminal palette semantics and should not be smuggled into xterm color strings.
+
 - Acceptance: the new types compile in `TesseraTerminalANSI`, are `Hashable` so they can be stored in lifecycle modes, and do not expose arbitrary strings or raw bytes.
 
 ### Step 1.2 — Encode DECSCUSR, OSC 12, and OSC 112 as semantic `ControlSequence` cases
 
 - Files:
+
   - `Sources/TesseraTerminalANSI/ControlSequence.swift`
   - `Tests/TesseraTerminalANSITests/ANSIEncoderTests.swift`
+
 - Add semantic control-sequence cases:
 
   ```swift
@@ -122,7 +129,9 @@ Phase 4 may later let focused components declare cursor style requirements, such
   ```
 
 - Keep enum cases and exhaustive break lists consistent with the current `ControlSequence` grouping. `setCursorShape` belongs in the cursor encoder group; OSC 12/112 belong in the OSC encoder group, not in `.raw`.
+
 - DECSCUSR encoding:
+
   - `.defaultUserShape` -> `ESC [ 0 SP q`
   - `.blinkingBlock` -> `ESC [ 1 SP q`
   - `.steadyBlock` -> `ESC [ 2 SP q`
@@ -130,12 +139,17 @@ Phase 4 may later let focused components declare cursor style requirements, such
   - `.steadyUnderline` -> `ESC [ 4 SP q`
   - `.blinkingBar` -> `ESC [ 5 SP q`
   - `.steadyBar` -> `ESC [ 6 SP q`
+
 - OSC cursor-color encoding. Terminate with ST (`ESC \`), not BEL, reusing the existing `ANSIByteEncoding.appendOSC(_:terminator: .stringTerminator, …)` helper that OSC 8 hyperlinks already use. ST is the ECMA-48 standard terminator, is silent if a parser desyncs (a stray BEL would beep/flash), and keeps both data-bearing OSCs in this codebase consistent. `.stringTerminator` is the two-byte `ESC \` (`0x1B 0x5C`), never the UTF-8-illegal single-byte C1 `0x9C`:
+
   - `.setCursorColor(CursorColor(red: 0x12, green: 0xAB, blue: 0xF0))` -> `ESC ] 12;#12ABF0 ST`
   - `.resetCursorColor` -> `ESC ] 112 ST`
   - Leave OSC 2 (window title) on BEL; migrating it is separate, pre-existing cleanup.
+
 - Hex digits should be uppercase and exactly two digits per component.
+
 - Do not add a `ControlSequence.raw` convenience for cursor styling.
+
 - Acceptance: every new sequence is reachable through `ANSIEncoder.encode(_:)` and `ControlSequence.bytes`; no app-facing API needs to construct bytes manually.
 
 ### Step 1.3 — Add exact byte encoder tests
@@ -152,6 +166,7 @@ Phase 4 may later let focused components declare cursor style requirements, such
 ### Step 2.1 — Add explicit cursor styling policy to `TerminalApplicationConfiguration`
 
 - File: `Sources/TesseraTerminal/TerminalApplicationConfiguration.swift`
+
 - Add a public `cursorStyling` field typed as a dedicated policy enum, following the existing per-protocol policy convention in this file (`HyperlinkRenderingMode`, `KeyboardProtocolMode`, `MouseTrackingMode`, `CapabilityDetectionMode`). Do not invent a bespoke shape; mirror those types:
 
   ```swift
@@ -167,9 +182,13 @@ Phase 4 may later let focused components declare cursor style requirements, such
   ```
 
 - Add `cursorStyling: CursorStylingPolicy = .disabled` to the intent initializer, keeping the disabled default so existing behavior emits no cursor-style bytes.
+
 - The explicit `init(modes:)` initializer must round-trip cursor styling out of the mode set exactly as it already derives `enableBracketedPaste`/`mouseTracking`: derive `cursorStyling` from the resolved `.cursorStyle` mode (see Step 3.1), defaulting to `.disabled` when absent. Keep `modes` a faithful low-level view in both directions.
+
 - In intent resolution, include `.cursorStyle(effectiveStyle)` only when policy is enabled and the effective default/requested style has at least one non-`nil` facet. If both `shape` and `color` are `nil`, treat the effective style like no active lifecycle mode.
+
 - Do not gate this on `TerminalCapabilities.color`; `NO_COLOR` and SGR color-depth policy do not govern cursor shape/color. Cursor color is an explicit application request.
+
 - Acceptance: default configuration resolves to the same base modes as today; enabled policy is visible in resolution/session state; cursor styling bytes appear only when an effective style is requested explicitly.
 
 ### Step 2.2 — Carry cursor styling policy and effective style through resolution/session
@@ -264,7 +283,9 @@ Phase 4 may later let focused components declare cursor style requirements, such
 ### Step 4.1 — Add a cursor styling panel to `Phase3ProtocolsDemo`
 
 - File: `Examples/Sources/Phase3ProtocolsDemo/Phase3ProtocolsDemo.swift`
+
 - Keep the shared live-control legend (`d/y/h/t/f/k/s/c/x`, with global `q/g/m`) rather than numeric panel navigation; cursor presentation uses the session's live setter.
+
 - Configure the demo's `TerminalApplicationConfiguration` with a visible opt-in style, for example:
 
   ```swift
@@ -277,7 +298,9 @@ Phase 4 may later let focused components declare cursor style requirements, such
   ```
 
 - The panel should explain that cursor shape/color are session policy and are restored on exit; it should not call `Frame.writeRaw` or write `RawTerminalPayload` bytes.
+
 - Keep `Frame.setCursorPosition(_:)` examples focused on cursor position/visibility, not shape/color.
+
 - Acceptance: the example app compiles after implementation and demonstrates opt-in cursor styling without raw writes.
 
 ### Step 4.2 — Run narrow validation commands
@@ -294,7 +317,9 @@ Phase 4 may later let focused components declare cursor style requirements, such
   ```
 
 - If a narrow filter name needs adjustment for Swift Testing discovery, use the nearest package-supported filter that runs only the touched test file or target.
+
 - Do not run project-wide suites unless a narrow command exposes a cross-target issue that cannot be isolated.
+
 - Acceptance: all touched targets pass their narrow checks and no formatter/linter/project-wide command is required by this plan.
 
 ## Acceptance Criteria

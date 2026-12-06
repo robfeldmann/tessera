@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 5: Legacy input parser (escape sequences, arrow keys, function keys, modifiers)"
+description: 'Slice 5: Legacy input parser (escape sequences, arrow keys, function keys, modifiers)'
 ---
 
 # Slice 5: Legacy input parser (escape sequences, arrow keys, function keys, modifiers)
@@ -17,11 +17,8 @@ This slice is also where you start hitting the historical sediment of the termin
 > - The four problems map directly to crossterm's design: (1) byte-by-byte buffering is handled by the `Parser` struct (`src/event/source/unix/mio.rs`, line 168) which accumulates bytes in a `Vec<u8>` buffer until `parse_event` succeeds; (2) ESC ambiguity is resolved by the `input_available` parameter to `parse_event` (`src/event/sys/unix/parse.rs`, line 26) — when no more bytes are pending, bare ESC emits `KeyCode::Esc`; (3) irregular modifier encoding is handled by `parse_modifiers` (`src/event/sys/unix/parse.rs`, line 313) which decodes the semicolon-separated modifier mask; (4) UTF-8 assembly is in `parse_utf8_char` (`src/event/sys/unix/parse.rs`, line 825) which validates continuation bytes against the expected sequence length.
 
 1. **Multi-byte sequences arrive byte-by-byte.** A press of the up arrow generates the three bytes `\e [ A`. They may arrive in one `read(2)` call or three separate ones depending on buffering, network conditions (ssh), and terminal implementation. The parser must buffer partial sequences and complete them across reads.
-
 2. **The ESC ambiguity.** A bare ESC byte is both "the user pressed Escape" and "the beginning of an escape sequence." You can't know which until you wait for more bytes — or wait long enough that you're confident none are coming. This is the single most annoying design problem in terminal input handling, and there's no clean solution, only better and worse tradeoffs.
-
 3. **Legacy modifier encoding is irregular.** Shift+Tab is `\e[Z`. Ctrl+A is `\x01` (a single byte, no escape at all). Alt+a is `\e a` (escape followed by literal 'a'). Ctrl+Shift+arrow is `\e[1;6A` (semicolon-separated modifier parameter). Each of these is its own format. The parser needs a table-driven approach because there's no underlying grammar to exploit.
-
 4. **Unicode input from paste or IME.** A user typing or pasting "你好" sends UTF-8 multi-byte sequences that are _not_ escape sequences and need to be assembled into graphemes. The parser needs to distinguish "byte is part of a UTF-8 character" from "byte is part of an escape sequence" — usually trivial (escape sequences are ASCII-only) but worth being explicit about.
 
 ## The shape: a streaming state machine
@@ -165,7 +162,7 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 - `\e<letter>`: Alt+letter. `\ea` = Alt+a.
 - This is the source of the ESC ambiguity. Distinguishing "Alt+a" from "Escape then a" requires the timer.
 
-### CSI sequences (\e[ ...)
+### CSI sequences (\\e[ ...)
 
 - `\e[A` / `B` / `C` / `D`: Up / Down / Right / Left.
 - `\e[H` and `\e[F`: Home and End (xterm style).
@@ -177,7 +174,7 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 - `\e[1;<mods><letter>`: arrow/home/end with modifiers. Mods encoded as `2`=Shift, `3`=Alt, `4`=Shift+Alt, `5`=Ctrl, `6`=Shift+Ctrl, `7`=Alt+Ctrl, `8`=Shift+Alt+Ctrl. So `\e[1;5A` is Ctrl+Up.
 - `\e[<N>;<mods>~`: same modifier scheme for tilde-style keys. `\e[3;5~` is Ctrl+Delete.
 
-### SS3 sequences (\eO ...)
+### SS3 sequences (\\eO ...)
 
 - `\eOP`, `\eOQ`, `\eOR`, `\eOS`: F1-F4 (xterm application-mode style).
 - `\eOA`/`B`/`C`/`D`: arrows in application keypad mode. Rare but worth handling.
@@ -305,7 +302,5 @@ Roughly 60-80 tests for the parser. Most are tiny. The whole test file becomes t
 > - Unknown events: crossterm does not have an equivalent to `InputEvent.unknown(bytes:)`. Unrecognized sequences cause `parse_event` to return `Err` (line 26), which propagates as an `io::Error` from `read()`. The `Parser::advance` method (line 198) silently clears the buffer on error and moves on. Tessera's choice to surface unknown bytes is a deliberate improvement over this behavior.
 
 1. **The 25ms ESC timeout is the single most user-visible knob in the library**, and the default matters. 25ms is responsive but can cause false positives on slow ssh; 100ms is safe but makes Escape feel sticky. I'd ship 25ms and surface the configuration prominently in docs. The Kitty keyboard escape hatch (Phase 3) eliminates the tradeoff entirely; nudging users toward Kitty-capable terminals is a long-term win.
-
 2. **The "shift modifier is set only for non-character keys" convention is the kind of thing that will confuse exactly one user per year, forever.** It's the correct behavior — matching what legacy terminals actually send — but worth a prominent doc-comment example. Phase 3's Kitty protocol fixes this too (reports shift always), but for the legacy layer, the convention has to hold.
-
 3. **`InputEvent.unknown(bytes:)` as a public case** is a deliberate choice to surface protocol gaps rather than swallow them. The cost is that _any_ unrecognized sequence becomes part of the public API surface and users may pattern-match on it. The win is enormous for debugging — when someone files "my key doesn't work," they can `print(event)` and immediately see the bytes. I think this is the right trade, but worth noting it commits us to keeping that case in the API forever.

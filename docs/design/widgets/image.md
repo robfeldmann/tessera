@@ -321,13 +321,13 @@ Callouts (80x16, 0-based):
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| Source path | Binding | `String` | app-owned display data, redeclared on every update (key D2); a new path starts a new load and drops the old bitmap |
-| Label | Binding | `String?` | app-owned (key D2); drawn by `Boxed`; the file name when nil |
-| Load phase | NodeState | `Unloaded`, `Loading`, `Ready`, `Boxed` | `Unloaded` by default and on a path change; placeholder while not `Ready`; see Open questions for how the loader writes it |
-| Bitmap | NodeState | decoded pixels | decoded from the path; dropped and decoded again when the path changes; losing it loses no data |
-| Drawn cells | derived | cells | recomputed each render from the bitmap, the frame, `maxRows` and `trim`; never stored (key D10) |
+| State       | Owner     | Type                                    | Reset or clamp rule                                                                                                        |
+| ----------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Source path | Binding   | `String`                                | app-owned display data, redeclared on every update (key D2); a new path starts a new load and drops the old bitmap         |
+| Label       | Binding   | `String?`                               | app-owned (key D2); drawn by `Boxed`; the file name when nil                                                               |
+| Load phase  | NodeState | `Unloaded`, `Loading`, `Ready`, `Boxed` | `Unloaded` by default and on a path change; placeholder while not `Ready`; see Open questions for how the loader writes it |
+| Bitmap      | NodeState | decoded pixels                          | decoded from the path; dropped and decoded again when the path changes; losing it loses no data                            |
+| Drawn cells | derived   | cells                                   | recomputed each render from the bitmap, the frame, `maxRows` and `trim`; never stored (key D10)                            |
 
 The load phase has the four variants of omp2's `Load` enum (owner decision, 2026-10-10): `Unloaded` (default), `Loading` (the request is with the loader), `Ready` (the bitmap is installed), and `Boxed` (settled with no pixels: a failed read or decode, or a probe-only format). omp2 has no separate failure variant, so no `Failed` phase is added (owner decision, 2026-10-10).
 
@@ -345,17 +345,17 @@ Schema: [README](../../design.md#sizing-table). The drawn box keeps the image's 
 
 Layout reserves the requested frame, and the drawn image sits inside it. omp2 measures a Cells-mode Image at the requested width, even when `max-rows` draws it narrower; Tessera follows the reservation rule instead (owner decision, 2026-10-10). Rows use the 64 by 64 pixel logo of the Anatomy.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 64x32 | Natural size: one cell per pixel column and two pixel rows per cell |
-| nil x nil, `maxRows` 8 | 16x8 | `maxRows` caps the height at 8 rows (16 pixel rows), and the width narrows to 16 to keep the aspect ratio |
-| 32x16 (tight) | 32x16 | The Anatomy box: the source scales to 32 by 32 pixels and fills the box exactly |
-| 0x0 (under-minimum) | 0x0 | Layout reserves the proposed box; the drawn width floors at one cell, as in Minimum, and the empty region clips it |
-| 80x16 (over-maximum) | 80x16 | Layout reserves the proposed box; the image fits by height to 32x16, and the spare 48 columns stay blank |
-| 32 x nil, `maxRows` 8 | 32x8 | Sized, left image at 80 columns: the 32-cell width is reserved, and the drawn image narrows to 16x8 (owner decision, 2026-10-10) |
-| 21 x nil, `maxRows` 8 | 21x8 | Sized, left image at 40 columns, where the row leaves it 21 cells: the drawn image stays 16x8 |
-| 16x8 | 16x8 | Sized, right image: the source scales to 16 by 16 pixels and fills the box |
-| 32x16 (`Boxed`) | 32x16 | The same box as the placeholder; the label wraps within it at 30 cells, rows past the box height are cut, and the last visible row ends in `…` (owner decision, 2026-10-18) |
+| Proposal               | Result | Rule                                                                                                                                                                        |
+| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil              | 64x32  | Natural size: one cell per pixel column and two pixel rows per cell                                                                                                         |
+| nil x nil, `maxRows` 8 | 16x8   | `maxRows` caps the height at 8 rows (16 pixel rows), and the width narrows to 16 to keep the aspect ratio                                                                   |
+| 32x16 (tight)          | 32x16  | The Anatomy box: the source scales to 32 by 32 pixels and fills the box exactly                                                                                             |
+| 0x0 (under-minimum)    | 0x0    | Layout reserves the proposed box; the drawn width floors at one cell, as in Minimum, and the empty region clips it                                                          |
+| 80x16 (over-maximum)   | 80x16  | Layout reserves the proposed box; the image fits by height to 32x16, and the spare 48 columns stay blank                                                                    |
+| 32 x nil, `maxRows` 8  | 32x8   | Sized, left image at 80 columns: the 32-cell width is reserved, and the drawn image narrows to 16x8 (owner decision, 2026-10-10)                                            |
+| 21 x nil, `maxRows` 8  | 21x8   | Sized, left image at 40 columns, where the row leaves it 21 cells: the drawn image stays 16x8                                                                               |
+| 16x8                   | 16x8   | Sized, right image: the source scales to 16 by 16 pixels and fills the box                                                                                                  |
+| 32x16 (`Boxed`)        | 32x16  | The same box as the placeholder; the label wraps within it at 30 cells, rows past the box height are cut, and the last visible row ends in `…` (owner decision, 2026-10-18) |
 
 ## Environment
 
@@ -412,6 +412,7 @@ Schema: [README](../../design.md#requirements-list). Each entry traces to a call
 Follows the [degradation ladder](../tokens.md#degradation-ladder). Without an image protocol the logo is drawn as half-block cells. In the ASCII-only set ink cells draw `#`, and the placeholder fill draws `.` in place of `░`, the lightest glyph, so `Loading…` or the label stands out (owner decision, 2026-10-18).
 
 - 16-colour: each pixel takes the nearest indexed colour, and each half-block cell keeps its top pixel as foreground and bottom pixel as background (owner decision, 2026-10-10).
+
 - `NO_COLOR`: Image draws density art in its box instead of the pixels (owner decision, 2026-10-10). Each cell takes the glyph from a ten-step ramp, a space followed by `.:-=+*#%@`, whose ink matches the cell's brightness: blank for background or transparent pixels, `@` for full ink, on a dark scheme (owner decision, 2026-10-18). On a light scheme the ramp inverts, so dark cells take dense glyphs (owner decision, 2026-10-19; [bars and ramps](../tokens.md#bars-and-ramps)). A bright disc at 14x6 reads as:
 
   ```text

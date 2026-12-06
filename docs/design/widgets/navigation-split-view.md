@@ -24,7 +24,7 @@ No surveyed TUI framework ships a navigation container -- every ecosystem hand-r
 - Charm: no container in bubbles/lipgloss; crush hard-drops its sidebar below 120x30 (`crush/internal/ui/model/ui.go`), soft-serve names the `ActiveBorderColor`/`InactiveBorderColor` pair (`pkg/ui/styles/styles.go`), gh-dash binds pane toggles to plain keys surfaced via `bubbles/help` (`internal/tui/keys/keys.go`). Copy hard tier breakpoints and key-bound toggles; reject any clickable pane chrome -- none exists in the ecosystem.
 - OpenTUI (`sst/opentui`, used by hunk): copy `focusedBorderColor` + `hasFocusedDescendant` ancestor cascade (`renderables/Box.ts`, `Renderable.ts`) -- the same shape as Tessera's delegated focus appearance. hunk toggles its sidebar with the bare key `s` via a View-menu checkbox and renders no pane titlebars and no close `X` anywhere; copy that restraint. Reject hunk's _absence_ of a pane focus signal -- it gets away with one linear selection stream; a multi-column container does not.
 - herdr ([`herdrdev/herdr`](https://github.com/herdrdev/herdr), v0.8.0 `Cargo.toml`: `ratatui = "0.30"`) -- the model-selector UI that prompted this review is a ratatui app, not OpenTUI; further evidence that pane composition and chrome are hand-rolled app conventions on top of bare layout splits, not framework containers.
-- Apple SwiftUI [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigationsplitview) -- copy two/three-column construction, the `columnVisibility` and `preferredCompactColumn` bindings, compact single-column replacement, and the `navigationSplitViewColumnWidth(min:ideal:max:)` shape for per-column width bounds. Reject automatic "useful column" inference, `NavigationStack`/`NavigationLink`, and toolbar injection. Naming departs deliberately: Tessera's wide primary surface is `content` and its optional trailing column is `inspector` (Apple's separate [inspector presentation](<https://developer.apple.com/documentation/swiftui/view/inspector(ispresented:content:)>)); SwiftUI's `detail` name is rejected (see Decisions).
+- Apple SwiftUI [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigationsplitview) -- copy two/three-column construction, the `columnVisibility` and `preferredCompactColumn` bindings, compact single-column replacement, and the `navigationSplitViewColumnWidth(min:ideal:max:)` shape for per-column width bounds. Reject automatic "useful column" inference, `NavigationStack`/`NavigationLink`, and toolbar injection. Naming departs deliberately: Tessera's wide primary surface is `content` and its optional trailing column is `inspector` (Apple's separate [inspector presentation](https://developer.apple.com/documentation/swiftui/view/inspector(ispresented:content:))); SwiftUI's `detail` name is rejected (see Decisions).
 - Apple AppKit [`NSSplitViewController`](https://developer.apple.com/documentation/appkit/nssplitviewcontroller) -- copy sidebar/inspector terminology. Reject controller child ownership, Auto Layout, lazy loading, divider delegation, and animated collapse.
 - omp2's settings screen is the nearest counterpart, per the [translation key](../translation-key.md): a round `box` whose body puts a fixed-width section sidebar and the settings list side by side around a vertical `hr` ([settings.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1771-L1796)). While the user searches, it drops the sidebar and shows the list alone. Copy the sidebar-plus-content composition: per-column width bounds forward to SplitView pane sizing (keys B2, G5), and the `hr` is SplitView's `light` divider (key K7). omp2 has no tiers, visibility binding, or inspector, and its search swap is app recomposition, as Desktop replacement is here.
 
@@ -261,16 +261,16 @@ Callouts (23x10, 0-based):
 
 ## Draft state model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| column visibility | Binding | `NavigationSplitViewVisibility` | app-owned; recomputes rendered columns on every update; standard tier enforces side mutual exclusivity when resolving, without writing back |
-| preferred compact column | Binding | `NavigationSplitViewColumn` | app-owned; an unavailable preference falls back by semantic order without mutating the binding |
-| available columns | derived | `Set<NavigationSplitViewColumn>` | recomputes from supplied closures; inspector is absent for two-column construction |
-| presentation tier | derived | `regular`, `standard`, `compact`, or `guard` | recomputes from proposal against app-configurable breakpoints; defaults: guard when `W < 23` or `H < 10`, otherwise regular `W >= 73`, standard `48...72`, or compact `23...47` |
-| rendered columns | derived | `[NavigationSplitViewColumn]` | recomputes from availability, visibility, tier, and compact preference |
-| tier focus continuity | derived | `FocusID?` | when a tier or visibility change hides the column containing the focused descendant, choose the first focusable descendant of the next rendered column, then the previous, otherwise nil; business bindings never mutate |
-| divider styling | Environment | `divider.light`, `divider.ascii` | `SplitView` resolves every regular or standard render |
-| column focus emphasis | Environment | the [Focus](../tokens.md#focus) rules, `selection.inactive` | children and app-hosted delegated focus appearance resolve per render; the container paints no emphasis of its own |
+| State                    | Owner       | Type                                                        | Reset or clamp rule                                                                                                                                                                                                      |
+| ------------------------ | ----------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| column visibility        | Binding     | `NavigationSplitViewVisibility`                             | app-owned; recomputes rendered columns on every update; standard tier enforces side mutual exclusivity when resolving, without writing back                                                                              |
+| preferred compact column | Binding     | `NavigationSplitViewColumn`                                 | app-owned; an unavailable preference falls back by semantic order without mutating the binding                                                                                                                           |
+| available columns        | derived     | `Set<NavigationSplitViewColumn>`                            | recomputes from supplied closures; inspector is absent for two-column construction                                                                                                                                       |
+| presentation tier        | derived     | `regular`, `standard`, `compact`, or `guard`                | recomputes from proposal against app-configurable breakpoints; defaults: guard when `W < 23` or `H < 10`, otherwise regular `W >= 73`, standard `48...72`, or compact `23...47`                                          |
+| rendered columns         | derived     | `[NavigationSplitViewColumn]`                               | recomputes from availability, visibility, tier, and compact preference                                                                                                                                                   |
+| tier focus continuity    | derived     | `FocusID?`                                                  | when a tier or visibility change hides the column containing the focused descendant, choose the first focusable descendant of the next rendered column, then the previous, otherwise nil; business bindings never mutate |
+| divider styling          | Environment | `divider.light`, `divider.ascii`                            | `SplitView` resolves every regular or standard render                                                                                                                                                                    |
+| column focus emphasis    | Environment | the [Focus](../tokens.md#focus) rules, `selection.inactive` | children and app-hosted delegated focus appearance resolve per render; the container paints no emphasis of its own                                                                                                       |
 
 The container exposes no control focus initializer arguments and installs no focusable chrome; its focus stops are entirely the supplied children plus `SplitView`'s divider handles. Business selection -- which sidebar row is chosen -- lives in the app's child `List` binding, never in this container. The container owns no ephemeral interaction state: an implementation must not mirror visibility, compact preference, focus, or selection into `NodeState` or `_ResponderView.ResponderState`.
 
@@ -278,23 +278,23 @@ The container exposes no control focus initializer arguments and installs no foc
 
 The container defines and consumes no keys. Column toggles are app keybindings that write the visibility or compact-preference binding (an app may bind `s` and `i` and surface them in its [KeyLegend](key-legend.md), key E8). A sidebar `List`'s Up/Down selection writes -- and the content recomposition they trigger -- are ordinary child-binding behavior, not container delegation. The rows below document delegation, not container behavior.
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Tab | any focused descendant | left to the app's `.onKey(.tab)` traversal over shown columns and divider handles (key E4); the container adds no stops of its own | no |
-| Shift-Tab | any focused descendant | left to the app's reverse traversal (key E4); the container adds no stops of its own | no |
-| Left | focused divider handle | `SplitView` keyboard resize per its own key table | no |
-| Right | focused divider handle | `SplitView` keyboard resize per its own key table | no |
+| Key       | Precondition           | Effect                                                                                                                             | Consumed |
+| --------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Tab       | any focused descendant | left to the app's `.onKey(.tab)` traversal over shown columns and divider handles (key E4); the container adds no stops of its own | no       |
+| Shift-Tab | any focused descendant | left to the app's reverse traversal (key E4); the container adds no stops of its own                                               | no       |
+| Left      | focused divider handle | `SplitView` keyboard resize per its own key table                                                                                  | no       |
+| Right     | focused divider handle | `SplitView` keyboard resize per its own key table                                                                                  | no       |
 
 ## Draft mouse table
 
 Slice 5 supplies click-to-focus. The container installs no pointer handlers; `SplitView` owns divider drag, and clicks route to the children under the pointer.
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| drag | leading divider | tier is regular or standard | delegates to `SplitView`; content keeps `layoutPriority(1)`, sides default 0 | yes |
-| drag | trailing divider | tier is regular | delegates to `SplitView`; content keeps `layoutPriority(1)`, sides default 0 | yes |
-| click | content column | Slice 5 click-to-focus landed | routes to the clicked child responder; the container adds no handler | no |
-| wheel | content column | child viewport under pointer | routes to child viewports; boundary events bubble past the container untouched | no |
+| Event | Region           | Precondition                  | Effect                                                                         | Consumed |
+| ----- | ---------------- | ----------------------------- | ------------------------------------------------------------------------------ | -------- |
+| drag  | leading divider  | tier is regular or standard   | delegates to `SplitView`; content keeps `layoutPriority(1)`, sides default 0   | yes      |
+| drag  | trailing divider | tier is regular               | delegates to `SplitView`; content keeps `layoutPriority(1)`, sides default 0   | yes      |
+| click | content column   | Slice 5 click-to-focus landed | routes to the clicked child responder; the container adds no handler           | no       |
+| wheel | content column   | child viewport under pointer  | routes to child viewports; boundary events bubble past the container untouched | no       |
 
 ## Sizing
 
@@ -302,15 +302,15 @@ The container is greedy when proposed. Regular and standard allocation, clipping
 
 Per-column width bounds are app-declared: a `columnWidth(min:ideal:max:)`-style per-column declaration forwards into `SplitView` pane sizing (minimum/requested-ideal/maximum), so column geometry, clamping, and drag negotiation stay in `SplitView`'s one solver. An undeclared width uses `SplitView`'s defaults; whether an undeclared minimum should instead derive from the column child's minimum intrinsic width is an open question below.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 80x24 | anatomy sample ideal is column ideals plus dividers, per `SplitView` |
-| 80 x 24 | 80x24 | regular fit fills and composes up to three columns through `SplitView` |
-| 60 x 16 | 60x16 | standard fit fills the content column plus at most one side column |
-| 40 x 16 | 40x16 | compact fit fills with exactly one rendered column |
-| 23 x 10 | 23x10 | declared compact floor fills with the preferred available column |
-| 22 x 10 | 22x10 | guard fills safely and requests a larger viewport without hidden column state |
-| 200 x 50 | 200x50 | no layout maximum; it fills and gives surplus to children through `SplitView` |
+| Proposal  | Result | Rule                                                                          |
+| --------- | ------ | ----------------------------------------------------------------------------- |
+| nil x nil | 80x24  | anatomy sample ideal is column ideals plus dividers, per `SplitView`          |
+| 80 x 24   | 80x24  | regular fit fills and composes up to three columns through `SplitView`        |
+| 60 x 16   | 60x16  | standard fit fills the content column plus at most one side column            |
+| 40 x 16   | 40x16  | compact fit fills with exactly one rendered column                            |
+| 23 x 10   | 23x10  | declared compact floor fills with the preferred available column              |
+| 22 x 10   | 22x10  | guard fills safely and requests a larger viewport without hidden column state |
+| 200 x 50  | 200x50 | no layout maximum; it fills and gives surplus to children through `SplitView` |
 
 ## Environment
 

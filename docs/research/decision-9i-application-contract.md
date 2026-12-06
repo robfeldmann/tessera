@@ -66,19 +66,19 @@ The spike does not prove the real headless path (`TerminalSession` over `InMemor
 
 ### Comparison
 
-| Question | A `HeadlessApp` | B Phase 5 scene | C closure value | D `Application`, moved in Phase 5 | E `Application` in a product module now |
-| --- | --- | --- | --- | --- | --- |
-| One way across Phase 4 and 5 | No: Phase 5's sketch is a second contract | Yes, from Phase 5 | No, unless Phase 5 also hosts closures | Yes: Phase 5 hosts the same protocol | Yes |
-| Phase 4 → 5 without breaking adopters | No: re-adopt the scene | n/a | Adapter needed [INFERENCE] | Yes (result 7) | Yes, no move |
-| What demos need now | Yes | No: nothing to drive until Phase 5 is built | Yes | Yes | Yes |
-| Input | Every event, with disposition | `EventResponder`, separate protocol | `apply` closure | Each `.ignored` event (slice 4, line 49) | as D |
-| Resize | Host, then `apply` | Unspecified | as D | Host resizes the graph, then `apply(.resize)` | as D |
-| Time | Host's environment clock | "Injected clocks", open | as D | Host's environment clock; app timers are a Phase 5 addition | as D |
-| Quit | Host quit key (`q`) steals a key from apps | Unspecified | A closure flag | `isFinished`, the app's call | as D |
-| Fixtures for app tests | No: `init()` requirement | Unspecified | Yes | Yes: registry factories (result 1) | as D |
-| Compiles today | Yes | No (result 3) | Yes [INFERENCE] | Yes (results 1-2) | Yes [INFERENCE] |
-| Main-actor apps | Silent race (result 5; A has the same isolation shape as the probe) | Host cannot draw (result 4) | Untested | Compile error (result 6) | as D |
-| Public API forced into product modules in Phase 4 | None | `TesseraRuntime` now, with no production host | None | None | `TesseraRuntime` or `TesseraCore` now, with only the test host |
+| Question                                          | A `HeadlessApp`                                                     | B Phase 5 scene                               | C closure value                        | D `Application`, moved in Phase 5                           | E `Application` in a product module now                        |
+| ------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------- |
+| One way across Phase 4 and 5                      | No: Phase 5's sketch is a second contract                           | Yes, from Phase 5                             | No, unless Phase 5 also hosts closures | Yes: Phase 5 hosts the same protocol                        | Yes                                                            |
+| Phase 4 → 5 without breaking adopters             | No: re-adopt the scene                                              | n/a                                           | Adapter needed [INFERENCE]             | Yes (result 7)                                              | Yes, no move                                                   |
+| What demos need now                               | Yes                                                                 | No: nothing to drive until Phase 5 is built   | Yes                                    | Yes                                                         | Yes                                                            |
+| Input                                             | Every event, with disposition                                       | `EventResponder`, separate protocol           | `apply` closure                        | Each `.ignored` event (slice 4, line 49)                    | as D                                                           |
+| Resize                                            | Host, then `apply`                                                  | Unspecified                                   | as D                                   | Host resizes the graph, then `apply(.resize)`               | as D                                                           |
+| Time                                              | Host's environment clock                                            | "Injected clocks", open                       | as D                                   | Host's environment clock; app timers are a Phase 5 addition | as D                                                           |
+| Quit                                              | Host quit key (`q`) steals a key from apps                          | Unspecified                                   | A closure flag                         | `isFinished`, the app's call                                | as D                                                           |
+| Fixtures for app tests                            | No: `init()` requirement                                            | Unspecified                                   | Yes                                    | Yes: registry factories (result 1)                          | as D                                                           |
+| Compiles today                                    | Yes                                                                 | No (result 3)                                 | Yes [INFERENCE]                        | Yes (results 1-2)                                           | Yes [INFERENCE]                                                |
+| Main-actor apps                                   | Silent race (result 5; A has the same isolation shape as the probe) | Host cannot draw (result 4)                   | Untested                               | Compile error (result 6)                                    | as D                                                           |
+| Public API forced into product modules in Phase 4 | None                                                                | `TesseraRuntime` now, with no production host | None                                   | None                                                        | `TesseraRuntime` or `TesseraCore` now, with only the test host |
 
 ## Recommendation
 

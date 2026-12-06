@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Proposed module and file layout"
+description: Proposed module and file layout
 ---
 
 # Proposed module and file layout

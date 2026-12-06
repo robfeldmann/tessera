@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Identity model"
+description: Identity model
 ---
 
 # Identity model

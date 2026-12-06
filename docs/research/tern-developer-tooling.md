@@ -53,13 +53,13 @@ Subcommand help is incomplete. `tern shot --help` exits 2 with `set STENCIL_FIXT
 
 ## 2. Entry points
 
-| Form | Help | Observed |
-| --- | --- | --- |
-| `tern shot SCENARIO... --out DIR --flat --size WxH --theme both` | dev:8-14 | Writes `NAME.png` and `NAME.layout.json`, then `NAME-dark.png` and its layout, and exits. `--size 800x600` became `800x600@2`, giving 1600x1200 PNGs. |
-| `tern serve --control EP --out DIR` | dev:15-16 | Prints `tern: control on <sock>`, then ``tern: serving (`tern ctl quit` stops)``. Stdout is a transcript: `> cmd`, then `< reply`. |
-| `tern ctl --control EP COMMAND...` | dev:17-18 | One JSON object on stdout. |
-| `tern ctl --control EP --file SCENARIO` | dev:19-20 | Echoes `> cmd` and `< {ok}` per line. Only the success path was observed. |
-| `tern --control EP` | dev:4 | A real window that answers `ctl`. `ternbook window` uses it (`ternbook:src/ternbook/window.py:108-142`). Not run here. |
+| Form                                                             | Help      | Observed                                                                                                                                              |
+| ---------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tern shot SCENARIO... --out DIR --flat --size WxH --theme both` | dev:8-14  | Writes `NAME.png` and `NAME.layout.json`, then `NAME-dark.png` and its layout, and exits. `--size 800x600` became `800x600@2`, giving 1600x1200 PNGs. |
+| `tern serve --control EP --out DIR`                              | dev:15-16 | Prints `tern: control on <sock>`, then ``tern: serving (`tern ctl quit` stops)``. Stdout is a transcript: `> cmd`, then `< reply`.                    |
+| `tern ctl --control EP COMMAND...`                               | dev:17-18 | One JSON object on stdout.                                                                                                                            |
+| `tern ctl --control EP --file SCENARIO`                          | dev:19-20 | Echoes `> cmd` and `< {ok}` per line. Only the success path was observed.                                                                             |
+| `tern --control EP`                                              | dev:4     | A real window that answers `ctl`. `ternbook window` uses it (`ternbook:src/ternbook/window.py:108-142`). Not run here.                                |
 
 With no server, `ctl` prints plain text and exits 1:
 
@@ -76,20 +76,20 @@ A clean `quit` removes the socket file (observed: the path was gone after `{"ok"
 - **Readiness.** `ready` waits for every visible pane's prompt (dev:91). `expect TEXT` waits in real time for a grid row (dev:99-100). `files wait` (dev:321), `file wait` (dev:347), and `screen wait` (dev:387) each settle one subsystem. A raw `wait N` is real milliseconds in Ternbook's live path (`shots.py:297-298`).
 - **World domains** (line ranges from `tern help dev`; `account`, `cloud`, `carly`, and `plugins` spot-checked at 742, 764, 785, 805):
 
-| Domain | Lines | Examples |
-| --- | --- | --- |
-| Readiness | 90-101 | `ready`, `git-read`, `link-read`, `run`, `expect`, `completing` |
-| Panes, tabs, sessions | 102-132, 169-206 | `split`, `focus`, `tab`, `palette`, `session`, `move-pane` |
-| Style, fonts | 114-131, 162-178 | `font`, `theme`, `style`, `layout`, `decorations` |
-| Alerts, park, melt | 133-168 | `alert`, `inbox`, `peek`, `park`, `gpu-hang` |
-| Remote hosts | 207-239 | `remote` link states, identity, setup, rtt |
-| Preferences, phone | 240-259 | `prefs [page]`, `prefs search`, `phone` |
-| Media, pip | 260-294 | `surface-play`, `feed`, `browser`, `pip` |
-| Files, file blocks | 295-357 | `files`, `file open`, `file wait` |
-| Git, screen, procs | 358-427 | `git open fixture`, `git select`, `screen click` |
-| SQLite, notebook, board, canvas, profile | 428-741 | block command families |
-| Account, update, cloud | 742-771 | `account`, `update`, `cloud` states |
-| Carly, plugins | 772-811 | `carly tool <name> <args>`, `carly lua <code>`, `plugins run` |
+| Domain                                   | Lines            | Examples                                                        |
+| ---------------------------------------- | ---------------- | --------------------------------------------------------------- |
+| Readiness                                | 90-101           | `ready`, `git-read`, `link-read`, `run`, `expect`, `completing` |
+| Panes, tabs, sessions                    | 102-132, 169-206 | `split`, `focus`, `tab`, `palette`, `session`, `move-pane`      |
+| Style, fonts                             | 114-131, 162-178 | `font`, `theme`, `style`, `layout`, `decorations`               |
+| Alerts, park, melt                       | 133-168          | `alert`, `inbox`, `peek`, `park`, `gpu-hang`                    |
+| Remote hosts                             | 207-239          | `remote` link states, identity, setup, rtt                      |
+| Preferences, phone                       | 240-259          | `prefs [page]`, `prefs search`, `phone`                         |
+| Media, pip                               | 260-294          | `surface-play`, `feed`, `browser`, `pip`                        |
+| Files, file blocks                       | 295-357          | `files`, `file open`, `file wait`                               |
+| Git, screen, procs                       | 358-427          | `git open fixture`, `git select`, `screen click`                |
+| SQLite, notebook, board, canvas, profile | 428-741          | block command families                                          |
+| Account, update, cloud                   | 742-771          | `account`, `update`, `cloud` states                             |
+| Carly, plugins                           | 772-811          | `carly tool <name> <args>`, `carly lua <code>`, `plugins run`   |
 
 - **Corpus.** `scenarios/git/` has 19 files and 346 command lines. First words: `git` 132, `key` 92, `shot` 48, `close` 20, `focus` 19, `wait` 15, `files` 15, `type` 4, `run` 1. Nine files carry `# render: live`.
 - **Example.** `scenarios/git/task-push.txt` is `# render: live`, then `git open fixture`, `git wait`, `focus left`, `close`, `files hide`, fourteen `key Tab` lines, `shot task-push-focused`, `key Space`, `wait 2500`, `git wait`, and `shot task-push-done`. Its sidecar crops the shots to the toolbar (`scenarios/git/task-push.shots.toml:3`): `crop = ['button\.gb-tb-branch$', { match = 'div\.gb-tb-root>div\.gb-grp$', nth = 1 }]`.
@@ -196,15 +196,15 @@ Recorded output: `data/tern/0.9.0/coverage/git.json` covers 28 screens, with lev
 
 ## 9. Ternbook commands, JSON, and errors
 
-| Command | Does | Source |
-| --- | --- | --- |
-| `doctor` | Reads `tern --version` and the snapshot; exits 1 if Tern is missing | `cli.py:140-195` |
-| `capture` | Writes `data/tern/<version>/` from an isolated session | `cli.py:198-240` |
-| `coverage` | Writes `data/tern/<version>/coverage/<chapter>.json` | `cli.py:357-467` |
-| `reference` | Generates chapter pages from the snapshot | `cli.py:470-544` |
-| `shots` | Renders, labels, crops, and places light and dark PNGs | `cli.py:547-626` |
-| `feedback` | Lists feedback items and the pages citing them | `cli.py:292-340` |
-| `window` | Opens the isolated window and prints its socket | `cli.py:243-289` |
+| Command     | Does                                                                | Source           |
+| ----------- | ------------------------------------------------------------------- | ---------------- |
+| `doctor`    | Reads `tern --version` and the snapshot; exits 1 if Tern is missing | `cli.py:140-195` |
+| `capture`   | Writes `data/tern/<version>/` from an isolated session              | `cli.py:198-240` |
+| `coverage`  | Writes `data/tern/<version>/coverage/<chapter>.json`                | `cli.py:357-467` |
+| `reference` | Generates chapter pages from the snapshot                           | `cli.py:470-544` |
+| `shots`     | Renders, labels, crops, and places light and dark PNGs              | `cli.py:547-626` |
+| `feedback`  | Lists feedback items and the pages citing them                      | `cli.py:292-340` |
+| `window`    | Opens the isolated window and prints its socket                     | `cli.py:243-289` |
 
 `--json` output: `shots` gives `placed` and `errors`; `coverage` gives `chapters` and `errors`; `reference` gives `pages` and `errors` (`cli.py:453`, `:535`, `:623-625`). Each error is `{"scenario","shot","error"}`, built by `_failure_records` (`cli.py:83-91`).
 

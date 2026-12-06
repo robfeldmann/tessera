@@ -128,25 +128,25 @@ On a `Text`, the attribute modifiers return `Text` and set the attributes of sty
 
 Style modifiers are layout-transparent. The examples use a child with a 4x1 ideal and minimum, so each modifier reports the child's result unchanged.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 4x1 | Reports the child's unconstrained ideal without wrapper contribution. |
-| 4x1 | 4x1 | Tight fit passes the proposal and the child result through unchanged. |
-| 2x1 | 4x1 | Under-minimum reports the child's minimum unchanged; the parent clips. |
-| 8x1 | 4x1 | Over-maximum preserves the child's ideal; wrapper leaves slack alone. |
+| Proposal  | Result | Rule                                                                   |
+| --------- | ------ | ---------------------------------------------------------------------- |
+| nil x nil | 4x1    | Reports the child's unconstrained ideal without wrapper contribution.  |
+| 4x1       | 4x1    | Tight fit passes the proposal and the child result through unchanged.  |
+| 2x1       | 4x1    | Under-minimum reports the child's minimum unchanged; the parent clips. |
+| 8x1       | 4x1    | Over-maximum preserves the child's ideal; wrapper leaves slack alone.  |
 
 `.background(Color)` fills only the child result's final allocated region after layout. It is clipped to those bounds and never changes the reported size.
 
 ## Environment
 
-| Value | Source | Default | Effect |
-| --- | --- | --- | --- |
-| `defaultStyle` | `EnvironmentValues` | resolved `primary` complete `Style` | supplies inherited attributes to the subtree |
-| `primary` | [text roles](../tokens.md#text-roles) | token-defined complete `Style` | ordinary inherited presentation |
-| `secondary` | [text roles](../tokens.md#text-roles) | token-defined complete `Style` | supporting presentation when selected by a control |
-| `accent` | [hue roles](../tokens.md#hue-roles) | token-defined complete `Style` | emphasized presentation when selected by a control |
-| `disabled` | [text roles](../tokens.md#text-roles) | token-defined complete `Style` | disabled presentation when selected by a control |
-| `destructive` | [hue roles](../tokens.md#hue-roles) | token-defined complete `Style` | destructive presentation when selected by a control |
+| Value          | Source                                | Default                             | Effect                                              |
+| -------------- | ------------------------------------- | ----------------------------------- | --------------------------------------------------- |
+| `defaultStyle` | `EnvironmentValues`                   | resolved `primary` complete `Style` | supplies inherited attributes to the subtree        |
+| `primary`      | [text roles](../tokens.md#text-roles) | token-defined complete `Style`      | ordinary inherited presentation                     |
+| `secondary`    | [text roles](../tokens.md#text-roles) | token-defined complete `Style`      | supporting presentation when selected by a control  |
+| `accent`       | [hue roles](../tokens.md#hue-roles)   | token-defined complete `Style`      | emphasized presentation when selected by a control  |
+| `disabled`     | [text roles](../tokens.md#text-roles) | token-defined complete `Style`      | disabled presentation when selected by a control    |
+| `destructive`  | [hue roles](../tokens.md#hue-roles)   | token-defined complete `Style`      | destructive presentation when selected by a control |
 
 Every [role](../tokens.md#roles) is a complete `Style` value resolved through the environment (key J1); the rows above are the ones this doc's examples and controls name. An app overrides a role for a subtree, and `.tint(_:)` overrides `accent` ([overrides](../tokens.md#overrides)). Controls consume the resolved role; they never reconstruct its colors or attributes.
 

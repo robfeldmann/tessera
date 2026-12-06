@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 12: Runtime protocol control"
+description: 'Slice 12: Runtime protocol control'
 ---
 
 # Slice 12: Runtime protocol control

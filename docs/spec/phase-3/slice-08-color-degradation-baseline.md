@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 8: Color degradation baseline"
+description: 'Slice 8: Color degradation baseline'
 ---
 
 # Slice 8: Color degradation baseline

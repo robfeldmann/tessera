@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 2: ANSI Encoder"
+description: 'Slice 2: ANSI Encoder'
 ---
 
 # Slice 2: ANSI Encoder
@@ -76,6 +76,7 @@ public struct SequenceWriter {
 **My recommendation: Option A.** Reasons:
 
 1. **The renderer wants to compose sequences as data, not effects.** A damage-tracking renderer in slice 4 will build up a `[ControlSequence]` representing "what changed this frame" before emitting bytes. That's natural with an enum, awkward with free functions, and a category error with a builder.
+
 2. **Equatable enum cases make tests legible.**
 
    ```swift
@@ -89,6 +90,7 @@ public struct SequenceWriter {
    That reads beautifully. Comparing byte arrays in tests is much worse.
 
 3. **Exhaustive `switch` in the encoder.** When you add a new sequence in Phase 3 (Kitty keyboard, say), the compiler tells you exactly where to handle it. Free functions silently let you forget.
+
 4. **It mirrors how every mature terminal library models this** — Ratatui's `Command`, crossterm's `Command`, vty libraries' opcodes. It's the load-bearing abstraction in this domain.
 
 The one downside is allocation: building `[ControlSequence]` per frame is more allocation than streaming directly to a byte buffer. Premature concern. If profiling later shows it matters, you can add a streaming fast-path alongside without breaking the enum API.
@@ -292,9 +294,7 @@ Roughly another couple of evenings of work. Most of it is mechanical; the design
 > - Ratatui does not currently emit synchronized output (DEC 2026) sequences. The `CrosstermBackend::draw` method (`ratatui-crossterm/src/lib.rs`, line 232) queues commands directly without wrapping in `DEC private mode 2026`. This is a known gap — crossterm itself has `EnableLineWrap`/`DisableLineWrap` but no sync output command in the versions Ratatui supports.
 
 1. **Synchronized Output (DEC 2026) is in the Phase 2 catalog.** This is a relatively new mode — not all terminals support it, but the ones that do (Ghostty, iTerm2, Kitty, modern Alacritty, WezTerm) make a huge difference for flicker. Terminals that don't support it just ignore the sequence, so emitting it is always safe. The damage-tracking renderer in slice 4 will wrap every frame in `enterSynchronizedOutput`/`exitSynchronizedOutput`. Worth knowing now so the encoder API supports it.
-
 2. **`text(String)` as a case feels weird but is correct.** It lets a `[ControlSequence]` be a complete representation of a frame's output (styling + cursor moves + actual text content interleaved). The alternative — text is "outside" the encoder — fragments the model and makes the renderer ugly. Worth pushing back on if it bothers you, but I think it's the right call.
-
 3. **The `Color` type is going to be load-bearing across the whole stack** — `Style` will hold one, themes will produce them, view APIs will accept them. The shape we pin down here is hard to change later. The four-case design above (`default`, `ansi`, `indexed`, `rgb`) is what every serious terminal library converges on, but worth confirming you're happy with it before we move on.
 
----
+------------------------------------------------------------------------

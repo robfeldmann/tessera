@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 6: Terminal capability detection"
+description: 'Slice 6: Terminal capability detection'
 ---
 
 # Slice 6: Terminal capability detection

@@ -28,127 +28,127 @@ Most omp2 components keep their data inside themselves and hand it out through `
 
 IDs are stable, because docs cite them. The table gives each concept, its omp2 source at the pinned commit, and its Tessera form; the notes after it give each row's rule. Rows run by family: A construction and identity, B attributes, C events and actions, D state, E focus and keys, F pointer, G layout, H layering, I text, J theme and colour, K charset and glyphs, L motion, and M component behaviours. "Rejected" means Tessera deliberately has no counterpart; "Rejected for 1.0" means a catalog doc or owner decision defers it.
 
-| ID | omp2 concept | Source | Tessera form |
-| --- | --- | --- | --- |
-| A1 | `Component` trait | [component.rs:52][a1] | `View` or `LeafView` ([View][s-view], [leaf][s-leaf]) |
-| A2 | `Slot` identity | [component.rs:30][a2] | Structural identity ([identity][s-identity]) |
-| A3 | `Cached` memo | [component.rs:189][a3] | Reconciliation, invalidation ([invalidation][s-invalidation]) |
-| A4 | `dom!` macro | [macros/lib.rs:27][a4] | `@ViewBuilder` ([View][s-view]) |
-| A5 | Runtime markup | [markup.rs:1][a5] | Rejected |
-| A6 | `CustomElement` registry | [component.rs:1593][a6] | Rejected |
-| A7 | Child records, promoted children | [markup.rs:1334][a7], [boxed.rs:77][a7-2] | Row closures or child views ([View][s-view]) |
-| A8 | Imperative updates by id | [ui.rs:292][a8] | Rejected |
-| A9 | `when=` conditions | [vocab/lib.rs:108][a9] | `if` and `switch` in `@ViewBuilder` |
-| A10 | Value harvesting | [component.rs:164][a10], [ui.rs:1084][a10-2] | Rejected |
-| A11 | `UiContext` | [context.rs:751][a11] | `EnvironmentValues` ([environment][s-env]) |
-| B1 | `Prop` and `Props` | [vocab/lib.rs:20][b1], [props.rs:240][b1-2] | Parameter, modifier, or environment |
-| B2 | Sizing attributes | [vocab/lib.rs:31][b2] | `.frame`, `.flex` ([Frame][frame], [Flex][flex]) |
-| B3 | Padding attributes | [vocab/lib.rs:25][b3] | `.padding(_:)` ([Padding][padding]) |
-| B4 | Stack attributes | [vocab/lib.rs:23][b4], [vocab/lib.rs:65][b4-2] | Stack parameters, `Spacer`, `Divider` ([stacks][stacks]) |
-| B5 | Border chrome | [vocab/lib.rs:41][b5] | `.border`, `Box`, `Divider` ([Border][border], [Box][box], [Divider][divider]) |
-| B6 | Text attributes | [vocab/lib.rs:73][b6] | Style modifiers ([modifiers][style-mods], [chains][s-style]) |
-| B7 | Wrapping and truncation | [vocab/lib.rs:93][b7], [vocab/lib.rs:154][b7-2] | `.lineLimit`, `.truncationMode` ([Text][text], [wrap rules][wrap]) |
-| B8 | Row caps and overflow summary | [vocab/lib.rs:158][b8], [components/mod.rs:104][b8-2] | `.maxRows(_:)` ([code view][code-overflow], [Image][image]) |
-| B9 | `id` | [vocab/lib.rs:106][b9] | Rejected as an address |
-| B10 | `focus` | [vocab/lib.rs:208][b10], [component.rs:114][b10-2] | `.focusable(_:)` ([focus model][s-focus]) |
-| B11 | Content attributes | [vocab/lib.rs:116][b11], [vocab/lib.rs:180][b11-2] | Parameters and content modifiers |
-| B12 | Look and meaning selectors | [vocab/lib.rs:95][b12], [button.rs:16][b12-2] | Style modifier or parameter |
-| B13 | Gradients | [props.rs:32][b13], [component.rs:95][b13-2] | Rejected |
-| B14 | Pointer chrome | [vocab/lib.rs:204][b14] | Rejected |
-| B15 | `noselect` | [vocab/lib.rs:49][b15] | [Text selection][text-selection] |
-| B16 | `zone` | [vocab/lib.rs:51][b16] | Rejected |
-| C1 | `Flow` | [component.rs:41][c1] | `EventDisposition` ([leaf][s-leaf], [routing][s-route]) |
-| C2 | `UiEvent::Pressed(id)` | [input.rs:1837][c2] | `Button(action:)`, `.onTap` ([Button][button], [Slice 5][s-s5]) |
-| C3 | `UiEvent::Submit` | [input.rs:1833][c3] | The submitting control's action ([TextField][text-field]) |
-| C4 | `UiEvent::Cancel` | [input.rs:1835][c4], [ui.rs:785][c4-2] | Esc bubbles to the app ([routing][s-route]) |
-| C5 | `UiEvent::Highlighted` | [input.rs:1839][c5] | Rejected |
-| C6 | `UiEvent::Changed` | [input.rs:1846][c6] | A `Binding` write ([state model][s-state]) |
-| C7 | `UiEvent::Filtered` | [input.rs:1879][c7] | Rejected for 1.0 |
-| C8 | `UiEvent::TreeActivated` | [input.rs:1853][c8] | `onActivate:` closure ([List][list], [Table][table]) |
-| C9 | `UiEvent::TreeToggled` | [input.rs:1860][c9] | Expansion `Binding` write ([Outline][outline], [Section][section]) |
-| C10 | `UiEvent::TreeAction` | [input.rs:1870][c10] | Rejected for 1.0 |
-| C11 | `UiEvent::Copied` | [input.rs:1889][c11] | Rejected for 1.0 |
-| C12 | Pressable container | [col.rs:131][c12] | `Button` with a custom `label:` |
-| C13 | Two-step `confirm` | [button.rs:87][c13] | Rejected |
-| D1 | User-produced values | [checkbox.rs:42][d1], [tree.rs:130][d1-2] | A `Binding` ([state model][s-state]) |
-| D2 | Display data | [ui.rs:292][d2] | A plain initializer parameter |
-| D3 | Cursor indices | [select.rs:136][d3] | `NodeState`, or the selection binding |
-| D4 | Scroll position | [scroll.rs:12][d4], [scroll.rs:55][d4-2] | `NodeState` or an optional binding ([ScrollView][scroll-state]) |
-| D5 | Text-editing positions | [input.rs:42][d5] | `NodeState` ([TextField][text-field-state]) |
-| D6 | Edit history | [input.rs:18][d6] | Rejected for 1.0 |
-| D7 | Interaction in flight | [button.rs:28][d7], [form.rs:170][d7-2] | `NodeState` |
-| D8 | Uncommitted draft text | [select.rs:136][d8] | `NodeState` until commit |
-| D9 | Focus entry: `enter(forward)` | [component.rs:120][d9] | The cursor's reset rule |
-| D10 | Layout caches | [tree.rs:252][d10] | `derived` state ([README][readme-state]) |
-| E1 | Focus ring | [component.rs:114][e1] | `.focusable(_:)` ([focus model][s-focus]) |
-| E2 | `PaintCtx.focus` | [component.rs:1378][e2] | `isFocused`, `focus` role ([focus][t-focus], [border][focus-border]) |
-| E3 | `Component::key` | [component.rs:133][e3] | `handleEvent`, `.onKey` ([handlers][s-handlers], [Key table][readme-key]) |
-| E4 | `Ui::handle_key` fallback | [ui.rs:779][e4] | Rejected |
-| E5 | `Keymap` | [input.rs:1599][e5] | Rejected in the graph ([Slice 4][s-flags4]) |
-| E6 | `EventCtx` | [component.rs:1477][e6] | `ResponderContext` ([handlers][s-handlers]) |
-| E7 | Paste | [component.rs:150][e7] | Paste routed like a key ([routing][s-route], [contract][paste]) |
-| E8 | Key hints | [settings.rs:23][e8] | [KeyLegend][key-legend] |
-| E9 | Layer keyboard capture | [ui.rs:720][e9] | A focus scope ([focus scopes][s-focus-scope]) |
-| F1 | `HitTag` regions | [component.rs:1668][f1], [component.rs:138][f1-2] | Hit testing ([Slice 5][s-s5], [Mouse table][readme-mouse]) |
-| F2 | `HitTag::Scrollbar` | [component.rs:1685][f2] | Rejected |
-| F3 | `Mouse` gestures | [input.rs:1803][f3] | `.onTap`, `.onMouse` ([Slice 5][s-s5]) |
-| F4 | Hover: `PaintCtx.hover` | [component.rs:1380][f4] | Graph-owned, `derived` ([Slice 5][s-s5], [fill roles][t-fill]) |
-| F5 | Input modality | [component.rs:1385][f5] | Rejected |
-| F6 | Click focuses and activates | [input.rs:1806][f6] | Click-to-focus, then tap ([Slice 5][s-s5]) |
-| F7 | Wheel order | [input.rs:1818][f7] | Innermost scrollable moves ([cutover][s-cutover]) |
-| G1 | `measure` and `height` | [component.rs:74][g1] | `sizeThatFits(_:)` ([layout][s-layout], [leaf][s-leaf]) |
-| G2 | `place` | [component.rs:78][g2] | `placeSubviews` ([layout][s-layout]) |
-| G3 | Chrome outside content | [component.rs:84][g3], [component.rs:243][g3-2] | Wrapper modifiers ([decoration][s-decoration]) |
-| G4 | `paint` and `PaintCtx` | [component.rs:1368][g4] | `render` into a `RenderRegion` ([region][s-region]) |
-| G5 | Stack helpers, `grow` | [layout.rs:12][g5], [layout.rs:146][g5-2] | Stacks, `Spacer`, `Flex` ([stacks][stacks], [Flex][flex]) |
-| G6 | `wrap` rows | [row.rs:106][g6] | Flow layout ([fitting][s-fit]) |
-| G7 | Cross-axis stretch | [markup.rs:180][g7], [component.rs:110][g7-2] | Rejected as a container default |
-| G8 | Percent widths: `Dim::Pct` | [markup.rs:110][g8] | `.percentage(_:)` ([Flex][flex]) |
-| G9 | Column solving | [layout.rs:200][g9], [layout.rs:242][g9-2] | Table and Grid on Flex ([Slice 6][s-s6]) |
-| G10 | Width-dependent arrangement | [fact.rs:74][g10] | `ViewThatFits` ([fitting][s-fit]) |
-| G11 | Virtualized painting | [tree.rs:369][g11] | Visible rows only ([Outline][outline]) |
-| H1 | Overlay layers | [overlay.rs:1][h1], [overlay.rs:57][h1-2] | Rejected for 1.0 |
-| H2 | Nested scratch paint | [component.rs:1434][h2] | A translated `RenderRegion` ([ScrollView][s-scrollview]) |
-| H3 | Inline dropdowns | [form.rs:170][h3] | Picker menu in a host row ([Picker][picker-host]) |
-| I1 | `RichText` runs | [rich.rs:138][i1], [rich.rs:359][i1-2] | `Text + Text` ([styled runs][text-runs]) |
-| I2 | Rich-text pipeline | [rich.rs:686][i2] | Text wrapping ([wrapping][text-wrapping], [wrap rules][wrap]) |
-| I3 | `Truncate`, `TextWrap` | [markup.rs:156][i3] | `.truncationMode(_:)`, word wrap ([code view][code-view]) |
-| I4 | Width policy | [rich.rs:106][i4], [context.rs:763][i4-2] | Phase 2 grapheme widths ([Buffer][s-width]) |
-| I5 | Inline `<ico:name/>` | [markup.rs:1008][i5] | Icon run in running text ([Label][label-inline]) |
-| I6 | Bare text is Markdown | [markup.rs:29][i6] | `Markdown(_:)` ([Markdown][markdown]) |
-| I7 | Links | [vocab/lib.rs:176][i7], [markdown/mod.rs:127][i7-2] | `.link(URL)` ([decoration][s-decoration]) |
-| J1 | `Theme` | [context.rs:398][j1] | Semantic roles ([roles][t-roles], [plumbing][s-plumbing]) |
-| J2 | `Theme::for_appearance` | [context.rs:548][j2] | Rejected |
-| J3 | `Appearance` | [context.rs:371][j3] | `\.colorScheme` ([scheme][t-scheme]) |
-| J4 | Colour values | [markup.rs:35][j4], [props.rs:28][j4-2] | A role or a `Color` override ([overrides][t-overrides]) |
-| J5 | Tone names | [callout.rs:15][j5] | Hue roles ([hue roles][t-hue]) |
-| J6 | Contrast and depth helpers | [context.rs:490][j6] | Blend rules, tiers ([rules][t-blend], [tiers][t-tiers]) |
-| J7 | Named JSON palettes | [context.rs:771][j7] | Rejected |
-| K1 | `Charset` | [context.rs:38][k1] | `\.charset` ([charset][t-charset]) |
-| K2 | `Icon` catalog | [context.rs:71][k2] | `Label(_:icon:)` ([icons][t-icons], [Label][label]) |
-| K3 | Marks | [context.rs:98][k3], [context.rs:328][k3-2] | Marks and widget glyphs ([marks][t-marks]) |
-| K4 | Box glyphs: `Border` | [markup.rs:96][k4], [context.rs:82][k4-2] | `BorderStyle` ([border sets][t-borders]) |
-| K5 | `Charset::grid` | [context.rs:185][k5] | Table's `.grid` style ([Table][table]) |
-| K6 | `Charset::guides` | [context.rs:141][k6] | Outline's guides ([Outline][outline]) |
-| K7 | Rules and rails | [context.rs:158][k7], [context.rs:235][k7-2] | Divider glyphs, leading rail ([glyphs][t-dividers], [rail][leading-rail]) |
-| K8 | `Charset::scrollbar` | [context.rs:211][k8] | Indicator presets ([presets][t-scroll], [indicator][scroll-indicator]) |
-| K9 | `Charset::progress` | [context.rs:219][k9] | [Bars and ramps][t-bars] |
-| K10 | `pill_caps` | [context.rs:227][k10] | [Caps][t-caps] tokens |
-| K11 | Spinner frames | [context.rs:275][k11] | [Spinner][t-spinners] sets |
-| L1 | Presentation clock | [component.rs:1389][l1], [context.rs:780][l1-2] | Clock environment value ([motion][s-motion]) |
-| L2 | Wake scheduling | [component.rs:1453][l2], [ui.rs:449][l2-2] | Declared tick requirement ([motion][s-motion]) |
-| L3 | `Frames` | [anim.rs:209][l3] | `derived` frame index ([ProgressView][progress-state]) |
-| L4 | Tweens | [anim.rs:19][l4], [anim.rs:145][l4-2] | Rejected |
-| L5 | `Shimmer` | [anim.rs:252][l5] | A motion view (L1, L2) |
-| L6 | Reveal and `partial` | [anim.rs:325][l6], [vocab/lib.rs:226][l6-2] | Rejected for 1.0 |
-| M1 | Validation | [component.rs:104][m1], [form.rs:750][m1-2] | `.required`, `.pattern` ([Form][form-validation]) |
-| M2 | Fuzzy filtering | [select.rs:161][m2] | Rejected for 1.0 |
-| M3 | Syntax highlighting | [text.rs:517][m3] | Highlighter hook ([code view][code-hook], [roles][t-syntax]) |
-| M4 | Markdown rendering | [markdown.rs:16][m4] | `Markdown(_:)` ([Markdown][markdown]) |
-| M5 | Images, graphics tiers | [context.rs:735][m5], [vocab/lib.rs:104][m5-2] | Image's protocol tiers ([Image][image]) |
-| M6 | Value formatting | [number.rs:19][m6] | `FormatStyle` parameters ([Stepper][stepper]) |
-| M7 | Input `limit` | [input.rs:196][m7] | `.characterLimit(_:)` ([counter][text-field-counter]) |
-| M8 | `mask` | [vocab/lib.rs:146][m8] | The `secret` icon ([Form][form]) |
+| ID  | omp2 concept                     | Source                                                                                                                                                                                                                                                                                             | Tessera form                                                                                                                                                             |
+| --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A1  | `Component` trait                | [component.rs:52](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L52-L173)                                                                                                                                                          | `View` or `LeafView` ([View](../spec/phase-4/slice-01-tesseracore.md#the-view-protocol-and-builders), [leaf](../spec/phase-4/slice-01-tesseracore.md#the-leaf-seam))     |
+| A2  | `Slot` identity                  | [component.rs:30](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L30-L39)                                                                                                                                                           | Structural identity ([identity](../spec/phase-4/identity-model.md))                                                                                                      |
+| A3  | `Cached` memo                    | [component.rs:189](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L189-L212)                                                                                                                                                        | Reconciliation, invalidation ([invalidation](../spec/phase-4/slice-02-layout-protocol-and-stacks.md#invalidation-semantics-graph-wide-defined-here))                     |
+| A4  | `dom!` macro                     | [macros/lib.rs:27](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/macros/src/lib.rs#L27-L35)                                                                                                                                                             | `@ViewBuilder` ([View](../spec/phase-4/slice-01-tesseracore.md#the-view-protocol-and-builders))                                                                          |
+| A5  | Runtime markup                   | [markup.rs:1](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1-L13)                                                                                                                                                                   | Rejected                                                                                                                                                                 |
+| A6  | `CustomElement` registry         | [component.rs:1593](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1593-L1611)                                                                                                                                                     | Rejected                                                                                                                                                                 |
+| A7  | Child records, promoted children | [markup.rs:1334](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1334-L1336), [boxed.rs:77](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L77-L94)              | Row closures or child views ([View](../spec/phase-4/slice-01-tesseracore.md#the-view-protocol-and-builders))                                                             |
+| A8  | Imperative updates by id         | [ui.rs:292](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L292-L499)                                                                                                                                                                      | Rejected                                                                                                                                                                 |
+| A9  | `when=` conditions               | [vocab/lib.rs:108](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L108-L109)                                                                                                                                                            | `if` and `switch` in `@ViewBuilder`                                                                                                                                      |
+| A10 | Value harvesting                 | [component.rs:164](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L164-L167), [ui.rs:1084](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L1084-L1087)                      | Rejected                                                                                                                                                                 |
+| A11 | `UiContext`                      | [context.rs:751](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L751-L794)                                                                                                                                                            | `EnvironmentValues` ([environment](../spec/phase-4/slice-01-tesseracore.md#environment))                                                                                 |
+| B1  | `Prop` and `Props`               | [vocab/lib.rs:20](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L20-L231), [props.rs:240](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L240-L256)                         | Parameter, modifier, or environment                                                                                                                                      |
+| B2  | Sizing attributes                | [vocab/lib.rs:31](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L31-L40)                                                                                                                                                               | `.frame`, `.flex` ([Frame](primitives/frame.md), [Flex](primitives/flex.md))                                                                                             |
+| B3  | Padding attributes               | [vocab/lib.rs:25](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L25-L30)                                                                                                                                                               | `.padding(_:)` ([Padding](primitives/padding.md))                                                                                                                        |
+| B4  | Stack attributes                 | [vocab/lib.rs:23](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L23-L24), [vocab/lib.rs:65](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L65-L72)                         | Stack parameters, `Spacer`, `Divider` ([stacks](primitives/stacks.md))                                                                                                   |
+| B5  | Border chrome                    | [vocab/lib.rs:41](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L41-L62)                                                                                                                                                               | `.border`, `Box`, `Divider` ([Border](primitives/border.md), [Box](primitives/box.md), [Divider](primitives/divider.md))                                                 |
+| B6  | Text attributes                  | [vocab/lib.rs:73](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L73-L101)                                                                                                                                                              | Style modifiers ([modifiers](primitives/style-modifiers.md), [chains](../spec/phase-4/slice-03-styling-and-decoration.md#style-chains-and-inheritance))                  |
+| B7  | Wrapping and truncation          | [vocab/lib.rs:93](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L93-L103), [vocab/lib.rs:154](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L154-L161)                     | `.lineLimit`, `.truncationMode` ([Text](primitives/text.md), [wrap rules](../design.md#wrap-and-truncation))                                                             |
+| B8  | Row caps and overflow summary    | [vocab/lib.rs:158](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L158-L159), [components/mod.rs:104](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/mod.rs#L104-L138)     | `.maxRows(_:)` ([code view](widgets/code-view.md#overflow-footer), [Image](widgets/image.md))                                                                            |
+| B9  | `id`                             | [vocab/lib.rs:106](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L106-L107)                                                                                                                                                            | Rejected as an address                                                                                                                                                   |
+| B10 | `focus`                          | [vocab/lib.rs:208](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L208-L209), [component.rs:114](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L114-L119)               | `.focusable(_:)` ([focus model](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model))                                                                          |
+| B11 | Content attributes               | [vocab/lib.rs:116](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L116-L135), [vocab/lib.rs:180](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L180-L191)                   | Parameters and content modifiers                                                                                                                                         |
+| B12 | Look and meaning selectors       | [vocab/lib.rs:95](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L95-L96), [button.rs:16](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L16-L25)                | Style modifier or parameter                                                                                                                                              |
+| B13 | Gradients                        | [props.rs:32](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L32-L33), [component.rs:95](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L95-L103)                        | Rejected                                                                                                                                                                 |
+| B14 | Pointer chrome                   | [vocab/lib.rs:204](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L204-L207)                                                                                                                                                            | Rejected                                                                                                                                                                 |
+| B15 | `noselect`                       | [vocab/lib.rs:49](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L49-L50)                                                                                                                                                               | [Text selection](primitives/text-selection.md)                                                                                                                           |
+| B16 | `zone`                           | [vocab/lib.rs:51](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L51-L52)                                                                                                                                                               | Rejected                                                                                                                                                                 |
+| C1  | `Flow`                           | [component.rs:41](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L41-L50)                                                                                                                                                           | `EventDisposition` ([leaf](../spec/phase-4/slice-01-tesseracore.md#the-leaf-seam), [routing](../spec/phase-4/slice-04-focus-and-key-routing.md#event-routing-normative)) |
+| C2  | `UiEvent::Pressed(id)`           | [input.rs:1837](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1837-L1838)                                                                                                                                                             | `Button(action:)`, `.onTap` ([Button](widgets/button.md), [Slice 5](../spec/phase-4/slice-05-mouse-and-hit-testing.md))                                                  |
+| C3  | `UiEvent::Submit`                | [input.rs:1833](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1833-L1834)                                                                                                                                                             | The submitting control's action ([TextField](widgets/text-field.md))                                                                                                     |
+| C4  | `UiEvent::Cancel`                | [input.rs:1835](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1835-L1836), [ui.rs:785](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L785)                                   | Esc bubbles to the app ([routing](../spec/phase-4/slice-04-focus-and-key-routing.md#event-routing-normative))                                                            |
+| C5  | `UiEvent::Highlighted`           | [input.rs:1839](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1839-L1845)                                                                                                                                                             | Rejected                                                                                                                                                                 |
+| C6  | `UiEvent::Changed`               | [input.rs:1846](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1846-L1852)                                                                                                                                                             | A `Binding` write ([state model](../spec/phase-4/state-model.md))                                                                                                        |
+| C7  | `UiEvent::Filtered`              | [input.rs:1879](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1879-L1888)                                                                                                                                                             | Rejected for 1.0                                                                                                                                                         |
+| C8  | `UiEvent::TreeActivated`         | [input.rs:1853](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1853-L1859)                                                                                                                                                             | `onActivate:` closure ([List](widgets/list.md), [Table](widgets/table.md))                                                                                               |
+| C9  | `UiEvent::TreeToggled`           | [input.rs:1860](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1860-L1869)                                                                                                                                                             | Expansion `Binding` write ([Outline](widgets/outline.md), [Section](widgets/section.md))                                                                                 |
+| C10 | `UiEvent::TreeAction`            | [input.rs:1870](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1870-L1878)                                                                                                                                                             | Rejected for 1.0                                                                                                                                                         |
+| C11 | `UiEvent::Copied`                | [input.rs:1889](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1889-L1892)                                                                                                                                                             | Rejected for 1.0                                                                                                                                                         |
+| C12 | Pressable container              | [col.rs:131](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/col.rs#L131-L157)                                                                                                                                                         | `Button` with a custom `label:`                                                                                                                                          |
+| C13 | Two-step `confirm`               | [button.rs:87](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L87-L90)                                                                                                                                                      | Rejected                                                                                                                                                                 |
+| D1  | User-produced values             | [checkbox.rs:42](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/checkbox.rs#L42-L45), [tree.rs:130](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L130-L134)    | A `Binding` ([state model](../spec/phase-4/state-model.md))                                                                                                              |
+| D2  | Display data                     | [ui.rs:292](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L292)                                                                                                                                                                           | A plain initializer parameter                                                                                                                                            |
+| D3  | Cursor indices                   | [select.rs:136](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L136-L154)                                                                                                                                                   | `NodeState`, or the selection binding                                                                                                                                    |
+| D4  | Scroll position                  | [scroll.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L12-L16), [scroll.rs:55](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L55)           | `NodeState` or an optional binding ([ScrollView](widgets/scroll-view.md#state-model))                                                                                    |
+| D5  | Text-editing positions           | [input.rs:42](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L42-L55)                                                                                                                                                        | `NodeState` ([TextField](widgets/text-field.md#state-model))                                                                                                             |
+| D6  | Edit history                     | [input.rs:18](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L18-L19)                                                                                                                                                        | Rejected for 1.0                                                                                                                                                         |
+| D7  | Interaction in flight            | [button.rs:28](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L28-L30), [form.rs:170](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L170-L180)        | `NodeState`                                                                                                                                                              |
+| D8  | Uncommitted draft text           | [select.rs:136](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L136-L154)                                                                                                                                                   | `NodeState` until commit                                                                                                                                                 |
+| D9  | Focus entry: `enter(forward)`    | [component.rs:120](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L120-L123)                                                                                                                                                        | The cursor's reset rule                                                                                                                                                  |
+| D10 | Layout caches                    | [tree.rs:252](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L252)                                                                                                                                                            | `derived` state ([README](../design.md#state-model-table))                                                                                                               |
+| E1  | Focus ring                       | [component.rs:114](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L114-L132)                                                                                                                                                        | `.focusable(_:)` ([focus model](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model))                                                                          |
+| E2  | `PaintCtx.focus`                 | [component.rs:1378](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1378-L1379)                                                                                                                                                     | `isFocused`, `focus` role ([focus](tokens.md#focus), [border](primitives/border.md#focus-border))                                                                        |
+| E3  | `Component::key`                 | [component.rs:133](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L133-L137)                                                                                                                                                        | `handleEvent`, `.onKey` ([handlers](../spec/phase-4/slice-04-focus-and-key-routing.md#handler-modifiers-and-respondercontext), [Key table](../design.md#key-table))      |
+| E4  | `Ui::handle_key` fallback        | [ui.rs:779](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L779-L789)                                                                                                                                                                      | Rejected                                                                                                                                                                 |
+| E5  | `Keymap`                         | [input.rs:1599](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1599-L1613)                                                                                                                                                             | Rejected in the graph ([Slice 4](../spec/phase-4/slice-04-focus-and-key-routing.md#things-to-flag))                                                                      |
+| E6  | `EventCtx`                       | [component.rs:1477](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1477-L1510)                                                                                                                                                     | `ResponderContext` ([handlers](../spec/phase-4/slice-04-focus-and-key-routing.md#handler-modifiers-and-respondercontext))                                                |
+| E7  | Paste                            | [component.rs:150](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L150-L163)                                                                                                                                                        | Paste routed like a key ([routing](../spec/phase-4/slice-04-focus-and-key-routing.md#event-routing-normative), [contract](widgets/text-field.md#paste-input-contract))   |
+| E8  | Key hints                        | [settings.rs:23](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L23-L28)                                                                                                                                                   | [KeyLegend](widgets/key-legend.md)                                                                                                                                       |
+| E9  | Layer keyboard capture           | [ui.rs:720](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L720-L752)                                                                                                                                                                      | A focus scope ([focus scopes](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings))                                |
+| F1  | `HitTag` regions                 | [component.rs:1668](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1668-L1709), [component.rs:138](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L138-L149)        | Hit testing ([Slice 5](../spec/phase-4/slice-05-mouse-and-hit-testing.md), [Mouse table](../design.md#mouse-table))                                                      |
+| F2  | `HitTag::Scrollbar`              | [component.rs:1685](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1685-L1687)                                                                                                                                                     | Rejected                                                                                                                                                                 |
+| F3  | `Mouse` gestures                 | [input.rs:1803](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1803-L1826)                                                                                                                                                             | `.onTap`, `.onMouse` ([Slice 5](../spec/phase-4/slice-05-mouse-and-hit-testing.md))                                                                                      |
+| F4  | Hover: `PaintCtx.hover`          | [component.rs:1380](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1380-L1384)                                                                                                                                                     | Graph-owned, `derived` ([Slice 5](../spec/phase-4/slice-05-mouse-and-hit-testing.md), [fill roles](tokens.md#fill-roles))                                                |
+| F5  | Input modality                   | [component.rs:1385](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1385-L1388)                                                                                                                                                     | Rejected                                                                                                                                                                 |
+| F6  | Click focuses and activates      | [input.rs:1806](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1806-L1807)                                                                                                                                                             | Click-to-focus, then tap ([Slice 5](../spec/phase-4/slice-05-mouse-and-hit-testing.md))                                                                                  |
+| F7  | Wheel order                      | [input.rs:1818](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1818-L1821)                                                                                                                                                             | Innermost scrollable moves ([cutover](../spec/phase-4/slice-05-mouse-and-hit-testing.md#pointer-cutover-for-controls-fields-panes-and-viewports))                        |
+| G1  | `measure` and `height`           | [component.rs:74](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L74-L77)                                                                                                                                                           | `sizeThatFits(_:)` ([layout](../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol), [leaf](../spec/phase-4/slice-01-tesseracore.md#the-leaf-seam))        |
+| G2  | `place`                          | [component.rs:78](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L78-L81)                                                                                                                                                           | `placeSubviews` ([layout](../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol))                                                                          |
+| G3  | Chrome outside content           | [component.rs:84](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94), [component.rs:243](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L243-L258)              | Wrapper modifiers ([decoration](../spec/phase-4/slice-03-styling-and-decoration.md#decoration))                                                                          |
+| G4  | `paint` and `PaintCtx`           | [component.rs:1368](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1368-L1374)                                                                                                                                                     | `render` into a `RenderRegion` ([region](../spec/phase-4/slice-01-tesseracore.md#renderregion))                                                                          |
+| G5  | Stack helpers, `grow`            | [layout.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L12-L13), [layout.rs:146](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L146-L189)    | Stacks, `Spacer`, `Flex` ([stacks](primitives/stacks.md), [Flex](primitives/flex.md))                                                                                    |
+| G6  | `wrap` rows                      | [row.rs:106](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L106-L107)                                                                                                                                                         | Flow layout ([fitting](../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits))                                                                 |
+| G7  | Cross-axis stretch               | [markup.rs:180](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L180-L199), [component.rs:110](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L110-L113)                 | Rejected as a container default                                                                                                                                          |
+| G8  | Percent widths: `Dim::Pct`       | [markup.rs:110](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L110-L117)                                                                                                                                                              | `.percentage(_:)` ([Flex](primitives/flex.md))                                                                                                                           |
+| G9  | Column solving                   | [layout.rs:200](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L200-L201), [layout.rs:242](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L242-L243) | Table and Grid on Flex ([Slice 6](../spec/phase-4/slice-06-grid-table-and-fitting.md))                                                                                   |
+| G10 | Width-dependent arrangement      | [fact.rs:74](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114)                                                                                                                                                         | `ViewThatFits` ([fitting](../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits))                                                              |
+| G11 | Virtualized painting             | [tree.rs:369](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L369-L371)                                                                                                                                                       | Visible rows only ([Outline](widgets/outline.md))                                                                                                                        |
+| H1  | Overlay layers                   | [overlay.rs:1](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6), [overlay.rs:57](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L57-L99)                            | Rejected for 1.0                                                                                                                                                         |
+| H2  | Nested scratch paint             | [component.rs:1434](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1434-L1437)                                                                                                                                                     | A translated `RenderRegion` ([ScrollView](../spec/phase-4/slice-02-layout-protocol-and-stacks.md#scrollview-viewport-foundation))                                        |
+| H3  | Inline dropdowns                 | [form.rs:170](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L170-L180)                                                                                                                                                       | Picker menu in a host row ([Picker](widgets/picker.md#menu-collapsed-in-a-host-row))                                                                                     |
+| I1  | `RichText` runs                  | [rich.rs:138](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L138-L160), [rich.rs:359](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L359-L361)                               | `Text + Text` ([styled runs](primitives/text.md#styled-runs))                                                                                                            |
+| I2  | Rich-text pipeline               | [rich.rs:686](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L686-L760)                                                                                                                                                                  | Text wrapping ([wrapping](primitives/text.md#wrapping), [wrap rules](../design.md#wrap-and-truncation))                                                                  |
+| I3  | `Truncate`, `TextWrap`           | [markup.rs:156](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L156-L178)                                                                                                                                                              | `.truncationMode(_:)`, word wrap ([code view](widgets/code-view.md))                                                                                                     |
+| I4  | Width policy                     | [rich.rs:106](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L106), [context.rs:763](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L763-L768)                              | Phase 2 grapheme widths ([Buffer](../spec/phase-2/slice-04-width-aware-buffer-and-renderer.md#the-width-aware-buffer))                                                   |
+| I5  | Inline `<ico:name/>`             | [markup.rs:1008](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1008-L1013)                                                                                                                                                           | Icon run in running text ([Label](primitives/label.md#in-running-text-40-columns))                                                                                       |
+| I6  | Bare text is Markdown            | [markup.rs:29](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L29-L31)                                                                                                                                                                 | `Markdown(_:)` ([Markdown](widgets/markdown.md))                                                                                                                         |
+| I7  | Links                            | [vocab/lib.rs:176](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L176-L177), [markdown/mod.rs:127](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L127)              | `.link(URL)` ([decoration](../spec/phase-4/slice-03-styling-and-decoration.md#decoration))                                                                               |
+| J1  | `Theme`                          | [context.rs:398](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L398-L481)                                                                                                                                                            | Semantic roles ([roles](tokens.md#roles), [plumbing](../spec/phase-4/slice-03-styling-and-decoration.md#system-and-custom-style-plumbing))                               |
+| J2  | `Theme::for_appearance`          | [context.rs:548](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L548-L549)                                                                                                                                                            | Rejected                                                                                                                                                                 |
+| J3  | `Appearance`                     | [context.rs:371](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L371-L396)                                                                                                                                                            | `\.colorScheme` ([scheme](tokens.md#colour-scheme))                                                                                                                      |
+| J4  | Colour values                    | [markup.rs:35](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L35-L38), [props.rs:28](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L28-L33)                               | A role or a `Color` override ([overrides](tokens.md#overrides))                                                                                                          |
+| J5  | Tone names                       | [callout.rs:15](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L15-L50)                                                                                                                                                    | Hue roles ([hue roles](tokens.md#hue-roles))                                                                                                                             |
+| J6  | Contrast and depth helpers       | [context.rs:490](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L490-L504)                                                                                                                                                            | Blend rules, tiers ([rules](tokens.md#blend-and-contrast-rules), [tiers](tokens.md#tiers))                                                                               |
+| J7  | Named JSON palettes              | [context.rs:771](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L771-L777)                                                                                                                                                            | Rejected                                                                                                                                                                 |
+| K1  | `Charset`                        | [context.rs:38](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L38-L49)                                                                                                                                                               | `\.charset` ([charset](tokens.md#charset))                                                                                                                               |
+| K2  | `Icon` catalog                   | [context.rs:71](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L71-L80)                                                                                                                                                               | `Label(_:icon:)` ([icons](tokens.md#icon-catalog), [Label](primitives/label.md))                                                                                         |
+| K3  | Marks                            | [context.rs:98](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L98-L140), [context.rs:328](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L328-L368)                     | Marks and widget glyphs ([marks](tokens.md#marks))                                                                                                                       |
+| K4  | Box glyphs: `Border`             | [markup.rs:96](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L96-L108), [context.rs:82](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L82-L96)                          | `BorderStyle` ([border sets](tokens.md#border-sets))                                                                                                                     |
+| K5  | `Charset::grid`                  | [context.rs:185](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L185-L210)                                                                                                                                                            | Table's `.grid` style ([Table](widgets/table.md))                                                                                                                        |
+| K6  | `Charset::guides`                | [context.rs:141](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L141-L157)                                                                                                                                                            | Outline's guides ([Outline](widgets/outline.md))                                                                                                                         |
+| K7  | Rules and rails                  | [context.rs:158](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L158-L183), [context.rs:235](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L235-L240)                   | Divider glyphs, leading rail ([glyphs](tokens.md#divider-glyphs), [rail](primitives/leading-rail.md))                                                                    |
+| K8  | `Charset::scrollbar`             | [context.rs:211](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L211-L218)                                                                                                                                                            | Indicator presets ([presets](tokens.md#scroll-indicators), [indicator](primitives/scroll-indicator.md))                                                                  |
+| K9  | `Charset::progress`              | [context.rs:219](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L219-L226)                                                                                                                                                            | [Bars and ramps](tokens.md#bars-and-ramps)                                                                                                                               |
+| K10 | `pill_caps`                      | [context.rs:227](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L227-L234)                                                                                                                                                            | [Caps](tokens.md#caps) tokens                                                                                                                                            |
+| K11 | Spinner frames                   | [context.rs:275](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L275-L309)                                                                                                                                                            | [Spinner](tokens.md#spinners) sets                                                                                                                                       |
+| L1  | Presentation clock               | [component.rs:1389](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1389-L1390), [context.rs:780](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L780-L784)            | Clock environment value ([motion](../spec/phase-4/motion-views-and-the-tick-requirement.md))                                                                             |
+| L2  | Wake scheduling                  | [component.rs:1453](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458), [ui.rs:449](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L449-L491)                      | Declared tick requirement ([motion](../spec/phase-4/motion-views-and-the-tick-requirement.md))                                                                           |
+| L3  | `Frames`                         | [anim.rs:209](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L209-L250)                                                                                                                                                                  | `derived` frame index ([ProgressView](widgets/progress-view.md#state-model))                                                                                             |
+| L4  | Tweens                           | [anim.rs:19](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L19-L28), [anim.rs:145](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L145-L151)                                  | Rejected                                                                                                                                                                 |
+| L5  | `Shimmer`                        | [anim.rs:252](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262)                                                                                                                                                                  | A motion view (L1, L2)                                                                                                                                                   |
+| L6  | Reveal and `partial`             | [anim.rs:325](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L325-L344), [vocab/lib.rs:226](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L226-L227)                         | Rejected for 1.0                                                                                                                                                         |
+| M1  | Validation                       | [component.rs:104](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L104-L109), [form.rs:750](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L750-L765)          | `.required`, `.pattern` ([Form](widgets/form.md#validation-inline-message))                                                                                              |
+| M2  | Fuzzy filtering                  | [select.rs:161](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L161-L183)                                                                                                                                                   | Rejected for 1.0                                                                                                                                                         |
+| M3  | Syntax highlighting              | [text.rs:517](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L517-L556)                                                                                                                                                       | Highlighter hook ([code view](widgets/code-view.md#syntax-highlighter-hook), [roles](tokens.md#syntax-roles))                                                            |
+| M4  | Markdown rendering               | [markdown.rs:16](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L16)                                                                                                                                                      | `Markdown(_:)` ([Markdown](widgets/markdown.md))                                                                                                                         |
+| M5  | Images, graphics tiers           | [context.rs:735](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L735-L793), [vocab/lib.rs:104](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L104-L105)                   | Image's protocol tiers ([Image](widgets/image.md))                                                                                                                       |
+| M6  | Value formatting                 | [number.rs:19](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/number.rs#L19-L20)                                                                                                                                                      | `FormatStyle` parameters ([Stepper](widgets/stepper.md))                                                                                                                 |
+| M7  | Input `limit`                    | [input.rs:196](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L196-L200)                                                                                                                                                     | `.characterLimit(_:)` ([counter](widgets/text-field.md#character-counter))                                                                                               |
+| M8  | `mask`                           | [vocab/lib.rs:146](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L146-L147)                                                                                                                                                            | The `secret` icon ([Form](widgets/form.md))                                                                                                                              |
 
 ## Rules
 
@@ -167,20 +167,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **A9.** Visibility conditioned on another component's value. The condition reads app state, which the app already holds through its bindings.
 - **A10.** `Component::value` and `Ui::values` collect a JSON map. Every user-produced value is already in an app-owned `Binding` (D1), so there is nothing to collect.
 - **A11.** One presentation context threaded through parse, layout, and paint; Tessera has one environment key per concern. Appearance, charset, theme, and clock become separate environment values (J3, K1, J1, L1). The width policy and the element registry have no counterpart (I4, A6).
-
-[a1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L52-L173
-[a2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L30-L39
-[a3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L189-L212
-[a4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/macros/src/lib.rs#L27-L35
-[a5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1-L13
-[a6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1593-L1611
-[a7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1334-L1336
-[a7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L77-L94
-[a8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L292-L499
-[a9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L108-L109
-[a10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L164-L167
-[a10-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L1084-L1087
-[a11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L751-L794
 
 ### B: Attributes
 
@@ -201,31 +187,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **B15.** Excludes a subtree from host text selection. Selection and copy are application-owned; the doc is a sketch.
 - **B16.** An OSC 133 shell-integration zone. Shell prompt zones belong to apps that are shells; the catalog has no consumer.
 
-[b1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L20-L231
-[b1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L240-L256
-[b2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L31-L40
-[b3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L25-L30
-[b4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L23-L24
-[b4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L65-L72
-[b5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L41-L62
-[b6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L73-L101
-[b7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L93-L103
-[b7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L154-L161
-[b8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L158-L159
-[b8-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/mod.rs#L104-L138
-[b9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L106-L107
-[b10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L208-L209
-[b10-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L114-L119
-[b11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L116-L135
-[b11-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L180-L191
-[b12]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L95-L96
-[b12-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L16-L25
-[b13]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L32-L33
-[b13-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L95-L103
-[b14]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L204-L207
-[b15]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L49-L50
-[b16]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L51-L52
-
 ### C: Events and actions
 
 - **C1.** `Skip`, `Consumed`, or `Event(UiEvent)`. `Skip` is `.ignored` and the event bubbles; `Consumed` is `.handled`; `Event` is `.handled` after the widget writes its binding or calls its action closure. Emitting an event is calling a closure.
@@ -242,21 +203,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **C12.** A `col` or `box` with `focus` and `id` emits `Pressed` on Enter or on a click in its zone. A container that acts is a Button; stacks and boxes gain no press behaviour.
 - **C13.** The first press arms, the second acts. Activation stays Button's contract, and a style changes appearance only ([Button](widgets/button.md)).
 
-[c1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L41-L50
-[c2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1837-L1838
-[c3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1833-L1834
-[c4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1835-L1836
-[c4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L785
-[c5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1839-L1845
-[c6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1846-L1852
-[c7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1879-L1888
-[c8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1853-L1859
-[c9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1860-L1869
-[c10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1870-L1878
-[c11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1889-L1892
-[c12]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/col.rs#L131-L157
-[c13]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L87-L90
-
 ### D: State
 
 - **D1.** Kept inside the component: `checked`, a chosen index or set, input text, the active tab, a tree's selection and open set, form values. Tessera widgets are controlled: the initializer takes the app's binding, never an initial value, and the widget writes it only on the documented interaction. omp2's seeding attributes (`value`, `checked`, `open`, `selected`) have no counterpart.
@@ -270,20 +216,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **D9.** Positions internal selection for the direction focus came from. Tessera states the cursor's reset rule in the doc's State model table. Tessera has no focus-entry hook. A doc states where its cursor starts (Picker: on the chosen option); direction-aware entry, such as the last row on Shift-Tab, is rejected.
 - **D10.** Row tables, natural heights, `rows_dirty`. Recomputed during layout or render, never stored.
 
-[d1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/checkbox.rs#L42-L45
-[d1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L130-L134
-[d2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L292
-[d3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L136-L154
-[d4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L12-L16
-[d4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L55
-[d5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L42-L55
-[d6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L18-L19
-[d7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L28-L30
-[d7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L170-L180
-[d8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L136-L154
-[d9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L120-L123
-[d10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L252
-
 ### E: Focus and keys
 
 - **E1.** `focusable()` and `ring()` collect slots in document order; Tessera uses `FocusManager`'s document order. IDs are explicit, and a removed focused node clears focus instead of guessing a neighbour.
@@ -296,16 +228,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **E8.** Hand-written muted strings in each panel's footer. The legend lists the focused responder chain's declared keys; no view writes hint text by hand.
 - **E9.** A modal overlay takes the keys, and Esc dismisses it. Tessera plans a focus scope that traps traversal inside an overlay and restores focus on dismissal ([focus scopes](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings)). No catalog doc owns the focus scope yet; see Open questions. Viewport-anchored modal layers are H1.
 
-[e1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L114-L132
-[e2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1378-L1379
-[e3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L133-L137
-[e4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L779-L789
-[e5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1599-L1613
-[e6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1477-L1510
-[e7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L150-L163
-[e8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L23-L28
-[e9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L720-L752
-
 ### F: Pointer
 
 - **F1.** `HitTag` values pushed into `PaintCtx.hits` during paint and routed to `mouse(tag)`. Tessera hit-tests the regions named in the doc's Mouse table. A region that is its own child view gets its own handler; a leaf that paints many regions maps the point against `nodeBounds` in `handleEvent`. `Row` and `TreeRow` are rows, `Chip` is a chip, segment, or tab, `Press` is the whole control, and `Sub` is a menu row in a host row. `Wheel` is F7, `Zone` C12, `TreeAction` C10, `Scrollbar` F2.
@@ -315,15 +237,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **F5.** `PaintCtx.keyboard` hands hover and lift chrome back to the keyboard. Tessera tracks no modality; focus appearance and hover are independent.
 - **F6.** `Mouse::Click` focuses and activates its target. A click activates through the same binding or action path as the keyboard ([pointer cutover](../spec/phase-4/slice-05-mouse-and-hit-testing.md#pointer-cutover-for-controls-fields-panes-and-viewports)).
 - **F7.** Scroll viewports first, then list cursors. Tessera moves the innermost scrollable offset, which bubbles at a boundary. List, Table, and Outline scroll without moving the selection; a doc may route the wheel to its cursor, as Picker's menu does.
-
-[f1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1668-L1709
-[f1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L138-L149
-[f2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1685-L1687
-[f3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1803-L1826
-[f4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1380-L1384
-[f5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1385-L1388
-[f6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1806-L1807
-[f7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/input.rs#L1818-L1821
 
 ### G: Layout
 
@@ -339,32 +252,11 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **G10.** Fact's inline or stacked geometry. Tessera's form is `ViewThatFits` with layout priority. No per-component fitting rules: Form, Picker, ProgressView, and LabeledContent choose arrangements through it.
 - **G11.** Only visible rows are built and painted; Tessera evaluates the row closure for visible rows. Outline builds visible rows only; List and Table make no virtualization claim yet.
 
-[g1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L74-L77
-[g2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L78-L81
-[g3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94
-[g3-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L243-L258
-[g4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1368-L1374
-[g5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L12-L13
-[g5-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L146-L189
-[g6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L106-L107
-[g7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L180-L199
-[g7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L110-L113
-[g8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L110-L117
-[g9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L200-L201
-[g9-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L242-L243
-[g10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114
-[g11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L369-L371
-
 ### H: Layering
 
 - **H1.** `Ui::show_overlay` with viewport-anchored `OverlayOptions` (anchor, z order, modal). Tessera layers in flow with `.overlay`, `.background`, and `ZStack` ([Overlay](primitives/overlay.md), [ZStack](primitives/z-stack.md)); viewport-anchored modal presentation is deferred, and Picker's menu stays inline ([Picker](widgets/picker.md#open-questions)).
 - **H2.** Nested paint passes into a scratch frame, copied in at an offset. Tessera's region is translated and clipped. Content renders once into its region at the effective offset; there is no scratch copy.
 - **H3.** Form paints an open dropdown's rows under the field. The open list takes rows in flow; it is not a layer.
-
-[h1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6
-[h1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L57-L99
-[h2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1434-L1437
-[h3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L170-L180
 
 ### I: Text
 
@@ -376,17 +268,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **I6.** In markup, bare text is Markdown; Tessera makes it an explicit view. `Text` never parses markup.
 - **I7.** `href` (an OSC 8 target) and Markdown links styled accent and underlined. Tessera's `.link(URL)` is an OSC 8 style attribute. Markdown emits OSC 8 on link text.
 
-[i1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L138-L160
-[i1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L359-L361
-[i2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L686-L760
-[i3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L156-L178
-[i4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/rich.rs#L106
-[i4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L763-L768
-[i5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L1008-L1013
-[i6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L29-L31
-[i7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L176-L177
-[i7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L127
-
 ### J: Theme and colour
 
 - **J1.** A struct of semantic colours. Tessera resolves semantic roles, each a complete `Style`, through the environment. Components name roles, never colours. [Theme fields](#theme-fields) maps each field.
@@ -396,15 +277,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **J5.** On `kind`, `variant`, and `status`: info, ok, warn, err, muted, accent, pending. `ok` is `success`, `warn` is `warning`, `err` is `error`, and `muted` is `secondary`; `pending` is an icon name drawn in `secondary`. Tessera has no `user` tone.
 - **J6.** `foreground_on` and `quantized_256`. Derived shades are quantised at 256 colours and dropped at 16.
 - **J7.** `UiContext.palettes`, one per appearance. No app ships a theme; overrides are per role and per subtree ([overrides](tokens.md#overrides)).
-
-[j1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L398-L481
-[j2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L548-L549
-[j3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L371-L396
-[j4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L35-L38
-[j4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L28-L33
-[j5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L15-L50
-[j6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L490-L504
-[j7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L771-L777
 
 ### K: Charset and glyphs
 
@@ -420,21 +292,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **K10.** Powerline caps draw only under `.nerdFont`.
 - **K11.** `Charset::spinner` and `status_spinner`. `braille` at 80 ms is the default, and `line` is the ASCII set.
 
-[k1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L38-L49
-[k2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L71-L80
-[k3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L98-L140
-[k3-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L328-L368
-[k4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L96-L108
-[k4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L82-L96
-[k5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L185-L210
-[k6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L141-L157
-[k7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L158-L183
-[k7-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L235-L240
-[k8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L211-L218
-[k9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L219-L226
-[k10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L227-L234
-[k11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L275-L309
-
 ### L: Motion
 
 - **L1.** `PaintCtx.now` and `UiContext.now`. The view reads an instant and stores no timer and no state; a frame is a pure function of it, as in omp2.
@@ -443,17 +300,6 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **L4.** `anim`, `ease`, and `spin` on any component. General animation is not Phase 4 ([performance posture](../spec/phase-4/performance-posture.md)); the spinner is the catalog's only animation ([spinners](tokens.md#spinners)).
 - **L5.** A brightness crest sweeping across text. No catalog doc defines one yet; see Open questions.
 - **L6.** `Reveal`, `RevealState`, and `partial`: streamed text paced grapheme by grapheme. Markdown re-renders a changed source in full ([Markdown](widgets/markdown.md#state-model)).
-
-[l1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1389-L1390
-[l1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L780-L784
-[l2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458
-[l2-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/ui.rs#L449-L491
-[l3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L209-L250
-[l4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L19-L28
-[l4-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L145-L151
-[l5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262
-[l6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L325-L344
-[l6-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L226-L227
 
 ### M: Component behaviours
 
@@ -466,44 +312,30 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 - **M7.** An input character cap with a counter. The counter counts graphemes, never caps input, and shows overage as `+N` in `error`.
 - **M8.** Obscured input. Tessera paints the `secret` icon in place of a masked value. Editing masked text, a secure field, is post-1.0 ([TextField](widgets/text-field.md#deferred-post-10)).
 
-[m1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L104-L109
-[m1-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L750-L765
-[m2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L161-L183
-[m3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L517-L556
-[m4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L16
-[m5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L735-L793
-[m5-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L104-L105
-[m6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/number.rs#L19-L20
-[m7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L196-L200
-[m8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L146-L147
-
 ## Theme fields
 
-How row J1 maps each `Theme` field ([context.rs:398][j1]). Tessera roles with no omp2 field are `focus`, `disabled`, `disabled.label`, `disabled.fill`, `selection.inactive`, and the [syntax roles](tokens.md#syntax-roles).
+How row J1 maps each `Theme` field ([context.rs:398](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L398-L481)). Tessera roles with no omp2 field are `focus`, `disabled`, `disabled.label`, `disabled.fill`, `selection.inactive`, and the [syntax roles](tokens.md#syntax-roles).
 
-| omp2 field | Tessera role | Note |
-| --- | --- | --- |
-| `fg` | `primary` |  |
-| `accent` | `accent` | omp2 also paints focus in `accent`; Tessera's `focus` is a separate role (E2). |
-| `info` | `info` |  |
-| `ok` | `success` |  |
-| `warn` | `warning` |  |
-| `err` | `error` | Button's destructive intent uses `destructive`. |
-| `muted`, `dim`, `output` | `secondary` | One receding ink; `secondary` absorbs all three. |
-| `border`, `border_muted`, `code_border` | `border` | Markdown's fence rows are `border`. |
-| `surface` | `surface` |  |
-| `hover` | `hover` |  |
-| `selection` | `selection.fill` |  |
-| `contrast` | `contrast` | The label inside `solid(R)`. |
-| `error_surface` | `faint(error)` |  |
-| `secondary` | Rejected | omp2's second accent for cost figures. Tessera's `secondary` is receding text, so the names do not correspond. |
-| `panel`, `shadow` | Rejected | Tessera has no elevated surfaces (B14). |
-| `python` | Rejected | An app-specific identity colour. |
-| `tool_diff_added`, `tool_diff_removed`, `tool_diff_context` | Rejected for 1.0 | Diff views are post-1.0 ([Discussion #33][discussion-33]). |
-| `status_bg` and the other `status_*` fields | Rejected for 1.0 | The status band is post-1.0 ([Discussion #36][discussion-36]). |
-
-[discussion-33]: https://github.com/robfeldmann/tessera/discussions/33
-[discussion-36]: https://github.com/robfeldmann/tessera/discussions/36
+| omp2 field                                                  | Tessera role     | Note                                                                                                           |
+| ----------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `fg`                                                        | `primary`        |                                                                                                                |
+| `accent`                                                    | `accent`         | omp2 also paints focus in `accent`; Tessera's `focus` is a separate role (E2).                                 |
+| `info`                                                      | `info`           |                                                                                                                |
+| `ok`                                                        | `success`        |                                                                                                                |
+| `warn`                                                      | `warning`        |                                                                                                                |
+| `err`                                                       | `error`          | Button's destructive intent uses `destructive`.                                                                |
+| `muted`, `dim`, `output`                                    | `secondary`      | One receding ink; `secondary` absorbs all three.                                                               |
+| `border`, `border_muted`, `code_border`                     | `border`         | Markdown's fence rows are `border`.                                                                            |
+| `surface`                                                   | `surface`        |                                                                                                                |
+| `hover`                                                     | `hover`          |                                                                                                                |
+| `selection`                                                 | `selection.fill` |                                                                                                                |
+| `contrast`                                                  | `contrast`       | The label inside `solid(R)`.                                                                                   |
+| `error_surface`                                             | `faint(error)`   |                                                                                                                |
+| `secondary`                                                 | Rejected         | omp2's second accent for cost figures. Tessera's `secondary` is receding text, so the names do not correspond. |
+| `panel`, `shadow`                                           | Rejected         | Tessera has no elevated surfaces (B14).                                                                        |
+| `python`                                                    | Rejected         | An app-specific identity colour.                                                                               |
+| `tool_diff_added`, `tool_diff_removed`, `tool_diff_context` | Rejected for 1.0 | Diff views are post-1.0 ([Discussion #33](https://github.com/robfeldmann/tessera/discussions/33)).             |
+| `status_bg` and the other `status_*` fields                 | Rejected for 1.0 | The status band is post-1.0 ([Discussion #36](https://github.com/robfeldmann/tessera/discussions/36)).         |
 
 ## Coverage
 
@@ -514,113 +346,52 @@ Rows that every counterpart uses through the `Component` trait, markup, and `Cac
 ### Primitives
 
 - [Background](primitives/background.md): None named; the `bg`, `on`, and `bleed` attributes painted as chrome. Rows: B5, B6, G3.
-- [Badge](primitives/badge.md): Button's pill ([button.rs:115][cov-1]), Callout's header badge ([callout.rs:297][cov-2]), DiffStat's tone counts ([diffstat.rs:50][cov-3]). Rows: B11, B12, J1, J5, K10.
-- [Border](primitives/border.md): None named; the `border`, `bc`, and `edge` attributes drawn as chrome ([component.rs:84][cov-4]). Rows: B5, E2, G3, J1, K4.
-- [Box](primitives/box.md): Boxed ([boxed.rs:14][cov-5]). Rows: A7, B5, B10, C12, E2, F1, G3, J1, K4.
-- [Divider](primitives/divider.md): Hr ([hr.rs:129][cov-6]). Rows: B5, B6, G3, G7, I2, K4, K7.
-- [Flex](primitives/flex.md): None named; the layout helpers ([layout.rs:146][cov-7]) and Row's track solver ([row.rs:180][cov-8]). Rows: B2, G5, G8.
-- [Flow](primitives/flow.md): Row in `wrap` mode ([row.rs:13][cov-57]) and Tabs' chip wrap ([tabs.rs:183][cov-58]). Rows: G6, G7.
+- [Badge](primitives/badge.md): Button's pill ([button.rs:115](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L115-L133)), Callout's header badge ([callout.rs:297](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L297-L311)), DiffStat's tone counts ([diffstat.rs:50](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/diffstat.rs#L50)). Rows: B11, B12, J1, J5, K10.
+- [Border](primitives/border.md): None named; the `border`, `bc`, and `edge` attributes drawn as chrome ([component.rs:84](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94)). Rows: B5, E2, G3, J1, K4.
+- [Box](primitives/box.md): Boxed ([boxed.rs:14](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L209)). Rows: A7, B5, B10, C12, E2, F1, G3, J1, K4.
+- [Divider](primitives/divider.md): Hr ([hr.rs:129](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L129-L252)). Rows: B5, B6, G3, G7, I2, K4, K7.
+- [Flex](primitives/flex.md): None named; the layout helpers ([layout.rs:146](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L146-L189)) and Row's track solver ([row.rs:180](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L180-L237)). Rows: B2, G5, G8.
+- [Flow](primitives/flow.md): Row in `wrap` mode ([row.rs:13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L13-L17)) and Tabs' chip wrap ([tabs.rs:183](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L183-L199)). Rows: G6, G7.
 - [Frame](primitives/frame.md): None named; the `w`, `h`, `min`, and `max` attributes. Rows: B2.
-- [Grid](primitives/grid.md): None named; the shared column solver ([layout.rs:200][cov-9]). Rows: B2, G8, G9.
-- [Label](primitives/label.md): Icon ([icon.rs:12][cov-10]) and State's lifecycle glyphs ([state.rs:80][cov-11]). Rows: B6, I5, J5, K2, L1, L3.
-- [Leading rail](primitives/leading-rail.md): Callout's rail ([callout.rs:153][cov-12]), Quote ([quote.rs:13][cov-13]), Input's focus rail ([input.rs:443][cov-14]). Rows: E2, I2, J1, J5, K7.
-- [Overlay](primitives/overlay.md): None in flow; omp2's layers are viewport-anchored ([overlay.rs:1][cov-15]). Rows: H1, H2.
+- [Grid](primitives/grid.md): None named; the shared column solver ([layout.rs:200](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L200-L299)). Rows: B2, G8, G9.
+- [Label](primitives/label.md): Icon ([icon.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/icon.rs#L12-L86)) and State's lifecycle glyphs ([state.rs:80](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/state.rs#L80)). Rows: B6, I5, J5, K2, L1, L3.
+- [Leading rail](primitives/leading-rail.md): Callout's rail ([callout.rs:153](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L153-L166)), Quote ([quote.rs:13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L13)), Input's focus rail ([input.rs:443](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L443-L445)). Rows: E2, I2, J1, J5, K7.
+- [Overlay](primitives/overlay.md): None in flow; omp2's layers are viewport-anchored ([overlay.rs:1](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6)). Rows: H1, H2.
 - [Padding](primitives/padding.md): None named; the `pad`, `pad-x`, and `pad-y` attributes. Rows: B3, G3.
 - [Readable width](primitives/readable-width.md): None; the nearest is the `max` width attribute. Rows: B2.
-- [ScrollIndicator](primitives/scroll-indicator.md): Scroll's scrollbar ([scroll.rs:168][cov-16]). Rows: F2, J1, K8.
-- [Linear stacks](primitives/stacks.md): Col ([col.rs:16][cov-17]), Row ([row.rs:18][cov-18]), Spacer ([hr.rs:301][cov-19]). Rows: B2, B4, B8, B10, C12, D10, F1, G5, G6, G7, G8.
+- [ScrollIndicator](primitives/scroll-indicator.md): Scroll's scrollbar ([scroll.rs:168](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L168-L193)). Rows: F2, J1, K8.
+- [Linear stacks](primitives/stacks.md): Col ([col.rs:16](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/col.rs#L16)), Row ([row.rs:18](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L18)), Spacer ([hr.rs:301](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L301-L353)). Rows: B2, B4, B8, B10, C12, D10, F1, G5, G6, G7, G8.
 - [Style modifiers](primitives/style-modifiers.md): None named; the text attributes and colour tokens. Rows: B6, J1, J4.
-- [Text](primitives/text.md): TextLeaf ([text.rs:20][cov-20]). Rows: A8, B6, B7, D2, I1, I2, I3, I4, L1, L2, L5, L6.
+- [Text](primitives/text.md): TextLeaf ([text.rs:20](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L20)). Rows: A8, B6, B7, D2, I1, I2, I3, I4, L1, L2, L5, L6.
 - [Text selection](primitives/text-selection.md): None named; the `noselect` attribute and the host-owned clipboard. Rows: B15, C11.
-- [ViewThatFits](primitives/view-that-fits.md): Fact ([fact.rs:74][g10]), Tabs' collapse ([tabs.rs:153][cov-59]), and Status ([status.rs:48][cov-60]). Rows: G10.
-- [ZStack](primitives/z-stack.md): None in flow; omp2's layers are viewport-anchored ([overlay.rs:1][cov-21]). Rows: H1.
+- [ViewThatFits](primitives/view-that-fits.md): Fact ([fact.rs:74](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114)), Tabs' collapse ([tabs.rs:153](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L153-L200)), and Status ([status.rs:48](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/status.rs#L48-L70)). Rows: G10.
+- [ZStack](primitives/z-stack.md): None in flow; omp2's layers are viewport-anchored ([overlay.rs:1](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6)). Rows: H1.
 
 ### Widgets
 
-- [Button](widgets/button.md): Button ([button.rs:33][cov-22]). Rows: B11, B12, C2, C3, C4, C13, D7, E1, E2, E3, F1, F3, F4, F6, J1, K10.
-- [Callout](widgets/callout.md): Callout ([callout.rs:53][cov-23]). Rows: A8, B11, B12, I2, J1, J5, K2, K7, M4.
-- [Code view](widgets/code-view.md): Pre ([text.rs:443][cov-24]) and the overflow footer ([components/mod.rs:104][cov-25]). Rows: A8, B8, D2, I3, J1, K7, M3.
-- [ContentUnavailableView](widgets/content-unavailable-view.md): Loader, rejected as a reference ([loader.rs:20][cov-26]); Select's empty filter result ([select.rs:464][cov-27]). Rows: A8, B11, C7, J1, K7, K11, L1, L2, L3, M2.
-- [Form](widgets/form.md): Form ([form.rs:171][cov-28]); Wizard's validation line, rejected placement ([wizard.rs:258][cov-29]). Rows: A7, A10, B11, D1, D3, D4, D7, D9, E1, E2, E3, E7, F1, F2, F4, H3, J1, K3, K8, M1, M8.
-- [Image](widgets/image.md): Img ([img.rs:105][cov-30]). Rows: B2, B8, D2, J1, K2, K4, M5.
-- [KeyLegend](widgets/key-legend.md): The settings screen's footers ([settings.rs:23][cov-31]). Rows: E8.
-- [LabeledContent](widgets/labeled-content.md): Fact ([fact.rs:20][cov-32]). Rows: B4, B6, B11, G10, J1.
-- [List](widgets/list.md): Select's rows ([select.rs:192][cov-33]) and the settings list ([settings.rs:1771][cov-34]). Rows: A7, C6, C8, D3, D4, D10, E1, E3, F1, F3, F4, F7, G11, J1, K3, K8.
-- [Markdown](widgets/markdown.md): Markdown ([markdown.rs:16][cov-35]). Rows: A7, A8, D2, I1, I6, I7, J1, K5, L1, L2, L6, M3, M4.
-- [MultiPicker](widgets/multi-picker.md): Select with `multi` ([select.rs:514][cov-36]). Rows: A7, B11, C3, C6, C7, D1, D3, D4, D7, D8, D10, E1, E3, E7, F1, F3, F7, J1, K3, M2.
-- [NavigationSplitView](widgets/navigation-split-view.md): The settings screen's columns ([settings.rs:1771][cov-37]). Rows: B2, G5, K7.
-- [Outline](widgets/outline.md): Tree ([tree.rs:165][cov-38]) and Files ([files.rs:46][cov-39]). Rows: A7, A8, A10, B8, B11, C8, C9, C10, D1, D3, D4, D9, D10, E1, E2, E3, F1, F3, F4, F7, G11, I2, J1, K2, K3, K6, K7.
-- [Picker](widgets/picker.md): Radio ([radio.rs:22][cov-40]), Segmented ([segmented.rs:26][cov-41]), Select ([select.rs:192][cov-42]). Rows: A7, A10, B11, B12, C5, C6, C7, D1, D3, D4, D7, D8, D9, D10, E1, E2, E3, E7, F1, F3, F4, F7, G11, H3, J1, K2, K3, K10, M2.
-- [ProgressView](widgets/progress-view.md): Progress ([progress.rs:12][cov-43]) and Spinner ([spinner.rs:31][cov-44]). Rows: A8, B11, B12, D2, J1, K9, K11, L1, L2, L3.
-- [ScrollView](widgets/scroll-view.md): Scroll ([scroll.rs:19][cov-45]). Rows: D4, E1, E3, F1, F2, F3, F7, H2, J1, K8.
-- [Section](widgets/section.md): Hr's labelled rule ([hr.rs:65][cov-46]), Boxed's title ([boxed.rs:21][cov-47]), ToolCard's collapsible card ([`tool_card.rs`:31][cov-48]). Rows: A7, B5, C9, D1, J1, K3, K7, K11, L1, L2.
-- [SplitView](widgets/split-view.md): The settings screen's sidebar and vertical rule ([settings.rs:1783][cov-49]). Rows: B2, G5, K7.
-- [Stepper](widgets/stepper.md): Form's number field ([form.rs:910][cov-50]). Rows: B11, D1, E3, K3, M6.
-- [TabView](widgets/tab-view.md): Tabs ([tabs.rs:38][cov-51]). Rows: A7, A10, B11, D1, E1, E2, E3, F1, F4, G6, G10, J1, K2, K3, K7, K10.
-- [Table](widgets/table.md): Table ([table.rs:28][cov-52]) and Markdown's tables ([markdown/mod.rs:1529][cov-53]). Rows: A7, B4, B7, B8, D10, G9, I1, I2, J1, K5.
-- [TextField](widgets/text-field.md): Input ([input.rs:143][cov-54]). Rows: A10, B11, C3, C6, D1, D5, D6, E1, E2, E3, E5, E7, F1, F3, J1, K3, K7, M7, M8.
-- [Toggle](widgets/toggle.md): Checkbox ([checkbox.rs:12][cov-55]) and Choice's marks ([choice.rs:13][cov-56]). Rows: A10, B11, D1, E1, E2, E3, F1, F3, F4, J1, K2, K3.
-
-[cov-1]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L115-L133
-[cov-2]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L297-L311
-[cov-3]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/diffstat.rs#L50
-[cov-4]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L84-L94
-[cov-5]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L209
-[cov-6]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L129-L252
-[cov-7]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L146-L189
-[cov-8]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L180-L237
-[cov-9]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/layout.rs#L200-L299
-[cov-10]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/icon.rs#L12-L86
-[cov-11]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/state.rs#L80
-[cov-12]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L153-L166
-[cov-13]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L13
-[cov-14]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L443-L445
-[cov-15]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6
-[cov-16]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L168-L193
-[cov-17]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/col.rs#L16
-[cov-18]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L18
-[cov-19]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L301-L353
-[cov-20]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L20
-[cov-21]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/overlay.rs#L1-L6
-[cov-22]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L33
-[cov-23]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L53
-[cov-24]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L443-L555
-[cov-25]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/mod.rs#L104-L138
-[cov-26]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/loader.rs#L20-L134
-[cov-27]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L464-L486
-[cov-28]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L171
-[cov-29]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/wizard.rs#L258-L266
-[cov-30]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L105
-[cov-31]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L23-L28
-[cov-32]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L20
-[cov-33]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L192
-[cov-34]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1771-L1796
-[cov-35]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L16
-[cov-36]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L514-L715
-[cov-37]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1771-L1796
-[cov-38]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L165
-[cov-39]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/files.rs#L46
-[cov-40]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/radio.rs#L22
-[cov-41]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/segmented.rs#L26
-[cov-42]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L192
-[cov-43]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12
-[cov-44]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L31
-[cov-45]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L19
-[cov-46]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L65
-[cov-47]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L21
-[cov-48]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L31
-[cov-49]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1783-L1787
-[cov-50]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L910-L922
-[cov-51]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L38
-[cov-52]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/table.rs#L28
-[cov-53]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L1529-L1541
-[cov-54]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L143
-[cov-55]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/checkbox.rs#L12-L158
-[cov-56]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/choice.rs#L13
-[cov-57]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L13-L17
-[cov-58]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L183-L199
-[cov-59]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L153-L200
-[cov-60]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/status.rs#L48-L70
+- [Button](widgets/button.md): Button ([button.rs:33](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L33)). Rows: B11, B12, C2, C3, C4, C13, D7, E1, E2, E3, F1, F3, F4, F6, J1, K10.
+- [Callout](widgets/callout.md): Callout ([callout.rs:53](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L53)). Rows: A8, B11, B12, I2, J1, J5, K2, K7, M4.
+- [Code view](widgets/code-view.md): Pre ([text.rs:443](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/text.rs#L443-L555)) and the overflow footer ([components/mod.rs:104](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/mod.rs#L104-L138)). Rows: A8, B8, D2, I3, J1, K7, M3.
+- [ContentUnavailableView](widgets/content-unavailable-view.md): Loader, rejected as a reference ([loader.rs:20](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/loader.rs#L20-L134)); Select's empty filter result ([select.rs:464](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L464-L486)). Rows: A8, B11, C7, J1, K7, K11, L1, L2, L3, M2.
+- [Form](widgets/form.md): Form ([form.rs:171](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L171)); Wizard's validation line, rejected placement ([wizard.rs:258](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/wizard.rs#L258-L266)). Rows: A7, A10, B11, D1, D3, D4, D7, D9, E1, E2, E3, E7, F1, F2, F4, H3, J1, K3, K8, M1, M8.
+- [Image](widgets/image.md): Img ([img.rs:105](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/img.rs#L105)). Rows: B2, B8, D2, J1, K2, K4, M5.
+- [KeyLegend](widgets/key-legend.md): The settings screen's footers ([settings.rs:23](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L23-L28)). Rows: E8.
+- [LabeledContent](widgets/labeled-content.md): Fact ([fact.rs:20](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L20)). Rows: B4, B6, B11, G10, J1.
+- [List](widgets/list.md): Select's rows ([select.rs:192](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L192)) and the settings list ([settings.rs:1771](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1771-L1796)). Rows: A7, C6, C8, D3, D4, D10, E1, E3, F1, F3, F4, F7, G11, J1, K3, K8.
+- [Markdown](widgets/markdown.md): Markdown ([markdown.rs:16](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L16)). Rows: A7, A8, D2, I1, I6, I7, J1, K5, L1, L2, L6, M3, M4.
+- [MultiPicker](widgets/multi-picker.md): Select with `multi` ([select.rs:514](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L514-L715)). Rows: A7, B11, C3, C6, C7, D1, D3, D4, D7, D8, D10, E1, E3, E7, F1, F3, F7, J1, K3, M2.
+- [NavigationSplitView](widgets/navigation-split-view.md): The settings screen's columns ([settings.rs:1771](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1771-L1796)). Rows: B2, G5, K7.
+- [Outline](widgets/outline.md): Tree ([tree.rs:165](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L165)) and Files ([files.rs:46](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/files.rs#L46)). Rows: A7, A8, A10, B8, B11, C8, C9, C10, D1, D3, D4, D9, D10, E1, E2, E3, F1, F3, F4, F7, G11, I2, J1, K2, K3, K6, K7.
+- [Picker](widgets/picker.md): Radio ([radio.rs:22](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/radio.rs#L22)), Segmented ([segmented.rs:26](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/segmented.rs#L26)), Select ([select.rs:192](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/select.rs#L192)). Rows: A7, A10, B11, B12, C5, C6, C7, D1, D3, D4, D7, D8, D9, D10, E1, E2, E3, E7, F1, F3, F4, F7, G11, H3, J1, K2, K3, K10, M2.
+- [ProgressView](widgets/progress-view.md): Progress ([progress.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12)) and Spinner ([spinner.rs:31](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L31)). Rows: A8, B11, B12, D2, J1, K9, K11, L1, L2, L3.
+- [ScrollView](widgets/scroll-view.md): Scroll ([scroll.rs:19](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L19)). Rows: D4, E1, E3, F1, F2, F3, F7, H2, J1, K8.
+- [Section](widgets/section.md): Hr's labelled rule ([hr.rs:65](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L65)), Boxed's title ([boxed.rs:21](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L21)), ToolCard's collapsible card ([`tool_card.rs`:31](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L31)). Rows: A7, B5, C9, D1, J1, K3, K7, K11, L1, L2.
+- [SplitView](widgets/split-view.md): The settings screen's sidebar and vertical rule ([settings.rs:1783](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1783-L1787)). Rows: B2, G5, K7.
+- [Stepper](widgets/stepper.md): Form's number field ([form.rs:910](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L910-L922)). Rows: B11, D1, E3, K3, M6.
+- [TabView](widgets/tab-view.md): Tabs ([tabs.rs:38](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L38)). Rows: A7, A10, B11, D1, E1, E2, E3, F1, F4, G6, G10, J1, K2, K3, K7, K10.
+- [Table](widgets/table.md): Table ([table.rs:28](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/table.rs#L28)) and Markdown's tables ([markdown/mod.rs:1529](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L1529-L1541)). Rows: A7, B4, B7, B8, D10, G9, I1, I2, J1, K5.
+- [TextField](widgets/text-field.md): Input ([input.rs:143](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L143)). Rows: A10, B11, C3, C6, D1, D5, D6, E1, E2, E3, E5, E7, F1, F3, J1, K3, K7, M7, M8.
+- [Toggle](widgets/toggle.md): Checkbox ([checkbox.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/checkbox.rs#L12-L158)) and Choice's marks ([choice.rs:13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/choice.rs#L13)). Rows: A10, B11, D1, E1, E2, E3, F1, F3, F4, J1, K2, K3.
 
 Concepts used only by omp2 components without a catalog doc are not keyed: the diff views (`UiEvent::DiffAction`), the editor composer and its completion popup, the status band, Wizard's paging, Todo, Time, Countdown, Pulse, Latex, JsonPreview, Qr, Logo, Brand, Shader, and Scene. A doc for one of them extends the key first.
 
@@ -639,87 +410,3 @@ Design choices in this key that need the owner's confirmation:
 - **Focus scope (E9).** The Spec describes the focus scope ([focus scopes](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings)) and plan 032 step 10.2 builds it, but no catalog doc owns it.
 - **Title argument label (B5).** Box's `String` form keeps the labelled `title:` that B5 names, while Section, Picker, and Toggle take an unlabelled `_ title:`. Should Box match them? A taste question raised while applying the key.
 - **Rejected omp2 conveniences.** Border footers (B5), direction-aware focus entry (D9), character-flow wrapping (I3), cross-axis stretch as a row default (G7), and dashed boxes (K4).
-
-[s-view]: ../spec/phase-4/slice-01-tesseracore.md#the-view-protocol-and-builders
-[s-leaf]: ../spec/phase-4/slice-01-tesseracore.md#the-leaf-seam
-[s-identity]: ../spec/phase-4/identity-model.md
-[s-invalidation]: ../spec/phase-4/slice-02-layout-protocol-and-stacks.md#invalidation-semantics-graph-wide-defined-here
-[s-env]: ../spec/phase-4/slice-01-tesseracore.md#environment
-[s-state]: ../spec/phase-4/state-model.md
-[s-style]: ../spec/phase-4/slice-03-styling-and-decoration.md#style-chains-and-inheritance
-[s-plumbing]: ../spec/phase-4/slice-03-styling-and-decoration.md#system-and-custom-style-plumbing
-[s-decoration]: ../spec/phase-4/slice-03-styling-and-decoration.md#decoration
-[s-region]: ../spec/phase-4/slice-01-tesseracore.md#renderregion
-[s-scrollview]: ../spec/phase-4/slice-02-layout-protocol-and-stacks.md#scrollview-viewport-foundation
-[s-focus]: ../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model
-[s-route]: ../spec/phase-4/slice-04-focus-and-key-routing.md#event-routing-normative
-[s-handlers]: ../spec/phase-4/slice-04-focus-and-key-routing.md#handler-modifiers-and-respondercontext
-[s-focus-scope]: ../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings
-[s-flags4]: ../spec/phase-4/slice-04-focus-and-key-routing.md#things-to-flag
-[s-s5]: ../spec/phase-4/slice-05-mouse-and-hit-testing.md
-[s-cutover]: ../spec/phase-4/slice-05-mouse-and-hit-testing.md#pointer-cutover-for-controls-fields-panes-and-viewports
-[s-layout]: ../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol
-[s-fit]: ../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits
-[s-s6]: ../spec/phase-4/slice-06-grid-table-and-fitting.md
-[s-width]: ../spec/phase-2/slice-04-width-aware-buffer-and-renderer.md#the-width-aware-buffer
-[s-motion]: ../spec/phase-4/motion-views-and-the-tick-requirement.md
-[readme-state]: ../design.md#state-model-table
-[readme-key]: ../design.md#key-table
-[readme-mouse]: ../design.md#mouse-table
-[wrap]: ../design.md#wrap-and-truncation
-[t-focus]: tokens.md#focus
-[t-fill]: tokens.md#fill-roles
-[t-roles]: tokens.md#roles
-[t-scheme]: tokens.md#colour-scheme
-[t-overrides]: tokens.md#overrides
-[t-hue]: tokens.md#hue-roles
-[t-blend]: tokens.md#blend-and-contrast-rules
-[t-tiers]: tokens.md#tiers
-[t-charset]: tokens.md#charset
-[t-icons]: tokens.md#icon-catalog
-[t-marks]: tokens.md#marks
-[t-borders]: tokens.md#border-sets
-[t-dividers]: tokens.md#divider-glyphs
-[t-scroll]: tokens.md#scroll-indicators
-[t-bars]: tokens.md#bars-and-ramps
-[t-caps]: tokens.md#caps
-[t-spinners]: tokens.md#spinners
-[t-syntax]: tokens.md#syntax-roles
-[frame]: primitives/frame.md
-[flex]: primitives/flex.md
-[padding]: primitives/padding.md
-[stacks]: primitives/stacks.md
-[border]: primitives/border.md
-[box]: primitives/box.md
-[divider]: primitives/divider.md
-[style-mods]: primitives/style-modifiers.md
-[text]: primitives/text.md
-[text-wrapping]: primitives/text.md#wrapping
-[text-runs]: primitives/text.md#styled-runs
-[text-selection]: primitives/text-selection.md
-[focus-border]: primitives/border.md#focus-border
-[label]: primitives/label.md
-[label-inline]: primitives/label.md#in-running-text-40-columns
-[leading-rail]: primitives/leading-rail.md
-[scroll-indicator]: primitives/scroll-indicator.md
-[button]: widgets/button.md
-[text-field]: widgets/text-field.md
-[text-field-state]: widgets/text-field.md#state-model
-[paste]: widgets/text-field.md#paste-input-contract
-[text-field-counter]: widgets/text-field.md#character-counter
-[list]: widgets/list.md
-[table]: widgets/table.md
-[outline]: widgets/outline.md
-[section]: widgets/section.md
-[scroll-state]: widgets/scroll-view.md#state-model
-[key-legend]: widgets/key-legend.md
-[picker-host]: widgets/picker.md#menu-collapsed-in-a-host-row
-[code-view]: widgets/code-view.md
-[code-overflow]: widgets/code-view.md#overflow-footer
-[code-hook]: widgets/code-view.md#syntax-highlighter-hook
-[image]: widgets/image.md
-[markdown]: widgets/markdown.md
-[progress-state]: widgets/progress-view.md#state-model
-[form]: widgets/form.md
-[form-validation]: widgets/form.md#validation-inline-message
-[stepper]: widgets/stepper.md

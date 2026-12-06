@@ -12,12 +12,7 @@ A one-cell-thick rule separating content along the enclosing stack's cross axis:
 - SwiftUI `Divider` -- copy the sizing semantics: fixed (1) on its own axis, fills the proposal on the perpendicular axis, and infers orientation from the enclosing stack. Reject the pixel-era details (hairline thickness, inset behavior); cells have no hairlines.
 - Ratatui -- has no standalone divider; separation comes from `Block` borders. Glyph vocabulary reference: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/block.rs` and `borders.rs`. Copy the glyph discipline (named sets, not ad hoc codepoints), reject the coupling of separation to a surrounding block.
 - Bubbles -- no divider primitive; apps hand-render `strings.Repeat("─", w)`. That gap is the argument for having one: every app reinvents it slightly differently.
-- omp2 `Hr`, Divider's counterpart in the [translation key](../translation-key.md#coverage) ([hr.rs][hr]) -- copy the docked label (start, center, or end), its spacing (two rule cells before a leading label and after a trailing one, a space on each side of the label), its rule that the outermost rule cell on each side is never covered, its tail truncation with `…` (the `truncation.mark`, key I2), and its `border` colour for the rule (key J1). Its rule glyphs are the [divider glyphs](../tokens.md#divider-glyphs) (key K7; [rule][omp2-rule]), and it fills its stack's cross axis itself rather than through a row stretch ([stretch_in_row][hr-stretch], key G7). Reject its `title`/`label` dual spelling and its join to an adjacent border column ([join][hr-join]; Tessera's blended junctions below cover that).
-
-[hr]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L129-L252
-[hr-stretch]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L113-L115
-[hr-join]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L159-L177
-[omp2-rule]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L158-L175
+- omp2 `Hr`, Divider's counterpart in the [translation key](../translation-key.md#coverage) ([hr.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L129-L252)) -- copy the docked label (start, center, or end), its spacing (two rule cells before a leading label and after a trailing one, a space on each side of the label), its rule that the outermost rule cell on each side is never covered, its tail truncation with `…` (the `truncation.mark`, key I2), and its `border` colour for the rule (key J1). Its rule glyphs are the [divider glyphs](../tokens.md#divider-glyphs) (key K7; [rule](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L158-L175)), and it fills its stack's cross axis itself rather than through a row stretch ([stretch_in_row](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L113-L115), key G7). Reject its `title`/`label` dual spelling and its join to an adjacent border column ([join](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L159-L177); Tessera's blended junctions below cover that).
 
 ## Anatomy
 
@@ -128,12 +123,12 @@ Divider("Build", alignment: .center)
 Divider(Text("Tests").bold(), alignment: .trailing)
 ```
 
-| Label placement | Block position (block = space + label + space) |
-| --- | --- |
-| `.leading` | starts after two rule cells |
-| `.center` | starts at `floor((width - block) / 2)` |
-| `.trailing` | ends two rule cells before the trailing edge |
-| any, too long | label cuts at its tail with `truncation.mark`; one rule cell stays on each side |
+| Label placement | Block position (block = space + label + space)                                  |
+| --------------- | ------------------------------------------------------------------------------- |
+| `.leading`      | starts after two rule cells                                                     |
+| `.center`       | starts at `floor((width - block) / 2)`                                          |
+| `.trailing`     | ends two rule cells before the trailing edge                                    |
+| any, too long   | label cuts at its tail with `truncation.mark`; one rule cell stays on each side |
 
 At small widths the spaces collapse before the label disappears: with `interior = width - 2`, the leading space shows when `interior >= 2` and the trailing space when `interior >= 3`. Below three cells the label is dropped. A label never changes the rule's size, and only horizontal rules draw one: a labeled Divider inside an `HStack` draws the plain vertical rule, because orientation comes from layout context, not the type.
 

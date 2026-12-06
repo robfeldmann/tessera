@@ -31,21 +31,21 @@ Callouts (6x1, 0-based):
 
 ## Variants
 
-| Configuration | Measurement | Placement and paint |
-| --- | --- | --- |
-| `ZStack { ... }` | maximum child width and height | `.topLeading`; children receive common bounds and paint in source order. |
-| `ZStack(alignment: a) { ... }` | maximum child width and height | `a` positions undersized children within common bounds; later source children remain on top. |
-| children with `.layoutPriority(...)` | maximum child width and height | Priority is ignored; common bounds and lexical source paint order are unchanged. |
-| Empty `ZStack` | `0x0` | Places no subviews and paints no cells. |
+| Configuration                        | Measurement                    | Placement and paint                                                                          |
+| ------------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `ZStack { ... }`                     | maximum child width and height | `.topLeading`; children receive common bounds and paint in source order.                     |
+| `ZStack(alignment: a) { ... }`       | maximum child width and height | `a` positions undersized children within common bounds; later source children remain on top. |
+| children with `.layoutPriority(...)` | maximum child width and height | Priority is ignored; common bounds and lexical source paint order are unchanged.             |
+| Empty `ZStack`                       | `0x0`                          | Places no subviews and paints no cells.                                                      |
 
 ZStack does not reserve space between layers. Each child is independently positioned in the same bounds; it is not a linear stack and ignores `layoutPriority`. A non-text child (a fixed-size frame, for example) that exceeds its ZStack bounds remains clipped to the ZStack's final parent frame; a Text child never is: it lays out again at the proposal it is given and wraps or marks its last visible row. Later layout modifiers may make an overlay's visual area smaller than the common allocation, as in the anatomy's fixed-width Text.
 
 ## Allocation and diagnostics
 
-| ZStack proposal and children | Child frames | Diagnostics and rule |
-| --- | --- | --- |
+| ZStack proposal and children                          | Child frames                         | Diagnostics and rule                                                                            |
+| ----------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | `6x1`: `Text("status")`, `Text("OK").frame(width: 2)` | `status: (0,0) 6x1`; `OK: (0,0) 2x1` | `paintOrder` is `0` for `status`, `1` for `OK`; increasing source order overwrites prior cells. |
-| `6x1`: `Text("A").layoutPriority(9)`, `Text("B")` | `A: (0,0) 6x1`; `B: (0,0) 6x1` | `paintOrder` stays `0`, `1`; layout priority does not change ZStack placement or paint order. |
+| `6x1`: `Text("A").layoutPriority(9)`, `Text("B")`     | `A: (0,0) 6x1`; `B: (0,0) 6x1`       | `paintOrder` stays `0`, `1`; layout priority does not change ZStack placement or paint order.   |
 
 `dump()` records this zero-based `paintOrder` field for each placed child; it does not invent a separate z-index value. This durable schema is fixed by [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions).
 
@@ -53,13 +53,13 @@ ZStack does not reserve space between layers. Each child is independently positi
 
 For `ZStack { Text("A"); Text("BBBB") }`, the ideal result is `4x1`: the maximum of child dimensions, not their sum. ZStack proposes its own proposal to every child. A narrow proposal does not make ZStack report a negative size: Text children lay out again at the narrow width (`Text("BBBB")` at 2x1 is one budget row, `B…`, per [Text](text.md#row-budget)), while a non-text child that keeps its fixed extent is clipped by the [Slice 2 placement contract](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md) when its parent assigns a smaller frame.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 4x1 | Ideal width is the widest child and ideal height is the tallest child. |
-| 4x1 | 4x1 | Tight proposal equals the combined maximum extent. |
-| 2x1 | 2x1 | Text lays out again at two cells: `Text("BBBB")` marks its one budget row `B…`. |
-| `ZStack { Text("A"); Text("BBBB").frame(width: 4) }`, 2x1 | 4x1 | The fixed frame retains four cells; a parent assigning two cells clips that frame's cells. |
-| 80x24 | 4x1 | Extra proposal does not stretch non-flexible child content or the ZStack ideal. |
+| Proposal                                                  | Result | Rule                                                                                       |
+| --------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
+| nil x nil                                                 | 4x1    | Ideal width is the widest child and ideal height is the tallest child.                     |
+| 4x1                                                       | 4x1    | Tight proposal equals the combined maximum extent.                                         |
+| 2x1                                                       | 2x1    | Text lays out again at two cells: `Text("BBBB")` marks its one budget row `B…`.            |
+| `ZStack { Text("A"); Text("BBBB").frame(width: 4) }`, 2x1 | 4x1    | The fixed frame retains four cells; a parent assigning two cells clips that frame's cells. |
+| 80x24                                                     | 4x1    | Extra proposal does not stretch non-flexible child content or the ZStack ideal.            |
 
 ## Environment
 

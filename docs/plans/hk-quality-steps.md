@@ -23,11 +23,11 @@ Next: none: the plan is done. Reviewing and merging the pull request is the owne
 
 **Today.** Three paths pick files and run the checks, sharing the bash classifier in `scripts/quality-files.sh`:
 
-| Path | Entry | Files |
-| --- | --- | --- |
-| Pre-commit | `hk.pkl` `staged-quality` → `scripts/pre-commit-lint-staged.sh` | staged, in a temporary copy of the index |
-| Local iteration | `mise run quality:changed` → `scripts/lint-changed.sh` | working tree changes and untracked files, or `--staged` |
-| Full gate (CI and on demand) | `mise run quality:lint` → the `quality:*` tasks | every file |
+| Path                         | Entry                                                           | Files                                                   |
+| ---------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| Pre-commit                   | `hk.pkl` `staged-quality` → `scripts/pre-commit-lint-staged.sh` | staged, in a temporary copy of the index                |
+| Local iteration              | `mise run quality:changed` → `scripts/lint-changed.sh`          | working tree changes and untracked files, or `--staged` |
+| Full gate (CI and on demand) | `mise run quality:lint` → the `quality:*` tasks                 | every file                                              |
 
 The pre-commit script copies the index to `mktemp -d` and runs there. That copy predates hk: Lefthook did not stash, so the copy was how a check saw only staged content. hk's `pre-commit` hook already has `stash = "git"`, so the copy is now redundant, and it is what breaks commits from a shell without mise activated. hk's hook appends mise's shims to `PATH`; a shim run from the copy loads the copy's `mise.toml`, which mise has never trusted, and fails (`Config files in …/tessera-pre-commit.XXXXXX/mise.toml are not trusted`). Reproduced on 2026-10-25 with a shim-only `PATH`; `mise exec` does not fail the same way because it trusts its active config automatically.
 

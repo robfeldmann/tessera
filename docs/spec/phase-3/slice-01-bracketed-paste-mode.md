@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 1: Bracketed paste mode"
+description: 'Slice 1: Bracketed paste mode'
 ---
 
 # Slice 1: Bracketed paste mode

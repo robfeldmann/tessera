@@ -10,7 +10,7 @@ status: ready
 ## Prior art
 
 - Ratatui `Layout`: `~/Developer/ratatui/ratatui/main/ratatui-core/src/layout/layout.rs` — copy explicit integer-cell constraints and rectangle partitioning. Reject a separate visual chrome concept for ordinary content insets.
-- Apple SwiftUI [View.padding](<https://developer.apple.com/documentation/swiftui/view/padding(_:)>) — copy a composable modifier that changes layout rather than its child's content model.
+- Apple SwiftUI [View.padding](https://developer.apple.com/documentation/swiftui/view/padding(_:)) — copy a composable modifier that changes layout rather than its child's content model.
 - Tessera [Slice 2](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md) — `padding` is one public layout modifier; parent-frame clipping remains normative there.
 - omp2 has no padding component. Its counterparts are the `pad`, `pad-x`, and `pad-y` attributes ([vocab/lib.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L25-L30)); `pad="y x"` sets both axes ([props.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/props.rs#L701-L724)), and `Cached` adds the insets around the content together with the border ([component.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L947-L955)). The [translation key](../translation-key.md#b-attributes) makes them `.padding(_:)`, a wrapper node with edge insets rather than a chrome inset (keys B3 and G3): `pad="y x"` is `.padding(EdgeInsets(top: y, leading: x, bottom: y, trailing: x))`. Reject the shared chrome inset: Padding knows nothing of borders, and modifier order puts it inside or outside one.
 
@@ -32,12 +32,12 @@ Callouts (4x3, 0-based):
 
 ## Variants
 
-| Configuration | Insets | Behavior |
-| --- | --- | --- |
-| `.padding()` / `.padding(1)` | top, leading, bottom, trailing = 1 | Default uniform one-cell inset. |
-| `.padding(n)` | every edge = `n` | Non-negative `n` reserves `2n` cells per axis. |
-| `.padding(EdgeInsets(top: t, leading: l, bottom: b, trailing: r))` | explicit `t`, `l`, `b`, `r` | Each non-negative edge is independently applied. |
-| Negative inset | none | Rejected by `precondition` before layout; never clamped. |
+| Configuration                                                      | Insets                             | Behavior                                                 |
+| ------------------------------------------------------------------ | ---------------------------------- | -------------------------------------------------------- |
+| `.padding()` / `.padding(1)`                                       | top, leading, bottom, trailing = 1 | Default uniform one-cell inset.                          |
+| `.padding(n)`                                                      | every edge = `n`                   | Non-negative `n` reserves `2n` cells per axis.           |
+| `.padding(EdgeInsets(top: t, leading: l, bottom: b, trailing: r))` | explicit `t`, `l`, `b`, `r`        | Each non-negative edge is independently applied.         |
+| Negative inset                                                     | none                               | Rejected by `precondition` before layout; never clamped. |
 
 Nested Padding composes outside-in: each modifier reserves its own cells, reduces the next child proposal, and adds its own insets to the resulting size. There is no margin-collapse rule.
 
@@ -45,14 +45,14 @@ Nested Padding composes outside-in: each modifier reserves its own cells, reduce
 
 For `Text("Go").padding(1)`, the intrinsic child is `2x1`. Padding subtracts horizontal and vertical inset totals from finite proposals without allowing a negative child proposal; it reports the child's measured size plus the totals. A too-small parent allocation is not silently shrunk: the parent assigns its final frame and clipping hides the excess.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 4x3 | Ideal is the intrinsic `2x1` child plus one cell on all four edges. |
-| 4x3 | 4x3 | Tight fit leaves the child its exact `2x1` reduced proposal. |
-| 1x1 | 4x3 | Insets reduce the child proposal to `0x0`; intrinsic measurement still reports the uncompressed layout extent. |
-| 80x24 | 4x3 | Extra proposal does not stretch Padding or its non-flexible Text child. |
-| `Text("Go").padding(1).padding(1)`, nil x nil | 6x5 | Nested layers each add one cell on every edge; there is no margin collapse. |
-| `Text("Save").padding(1)`, nil x nil | 6x3 | A Button may compose this padded label; its style adds brackets, yielding `[ Save ]`. |
+| Proposal                                      | Result | Rule                                                                                                           |
+| --------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
+| nil x nil                                     | 4x3    | Ideal is the intrinsic `2x1` child plus one cell on all four edges.                                            |
+| 4x3                                           | 4x3    | Tight fit leaves the child its exact `2x1` reduced proposal.                                                   |
+| 1x1                                           | 4x3    | Insets reduce the child proposal to `0x0`; intrinsic measurement still reports the uncompressed layout extent. |
+| 80x24                                         | 4x3    | Extra proposal does not stretch Padding or its non-flexible Text child.                                        |
+| `Text("Go").padding(1).padding(1)`, nil x nil | 6x5    | Nested layers each add one cell on every edge; there is no margin collapse.                                    |
+| `Text("Save").padding(1)`, nil x nil          | 6x3    | A Button may compose this padded label; its style adds brackets, yielding `[ Save ]`.                          |
 
 Placement offsets the child's absolute origin by `(leading, top)`. Padding's own final frame, rather than the child's intrinsic bounds, is the region inherited by later rendering and hit-testing clipping. This follows the [Slice 2 placement contract](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md).
 

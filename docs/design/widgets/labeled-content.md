@@ -305,22 +305,22 @@ C  fg=accent bold
 
 ## Variants
 
-| Layout | Condition | Label | Value |
-| --- | --- | --- | --- |
-| inline | label width + 1 + widest value word fits | beside the value | wraps at value column |
-| stacked | label width + 1 + widest value word does not fit | own line | starts at column 0 |
+| Layout  | Condition                                        | Label            | Value                 |
+| ------- | ------------------------------------------------ | ---------------- | --------------------- |
+| inline  | label width + 1 + widest value word fits         | beside the value | wraps at value column |
+| stacked | label width + 1 + widest value word does not fit | own line         | starts at column 0    |
 
 ## State model
 
 Schema: [README](../../design.md#state-model-table). LabeledContent holds no `NodeState`.
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| label and content | Binding | the label and content views | app-owned, redeclared on every update; LabeledContent copies neither (key D2) |
-| layout | derived | inline or stacked, value column | recomputed at the proposed width on every layout (Variants); never stored |
-| label role | Environment | `secondary` | read on every render; `.foreground(_:)` on the row or the label view wins (key B6) |
-| value role | Environment | `primary` | read on every render; `.foreground(_:)` on the row or the value view wins (key B6) |
-| line limit | Environment | `Int?` (`lineLimit`) | default nil; flows to the label and the value, which are content; a finite height is a row budget for both |
+| State             | Owner       | Type                            | Reset or clamp rule                                                                                        |
+| ----------------- | ----------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| label and content | Binding     | the label and content views     | app-owned, redeclared on every update; LabeledContent copies neither (key D2)                              |
+| layout            | derived     | inline or stacked, value column | recomputed at the proposed width on every layout (Variants); never stored                                  |
+| label role        | Environment | `secondary`                     | read on every render; `.foreground(_:)` on the row or the label view wins (key B6)                         |
+| value role        | Environment | `primary`                       | read on every render; `.foreground(_:)` on the row or the value view wins (key B6)                         |
+| line limit        | Environment | `Int?` (`lineLimit`)            | default nil; flows to the label and the value, which are content; a finite height is a row budget for both |
 
 ## Key table
 
@@ -334,17 +334,17 @@ LabeledContent installs no pointer handler: no region is a hit target, and every
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 21x1 | Model row: label 5, gap 1, and value 15, unwrapped, because a nil width does not wrap. |
-| 21x1 | 21x1 | Tight fit: the Model row's ideal fits exactly, so it stays inline. |
-| 40 x nil, Status | 39x3 | Mobile, under the widest-word rule (see Open questions): the row is inline and the value wraps in 33 cells to three rows; the width is the widest row, 7 + 32. |
-| 40 x nil, Location | 40x3 | Mobile: the 56-cell path does not fit beside the label, so the row stacks: the label row, then the path broken between grapheme clusters at 40 cells over two rows. |
-| 40 x 1, Status | 40x1 | One-row budget: the label stays whole and the value's only visible row keeps 32 cells and ends in `…` (owner decision, 2026-10-18). |
-| 8 x nil, Location | 8x8 | Minimum: stacked; the label row, then the path in seven 8-cell rows. |
-| 8 x nil, Status | 8x10 | Minimum: stacked; the label row, then nine value rows, every word whole; the floor is 8 (owner decision, 2026-10-18). |
-| 6 x nil, Location | 6x12 | Under minimum: `Location` breaks to `Locati` and `on`, and the path takes ten rows; nothing is truncated or dropped (owner decision, 2026-10-18). |
-| 80 x nil | 21x1 | Over maximum, Model row: no stretch and no maximum; the row reports the label, the gap, and the value at their measured widths. |
+| Proposal           | Result | Rule                                                                                                                                                                |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil          | 21x1   | Model row: label 5, gap 1, and value 15, unwrapped, because a nil width does not wrap.                                                                              |
+| 21x1               | 21x1   | Tight fit: the Model row's ideal fits exactly, so it stays inline.                                                                                                  |
+| 40 x nil, Status   | 39x3   | Mobile, under the widest-word rule (see Open questions): the row is inline and the value wraps in 33 cells to three rows; the width is the widest row, 7 + 32.      |
+| 40 x nil, Location | 40x3   | Mobile: the 56-cell path does not fit beside the label, so the row stacks: the label row, then the path broken between grapheme clusters at 40 cells over two rows. |
+| 40 x 1, Status     | 40x1   | One-row budget: the label stays whole and the value's only visible row keeps 32 cells and ends in `…` (owner decision, 2026-10-18).                                 |
+| 8 x nil, Location  | 8x8    | Minimum: stacked; the label row, then the path in seven 8-cell rows.                                                                                                |
+| 8 x nil, Status    | 8x10   | Minimum: stacked; the label row, then nine value rows, every word whole; the floor is 8 (owner decision, 2026-10-18).                                               |
+| 6 x nil, Location  | 6x12   | Under minimum: `Location` breaks to `Locati` and `on`, and the path takes ten rows; nothing is truncated or dropped (owner decision, 2026-10-18).                   |
+| 80 x nil           | 21x1   | Over maximum, Model row: no stretch and no maximum; the row reports the label, the gap, and the value at their measured widths.                                     |
 
 ## Environment
 

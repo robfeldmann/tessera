@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 4 — View layer (the Tessera module)"
+description: Phase 4 — View layer (the Tessera module)
 ---
 
 # Phase 4 — View layer (the `Tessera` module)

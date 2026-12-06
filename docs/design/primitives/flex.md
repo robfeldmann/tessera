@@ -60,13 +60,13 @@ extension View {
 
 `spacing` and all cell extents must be nonnegative. Percentage must be in `0...100`. Ratio numerator must be nonnegative and its denominator positive; a ratio above one is legal and may overflow the parent. Fill weight must be nonnegative; `fill(0)` always receives zero main-axis cells and does not enter weighted distribution. Invalid values fail a precondition at construction. Overflowing intermediate integer arithmetic saturates at `Int.max`; it never wraps or creates a negative allocation.
 
-| Input | Valid range | Invalid behavior / overflow rule |
-| --- | --- | --- |
-| `spacing`, `length`, `min`, `max` | nonnegative whole cells | negative construction fails a precondition |
-| `percentage(p)` | `0...100` | out-of-range construction fails a precondition |
-| `ratio(numerator, denominator)` | numerator >= 0; denominator > 0 | invalid construction fails; ratios above one are legal over-constraint |
-| `fill(weight)` | weight >= 0 | negative construction fails; zero receives zero and is not weighted |
-| allocation multiplication, sum, placement | representable or overflowing | full-width intermediate saturates at `Int.max`; never wraps negative |
+| Input                                     | Valid range                     | Invalid behavior / overflow rule                                       |
+| ----------------------------------------- | ------------------------------- | ---------------------------------------------------------------------- |
+| `spacing`, `length`, `min`, `max`         | nonnegative whole cells         | negative construction fails a precondition                             |
+| `percentage(p)`                           | `0...100`                       | out-of-range construction fails a precondition                         |
+| `ratio(numerator, denominator)`           | numerator >= 0; denominator > 0 | invalid construction fails; ratios above one are legal over-constraint |
+| `fill(weight)`                            | weight >= 0                     | negative construction fails; zero receives zero and is not weighted    |
+| allocation multiplication, sum, placement | representable or overflowing    | full-width intermediate saturates at `Int.max`; never wraps negative   |
 
 ## Constraint resolution
 
@@ -74,16 +74,16 @@ For each child Flex measures the ideal with an unspecified main-axis proposal an
 
 Every public constraint and SplitView's range adapter lowers to the same resolver item:
 
-| Input | Floor | Initial allocation | Growth cap | Growth weight | Compression phase |
-| --- | --- | --- | --- | --- | --- |
-| `length(n)` | `n` | `n` | `n` | 0 | fixed |
-| `percentage(p)` | resolved percentage | `floor(available * p / 100)` | initial | 0 | fixed |
-| `ratio(n, d)` | resolved ratio | `floor(available * n / d)` | initial | 0 | fixed |
-| `max(n)` | measured ideal clamped to `n` | measured ideal clamped to `n` | initial | 0 | fixed |
-| `min(n)` | max(measured minimum, `n`) | max(measured ideal, floor) | nil | 1 | minimum |
-| `fill(weight)` | 0 | measured ideal, or 0 when weight is 0 | nil | `weight` | fill |
-| no `.flex` value | measured minimum | max(measured ideal, measured minimum) | nil | 1 | minimum |
-| SplitView range adapter | controlled minimum | controlled requested ideal | controlled maximum or nil | 1 | minimum |
+| Input                   | Floor                         | Initial allocation                    | Growth cap                | Growth weight | Compression phase |
+| ----------------------- | ----------------------------- | ------------------------------------- | ------------------------- | ------------- | ----------------- |
+| `length(n)`             | `n`                           | `n`                                   | `n`                       | 0             | fixed             |
+| `percentage(p)`         | resolved percentage           | `floor(available * p / 100)`          | initial                   | 0             | fixed             |
+| `ratio(n, d)`           | resolved ratio                | `floor(available * n / d)`            | initial                   | 0             | fixed             |
+| `max(n)`                | measured ideal clamped to `n` | measured ideal clamped to `n`         | initial                   | 0             | fixed             |
+| `min(n)`                | max(measured minimum, `n`)    | max(measured ideal, floor)            | nil                       | 1             | minimum           |
+| `fill(weight)`          | 0                             | measured ideal, or 0 when weight is 0 | nil                       | `weight`      | fill              |
+| no `.flex` value        | measured minimum              | max(measured ideal, measured minimum) | nil                       | 1             | minimum           |
+| SplitView range adapter | controlled minimum            | controlled requested ideal            | controlled maximum or nil | 1             | minimum           |
 
 `initial` is the allocation before parent remainder is applied. `floor` is the lower bound for the listed compression phase. `growth cap == nil` is unbounded. Fixed items have identical floor, initial, and cap. Priority is read from the child separately and never stored in the resolver item.
 
@@ -93,15 +93,15 @@ When the main-axis proposal is unspecified, Flex reports the sum of these initia
 
 `Subview.priority`, supplied only by `.layoutPriority(_:)`, participates in flexible allocation. Fixed `length`, percentage, ratio, and `max` allocations ignore priority.
 
-| Condition | Resolution rule |
-| --- | --- |
-| positive remainder | Visit priority tiers descending. Within the first tier that can grow, distribute by weight; quotient cells follow weights and leftover one-cell remainders go to earliest source children. |
+| Condition                     | Resolution rule                                                                                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| positive remainder            | Visit priority tiers descending. Within the first tier that can grow, distribute by weight; quotient cells follow weights and leftover one-cell remainders go to earliest source children.              |
 | positive remainder after caps | Continue to the next lower priority tier only when every child in the higher tier has reached its upper bound; uncapped `min`, positive `fill`, default, and SplitView range items have no upper bound. |
-| negative remainder, `fill` | Visit priority tiers ascending and remove weighted cells toward zero; equal-tier remainder cells come from later source children first. |
-| negative remainder, minimum | After fill compression, visit priority tiers ascending and reduce `min`, default, and SplitView range items toward their floors; later source children yield remainder cells first. |
-| unresolved negative remainder | Keep fixed allocations and hard floors, report their nonnegative total extent, and let the parent clip trailing children. No child receives a negative rectangle. |
-| no children | Report `0x0`; spacing contributes no outer cells. |
-| one child | Resolve that child normally; spacing contributes zero. |
+| negative remainder, `fill`    | Visit priority tiers ascending and remove weighted cells toward zero; equal-tier remainder cells come from later source children first.                                                                 |
+| negative remainder, minimum   | After fill compression, visit priority tiers ascending and reduce `min`, default, and SplitView range items toward their floors; later source children yield remainder cells first.                     |
+| unresolved negative remainder | Keep fixed allocations and hard floors, report their nonnegative total extent, and let the parent clip trailing children. No child receives a negative rectangle.                                       |
+| no children                   | Report `0x0`; spacing contributes no outer cells.                                                                                                                                                       |
+| one child                     | Resolve that child normally; spacing contributes zero.                                                                                                                                                  |
 
 The descending growth/ascending compression ordering means a higher-priority flexible child receives surplus first and resists compression longer. It is the same priority concept used by linear stacks, not a separate Flex priority API.
 
@@ -109,12 +109,12 @@ The descending growth/ascending compression ordering means a higher-priority fle
 
 The examples use horizontal Flex, one-cell spacing, and one-row children. The primary fixture is `[length(4), fill(1), max(4)]`, where the fill child's measured ideal is 6 and the capped child's measured ideal is 8. The capped-only over-maximum fixture is `[max(4), max(6)]`.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 16x1 | Initial ideals `4 + 6 + 4` plus two spacing cells define the unconstrained ideal. |
-| 16x1 | 16x1 | The exact proposal matches initial allocations and spacing, so no remainder is present. |
-| 8x1 | 10x1 | Fill compresses from 6 to 0; fixed children and spacing retain 10 cells and trail-clip. |
-| 30x1 | 11x1 | Two capped children retain `4 + 6` plus one spacing cell and leave parent slack unused. |
+| Proposal  | Result | Rule                                                                                    |
+| --------- | ------ | --------------------------------------------------------------------------------------- |
+| nil x nil | 16x1   | Initial ideals `4 + 6 + 4` plus two spacing cells define the unconstrained ideal.       |
+| 16x1      | 16x1   | The exact proposal matches initial allocations and spacing, so no remainder is present. |
+| 8x1       | 10x1   | Fill compresses from 6 to 0; fixed children and spacing retain 10 cells and trail-clip. |
+| 30x1      | 11x1   | Two capped children retain `4 + 6` plus one spacing cell and leave parent slack unused. |
 
 Cross-axis size is the maximum measured cross-axis child extent. Placement uses the selected `HorizontalAlignment` for vertical Flex and `VerticalAlignment` for horizontal Flex when a child is smaller than that cross extent. Child output larger than its allocated segment is clipped by that segment before later siblings render.
 
@@ -122,10 +122,10 @@ Cross-axis size is the maximum measured cross-axis child extent. Placement uses 
 
 Flex consumes no style or glyph token.
 
-| Value | Source | Default | Effect |
-| --- | --- | --- | --- |
-| `Subview.priority` | existing `.layoutPriority(_:)` value | 0 | selects descending growth and ascending compression tiers |
-| descendant `stackAxis` | Flex's public axis | — | gives Divider and Spacer the same cross-axis semantics as linear stacks |
+| Value                  | Source                               | Default | Effect                                                                  |
+| ---------------------- | ------------------------------------ | ------- | ----------------------------------------------------------------------- |
+| `Subview.priority`     | existing `.layoutPriority(_:)` value | 0       | selects descending growth and ascending compression tiers               |
+| descendant `stackAxis` | Flex's public axis                   | —       | gives Divider and Spacer the same cross-axis semantics as linear stacks |
 
 ## Requirements
 

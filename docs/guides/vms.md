@@ -1,17 +1,17 @@
 ---
 type: guide
-description: "Tessera's macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, Xcode in macOS bases, and the vm: tasks"
+description: 'Tessera''s macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, Xcode in macOS bases, and the vm: tasks'
 ---
 
 # Tessera VMs
 
 Tessera tests on clean systems from a Mac. `scripts/vm.py` drives three guests through the `vm:` tasks:
 
-| Guest | Manager | Tasks | Runs |
-| --- | --- | --- | --- |
-| macOS | [Tart](https://tart.run/) | `vm:macos-*` | the whole check matrix with only the lane's Xcode installed |
-| Linux | [Lima](https://lima-vm.io/) | `vm:linux-*` | the Linux suite |
-| Windows 11 ARM64 | [UTM](https://mac.getutm.app/) | `vm:windows-*` | the Windows suite ([Windows VM with UTM](windows-vm.md)) |
+| Guest            | Manager                        | Tasks          | Runs                                                        |
+| ---------------- | ------------------------------ | -------------- | ----------------------------------------------------------- |
+| macOS            | [Tart](https://tart.run/)      | `vm:macos-*`   | the whole check matrix with only the lane's Xcode installed |
+| Linux            | [Lima](https://lima-vm.io/)    | `vm:linux-*`   | the Linux suite                                             |
+| Windows 11 ARM64 | [UTM](https://mac.getutm.app/) | `vm:windows-*` | the Windows suite ([Windows VM with UTM](windows-vm.md))    |
 
 Requirements: an Apple silicon Mac, `mise install` (it provides Tart, with the rest of the tools in `mise.toml`), and `brew bundle install` (it provides Lima and UTM).
 
@@ -19,10 +19,10 @@ Requirements: an Apple silicon Mac, `mise install` (it provides Tart, with the r
 
 VM disks live outside the repository and outside the managers' defaults, one directory per manager:
 
-| Manager | Directory | Override |
-| --- | --- | --- |
-| Tart | `~/.local/share/vms/tart/` | `TART_HOME` |
-| Lima | `~/.local/share/vms/lima/` | `LIMA_HOME` |
+| Manager | Directory                  | Override    |
+| ------- | -------------------------- | ----------- |
+| Tart    | `~/.local/share/vms/tart/` | `TART_HOME` |
+| Lima    | `~/.local/share/vms/lima/` | `LIMA_HOME` |
 
 The tasks set `TART_HOME` and `LIMA_HOME` for their own commands only, so running `tart` or `limactl` by hand still uses your own setting (`~/.tart` and `~/.lima` unless you export these variables). Export the variable in your shell to keep the disks somewhere else, and use the same value when you call the manager directly, for example `TART_HOME=~/.local/share/vms/tart tart list`. The disks are reproducible from these tasks, so the directory is a good candidate for excluding from backups.
 
@@ -32,11 +32,11 @@ A macOS base is the vanilla image (about 25 GB on disk) plus Xcode; work instanc
 
 Bases are named `base-<os>-<version>` and are never started after they are built; work instances are cloned from them and named `<project>-<os>[-<arch>][-<role>]`. Tessera's macOS bases include the Xcode version, so they never collide with plain `base-macos-<version>` bases built for other purposes.
 
-| Lane | Base | Instance | Toolchain |
-| --- | --- | --- | --- |
-| Baseline | `base-macos-26.6.2-xcode-26.6` | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
-| Swift 6.4 | `base-macos-27.0-xcode-27.1` | `tessera-macos-27` | Xcode 27.1 |
-| Linux | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux` | swiftly, both lanes |
+| Lane      | Base                                                             | Instance           | Toolchain                      |
+| --------- | ---------------------------------------------------------------- | ------------------ | ------------------------------ |
+| Baseline  | `base-macos-26.6.2-xcode-26.6`                                   | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
+| Swift 6.4 | `base-macos-27.0-xcode-27.1`                                     | `tessera-macos-27` | Xcode 27.1                     |
+| Linux     | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both lanes            |
 
 Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `vm:macos-base` builds and `vm:macos-clone` copies), `TESSERA_MACOS_VM_NAME` (the instance `vm:macos-clone` creates), and `TESSERA_LINUX_VM_NAME` (the Lima instance, for example one per worktree).
 

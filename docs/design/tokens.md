@@ -13,11 +13,11 @@ The owner set the colour policy on 2026-10-18 and closed the remaining token que
 
 Named sizes for wireframes and, later, snapshot fixtures.
 
-| Viewport | Size | Rationale |
-| --- | --- | --- |
-| `desktop` | 80x24 | The classic baseline; default for CI fixtures. |
-| `mobile` | 40 columns | Deliberately tighter than a real phone terminal (Termius/Blink portrait is typically 45-55 cols). If a component works at 40 columns, phones are comfortable. Components are wireframed at their natural height; screen-filling compositions use 40x16. Measure the real device with `stty size` and adjust here once. |
-| `min` | per-component | Each component declares its own floor and its degradation below it. |
+| Viewport  | Size          | Rationale                                                                                                                                                                                                                                                                                                              |
+| --------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `desktop` | 80x24         | The classic baseline; default for CI fixtures.                                                                                                                                                                                                                                                                         |
+| `mobile`  | 40 columns    | Deliberately tighter than a real phone terminal (Termius/Blink portrait is typically 45-55 cols). If a component works at 40 columns, phones are comfortable. Components are wireframed at their natural height; screen-filling compositions use 40x16. Measure the real device with `stty size` and adjust here once. |
+| `min`     | per-component | Each component declares its own floor and its degradation below it.                                                                                                                                                                                                                                                    |
 
 Wider fixtures are component-specific. A component may declare a wider natural fixture when width changes its anatomy, but the catalog does not assign that size a global viewport name until device testing establishes a reusable breakpoint.
 
@@ -33,22 +33,22 @@ Owner decision, 2026-10-18: Tessera is terminal-native by default, derives its s
 
 ### Inputs
 
-| Input | Source | Unknown when |
-| --- | --- | --- |
-| `fg` | OSC 10 reply (terminal default foreground) | no reply before the round's sentinel or timeout |
-| `bg` | OSC 11 reply (terminal default background) | as `fg` |
-| `slot[0-15]` | one OSC 4 reply per index | per slot, as `fg` |
-| depth | `ColorCapability` (Slice 6): `truecolor`, `indexed256`, `ansi16`, `noColor`; `unknown` resolves as `ansi16` | never; detection always yields a case |
-| scheme | from `bg` ([Colour scheme](#colour-scheme)); else `COLORFGBG`; else `dark` | never; it falls back to `dark` |
-| charset | [`\.charset`](#charset) | never; it falls back to `.unicode` |
+| Input        | Source                                                                                                      | Unknown when                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `fg`         | OSC 10 reply (terminal default foreground)                                                                  | no reply before the round's sentinel or timeout |
+| `bg`         | OSC 11 reply (terminal default background)                                                                  | as `fg`                                         |
+| `slot[0-15]` | one OSC 4 reply per index                                                                                   | per slot, as `fg`                               |
+| depth        | `ColorCapability` (Slice 6): `truecolor`, `indexed256`, `ansi16`, `noColor`; `unknown` resolves as `ansi16` | never; detection always yields a case           |
+| scheme       | from `bg` ([Colour scheme](#colour-scheme)); else `COLORFGBG`; else `dark`                                  | never; it falls back to `dark`                  |
+| charset      | [`\.charset`](#charset)                                                                                     | never; it falls back to `.unicode`              |
 
 ### Tiers
 
-| Tier | Selected when | Roles use | Emitted as |
-| --- | --- | --- | --- |
-| `derived` | depth is `truecolor` or `indexed256`, and `fg` and `bg` are known | blends of `fg`, `bg` and measured slot colours, with contrast guards | `.rgb`; a slot used unchanged is emitted as `.ansi(n)`. At `indexed256` the Slice 8 downsampler quantises each `.rgb` with `nearestXterm256Index` to an index from 16-255 |
-| `slots` | depth is `ansi16`, or `fg` or `bg` is unknown | ANSI slot indices plus attributes, from the scheme's column | `.ansi(n)`, `.default`, attributes |
-| `monochrome` | `NO_COLOR` is set or `TERM=dumb` (the Spec's hard `.noColor` override) | attributes only | `.default` plus attributes |
+| Tier         | Selected when                                                          | Roles use                                                            | Emitted as                                                                                                                                                                |
+| ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `derived`    | depth is `truecolor` or `indexed256`, and `fg` and `bg` are known      | blends of `fg`, `bg` and measured slot colours, with contrast guards | `.rgb`; a slot used unchanged is emitted as `.ansi(n)`. At `indexed256` the Slice 8 downsampler quantises each `.rgb` with `nearestXterm256Index` to an index from 16-255 |
+| `slots`      | depth is `ansi16`, or `fg` or `bg` is unknown                          | ANSI slot indices plus attributes, from the scheme's column          | `.ansi(n)`, `.default`, attributes                                                                                                                                        |
+| `monochrome` | `NO_COLOR` is set or `TERM=dumb` (the Spec's hard `.noColor` override) | attributes only                                                      | `.default` plus attributes                                                                                                                                                |
 
 Derived shades at `indexed256` are quantised rather than dropped (owner decision, 2026-10-19). The tier is decided per role. A role resolves in `derived` only when every colour it reads is known; otherwise it resolves in `slots`, using the session's scheme column. Neutral roles read `fg` and `bg`. A hue role reads `fg`, `bg` and its slot pair. `faint(R)`, `solid(R)` and `selection.fill` read whatever `R` reads. A terminal that answers OSC 10 and 11 but not OSC 4 therefore still gets derived surfaces, with hue roles on slot indices. tmux 3.4 is expected to behave this way when the pane palette is unset (inferred from its changelog, not observed).
 
@@ -134,13 +134,13 @@ contrast(a, b) = (max(Y(a), Y(b)) + 0.05) / (min(Y(a), Y(b)) + 0.05)
 
 Three background shades and two foreground inks, all blends of `bg` toward `fg`:
 
-| Level | Rule | Roles that use it |
-| --- | --- | --- |
-| `fill8` | `mix(bg, fg, 8)` | `surface` (table stripes, keycaps, inline code), `disabled.fill` |
-| `fill12` | `mix(bg, fg, 12)` | `hover` |
-| `fill16` | `mix(bg, fg, 16)` | `selection.inactive`, `faint(focus)`; the hue guard's second reference |
-| `ink2` | first `p` in 60, 65, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 4.5` | `secondary`, `syntax.comment`, `syntax.punctuation` |
-| `ink3` | first `p` in 45, 50, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 3.0` | `border`, `disabled`, `disabled.label` |
+| Level    | Rule                                                                     | Roles that use it                                                      |
+| -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `fill8`  | `mix(bg, fg, 8)`                                                         | `surface` (table stripes, keycaps, inline code), `disabled.fill`       |
+| `fill12` | `mix(bg, fg, 12)`                                                        | `hover`                                                                |
+| `fill16` | `mix(bg, fg, 16)`                                                        | `selection.inactive`, `faint(focus)`; the hue guard's second reference |
+| `ink2`   | first `p` in 60, 65, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 4.5` | `secondary`, `syntax.comment`, `syntax.punctuation`                    |
+| `ink3`   | first `p` in 45, 50, ..., 100 with `contrast(mix(bg, fg, p), bg) >= 3.0` | `border`, `disabled`, `disabled.label`                                 |
 
 The three fill levels are owner decisions of 2026-10-19: a hovered row stands out from a keycap, and the unfocused selection stands out from both. The starting ink percentages give the hierarchy on high-contrast themes; the contrast floors take over on low-contrast ones. 4.5:1 is WCAG AA for text; 3:1 is WCAG 1.4.11 for component boundaries such as a text field's frame. If `fg` itself misses a floor, the level is `fg` (`p` = 100). `secondary`, `border` and `disabled` share the two inks (owner decision, 2026-10-19).
 
@@ -156,11 +156,11 @@ Guarding against `fill16` as well as `bg` keeps coloured text readable on the se
 
 ### Fills and labels
 
-| Function | Rule | Notes |
-| --- | --- | --- |
-| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour | tinted fill; its label stays `R`, and caps are drawn in `faint(R)` |
-| `on(F)` | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
-| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R` | filled buttons, badges, active chips, pills and segments |
+| Function   | Rule                                                    | Notes                                                                          |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `faint(R)` | `mix(bg, R, 16)`, with `R` the role's resolved colour   | tinted fill; its label stays `R`, and caps are drawn in `faint(R)`             |
+| `on(F)`    | `bg` if `contrast(bg, F) >= contrast(fg, F)`, else `fg` | the `contrast` label colour on a solid fill `F`; `fg` is emitted as `.default` |
+| `solid(R)` | background `R`, foreground `on(R)`, bold; caps in `R`   | filled buttons, badges, active chips, pills and segments                       |
 
 `solid(primary)` is reverse video plus bold in every tier. Reversing the default colours paints exactly an `fg` fill under a `bg` label, which is `on(fg)`, and it keeps live palette edits. `solid(focus)` is `solid(primary)` while `focus` keeps its default value ([Focus](#focus)).
 
@@ -191,29 +191,29 @@ syntax16(n) = pick(n) if contrast(slot[pick(n)], bg) >= 3.0 else syntax.plain
 
 Computed with the algorithm above from the [review themes](#review-themes). Hue rows give the chosen slot and the guard step `q`; `q=0` rows are emitted as `.ansi(slot)`. The `contrast on` rows give which of `bg` or `fg` was chosen and its ratio against the fill. The last row applies `syntax16` at `ansi16` depth with every slot measured.
 
-| Value | Miniwinter Dark | Miniwinter Light | Catppuccin Mocha | Catppuccin Latte | xterm (default) |
-| --- | --- | --- | --- | --- | --- |
-| scheme | dark (Y=0.017) | light (Y=0.765) | dark (Y=0.014) | light (Y=0.879) | light (Y=1.000) |
-| `fill8`, `surface` | `#21343a` | `#ced5d9` | `#2c2d3e` | `#e2e4ea` | `#ebebeb` |
-| `fill12`, `hover` | `#293b40` | `#c7ced1` | `#333446` | `#dbdee4` | `#e0e0e0` |
-| `fill16`, `selection.inactive`, `faint(focus)` | `#314247` | `#c1c7c9` | `#3a3b4e` | `#d5d7df` | `#d6d6d6` |
-| `ink2`, `secondary` | `#888e8d` (p=60) | `#646562` (p=70) | `#878ca5` (p=60) | `#64677e` (p=85) | `#666666` (p=60) |
-| `ink3`, `border` | `#6b7475` (p=45) | `#7e807f` (p=55) | `#6d7187` (p=45) | `#85889a` (p=65) | `#8c8c8c` (p=45) |
-| `focus` = `fg`, emitted `.default` | `#d8d4cd` | `#312e29` | `#cdd6f4` | `#4c4f69` | `#000000` |
-| `accent` = `hue(6)` | `#a6e1e2` (slot 14, q=0) | `#005657` (slot 14, q=0) | `#b1eae1` (slot 14, q=0) | `#10666b` (slot 6, q=30) | `#006767` (slot 6, q=50) |
-| `info` = `hue(4)` | `#b3daf9` (slot 12, q=0) | `#004f7a` (slot 12, q=0) | `#aeccfc` (slot 12, q=0) | `#1852c4` (slot 4, q=20) | `#0000ee` (slot 4, q=0) |
-| `success` = `hue(2)` | `#b8e1c1` (slot 10, q=0) | `#005a2b` (slot 10, q=0) | `#c2ecbf` (slot 10, q=0) | `#2a681c` (slot 2, q=35) | `#006700` (slot 2, q=50) |
-| `warning` = `hue(3)` | `#d9d8aa` (slot 11, q=0) | `#504d00` (slot 11, q=0) | `#f9e2af` (slot 3, q=0) | `#7b4e10` (slot 3, q=45) | `#5c5c00` (slot 3, q=55) |
-| `error` = `hue(1)` | `#fac5c7` (slot 9, q=0) | `#5c1b24` (slot 9, q=0) | `#f7aec2` (slot 9, q=0) | `#b30d30` (slot 1, q=15) | `#b90000` (slot 1, q=10) |
-| `syntax.constant` = `hue(5)` | `#edc7e7` (slot 13, q=0) | `#442459` (slot 13, q=0) | `#f5c2e7` (slot 5, q=0) | `#814170` (slot 5, q=45) | `#a400a4` (slot 5, q=20) |
-| `faint(accent)`, `selection.fill` | `#29444a` | `#b9cdd1` | `#363f4b` | `#cbdbdf` | `#d6e7e7` |
-| `faint(error)` | `#363f46` | `#c8c4c9` | `#413546` | `#e5cdd5` | `#f4d6d6` |
-| `faint(secondary)` | `#24373c` | `#c9d0d3` | `#2f3041` | `#d9dbe2` | `#e7e7e7` |
-| `contrast on accent` | `#11262d` (bg, 10.8) | `#dce4e8` (bg, 6.6) | `#1e1e2e` (bg, 12.3) | `#eff1f5` (bg, 5.9) | `#ffffff` (bg, 6.7) |
-| `contrast on focus` | `#11262d` (bg, 10.6) | `#dce4e8` (bg, 10.5) | `#1e1e2e` (bg, 11.3) | `#eff1f5` (bg, 7.1) | `#ffffff` (bg, 21.0) |
-| `contrast on error` | `#11262d` (bg, 10.4) | `#dce4e8` (bg, 10.0) | `#1e1e2e` (bg, 9.2) | `#eff1f5` (bg, 6.2) | `#ffffff` (bg, 6.9) |
-| `contrast on secondary` | `#11262d` (bg, 4.7) | `#dce4e8` (bg, 4.6) | `#1e1e2e` (bg, 4.9) | `#eff1f5` (bg, 4.9) | `#ffffff` (bg, 5.7) |
-| `syntax16`: hues that fall to `syntax.plain` | none | none | none | `string` (2.96), `constant` (2.34), `type` (2.31) | `keyword` (1.98), `string` (2.16), `type` (1.70) |
+| Value                                          | Miniwinter Dark          | Miniwinter Light         | Catppuccin Mocha         | Catppuccin Latte                                  | xterm (default)                                  |
+| ---------------------------------------------- | ------------------------ | ------------------------ | ------------------------ | ------------------------------------------------- | ------------------------------------------------ |
+| scheme                                         | dark (Y=0.017)           | light (Y=0.765)          | dark (Y=0.014)           | light (Y=0.879)                                   | light (Y=1.000)                                  |
+| `fill8`, `surface`                             | `#21343a`                | `#ced5d9`                | `#2c2d3e`                | `#e2e4ea`                                         | `#ebebeb`                                        |
+| `fill12`, `hover`                              | `#293b40`                | `#c7ced1`                | `#333446`                | `#dbdee4`                                         | `#e0e0e0`                                        |
+| `fill16`, `selection.inactive`, `faint(focus)` | `#314247`                | `#c1c7c9`                | `#3a3b4e`                | `#d5d7df`                                         | `#d6d6d6`                                        |
+| `ink2`, `secondary`                            | `#888e8d` (p=60)         | `#646562` (p=70)         | `#878ca5` (p=60)         | `#64677e` (p=85)                                  | `#666666` (p=60)                                 |
+| `ink3`, `border`                               | `#6b7475` (p=45)         | `#7e807f` (p=55)         | `#6d7187` (p=45)         | `#85889a` (p=65)                                  | `#8c8c8c` (p=45)                                 |
+| `focus` = `fg`, emitted `.default`             | `#d8d4cd`                | `#312e29`                | `#cdd6f4`                | `#4c4f69`                                         | `#000000`                                        |
+| `accent` = `hue(6)`                            | `#a6e1e2` (slot 14, q=0) | `#005657` (slot 14, q=0) | `#b1eae1` (slot 14, q=0) | `#10666b` (slot 6, q=30)                          | `#006767` (slot 6, q=50)                         |
+| `info` = `hue(4)`                              | `#b3daf9` (slot 12, q=0) | `#004f7a` (slot 12, q=0) | `#aeccfc` (slot 12, q=0) | `#1852c4` (slot 4, q=20)                          | `#0000ee` (slot 4, q=0)                          |
+| `success` = `hue(2)`                           | `#b8e1c1` (slot 10, q=0) | `#005a2b` (slot 10, q=0) | `#c2ecbf` (slot 10, q=0) | `#2a681c` (slot 2, q=35)                          | `#006700` (slot 2, q=50)                         |
+| `warning` = `hue(3)`                           | `#d9d8aa` (slot 11, q=0) | `#504d00` (slot 11, q=0) | `#f9e2af` (slot 3, q=0)  | `#7b4e10` (slot 3, q=45)                          | `#5c5c00` (slot 3, q=55)                         |
+| `error` = `hue(1)`                             | `#fac5c7` (slot 9, q=0)  | `#5c1b24` (slot 9, q=0)  | `#f7aec2` (slot 9, q=0)  | `#b30d30` (slot 1, q=15)                          | `#b90000` (slot 1, q=10)                         |
+| `syntax.constant` = `hue(5)`                   | `#edc7e7` (slot 13, q=0) | `#442459` (slot 13, q=0) | `#f5c2e7` (slot 5, q=0)  | `#814170` (slot 5, q=45)                          | `#a400a4` (slot 5, q=20)                         |
+| `faint(accent)`, `selection.fill`              | `#29444a`                | `#b9cdd1`                | `#363f4b`                | `#cbdbdf`                                         | `#d6e7e7`                                        |
+| `faint(error)`                                 | `#363f46`                | `#c8c4c9`                | `#413546`                | `#e5cdd5`                                         | `#f4d6d6`                                        |
+| `faint(secondary)`                             | `#24373c`                | `#c9d0d3`                | `#2f3041`                | `#d9dbe2`                                         | `#e7e7e7`                                        |
+| `contrast on accent`                           | `#11262d` (bg, 10.8)     | `#dce4e8` (bg, 6.6)      | `#1e1e2e` (bg, 12.3)     | `#eff1f5` (bg, 5.9)                               | `#ffffff` (bg, 6.7)                              |
+| `contrast on focus`                            | `#11262d` (bg, 10.6)     | `#dce4e8` (bg, 10.5)     | `#1e1e2e` (bg, 11.3)     | `#eff1f5` (bg, 7.1)                               | `#ffffff` (bg, 21.0)                             |
+| `contrast on error`                            | `#11262d` (bg, 10.4)     | `#dce4e8` (bg, 10.0)     | `#1e1e2e` (bg, 9.2)      | `#eff1f5` (bg, 6.2)                               | `#ffffff` (bg, 6.9)                              |
+| `contrast on secondary`                        | `#11262d` (bg, 4.7)      | `#dce4e8` (bg, 4.6)      | `#1e1e2e` (bg, 4.9)      | `#eff1f5` (bg, 4.9)                               | `#ffffff` (bg, 5.7)                              |
+| `syntax16`: hues that fall to `syntax.plain`   | none                     | none                     | none                     | `string` (2.96), `constant` (2.34), `type` (2.31) | `keyword` (1.98), `string` (2.16), `type` (1.70) |
 
 The other syntax hue roles use the same pairs and guard as the tones, so in `derived` `syntax.keyword` equals `accent`, `syntax.string` equals `success`, `syntax.type` equals `warning` and `syntax.function` equals `info` in every theme.
 
@@ -221,13 +221,13 @@ Measured outcomes on the five themes: every hue role reaches at least 5.9:1 on `
 
 ### Review themes
 
-| Theme | fg | bg | Slots 0-7 | Slots 8-15 |
-| --- | --- | --- | --- | --- |
-| Miniwinter Dark | `#d8d4cd` | `#11262d` | `#000f15` `#f1b1b4` `#a0d3ac` `#c9c88f` `#99cbf1` `#dfb3dd` `#88d4d5` `#98948e` | `#485f67` `#fac5c7` `#b8e1c1` `#d9d8aa` `#b3daf9` `#edc7e7` `#a6e1e2` `#f4f0e9` |
+| Theme            | fg        | bg        | Slots 0-7                                                                       | Slots 8-15                                                                      |
+| ---------------- | --------- | --------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Miniwinter Dark  | `#d8d4cd` | `#11262d` | `#000f15` `#f1b1b4` `#a0d3ac` `#c9c88f` `#99cbf1` `#dfb3dd` `#88d4d5` `#98948e` | `#485f67` `#fac5c7` `#b8e1c1` `#d9d8aa` `#b3daf9` `#edc7e7` `#a6e1e2` `#f4f0e9` |
 | Miniwinter Light | `#312e29` | `#dce4e8` | `#0f0d09` `#7d2934` `#007439` `#686400` `#00669c` `#603476` `#006f71` `#312e29` | `#4c4944` `#5c1b24` `#005a2b` `#504d00` `#004f7a` `#442459` `#005657` `#211e1a` |
 | Catppuccin Mocha | `#cdd6f4` | `#1e1e2e` | `#45475a` `#f38ba8` `#a6e3a1` `#f9e2af` `#89b4fa` `#f5c2e7` `#94e2d5` `#bac2de` | `#585b70` `#f7aec2` `#c2ecbf` `#fcd682` `#aeccfc` `#f398da` `#b1eae1` `#a6adc8` |
 | Catppuccin Latte | `#4c4f69` | `#eff1f5` | `#bcc0cc` `#d20f39` `#40a02b` `#df8e1d` `#1e66f5` `#ea76cb` `#179299` `#5c5f77` | `#acb0be` `#e7103f` `#46b02f` `#e49931` `#3878f6` `#ef95d7` `#19a1a8` `#6c6f85` |
-| xterm (default) | `#000000` | `#ffffff` | `#000000` `#cd0000` `#00cd00` `#cdcd00` `#0000ee` `#cd00cd` `#00cdcd` `#e5e5e5` | `#7f7f7f` `#ff0000` `#00ff00` `#ffff00` `#5c5cff` `#ff00ff` `#00ffff` `#ffffff` |
+| xterm (default)  | `#000000` | `#ffffff` | `#000000` `#cd0000` `#00cd00` `#cdcd00` `#0000ee` `#cd00cd` `#00cdcd` `#e5e5e5` | `#7f7f7f` `#ff0000` `#00ff00` `#ffff00` `#5c5cff` `#ff00ff` `#00ffff` `#ffffff` |
 
 Sources: the owner's Ghostty themes, Ghostty's bundled Catppuccin themes, and xterm's `XTerm-col.ad` with the VT100 default black on white.
 
@@ -239,39 +239,39 @@ Columns: **Derived** uses the [neutral ladder](#neutral-ladder) and the [hue gua
 
 ### Text roles
 
-| Role | Definition | Consumers | Derived | Slots dark | Slots light | `NO_COLOR` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `primary` | Ordinary content: labels, values, body text, titles | every component | `.default` | `.default` | `.default` | none |
-| `secondary` | Receding text: descriptions, captions, prompts, LabeledContent labels, KeyLegend keys (bold) and descriptions, percent and value labels, line numbers, unchecked marks, disclosure glyphs, in-range arrows, `false`, quoted text, the `pending`, `image` and `secret` icons | badge, box, button (cancel intent), code-view, content-unavailable-view, form, image, key-legend, label, labeled-content, markdown, multi-picker, outline, picker, progress-view, section, split-view, stepper, tab-view, text-field, toggle | `ink2` | dim | dim | dim |
-| `border` | Structural lines: frames, rules, separators, junctions, scroll and progress tracks, outline guides, quote rails, fence rows, Image's placeholder fill | border, box, code-view, content-unavailable-view, divider, form, image, key-legend, leading-rail, markdown, outline, progress-view, scroll-indicator, scroll-view, split-view, table, tab-view | `ink3` | dim | dim | dim |
-| `disabled` | Disabled labels and glyphs, Stepper arrows at a limit, unfilled glyphs of a disabled Button, a non-resizable split handle | button, split-view, stepper, text-field, toggle | `ink3` | dim | dim | dim |
-| `focus` | The focus owner: the terminal's default foreground in bold, foreground only, never a background ([Focus](#focus)) | border, box, button, form, picker, split-view, stepper, tab-view, table, text-field, toggle | `.default`, bold | `.default`, bold | `.default`, bold | bold |
+| Role        | Definition                                                                                                                                                                                                                                                                  | Consumers                                                                                                                                                                                                                                    | Derived          | Slots dark       | Slots light      | `NO_COLOR` |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------- | ---------------- | ---------- |
+| `primary`   | Ordinary content: labels, values, body text, titles                                                                                                                                                                                                                         | every component                                                                                                                                                                                                                              | `.default`       | `.default`       | `.default`       | none       |
+| `secondary` | Receding text: descriptions, captions, prompts, LabeledContent labels, KeyLegend keys (bold) and descriptions, percent and value labels, line numbers, unchecked marks, disclosure glyphs, in-range arrows, `false`, quoted text, the `pending`, `image` and `secret` icons | badge, box, button (cancel intent), code-view, content-unavailable-view, form, image, key-legend, label, labeled-content, markdown, multi-picker, outline, picker, progress-view, section, split-view, stepper, tab-view, text-field, toggle | `ink2`           | dim              | dim              | dim        |
+| `border`    | Structural lines: frames, rules, separators, junctions, scroll and progress tracks, outline guides, quote rails, fence rows, Image's placeholder fill                                                                                                                       | border, box, code-view, content-unavailable-view, divider, form, image, key-legend, leading-rail, markdown, outline, progress-view, scroll-indicator, scroll-view, split-view, table, tab-view                                               | `ink3`           | dim              | dim              | dim        |
+| `disabled`  | Disabled labels and glyphs, Stepper arrows at a limit, unfilled glyphs of a disabled Button, a non-resizable split handle                                                                                                                                                   | button, split-view, stepper, text-field, toggle                                                                                                                                                                                              | `ink3`           | dim              | dim              | dim        |
+| `focus`     | The focus owner: the terminal's default foreground in bold, foreground only, never a background ([Focus](#focus))                                                                                                                                                           | border, box, button, form, picker, split-view, stepper, tab-view, table, text-field, toggle                                                                                                                                                  | `.default`, bold | `.default`, bold | `.default`, bold | bold       |
 
 `secondary` absorbs the catalog's `muted`, `output`, `semantic.secondary` and `semantic.muted`. `border` and `disabled` share a quieter ink and stay separately overridable; all three are dim in `slots` and `NO_COLOR` (owner decision, 2026-10-19). `border` is the dim default foreground there (owner decision, 2026-10-10).
 
 ### Hue roles
 
-| Role | Definition | Consumers | Derived | Slots dark | Slots light | `NO_COLOR` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `accent` | The application accent: checked and picked marks, scroll thumbs, progress fill, spinners, default Label icons, Markdown headings and links, the normal and default Button intent | badge, button, code-view, content-unavailable-view, form, label, labeled-content, markdown, multi-picker, outline, picker, progress-view, scroll-indicator, scroll-view, split-view, tab-view, table, text-field, toggle | `hue(6)` | ansi 14 | ansi 6 | bold |
-| `info` | Neutral information and entered values: Callout `info`, enum, select and multi values, typed drafts, Markdown list markers | badge, callout, form, markdown, multi-picker, picker | `hue(4)` | ansi 12 | ansi 4 | none |
-| `success` | Success and true states | badge, callout, form, label, labeled-content, outline, split-view, toggle | `hue(2)` | ansi 10 | ansi 2 | none |
-| `warning` | Warnings; Markdown inline code | badge, callout, content-unavailable-view, label, labeled-content, markdown, outline | `hue(3)` | ansi 11 | ansi 3 | none |
-| `error` | Errors, failing fields, overflow counts | badge, callout, form, label, labeled-content, outline, text-field | `hue(1)` | ansi 9 | ansi 1 | none |
-| `destructive` | Button's `.destructive` intent. The `error` `Style` with no underline (owner decision, 2026-10-10); separately overridable | button | as `error` | as `error` | as `error` | none |
+| Role          | Definition                                                                                                                                                                       | Consumers                                                                                                                                                                                                                | Derived    | Slots dark | Slots light | `NO_COLOR` |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ---------- | ----------- | ---------- |
+| `accent`      | The application accent: checked and picked marks, scroll thumbs, progress fill, spinners, default Label icons, Markdown headings and links, the normal and default Button intent | badge, button, code-view, content-unavailable-view, form, label, labeled-content, markdown, multi-picker, outline, picker, progress-view, scroll-indicator, scroll-view, split-view, tab-view, table, text-field, toggle | `hue(6)`   | ansi 14    | ansi 6      | bold       |
+| `info`        | Neutral information and entered values: Callout `info`, enum, select and multi values, typed drafts, Markdown list markers                                                       | badge, callout, form, markdown, multi-picker, picker                                                                                                                                                                     | `hue(4)`   | ansi 12    | ansi 4      | none       |
+| `success`     | Success and true states                                                                                                                                                          | badge, callout, form, label, labeled-content, outline, split-view, toggle                                                                                                                                                | `hue(2)`   | ansi 10    | ansi 2      | none       |
+| `warning`     | Warnings; Markdown inline code                                                                                                                                                   | badge, callout, content-unavailable-view, label, labeled-content, markdown, outline                                                                                                                                      | `hue(3)`   | ansi 11    | ansi 3      | none       |
+| `error`       | Errors, failing fields, overflow counts                                                                                                                                          | badge, callout, form, label, labeled-content, outline, text-field                                                                                                                                                        | `hue(1)`   | ansi 9     | ansi 1      | none       |
+| `destructive` | Button's `.destructive` intent. The `error` `Style` with no underline (owner decision, 2026-10-10); separately overridable                                                       | button                                                                                                                                                                                                                   | as `error` | as `error` | as `error`  | none       |
 
 The tones `info` (blue 4/12), `success` (green 2/10), `warning` (yellow 3/11) and `error` (red 1/9) enter 1.0, overturning the old "no success, warning or information roles" rule: nine specified components already depend on them (owner decision, 2026-10-19). `accent` stays cyan 6/14 and carries no bold in colour tiers; legends add bold where they want it. Tessera adds no `pending` or `user` tone: `pending` is an icon name in `secondary`, and no component consumes `user`. The magenta pair 5/13 serves only `syntax.constant`.
 
 ### Fill roles
 
-| Role | Definition | Consumers | Derived | Slots dark | Slots light | `NO_COLOR` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `surface` | A quiet raised background: KeyLegend keycaps, Picker's inactive-segment band, table stripes, Markdown inline code | key-legend, markdown, picker, table | bg `fill8` | bg ansi 8 | none | none |
-| `hover` | Background of the pointer-hovered row | form, list, table | bg `fill12` | underline on the row label | underline on the row label | underline on the row label |
-| `selection.fill` | Selected rows of a focused List, Table, Outline or SplitView pane; cell text keeps its own role | list, outline, split-view, table | bg `faint(accent)`; reverse at `indexed256` | reverse | reverse | reverse |
-| `selection.inactive` | Selected rows of an unfocused widget, and Table's header-mode row | list, table | bg `fill16` | dim | dim | dim |
-| `disabled.fill` | Fill and caps of a disabled filled or tinted Button | button | bg `fill8` | bg ansi 8 | none | none |
-| `disabled.label` | Label on `disabled.fill` | button | `ink3` | ansi 7 | dim | dim |
+| Role                 | Definition                                                                                                        | Consumers                           | Derived                                     | Slots dark                 | Slots light                | `NO_COLOR`                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------- | -------------------------- | -------------------------- | -------------------------- |
+| `surface`            | A quiet raised background: KeyLegend keycaps, Picker's inactive-segment band, table stripes, Markdown inline code | key-legend, markdown, picker, table | bg `fill8`                                  | bg ansi 8                  | none                       | none                       |
+| `hover`              | Background of the pointer-hovered row                                                                             | form, list, table                   | bg `fill12`                                 | underline on the row label | underline on the row label | underline on the row label |
+| `selection.fill`     | Selected rows of a focused List, Table, Outline or SplitView pane; cell text keeps its own role                   | list, outline, split-view, table    | bg `faint(accent)`; reverse at `indexed256` | reverse                    | reverse                    | reverse                    |
+| `selection.inactive` | Selected rows of an unfocused widget, and Table's header-mode row                                                 | list, table                         | bg `fill16`                                 | dim                        | dim                        | dim                        |
+| `disabled.fill`      | Fill and caps of a disabled filled or tinted Button                                                               | button                              | bg `fill8`                                  | bg ansi 8                  | none                       | none                       |
+| `disabled.label`     | Label on `disabled.fill`                                                                                          | button                              | `ink3`                                      | ansi 7                     | dim                        | dim                        |
 
 Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
 
@@ -281,11 +281,11 @@ Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by def
 
 Functions of a role `R`. Legends keep their spelling: `fg=contrast bg=R bold` is `solid(R)`, `fg=R bg=faint(R)` is `faint(R)`.
 
-| Style | Definition | Consumers | Derived | Slots dark | Slots light | `NO_COLOR` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R` | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default` |
-| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour | border, box, button (`.tinted`), content-unavailable-view | bg `faint(R)`, fg `R`; caps fg `faint(R)` | bg ansi 8, fg `R`'s slots value; caps fg ansi 8 | fg `R`'s slots value, no fill; caps blank | reverse (owner decision); caps `.default` |
-| `contrast` | The label colour inside `solid(R)`: `on(R)`. Not a free-standing role | badge, box, button, callout, content-unavailable-view, picker, tab-view | `on(R)` | the reverse-video label of `solid(R)` | as dark | reverse |
+| Style      | Definition                                                            | Consumers                                                                                                     | Derived                                                                                  | Slots dark                                                                                                                                                                  | Slots light                                                                                                  | `NO_COLOR`                                |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `solid(R)` | A solid fill in `R` with a readable bold label; caps in `R`           | badge, button (`.filled`), content-unavailable-view, picker (active pill and segment), tab-view (active chip) | bg `R`, fg `on(R)` (`contrast`), bold; caps fg `R`. `primary` and `focus`: reverse, bold | hue `R`: fg `R`, reverse, bold; caps fg `R`. `primary` and `focus`: reverse, bold; caps `.default`. `secondary` and `disabled`: bg ansi 8, `.default`, bold; caps fg ansi 8 | hue `R`: as dark. `primary` and `focus`: as dark. `secondary` and `disabled`: reverse, bold; caps `.default` | reverse, bold; caps `.default`            |
+| `faint(R)` | A tinted fill derived from `R`; label in `R`; caps in the fill colour | border, box, button (`.tinted`), content-unavailable-view                                                     | bg `faint(R)`, fg `R`; caps fg `faint(R)`                                                | bg ansi 8, fg `R`'s slots value; caps fg ansi 8                                                                                                                             | fg `R`'s slots value, no fill; caps blank                                                                    | reverse (owner decision); caps `.default` |
+| `contrast` | The label colour inside `solid(R)`: `on(R)`. Not a free-standing role | badge, box, button, callout, content-unavailable-view, picker, tab-view                                       | `on(R)`                                                                                  | the reverse-video label of `solid(R)`                                                                                                                                       | as dark                                                                                                      | reverse                                   |
 
 In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own background colour as the label: "default background as foreground" without knowing the background (badge.md: 16-colour labels are reverse video, owner decision, 2026-10-10). Solid fills are reverse video in 16 colours on both schemes (owner decision, 2026-10-19). `secondary` and `disabled` have no slot colour to reverse, so they take the ANSI 8 fill on dark and plain reverse video on light. `faint(focus)` is the `fill16` grey under a bold default-foreground label.
 
@@ -303,16 +303,16 @@ Composite uses in the catalog:
 
 A small fixed set for CodeView highlighters and Markdown code blocks. A highlighter returns these roles; no grammar ships in 1.0 (owner decision, 2026-10-10). Each hue role uses the same pair and guard as a tone, but is a separate role, so `.tint(_:)` never recolours code (owner decision, 2026-10-19).
 
-| Role | Tokens | Derived | Slots dark | Slots light | `NO_COLOR` |
-| --- | --- | --- | --- | --- | --- |
-| `syntax.plain` | identifiers, plain text, the body of a code block | `.default` | `.default` | `.default` | none |
-| `syntax.keyword` | keywords, storage modifiers, control flow | `hue(6)` | ansi 14 | ansi 6 | none |
-| `syntax.string` | string, character and regex literals | `hue(2)` | ansi 10 | ansi 2 | none |
-| `syntax.constant` | numbers, booleans, named constants | `hue(5)` | ansi 13 | ansi 5 | none |
-| `syntax.type` | types, protocols, builtins | `hue(3)` | ansi 11 | ansi 3 | none |
-| `syntax.function` | function, method and macro names | `hue(4)` | ansi 12 | ansi 4 | none |
-| `syntax.comment` | comments and doc comments | `ink2`, italic | dim, italic | dim, italic | dim, italic |
-| `syntax.punctuation` | punctuation, operators, delimiters | `ink2` | dim | dim | dim |
+| Role                 | Tokens                                            | Derived        | Slots dark  | Slots light | `NO_COLOR`  |
+| -------------------- | ------------------------------------------------- | -------------- | ----------- | ----------- | ----------- |
+| `syntax.plain`       | identifiers, plain text, the body of a code block | `.default`     | `.default`  | `.default`  | none        |
+| `syntax.keyword`     | keywords, storage modifiers, control flow         | `hue(6)`       | ansi 14     | ansi 6      | none        |
+| `syntax.string`      | string, character and regex literals              | `hue(2)`       | ansi 10     | ansi 2      | none        |
+| `syntax.constant`    | numbers, booleans, named constants                | `hue(5)`       | ansi 13     | ansi 5      | none        |
+| `syntax.type`        | types, protocols, builtins                        | `hue(3)`       | ansi 11     | ansi 3      | none        |
+| `syntax.function`    | function, method and macro names                  | `hue(4)`       | ansi 12     | ansi 4      | none        |
+| `syntax.comment`     | comments and doc comments                         | `ink2`, italic | dim, italic | dim, italic | dim, italic |
+| `syntax.punctuation` | punctuation, operators, delimiters                | `ink2`         | dim         | dim         | dim         |
 
 Syntax colours render in `slots` too, which replaces code-view.md's "syntax colours drop at 16-colour". Readability floor (owner decision, 2026-10-19): at `ansi16` depth with `bg` and the chosen slot measured, a syntax hue whose slot reaches less than 3:1 against `bg` resolves as `syntax.plain` (`syntax16` in the [reference algorithm](#reference-algorithm)). A slot the probe did not measure keeps its colour. CodeView's line-number gutter is `secondary`; its `│` separator and Markdown's fence rows are `border`.
 
@@ -322,25 +322,25 @@ How a focused view announces itself, decided once. Owner decision, 2026-10-19: `
 
 The look follows the six rules in [Focus border](primitives/border.md#focus-border), which replace the old `focus.border` and `focus.content` rows:
 
-| Rule | Look | `NO_COLOR` | ASCII |
-| --- | --- | --- | --- |
-| 1. Self focus | the view's ring switches to the `heavy` set in `focus`; geometry unchanged | heavy set, bold | `ascii` set, bold |
-| 2. Focus within | the nearest bordered ancestor's ring changes from `border` to `focus` at normal weight | bold ring | bold |
-| 3. Cursor rows | Form, Stepper host, Picker menu and TabView rows: `❯` cursor and bold `focus` label | cursor and bold label | `>` cursor and bold label |
-| 4. Split dividers | heavy line in `focus`; joints use the heavy junctions | heavy line, bold | `\|` or `-`, bold; `+` joints |
-| 5. Tables | a bordered table takes rule 1 or 2 on its outer ring | as rules 1 and 2 | as rules 1 and 2 |
-| 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus` | bold | bold |
+| Rule                    | Look                                                                                   | `NO_COLOR`            | ASCII                         |
+| ----------------------- | -------------------------------------------------------------------------------------- | --------------------- | ----------------------------- |
+| 1. Self focus           | the view's ring switches to the `heavy` set in `focus`; geometry unchanged             | heavy set, bold       | `ascii` set, bold             |
+| 2. Focus within         | the nearest bordered ancestor's ring changes from `border` to `focus` at normal weight | bold ring             | bold                          |
+| 3. Cursor rows          | Form, Stepper host, Picker menu and TabView rows: `❯` cursor and bold `focus` label    | cursor and bold label | `>` cursor and bold label     |
+| 4. Split dividers       | heavy line in `focus`; joints use the heavy junctions                                  | heavy line, bold      | `\|` or `-`, bold; `+` joints |
+| 5. Tables               | a bordered table takes rule 1 or 2 on its outer ring                                   | as rules 1 and 2      | as rules 1 and 2              |
+| 6. Heavy, double, ASCII | heavy and double rings keep their set and change from `border` to `focus`              | bold                  | bold                          |
 
 Borderless controls take the `focus` role on their own content. Controls may add a cue of their own: a standalone Toggle and a plain Button underline the label, `NO_COLOR` Button focus is an underline, and a segmented control brightens its unselected labels.
 
 ### Selection
 
-| Token | Value | Used by |
-| --- | --- | --- |
-| `selection.bar` | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive (owner decision, 2026-10-19); ASCII `>` | List, Table, Outline |
-| `selection.fill` | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier | List, Table, Outline, SplitView |
-| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise | List, Table |
-| `selection.member` | `●` before each member of a multi-selection; ASCII `*` | Table |
+| Token                | Value                                                                                                                                    | Used by                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `selection.bar`      | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive (owner decision, 2026-10-19); ASCII `>` | List, Table, Outline            |
+| `selection.fill`     | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier                        | List, Table, Outline, SplitView |
+| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise                                                                                      | List, Table                     |
+| `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                                                   | Table                           |
 
 The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wherever `selection.fill` is reverse video (`slots`, `indexed256`, `NO_COLOR`), the bar draws on the terminal background and the fill starts at the next cell: a bar inside a reverse cell would sit on its own colour (1.0:1 for cyan on Miniwinter Dark's foreground). In `derived` the faint fill covers the bar cell too.
 
@@ -354,34 +354,34 @@ One row per semantic name, read by [Label](primitives/label.md) and every compon
 
 The Unicode column holds text-presentation symbols only; Tessera never draws colour emoji and never emits the emoji variation selector U+FE0F. A name without a good monochrome symbol draws no icon under `.unicode` (owner decision, 2026-10-19).
 
-| Name | Nerd Font | Unicode | ASCII | Default role | Consumers |
-| --- | --- | --- | --- | --- | --- |
-| `error` | U+F00D | ✘ | `[!!]` | `error` | label, callout, form |
-| `success` | U+F00C | ✔ | `[ok]` | `success` | label, callout |
-| `warning` | U+F071 | ⚠ | `[!]` | `warning` | label, callout, content-unavailable-view |
-| `info` | U+F05A | ℹ | `(i)` | `info` | callout |
-| `done` | — | • | `*` | `success` | label |
-| `pending` | U+F254 | none | `[*]` | `secondary` | label |
-| `running` | U+F110 | ⟳ | `[~]` | `accent` | label |
-| `idle` | U+F10C | ○ | `[-]` | `accent` | label |
-| `parked` | U+F04C | ⏸ | `[\|]` | `accent` | label |
-| `stopped` | U+F28D | ⏹ | `[#]` | `accent` | label |
-| `enabled` | U+F111 | ● | `[x]` | `accent` | label |
-| `cursor` | U+F054 | ❯ | `>` | `accent` | label |
-| `folder` | U+F07B | none | `[D]` | `accent` | label, outline, picker |
-| `folder-open` | U+F07C | none | `[O]` | `accent` | label, outline |
-| `file` | U+F15B | none | `[F]` | `accent` | label, outline, picker |
-| `file-diff` | U+EAE9 | ▤ | `[F]` | `accent` | picker |
-| `git` | U+F1D3 | ⎇ | `git:` | `accent` | label |
-| `image` | U+F03E | `[img]` | `[img]` | `secondary` | image |
-| `mail` | U+F0E0 | ✉ | `[@]` | `accent` | content-unavailable-view |
-| `search` | U+F002 | none | `[/]` | `accent` | content-unavailable-view |
-| `secret` | U+F023 | none | `[**]` | `secondary` | form |
-| `grid` | U+F00A | ▦ | `grid` | `accent` | picker |
-| `list` | U+F03A | ≡ | `list` | `accent` | picker |
-| `gear` | U+F013 | ⚙ | `gear` | `accent` | picker, tab-view |
-| `home` | U+F015 | none | `home` | `accent` | tab-view |
-| `terminal` | U+F120 | none | `term` | `accent` | tab-view |
+| Name          | Nerd Font | Unicode | ASCII   | Default role | Consumers                                |
+| ------------- | --------- | ------- | ------- | ------------ | ---------------------------------------- |
+| `error`       | U+F00D    | ✘       | `[!!]`  | `error`      | label, callout, form                     |
+| `success`     | U+F00C    | ✔       | `[ok]`  | `success`    | label, callout                           |
+| `warning`     | U+F071    | ⚠       | `[!]`   | `warning`    | label, callout, content-unavailable-view |
+| `info`        | U+F05A    | ℹ       | `(i)`   | `info`       | callout                                  |
+| `done`        | —         | •       | `*`     | `success`    | label                                    |
+| `pending`     | U+F254    | none    | `[*]`   | `secondary`  | label                                    |
+| `running`     | U+F110    | ⟳       | `[~]`   | `accent`     | label                                    |
+| `idle`        | U+F10C    | ○       | `[-]`   | `accent`     | label                                    |
+| `parked`      | U+F04C    | ⏸       | `[\|]`  | `accent`     | label                                    |
+| `stopped`     | U+F28D    | ⏹       | `[#]`   | `accent`     | label                                    |
+| `enabled`     | U+F111    | ●       | `[x]`   | `accent`     | label                                    |
+| `cursor`      | U+F054    | ❯       | `>`     | `accent`     | label                                    |
+| `folder`      | U+F07B    | none    | `[D]`   | `accent`     | label, outline, picker                   |
+| `folder-open` | U+F07C    | none    | `[O]`   | `accent`     | label, outline                           |
+| `file`        | U+F15B    | none    | `[F]`   | `accent`     | label, outline, picker                   |
+| `file-diff`   | U+EAE9    | ▤       | `[F]`   | `accent`     | picker                                   |
+| `git`         | U+F1D3    | ⎇       | `git:`  | `accent`     | label                                    |
+| `image`       | U+F03E    | `[img]` | `[img]` | `secondary`  | image                                    |
+| `mail`        | U+F0E0    | ✉       | `[@]`   | `accent`     | content-unavailable-view                 |
+| `search`      | U+F002    | none    | `[/]`   | `accent`     | content-unavailable-view                 |
+| `secret`      | U+F023    | none    | `[**]`  | `secondary`  | form                                     |
+| `grid`        | U+F00A    | ▦       | `grid`  | `accent`     | picker                                   |
+| `list`        | U+F03A    | ≡       | `list`  | `accent`     | picker                                   |
+| `gear`        | U+F013    | ⚙       | `gear`  | `accent`     | picker, tab-view                         |
+| `home`        | U+F015    | none    | `home`  | `accent`     | tab-view                                 |
+| `terminal`    | U+F120    | none    | `term`  | `accent`     | tab-view                                 |
 
 Corrections and additions (owner decision, 2026-10-19): `folder` is U+F07B, the closed folder (U+F115 is Font Awesome's open-folder outline); `idle` is U+F10C, the empty circle, so it no longer shares `enabled`'s filled U+F111; `info`, `mail`, `search` and `secret` are new rows. `file-diff`, `grid`, `list`, `gear`, `home` and `terminal` are the names Picker's segments and TabView's tabs use; their ASCII forms are omp2's (`file-diff` shares `file`'s `[F]`, as in omp2).
 
@@ -400,15 +400,15 @@ A Nerd Font glyph draws about one and a half cells of ink in one cell of advance
 
 ### Marks
 
-| Token | Nerd Font | Unicode | ASCII | Used by |
-| --- | --- | --- | --- | --- |
-| `cursor` | U+F054 | `❯` | `>` | Form, Stepper host, Picker, TabView rows |
-| `selection.bar` | `▌` | `▌` | `>` | List, Table, Outline |
-| `selection.member` | `●` | `●` | `*` | Table |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline |
-| `dropdown` | `▾` | `▾` | `v` | Form, Picker, MultiPicker |
-| `sort.ascending` / `.descending` | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table |
-| `truncation.mark` | `…` | `…` | `~` | every truncating text |
+| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                  |
+| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------- |
+| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows |
+| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline                     |
+| `selection.member`                   | `●`       | `●`       | `*`       | Table                                    |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                         |
+| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                |
+| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                    |
+| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                    |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 
@@ -418,10 +418,10 @@ Disclosure glyphs draw in `secondary`. Every ASCII expander is `-` or `+`: Outli
 
 The ends of Button and Badge shapes ([Button shape](widgets/button.md#shape)).
 
-| Token | Nerd Font | Unicode | ASCII |
-| --- | --- | --- | --- |
-| `caps.squared` | `▐` label `▌`, in the fill colour | same | Button: falls back to `.rectangle`; Badge: `[` label `]` in the tone colour, no fill |
-| `caps.capsule` | U+E0B6 label U+E0B4 (Powerline round caps), in the fill colour | falls back to `caps.squared` | as `caps.squared` |
+| Token          | Nerd Font                                                      | Unicode                      | ASCII                                                                                |
+| -------------- | -------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
+| `caps.squared` | `▐` label `▌`, in the fill colour                              | same                         | Button: falls back to `.rectangle`; Badge: `[` label `]` in the tone colour, no fill |
+| `caps.capsule` | U+E0B6 label U+E0B4 (Powerline round caps), in the fill colour | falls back to `caps.squared` | as `caps.squared`                                                                    |
 
 The Powerline caps are the "Nerd Font capability" Button's open question asks for: they draw exactly when `\.charset` is `.nerdFont`.
 
@@ -429,13 +429,13 @@ The Powerline caps are the "Nerd Font capability" Button's open question asks fo
 
 Glyph tables for `Border` and frame drawing. Names follow the style, not the codepoints. The junction column is `├ ┤ ┬ ┴ ┼` in that order.
 
-| Set | Corners | H | V | Junctions | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `light` | ┌┐└┘ | ─ | │ | ├┤┬┴┼ | default; `BorderStyle.single` renders this set |
-| `rounded` | ╭╮╰╯ | ─ | │ | ├┤┬┴┼ | Box's default; shares `light` junctions |
-| `heavy` | ┏┓┗┛ | ━ | ┃ | ┣┫┳┻╋ | self focus (rule 1); a focused split handle's joints |
-| `double` | ╔╗╚╝ | ═ | ║ | ╠╣╦╩╬ | rarely; retro chrome |
-| `ascii` | ++++ | - | \| | +++++ | degradation target |
+| Set       | Corners | H   | V   | Junctions | Notes                                                |
+| --------- | ------- | --- | --- | --------- | ---------------------------------------------------- |
+| `light`   | ┌┐└┘    | ─   | │   | ├┤┬┴┼     | default; `BorderStyle.single` renders this set       |
+| `rounded` | ╭╮╰╯    | ─   | │   | ├┤┬┴┼     | Box's default; shares `light` junctions              |
+| `heavy`   | ┏┓┗┛    | ━   | ┃   | ┣┫┳┻╋     | self focus (rule 1); a focused split handle's joints |
+| `double`  | ╔╗╚╝    | ═   | ║   | ╠╣╦╩╬     | rarely; retro chrome                                 |
+| `ascii`   | ++++    | -   | \|  | +++++     | degradation target                                   |
 
 A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. Junctions draw in `border`, or in `focus` where a focused line meets them.
 
@@ -456,34 +456,34 @@ A focused heavy line takes its own set's junctions where it meets a light line, 
 
 [ScrollIndicator](primitives/scroll-indicator.md) presets replace the old `scrollbar.weight` and `scrollbar.track` axes. One closed list; each preset fixes its thumb and track together (owner decisions, 2026-10-10 and 2026-10-11). The thumb paints in `accent`, the track in `border`.
 
-| Preset | Vertical thumb | Vertical track | Horizontal thumb, Nerd Font | Horizontal thumb, Unicode | Horizontal track |
-| --- | --- | --- | --- | --- | --- |
-| `standard` (default) | `█` | `│` | `🬋` (U+1FB0B) | `━` | `─` |
-| `thin` | `┃` | `│` | `━` | `━` | `─` |
-| `inner` | `▌` | `│` | `🮂` (U+1FB82) | `▔` | `─` |
-| `outer` | `▐` | `│` | `▂` | `▂` | `─` |
-| `dashed` | `█` | `╎` | `🬋` | `━` | `╌` |
-| `dotted` | `█` | `┊` | `🬋` | `━` | `┈` |
-| `heavy` | `█` | `┃` | `🬋` | `━` | `━`; `─` under Unicode |
-| `thumbOnly` | `█` | none | `🬋` | `━` | none |
+| Preset               | Vertical thumb | Vertical track | Horizontal thumb, Nerd Font | Horizontal thumb, Unicode | Horizontal track       |
+| -------------------- | -------------- | -------------- | --------------------------- | ------------------------- | ---------------------- |
+| `standard` (default) | `█`            | `│`            | `🬋` (U+1FB0B)               | `━`                       | `─`                    |
+| `thin`               | `┃`            | `│`            | `━`                         | `━`                       | `─`                    |
+| `inner`              | `▌`            | `│`            | `🮂` (U+1FB82)               | `▔`                       | `─`                    |
+| `outer`              | `▐`            | `│`            | `▂`                         | `▂`                       | `─`                    |
+| `dashed`             | `█`            | `╎`            | `🬋`                         | `━`                       | `╌`                    |
+| `dotted`             | `█`            | `┊`            | `🬋`                         | `━`                       | `┈`                    |
+| `heavy`              | `█`            | `┃`            | `🬋`                         | `━`                       | `━`; `─` under Unicode |
+| `thumbOnly`          | `█`            | none           | `🬋`                         | `━`                       | none                   |
 
 The Legacy Computing thumbs `🬋` and `🮂` draw only under `.nerdFont`; `.unicode` uses `━` and `▔` (owner decision, 2026-10-11). Under `.unicode` the `heavy` horizontal thumb `━` would sit on a `━` track, which breaks the rule that no thumb shares its track's glyph, so that track becomes `─` (owner decision, 2026-10-19). `scrollIndicator.ascii`: every thumb is `#`, every track `|` or `-`, and `thumbOnly` keeps a blank track.
 
-| Placement | Reserves | Track | Used by |
-| --- | --- | --- | --- |
-| `reserved` (default) | one trailing column or bottom row | the preset's track | ScrollView, List, Table |
-| `.border` | nothing | the nearest bordered Box's edge; only the thumb paints | Box |
+| Placement            | Reserves                          | Track                                                  | Used by                 |
+| -------------------- | --------------------------------- | ------------------------------------------------------ | ----------------------- |
+| `reserved` (default) | one trailing column or bottom row | the preset's track                                     | ScrollView, List, Table |
+| `.border`            | nothing                           | the nearest bordered Box's edge; only the thumb paints | Box                     |
 
 `.border` falls back to `reserved` without a bordered Box ancestor (owner decision, 2026-10-10). Thumb length is `max(1, floor(track x viewport / content))` for every combination. Indicators appear only when content overflows.
 
 ### Bars and ramps
 
-| Token | Unicode and Nerd Font | ASCII | Role |
-| --- | --- | --- | --- |
-| `bar.fill` | `█` | `#` | `accent` |
-| `bar.track` | `░` | `.` | `border` |
-| `image.placeholder` | `░` | `.` | `border` |
-| `image.ramp` | space, then `.:-=+*#%@` | same | none; ink density stands in for pixel brightness |
+| Token               | Unicode and Nerd Font   | ASCII | Role                                             |
+| ------------------- | ----------------------- | ----- | ------------------------------------------------ |
+| `bar.fill`          | `█`                     | `#`   | `accent`                                         |
+| `bar.track`         | `░`                     | `.`   | `border`                                         |
+| `image.placeholder` | `░`                     | `.`   | `border`                                         |
+| `image.ramp`        | space, then `.:-=+*#%@` | same  | none; ink density stands in for pixel brightness |
 
 The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's brightness from 0 to 1, as Image defines it, a dark scheme takes step `round(L * 9)`, so bright cells get dense glyphs (owner decision, 2026-10-18). A light scheme takes step `round((1 - L) * 9)`, so dark cells get dense glyphs (owner decision, 2026-10-19, amending the dark-only ramp). Transparent cells stay blank in both. The ramp is already ASCII, so `.ascii` leaves it unchanged; it only replaces Image's colour half-block cells with `#` (image.md).
 
@@ -491,16 +491,16 @@ The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's bri
 
 Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). A spinner frame is followed by one space, then the label. A one-cell frame adds that space as the gap; a Nerd Font frame is two cells, and its blank cell is the gap ([Nerd Font cells](#nerd-font-cells)). Either way the label starts two cells in and never shifts.
 
-| Set | Frames | Interval | Without its charset |
-| --- | --- | --- | --- |
-| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏ | 80 ms | ASCII: `line` |
-| `orbit` | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷ | 80 ms | ASCII: `line` |
-| `clock` | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms | `orbit`; ASCII: `line` |
-| `arc` | Nerd Font U+EE06 to U+EE0B | 100 ms | `orbit`; ASCII: `line` |
-| `slices` | Nerd Font U+F0A9E to U+F0AA5 | 125 ms | `orbit`; ASCII: `line` |
-| `halves` | ◐ ◓ ◑ ◒ | 120 ms | ASCII: `line` |
-| `line` | `\|` `/` `-` `\` | 120 ms | already ASCII |
-| custom | app frames and interval | app interval | the app's ASCII frames, else `line` |
+| Set                 | Frames                                            | Interval     | Without its charset                 |
+| ------------------- | ------------------------------------------------- | ------------ | ----------------------------------- |
+| `braille` (default) | ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏                               | 80 ms        | ASCII: `line`                       |
+| `orbit`             | ⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷                                   | 80 ms        | ASCII: `line`                       |
+| `clock`             | Nerd Font U+F1456, U+F144B to U+F1455 (12 frames) | 80 ms        | `orbit`; ASCII: `line`              |
+| `arc`               | Nerd Font U+EE06 to U+EE0B                        | 100 ms       | `orbit`; ASCII: `line`              |
+| `slices`            | Nerd Font U+F0A9E to U+F0AA5                      | 125 ms       | `orbit`; ASCII: `line`              |
+| `halves`            | ◐ ◓ ◑ ◒                                           | 120 ms       | ASCII: `line`                       |
+| `line`              | `\|` `/` `-` `\`                                  | 120 ms       | already ASCII                       |
+| custom              | app frames and interval                           | app interval | the app's ASCII frames, else `line` |
 
 A fallback set runs at its own interval. `quarters` and the trial `quadrant` set are dropped: Maple Mono NF carries only `◶` of the quarters, so the frames jump between fonts. `halves` stays at the owner's request, although Geometric Shapes glyphs are absent from many coding fonts (Maple Mono NF included) and render from a fallback font; an app-supplied custom set such as `◢ ◣ ◤ ◥` has the same font dependence.
 
@@ -508,10 +508,10 @@ The spinner glyph is `accent`. Frames derive from the injected clock; a spinner 
 
 ### Truncation
 
-| Token | Value | Notes |
-| --- | --- | --- |
-| `truncation.mark` | `…` (width 1) | `~` in ASCII |
-| policies | `tail`, `head`, `middle` | `tail` default; grapheme-safe boundaries |
+| Token             | Value                    | Notes                                    |
+| ----------------- | ------------------------ | ---------------------------------------- |
+| `truncation.mark` | `…` (width 1)            | `~` in ASCII                             |
+| policies          | `tail`, `head`, `middle` | `tail` default; grapheme-safe boundaries |
 
 ## Degradation ladder
 
@@ -519,35 +519,35 @@ What each family becomes as capabilities shrink, decided once here. Capability d
 
 Colour:
 
-| Family | `derived` | `slots`, dark | `slots`, light | `monochrome` (`NO_COLOR`) |
-| --- | --- | --- | --- | --- |
-| text roles | `ink2`, `ink3` | dim | dim | dim |
-| focus | default foreground, bold | default foreground, bold | default foreground, bold | bold |
-| hue roles | measured slot, guarded | measured slot, else bright | measured slot, else normal | `accent` bold; tones none |
-| neutral fills (surface, stripes, keycaps, disabled) | `fill8` | bg ansi 8 | none | none |
-| hover | `fill12` | underline on the row label | underline on the row label | underline on the row label |
-| selection | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim |
-| solid fills | `R` with `on(R)`, bold; `primary` reverse | reverse, bold | reverse, bold | reverse, bold |
-| tinted fills | `faint(R)` | bg ansi 8 | none | reverse |
-| syntax | guarded hues | slots; below 3:1 plain | slots; below 3:1 plain | comments dim italic, punctuation dim; rest none |
-| Image | pixel colours | nearest slot | nearest slot | density ramp, inverted on light |
+| Family                                              | `derived`                                                   | `slots`, dark                            | `slots`, light                           | `monochrome` (`NO_COLOR`)                       |
+| --------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| text roles                                          | `ink2`, `ink3`                                              | dim                                      | dim                                      | dim                                             |
+| focus                                               | default foreground, bold                                    | default foreground, bold                 | default foreground, bold                 | bold                                            |
+| hue roles                                           | measured slot, guarded                                      | measured slot, else bright               | measured slot, else normal               | `accent` bold; tones none                       |
+| neutral fills (surface, stripes, keycaps, disabled) | `fill8`                                                     | bg ansi 8                                | none                                     | none                                            |
+| hover                                               | `fill12`                                                    | underline on the row label               | underline on the row label               | underline on the row label                      |
+| selection                                           | `faint(accent)`, reverse at `indexed256`; inactive `fill16` | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim | reverse, bar cell unfilled; inactive dim        |
+| solid fills                                         | `R` with `on(R)`, bold; `primary` reverse                   | reverse, bold                            | reverse, bold                            | reverse, bold                                   |
+| tinted fills                                        | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
+| syntax                                              | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
+| Image                                               | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
 
 Charset:
 
-| Family | `.nerdFont` | `.unicode` | `.ascii` |
-| --- | --- | --- | --- |
-| icons | Nerd Font column, two cells | Unicode column; "none" rows draw no icon | ASCII column |
-| caps | half blocks; Powerline capsule | half blocks; capsule is squared | `.rectangle` |
-| borders | any set | any set | `ascii` set |
-| junctions | per set | per set | `+` |
-| dividers | per style | per style | `-` and `\|` |
-| scroll thumbs | Legacy Computing | `━` and `▔`; `heavy` track `─` | `#` |
-| cursor | U+F054 | `❯` | `>` |
-| selection bar | `▌` | `▌` | `>` |
-| disclosure | `▾` / `▸` | `▾` / `▸` | `-` / `+` |
-| spinners | every set, two-cell Nerd Font frames | Nerd Font sets become `orbit` | `line` at 120 ms |
-| bars | `█` and `░` | `█` and `░` | `#` and `.` |
-| truncation | `…` | `…` | `~` |
+| Family        | `.nerdFont`                          | `.unicode`                               | `.ascii`         |
+| ------------- | ------------------------------------ | ---------------------------------------- | ---------------- |
+| icons         | Nerd Font column, two cells          | Unicode column; "none" rows draw no icon | ASCII column     |
+| caps          | half blocks; Powerline capsule       | half blocks; capsule is squared          | `.rectangle`     |
+| borders       | any set                              | any set                                  | `ascii` set      |
+| junctions     | per set                              | per set                                  | `+`              |
+| dividers      | per style                            | per style                                | `-` and `\|`     |
+| scroll thumbs | Legacy Computing                     | `━` and `▔`; `heavy` track `─`           | `#`              |
+| cursor        | U+F054                               | `❯`                                      | `>`              |
+| selection bar | `▌`                                  | `▌`                                      | `>`              |
+| disclosure    | `▾` / `▸`                            | `▾` / `▸`                                | `-` / `+`        |
+| spinners      | every set, two-cell Nerd Font frames | Nerd Font sets become `orbit`            | `line` at 120 ms |
+| bars          | `█` and `░`                          | `█` and `░`                              | `#` and `.`      |
+| truncation    | `…`                                  | `…`                                      | `~`              |
 
 ASCII substitutes only these shared glyph families; layout geometry never changes.
 
@@ -623,50 +623,50 @@ Old catalog names and their replacements, for docs to cite when they drop a "tok
 
 ### Legend roles
 
-| Old | New | Notes |
-| --- | --- | --- |
-| `muted` | `secondary` | `border` for scroll and progress tracks, outline guides, tab-view's rule row, Markdown quote rails and Image's placeholder fill |
-| `muted dim`, `muted dim italic` | `secondary`, `secondary italic` | Markdown quotes: `secondary` already recedes, so the extra dim goes |
-| `output` | `secondary` | CodeView and Markdown code grids use `syntax.punctuation` and `syntax.plain` instead |
-| `semantic.primary`, `.secondary`, `.accent`, `.disabled`, `.destructive` | the bare name | in legends and prose |
-| `semantic.muted` | `secondary` |  |
-| `semantic.focus`, `focus` | `focus` | now the bold default foreground; `fg=focus bold` stays valid, and `bg=focus` reads as `solid(focus)` |
-| `contrast`, `contrast*` | `contrast` | `on(R)` inside `solid(R)` |
-| `faint-focus`, `focus-faint` | `faint(focus)` |  |
-| `disabled-fill`, `disabled-label` | `disabled.fill`, `disabled.label` |  |
-| `selection` | `selection.fill` | table and split-view legends write `bg=selection`; outline.md's "(reverse video)" gloss becomes "faint accent" |
-| `hover` (Markdown inline code) | `surface` | Form's and Table's row `hover` stays `hover` |
-| `blue` (explicit) | `info` | label.md's override example; `.labelIconRole(.blue)` becomes `.labelIconRole(.info)` |
-| `active-chip` | not a role | TabView's word for the active tab; its Styles are `solid(focus)` and `solid(accent)` |
-| `role` | unchanged | Leading rail's placeholder for the caller's role, not a token |
-| CodeView syntax grid `A` to `G` | gutter `secondary`; `use`, `pub`, `fn`, `let` `syntax.keyword`; `header` `syntax.function`; `String` `syntax.type`; the string literal `syntax.string`; `(`, `)`, `;`, `->` `syntax.punctuation`; identifiers `syntax.plain` | recapture the grid with these roles |
+| Old                                                                      | New                                                                                                                                                                                                                          | Notes                                                                                                                           |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `muted`                                                                  | `secondary`                                                                                                                                                                                                                  | `border` for scroll and progress tracks, outline guides, tab-view's rule row, Markdown quote rails and Image's placeholder fill |
+| `muted dim`, `muted dim italic`                                          | `secondary`, `secondary italic`                                                                                                                                                                                              | Markdown quotes: `secondary` already recedes, so the extra dim goes                                                             |
+| `output`                                                                 | `secondary`                                                                                                                                                                                                                  | CodeView and Markdown code grids use `syntax.punctuation` and `syntax.plain` instead                                            |
+| `semantic.primary`, `.secondary`, `.accent`, `.disabled`, `.destructive` | the bare name                                                                                                                                                                                                                | in legends and prose                                                                                                            |
+| `semantic.muted`                                                         | `secondary`                                                                                                                                                                                                                  |                                                                                                                                 |
+| `semantic.focus`, `focus`                                                | `focus`                                                                                                                                                                                                                      | now the bold default foreground; `fg=focus bold` stays valid, and `bg=focus` reads as `solid(focus)`                            |
+| `contrast`, `contrast*`                                                  | `contrast`                                                                                                                                                                                                                   | `on(R)` inside `solid(R)`                                                                                                       |
+| `faint-focus`, `focus-faint`                                             | `faint(focus)`                                                                                                                                                                                                               |                                                                                                                                 |
+| `disabled-fill`, `disabled-label`                                        | `disabled.fill`, `disabled.label`                                                                                                                                                                                            |                                                                                                                                 |
+| `selection`                                                              | `selection.fill`                                                                                                                                                                                                             | table and split-view legends write `bg=selection`; outline.md's "(reverse video)" gloss becomes "faint accent"                  |
+| `hover` (Markdown inline code)                                           | `surface`                                                                                                                                                                                                                    | Form's and Table's row `hover` stays `hover`                                                                                    |
+| `blue` (explicit)                                                        | `info`                                                                                                                                                                                                                       | label.md's override example; `.labelIconRole(.blue)` becomes `.labelIconRole(.info)`                                            |
+| `active-chip`                                                            | not a role                                                                                                                                                                                                                   | TabView's word for the active tab; its Styles are `solid(focus)` and `solid(accent)`                                            |
+| `role`                                                                   | unchanged                                                                                                                                                                                                                    | Leading rail's placeholder for the caller's role, not a token                                                                   |
+| CodeView syntax grid `A` to `G`                                          | gutter `secondary`; `use`, `pub`, `fn`, `let` `syntax.keyword`; `header` `syntax.function`; `String` `syntax.type`; the string literal `syntax.string`; `(`, `)`, `;`, `->` `syntax.punctuation`; identifiers `syntax.plain` | recapture the grid with these roles                                                                                             |
 
 Unchanged and now defined: `primary`, `secondary`, `accent`, `border`, `disabled`, `destructive`, `info`, `success`, `warning`, `error`, `surface`, `selection.fill`, `selection.inactive`, `faint(accent)`, `faint(secondary)`, `faint(destructive)`.
 
 ### Retired tokens and names
 
-| Old | New |
-| --- | --- |
-| `semantic.focus`, black on dark yellow; provisional violet | `focus`, the bold default foreground |
-| `semantic.destructive` with underline | `destructive`, the `error` Style, no underline |
-| `semantic.accent`, bright cyan and bold | `accent`, `hue(6)`, no bold |
-| `focus.border` | [Focus](#focus) rules 1, 2 and 6 |
-| `focus.content` | the `focus` role on the control's own content |
-| `scrollbar.weight`, `scrollbar.track` | [scroll indicator](#scroll-indicators) presets |
-| `scrollbar.ascii` | `scrollIndicator.ascii` |
-| `onBorder` placement | `.border` placement |
-| `selection.ascii` | the ASCII column of `selection.bar` |
-| `disclosure.ascii` | the ASCII column of `disclosure.*` in [Marks](#marks) |
-| `\.iconCharset`, `IconCharset` | [`\.charset`](#charset) |
-| `TESSERA_CHARSET` | not adopted; the generic `NERDFONT` variable |
-| `quarters` spinner | dropped |
-| "no success, warning or information roles in 1.0" | the tones `info`, `success`, `warning` and `error` |
+| Old                                                        | New                                                   |
+| ---------------------------------------------------------- | ----------------------------------------------------- |
+| `semantic.focus`, black on dark yellow; provisional violet | `focus`, the bold default foreground                  |
+| `semantic.destructive` with underline                      | `destructive`, the `error` Style, no underline        |
+| `semantic.accent`, bright cyan and bold                    | `accent`, `hue(6)`, no bold                           |
+| `focus.border`                                             | [Focus](#focus) rules 1, 2 and 6                      |
+| `focus.content`                                            | the `focus` role on the control's own content         |
+| `scrollbar.weight`, `scrollbar.track`                      | [scroll indicator](#scroll-indicators) presets        |
+| `scrollbar.ascii`                                          | `scrollIndicator.ascii`                               |
+| `onBorder` placement                                       | `.border` placement                                   |
+| `selection.ascii`                                          | the ASCII column of `selection.bar`                   |
+| `disclosure.ascii`                                         | the ASCII column of `disclosure.*` in [Marks](#marks) |
+| `\.iconCharset`, `IconCharset`                             | [`\.charset`](#charset)                               |
+| `TESSERA_CHARSET`                                          | not adopted; the generic `NERDFONT` variable          |
+| `quarters` spinner                                         | dropped                                               |
+| "no success, warning or information roles in 1.0"          | the tones `info`, `success`, `warning` and `error`    |
 
 ### Anchors
 
-| Old anchor | New anchor |
-| --- | --- |
+| Old anchor                  | New anchor                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
 | `tokens.md#semantic-styles` | [`#roles`](#roles), or the subsection: [text](#text-roles), [hue](#hue-roles), [fill](#fill-roles) |
-| `tokens.md#disclosure` | [`#marks`](#marks) |
-| `tokens.md#selection` | unchanged |
-| `tokens.md#focus` | unchanged |
+| `tokens.md#disclosure`      | [`#marks`](#marks)                                                                                 |
+| `tokens.md#selection`       | unchanged                                                                                          |
+| `tokens.md#focus`           | unchanged                                                                                          |

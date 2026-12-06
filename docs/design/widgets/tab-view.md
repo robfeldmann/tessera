@@ -361,21 +361,21 @@ E  fg=border -- rule row
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Value` (`Hashable`) | The view writes only through the binding on Left, Right, and chip click (key D1). It never invents or clamps a value (states: no matching selection). |
-| bar layout | derived | chip widths, collapsed set, row count | Recomputed at the proposed width on every layout by `ViewThatFits` and `Flow` (keys D10, G6, G10). Never stored. |
-| is focused | Environment | `Bool` | Injected below the explicit `.focusable` modifier from the FocusManager's live identity (key E1). The cursor and the active-pill focus fill follow it (key E2); it is never mirrored into NodeState. |
-| pill and pane | derived | active tab | Recomputed from the bound selection on every render. |
+| State         | Owner       | Type                                  | Reset or clamp rule                                                                                                                                                                                  |
+| ------------- | ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection     | Binding     | `Value` (`Hashable`)                  | The view writes only through the binding on Left, Right, and chip click (key D1). It never invents or clamps a value (states: no matching selection).                                                |
+| bar layout    | derived     | chip widths, collapsed set, row count | Recomputed at the proposed width on every layout by `ViewThatFits` and `Flow` (keys D10, G6, G10). Never stored.                                                                                     |
+| is focused    | Environment | `Bool`                                | Injected below the explicit `.focusable` modifier from the FocusManager's live identity (key E1). The cursor and the active-pill focus fill follow it (key E2); it is never mirrored into NodeState. |
+| pill and pane | derived     | active tab                            | Recomputed from the bound selection on every render.                                                                                                                                                 |
 
 ## Key table
 
 Schema: [README](../../design.md#key-table).
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Left | focused | Selection moves to the previous tab through the binding; from the first tab, wraps to the last. | yes |
-| Right | focused | Selection moves to the next tab through the binding; from the last tab, wraps to the first. | yes |
+| Key   | Precondition | Effect                                                                                          | Consumed |
+| ----- | ------------ | ----------------------------------------------------------------------------------------------- | -------- |
+| Left  | focused      | Selection moves to the previous tab through the binding; from the first tab, wraps to the last. | yes      |
+| Right | focused      | Selection moves to the next tab through the binding; from the last tab, wraps to the first.     | yes      |
 
 Every other key bubbles to the ancestors (key E3), and an unfocused tab view handles no keys.
 
@@ -383,31 +383,31 @@ Every other key bubbles to the ancestors (key E3), and an unfocused tab view han
 
 Schema: [README](../../design.md#mouse-table). Regions must be named in the anatomy callouts: `tab chip` (callouts 2-4), `rule` (callout 5), `pane` (callout 6), and `frame` (callout 7).
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | tab chip | chip index < count | Selection becomes that chip's value through the binding. Clicking the active chip writes the same value. | yes |
-| click | rule | always | No effect. | no |
-| click | pane | always | No effect. | no |
-| click | frame | always | No effect; a click in a gap between chips lands here. | no |
-| wheel-up | frame | always | No effect. | no |
-| wheel-down | frame | always | No effect. | no |
-| drag | frame | always | No effect. | no |
-| move | frame | always | No effect. The bar paints no hover state, so the tab view requests no move input; move input is requested only while a hover consumer exists in its subtree (owner decision, 2026-10-10). | no |
+| Event      | Region   | Precondition       | Effect                                                                                                                                                                                    | Consumed |
+| ---------- | -------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click      | tab chip | chip index < count | Selection becomes that chip's value through the binding. Clicking the active chip writes the same value.                                                                                  | yes      |
+| click      | rule     | always             | No effect.                                                                                                                                                                                | no       |
+| click      | pane     | always             | No effect.                                                                                                                                                                                | no       |
+| click      | frame    | always             | No effect; a click in a gap between chips lands here.                                                                                                                                     | no       |
+| wheel-up   | frame    | always             | No effect.                                                                                                                                                                                | no       |
+| wheel-down | frame    | always             | No effect.                                                                                                                                                                                | no       |
+| drag       | frame    | always             | No effect.                                                                                                                                                                                | no       |
+| move       | frame    | always             | No effect. The bar paints no hover state, so the tab view requests no move input; move input is requested only while a hover consumer exists in its subtree (owner decision, 2026-10-10). | no       |
 
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). Results derived from the formula are marked as such. The bar's ideal width is the 2-cell cursor gutter plus one [Flow](../primitives/flow.md) line of chips, 2 cells apart; a chip is its title, its icon and gap where the charset draws one, and 2 cells of caps or padding. Chips are chrome and stay one row; the pane is content and wraps at the proposed width.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 30x3 | Natural width is the larger of the bar (30: the gutter, chips of 10, 6 and 8 cells, and 2 cells between chips) and the widest pane (30); height is bar rows + 1 + pane rows (derived, not captured). |
-| 24x5 | 24x5 | Tight fit at the minimum: `min(bar, 24)`; inactive icon chips collapse and chips without an icon wrap instead of shrinking (derived, not captured). |
-| 40x3 | 40x3 | Captured default: the bar fits at full labels, and the rule and one pane line fill the height. |
-| 40xnil | 40x5 | Captured wrap: chips wrap onto extra rows before the pane, and the rule follows the last bar row. |
-| 16xnil | 16x5 | Under the minimum (derived): the active chip still fits (14 cells), the icon chips wrap to a second bar row, the rule spans 16, and the pane wraps to two rows: 2 + 1 + 2. |
-| 12xnil | 12x6 | Under the minimum (derived): the active label tail-truncates to `Overv…` first (settled order), the icon chips wrap to a second bar row, the rule spans 12, and the pane wraps to three rows: 2 + 1 + 3. See the 12x6 state. |
+| Proposal   | Result                         | Rule                                                                                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil  | 30x3                           | Natural width is the larger of the bar (30: the gutter, chips of 10, 6 and 8 cells, and 2 cells between chips) and the widest pane (30); height is bar rows + 1 + pane rows (derived, not captured).                                                                                                                 |
+| 24x5       | 24x5                           | Tight fit at the minimum: `min(bar, 24)`; inactive icon chips collapse and chips without an icon wrap instead of shrinking (derived, not captured).                                                                                                                                                                  |
+| 40x3       | 40x3                           | Captured default: the bar fits at full labels, and the rule and one pane line fill the height.                                                                                                                                                                                                                       |
+| 40xnil     | 40x5                           | Captured wrap: chips wrap onto extra rows before the pane, and the rule follows the last bar row.                                                                                                                                                                                                                    |
+| 16xnil     | 16x5                           | Under the minimum (derived): the active chip still fits (14 cells), the icon chips wrap to a second bar row, the rule spans 16, and the pane wraps to two rows: 2 + 1 + 2.                                                                                                                                           |
+| 12xnil     | 12x6                           | Under the minimum (derived): the active label tail-truncates to `Overv…` first (settled order), the icon chips wrap to a second bar row, the rule spans 12, and the pane wraps to three rows: 2 + 1 + 3. See the 12x6 state.                                                                                         |
 | W<24 x nil | W x (bar rows + 1 + pane rows) | Under the minimum the result width is the proposal (the rule spans it) and the height is the bar rows plus the rule plus the pane rows at W. The order the bar gives way in is settled (owner decision, 2026-10-10): the active label truncates first, then inactive chips show icons only, then the pill caps drop. |
-| 80x3 | 80x3 | Over-maximum: there is no maximum width; the rule spans the proposal and the pane takes the full content width. |
+| 80x3       | 80x3                           | Over-maximum: there is no maximum width; the rule spans the proposal and the pane takes the full content width.                                                                                                                                                                                                      |
 
 ## Environment
 

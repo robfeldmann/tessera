@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Ownership and isolation thesis: illegal terminal operations should be unrepresentable"
+description: 'Ownership and isolation thesis: illegal terminal operations should be unrepresentable'
 ---
 
 # Ownership and isolation thesis: illegal terminal operations should be unrepresentable

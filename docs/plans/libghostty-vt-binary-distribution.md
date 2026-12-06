@@ -48,12 +48,12 @@ Delivers: the package builds and tests from a locally packaged bundle with no `.
 
 `.github/workflows/ghostty-vt.yml`, triggered by pushing a tag matching `ghostty-vt-*` and by `workflow_dispatch`. It checks that the tag names the first 12 characters of `scripts/ghostty-vt-version.txt` at the tagged commit, then builds each variant with the existing scripts and Slice 1's packaging script:
 
-| Triple | Runner | Notes |
-| --- | --- | --- |
-| `arm64-apple-macosx`, `x86_64-apple-macosx` | `macos-26` | one universal `.a` through `lipo`, or two variants |
-| `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` | `ubuntu-latest`, `ubuntu-24.04-arm` | target an older glibc through Zig (for example `-Dtarget=<arch>-linux-gnu.2.31`); record the floor reached |
-| `x86_64-swift-linux-musl`, `aarch64-swift-linux-musl` | `ubuntu-latest` | for the Static Linux SDK (`mise run linux:build`) |
-| `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | `windows-latest`, `windows-11-arm` | `ghostty-vt-static.lib` |
+| Triple                                                        | Runner                              | Notes                                                                                                      |
+| ------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `arm64-apple-macosx`, `x86_64-apple-macosx`                   | `macos-26`                          | one universal `.a` through `lipo`, or two variants                                                         |
+| `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`       | `ubuntu-latest`, `ubuntu-24.04-arm` | target an older glibc through Zig (for example `-Dtarget=<arch>-linux-gnu.2.31`); record the floor reached |
+| `x86_64-swift-linux-musl`, `aarch64-swift-linux-musl`         | `ubuntu-latest`                     | for the Static Linux SDK (`mise run linux:build`)                                                          |
+| `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | `windows-latest`, `windows-11-arm`  | `ghostty-vt-static.lib`                                                                                    |
 
 A final job assembles one bundle with Ghostty's `LICENSE`, runs `swift package experimental-audit-binary-artifact` on Linux for each Linux variant, zips it, computes `swift package compute-checksum`, and creates a prerelease named for the tag with the zip and a `checksum.txt`, marked not latest (`make_latest: false`) so it never becomes the repository's latest release; Tessera's own releases stay `v<SemVer>` tags, which `.github/workflows/release.yml` already requires. Pushing the tag for the current pin publishes the first bundle.
 

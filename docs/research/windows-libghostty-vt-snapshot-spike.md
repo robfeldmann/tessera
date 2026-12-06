@@ -29,13 +29,13 @@ This investigation backs the Phase 2 Slice 6 plan (`docs/plans/phase-2-slice-6-w
 
 ### Alternatives considered (and why rejected as the oracle)
 
-| Library | Lang | Screen model | Windows ease | Fidelity | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| libghostty-vt (current) | Zig/C API | ✅ | ⚠️ build-path blocker | modern (kitty kbd, OSC 8, wide chars) | **keep** |
-| libvterm (Neovim/Emacs) | C99 | ✅ full | ✅ proven on Windows | VT220/xterm-era | reject |
-| SwiftTerm (de Icaza) | pure Swift | ✅ full | ✅✅ SwiftPM, no native build | xterm/VT100 | reject |
-| Kitty | C/Python | ✅ | n/a | modern | reject — no standalone lib |
-| Windows Terminal parser | C++ | ✅ | n/a | modern | reject — not a consumable standalone lib |
+| Library                 | Lang       | Screen model | Windows ease                | Fidelity                              | Verdict                                  |
+| ----------------------- | ---------- | ------------ | --------------------------- | ------------------------------------- | ---------------------------------------- |
+| libghostty-vt (current) | Zig/C API  | ✅            | ⚠️ build-path blocker       | modern (kitty kbd, OSC 8, wide chars) | **keep**                                 |
+| libvterm (Neovim/Emacs) | C99        | ✅ full       | ✅ proven on Windows         | VT220/xterm-era                       | reject                                   |
+| SwiftTerm (de Icaza)    | pure Swift | ✅ full       | ✅✅ SwiftPM, no native build | xterm/VT100                           | reject                                   |
+| Kitty                   | C/Python   | ✅            | n/a                         | modern                                | reject — no standalone lib               |
+| Windows Terminal parser | C++        | ✅            | n/a                         | modern                                | reject — not a consumable standalone lib |
 
 - **Kitty** ships no standalone parser; it is welded into the app.
 - **Microsoft / Windows Terminal** has a capable C++ VT parser (`Microsoft::Console::VirtualTerminal`, MIT) but it is entangled in the Terminal codebase, not a reusable library; extraction would exceed the cost of fixing Ghostty.

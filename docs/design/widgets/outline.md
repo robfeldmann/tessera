@@ -387,15 +387,15 @@ w  fg=warning bg=selection.fill
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Binding<ID?>` | app-owned; Outline writes it on the keys and clicks below; single selection, like List; a selection that names no node counts as not set; one hidden in a collapsed branch draws no selected row and stays the traversal anchor, as in List; Outline never writes the binding to repair either |
-| expansion | Binding | `Binding<Set<ID>>` | app-owned; Outline writes it on →, ←, Space, or an expander click (key C9); an ID that names no branch is ignored and never removed |
-| visible rows | derived | node, depth, and open state per row | flattened from the nodes and the expansion binding on every update; only the rows on screen are built (keys D10, G11); never stored |
-| scroll offset | NodeState | `Int` (rows above the viewport) | clamps to content bounds on every update; keeps the selection visible after ↓, ↑, Home, or End; PgDn and PgUp move it by V rows and the selection by the same rows (owner decision, 2026-10-23); wheel input moves it without touching the selection (keys D4, F7); rows are single-line, so one row is one node |
-| is focused | Environment | `Bool` | injected below the explicit `.focusable` modifier from the FocusManager's live identity (key E1); the selection bar is `accent` while focused and `secondary` otherwise (key E2) |
-| guides | Environment | border set (`light`, `rounded`, `heavy`, `double`) or none | read on every render; none by default, which draws plain indentation like omp2's `Tree` without `guides`; path mode draws `light` like omp2's `Files`; guides draw in `border` (key K6); the modifier is unnamed (see Open questions) |
-| row line limit | Environment | `Int?` pinned to 1 | Outline pins `lineLimit(1)` on each label (Wrap exception); an inherited app `lineLimit` never changes the row count |
+| State          | Owner       | Type                                                       | Reset or clamp rule                                                                                                                                                                                                                                                                                              |
+| -------------- | ----------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection      | Binding     | `Binding<ID?>`                                             | app-owned; Outline writes it on the keys and clicks below; single selection, like List; a selection that names no node counts as not set; one hidden in a collapsed branch draws no selected row and stays the traversal anchor, as in List; Outline never writes the binding to repair either                   |
+| expansion      | Binding     | `Binding<Set<ID>>`                                         | app-owned; Outline writes it on →, ←, Space, or an expander click (key C9); an ID that names no branch is ignored and never removed                                                                                                                                                                              |
+| visible rows   | derived     | node, depth, and open state per row                        | flattened from the nodes and the expansion binding on every update; only the rows on screen are built (keys D10, G11); never stored                                                                                                                                                                              |
+| scroll offset  | NodeState   | `Int` (rows above the viewport)                            | clamps to content bounds on every update; keeps the selection visible after ↓, ↑, Home, or End; PgDn and PgUp move it by V rows and the selection by the same rows (owner decision, 2026-10-23); wheel input moves it without touching the selection (keys D4, F7); rows are single-line, so one row is one node |
+| is focused     | Environment | `Bool`                                                     | injected below the explicit `.focusable` modifier from the FocusManager's live identity (key E1); the selection bar is `accent` while focused and `secondary` otherwise (key E2)                                                                                                                                 |
+| guides         | Environment | border set (`light`, `rounded`, `heavy`, `double`) or none | read on every render; none by default, which draws plain indentation like omp2's `Tree` without `guides`; path mode draws `light` like omp2's `Files`; guides draw in `border` (key K6); the modifier is unnamed (see Open questions)                                                                            |
+| row line limit | Environment | `Int?` pinned to 1                                         | Outline pins `lineLimit(1)` on each label (Wrap exception); an inherited app `lineLimit` never changes the row count                                                                                                                                                                                             |
 
 Selection and expansion are app-owned bindings (owner decision, 2026-10-10), so they appear in the table as `Binding` rows. The scroll offset is Outline's own.
 
@@ -403,21 +403,21 @@ Selection and expansion are app-owned bindings (owner decision, 2026-10-10), so 
 
 The omp2 `Tree` key handling ([tree.rs L516-L609](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L516-L609)) is the baseline the owner agreed (owner decision, 2026-10-10). Path mode uses the same keys.
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| ↓ | focused, selection is set | moves selection to the next visible row via the selection binding | yes |
-| ↑ | focused, selection is set | moves selection to the previous visible row via the selection binding | yes |
-| ↓ | focused, selection not set | sets selection to the first visible row via the selection binding | yes |
-| PgDn | focused, selection is set | moves scroll offset in NodeState down V rows, clamped to the maximum, and moves selection down the same rows (rest of the way to the last visible row when the offset stops) via the selection binding | yes |
-| PgUp | focused, selection is set | moves scroll offset in NodeState up V rows, clamped to 0, and moves selection up the same rows (rest of the way to the first visible row when the offset stops) via the selection binding | yes |
-| PgDn | focused, selection not set | increments the scroll offset in NodeState by V rows, clamped to the maximum | yes |
-| PgUp | focused, selection not set | decrements the scroll offset in NodeState by V rows, clamped to 0 | yes |
-| Home | focused | moves selection to the first visible row via the selection binding | yes |
-| End | focused | moves selection to the last visible row via the selection binding | yes |
-| → | focused, selection is set | on a collapsed branch, expands it via the expansion binding; on an expanded branch, moves selection to its first child | conditional (not on a leaf) |
-| ← | focused, selection is set | on an expanded branch, collapses it via the expansion binding; otherwise moves selection to the parent | conditional (not on a root row) |
-| Space | focused, selection is set | toggles expansion of the selected branch via the expansion binding | conditional (not on a leaf) |
-| Enter | focused, selection is set | calls `onActivate` with the selected node | yes |
+| Key   | Precondition               | Effect                                                                                                                                                                                                 | Consumed                        |
+| ----- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| ↓     | focused, selection is set  | moves selection to the next visible row via the selection binding                                                                                                                                      | yes                             |
+| ↑     | focused, selection is set  | moves selection to the previous visible row via the selection binding                                                                                                                                  | yes                             |
+| ↓     | focused, selection not set | sets selection to the first visible row via the selection binding                                                                                                                                      | yes                             |
+| PgDn  | focused, selection is set  | moves scroll offset in NodeState down V rows, clamped to the maximum, and moves selection down the same rows (rest of the way to the last visible row when the offset stops) via the selection binding | yes                             |
+| PgUp  | focused, selection is set  | moves scroll offset in NodeState up V rows, clamped to 0, and moves selection up the same rows (rest of the way to the first visible row when the offset stops) via the selection binding              | yes                             |
+| PgDn  | focused, selection not set | increments the scroll offset in NodeState by V rows, clamped to the maximum                                                                                                                            | yes                             |
+| PgUp  | focused, selection not set | decrements the scroll offset in NodeState by V rows, clamped to 0                                                                                                                                      | yes                             |
+| Home  | focused                    | moves selection to the first visible row via the selection binding                                                                                                                                     | yes                             |
+| End   | focused                    | moves selection to the last visible row via the selection binding                                                                                                                                      | yes                             |
+| →     | focused, selection is set  | on a collapsed branch, expands it via the expansion binding; on an expanded branch, moves selection to its first child                                                                                 | conditional (not on a leaf)     |
+| ←     | focused, selection is set  | on an expanded branch, collapses it via the expansion binding; otherwise moves selection to the parent                                                                                                 | conditional (not on a root row) |
+| Space | focused, selection is set  | toggles expansion of the selected branch via the expansion binding                                                                                                                                     | conditional (not on a leaf)     |
+| Enter | focused, selection is set  | calls `onActivate` with the selected node                                                                                                                                                              | yes                             |
 
 ↓ and ↑ saturate at the last and first visible row and stay consumed, as in List and Table; omp2 lets them bubble. ↓, ↑, Home, and End reveal the new row through the scroll offset by the fewest rows. PgDn and PgUp page instead (owner decision, 2026-10-23; [ScrollView](scroll-view.md#rows-and-variable-height-content)): the offset moves by `V` rows and the selection by the same rows, so the selection keeps its screen row. Rows are single-line, so the target is the row `V` rows below or above the selected row. Near the end the offset stops at its maximum and the selection moves the rest of the way, landing on the last visible row; PgUp mirrors this at the top. Page keys saturate and stay consumed. With nothing selected they page the offset only and never invent a selection. Enter and Space split as they do in omp2's `Tree`: Enter activates (key C8) and Space toggles a branch (key C9). omp2's Space on a leaf emits a toggle with no expansion, which has no counterpart, so Space on a leaf bubbles. → on a leaf bubbles too, because only Enter and a double-click call `onActivate` (key C8).
 
@@ -425,13 +425,13 @@ The omp2 `Tree` key handling ([tree.rs L516-L609](https://github.com/can1357/oh-
 
 The omp2 `Tree` mouse handling ([tree.rs L610-L664](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tree.rs#L610-L664)) is the baseline the owner agreed (owner decision, 2026-10-10). Regions are named in the Anatomy callouts.
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | Row | always | sets the selection to the clicked row via the selection binding | yes |
-| double-click | Row | always | sets the selection to the clicked row via the selection binding, then calls `onActivate` | yes |
-| click | Expander | always | toggles the row's expansion via the expansion binding | yes |
-| wheel-up | Row | offset above 0 | decrements the scroll offset in NodeState; selection unchanged | yes |
-| wheel-down | Row | offset below max | increments the scroll offset in NodeState; selection unchanged | yes |
+| Event        | Region   | Precondition     | Effect                                                                                   | Consumed |
+| ------------ | -------- | ---------------- | ---------------------------------------------------------------------------------------- | -------- |
+| click        | Row      | always           | sets the selection to the clicked row via the selection binding                          | yes      |
+| double-click | Row      | always           | sets the selection to the clicked row via the selection binding, then calls `onActivate` | yes      |
+| click        | Expander | always           | toggles the row's expansion via the expansion binding                                    | yes      |
+| wheel-up     | Row      | offset above 0   | decrements the scroll offset in NodeState; selection unchanged                           | yes      |
+| wheel-down   | Row      | offset below max | increments the scroll offset in NodeState; selection unchanged                           | yes      |
 
 The expander is part of its row, and its click wins over the row click, as Table's mark gutter does. A row click only selects: omp2 toggles a branch or activates a leaf on a click, while Outline toggles on the expander and activates on a double-click, as List and Table do (keys C8, F6). A wheel row applies only off the boundary, so a wheel event at the top or bottom is not consumed and reaches an enclosing viewport (key F7).
 
@@ -439,12 +439,12 @@ The expander is part of its row, and its click wins over the row click, as Table
 
 Owner decisions, 2026-10-10: a `nil x nil` proposal sizes to the widest row by the row count, 39x9 for the Anatomy tree. Under the [declared minimum](#declared-minimum), labels truncate at the tail, because rows are single-line (see the wrap exception in [Anatomy](#anatomy)). The tight-fit row is that ideal proposed back; the over-maximum row fills the proposal as List and Table do, since Outline scrolls itself like them.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 39x9 | widest row by the row count |
-| 39 x 9 | 39x9 | tight fit: the proposal equals the ideal, so every row fits and no indicator column is reserved |
-| 10 x 2 | 10x2 | under the declared minimum, labels truncate at the tail |
-| 80 x 20 | 80x20 | over the maximum: fills the proposal like List and Table; rows keep their one-row height and the rows below the content stay blank |
+| Proposal  | Result | Rule                                                                                                                               |
+| --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil | 39x9   | widest row by the row count                                                                                                        |
+| 39 x 9    | 39x9   | tight fit: the proposal equals the ideal, so every row fits and no indicator column is reserved                                    |
+| 10 x 2    | 10x2   | under the declared minimum, labels truncate at the tail                                                                            |
+| 80 x 20   | 80x20  | over the maximum: fills the proposal like List and Table; rows keep their one-row height and the rows below the content stay blank |
 
 ## Environment
 

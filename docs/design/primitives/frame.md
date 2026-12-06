@@ -10,7 +10,7 @@ status: ready
 ## Prior art
 
 - Ratatui `Rect`: `~/Developer/ratatui/ratatui/main/ratatui-core/src/layout/rect.rs` — copy explicit integer rectangles and intersection-based clipping. Reject hidden floating point placement.
-- Apple SwiftUI [View.frame](<https://developer.apple.com/documentation/swiftui/view/frame(width:height:alignment:)>) — copy fixed and min/max frame vocabulary with child alignment.
+- Apple SwiftUI [View.frame](https://developer.apple.com/documentation/swiftui/view/frame(width:height:alignment:)) — copy fixed and min/max frame vocabulary with child alignment.
 - Tessera [Slice 2](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md) — owns the public overloads, top-leading default, and parent-frame clipping contract.
 - omp2 has no frame component. Its counterparts are the `w`, `h`, `min`, and `max` attributes ([vocab/lib.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L33-L40)). The [translation key](../translation-key.md#b-attributes) maps `w` and `h` to `.frame(width:height:)` and `min` and `max` to `.frame(minWidth:maxWidth:)` (key B2); a percent `w` is Flex's `.percentage(_:)`, not a frame (key G8). Copy the clamp of a width request into `min...max` ([row.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L91-L104)) and the fixed `h` that replaces the measured height ([component.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L268-L274)). Reject the attribute bag: Frame is one wrapper modifier (key B1), and it adds height bounds and alignment from SwiftUI.
 
@@ -32,46 +32,46 @@ Callouts (8x3, 0-based):
 
 ## Variants
 
-| Configuration | Resolved axis | Child proposal and placement |
-| --- | --- | --- |
-| `.frame(width: w, height: h, alignment: a)` | Each non-nil axis is exactly that non-negative integer. | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack. |
+| Configuration                                                                            | Resolved axis                                                                      | Child proposal and placement                                                                                                                                   |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.frame(width: w, height: h, alignment: a)`                                              | Each non-nil axis is exactly that non-negative integer.                            | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack.                                                                     |
 | `.frame(minWidth: minW, maxWidth: maxW, minHeight: minH, maxHeight: maxH, alignment: a)` | Each bounded axis clamps the child's extent to its declared non-negative interval. | A present maximum caps the child proposal; see [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). |
-| Invalid bounds | Rejected before layout. | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`. |
-| Omitted axis | Child's measured axis. | Frame does not invent stretch on that axis. |
+| Invalid bounds                                                                           | Rejected before layout.                                                            | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`.                                                                          |
+| Omitted axis                                                                             | Child's measured axis.                                                             | Frame does not invent stretch on that axis.                                                                                                                    |
 
 `Alignment` defaults to `.topLeading`; `.top`, `.center`, `.bottomTrailing`, and the other public enum cases select the corresponding integer offset. When slack is odd, leading/top receives the lower coordinate and trailing/bottom receives the remainder. A non-text child larger than its frame keeps its measured extent but is clipped by the frame; Frame does not scale, re-measure, or redistribute it. A Text child is proposed the frame's extent, so it wraps instead of overflowing.
 
 Composition order is observable: `content.padding(1).frame(width: 8)` aligns the padded `content` inside eight cells, while `content.frame(width: 8).padding(1)` adds two outer cells and reports width ten.
 
-| Composition | Result | Rule |
-| --- | --- | --- |
-| `Text("Go").padding(1).frame(width: 8)` | 8x3 | Frame aligns the already-padded `4x3` child inside eight cells. |
-| `Text("Go").frame(width: 8).padding(1)` | 10x3 | Padding adds two outer columns after Frame resolves its eight-cell width. |
+| Composition                             | Result | Rule                                                                      |
+| --------------------------------------- | ------ | ------------------------------------------------------------------------- |
+| `Text("Go").padding(1).frame(width: 8)` | 8x3    | Frame aligns the already-padded `4x3` child inside eight cells.           |
+| `Text("Go").frame(width: 8).padding(1)` | 10x3   | Padding adds two outer columns after Frame resolves its eight-cell width. |
 
 ## Sizing
 
 For `Text("Go").frame(width: 8, height: 3)`, the child is intrinsically `2x1`; a fixed frame reports its fixed dimensions even when the incoming proposal is narrower. Bounded frames use the validation and proposal rules in [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions).
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| `Text("Go").frame(width: 8, height: 3)`, nil x nil | 8x3 | Fixed width and height determine the frame's ideal size. |
-| `Text("Go").frame(width: 8, height: 3)`, 8x3 | 8x3 | Tight proposal equals the fixed frame. |
-| `Text("Go").frame(width: 8, height: 3)`, 3x1 | 8x3 | Fixed frame retains its size; its parent may later clip its assigned frame. |
-| `Text("Go").frame(width: 8, height: 3)`, 80x24 | 8x3 | Extra proposal does not enlarge a fixed frame. |
-| `Text("Go").frame(minWidth: 6)`, nil x nil | 6x1 | The two-cell child is raised to the declared minimum. |
-| `Text("Go").frame(minWidth: 6, maxWidth: 10)`, 8x1 | 6x1 | Child remains intrinsic and frame clamps its resolved width inside the valid interval. |
-| `Text("Twelve chars").frame(minWidth: 6, maxWidth: 10)`, nil x nil | 6x2 | The cap is proposed to Text, which wraps at ten cells into `Twelve` and `chars`; the widest row is six cells, inside the interval. |
-| `Text("Go").frame(maxWidth: 4)`, nil x nil | 2x1 | Max-only frame proposes its finite cap but does not stretch non-flexible Text. |
-| `Text("Twelve chars").frame(maxWidth: 4)`, nil x nil | 4x4 | Max-only frame proposes the cap, never an unconstrained width; Text wraps at four cells into `Twel`, `ve`, `char`, `s`, and nothing is clipped. |
-| `Text("Go").frame(width: 12).frame(maxWidth: 4)`, nil x nil | 4x1 | The fixed inner frame keeps `12x1`; the outer max caps the result at four cells and clips that non-text geometry. |
-| `Text("Go").frame(maxWidth: 4)`, 3x1 | 2x1 | A finite parent proposal is capped to the smaller of parent and maximum before child measurement. |
+| Proposal                                                           | Result | Rule                                                                                                                                            |
+| ------------------------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Text("Go").frame(width: 8, height: 3)`, nil x nil                 | 8x3    | Fixed width and height determine the frame's ideal size.                                                                                        |
+| `Text("Go").frame(width: 8, height: 3)`, 8x3                       | 8x3    | Tight proposal equals the fixed frame.                                                                                                          |
+| `Text("Go").frame(width: 8, height: 3)`, 3x1                       | 8x3    | Fixed frame retains its size; its parent may later clip its assigned frame.                                                                     |
+| `Text("Go").frame(width: 8, height: 3)`, 80x24                     | 8x3    | Extra proposal does not enlarge a fixed frame.                                                                                                  |
+| `Text("Go").frame(minWidth: 6)`, nil x nil                         | 6x1    | The two-cell child is raised to the declared minimum.                                                                                           |
+| `Text("Go").frame(minWidth: 6, maxWidth: 10)`, 8x1                 | 6x1    | Child remains intrinsic and frame clamps its resolved width inside the valid interval.                                                          |
+| `Text("Twelve chars").frame(minWidth: 6, maxWidth: 10)`, nil x nil | 6x2    | The cap is proposed to Text, which wraps at ten cells into `Twelve` and `chars`; the widest row is six cells, inside the interval.              |
+| `Text("Go").frame(maxWidth: 4)`, nil x nil                         | 2x1    | Max-only frame proposes its finite cap but does not stretch non-flexible Text.                                                                  |
+| `Text("Twelve chars").frame(maxWidth: 4)`, nil x nil               | 4x4    | Max-only frame proposes the cap, never an unconstrained width; Text wraps at four cells into `Twel`, `ve`, `char`, `s`, and nothing is clipped. |
+| `Text("Go").frame(width: 12).frame(maxWidth: 4)`, nil x nil        | 4x1    | The fixed inner frame keeps `12x1`; the outer max caps the result at four cells and clips that non-text geometry.                               |
+| `Text("Go").frame(maxWidth: 4)`, 3x1                               | 2x1    | A finite parent proposal is capped to the smaller of parent and maximum before child measurement.                                               |
 
 ## Alignment fixtures
 
-| Alignment fixture | Child frame | Rule |
-| --- | --- | --- |
+| Alignment fixture                    | Child frame | Rule                                                          |
+| ------------------------------------ | ----------- | ------------------------------------------------------------- |
 | fixed `8x3`, `.bottomTrailing`, `Go` | `(6,2) 2x1` | Bottom-trailing placement matches the anatomy's Child region. |
-| fixed `6x2`, `.center`, `Go` | `(2,0) 2x1` | One odd slack cell goes to trailing and one to bottom. |
+| fixed `6x2`, `.center`, `Go`         | `(2,0) 2x1` | One odd slack cell goes to trailing and one to bottom.        |
 
 ## Environment
 

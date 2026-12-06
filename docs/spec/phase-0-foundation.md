@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 0: Foundation"
+description: 'Phase 0: Foundation'
 ---
 
 # Phase 0: Foundation
@@ -104,7 +104,9 @@ If any of these are not yet smooth, that's the work. If all of them are smooth, 
 When you do push and Windows CI runs for the first time, the most common failure is one of:
 
 - **Toolchain install timing out** — sometimes the Swift Windows installer is slow. Usually fixes itself on retry; not a real problem.
+
 - **Path separator issues in `Package.swift`** — unlikely with a fresh package, but if you've hand-written any paths with `/` they may misbehave. SwiftPM mostly handles this, but watch for it.
+
 - **Line ending issues** — if your repo doesn't have a `.gitattributes` enforcing LF for `.swift` files, Windows may check out CRLF and confuse the toolchain. Worth adding:
 
   ```ini
@@ -126,4 +128,4 @@ None of these are blocking; they're just the usual "first time on Windows CI" pa
 - ❌ No view protocol
 - ❌ Nothing that touches a terminal
 
----
+------------------------------------------------------------------------

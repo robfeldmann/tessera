@@ -489,19 +489,19 @@ The fixtures cover natural two-pane and three-pane arrangements, a completed dra
 
 ## State model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| pane configuration | Binding | ordered `[SplitViewPane]` containing stable `ID`, `SplitViewPaneSizing`, and `isCollapsed` | App is authoritative. Every sizing value is valid by construction. Drag and keys change only `sizing.ideal`; `defaultIdeal` changes only through the binding. A collapsed pane retains its sizing and receives a zero main-axis rect. |
-| axis | Binding | `Axis` | App is authoritative. On change, transpose main/cross-axis negotiation, cancel `pointer drag`, and clear a `focused divider handle` that is no longer live. |
-| visible pane sequence | derived | ordered `[Pane.ID]` | Recompute from `pane configuration` on every update; omit collapsed panes without changing their identity or order in the binding. |
-| pane priority | layout value | integer from the child view's `.layoutPriority(_:)`; default 0 | Read on every layout. The shared Flex resolver grows the highest-priority pane first, capped at its maximum, and compresses lower priorities first; SplitViewPane does not store a second priority. |
-| negotiated pane rects | derived | `[Pane.ID: Rect]` | Recompute from `pane configuration`, pane priority, `axis`, and parent bounds through the shared Flex resolver; clamp all extents to nonnegative integers and parent clipping. |
-| focused divider handle | derived | `FocusID?` | Recompute from the FocusManager after layout; clear if its adjacent visible pair disappears or becomes nonresizable. |
-| pointer drag | NodeState | optional `(leadingID: Pane.ID, trailingID: Pane.ID, origin: Int, leadingStart: Int, trailingStart: Int)` | Set only during a drag on a live `divider handle`; retain through ordinary reconciliation while the same stable adjacent pane pair remains live; clear only on release, axis change, pair disappearance, focus loss, or node identity loss. |
-| focus return candidate | NodeState | `[Pane.ID: FocusID]` | When a focused descendant is hidden by `pane configuration`, remember it only if it belongs to that pane; discard it when that focus ID is no longer live. |
-| keyboard resizing enabled | Binding | `Bool` | App is authoritative. When false, omit divider focusability and clear `focused divider handle` on reconciliation. |
-| collapse focus target | derived | `FocusID?` | When a focused descendant is hidden, choose the first focusable descendant in the next visible pane, then the previous visible pane, otherwise nil; recompute whenever visibility or focusability changes. |
-| split view styles | Environment | role `Style` values | Resolve `primary`, `border`, `focus`, and `disabled` each render; never retain style in widget state. |
+| State                     | Owner        | Type                                                                                                     | Reset or clamp rule                                                                                                                                                                                                                         |
+| ------------------------- | ------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pane configuration        | Binding      | ordered `[SplitViewPane]` containing stable `ID`, `SplitViewPaneSizing`, and `isCollapsed`               | App is authoritative. Every sizing value is valid by construction. Drag and keys change only `sizing.ideal`; `defaultIdeal` changes only through the binding. A collapsed pane retains its sizing and receives a zero main-axis rect.       |
+| axis                      | Binding      | `Axis`                                                                                                   | App is authoritative. On change, transpose main/cross-axis negotiation, cancel `pointer drag`, and clear a `focused divider handle` that is no longer live.                                                                                 |
+| visible pane sequence     | derived      | ordered `[Pane.ID]`                                                                                      | Recompute from `pane configuration` on every update; omit collapsed panes without changing their identity or order in the binding.                                                                                                          |
+| pane priority             | layout value | integer from the child view's `.layoutPriority(_:)`; default 0                                           | Read on every layout. The shared Flex resolver grows the highest-priority pane first, capped at its maximum, and compresses lower priorities first; SplitViewPane does not store a second priority.                                         |
+| negotiated pane rects     | derived      | `[Pane.ID: Rect]`                                                                                        | Recompute from `pane configuration`, pane priority, `axis`, and parent bounds through the shared Flex resolver; clamp all extents to nonnegative integers and parent clipping.                                                              |
+| focused divider handle    | derived      | `FocusID?`                                                                                               | Recompute from the FocusManager after layout; clear if its adjacent visible pair disappears or becomes nonresizable.                                                                                                                        |
+| pointer drag              | NodeState    | optional `(leadingID: Pane.ID, trailingID: Pane.ID, origin: Int, leadingStart: Int, trailingStart: Int)` | Set only during a drag on a live `divider handle`; retain through ordinary reconciliation while the same stable adjacent pane pair remains live; clear only on release, axis change, pair disappearance, focus loss, or node identity loss. |
+| focus return candidate    | NodeState    | `[Pane.ID: FocusID]`                                                                                     | When a focused descendant is hidden by `pane configuration`, remember it only if it belongs to that pane; discard it when that focus ID is no longer live.                                                                                  |
+| keyboard resizing enabled | Binding      | `Bool`                                                                                                   | App is authoritative. When false, omit divider focusability and clear `focused divider handle` on reconciliation.                                                                                                                           |
+| collapse focus target     | derived      | `FocusID?`                                                                                               | When a focused descendant is hidden, choose the first focusable descendant in the next visible pane, then the previous visible pane, otherwise nil; recompute whenever visibility or focusability changes.                                  |
+| split view styles         | Environment  | role `Style` values                                                                                      | Resolve `primary`, `border`, `focus`, and `disabled` each render; never retain style in widget state.                                                                                                                                       |
 
 A pane's ID is stable across a sizing or visibility mutation. Reordering the binding is an explicit application operation; SplitView must not interpret a changed index as the old pane. `SplitViewPaneSizing` validates its bounds at construction, and a `.content` minimum is measured at layout. A visible pane's actual allocation is derived, so over-constraint can shrink or clip it without mutating the binding.
 
@@ -517,30 +517,30 @@ When the application collapses a pane containing the graph's focused descendant,
 
 ### Key table
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Left | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Right | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Up | `focused divider handle` is set and `axis` is vertical | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Down | `focused divider handle` is set and `axis` is vertical | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Shift-Left | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Shift-Right | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Shift-Up | `focused divider handle` is set and `axis` is vertical | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| Shift-Down | `focused divider handle` is set and `axis` is vertical | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes |
-| `=` | `focused divider handle` is set | Sets the leading and trailing adjacent panes' `sizing.ideal` to their `sizing.defaultIdeal` through `pane configuration`; other panes are unchanged. | yes |
-| Tab | `focused divider handle` is set | Leaves focus routing to the application's installed handler; does not mutate `pane configuration`. | no |
-| Esc | `focused divider handle` is set | Leaves the event available to ancestors and the application; does not mutate `pane configuration`. | no |
+| Key         | Precondition                                             | Effect                                                                                                                                                                                               | Consumed |
+| ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Left        | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
+| Right       | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
+| Up          | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by one and increments the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
+| Down        | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by one and decrements the trailing adjacent pane's `sizing.ideal` by one through `pane configuration`; clamps at the negotiated pair bounds.   | yes      |
+| Shift-Left  | `focused divider handle` is set and `axis` is horizontal | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
+| Shift-Right | `focused divider handle` is set and `axis` is horizontal | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
+| Shift-Up    | `focused divider handle` is set and `axis` is vertical   | Decrements the leading adjacent pane's `sizing.ideal` by five and increments the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
+| Shift-Down  | `focused divider handle` is set and `axis` is vertical   | Increments the leading adjacent pane's `sizing.ideal` by five and decrements the trailing adjacent pane's `sizing.ideal` by five through `pane configuration`; clamps at the negotiated pair bounds. | yes      |
+| `=`         | `focused divider handle` is set                          | Sets the leading and trailing adjacent panes' `sizing.ideal` to their `sizing.defaultIdeal` through `pane configuration`; other panes are unchanged.                                                 | yes      |
+| Tab         | `focused divider handle` is set                          | Leaves focus routing to the application's installed handler; does not mutate `pane configuration`.                                                                                                   | no       |
+| Esc         | `focused divider handle` is set                          | Leaves the event available to ancestors and the application; does not mutate `pane configuration`.                                                                                                   | no       |
 
 With the flexible, slack-absorbing pane at the higher priority, each successful arrow-key resize moves the resolved divider boundary on its first key press rather than consuming slack by refilling a fixed side pane.
 
 ### Mouse table
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | Divider handle | `pointer drag` is empty and the handle's pair exists in `visible pane sequence` | Focuses the corresponding `focused divider handle`; leaves `pane configuration` unchanged. | yes |
-| drag | Divider handle | the handle's pair exists in `visible pane sequence` and both panes have capacity within their sizing bounds | On the first event, records `pointer drag`; on each event, converts pointer displacement on `axis` to an integer delta, then updates only the pair's `sizing.ideal` values through `pane configuration`, preserving the pair total whenever both bounds permit. | yes |
-| drag | Divider handle | `pointer drag` is set and its pair is absent from `visible pane sequence` | Clears `pointer drag` and leaves `pane configuration` unchanged. | yes |
-| double-click | Divider handle | the handle's pair exists in `visible pane sequence` | Focuses the handle as a click does, then sets the pair's `sizing.ideal` values to their `sizing.defaultIdeal` through `pane configuration`, as `=` does. | yes |
+| Event        | Region         | Precondition                                                                                                | Effect                                                                                                                                                                                                                                                          | Consumed |
+| ------------ | -------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | Divider handle | `pointer drag` is empty and the handle's pair exists in `visible pane sequence`                             | Focuses the corresponding `focused divider handle`; leaves `pane configuration` unchanged.                                                                                                                                                                      | yes      |
+| drag         | Divider handle | the handle's pair exists in `visible pane sequence` and both panes have capacity within their sizing bounds | On the first event, records `pointer drag`; on each event, converts pointer displacement on `axis` to an integer delta, then updates only the pair's `sizing.ideal` values through `pane configuration`, preserving the pair total whenever both bounds permit. | yes      |
+| drag         | Divider handle | `pointer drag` is set and its pair is absent from `visible pane sequence`                                   | Clears `pointer drag` and leaves `pane configuration` unchanged.                                                                                                                                                                                                | yes      |
+| double-click | Divider handle | the handle's pair exists in `visible pane sequence`                                                         | Focuses the handle as a click does, then sets the pair's `sizing.ideal` values to their `sizing.defaultIdeal` through `pane configuration`, as `=` does.                                                                                                        | yes      |
 
 Dragging accepts displacement only along the main axis: vertical movement on a vertical handle, and horizontal movement on a horizontal handle. The grab zone is the one-cell handle plus one cell on each side in the direction the handle moves (left and right for a vertical divider, up and down for a horizontal one). Those extra cells take hit-test precedence over pane content but draw nothing, so the rendered divider stays one cell. Double-click on a handle, or `=` while it is focused, resets the pair to `sizing.defaultIdeal`. No hover, wheel, or click-to-collapse behavior is specified: visibility stays entirely under app control, and nothing collapses automatically when panes are clipped.
 
@@ -567,15 +567,15 @@ All values are whole cells. For `.cells(n)`, construction requires `0 <= n <= id
 
 SplitView reserves one cell per adjacent visible pair, then lowers each visible pane to the exact [Flex resolver item fields](../primitives/flex.md#constraint-resolution):
 
-| Pane input | Flex resolver field |
-| --- | --- |
-| `sizing.minimum` | `floor`: `.cells(n)` gives `n`; `.content` gives the child's measured minimum, capped at `maximum` |
-| `sizing.ideal` | `initial allocation`; raised to the floor when the floor is larger |
-| `sizing.maximum` | `growth cap`; nil remains unbounded |
-| `sizing.defaultIdeal` | none; reset target only, never a resolver item |
-| range adapter | `growth weight = 1`; `compression phase = minimum` |
-| child `layoutPriority` | separate priority metadata; never copied into the resolver item |
-| `isCollapsed == true` | no resolver item, zero rect, no handle; retain every controlled bound value |
+| Pane input             | Flex resolver field                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `sizing.minimum`       | `floor`: `.cells(n)` gives `n`; `.content` gives the child's measured minimum, capped at `maximum` |
+| `sizing.ideal`         | `initial allocation`; raised to the floor when the floor is larger                                 |
+| `sizing.maximum`       | `growth cap`; nil remains unbounded                                                                |
+| `sizing.defaultIdeal`  | none; reset target only, never a resolver item                                                     |
+| range adapter          | `growth weight = 1`; `compression phase = minimum`                                                 |
+| child `layoutPriority` | separate priority metadata; never copied into the resolver item                                    |
+| `isCollapsed == true`  | no resolver item, zero rect, no handle; retain every controlled bound value                        |
 
 The resolver begins at requested ideals. Positive remainder grows higher-priority panes first up to their maxima, with earliest-source integer remainder. Negative remainder compresses lower-priority panes first toward their minima, with later-source remainder yielding first. A container that needs immediate divider response gives its flexible, slack-absorbing pane the higher priority, so fixed side panes remain at their requested ideals instead of being refilled from slack. If visible minima plus handles still exceed the proposal, SplitView reports that floor and the parent clips trailing placement. It never writes reconciled sizes back to the binding.
 
@@ -583,15 +583,15 @@ A pane that does not fit is clipped at the trailing edge of the parent's clip re
 
 The table is fixture-specific so every result is exact:
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 80x10 | Natural three-pane requested ideals sum 16 + 1 + 46 + 1 + 16; cross-axis ideal is 10. |
-| 80x10 | 80x10 | Tight proposal exactly matches the natural three-pane requested ideals. |
-| 12x3 | 17x4 | Two pane minima plus one handle report the 17x4 floor; a parent assigning 12x3 clips placement. |
-| 120x20 | 80x10 | All fixture panes have reached their maxima, so SplitView reports 80x10 and leaves parent slack unused. |
-| 40x nil | 40x10 | Mobile's controlled 8 + 1 + 24 + 1 + 6 requested allocation fills the main axis; cross-axis ideal is 10 at natural height. |
-| 24x6 parent allocation after a 30x6 measurement | 30x6 | Three pane minima and handles measure 8 + 1 + 12 + 1 + 8; graph clipping produces the 24x6 over-constrained rendering. |
-| 40x8 | 40x8 | `files` is `.content` and keeps the 13 cells its rows need; collapsed `inspector` has no item, so `editor` takes the remaining 26. |
+| Proposal                                        | Result | Rule                                                                                                                               |
+| ----------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                                       | 80x10  | Natural three-pane requested ideals sum 16 + 1 + 46 + 1 + 16; cross-axis ideal is 10.                                              |
+| 80x10                                           | 80x10  | Tight proposal exactly matches the natural three-pane requested ideals.                                                            |
+| 12x3                                            | 17x4   | Two pane minima plus one handle report the 17x4 floor; a parent assigning 12x3 clips placement.                                    |
+| 120x20                                          | 80x10  | All fixture panes have reached their maxima, so SplitView reports 80x10 and leaves parent slack unused.                            |
+| 40x nil                                         | 40x10  | Mobile's controlled 8 + 1 + 24 + 1 + 6 requested allocation fills the main axis; cross-axis ideal is 10 at natural height.         |
+| 24x6 parent allocation after a 30x6 measurement | 30x6   | Three pane minima and handles measure 8 + 1 + 12 + 1 + 8; graph clipping produces the 24x6 over-constrained rendering.             |
+| 40x8                                            | 40x8   | `files` is `.content` and keeps the 13 cells its rows need; collapsed `inspector` has no item, so `editor` takes the remaining 26. |
 
 ## Environment
 

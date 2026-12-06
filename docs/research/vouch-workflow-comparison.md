@@ -43,20 +43,20 @@ A Vouch trust-file read or parse failure is treated as an unknown user. With the
 
 ### Direct comparison
 
-| Concern | Herdr | `mitchellh/vouch` |
-| --- | --- | --- |
-| Persistence | Plain approved-login file | Trustdown file with vouched and denounced states |
-| First-time PR | Close unless collaborator or approved | Same by default; configurable to denounce-only |
-| Approval | `/approve` on an issue | Issue or Discussion commands, CLI, or manual file edit |
-| Removal | Manual edit only | `unvouch`, `denounce`, or manual edit |
-| Post-merge | Automatically trusts every merged human author | No automatic post-merge policy; project decides |
-| Authorized managers | `admin`, `maintain`, `write` | Configurable; default also includes `triage` |
-| List update | Secret PAT, direct push | `GITHUB_TOKEN`/App, direct push, or reviewable PR |
-| Branch protection | Custom token may push or fail depending on rules | Cookbook proposes App bypass when needed |
-| Concurrent updates | No serialization | Serialized workflow and push retries |
-| Fork-code execution | None in the gate | None in the gate |
-| Dependencies | Pinned checkout and GitHub Script plus inline code | Composite action, Nushell setup, CLI, GitHub APIs |
-| Maturity | Project-specific observed policy | Purpose-built but explicitly experimental |
+| Concern             | Herdr                                              | `mitchellh/vouch`                                      |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------ |
+| Persistence         | Plain approved-login file                          | Trustdown file with vouched and denounced states       |
+| First-time PR       | Close unless collaborator or approved              | Same by default; configurable to denounce-only         |
+| Approval            | `/approve` on an issue                             | Issue or Discussion commands, CLI, or manual file edit |
+| Removal             | Manual edit only                                   | `unvouch`, `denounce`, or manual edit                  |
+| Post-merge          | Automatically trusts every merged human author     | No automatic post-merge policy; project decides        |
+| Authorized managers | `admin`, `maintain`, `write`                       | Configurable; default also includes `triage`           |
+| List update         | Secret PAT, direct push                            | `GITHUB_TOKEN`/App, direct push, or reviewable PR      |
+| Branch protection   | Custom token may push or fail depending on rules   | Cookbook proposes App bypass when needed               |
+| Concurrent updates  | No serialization                                   | Serialized workflow and push retries                   |
+| Fork-code execution | None in the gate                                   | None in the gate                                       |
+| Dependencies        | Pinned checkout and GitHub Script plus inline code | Composite action, Nushell setup, CLI, GitHub APIs      |
+| Maturity            | Project-specific observed policy                   | Purpose-built but explicitly experimental              |
 
 ### Future growth triggers
 

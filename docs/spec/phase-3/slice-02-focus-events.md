@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 2: Focus events"
+description: 'Slice 2: Focus events'
 ---
 
 # Slice 2: Focus events

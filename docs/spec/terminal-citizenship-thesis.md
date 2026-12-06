@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Terminal citizenship thesis: be composable, not a compatibility ceiling"
+description: 'Terminal citizenship thesis: be composable, not a compatibility ceiling'
 ---
 
 # Terminal citizenship thesis: be composable, not a compatibility ceiling

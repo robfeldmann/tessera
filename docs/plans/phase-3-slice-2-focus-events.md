@@ -64,9 +64,7 @@ Acceptance:
 - `ESC [ I` or `ESC [ O` with parameters follows the existing unknown-sequence policy.
 - Duplicate focus events are surfaced as received. The parser does not store `isFocused`.
 - Focus-looking bytes inside `State.bracketedPaste` are payload, not focus events.
-
 - Focus reports are tiny CSI events. Do not add a new parser mode or regress the optimized bracketed-paste bulk feed path while widening CSI dispatch. Add parser tests for:
-
 - focus gained in one feed
 - focus lost in one feed
 - focus gained split byte-by-byte

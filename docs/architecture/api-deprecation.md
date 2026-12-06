@@ -9,11 +9,11 @@ description: How a public API is deprecated, removed, and kept as an unavailable
 
 A public API leaves Tessera in three steps: it is deprecated, then removed with an `unavailable` stub left in its place, then the stub is deleted at the next major release. A replacement always ships no later than the deprecation, so every deprecation warning names something the caller can move to today.
 
-| Step | Before 1.0 | From 1.0 | Spelling |
-|---|---|---|---|
-| Deprecated | `0.N` | `1.x` | `@available(*, deprecated, renamed: "…")`, or `message:` when there is no one-to-one replacement |
-| Removed, stub kept | `0.N+1` | `2.0` | `@available(*, unavailable, renamed: "…")`, or `message:` |
-| Stub deleted | `1.0` | `3.0` | none |
+| Step               | Before 1.0 | From 1.0 | Spelling                                                                                         |
+| ------------------ | ---------- | -------- | ------------------------------------------------------------------------------------------------ |
+| Deprecated         | `0.N`      | `1.x`    | `@available(*, deprecated, renamed: "…")`, or `message:` when there is no one-to-one replacement |
+| Removed, stub kept | `0.N+1`    | `2.0`    | `@available(*, unavailable, renamed: "…")`, or `message:`                                        |
+| Stub deleted       | `1.0`      | `3.0`    | none                                                                                             |
 
 Before 1.0 a deprecation lasts one minor release: SemVer lets a `0.x` minor release break callers, and [CONTRIBUTING.md](../../CONTRIBUTING.md) bumps the minor version for breaking changes, so the following minor release removes the API. From 1.0, deprecations land in minor releases and removals only in major releases. In both eras the stub survives until the next major release, so a caller who skips releases still gets a compile error with a fix-it instead of "cannot find in scope", and each major release starts from a clean surface.
 
