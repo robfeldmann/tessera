@@ -308,11 +308,13 @@ def guest(name: str, script: str, *args: str, tty: bool = False, check: bool = T
 def wait_for_ssh(name: str, *, password: bool = False) -> None:
     """Wait for the guest's SSH server; with `password`, authorize the key on first contact."""
     if password:
-        # Idempotent, so a base that already holds the key does not get it twice.
+        # Idempotent, so a base that already holds the key does not get it twice. A file
+        # without a final newline gets one first, or the key would join its last line.
         authorize = (
-            "umask 077; mkdir -p ~/.ssh; key=$(cat); "
-            'grep -qxF "$key" ~/.ssh/authorized_keys 2>/dev/null '
-            '|| printf "%s\\n" "$key" >> ~/.ssh/authorized_keys'
+            "umask 077; mkdir -p ~/.ssh; key=$(cat); f=~/.ssh/authorized_keys; "
+            'grep -qxF "$key" "$f" 2>/dev/null || { '
+            'if [ -s "$f" ] && [ -n "$(tail -c1 "$f")" ]; then echo >> "$f"; fi; '
+            'printf "%s\\n" "$key" >> "$f"; }'
         )
         options = [
             "-o",
