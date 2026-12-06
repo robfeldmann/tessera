@@ -355,7 +355,12 @@ def forget_host_key(name: str) -> None:
 
 def ssh_host(name: str, user: str, resolve: str, keys: list[Path]) -> list[str]:
     """One Host block; `resolve` is a shell command printing the guest's address."""
-    connect = f'exec /usr/bin/nc "$({resolve})" 22'
+    # Without an address, nc "" would reach the host's own sshd and report a changed key.
+    connect = (
+        f'address="$({resolve})" && [ -n "$address" ] || '
+        f'{{ echo "vm: no address for {name}" >&2; exit 1; }}; '
+        'exec /usr/bin/nc "$address" 22'
+    )
     return [
         f"\nHost {name}\n",
         f"  User {user}\n",
@@ -883,14 +888,37 @@ swiftly run "+$swift_version" swift test --scratch-path "$scratch" \
 
 
 def utm_names() -> list[str]:
-    """The Tessera guests UTM knows, from its documents folder (no Apple Events)."""
-    if not UTM_DOCUMENTS.is_dir():
+    """The Tessera guests UTM knows, from its documents folder (no Apple Events), or the
+    running ones where macOS keeps this process out of that folder (an SSH session)."""
+    try:
+        entries = os.listdir(UTM_DOCUMENTS)
+    except FileNotFoundError:
         return []
+    except PermissionError:
+        # Names the tasks would pick stay listed while stopped; `stat` is still allowed.
+        known = {WINDOWS_DEFAULT_NAME, os.environ.get("TESSERA_WINDOWS_VM_NAME") or ""}
+        entries = [f"{name}.utm" for name in {*utm_running(), *known} if name]
     return sorted(
-        path.stem
-        for path in UTM_DOCUMENTS.glob("tessera-*.utm")
-        if (path / "config.plist").is_file()
+        entry.removesuffix(".utm")
+        for entry in entries
+        if entry.startswith("tessera-")
+        and entry.endswith(".utm")
+        and (UTM_DOCUMENTS / entry / "config.plist").is_file()
     )
+
+
+def utm_running() -> dict[str, str]:
+    """The running guests' names and MAC addresses, from their QEMU processes' arguments,
+    which work where Apple Events and UTM's folder do not (an SSH session). UTM may run a
+    guest with a MAC address its config does not hold (an imported bundle gets a new one)."""
+    disks = re.compile(rf"{re.escape(str(UTM_DOCUMENTS))}/([^/]+)\.utm/Data/")
+    running = {}
+    for line in output(["ps", "-axww", "-o", "args="]).splitlines():
+        name = disks.search(line)
+        mac = re.search(r"virtio-net-pci,\S*?mac=([0-9A-Fa-f:]+)", line)
+        if name and mac:
+            running[name.group(1)] = mac.group(1)
+    return running
 
 
 def utm_bundle(name: str) -> Path:
@@ -965,11 +993,16 @@ def utm_quit() -> None:
 
 
 def utm_state(name: str) -> str:
-    """`utmctl status`, or "stopped" from the bundle alone while UTM.app is not running."""
+    """`utmctl status`, or "stopped" from the bundle alone while UTM.app is not running.
+    Where Apple Events fail (an SSH session), the guest's QEMU process tells: with one it
+    is "started", without one it cannot be running or paused."""
     utm_bundle(name)
     if utm_app() is None:
         return "stopped"
-    return utmctl("status", name).stdout.strip()
+    result = utmctl("status", name, check=False)
+    if result.returncode == 0:
+        return result.stdout.strip()
+    return "started" if name in utm_running() else "stopped"
 
 
 def utm_wait(name: str, state: str, timeout: int = UTM_TIMEOUT) -> None:
@@ -999,9 +1032,11 @@ def windows_name(args: argparse.Namespace) -> str:
 
 def windows_start(name: str) -> bool:
     """Start the guest unless it runs; whether this call started it."""
-    utm_ensure_running()
+    # From an SSH session, `utm_state` answers from the QEMU processes, so a running
+    # guest needs no Apple Events; a paused one reports "paused", and `start` resumes it.
     started = utm_state(name) != "started"
     if started:
+        utm_ensure_running()
         # No `--hide`: it prints OSStatus -10004 twice per command (UTM issue 5509).
         result = utmctl("start", name, check=False)
         if result.returncode != 0:
@@ -1010,6 +1045,11 @@ def windows_start(name: str) -> bool:
                 error += (
                     "; UTM.app was never activated since it launched, so Apple Events "
                     "time out: quit it (`mise run vm:windows-stop --quit`) and retry"
+                )
+            elif os.environ.get("SSH_CONNECTION"):
+                error += (
+                    "; UTM cannot be driven from an SSH session, which macOS denies "
+                    "Apple Events: start the guest at the Mac, then rerun this here"
                 )
             raise VMError(f"utmctl start {name} failed: {error}")
         utm_wait(name, "started")
@@ -1035,24 +1075,50 @@ def windows_stop(name: str, *, force: bool = False, quit_app: bool = False) -> N
         utm_quit()
 
 
-def windows_ip(name: str) -> str:
-    """The guest's IPv4 address: UTM guest tools first, then the host's DHCP lease."""
-    if utm_app() is not None and utm_state(name) == "started":
-        result = utmctl("ip-address", name, check=False)
-        for line in result.stdout.splitlines():
-            if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", line.strip()):
-                return line.strip()
-    mac = utm_config(name)["Network"][0]["MacAddress"]
-    wanted = [int(octet, 16) for octet in mac.split(":")]
+def dhcp_leases() -> dict[tuple[int, ...], str]:
+    """The host's DHCP leases (vmnet's guests), MAC address to IPv4, first lease first."""
     # Entries look like `hw_address=1,76:f9:a1:50:3c:f0`, octets without zero padding.
     leases = DHCPD_LEASES.read_text(encoding="utf-8") if DHCPD_LEASES.exists() else ""
+    addresses = {}
     for block in leases.split("}"):
         fields = dict(
             line.strip().split("=", 1) for line in block.splitlines() if "=" in line
         )
         hardware = fields.get("hw_address", "").partition(",")[2]
-        if hardware and [int(octet, 16) for octet in hardware.split(":")] == wanted:
-            return fields["ip_address"]
+        if hardware and "ip_address" in fields:
+            addresses.setdefault(mac_key(hardware), fields["ip_address"])
+    return addresses
+
+
+def mac_key(mac: str) -> tuple[int, ...]:
+    return tuple(int(octet, 16) for octet in mac.split(":"))
+
+
+def windows_ip(name: str) -> str:
+    """The guest's IPv4 address. A running guest's comes from the lease for the MAC address
+    its QEMU process was given, then from UTM's guest tools; a stopped guest's last one
+    from the lease for its config's MAC address. Only the guest tools need Apple Events,
+    which fail from an SSH session."""
+    utm_bundle(name)
+    if mac := utm_running().get(name):
+        if address := dhcp_leases().get(mac_key(mac)):
+            return address
+        if utm_app() is not None:
+            result = utmctl("ip-address", name, check=False)
+            for line in result.stdout.splitlines():
+                if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", line.strip()):
+                    return line.strip()
+        raise VMError(f"{name} ({mac}) has no address yet: it is still booting")
+    try:
+        mac = utm_config(name)["Network"][0]["MacAddress"]
+    except OSError as error:
+        # macOS keeps UTM's folder from processes it has not granted access, such as an
+        # SSH session's.
+        raise VMError(
+            f"{name} is not running and its config is unreadable: {error}"
+        ) from error
+    if address := dhcp_leases().get(mac_key(mac)):
+        return address
     raise VMError(
         f"no address for {name} ({mac}): it has not booted on this host yet, "
         "or its lease in /var/db/dhcpd_leases expired"
@@ -1591,6 +1657,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"vm: {error}", file=sys.stderr)
         return 1
     except subprocess.CalledProcessError as error:
+        # A command whose output was captured failed silently; one that streamed it to the
+        # terminal has said why already.
+        if error.stderr is not None or error.stdout is not None:
+            detail = (error.stderr or error.stdout or "").strip()
+            print(
+                f"vm: `{shlex.join(map(str, error.cmd))}` failed (exit {error.returncode})"
+                + (f": {detail}" if detail else ""),
+                file=sys.stderr,
+            )
         return error.returncode or 1
     except KeyboardInterrupt:
         return 130

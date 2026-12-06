@@ -303,6 +303,23 @@ Invoke-Step "Enable Developer Mode for unprivileged symlinks" {
     New-ItemProperty -Path $path -Name AllowAllTrustedApps -Value 1 -PropertyType DWord -Force | Out-Null
 }
 
+Invoke-Step "Exclude the checkout from Microsoft Defender's real-time scanning" {
+    # Scanning every build product slows the build, and the scanner may hold new ones open:
+    # a build on a cold module cache once failed to rename a module ("Rename failed ...
+    # permission denied"). The checkout is vm.py's GUEST_CHECKOUT under the profile.
+    if (-not (Get-Command Add-MpPreference -ErrorAction SilentlyContinue)) {
+        Write-Log "Microsoft Defender is not installed."
+        return
+    }
+    $checkout = Join-Path $env:USERPROFILE "tessera"
+    if ((Get-MpPreference).ExclusionPath -contains $checkout) {
+        Write-Log "$checkout is already excluded."
+        return
+    }
+    Add-MpPreference -ExclusionPath $checkout
+    Write-Log "Excluded $checkout from real-time scanning."
+}
+
 Invoke-Step "Install Git" {
     Update-SessionPath
     if (Test-Command "git") {
