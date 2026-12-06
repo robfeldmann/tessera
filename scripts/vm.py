@@ -841,12 +841,20 @@ if ! swiftly list | grep -q "^Swift $swift_version "; then
 fi
 
 cd "$repo_root"
+# The build stays on the guest's own disk, one directory per checkout: every file written
+# through the host mount is also seen (and on some hosts scanned) by the host. Directories
+# of checkouts unused for two weeks are removed.
+scratch="$HOME/.cache/tessera-build/$(printf '%s' "$repo_root" | sha256sum | cut -c1-16)"
+mkdir -p "$scratch"
+touch "$scratch"
+find "${scratch%/*}" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
 rm -rf \
-  .build/aarch64-unknown-linux-gnu/debug/ModuleCache* \
-  .build/x86_64-unknown-linux-gnu/debug/ModuleCache*
+  "$scratch"/aarch64-unknown-linux-gnu/debug/ModuleCache* \
+  "$scratch"/x86_64-unknown-linux-gnu/debug/ModuleCache*
 
 swiftly run "+$swift_version" swift --version
-swiftly run "+$swift_version" swift test --only-use-versions-from-resolved-file --jobs 2 --no-parallel "$@"
+swiftly run "+$swift_version" swift test --scratch-path "$scratch" \
+  --only-use-versions-from-resolved-file --jobs 2 --no-parallel "$@"
 """
     try:
         result = run(

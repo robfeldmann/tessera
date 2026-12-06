@@ -117,7 +117,7 @@ mise run vm:linux-stop
 mise run vm:linux-delete
 ```
 
-`linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchain lanes](../../CONTRIBUTING.md#toolchain-lanes)).
+`linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchain lanes](../../CONTRIBUTING.md#toolchain-lanes)).
 
 Lima instances created before these tasks live in `~/.lima`. Either delete the old one (`LIMA_HOME=~/.lima limactl delete tessera-linux`) and let `vm:linux-test` create a new one under `~/.local/share/vms/lima/`, or keep using it by exporting `LIMA_HOME=~/.lima`.
 
