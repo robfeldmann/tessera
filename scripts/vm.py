@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import functools
 import fcntl
 import html
 import json
@@ -61,6 +62,8 @@ GUEST_CHECKOUT = "tessera"
 GUEST_PATH = "$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 # The host's Xcode appears here when the base is started with `--dir xcode:<app>:ro`.
 GUEST_XCODE_SHARE = "/Volumes/My Shared Files/xcode"
+# Where macos_trust leaves TESSERA_VM_CA_CERTS in the guest, relative to its home.
+GUEST_CA_CERTS = ".config/tessera/ca-certs.pem"
 CLONE_CPUS = "8"
 CLONE_MEMORY_MB = "16384"
 BOOT_TIMEOUT = 600
@@ -158,6 +161,36 @@ def storage() -> None:
     for variable, manager in (("TART_HOME", "tart"), ("LIMA_HOME", "lima")):
         if not os.environ.get(variable):
             os.environ[variable] = str(VM_ROOT / manager)
+
+
+PEM_CERTIFICATE = re.compile(
+    r"-----BEGIN CERTIFICATE-----\s.*?-----END CERTIFICATE-----", re.DOTALL
+)
+
+
+@functools.cache
+def ca_certs() -> tuple[str, ...]:
+    """The extra root certificates the guests trust, one PEM block each, from the file
+    TESSERA_VM_CA_CERTS names; none when the variable is unset or empty."""
+    value = os.environ.get("TESSERA_VM_CA_CERTS")
+    if not value:
+        return ()
+    path = Path(value).expanduser()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        reason = getattr(error, "strerror", None) or error
+        raise VMError(f"TESSERA_VM_CA_CERTS: cannot read {path}: {reason}") from None
+    blocks = PEM_CERTIFICATE.findall(text)
+    if not blocks:
+        raise VMError(
+            f"TESSERA_VM_CA_CERTS: {path} holds no PEM certificate "
+            "(-----BEGIN CERTIFICATE-----)"
+        )
+    return tuple(
+        "\n".join(line.strip() for line in block.splitlines()) + "\n"
+        for block in blocks
+    )
 
 
 def base_name(rel: MacOSRelease) -> str:
@@ -543,6 +576,49 @@ xcrun swift --version
     )
 
 
+def macos_trust(name: str) -> None:
+    """Make the running guest trust TESSERA_VM_CA_CERTS; idempotent.
+
+    macOS lets nothing headless change the keychain's trust settings (over SSH, admin
+    and user domains alike get "no user interaction was possible"), so the roots go where
+    the check matrix's tools look instead: /etc/ssl/cert.pem for curl and Git (and so
+    SwiftPM's package fetches), SSL_CERT_FILE naming that bundle for uv (which mise runs
+    for pipx tools), NODE_EXTRA_CA_CERTS for Node and npm, and MISE_EXTRA_CA_CERTS for
+    mise, all three set in ~/.zshenv, which every SSH command's shell reads."""
+    if name.startswith("base-"):
+        raise VMError(f"refusing to add certificates to a base: {name}")
+    print(f"vm: {name} trusts the roots in TESSERA_VM_CA_CERTS")
+    guest(
+        name,
+        r"""
+pem="$HOME/$2"
+mkdir -p "${pem%/*}"
+# The system's own bundle is kept aside, so a changed file replaces the extra roots. A
+# cert.pem that no longer starts with that bundle was replaced by an OS update and
+# becomes the new system bundle. Both copies are written aside and moved, so an
+# interrupted run never leaves a partial bundle.
+if [[ ! -f /etc/ssl/cert.pem.system ]] ||
+  ! head -c "$(wc -c < /etc/ssl/cert.pem.system)" /etc/ssl/cert.pem |
+  cmp -s - /etc/ssl/cert.pem.system; then
+  sudo -n cp -p /etc/ssl/cert.pem /etc/ssl/cert.pem.system.new
+  sudo -n mv /etc/ssl/cert.pem.system.new /etc/ssl/cert.pem.system
+fi
+printf '%s' "$1" > "$pem"
+{ cat /etc/ssl/cert.pem.system; echo; cat "$pem"; } | sudo -n tee /etc/ssl/cert.pem.new > /dev/null
+sudo -n chmod 644 /etc/ssl/cert.pem.new
+sudo -n mv /etc/ssl/cert.pem.new /etc/ssl/cert.pem
+for line in \
+  "export NODE_EXTRA_CA_CERTS=\"\$HOME/$2\"" \
+  "export MISE_EXTRA_CA_CERTS=\"\$HOME/$2\"" \
+  'export SSL_CERT_FILE=/etc/ssl/cert.pem'; do
+  grep -qxF "$line" ~/.zshenv 2>/dev/null || echo "$line" >> ~/.zshenv
+done
+""",
+        "".join(ca_certs()),
+        GUEST_CA_CERTS,
+    )
+
+
 def macos_clone(major: str) -> None:
     rel = RELEASES[major]
     base = base_name(rel)
@@ -566,6 +642,8 @@ def macos_clone(major: str) -> None:
         tart_start(name)
         wait_for_ssh(name, password=True)
         wait_for_ssh(name)
+        if ca_certs():
+            macos_trust(name)
         tart_stop(name)
     except BaseException:
         print(f"vm: cloning {name} failed; deleting the partial instance", file=sys.stderr)
@@ -641,7 +719,11 @@ rm -f "$archive" "$archive.old" "$archive.new"
 
 
 def macos_check(name: str) -> int:
+    if name.startswith("base-"):
+        raise VMError(f"refusing to check a base, which holds no checkout: {name}")
     boot(name)
+    if ca_certs():
+        macos_trust(name)
     result = guest(
         name,
         f"""
@@ -680,6 +762,16 @@ def lima_vm(name: str) -> dict | None:
 
 
 def lima_create(name: str) -> None:
+    # Lima hands caCerts to cloud-init, which adds them to the system store on the first
+    # boot, before the provision scripts download anything. Node keeps its own roots, so
+    # NODE_EXTRA_CA_CERTS points it at the system bundle.
+    trust = []
+    if ca_certs():
+        trust = [
+            "--set",
+            f".caCerts.certs = {json.dumps(list(ca_certs()))}"
+            ' | .env.NODE_EXTRA_CA_CERTS = "/etc/ssl/certs/ca-certificates.crt"',
+        ]
     run(
         [
             "limactl",
@@ -690,6 +782,7 @@ def lima_create(name: str) -> None:
             f"{ROOT}:w",
             "--param",
             f"ProjectDir={ROOT}",
+            *trust,
             str(LINUX_CONFIG),
         ]
     )
@@ -1072,22 +1165,19 @@ def windows_provision(name: str) -> None:
         print(f"vm: {name} asks for a password until its key is installed")
     script = f"{WINDOWS_TEMP}/{WINDOWS_PROVISION_SCRIPT.name}"
     key = f"{WINDOWS_TEMP}/tessera-vm.pub"
-    run(
-        [
-            "scp",
-            "-q",
-            "-F",
-            str(SSH_CONFIG),
-            str(WINDOWS_PROVISION_SCRIPT),
-            str(SSH_KEY.with_suffix(".pub")),
-            f"{name}:{WINDOWS_TEMP}/",
-        ]
-    )
+    files = [str(WINDOWS_PROVISION_SCRIPT), str(SSH_KEY.with_suffix(".pub"))]
     command = (
         f"powershell -NoProfile -ExecutionPolicy Bypass -File {script} "
         f"-ExpectedSwiftVersion {swift_version} -ZigVersion {zig_version} "
         f"-AuthorizedKeyPath {key}"
     )
+    with tempfile.TemporaryDirectory() as scratch:
+        if ca_certs():
+            pem = Path(scratch) / "tessera-vm-ca-certs.pem"
+            pem.write_text("".join(ca_certs()), encoding="utf-8")
+            files.append(str(pem))
+            command += f" -CaCertsPath {WINDOWS_TEMP}/{pem.name}"
+        run(["scp", "-q", "-F", str(SSH_CONFIG), *files, f"{name}:{WINDOWS_TEMP}/"])
     for attempt in range(1, 6):
         print(f"vm: provisioning {name} (pass {attempt})")
         result = windows_run(name, command, check=False)
@@ -1461,6 +1551,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     storage()
     try:
+        # An unusable TESSERA_VM_CA_CERTS stops every command before it touches a VM.
+        ca_certs()
         vm = locked_vm(args)
         if vm is None:
             return dispatch(args)

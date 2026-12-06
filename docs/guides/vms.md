@@ -92,6 +92,20 @@ ssh -F ~/.config/tessera/vm-ssh.config tessera-macos-26
 
 The `admin` password stays `admin`, which is acceptable for a VM on the host's private NAT network and not for anything reachable from elsewhere.
 
+## Extra root certificates
+
+On a network whose proxy or gateway re-signs TLS traffic, guests reject every HTTPS download until they trust its root certificate. Set `TESSERA_VM_CA_CERTS` to a PEM file holding one or more root certificates and the tasks install them in each guest; unset, the tasks add none. Every `vm:` command reads the file first and stops with an error when it cannot be read or holds no `-----BEGIN CERTIFICATE-----` block. To get the PEM, export the root from Keychain Access, or print it with `security find-certificate -c <name> -p`, and export the variable from your shell profile rather than from a file in the repository.
+
+| Guest   | When                                                         | Where the roots go                                                                                                                                                                                                                                |
+| ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS   | `vm:macos-clone`, and `vm:macos-check` before it installs    | appended to `/etc/ssl/cert.pem` (the original kept as `/etc/ssl/cert.pem.system`), which `~/.zshenv` names in `SSL_CERT_FILE`, and written to `~/.config/tessera/ca-certs.pem`, which it names in `NODE_EXTRA_CA_CERTS` and `MISE_EXTRA_CA_CERTS` |
+| Linux   | `vm:linux-start` and `vm:linux-test` when they create the VM | Lima's `caCerts`, which cloud-init adds to the system store before provisioning; `NODE_EXTRA_CA_CERTS` names the system bundle                                                                                                                    |
+| Windows | `vm:windows-provision`                                       | the machine's Root store, before anything is downloaded; Git verifies with it (`http.sslBackend schannel`, revocation checked where a CRL is reachable)                                                                                           |
+
+On macOS, curl, Git, Node (npm included), mise, and uv trust the roots. Apps that verify through Security.framework, such as Xcode and SwiftPM's binary downloads, trust a root only once it is marked trusted in the guest's keychain, and macOS only accepts that from a person at the guest's screen. Whether you need that step depends on which hosts the proxy re-signs: `swift build` downloads the GhosttyVTLibrary binary from GitHub's release storage through URLSession, so when `vm:macos-check` fails there with a certificate error, mark the root trusted. Stop the instance, start it with its window (`TART_HOME=~/.local/share/vms/tart tart run <name>`), open `~/.config/tessera/ca-certs.pem` in Keychain Access, and set each imported root to Always Trust. The instance keeps that setting until it is deleted.
+
+While the variable is set, `vm:macos-check` reinstalls the file's roots on every run, so the macOS guest follows changes to the file. The Windows guest adds roots that are new in the file and keeps the ones removed from it. A Linux VM takes its roots when it is created. Unsetting the variable leaves installed roots in place: to remove them, delete the macOS instance and clone it again, recreate the Linux VM with `vm:linux-delete` and `vm:linux-start`, or delete them from the Windows guest's Trusted Root Certification Authorities (`certlm.msc`).
+
 ## Linux (Lima)
 
 ```sh

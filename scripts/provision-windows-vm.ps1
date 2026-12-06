@@ -8,6 +8,10 @@ once by hand from an elevated PowerShell:
 
     powershell -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\provision-windows-vm.ps1 -ExpectedSwiftVersion 6.3.3 -ZigVersion 0.15.2
 
+With TESSERA_VM_CA_CERTS set, the host also delivers that PEM file and passes
+-CaCertsPath: its roots join the machine's Root store before anything is downloaded, and
+Git verifies with Windows' store (http.sslBackend schannel) instead of its own bundle.
+
 The script is idempotent: every step checks before it installs. When an install leaves a
 reboot pending it stops early. Over SSH it exits with code 100 and the host reboots the
 guest and reruns it; from a console it registers a one-time logon task that reruns it,
@@ -27,6 +31,9 @@ param(
     # this is empty and the file exists.
     [string]$AuthorizedKey = "",
     [string]$AuthorizedKeyPath = "C:\Windows\Temp\tessera-vm.pub",
+
+    # PEM file of extra root certificates to trust (TESSERA_VM_CA_CERTS); empty trusts none.
+    [string]$CaCertsPath = "",
 
     [string]$GitInstallerUrl = "https://github.com/git-for-windows/git/releases/download/v2.54.0.windows.1/Git-2.54.0-arm64.exe",
     [string]$VisualStudioBootstrapperUrl = "https://aka.ms/vs/17/release/vs_community.exe",
@@ -148,6 +155,9 @@ function Register-ResumeTask {
     $argument = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" " +
         "-ExpectedSwiftVersion `"$ExpectedSwiftVersion`" -ZigVersion `"$ZigVersion`" " +
         "-AuthorizedKeyPath `"$AuthorizedKeyPath`""
+    if ($CaCertsPath) {
+        $argument += " -CaCertsPath `"$CaCertsPath`""
+    }
     $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $argument
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     $principal = New-ScheduledTaskPrincipal `
@@ -191,6 +201,35 @@ Unregister-ResumeTask
 Invoke-Step "Verify administrator token" {
     if (-not (Test-Administrator)) {
         throw "This script needs an administrator token: run it from an elevated PowerShell, or over SSH as a member of Administrators."
+    }
+}
+
+Invoke-Step "Trust extra root certificates" {
+    if (-not $CaCertsPath) {
+        Write-Log "No extra root certificates given."
+        return
+    }
+    $pem = Get-Content -Raw -Path $CaCertsPath
+    $blocks = [regex]::Matches($pem, "-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----")
+    if ($blocks.Count -eq 0) {
+        throw "$CaCertsPath holds no PEM certificate."
+    }
+    $store = [Security.Cryptography.X509Certificates.X509Store]::new("Root", "LocalMachine")
+    $store.Open("ReadWrite")
+    try {
+        foreach ($block in $blocks) {
+            $base64 = $block.Value -replace "-----(BEGIN|END) CERTIFICATE-----", "" -replace "\s", ""
+            $cert = [Security.Cryptography.X509Certificates.X509Certificate2]::new(
+                [Convert]::FromBase64String($base64))
+            if ($store.Certificates.Find("FindByThumbprint", $cert.Thumbprint, $false).Count) {
+                Write-Log "Already trusted: $($cert.Subject)"
+            } else {
+                $store.Add($cert)
+                Write-Log "Trusted: $($cert.Subject)"
+            }
+        }
+    } finally {
+        $store.Close()
     }
 }
 
@@ -280,6 +319,19 @@ Invoke-Step "Install Git" {
     if ((git config --global --get core.symlinks) -ne "true") {
         git config --global core.symlinks true
         Write-Log "Set core.symlinks=true"
+    }
+    # Git's own CA bundle knows nothing of the extra roots; Windows' store does. Proxies
+    # that re-sign traffic often issue leaves with no reachable CRL, so revocation is
+    # checked where it can be and skipped where it cannot.
+    if ($CaCertsPath) {
+        foreach ($setting in @(
+            @("http.sslBackend", "schannel"),
+            @("http.schannelCheckRevokeBestEffort", "true"))) {
+            if ((git config --global --get $setting[0]) -ne $setting[1]) {
+                git config --global $setting[0] $setting[1]
+                Write-Log "Set $($setting[0])=$($setting[1])"
+            }
+        }
     }
 }
 
