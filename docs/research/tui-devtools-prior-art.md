@@ -143,29 +143,29 @@ Web: `playwright.dev/docs/locators`, `/actionability`, `/trace-viewer-intro`, `/
 
 Legend: Y present; P partial or indirect; N absent. "text" = text-only snapshot.
 
-| Capability | Textual | Ratatui | oh-my-pi TUI | Bubble Tea (teatest/VHS) | Ink | tui-test | Tessera today | Playwright |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Headless run, no TTY | Y `run_test` | Y `TestBackend` | Y `VirtualTerminal` | Y teatest | Y `render` | Y real emulator | Y `VirtualTerminal` | Y |
-| Real VT emulation | N | N buffer model | Y kitty-vt-wasm | P VHS real TTY | N | Y | Y libghostty-vt | Y |
-| Element addressing | Y CSS selectors | N cells | P `debugId`, `tree` | N regex/bytes | N text | Y text/style/link | N rows/cursor | Y role/text/testid |
-| Auto-wait | P `pause`, animations | N | N | P `WaitFor` polls | N | Y `wait idle` | N | Y actionability |
-| Key input | Y `press` | N | Y `keys` | Y `Send`/`Type` | Y `stdin.write` | Y | N | Y |
-| Mouse input | Y `click`/`hover` | N | Y SGR | P messages | N | Y | N | Y |
-| Snapshot format | SVG | text `Display` | PNG tool, text | escape golden, `.ascii` | text | text, SVG, PNG | text, styled grid, dump | PNG, text |
-| Styles in snapshot | Y (SVG) | P (`Debug`) | Y cell attrs | Y escape bytes | N default | opt-in `--include-style` | Y styled grid | Y PNG |
-| Review UX | HTML report, editor links | per-cell `assert_buffer_eq!` | `shot` image | golden `diff` | none | `expect snapshot -u` | inline snapshot diff | HTML report, `--update-snapshots` |
-| Animation off | Y `TEXTUAL_ANIMATIONS` | n/a | N | N | N | N | n/a | Y `stylePath` |
-| Virtual clock | N | N | Y `VirtualRenderScheduler` | N | N | N | N | N |
-| Live inspection | Y websocket console | N | Y NDJSON socket | N | P React DevTools | Y `trace.json`, daemon | N by design (snapshot only) | P trace viewer |
-| Tree / state dump | Y `DOMNode.tree` | N | Y `tree`, `values` | N | P | P trace | P `dump()` planned | Y a11y tree |
-| Agent-facing surface | N | N | Y `.omp/tools/tui.ts` | N | N | Y `agent-context`, `skill` | N | N |
-| Recording | N | N | N | Y VHS | N | Y APNG/GIF/MP4/cast | N | Y video |
-| Codegen / record | N | N | N | Y `vhs record` | N | Y `record` | N | Y `codegen` |
-| Trace / timeline | N | N | Y `tsp` frames | N | N | Y `timeline.json` | N | Y trace viewer |
-| Logs to devtools | Y `TextualHandler` | N `RUST_LOG` | N | N | N | N | N | N |
-| Live style reload | Y `watch_css` | N | N | N | N | N | N | N |
-| State-change diff | N | N | N | N | N | N | N | N |
-| Semantic description | N | N | Y `describe?` | N | N | N | N | Y a11y tree |
+| Capability           | Textual                   | Ratatui                      | oh-my-pi TUI               | Bubble Tea (teatest/VHS) | Ink              | tui-test                   | Tessera today               | Playwright                        |
+| -------------------- | ------------------------- | ---------------------------- | -------------------------- | ------------------------ | ---------------- | -------------------------- | --------------------------- | --------------------------------- |
+| Headless run, no TTY | Y `run_test`              | Y `TestBackend`              | Y `VirtualTerminal`        | Y teatest                | Y `render`       | Y real emulator            | Y `VirtualTerminal`         | Y                                 |
+| Real VT emulation    | N                         | N buffer model               | Y kitty-vt-wasm            | P VHS real TTY           | N                | Y                          | Y libghostty-vt             | Y                                 |
+| Element addressing   | Y CSS selectors           | N cells                      | P `debugId`, `tree`        | N regex/bytes            | N text           | Y text/style/link          | N rows/cursor               | Y role/text/testid                |
+| Auto-wait            | P `pause`, animations     | N                            | N                          | P `WaitFor` polls        | N                | Y `wait idle`              | N                           | Y actionability                   |
+| Key input            | Y `press`                 | N                            | Y `keys`                   | Y `Send`/`Type`          | Y `stdin.write`  | Y                          | N                           | Y                                 |
+| Mouse input          | Y `click`/`hover`         | N                            | Y SGR                      | P messages               | N                | Y                          | N                           | Y                                 |
+| Snapshot format      | SVG                       | text `Display`               | PNG tool, text             | escape golden, `.ascii`  | text             | text, SVG, PNG             | text, styled grid, dump     | PNG, text                         |
+| Styles in snapshot   | Y (SVG)                   | P (`Debug`)                  | Y cell attrs               | Y escape bytes           | N default        | opt-in `--include-style`   | Y styled grid               | Y PNG                             |
+| Review UX            | HTML report, editor links | per-cell `assert_buffer_eq!` | `shot` image               | golden `diff`            | none             | `expect snapshot -u`       | inline snapshot diff        | HTML report, `--update-snapshots` |
+| Animation off        | Y `TEXTUAL_ANIMATIONS`    | n/a                          | N                          | N                        | N                | N                          | n/a                         | Y `stylePath`                     |
+| Virtual clock        | N                         | N                            | Y `VirtualRenderScheduler` | N                        | N                | N                          | N                           | N                                 |
+| Live inspection      | Y websocket console       | N                            | Y NDJSON socket            | N                        | P React DevTools | Y `trace.json`, daemon     | N by design (snapshot only) | P trace viewer                    |
+| Tree / state dump    | Y `DOMNode.tree`          | N                            | Y `tree`, `values`         | N                        | P                | P trace                    | P `dump()` planned          | Y a11y tree                       |
+| Agent-facing surface | N                         | N                            | Y `.omp/tools/tui.ts`      | N                        | N                | Y `agent-context`, `skill` | N                           | N                                 |
+| Recording            | N                         | N                            | N                          | Y VHS                    | N                | Y APNG/GIF/MP4/cast        | N                           | Y video                           |
+| Codegen / record     | N                         | N                            | N                          | Y `vhs record`           | N                | Y `record`                 | N                           | Y `codegen`                       |
+| Trace / timeline     | N                         | N                            | Y `tsp` frames             | N                        | N                | Y `timeline.json`          | N                           | Y trace viewer                    |
+| Logs to devtools     | Y `TextualHandler`        | N `RUST_LOG`                 | N                          | N                        | N                | N                          | N                           | N                                 |
+| Live style reload    | Y `watch_css`             | N                            | N                          | N                        | N                | N                          | N                           | N                                 |
+| State-change diff    | N                         | N                            | N                          | N                        | N                | N                          | N                           | N                                 |
+| Semantic description | N                         | N                            | Y `describe?`              | N                        | N                | N                          | N                           | Y a11y tree                       |
 
 A per-event state-change diff exists only as TCA's `customDump` (Section 7) and SwiftUI's debug-only `_printChanges`. No surveyed TUI offers one.
 

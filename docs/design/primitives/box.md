@@ -12,15 +12,7 @@ status: ready
 - Ratatui `Block`: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/block.rs` — copy bounded titled chrome and explicit border configuration. Reject unstructured app state or input handling inside static decoration.
 - Ratatui `Block` padding: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/block/padding.rs` — contrast for title and chrome spacing; Tessera keeps generic [Padding](padding.md) as the authoritative content-inset primitive and adds only one column of chrome padding on each side.
 - Tessera [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md) — owns the public API and the default rounded-border direction.
-- omp2 `Boxed`, Box's counterpart in the [translation key](../translation-key.md#coverage) ([boxed.rs][boxed]): a bordered child stack. Its markup defaults to a `square` ring and `pad-x=1` with no vertical padding ([markup.rs][box-markup]), and its title is a string or a live title child laid out on the top border, which can host a spinner or a time badge ([title child][boxed-title], [title placement][boxed-title-rect], [title measure][boxed-measure]). Copy the title child as Box's `@ViewBuilder` title slot with a `String` convenience (key A7), the horizontal-only padding, and the title counting toward the box's natural width. Reject its border `footer` (key B5: Box draws a title only), `title-align` and `title-pad` (key B5: label alignment is Divider's), dashed rings (key K4), and its press on Enter or click when focusable (key C12; a container that acts is a Button). Its focused box looks the same as an unfocused one ([focus prop][boxed-focus]); the focus look here is Tessera's own, see [Focus](#focus). An unstyled omp2 border falls back to the theme's `border` colour ([component.rs][omp2-border-colour]); Box's ring draws in the `border` role (key J1).
-
-[boxed]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L209
-[box-markup]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L506-L514
-[boxed-title]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L20
-[boxed-title-rect]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L45-L60
-[boxed-measure]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L124-L135
-[boxed-focus]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L179-L208
-[omp2-border-colour]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1199-L1210
+- omp2 `Boxed`, Box's counterpart in the [translation key](../translation-key.md#coverage) ([boxed.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L209)): a bordered child stack. Its markup defaults to a `square` ring and `pad-x=1` with no vertical padding ([markup.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markup.rs#L506-L514)), and its title is a string or a live title child laid out on the top border, which can host a spinner or a time badge ([title child](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L20), [title placement](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L45-L60), [title measure](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L124-L135)). Copy the title child as Box's `@ViewBuilder` title slot with a `String` convenience (key A7), the horizontal-only padding, and the title counting toward the box's natural width. Reject its border `footer` (key B5: Box draws a title only), `title-align` and `title-pad` (key B5: label alignment is Divider's), dashed rings (key K4), and its press on Enter or click when focusable (key C12; a container that acts is a Button). Its focused box looks the same as an unfocused one ([focus prop](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L179-L208)); the focus look here is Tessera's own, see [Focus](#focus). An unstyled omp2 border falls back to the theme's `border` colour ([component.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1199-L1210)); Box's ring draws in the `border` role (key J1).
 
 ## Anatomy
 
@@ -136,25 +128,25 @@ The focus-within tint switch is the environment value `focusWithinBorder: Bool`,
 
 Schema: [README](../../design.md#sizing-table). The child measured here has an eight-by-two ideal; chrome adds two columns on each side (one border, one padding) and one row above and below (the border). A title counts toward the ideal width, as Boxed's does: an unconstrained box is at least six cells wider than its title's ideal, so the title shows whole whenever the width is the box's to choose.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 12x4 | child ideal (8x2) plus the ring on every edge and one padding column on each side |
-| 12x4 | 12x4 | tight fit: interior content proposes 8x2 after chrome is reserved |
-| 1x1 | 1x1 | under-minimum: chrome collapses through Border; only the corner paints |
-| 40x20 | 12x4 | over-proposed: child measures its ideal; parent slack is unused |
-| 8x nil | 8 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; wrapping content gets every row (rules 1 and 2) |
-| nil x nil, titled | 23x4 | a 17-cell title plus six chrome cells is wider than the child's 12: the ideal fits the whole title |
+| Proposal          | Result                                | Rule                                                                                               |
+| ----------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| nil x nil         | 12x4                                  | child ideal (8x2) plus the ring on every edge and one padding column on each side                  |
+| 12x4              | 12x4                                  | tight fit: interior content proposes 8x2 after chrome is reserved                                  |
+| 1x1               | 1x1                                   | under-minimum: chrome collapses through Border; only the corner paints                             |
+| 40x20             | 12x4                                  | over-proposed: child measures its ideal; parent slack is unused                                    |
+| 8x nil            | 8 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; wrapping content gets every row (rules 1 and 2)      |
+| nil x nil, titled | 23x4                                  | a 17-cell title plus six chrome cells is wider than the child's 12: the ideal fits the whole title |
 
 ## State model
 
 Box stores no focus state. Each row names an input owned by the focus system or the environment.
 
-| State | Owner | Type | Reset |
-| --- | --- | --- | --- |
-| Self focus | Focus system: this Box's `.focusable(id)` holds focus | `Bool`, derived | Recomputed as focus moves; false when focus leaves |
-| Focus within | Focus system: a focused descendant sits under this Box | `Bool`, derived | Recomputed as focus moves; ignored when the switch is off |
-| Nearest bordered ancestor | Layout tree: first bordered Box above the focused control | derived | Recomputed each frame; outer Boxes stay plain |
-| Tint switch | Environment `focusWithinBorder`; `.focusWithinBorder(false)`; `.focusSection()` subtree | `Bool`, default `true` | Set by the environment; focus moves do not change it |
+| State                     | Owner                                                                                   | Type                   | Reset                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------- |
+| Self focus                | Focus system: this Box's `.focusable(id)` holds focus                                   | `Bool`, derived        | Recomputed as focus moves; false when focus leaves        |
+| Focus within              | Focus system: a focused descendant sits under this Box                                  | `Bool`, derived        | Recomputed as focus moves; ignored when the switch is off |
+| Nearest bordered ancestor | Layout tree: first bordered Box above the focused control                               | derived                | Recomputed each frame; outer Boxes stay plain             |
+| Tint switch               | Environment `focusWithinBorder`; `.focusWithinBorder(false)`; `.focusSection()` subtree | `Bool`, default `true` | Set by the environment; focus moves do not change it      |
 
 ## Focus
 

@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 7: Catalog integration — List, Section, and controlled widgets"
+description: 'Slice 7: Catalog integration — List, Section, and controlled widgets'
 ---
 
 # Slice 7: Catalog integration — List, Section, and controlled widgets
@@ -25,4 +25,4 @@ Widget tests remain deterministic state-machine tests with no terminal and no wa
 1. **Controlled-only is the hill to hold.** The first request will be "can `TextField` just own its text?" The answer is `@Observable` in the app plus a one-line binding. Owning text in `NodeState` would quietly become the state-management coupling this whole layer exists to avoid.
 2. **Grapheme-aware cursor movement is the hard 20%.** Budget for it; reuse Phase 2 Slice 4's width/cluster machinery rather than re-deriving it in the widget.
 
----
+------------------------------------------------------------------------

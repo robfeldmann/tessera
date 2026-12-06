@@ -89,12 +89,12 @@ Heavy and ASCII fixtures, each beside the same three lines of content (the rail 
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | Width is content width plus 2; height is content height | The rail takes column 0 and the gap takes column 1 |
-| 2 x any | Rail and gap only; content gets no columns | Content gets zero width and draws nothing |
-| under 2 | Not a supported floor: the parent clips the rendered rows | No layout is specified below 2 columns |
-| over-maximum | Content takes the proposed width minus 2 | The rail does not grow |
+| Proposal     | Result                                                    | Rule                                               |
+| ------------ | --------------------------------------------------------- | -------------------------------------------------- |
+| nil x nil    | Width is content width plus 2; height is content height   | The rail takes column 0 and the gap takes column 1 |
+| 2 x any      | Rail and gap only; content gets no columns                | Content gets zero width and draws nothing          |
+| under 2      | Not a supported floor: the parent clips the rendered rows | No layout is specified below 2 columns             |
+| over-maximum | Content takes the proposed width minus 2                  | The rail does not grow                             |
 
 ## Environment
 

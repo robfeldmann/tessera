@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 9: OSC 52 clipboard"
+description: 'Slice 9: OSC 52 clipboard'
 ---
 
 # Slice 9: OSC 52 clipboard

@@ -61,10 +61,10 @@ extension View {
 }
 ```
 
-| Style | Draws | Width |
-| --- | --- | --- |
-| `.titleAndIcon` (default) | Icon, one-column gap, then the title, as in [Anatomy](#anatomy) | icon + gap + title |
-| `.iconOnly` | The icon alone, with no gap and no title. A name with no glyph in the active charset draws `truncation.mark` in the title role, so the Label never vanishes. | icon width, or one cell |
+| Style                     | Draws                                                                                                                                                        | Width                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `.titleAndIcon` (default) | Icon, one-column gap, then the title, as in [Anatomy](#anatomy)                                                                                              | icon + gap + title      |
+| `.iconOnly`               | The icon alone, with no gap and no title. A name with no glyph in the active charset draws `truncation.mark` in the title role, so the Label never vanishes. | icon width, or one cell |
 
 ## Icon catalog
 
@@ -395,14 +395,14 @@ B  fg=error
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | Icon width, gap, then the title on one row | Height is one row |
-| tight | Title tail-truncates with `…` after the icon; icon kept | Wrap exception (rule 1): the title never wraps |
-| under-minimum | Icon only; nothing below one cell | Title dropped; icon kept |
-| over-maximum | Title takes the remaining width | No maximum |
-| any x 2+ rows | Height stays one row; the extra rows are unused | Wrap exception (rule 1): a taller proposal does not wrap |
-| `.iconOnly`, nil x nil | Icon width on one row | No gap or title; a glyphless name is the one-cell mark |
+| Proposal               | Result                                                  | Rule                                                     |
+| ---------------------- | ------------------------------------------------------- | -------------------------------------------------------- |
+| nil x nil              | Icon width, gap, then the title on one row              | Height is one row                                        |
+| tight                  | Title tail-truncates with `…` after the icon; icon kept | Wrap exception (rule 1): the title never wraps           |
+| under-minimum          | Icon only; nothing below one cell                       | Title dropped; icon kept                                 |
+| over-maximum           | Title takes the remaining width                         | No maximum                                               |
+| any x 2+ rows          | Height stays one row; the extra rows are unused         | Wrap exception (rule 1): a taller proposal does not wrap |
+| `.iconOnly`, nil x nil | Icon width on one row                                   | No gap or title; a glyphless name is the one-cell mark   |
 
 ## Environment
 

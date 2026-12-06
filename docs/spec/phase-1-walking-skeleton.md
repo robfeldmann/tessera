@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 1: The Walking Skeleton"
+description: 'Phase 1: The Walking Skeleton'
 ---
 
 # Phase 1: The Walking Skeleton
@@ -266,9 +266,7 @@ These are the questions Phase 2 needs answers to. Phase 1 is the field research 
 ## Three things to flag
 
 1. **The "no `View` protocol yet" decision.** Some people will hate this — it feels backwards to build a view library by _not_ building the view abstraction. I think it's correct, but I want to check that you're comfortable with deferring it. The alternative is a hand-wavy `View` protocol in Phase 1 that churns heavily once real layout and rendering needs are known.
-
 2. **The "no signal handling, terminal can be left broken" decision.** This is the spiciest call. The original spec was emphatic that this is _non-negotiable_. I'm proposing to violate it in Phase 1 to keep the phase small. Defensible argument: "Phase 1 is a learning exercise, not a release; we add signal handling immediately in Phase 2 before anything ships." Counterargument: "Get it right from the start so you build the muscle memory." Your call — I lean toward deferring, but it's defensible either way.
-
 3. **The Phase 1 LOC estimate (300-500).** If you find yourself blowing past this, it's almost always because you started building Phase 2 features. Treat the LOC budget as a smell detector, not a hard limit.
 
----
+------------------------------------------------------------------------

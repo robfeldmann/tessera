@@ -14,7 +14,7 @@ omp2 has no badge component; key B11 maps its `badge` attribute to `.badge(_:ton
 - Button's pill, [`paint_pill`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/button.rs#L111-L133). It fills a rectangle and paints charset-selected end caps in the fill colour. Copy the cap logic: Badge draws the same [caps](../tokens.md#caps) tokens as Button's shapes, and omp2's `pill_caps` ([context.rs#L227-L234](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L227-L234)) become `caps.squared`, with Powerline caps only under `.nerdFont` (key K10).
 - The Callout header, [header row](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L297-L311). It puts a badge after the bold title in muted text. Copy the slot after the title. Reject the muted-only colour: owner decision, omp2 review, 2026-10, makes the Callout badge a warning-toned badge.
 - DiffStat's counts, [diffstat.rs#L144-L161](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/diffstat.rs#L144-L161). It colours each count by meaning and skips a count that does not fit rather than cutting it. Copy both: the tones are a `BadgeTone` meaning parameter (key B12) whose names follow the hue roles, omp2's `ok`, `err`, and `muted` becoming `success`, `error`, and `neutral`'s `secondary` (key J5), and a count is atomic. Reject the unfilled text: a badge is `solid(R)`.
-- SwiftUI [`badge(_:)`](<https://developer.apple.com/documentation/swiftui/view/badge(_:)>) places a count or label at the trailing edge of list rows and tab items. Copy the modifier name, its count and text forms, and the trailing placement. Reject the platform-drawn badge and its lack of tone; Badge takes a tone.
+- SwiftUI [`badge(_:)`](https://developer.apple.com/documentation/swiftui/view/badge(_:)) places a count or label at the trailing edge of list rows and tab items. Copy the modifier name, its count and text forms, and the trailing placement. Reject the platform-drawn badge and its lack of tone; Badge takes a tone.
 
 ## Anatomy
 
@@ -282,16 +282,16 @@ A badge's shape is a look, so it is a style modifier read from the environment (
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum. Badge mirrors Button's sizing rows (owner decision, 2026-10-10). The label is `new` (5 cells) in the rows below.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 5x1 | `Badge("new")`: label width plus one cap on each side; the badge is never taller than one row. |
-| 5x1 | 5x1 | tight: the natural size fits exactly. |
-| 4x1 | 4x1 | under-minimum: the label slot is two cells, so tail truncation gives `▐n…▌` and both caps stay. |
-| 3x1 | 3x1 | under-minimum: the label slot is one cell, so only the truncation mark remains: `▐…▌`. |
-| 2x1 | 3x1 | under-minimum: nothing is drawn below three cells, so the badge reports its three-cell floor and the parent clips it. |
-| 80x24 | 5x1 | over-maximum: extra space does not make a label-hugging badge grow. |
-| 4x1 (`Badge(12)`) | 4x1 | count is atomic: `▐12▌` is its natural width; the count never truncates or wraps. |
-| 3x1 (`Badge(12)`) | 4x1 | count is atomic: the badge reports its natural 4 cells instead of cutting digits; the neighbouring row content gives way first. |
+| Proposal          | Result | Rule                                                                                                                            |
+| ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil         | 5x1    | `Badge("new")`: label width plus one cap on each side; the badge is never taller than one row.                                  |
+| 5x1               | 5x1    | tight: the natural size fits exactly.                                                                                           |
+| 4x1               | 4x1    | under-minimum: the label slot is two cells, so tail truncation gives `▐n…▌` and both caps stay.                                 |
+| 3x1               | 3x1    | under-minimum: the label slot is one cell, so only the truncation mark remains: `▐…▌`.                                          |
+| 2x1               | 3x1    | under-minimum: nothing is drawn below three cells, so the badge reports its three-cell floor and the parent clips it.           |
+| 80x24             | 5x1    | over-maximum: extra space does not make a label-hugging badge grow.                                                             |
+| 4x1 (`Badge(12)`) | 4x1    | count is atomic: `▐12▌` is its natural width; the count never truncates or wraps.                                               |
+| 3x1 (`Badge(12)`) | 4x1    | count is atomic: the badge reports its natural 4 cells instead of cutting digits; the neighbouring row content gives way first. |
 
 ## Environment
 

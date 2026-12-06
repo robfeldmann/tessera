@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 4: Kitty keyboard protocol"
+description: 'Slice 4: Kitty keyboard protocol'
 ---
 
 # Slice 4: Kitty keyboard protocol

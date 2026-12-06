@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 4: Focus and key routing (the responder system)"
+description: 'Slice 4: Focus and key routing (the responder system)'
 ---
 
 # Slice 4: Focus and key routing (the responder system)
@@ -122,4 +122,4 @@ The Slice 2 [`ScrollView`](../../design/widgets/scroll-view.md) viewport gains k
 1. **Resist a global keymap table in the graph.** Key→action indirection belongs in apps (or a future opt-in module). The graph routes; it does not interpret.
 2. **`handleEvent` on `LeafView` vs `.onKey` ordering** (leaf first, then its wrapping handlers, then ancestors) must be pinned by a test — it is the kind of rule that silently flips during refactors.
 
----
+------------------------------------------------------------------------

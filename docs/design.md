@@ -1,7 +1,7 @@
 ---
 type: hub
 stage: living
-description: "The design catalog: tokens, templates, and one page per primitive and widget."
+description: 'The design catalog: tokens, templates, and one page per primitive and widget.'
 ---
 
 # Tessera design catalog
@@ -38,13 +38,13 @@ status: sketch # sketch | wireframed | specified | ready | implemented
 
 Promotion gates:
 
-| Status | Gate |
-| --- | --- |
-| `sketch` | Doc exists from the template. Overview written; at least one prior-art citation. Legal to be wrong everywhere else. |
-| `wireframed` | Anatomy wireframe with callouts. Widgets additionally show `mobile` and `min` states. All wireframe blocks pass `scripts/check-wireframes.py`. |
-| `specified` | Every schema table complete and schema-valid. Requirements written as test-name sentences, each traced to a table row or wireframe state. Degradation documented. Open questions explicit. |
-| `ready` | All primitive dependencies are `ready` or `implemented`. Open questions resolved, or explicitly deferred to an exact `docs/spec.md` anchor / issue. Reviewed against the [Phase 4 theses](spec/phase-4.md). Eligible to become an `docs/plans/` plan. |
-| `implemented` | Code merged. Durable content migrated to a DocC extension file (see Graduation). Wireframes landed as snapshot fixtures. The catalog doc shrinks to a stub pointing at both. |
+| Status        | Gate                                                                                                                                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sketch`      | Doc exists from the template. Overview written; at least one prior-art citation. Legal to be wrong everywhere else.                                                                                                                                   |
+| `wireframed`  | Anatomy wireframe with callouts. Widgets additionally show `mobile` and `min` states. All wireframe blocks pass `scripts/check-wireframes.py`.                                                                                                        |
+| `specified`   | Every schema table complete and schema-valid. Requirements written as test-name sentences, each traced to a table row or wireframe state. Degradation documented. Open questions explicit.                                                            |
+| `ready`       | All primitive dependencies are `ready` or `implemented`. Open questions resolved, or explicitly deferred to an exact `docs/spec.md` anchor / issue. Reviewed against the [Phase 4 theses](spec/phase-4.md). Eligible to become an `docs/plans/` plan. |
+| `implemented` | Code merged. Durable content migrated to a DocC extension file (see Graduation). Wireframes landed as snapshot fixtures. The catalog doc shrinks to a stub pointing at both.                                                                          |
 
 Partial ideas are first-class: dropping one paragraph into a `sketch` doc, or one line into `inbox.md`, is always legal. Only promotion costs effort.
 
@@ -130,7 +130,7 @@ B  fg=contrast bg=accent bold -- the label on the solid fill
 
 Rules, enforced by `scripts/check-wireframes.py` (it reports `file:line` for each violation):
 
-1. **Ownership:** a styled grid belongs to the nearest preceding `wireframe` fence in the same doc, and its chars rows must equal that wireframe's rows (trailing spaces ignored). A grid that illustrates no wireframe opens with ` ```text standalone ` instead; it skips the matching rule and is still linted.
+1. **Ownership:** a styled grid belongs to the nearest preceding `wireframe` fence in the same doc, and its chars rows must equal that wireframe's rows (trailing spaces ignored). A grid that illustrates no wireframe opens with ```` ```text standalone ```` instead; it skips the matching rule and is still linted.
 2. **Style rows:** one letter per display cell, and `.` is the default style. A style row may be shorter than its chars row (the missing cells are the default style) and may run past the trimmed chars, up to the wireframe's width W, to style trailing blanks. There are no more style rows than chars rows. A `standalone` grid has no W to cap its rows.
 3. **Legend lines:** `L  SPEC` or `L  SPEC -- description`. `L` is one character, unique in the legend, and `.  default` is the default entry (it may be omitted). `SPEC` is one or more space-separated tokens: `fg=ROLE` or `bg=ROLE` (at most one of each) and the attributes `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`. `ROLE` is a name from the backticked first column of the role tables in [tokens.md](design/tokens.md#roles) (`primary`, `accent`, `selection.fill`, `syntax.plain`, `contrast`, and so on) or `faint(R)` with `R` such a role. `solid(R)` is not a role; a legend spells it `fg=contrast bg=R bold`.
 4. **Prose:** free text goes only in the description after the `--` divider (a space on each side), never in the spec. A word the grammar does not know (`tinted fill`, `fg=focus: cursor`, `fg=focus, bold`) is an error.
@@ -291,6 +291,7 @@ When a component is implemented, its doc ships instead of rotting:
    DocC merges the file into the symbol page above the generated API listing -- curated design up top, live properties and methods below.
 
 2. Wireframes additionally land as snapshot fixtures; CI enforces the pictures from then on.
+
 3. The catalog doc becomes a stub: frontmatter `status: implemented`, a link to the DocC page, and any process-only residue (rejected alternatives, deferred questions).
 
 This migration step is part of the component's implementation definition of done, not an optional cleanup.
@@ -318,50 +319,50 @@ Each entry also has empty **Current** and **Previous** slots for the renders of 
 
 Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 review decisions into these docs, and the token decisions in [tokens.md](design/tokens.md) are applied. Plan 032 step 7.1 then applied the [translation key](design/translation-key.md) to every doc. Each doc's remaining owner questions are listed in its Open questions; the Blocked on column names the gate that still holds it.
 
-| Component | Kind | Status | Blocked on |
-| --- | --- | --- | --- |
-| [Background](design/primitives/background.md) | primitive | ready | — |
-| [Badge](design/primitives/badge.md) | primitive | ready | — |
-| [Border](design/primitives/border.md) | primitive | ready | — |
-| [Box](design/primitives/box.md) | primitive | ready | — |
-| [Button](design/widgets/button.md) | widget | ready | — |
-| [Callout](design/widgets/callout.md) | widget | ready | — |
-| [Code view](design/widgets/code-view.md) | widget | ready | — |
-| [ContentUnavailableView](design/widgets/content-unavailable-view.md) | widget | ready | — |
-| [Divider](design/primitives/divider.md) | primitive | ready | — |
-| [Flex](design/primitives/flex.md) | primitive | ready | — |
-| [Flow](design/primitives/flow.md) | primitive | ready | — |
-| [Form](design/widgets/form.md) | widget | ready | — |
-| [Frame](design/primitives/frame.md) | primitive | ready | — |
-| [Grid](design/primitives/grid.md) | primitive | specified | owner answers: extra and bare cells, row spacing, cell priority |
-| [Image](design/widgets/image.md) | widget | specified | Kitty tier sizing and loader ownership (key M5, D2) |
-| [KeyLegend](design/widgets/key-legend.md) | widget | ready | — |
-| [Label](design/primitives/label.md) | primitive | ready | — |
-| [LabeledContent](design/widgets/labeled-content.md) | widget | ready | — |
-| [Leading rail](design/primitives/leading-rail.md) | primitive | ready | — |
-| [Linear stacks](design/primitives/stacks.md) | primitive | ready | — |
-| [List](design/widgets/list.md) | widget | ready | — |
-| [Markdown](design/widgets/markdown.md) | widget | ready | — |
-| [MultiPicker](design/widgets/multi-picker.md) | widget | ready | — |
-| [NavigationSplitView](design/widgets/navigation-split-view.md) | widget | wireframed | post-1.0 (owner decision, 2026-10-10) |
-| [Outline](design/widgets/outline.md) | widget | ready | — |
-| [Overlay](design/primitives/overlay.md) | primitive | ready | — |
-| [Padding](design/primitives/padding.md) | primitive | ready | — |
-| [Picker](design/widgets/picker.md) | widget | ready | — |
-| [ProgressView](design/widgets/progress-view.md) | widget | specified | shimmer question (key L5) |
-| [Readable width](design/primitives/readable-width.md) | primitive | ready | — |
-| [ScrollIndicator](design/primitives/scroll-indicator.md) | primitive | ready | — |
-| [ScrollView](design/widgets/scroll-view.md) | widget | ready | — |
-| [Section](design/widgets/section.md) | widget | ready | — |
-| [SplitView](design/widgets/split-view.md) | widget | ready | — |
-| [Stepper](design/widgets/stepper.md) | widget | ready | — |
-| [Style modifiers](design/primitives/style-modifiers.md) | primitive | ready | — |
-| [TabView](design/widgets/tab-view.md) | widget | ready | — |
-| [Table](design/widgets/table.md) | widget | ready | — |
-| [Text](design/primitives/text.md) | primitive | ready | — |
-| [Text selection](design/primitives/text-selection.md) | primitive | sketch | Slice 5 contract (plan 032 step 11.3) |
-| [TextField](design/widgets/text-field.md) | widget | ready | — |
-| [Tokens](design/tokens.md) | tokens | ready | — |
-| [Toggle](design/widgets/toggle.md) | widget | ready | — |
-| [ViewThatFits](design/primitives/view-that-fits.md) | primitive | ready | — |
-| [ZStack](design/primitives/z-stack.md) | primitive | ready | — |
+| Component                                                            | Kind      | Status     | Blocked on                                                      |
+| -------------------------------------------------------------------- | --------- | ---------- | --------------------------------------------------------------- |
+| [Background](design/primitives/background.md)                        | primitive | ready      | —                                                               |
+| [Badge](design/primitives/badge.md)                                  | primitive | ready      | —                                                               |
+| [Border](design/primitives/border.md)                                | primitive | ready      | —                                                               |
+| [Box](design/primitives/box.md)                                      | primitive | ready      | —                                                               |
+| [Button](design/widgets/button.md)                                   | widget    | ready      | —                                                               |
+| [Callout](design/widgets/callout.md)                                 | widget    | ready      | —                                                               |
+| [Code view](design/widgets/code-view.md)                             | widget    | ready      | —                                                               |
+| [ContentUnavailableView](design/widgets/content-unavailable-view.md) | widget    | ready      | —                                                               |
+| [Divider](design/primitives/divider.md)                              | primitive | ready      | —                                                               |
+| [Flex](design/primitives/flex.md)                                    | primitive | ready      | —                                                               |
+| [Flow](design/primitives/flow.md)                                    | primitive | ready      | —                                                               |
+| [Form](design/widgets/form.md)                                       | widget    | ready      | —                                                               |
+| [Frame](design/primitives/frame.md)                                  | primitive | ready      | —                                                               |
+| [Grid](design/primitives/grid.md)                                    | primitive | specified  | owner answers: extra and bare cells, row spacing, cell priority |
+| [Image](design/widgets/image.md)                                     | widget    | specified  | Kitty tier sizing and loader ownership (key M5, D2)             |
+| [KeyLegend](design/widgets/key-legend.md)                            | widget    | ready      | —                                                               |
+| [Label](design/primitives/label.md)                                  | primitive | ready      | —                                                               |
+| [LabeledContent](design/widgets/labeled-content.md)                  | widget    | ready      | —                                                               |
+| [Leading rail](design/primitives/leading-rail.md)                    | primitive | ready      | —                                                               |
+| [Linear stacks](design/primitives/stacks.md)                         | primitive | ready      | —                                                               |
+| [List](design/widgets/list.md)                                       | widget    | ready      | —                                                               |
+| [Markdown](design/widgets/markdown.md)                               | widget    | ready      | —                                                               |
+| [MultiPicker](design/widgets/multi-picker.md)                        | widget    | ready      | —                                                               |
+| [NavigationSplitView](design/widgets/navigation-split-view.md)       | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
+| [Outline](design/widgets/outline.md)                                 | widget    | ready      | —                                                               |
+| [Overlay](design/primitives/overlay.md)                              | primitive | ready      | —                                                               |
+| [Padding](design/primitives/padding.md)                              | primitive | ready      | —                                                               |
+| [Picker](design/widgets/picker.md)                                   | widget    | ready      | —                                                               |
+| [ProgressView](design/widgets/progress-view.md)                      | widget    | specified  | shimmer question (key L5)                                       |
+| [Readable width](design/primitives/readable-width.md)                | primitive | ready      | —                                                               |
+| [ScrollIndicator](design/primitives/scroll-indicator.md)             | primitive | ready      | —                                                               |
+| [ScrollView](design/widgets/scroll-view.md)                          | widget    | ready      | —                                                               |
+| [Section](design/widgets/section.md)                                 | widget    | ready      | —                                                               |
+| [SplitView](design/widgets/split-view.md)                            | widget    | ready      | —                                                               |
+| [Stepper](design/widgets/stepper.md)                                 | widget    | ready      | —                                                               |
+| [Style modifiers](design/primitives/style-modifiers.md)              | primitive | ready      | —                                                               |
+| [TabView](design/widgets/tab-view.md)                                | widget    | ready      | —                                                               |
+| [Table](design/widgets/table.md)                                     | widget    | ready      | —                                                               |
+| [Text](design/primitives/text.md)                                    | primitive | ready      | —                                                               |
+| [Text selection](design/primitives/text-selection.md)                | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
+| [TextField](design/widgets/text-field.md)                            | widget    | ready      | —                                                               |
+| [Tokens](design/tokens.md)                                           | tokens    | ready      | —                                                               |
+| [Toggle](design/widgets/toggle.md)                                   | widget    | ready      | —                                                               |
+| [ViewThatFits](design/primitives/view-that-fits.md)                  | primitive | ready      | —                                                               |
+| [ZStack](design/primitives/z-stack.md)                               | primitive | ready      | —                                                               |

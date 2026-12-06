@@ -90,12 +90,12 @@ The receiver is the primary child. `alignment` uses the same vocabulary as [ZSta
 
 These rows use `Text("BASE")` as the primary child, which measures `4x1`, and `Text("BADGE")` as the overlay layer. The overlay is proposed the primary's final result in every row and is then clipped to those same bounds.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 4x1 | The primary's unconstrained ideal is the wrapper result; the overlay never enlarges. |
-| 4x1 | 4x1 | The tight proposal produces the primary's final `4x1` bounds for both layers. |
-| 2x1 | 4x1 | The under-minimum proposal retains the primary's measured result; the parent clips. |
-| 80x24 | 4x1 | The over-maximum proposal does not stretch the primary or admit overlay growth. |
+| Proposal  | Result | Rule                                                                                 |
+| --------- | ------ | ------------------------------------------------------------------------------------ |
+| nil x nil | 4x1    | The primary's unconstrained ideal is the wrapper result; the overlay never enlarges. |
+| 4x1       | 4x1    | The tight proposal produces the primary's final `4x1` bounds for both layers.        |
+| 2x1       | 4x1    | The under-minimum proposal retains the primary's measured result; the parent clips.  |
+| 80x24     | 4x1    | The over-maximum proposal does not stretch the primary or admit overlay growth.      |
 
 During placement, the primary receives its final bounds. The layer closure's child is also proposed those final bounds, is aligned within them using `Alignment`, and has its paint clipped to their intersection. The primary paints first; the overlay paints on top.
 

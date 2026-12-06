@@ -403,16 +403,16 @@ D  fg=secondary
 
 Schema: [README](../../design.md#state-model-table). The `Binding` rows are app-owned display data, plain initializer parameters redeclared on every update (key D2); the view writes none of them.
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| value | Binding | `Double?` | clamped to `0...total` each render; `nil` selects the indeterminate form |
-| total | Binding | `Double` | at least 1; a smaller total is clamped to 1 |
-| label | Binding | `Text` builder | app content; wraps, above the bar when the row is narrow; tail-truncates only under a fixed one-row height |
-| currentValueLabel | Binding | `Text` builder? | replaces the percent when supplied; absent means percent |
-| spinner style | Environment | `SpinnerSet` or custom frames and interval | a style choice; the label starts at c2 for every set |
-| clock | Environment | instant | graph-owned (key L1): the app or the Phase 5 runtime supplies it; the view stores none |
-| frame index | derived | `Int` | `(now / interval) mod frames.count`, recomputed each render; never stored (key L3) |
-| tick requirement | derived | frame interval, or none | while indeterminate, the interval of the set actually drawn (a fallback set declares its own interval); none when determinate; recomputed on every update and aggregated by the graph over live nodes (key L2) |
+| State             | Owner       | Type                                       | Reset or clamp rule                                                                                                                                                                                            |
+| ----------------- | ----------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value             | Binding     | `Double?`                                  | clamped to `0...total` each render; `nil` selects the indeterminate form                                                                                                                                       |
+| total             | Binding     | `Double`                                   | at least 1; a smaller total is clamped to 1                                                                                                                                                                    |
+| label             | Binding     | `Text` builder                             | app content; wraps, above the bar when the row is narrow; tail-truncates only under a fixed one-row height                                                                                                     |
+| currentValueLabel | Binding     | `Text` builder?                            | replaces the percent when supplied; absent means percent                                                                                                                                                       |
+| spinner style     | Environment | `SpinnerSet` or custom frames and interval | a style choice; the label starts at c2 for every set                                                                                                                                                           |
+| clock             | Environment | instant                                    | graph-owned (key L1): the app or the Phase 5 runtime supplies it; the view stores none                                                                                                                         |
+| frame index       | derived     | `Int`                                      | `(now / interval) mod frames.count`, recomputed each render; never stored (key L3)                                                                                                                             |
+| tick requirement  | derived     | frame interval, or none                    | while indeterminate, the interval of the set actually drawn (a fallback set declares its own interval); none when determinate; recomputed on every update and aggregated by the graph over live nodes (key L2) |
 
 The view stores no state, so it has no `NodeState` row and no responder. Plan 032 step 16.1 settles the Swift spellings of the clock value and the tick requirement ([motion views](../../spec/phase-4/motion-views-and-the-tick-requirement.md)).
 
@@ -432,18 +432,18 @@ None. The view has no pointer regions and consumes no pointer input.
 
 Schema: [README](../../design.md#sizing-table). The determinate fixture is the `Downloading model weights` label at 62%. The height is 1 when the one-row form fits and grows by the label's wrapped rows in the stacked form.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil (determinate) | 72x1 | The ideal width is the readable width, 72 (owner decision, 2026-10-18): the bar fills what the label and percent leave (42 cells here), so stacked bars align |
-| nil x nil (indeterminate) | 21x1 | No bar to fill: glyph, space and the label at its natural width (inference: capped at 72, wrapping beyond) |
-| 40 x nil | 40x1 | One row fits: the bar takes the extra width (10 cells) and the label stays whole |
-| 100 x nil (over-maximum) | 100x1 | A finite width is not capped: the readable width is only the nil-width ideal ([Readable width](../primitives/readable-width.md)), so the bar takes the extra width (70 cells), as at 40 |
-| 24 x nil | 24x3 | One row needs 34 cells, so `ViewThatFits` stacks: label wraps to two rows above a 20-cell bar row (Narrow) |
-| 16 x nil | 16x3 | Stacked: label wraps to two rows above a 12-cell bar row (Narrow) |
-| 24 x 1 (fixed one row) | 24x1 | The stacked form cannot fit; the one-row form draws and the label tail-truncates (Fixed one-row height) |
-| 11 x nil (minimum) | 11x4 | Floor: label words whole over three rows, then the bar row (Minimum) |
-| 9 x 1 | 9x1 | tight one-row: the bar and the percent draw, and the label is absent |
-| 8 x 1 (under-minimum) | 9x1 | under the one-row minimum: the view reports the 9x1 floor; the bar keeps four cells and the percent stays |
+| Proposal                  | Result | Rule                                                                                                                                                                                    |
+| ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil (determinate)   | 72x1   | The ideal width is the readable width, 72 (owner decision, 2026-10-18): the bar fills what the label and percent leave (42 cells here), so stacked bars align                           |
+| nil x nil (indeterminate) | 21x1   | No bar to fill: glyph, space and the label at its natural width (inference: capped at 72, wrapping beyond)                                                                              |
+| 40 x nil                  | 40x1   | One row fits: the bar takes the extra width (10 cells) and the label stays whole                                                                                                        |
+| 100 x nil (over-maximum)  | 100x1  | A finite width is not capped: the readable width is only the nil-width ideal ([Readable width](../primitives/readable-width.md)), so the bar takes the extra width (70 cells), as at 40 |
+| 24 x nil                  | 24x3   | One row needs 34 cells, so `ViewThatFits` stacks: label wraps to two rows above a 20-cell bar row (Narrow)                                                                              |
+| 16 x nil                  | 16x3   | Stacked: label wraps to two rows above a 12-cell bar row (Narrow)                                                                                                                       |
+| 24 x 1 (fixed one row)    | 24x1   | The stacked form cannot fit; the one-row form draws and the label tail-truncates (Fixed one-row height)                                                                                 |
+| 11 x nil (minimum)        | 11x4   | Floor: label words whole over three rows, then the bar row (Minimum)                                                                                                                    |
+| 9 x 1                     | 9x1    | tight one-row: the bar and the percent draw, and the label is absent                                                                                                                    |
+| 8 x 1 (under-minimum)     | 9x1    | under the one-row minimum: the view reports the 9x1 floor; the bar keeps four cells and the percent stays                                                                               |
 
 Below the 11-column floor with an unbounded height, the label's words break between grapheme clusters ([Text](../primitives/text.md#wrapping)), the bar row keeps its 9-cell floor, and the percent never clips.
 

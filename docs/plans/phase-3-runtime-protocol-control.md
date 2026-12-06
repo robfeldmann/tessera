@@ -305,6 +305,7 @@ This plan is five sequential review units. Implement exactly one numbered phase 
 ### Step 5.3 — Run focused checks and the complete repository gate
 
 - Tests are implemented and run with each production step; this closeout does not defer test authoring.
+
 - Required focused commands across the plan:
 
   ```fish

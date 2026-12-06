@@ -97,14 +97,14 @@ Rules for an agent running this plan unattended.
 
 Toolchains: `xcode-select -p` is `/Applications/Xcode-27.1.0.app/Contents/Developer` (Xcode 27.1, build 27A9275, `swiftlang-6.4.0.34.1`); the baseline run used `DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer` (Xcode 26.6, build 17F113, `swiftlang-6.3.3.1.3`); `.swift-version` is `6.3.2`. Lima guest: Ubuntu 24.04.5, Swift 6.3.2 (`swift-6.3.2-RELEASE`, the only swiftly toolchain), Zig 0.15.2. Windows guest (UTM `tessera-frost-import`): Swift 6.3.2 (`aarch64-unknown-windows-msvc`), with the pinned `libghostty-vt` artifact already provisioned. macOS wall times are warm-cache (`.build` existed); the host also ran the VMs during the macOS runs.
 
-| Check | Xcode 26.6 (6.3.3) | Xcode 27.1 (6.4) | Linux 6.3.2 | Windows 6.3.2 |
-| --- | --- | --- | --- | --- |
-| `just core build` | pass, 5s | pass, 9s | skipped (see below) | — |
-| `just core test` (634 tests) | pass, 3s | pass, 13s | pass, 317s (627 tests, `just linux test`) | pass, 117s (629 tests, Ghostty-backed, UTM guest) |
-| `just quality lint` | pass, 9s | pass, 13s | — | — |
-| `just docs lint` | **fail**, 58s | **fail**, 41s | — | — |
-| `just docs build` | **fail**, 19s | not run | — | — |
-| `just core examples` | pass, 30s | pass, 14s | — | — |
+| Check                        | Xcode 26.6 (6.3.3) | Xcode 27.1 (6.4) | Linux 6.3.2                               | Windows 6.3.2                                     |
+| ---------------------------- | ------------------ | ---------------- | ----------------------------------------- | ------------------------------------------------- |
+| `just core build`            | pass, 5s           | pass, 9s         | skipped (see below)                       | —                                                 |
+| `just core test` (634 tests) | pass, 3s           | pass, 13s        | pass, 317s (627 tests, `just linux test`) | pass, 117s (629 tests, Ghostty-backed, UTM guest) |
+| `just quality lint`          | pass, 9s           | pass, 13s        | —                                         | —                                                 |
+| `just docs lint`             | **fail**, 58s      | **fail**, 41s    | —                                         | —                                                 |
+| `just docs build`            | **fail**, 19s      | not run          | —                                         | —                                                 |
+| `just core examples`         | pass, 30s          | pass, 14s        | —                                         | —                                                 |
 
 Pre-existing failures and recipe defects, none fixed here:
 

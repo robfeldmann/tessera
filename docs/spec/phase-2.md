@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 2: Real terminal foundation"
+description: 'Phase 2: Real terminal foundation'
 ---
 
 # Phase 2: Real terminal foundation

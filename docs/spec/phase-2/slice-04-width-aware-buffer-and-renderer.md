@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 4: Width-aware Buffer + damage-tracking renderer"
+description: 'Slice 4: Width-aware Buffer + damage-tracking renderer'
 ---
 
 # Slice 4: Width-aware `Buffer` + damage-tracking renderer
@@ -12,11 +12,8 @@ This is also the slice where snapshot tests start paying for themselves daily. D
 ## The four problems this slice solves
 
 1. **Width is not 1.** A buffer that assumes one character per column is correct for ASCII and lies about everything else. CJK characters are 2 cells wide. Emoji are 2 cells. A flag emoji is one grapheme made of two scalars and is 2 cells. The skin-toned thumbs-up "👍🏽" is one grapheme made of two scalars joined by a variation selector and is 2 cells. Getting this right is the difference between "looks fine in English" and "actually usable for real applications."
-
 2. **Full repaint is unacceptable.** Phase 1's renderer flickers because it rewrites every cell every frame. A typing app updates one cell per keystroke; emitting bytes for 200×60 = 12,000 cells per keystroke is comically wasteful and visibly bad. The renderer needs to emit the bytes for the ~1 cell that actually changed.
-
 3. **Naive diff is also wasteful.** Even per-cell diffing produces too many bytes if done naively: every cell change emits a cursor-move + SGR + character + SGR-reset. For a row of consecutive changes that's 4× the bytes it needs to be. The renderer needs to _coalesce_ — when adjacent cells change, batch them; when style is the same as the last cell emitted, skip the SGR; when the cursor is already where you want it, skip the move.
-
 4. **Tearing.** Even with damage tracking, if the terminal redraws mid-update, you see a half-rendered frame. Synchronized Output (DEC 2026) solves this — wrap each frame in `enter`/`exit` synchronized output, and conformant terminals show the frame atomically.
 
 These four problems compose into a single design: a buffer that tracks width per cell, a renderer that compares two buffers and emits a minimized byte stream, all wrapped in synchronized-output discipline.
@@ -128,13 +125,9 @@ The "no wrap" behavior is deliberate. The view layer (Phase 4) handles wrapping 
 These are worth pinning down in the spec because they're where bugs hide:
 
 1. **Writing a wide grapheme at the last column.** No room for the continuation cell. The cell stays as it was; the write reports clipping. Don't write half a grapheme.
-
 2. **Overwriting one half of an existing wide grapheme.** If `[r, 5]` is a wide grapheme with continuation at `[r, 6]`, and you write a normal character at `[r, 6]`, what happens to `[r, 5]`? Answer: `[r, 5]` becomes `.blank`. You can't leave a half-grapheme; that's incoherent. This is the "orphan" rule and it applies symmetrically: writing to `[r, 5]` orphans `[r, 6]` if it was a continuation.
-
 3. **Combining marks.** "é" can be one scalar (U+00E9) or two ("e" + U+0301). Swift's grapheme clustering merges these, so `string.unicodeScalars` may have multiple scalars per `Character`. We rely on this — `Content.grapheme` stores the whole cluster as a `String`, and the terminal handles rendering. We do _not_ try to apply combining marks to a cell that already has content.
-
 4. **Zero-width characters in isolation.** A bare ZWJ or variation selector with no base character is technically a grapheme of width 0. Treat as blank; don't put a width-0 grapheme in a cell. (`swift-displaywidth`'s API will tell you the width; we trust it.)
-
 5. **Control characters.** Anything below 0x20 except possibly tab — the buffer doesn't store them. Writes silently drop. Document this clearly: the buffer is for _displayable_ content; control sequences are the encoder's job.
 
 ## The damage-tracking renderer
@@ -395,11 +388,8 @@ We're not benchmarking yet — that's Phase 5 polish work. But the design should
 ## Four things to flag
 
 1. **The `Cell.Content` design with `.continuation` as a first-class case** is the most architecturally consequential decision in slice 4. The alternative — storing wide graphemes "spanning" two cells via some marker on the right cell — is what some libraries do, and it ends up being more error-prone. Making continuation an enum case means the type system forces you to handle it explicitly, which is exactly what you want for a tricky invariant.
-
 2. **Synchronized output belongs behind policy, not hidden renderer behavior.** An optimistic default is reasonable in Phase 2, but the renderer should ask session policy whether to wrap a frame so Phase 3 capability detection and user configuration can turn DEC 2026 on or off without rewriting the diff algorithm.
-
 3. **The raw payload escape hatch must stay scoped.** If raw bytes start appearing as ad-hoc strings in view code, lifecycle code, or tests, the design has failed. Raw payloads are anchored in frames, paired with opaque/repaint policy, and covered by virtual-terminal tests.
-
 4. **The renderer is deliberately NOT an actor.** The actor census in `TesseraTerminal` is `TerminalSession`, `ModeLifecycle`, and `PlatformIO` — each guarding genuinely shared mutable state (the live terminal, mode state, file descriptors). The diff engine guards nothing shared: it is only ever touched by the session actor that owns it, so making it a fourth actor would add an actor hop per frame and an async seam in tests while buying zero safety. Keeping it a synchronous `package struct` makes the core renderer property — two buffers in, minimal bytes out — testable as a pure function. If you ever feel pressure to make it an actor, that is a sign something other than the session has acquired a reference to it, which is the actual bug.
 
----
+------------------------------------------------------------------------

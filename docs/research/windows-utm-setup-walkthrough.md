@@ -94,15 +94,25 @@ What exact steps successfully get a noob-friendly Windows 11 ARM64 + Swift devel
     - `nc -vz 192.168.64.2 22` timed out.
   - Windows diagnostics:
     - `Get-Service sshd` showed `Running`.
+
     - `Get-NetTCPConnection -LocalPort 22 -State Listen` showed listeners on `::` and `0.0.0.0`.
+
     - `OpenSSH-Server-In-TCP` firewall rule existed, enabled, inbound allow, but profile was only `Private`.
+
     - `Get-NetConnectionProfile` showed the Ethernet network category is `Public`, so the Private-only SSH firewall rule does not apply.
+
     - Local Windows loopback test succeeded: `Test-NetConnection 127.0.0.1 -Port 22` -> `TcpTestSucceeded: True`.
+
     - A follow-up `nc -vz 192.168.64.2 22` from macOS still timed out. Note: the attempted firewall command was missing `-Profile Any`, so retry with the exact command before assuming UTM port forwarding is required.
+
     - Running the exact command `Set-NetFirewallRule -Name OpenSSH-Server-In-TCP -Profile Any` fixed host-to-guest SSH reachability.
+
     - From macOS, `nc -vz 192.168.64.2 22` then succeeded.
+
     - First SSH connection accepted and stored host key. Blank password failed; OpenSSH refused login and disconnected after too many authentication failures. Need either set a Windows password for `rob` or configure SSH public-key auth. For noob-friendly docs, passwordless Windows accounts should be avoided if SSH is required.
+
     - Set a Windows password for `rob` with `net user rob *`.
+
     - From macOS, password SSH then succeeded with:
 
       ```fish
@@ -110,14 +120,20 @@ What exact steps successfully get a noob-friendly Windows 11 ARM64 + Swift devel
       ```
 
     - Remote Swift output confirmed 6.3.2 / aarch64 Windows MSVC.
-    - `just windows-utm check` failed with `Permission denied` because the recipe uses `ssh -o BatchMode=yes`, which intentionally disables password prompts. Need configure SSH public-key auth for the Windows account before the Just recipes can work unattended.
-    - Generated macOS key as `~/.ssh/tessera_windows` and added it to the Apple keychain with `ssh-add --apple-use-keychain ~/.ssh/tessera_windows`.
-    - Initial public-key login test `ssh tessera-windows swift --version` failed with `Permission denied (publickey,password,keyboard-interactive)`. Likely Windows OpenSSH admin-account behavior: members of Administrators may need keys in `%ProgramData%\ssh\administrators_authorized_keys` rather than per-user `authorized_keys`.
-    - A fish one-liner using piped stdin into remote PowerShell was fragile; split the key install into `scp` plus Windows-side PowerShell commands instead.
-    - First Windows-side attempt accidentally combined `Add-Content` and `icacls` on one line, causing `Add-Content : A positional parameter cannot be found...`. Docs should show separate commands and use explicit `-Path`/`-Value` arguments.
-    - Public-key auth succeeded after copying `~/.ssh/tessera_windows.pub` into the VM, appending it to `C:\ProgramData\ssh\administrators_authorized_keys`, and setting permissions with `icacls ... /inheritance:r /grant Administrators:F /grant SYSTEM:F`.
-    - On macOS, `set -x TESSERA_WINDOWS_VM_SSH tessera-windows` followed by `just windows-utm check` succeeded and printed Swift 6.3.2 / aarch64 Windows MSVC.
 
+    - `just windows-utm check` failed with `Permission denied` because the recipe uses `ssh -o BatchMode=yes`, which intentionally disables password prompts. Need configure SSH public-key auth for the Windows account before the Just recipes can work unattended.
+
+    - Generated macOS key as `~/.ssh/tessera_windows` and added it to the Apple keychain with `ssh-add --apple-use-keychain ~/.ssh/tessera_windows`.
+
+    - Initial public-key login test `ssh tessera-windows swift --version` failed with `Permission denied (publickey,password,keyboard-interactive)`. Likely Windows OpenSSH admin-account behavior: members of Administrators may need keys in `%ProgramData%\ssh\administrators_authorized_keys` rather than per-user `authorized_keys`.
+
+    - A fish one-liner using piped stdin into remote PowerShell was fragile; split the key install into `scp` plus Windows-side PowerShell commands instead.
+
+    - First Windows-side attempt accidentally combined `Add-Content` and `icacls` on one line, causing `Add-Content : A positional parameter cannot be found...`. Docs should show separate commands and use explicit `-Path`/`-Value` arguments.
+
+    - Public-key auth succeeded after copying `~/.ssh/tessera_windows.pub` into the VM, appending it to `C:\ProgramData\ssh\administrators_authorized_keys`, and setting permissions with `icacls ... /inheritance:r /grant Administrators:F /grant SYSTEM:F`.
+
+    - On macOS, `set -x TESSERA_WINDOWS_VM_SSH tessera-windows` followed by `just windows-utm check` succeeded and printed Swift 6.3.2 / aarch64 Windows MSVC.
 - Open question discovered during clone step: the most common workflow may be that a macOS developer already has the repo cloned locally before provisioning the Windows VM. In that case, the preferred first-time VM bootstrap may be: get OpenSSH working first, then clone or sync from the local macOS repo rather than from github.com. Need to validate a better macOS-to-Windows sync loop after OpenSSH is enabled. Candidate approaches:
   - Use GitHub for committed branch integration only.
   - Add the Windows checkout/bare repo as an SSH git remote from macOS and push local branches directly to the VM.

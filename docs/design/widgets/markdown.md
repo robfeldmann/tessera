@@ -426,12 +426,12 @@ C  fg=warning bg=surface
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| Source string | Binding | `String` | app-owned display data, redeclared on every update (key D2); a change re-renders in full, and the widget keeps no copy |
-| Highlighter | Environment | `SyntaxHighlighter?` | read by fenced code through the [code view hook](code-view.md#syntax-highlighter-hook) (key M3); none draws plain |
-| Readable width | Environment | cells | caps the prose blocks; 72 by default |
-| Rendered layout | derived | rendered blocks | recomputed each layout pass from the source and width; never stored (key D10) |
+| State           | Owner       | Type                 | Reset or clamp rule                                                                                                    |
+| --------------- | ----------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Source string   | Binding     | `String`             | app-owned display data, redeclared on every update (key D2); a change re-renders in full, and the widget keeps no copy |
+| Highlighter     | Environment | `SyntaxHighlighter?` | read by fenced code through the [code view hook](code-view.md#syntax-highlighter-hook) (key M3); none draws plain      |
+| Readable width  | Environment | cells                | caps the prose blocks; 72 by default                                                                                   |
+| Rendered layout | derived     | rendered blocks      | recomputed each layout pass from the source and width; never stored (key D10)                                          |
 
 No streaming output in 1.0 (owner decision, 2026-10-10): a changed source string re-renders in full. omp2's `reveal` and `partial` props are post-1.0 (key L6).
 
@@ -447,18 +447,18 @@ Schema: [README](../../design.md#mouse-table). None. Markdown takes no pointer i
 
 Schema: [README](../../design.md#sizing-table). Prose blocks (paragraphs, headings, list items, quotes) sit under a `.readableWidth()` maximum: their width is `min(proposal, readableWidth)`. Fenced code and pipe tables are not capped and may extend to the proposal (owner decision, 2026-10-18). Markdown's width is its widest block, and every block is leading-aligned. Height is the sum of the rendered blocks at those widths: with a nil or unbounded height every row shows. A finite height is a row budget ([Text](../primitives/text.md#row-budget)): rows past it are not drawn, and when a text row is the last visible one it is re-laid as the rest of its source line and ends in `…`. A code or table row at the cut clips with no mark (non-text geometry). There is no minimum width (owner decision, 2026-10-10); see Minimum. Rows use the Anatomy block as the fixture unless the proposal names another state's block. Broken words follow [Text](../primitives/text.md#wrapping): a word wider than the width, such as a URL, breaks between grapheme clusters and is never clipped.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 69x8 | A nil width proposes the 72-cell readable width to prose and reports the widest row (69); height is every row (owner decision, 2026-10-18) |
-| 72 x nil (tight) | 72x8 | Tight: prose wraps at 72 and the height is every row |
-| 80 x nil | 72x8 | Prose capped at 72, leading-aligned; same wrapped rows as Anatomy |
-| 100 x nil (over-maximum) | 72x8 | Prose capped at 72; it does not fill the proposal and the wrapped rows are the same as at 72 |
-| 100 x nil (Fenced code) | 100x7 | Fenced code fixture. The paragraph is capped at 72; the code block is not capped and fills the proposal, as CodeView fills an over-maximum proposal, so a code line up to 98 cells after its two-column indent shows whole; both start at c0 and the width is the widest block |
-| 100 x nil (Pipe table) | 31x9 | Pipe table fixture. The table is not capped by the readable width and draws at its natural 31 columns, as in the Pipe table state; a table wider than 72 extends to its natural width, up to 100 |
-| 40 x nil | 40x11 | Under the cap the column is the proposal; paragraphs re-wrap to 11 rows (Mobile) |
-| 12 x nil (under-minimum) | 12x24 | Width = proposal. Rows: heading 2, spacer, paragraph 12 (the 31-cell URL breaks between grapheme clusters, never clipped), spacer, heading 1, spacer, paragraph 6 (owner decisions, 2026-10-10 and 2026-10-18) |
-| 72 x 3 (fixed height) | 72x3 | Three-row budget: heading, spacer, and the first paragraph row re-laid as its whole source line cut at 71 cells plus `…` |
-| 24 x nil (Wrapped items) | 24x7 | Wrapped items fixture: items and quotes wrap with hanging indents and repeated rails at the 24-cell proposal; height is every row |
+| Proposal                 | Result | Rule                                                                                                                                                                                                                                                                           |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| nil x nil                | 69x8   | A nil width proposes the 72-cell readable width to prose and reports the widest row (69); height is every row (owner decision, 2026-10-18)                                                                                                                                     |
+| 72 x nil (tight)         | 72x8   | Tight: prose wraps at 72 and the height is every row                                                                                                                                                                                                                           |
+| 80 x nil                 | 72x8   | Prose capped at 72, leading-aligned; same wrapped rows as Anatomy                                                                                                                                                                                                              |
+| 100 x nil (over-maximum) | 72x8   | Prose capped at 72; it does not fill the proposal and the wrapped rows are the same as at 72                                                                                                                                                                                   |
+| 100 x nil (Fenced code)  | 100x7  | Fenced code fixture. The paragraph is capped at 72; the code block is not capped and fills the proposal, as CodeView fills an over-maximum proposal, so a code line up to 98 cells after its two-column indent shows whole; both start at c0 and the width is the widest block |
+| 100 x nil (Pipe table)   | 31x9   | Pipe table fixture. The table is not capped by the readable width and draws at its natural 31 columns, as in the Pipe table state; a table wider than 72 extends to its natural width, up to 100                                                                               |
+| 40 x nil                 | 40x11  | Under the cap the column is the proposal; paragraphs re-wrap to 11 rows (Mobile)                                                                                                                                                                                               |
+| 12 x nil (under-minimum) | 12x24  | Width = proposal. Rows: heading 2, spacer, paragraph 12 (the 31-cell URL breaks between grapheme clusters, never clipped), spacer, heading 1, spacer, paragraph 6 (owner decisions, 2026-10-10 and 2026-10-18)                                                                 |
+| 72 x 3 (fixed height)    | 72x3   | Three-row budget: heading, spacer, and the first paragraph row re-laid as its whole source line cut at 71 cells plus `…`                                                                                                                                                       |
+| 24 x nil (Wrapped items) | 24x7   | Wrapped items fixture: items and quotes wrap with hanging indents and repeated rails at the 24-cell proposal; height is every row                                                                                                                                              |
 
 The `12 x nil` count holds whichever row the URL starts on and whether its last fragment shares a row with the next word: text.md does not say either, and at 12 columns both readings give the paragraph 12 rows.
 

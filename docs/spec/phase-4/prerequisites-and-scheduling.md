@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Prerequisites and scheduling"
+description: Prerequisites and scheduling
 ---
 
 # Prerequisites and scheduling

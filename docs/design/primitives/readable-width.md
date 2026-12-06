@@ -57,11 +57,11 @@ Applying `.readableWidth()` to each child instead would cap each one separately,
 
 ## Variants
 
-| Configuration | Behavior |
-| --- | --- |
-| `.readableWidth()` | `.frame(maxWidth: readableWidth)` with the environment's value: caps the child's width proposal and reports the child's width. |
-| `.environment(\.readableWidth, n)` | Sets the cap for a subtree; nearest ancestor wins, and nested `.readableWidth()` modifiers in that subtree all use `n`. |
-| `readableWidth` below 1 | Rejected: the modifier traps before layout, like Frame's invalid bounds. |
+| Configuration                      | Behavior                                                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `.readableWidth()`                 | `.frame(maxWidth: readableWidth)` with the environment's value: caps the child's width proposal and reports the child's width. |
+| `.environment(\.readableWidth, n)` | Sets the cap for a subtree; nearest ancestor wins, and nested `.readableWidth()` modifiers in that subtree all use `n`.        |
+| `readableWidth` below 1            | Rejected: the modifier traps before layout, like Frame's invalid bounds.                                                       |
 
 Behavior, in cells throughout:
 
@@ -76,18 +76,18 @@ Behavior, in cells throughout:
 
 Schema: [README](../../design.md#sizing-table). `p` is the 263-cell paragraph from Anatomy; the default `readableWidth` is 72 unless a row says otherwise.
 
-| Configuration and proposal | Result | Rule |
-| --- | --- | --- |
-| `Text(p).readableWidth()`, nil x nil | 71x4 | A nil width proposes the 72-cell readable width; the paragraph wraps at 72 and reports its widest row. |
-| `Text(p).readableWidth()`, 72xnil | 71x4 | Tight: a proposal equal to the cap reaches the child unchanged; the modifier has no effect. |
-| `Text(p).readableWidth()`, 40xnil | 40x7 | Under the cap: the 40-cell proposal reaches the child unchanged and the paragraph wraps at 40. |
-| `Text(p).readableWidth()`, 100xnil | 71x4 | Over the cap: the child is proposed 72 cells; the modifier reports 71 and does not fill the 100. |
-| `Text(p).readableWidth().frame(width: 100, alignment: .top)`, 100xnil | 100x4 | The outer Frame, not the modifier, centres the 71-cell view at c14-c84; odd slack gives the trailing side 15 cells. |
-| `Text("Hi").readableWidth()`, 100xnil | 2x1 | A child narrower than the cap is not stretched. |
-| `Text(p).readableWidth()`, 100x2 | 72x2 | The height passes through as a two-row budget; the last visible row is cut to 72 cells and ends in the mark. |
-| `Text(p).readableWidth()`, 200x50 | 71x4 | Extra height never stretches the child, and extra width is the parent's space. |
-| `Text(p).readableWidth()`, 0xnil | 0x1 | A zero width reaches the child unchanged; the child reports what a zero width gives it. |
-| `.environment(\.readableWidth, 40)` above, `Text(p).readableWidth()`, 100xnil | 40x7 | The subtree's 40-cell value caps the proposal at 40. |
+| Configuration and proposal                                                    | Result | Rule                                                                                                                |
+| ----------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------- |
+| `Text(p).readableWidth()`, nil x nil                                          | 71x4   | A nil width proposes the 72-cell readable width; the paragraph wraps at 72 and reports its widest row.              |
+| `Text(p).readableWidth()`, 72xnil                                             | 71x4   | Tight: a proposal equal to the cap reaches the child unchanged; the modifier has no effect.                         |
+| `Text(p).readableWidth()`, 40xnil                                             | 40x7   | Under the cap: the 40-cell proposal reaches the child unchanged and the paragraph wraps at 40.                      |
+| `Text(p).readableWidth()`, 100xnil                                            | 71x4   | Over the cap: the child is proposed 72 cells; the modifier reports 71 and does not fill the 100.                    |
+| `Text(p).readableWidth().frame(width: 100, alignment: .top)`, 100xnil         | 100x4  | The outer Frame, not the modifier, centres the 71-cell view at c14-c84; odd slack gives the trailing side 15 cells. |
+| `Text("Hi").readableWidth()`, 100xnil                                         | 2x1    | A child narrower than the cap is not stretched.                                                                     |
+| `Text(p).readableWidth()`, 100x2                                              | 72x2   | The height passes through as a two-row budget; the last visible row is cut to 72 cells and ends in the mark.        |
+| `Text(p).readableWidth()`, 200x50                                             | 71x4   | Extra height never stretches the child, and extra width is the parent's space.                                      |
+| `Text(p).readableWidth()`, 0xnil                                              | 0x1    | A zero width reaches the child unchanged; the child reports what a zero width gives it.                             |
+| `.environment(\.readableWidth, 40)` above, `Text(p).readableWidth()`, 100xnil | 40x7   | The subtree's 40-cell value caps the proposal at 40.                                                                |
 
 ## Environment
 

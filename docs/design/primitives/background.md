@@ -12,11 +12,7 @@ status: ready
 - Ratatui `Clear`: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/clear.rs` intersects the requested rectangle with the buffer before each bounded write. Background copies that clipping discipline, but does not reset cells or clear terminal-global state.
 - Tessera [ZStack](z-stack.md) supplies the shared alignment vocabulary, explicit clipping, and ordered layer composition. Background reverses the visible layer order while keeping the primary child as the sole size owner.
 - Tessera [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md) establishes the view-builder API and its relationship to style modifiers.
-- omp2 has no background component; the [translation key](../translation-key.md#coverage) maps its `bg`, `on`, and `bleed` attributes ([vocab][omp2-bg-attrs], [bleed][omp2-bleed]), which `Cached` paints as chrome across a component's rectangle, inside its border unless `bleed` is set ([background fill][omp2-bg-fill]). A colour fill is the [style modifiers](style-modifiers.md) `.background(Color)` (key B6), and `bleed` is modifier order (key B5): `.border().background { … }` lays the background under the ring, and `.background { … }.border()` only inside it. Copy chrome as a wrapper node around the content (key G3). Reject `bg` gradient ramps (key B13) and the `paints_background` opt-out: a view without a background simply has no wrapper.
-
-[omp2-bg-attrs]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L75-L78
-[omp2-bleed]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L47-L48
-[omp2-bg-fill]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1078-L1103
+- omp2 has no background component; the [translation key](../translation-key.md#coverage) maps its `bg`, `on`, and `bleed` attributes ([vocab](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L75-L78), [bleed](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L47-L48)), which `Cached` paints as chrome across a component's rectangle, inside its border unless `bleed` is set ([background fill](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1078-L1103)). A colour fill is the [style modifiers](style-modifiers.md) `.background(Color)` (key B6), and `bleed` is modifier order (key B5): `.border().background { … }` lays the background under the ring, and `.background { … }.border()` only inside it. Copy chrome as a wrapper node around the content (key G3). Reject `bg` gradient ramps (key B13) and the `paints_background` opt-out: a view without a background simply has no wrapper.
 
 ## Anatomy
 
@@ -119,13 +115,13 @@ extension View {
 
 The first four rows use a primary fixture with ideal `4x2`; its background fixture declares an oversized `9x4` layer. The zero-area row uses a zero-area primary. In every row, the primary child is the only measurement owner and the background never enlarges the result.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 4x2 | The primary child's ideal is the wrapper's unconstrained ideal. |
-| 4x2 | 4x2 | The tight proposal is resolved by the primary child alone. |
-| 2x1 | 4x2 | The primary retains its noncompressible minimum; a parent may clip. |
-| 8x6 | 4x2 | Extra proposal does not make either layer grow. |
-| 0x0 (zero-area primary) | 0x0 | No primary bounds exist, so the background has no drawable bounds. |
+| Proposal                | Result | Rule                                                                |
+| ----------------------- | ------ | ------------------------------------------------------------------- |
+| nil x nil               | 4x2    | The primary child's ideal is the wrapper's unconstrained ideal.     |
+| 4x2                     | 4x2    | The tight proposal is resolved by the primary child alone.          |
+| 2x1                     | 4x2    | The primary retains its noncompressible minimum; a parent may clip. |
+| 8x6                     | 4x2    | Extra proposal does not make either layer grow.                     |
+| 0x0 (zero-area primary) | 0x0    | No primary bounds exist, so the background has no drawable bounds.  |
 
 After primary measurement resolves, the wrapper proposes those final primary bounds to the background and intersects all of its writes with those bounds. It then paints the background first and the primary second. A background layer can be larger, smaller, opaque, or sparse; none of those properties changes the primary child's reported size.
 

@@ -224,23 +224,23 @@ None. The legend takes no pointer input.
 
 Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so both rows are `derived` and nothing is mirrored into `NodeState` (key ownership rule 4; key E8).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| bindings | derived | key, description, and priority from the focused chain's declarations | recomputed on every focus change and render; never stored |
-| entries | derived | the bindings that fit, in declared order | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+| State    | Owner   | Type                                                                 | Reset or clamp rule                                                                            |
+| -------- | ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| bindings | derived | key, description, and priority from the focused chain's declarations | recomputed on every focus change and render; never stored                                      |
+| entries  | derived | the bindings that fit, in declared order                             | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
 
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 54x1 | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived). |
-| 54 x nil (tight) | 54x1 | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width. |
-| 40 x nil | 33x1 | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)). |
-| 20 x nil | 20x1 | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut. |
-| 19 x nil (under-minimum) | 0x0 | Below the 20-cell floor the legend draws nothing (owner decision, 2026-10-10). |
-| 80x1 (over-maximum) | 54x1 | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10). |
+| Proposal                 | Result | Rule                                                                                                                                    |
+| ------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                   |
+| 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                           |
+| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)). |
+| 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                   |
+| 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend draws nothing (owner decision, 2026-10-10).                                                          |
+| 80x1 (over-maximum)      | 54x1   | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10).                              |
 
 ## Environment
 

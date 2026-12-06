@@ -136,13 +136,13 @@ Picker renders from `EnvironmentValues.isFocused` and handles keys only when `Re
 
 ## Presentations
 
-| Presentation | Swift value | Shape | Height |
-| --- | --- | --- | --- |
-| Inline cycling row | default | one row, chevrons, value slot | 1, plus the title's rows when it stacks |
-| Radio group | `.pickerStyle(.radioGroup)` | horizontal chips, wrapped onto more rows | wrapped rows, plus the title's rows when it stacks |
-| Segmented control | `.pickerStyle(.segmented)` | one row of segments, icon-only fallback | 1, plus the title's rows when it stacks |
-| Menu | `.pickerStyle(.menu)` | in-place option list with cursor; custom row when supplied | title row plus option rows |
-| Menu in a host row | `.pickerStyle(.menu)` inside a host row | the value and `▾` when closed; the open list draws below the row | the value's rows when closed (1 while it fits) |
+| Presentation       | Swift value                             | Shape                                                            | Height                                             |
+| ------------------ | --------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
+| Inline cycling row | default                                 | one row, chevrons, value slot                                    | 1, plus the title's rows when it stacks            |
+| Radio group        | `.pickerStyle(.radioGroup)`             | horizontal chips, wrapped onto more rows                         | wrapped rows, plus the title's rows when it stacks |
+| Segmented control  | `.pickerStyle(.segmented)`              | one row of segments, icon-only fallback                          | 1, plus the title's rows when it stacks            |
+| Menu               | `.pickerStyle(.menu)`                   | in-place option list with cursor; custom row when supplied       | title row plus option rows                         |
+| Menu in a host row | `.pickerStyle(.menu)` inside a host row | the value and `▾` when closed; the open list draws below the row | the value's rows when closed (1 while it fits)     |
 
 Multi-select presentations are [MultiPicker's](multi-picker.md#presentations).
 
@@ -876,62 +876,62 @@ Each presentation owns its own state. Picker retains no business data in any pre
 
 ### Inline cycling row
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Binding<Selection>` | App-owned source of truth. Picker writes only a supplied option after an enabled interior cycle or a first cycle from an absent value; an external replacement is authoritative. |
-| is enabled | Environment | `Bool` | Read on every reconciliation. `false` removes Picker from the focusable list and prevents activation without changing `selection`. |
-| semantic Styles | Environment | `primary`, `focus`, and `disabled` full `Style` values | Read on every render; the resolved row Style is primary when enabled and unfocused, focus when focused, and disabled when disabled. |
-| option count | derived | `Int` | Recomputed from the current app-supplied option set on every reconciliation; clamps to `0...Int.max` and never changes the set. |
-| selected option index | derived | `Int?` | Recompute by searching the current option set on every reconciliation. It is `nil` when the set is empty or `selection` is absent; Picker shows the placeholder and does not write the binding. Otherwise it is in `0...(option count - 1)`. |
-| is focused | Environment | `Bool` | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Picker reads it during rendering and checks `ResponderContext.isFocused` for events. |
-| value slot geometry and truncation | derived | `TerminalSize` and rendered grapheme range | Recomputed from the final one-row allocation on every layout; clamp to the value slot, tail-truncate at grapheme boundaries with `truncation.mark`, and never increase height. |
-| title layout | derived | beside or stacked | Recomputed on every layout by [`ViewThatFits`](../primitives/view-that-fits.md) (key G10): the title sits before the row, in `secondary` with one gap cell, when the row's natural width fits after it; otherwise it stacks above the row. Never stored. The radio group and segmented control lay out their title the same way (owner decision, 2026-10-18). |
-| labels hidden | Environment | `Bool` | Set by `.labelsHidden()` on the Picker or an ancestor; read on every layout. `true` draws no title in any presentation; the title stays the accessible name. |
+| State                              | Owner       | Type                                                   | Reset or clamp rule                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------- | ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection                          | Binding     | `Binding<Selection>`                                   | App-owned source of truth. Picker writes only a supplied option after an enabled interior cycle or a first cycle from an absent value; an external replacement is authoritative.                                                                                                                                                                              |
+| is enabled                         | Environment | `Bool`                                                 | Read on every reconciliation. `false` removes Picker from the focusable list and prevents activation without changing `selection`.                                                                                                                                                                                                                            |
+| semantic Styles                    | Environment | `primary`, `focus`, and `disabled` full `Style` values | Read on every render; the resolved row Style is primary when enabled and unfocused, focus when focused, and disabled when disabled.                                                                                                                                                                                                                           |
+| option count                       | derived     | `Int`                                                  | Recomputed from the current app-supplied option set on every reconciliation; clamps to `0...Int.max` and never changes the set.                                                                                                                                                                                                                               |
+| selected option index              | derived     | `Int?`                                                 | Recompute by searching the current option set on every reconciliation. It is `nil` when the set is empty or `selection` is absent; Picker shows the placeholder and does not write the binding. Otherwise it is in `0...(option count - 1)`.                                                                                                                  |
+| is focused                         | Environment | `Bool`                                                 | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Picker reads it during rendering and checks `ResponderContext.isFocused` for events.                                                                                                                                                                                 |
+| value slot geometry and truncation | derived     | `TerminalSize` and rendered grapheme range             | Recomputed from the final one-row allocation on every layout; clamp to the value slot, tail-truncate at grapheme boundaries with `truncation.mark`, and never increase height.                                                                                                                                                                                |
+| title layout                       | derived     | beside or stacked                                      | Recomputed on every layout by [`ViewThatFits`](../primitives/view-that-fits.md) (key G10): the title sits before the row, in `secondary` with one gap cell, when the row's natural width fits after it; otherwise it stacks above the row. Never stored. The radio group and segmented control lay out their title the same way (owner decision, 2026-10-18). |
+| labels hidden                      | Environment | `Bool`                                                 | Set by `.labelsHidden()` on the Picker or an ancestor; read on every layout. `true` draws no title in any presentation; the title stays the accessible name.                                                                                                                                                                                                  |
 
 The title, option set, and label builder are immutable widget configuration, not retained business state. The inline cycling row has no expanded presentation, so it needs no open or reveal `NodeState`.
 
 ### Radio group
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Binding<Selection>` | App-owned. Picker writes only a supplied option after a Left, Right, or chip click. From an absent value, Left or Right selects the first option. |
-| selected option index | derived | `Int?` | Recomputed from `selection` on every reconciliation; `nil` when the value is absent, and the group shows no pill. |
-| cursor index | NodeState | `Int` | Position, not data (key D3). Keyboard position of the `❯` prefix while focused. Starts on the chosen option, or on 0 when the value is absent, without choosing it (owner decision, 2026-10-10); that start is its reset rule (key D9). Clamped on every reconciliation; not written to `selection`. |
-| wrapped layout | derived | rows of chip indices | Recomputed from the final allocated width on every layout by [Flow](../primitives/flow.md) (key G6). A chip starts a new row when it would exceed the width; wrapped rows indent three cells under the first chip. Chips are chrome, one row each; a chip wider than the row tail-truncates. Never clips. |
-| is focused | Environment | `Bool` | Controls the `❯` cursor prefix and the active underline, which are drawn only while focused; there is no hover treatment in 1.0 (key F4). Events are checked through `ResponderContext.isFocused`. |
+| State                 | Owner       | Type                 | Reset or clamp rule                                                                                                                                                                                                                                                                                       |
+| --------------------- | ----------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection             | Binding     | `Binding<Selection>` | App-owned. Picker writes only a supplied option after a Left, Right, or chip click. From an absent value, Left or Right selects the first option.                                                                                                                                                         |
+| selected option index | derived     | `Int?`               | Recomputed from `selection` on every reconciliation; `nil` when the value is absent, and the group shows no pill.                                                                                                                                                                                         |
+| cursor index          | NodeState   | `Int`                | Position, not data (key D3). Keyboard position of the `❯` prefix while focused. Starts on the chosen option, or on 0 when the value is absent, without choosing it (owner decision, 2026-10-10); that start is its reset rule (key D9). Clamped on every reconciliation; not written to `selection`.      |
+| wrapped layout        | derived     | rows of chip indices | Recomputed from the final allocated width on every layout by [Flow](../primitives/flow.md) (key G6). A chip starts a new row when it would exceed the width; wrapped rows indent three cells under the first chip. Chips are chrome, one row each; a chip wider than the row tail-truncates. Never clips. |
+| is focused            | Environment | `Bool`               | Controls the `❯` cursor prefix and the active underline, which are drawn only while focused; there is no hover treatment in 1.0 (key F4). Events are checked through `ResponderContext.isFocused`.                                                                                                        |
 
 ### Menu
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Binding<Selection>` | App-owned (key D1); a commit writes it (key C6). Picker writes only on Enter, Space, a digit, or a click that commits an option, or on Enter that ends custom editing with a value `customOption` accepts. |
-| chosen option | derived | `Int?` | Recomputed from `selection`; the matching row shows `◉` in `accent`. `nil` when the value is absent; no row is marked. With `customOption`, a value that matches no option is a custom value: the custom row is marked and shows it through `content`. A custom value equal to an option marks that option and adds no row. |
-| cursor index | NodeState | `Int` | Keyboard position within the list, not business data and not written to `selection` (key D3). Clamped to `0...(option count - 1)` on every reconciliation. Starts on the chosen option, or on the first option when the value is absent (owner decision, 2026-10-10); that start is its reset rule (key D9). |
-| editing | NodeState | `Bool` | Interaction in flight (key D7). `true` after Enter or Space chooses the custom row. Ends on Enter with an accepted value or on Escape; a draft `customOption` rejects (`nil`) leaves it `true`. Reset to `false` when the custom row is removed. The custom row exists only when the initializer received `customOption`; without it `editing` is always `false` (owner decision, 2026-10-18). |
-| draft text | NodeState | `String` | An uncommitted draft (key D8): losing it loses unfinished input, never a committed value. Accepts typed text only while editing. Enter passes a nonempty draft to `customOption`; an accepted value is written to `selection`, a `nil` result keeps the draft and editing, and an empty draft ends editing and leaves `selection` unchanged. Escape clears the draft; a committed value stays (owner decision, 2026-10-10). The row shows the committed value through `content` when it is chosen. |
-| scroll offset | NodeState | `Int` | Rows above the viewport (owner decision, 2026-10-18); no binding owns it (key D4). Clamped to `0...max(0, content rows - visible rows)` on every reconciliation and after a width change re-wraps the options; then reveal re-applies to the cursor option, changing the offset by the fewest rows that show every row of it (an option taller than the viewport aligns its first row with the top). PgUp and PgDn move it by `V` rows (the visible rows) and the cursor by the same rows, so the cursor keeps its screen row (owner decision, 2026-10-23). |
-| option heights | derived | `[Int]` | A layout cache, never stored (key D10). Each option is measured at the content width with a nil height and re-measured on every width change; content extent is their sum. The title row is outside the scrolling region. |
-| description layout | derived | aligned or own rows | Recomputed per menu on every layout by [`ViewThatFits`](../primitives/view-that-fits.md) (key G10): aligned when every description fits whole in the cells after the column, otherwise own rows for every description (owner decision, 2026-10-18). Never stored. |
-| is focused | Environment | `Bool` | Gates every key in the key table; the cursor prefix is drawn while focused. |
+| State              | Owner       | Type                 | Reset or clamp rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ----------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| selection          | Binding     | `Binding<Selection>` | App-owned (key D1); a commit writes it (key C6). Picker writes only on Enter, Space, a digit, or a click that commits an option, or on Enter that ends custom editing with a value `customOption` accepts.                                                                                                                                                                                                                                                                                                                                                  |
+| chosen option      | derived     | `Int?`               | Recomputed from `selection`; the matching row shows `◉` in `accent`. `nil` when the value is absent; no row is marked. With `customOption`, a value that matches no option is a custom value: the custom row is marked and shows it through `content`. A custom value equal to an option marks that option and adds no row.                                                                                                                                                                                                                                 |
+| cursor index       | NodeState   | `Int`                | Keyboard position within the list, not business data and not written to `selection` (key D3). Clamped to `0...(option count - 1)` on every reconciliation. Starts on the chosen option, or on the first option when the value is absent (owner decision, 2026-10-10); that start is its reset rule (key D9).                                                                                                                                                                                                                                                |
+| editing            | NodeState   | `Bool`               | Interaction in flight (key D7). `true` after Enter or Space chooses the custom row. Ends on Enter with an accepted value or on Escape; a draft `customOption` rejects (`nil`) leaves it `true`. Reset to `false` when the custom row is removed. The custom row exists only when the initializer received `customOption`; without it `editing` is always `false` (owner decision, 2026-10-18).                                                                                                                                                              |
+| draft text         | NodeState   | `String`             | An uncommitted draft (key D8): losing it loses unfinished input, never a committed value. Accepts typed text only while editing. Enter passes a nonempty draft to `customOption`; an accepted value is written to `selection`, a `nil` result keeps the draft and editing, and an empty draft ends editing and leaves `selection` unchanged. Escape clears the draft; a committed value stays (owner decision, 2026-10-10). The row shows the committed value through `content` when it is chosen.                                                          |
+| scroll offset      | NodeState   | `Int`                | Rows above the viewport (owner decision, 2026-10-18); no binding owns it (key D4). Clamped to `0...max(0, content rows - visible rows)` on every reconciliation and after a width change re-wraps the options; then reveal re-applies to the cursor option, changing the offset by the fewest rows that show every row of it (an option taller than the viewport aligns its first row with the top). PgUp and PgDn move it by `V` rows (the visible rows) and the cursor by the same rows, so the cursor keeps its screen row (owner decision, 2026-10-23). |
+| option heights     | derived     | `[Int]`              | A layout cache, never stored (key D10). Each option is measured at the content width with a nil height and re-measured on every width change; content extent is their sum. The title row is outside the scrolling region.                                                                                                                                                                                                                                                                                                                                   |
+| description layout | derived     | aligned or own rows  | Recomputed per menu on every layout by [`ViewThatFits`](../primitives/view-that-fits.md) (key G10): aligned when every description fits whole in the cells after the column, otherwise own rows for every description (owner decision, 2026-10-18). Never stored.                                                                                                                                                                                                                                                                                           |
+| is focused         | Environment | `Bool`               | Gates every key in the key table; the cursor prefix is drawn while focused.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Segmented control
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| selection | Binding | `Binding<Selection>` | App-owned. Picker writes only after Left, Right, or a segment click. |
-| selected option index | derived | `Int?` | Recomputed from `selection`; `nil` when the value is absent, and no segment is active. |
-| label presentation | derived | per-segment icon, label, or both | Recomputed from the final width on every layout: first the longest label tail-truncates to two characters plus `truncation.mark`; below that floor every segment is icon-only. Never changes `selection`. |
-| segment widths | derived | cells per segment | Recomputed on every layout as icon width, one padding cell on each side, and label width (when shown). A Nerd Font icon is two cells, the glyph and its gap; a Unicode icon is one cell plus one gap cell ([Nerd Font cells](../tokens.md#nerd-font-cells)). A segment with no icon and no room keeps `truncation.mark`. |
-| is focused | Environment | `Bool` | While focused, unselected labels brighten from `secondary` to `primary`; under `NO_COLOR` the same brightening shows as dim to default, and the selected segment, reverse and bold, also underlines (owner decision, 2026-10-19). Events are checked through `ResponderContext.isFocused`. |
+| State                 | Owner       | Type                             | Reset or clamp rule                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| selection             | Binding     | `Binding<Selection>`             | App-owned. Picker writes only after Left, Right, or a segment click.                                                                                                                                                                                                                                                     |
+| selected option index | derived     | `Int?`                           | Recomputed from `selection`; `nil` when the value is absent, and no segment is active.                                                                                                                                                                                                                                   |
+| label presentation    | derived     | per-segment icon, label, or both | Recomputed from the final width on every layout: first the longest label tail-truncates to two characters plus `truncation.mark`; below that floor every segment is icon-only. Never changes `selection`.                                                                                                                |
+| segment widths        | derived     | cells per segment                | Recomputed on every layout as icon width, one padding cell on each side, and label width (when shown). A Nerd Font icon is two cells, the glyph and its gap; a Unicode icon is one cell plus one gap cell ([Nerd Font cells](../tokens.md#nerd-font-cells)). A segment with no icon and no room keeps `truncation.mark`. |
+| is focused            | Environment | `Bool`                           | While focused, unselected labels brighten from `secondary` to `primary`; under `NO_COLOR` the same brightening shows as dim to default, and the selected segment, reverse and bold, also underlines (owner decision, 2026-10-19). Events are checked through `ResponderContext.isFocused`.                               |
 
 ### Menu in a host row
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| open | NodeState | `Bool` | Interaction in flight (key D7). Set by Enter, Space, or a click on the closed row. Cleared without committing by Escape, focus loss, or a click outside; cleared by Enter that commits and by a click on the row while open. |
-| cursor index | NodeState | `Int` | Position, not data (key D3). Starts on the chosen option when opened, or on the first option when none is chosen (key D9). Clamped on every reconciliation. |
-| summary | derived | `String` | The chosen label, or `—` when absent. Content (owner decision, 2026-10-18): it wraps at word boundaries under the value column, and `▾` follows its last word. The host decides the row count; a host that fixes one row gets a marked cut, `…` with `▾` kept. |
-| is focused | Environment | `Bool` | Focus loss closes an open list. A disabled row is absent from focus and cannot open. |
+| State        | Owner       | Type     | Reset or clamp rule                                                                                                                                                                                                                                            |
+| ------------ | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| open         | NodeState   | `Bool`   | Interaction in flight (key D7). Set by Enter, Space, or a click on the closed row. Cleared without committing by Escape, focus loss, or a click outside; cleared by Enter that commits and by a click on the row while open.                                   |
+| cursor index | NodeState   | `Int`    | Position, not data (key D3). Starts on the chosen option when opened, or on the first option when none is chosen (key D9). Clamped on every reconciliation.                                                                                                    |
+| summary      | derived     | `String` | The chosen label, or `—` when absent. Content (owner decision, 2026-10-18): it wraps at word boundaries under the value column, and `▾` follows its last word. The host decides the row count; a host that fixes one row gets a marked cut, `…` with `▾` kept. |
+| is focused   | Environment | `Bool`   | Focus loss closes an open list. A disabled row is absent from focus and cannot open.                                                                                                                                                                           |
 
 The multi-select host row state is in [MultiPicker](multi-picker.md#state-model).
 
@@ -939,62 +939,62 @@ The multi-select host row state is in [MultiPicker](multi-picker.md#state-model)
 
 ### Inline cycling row
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Right | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Down | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Left | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Up | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Right | focused and is enabled and selected option index is below option count minus one | advances `selection` to the next supplied option via binding | yes |
-| Down | focused and is enabled and selected option index is below option count minus one | advances `selection` to the next supplied option via binding | yes |
-| Left | focused and is enabled and selected option index is above zero | moves `selection` to the previous supplied option via binding | yes |
-| Up | focused and is enabled and selected option index is above zero | moves `selection` to the previous supplied option via binding | yes |
-| Right | focused and is enabled and selected option index equals option count minus one | leaves `selection` unchanged at the last option | no |
-| Down | focused and is enabled and selected option index equals option count minus one | leaves `selection` unchanged at the last option | no |
-| Left | focused and is enabled and selected option index equals zero | leaves `selection` unchanged at the first option | no |
-| Up | focused and is enabled and selected option index equals zero | leaves `selection` unchanged at the first option | no |
+| Key   | Precondition                                                                            | Effect                                                        | Consumed |
+| ----- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| Right | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding     | yes      |
+| Down  | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding     | yes      |
+| Left  | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding     | yes      |
+| Up    | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding     | yes      |
+| Right | focused and is enabled and selected option index is below option count minus one        | advances `selection` to the next supplied option via binding  | yes      |
+| Down  | focused and is enabled and selected option index is below option count minus one        | advances `selection` to the next supplied option via binding  | yes      |
+| Left  | focused and is enabled and selected option index is above zero                          | moves `selection` to the previous supplied option via binding | yes      |
+| Up    | focused and is enabled and selected option index is above zero                          | moves `selection` to the previous supplied option via binding | yes      |
+| Right | focused and is enabled and selected option index equals option count minus one          | leaves `selection` unchanged at the last option               | no       |
+| Down  | focused and is enabled and selected option index equals option count minus one          | leaves `selection` unchanged at the last option               | no       |
+| Left  | focused and is enabled and selected option index equals zero                            | leaves `selection` unchanged at the first option              | no       |
+| Up    | focused and is enabled and selected option index equals zero                            | leaves `selection` unchanged at the first option              | no       |
 
 No key handler exists when `option count` is zero, when Picker is disabled, or for keys not listed above. Those events bubble unchanged. Endpoint bubbling deliberately mirrors the boundary behavior of [ScrollView](scroll-view.md). The inline row does not cycle past its endpoints; the radio group and segmented control wrap around (see below).
 
 ### Radio group
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Right | focused and is enabled and option count is positive | advances `selection` to the next supplied option; the last option wraps to the first, across rows | yes |
-| Left | focused and is enabled and option count is positive | moves `selection` to the previous supplied option; the first option wraps to the last, across rows | yes |
-| Right | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Left | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Right, Left | focused and is enabled and option count is zero | no handler | no |
-| Up, Down | any | no handler; bubbles | no |
+| Key         | Precondition                                                                            | Effect                                                                                             | Consumed |
+| ----------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------- |
+| Right       | focused and is enabled and option count is positive                                     | advances `selection` to the next supplied option; the last option wraps to the first, across rows  | yes      |
+| Left        | focused and is enabled and option count is positive                                     | moves `selection` to the previous supplied option; the first option wraps to the last, across rows | yes      |
+| Right       | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding                                          | yes      |
+| Left        | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding                                          | yes      |
+| Right, Left | focused and is enabled and option count is zero                                         | no handler                                                                                         | no       |
+| Up, Down    | any                                                                                     | no handler; bubbles                                                                                | no       |
 
 Left and Right wrap modularly, as in omp2 radio (owner decision, 2026-10-10: wraparound is kept). A single-option group consumes Left and Right and leaves `selection` unchanged. An unfocused or disabled group returns Skip.
 
 ### Menu
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Up | focused and is enabled and option count is positive and not editing and cursor is below the first option | moves cursor to the previous option; `selection` unchanged | yes |
-| Up | focused and is enabled and option count is positive and not editing and cursor is on the first option | cursor unchanged; clamps without wrapping | no |
-| Down | focused and is enabled and option count is positive and not editing and cursor is above the last option | moves cursor to the next option; `selection` unchanged | yes |
-| Down | focused and is enabled and option count is positive and not editing and cursor is on the last option | cursor unchanged; clamps without wrapping | no |
-| PgUp | focused and is enabled and option count is positive and not editing | moves scroll offset up `V` rows, clamped to 0, and moves cursor up the same rows, to the option containing that row, clamped to the first option (the rest of the way to the first option when the offset stops at 0); `selection` unchanged | yes |
-| PgDn | focused and is enabled and option count is positive and not editing | moves scroll offset down `V` rows, clamped to the maximum, and moves cursor down the same rows, to the option containing that row, clamped to the last option (the rest of the way to the last option when the offset stops at its maximum); `selection` unchanged | yes |
-| Home | focused and is enabled and option count is positive and not editing | moves cursor to the first option; consumed even when the cursor is already there | yes |
-| End | focused and is enabled and option count is positive and not editing | moves cursor to the last option; consumed even when the cursor is already there | yes |
-| Enter | focused and is enabled and not editing and cursor is on an option other than the custom row | commits the cursor option via binding | yes |
-| Enter | focused and is enabled and not editing and cursor is on the custom row | chooses the custom row and starts editing; `selection` written on commit | yes |
-| Space | focused and is enabled and not editing and cursor is on an option other than the custom row | commits the cursor option via binding, as Enter does | yes |
-| Space | focused and is enabled and not editing and cursor is on the custom row | chooses the custom row and starts editing | yes |
-| Enter | editing | ends editing when `customOption` accepts the nonempty draft: the value is committed via binding. A `nil` result rejects the draft: editing continues and `selection` is unchanged. An empty draft ends editing and leaves `selection` unchanged | yes |
-| Esc | editing | ends editing and clears the draft text; `selection` unchanged by this key | yes |
-| Esc | focused and enabled and not editing and custom row is chosen | clears the draft text if any; the committed `selection` stays | yes |
-| Backspace, Ctrl-U, Ctrl-W, printable character | editing | edited by the shared text-editing core | yes |
-| any other key | editing | no effect; swallowed so the draft is not disturbed | yes |
-| any key | not focused, disabled, or option count is zero | no handler; bubbles | no |
-| Left, Right, other keys | focused and enabled and not editing | no handler; bubbles | no |
-| Esc | focused and enabled and not editing and custom row is not chosen | no handler; bubbles | no |
-| 1 to 9 | focused and is enabled and not editing and option count is at least N | commits the Nth option via binding, as Enter does; the custom row, if Nth, starts editing | yes |
-| 1 to 9 | focused and is enabled and not editing and option count is below N | no handler; bubbles | no |
+| Key                                            | Precondition                                                                                             | Effect                                                                                                                                                                                                                                                             | Consumed |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Up                                             | focused and is enabled and option count is positive and not editing and cursor is below the first option | moves cursor to the previous option; `selection` unchanged                                                                                                                                                                                                         | yes      |
+| Up                                             | focused and is enabled and option count is positive and not editing and cursor is on the first option    | cursor unchanged; clamps without wrapping                                                                                                                                                                                                                          | no       |
+| Down                                           | focused and is enabled and option count is positive and not editing and cursor is above the last option  | moves cursor to the next option; `selection` unchanged                                                                                                                                                                                                             | yes      |
+| Down                                           | focused and is enabled and option count is positive and not editing and cursor is on the last option     | cursor unchanged; clamps without wrapping                                                                                                                                                                                                                          | no       |
+| PgUp                                           | focused and is enabled and option count is positive and not editing                                      | moves scroll offset up `V` rows, clamped to 0, and moves cursor up the same rows, to the option containing that row, clamped to the first option (the rest of the way to the first option when the offset stops at 0); `selection` unchanged                       | yes      |
+| PgDn                                           | focused and is enabled and option count is positive and not editing                                      | moves scroll offset down `V` rows, clamped to the maximum, and moves cursor down the same rows, to the option containing that row, clamped to the last option (the rest of the way to the last option when the offset stops at its maximum); `selection` unchanged | yes      |
+| Home                                           | focused and is enabled and option count is positive and not editing                                      | moves cursor to the first option; consumed even when the cursor is already there                                                                                                                                                                                   | yes      |
+| End                                            | focused and is enabled and option count is positive and not editing                                      | moves cursor to the last option; consumed even when the cursor is already there                                                                                                                                                                                    | yes      |
+| Enter                                          | focused and is enabled and not editing and cursor is on an option other than the custom row              | commits the cursor option via binding                                                                                                                                                                                                                              | yes      |
+| Enter                                          | focused and is enabled and not editing and cursor is on the custom row                                   | chooses the custom row and starts editing; `selection` written on commit                                                                                                                                                                                           | yes      |
+| Space                                          | focused and is enabled and not editing and cursor is on an option other than the custom row              | commits the cursor option via binding, as Enter does                                                                                                                                                                                                               | yes      |
+| Space                                          | focused and is enabled and not editing and cursor is on the custom row                                   | chooses the custom row and starts editing                                                                                                                                                                                                                          | yes      |
+| Enter                                          | editing                                                                                                  | ends editing when `customOption` accepts the nonempty draft: the value is committed via binding. A `nil` result rejects the draft: editing continues and `selection` is unchanged. An empty draft ends editing and leaves `selection` unchanged                    | yes      |
+| Esc                                            | editing                                                                                                  | ends editing and clears the draft text; `selection` unchanged by this key                                                                                                                                                                                          | yes      |
+| Esc                                            | focused and enabled and not editing and custom row is chosen                                             | clears the draft text if any; the committed `selection` stays                                                                                                                                                                                                      | yes      |
+| Backspace, Ctrl-U, Ctrl-W, printable character | editing                                                                                                  | edited by the shared text-editing core                                                                                                                                                                                                                             | yes      |
+| any other key                                  | editing                                                                                                  | no effect; swallowed so the draft is not disturbed                                                                                                                                                                                                                 | yes      |
+| any key                                        | not focused, disabled, or option count is zero                                                           | no handler; bubbles                                                                                                                                                                                                                                                | no       |
+| Left, Right, other keys                        | focused and enabled and not editing                                                                      | no handler; bubbles                                                                                                                                                                                                                                                | no       |
+| Esc                                            | focused and enabled and not editing and custom row is not chosen                                         | no handler; bubbles                                                                                                                                                                                                                                                | no       |
+| 1 to 9                                         | focused and is enabled and not editing and option count is at least N                                    | commits the Nth option via binding, as Enter does; the custom row, if Nth, starts editing                                                                                                                                                                          | yes      |
+| 1 to 9                                         | focused and is enabled and not editing and option count is below N                                       | no handler; bubbles                                                                                                                                                                                                                                                | no       |
 
 Digits 1 to 9 pick the Nth option in display order (owner decision, 2026-10-11). Options past the ninth have no digit and are reached with the arrow or page keys. Digit labels are not drawn on rows, and [KeyLegend](key-legend.md) shows `1–9 choose` (owner decision, 2026-10-18). The custom row, when `customOption` is supplied, is the last option and counts toward the digits.
 
@@ -1004,14 +1004,14 @@ Multi-select keys live in [MultiPicker](multi-picker.md#key-table): there Space 
 
 ### Segmented control
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Right | focused and is enabled and option count is positive | advances `selection` to the next supplied option; the last option wraps to the first | yes |
-| Left | focused and is enabled and option count is positive | moves `selection` to the previous supplied option; the first option wraps to the last | yes |
-| Right | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Left | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding | yes |
-| Right, Left | focused and is enabled and option count is zero | no handler | no |
-| Up, Down | any | no handler; bubbles | no |
+| Key         | Precondition                                                                            | Effect                                                                                | Consumed |
+| ----------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------- |
+| Right       | focused and is enabled and option count is positive                                     | advances `selection` to the next supplied option; the last option wraps to the first  | yes      |
+| Left        | focused and is enabled and option count is positive                                     | moves `selection` to the previous supplied option; the first option wraps to the last | yes      |
+| Right       | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding                             | yes      |
+| Left        | focused and is enabled and option count is positive and selected option index is absent | sets `selection` to the first supplied option via binding                             | yes      |
+| Right, Left | focused and is enabled and option count is zero                                         | no handler                                                                            | no       |
+| Up, Down    | any                                                                                     | no handler; bubbles                                                                   | no       |
 
 These rows match the radio group's. From an absent value, Left or Right writes the first option, the rule [Open questions](#open-questions) resolves for every presentation.
 
@@ -1023,53 +1023,53 @@ These rows match the radio group's. From an absent value, Left or Right writes t
 
 `click` on the value slot follows the same non-wrapping rules as the keys below.
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | value slot | is enabled and option count is positive and selected option index is absent | installs this Picker's focus, then sets `selection` to the first supplied option via binding | yes |
-| click | value slot | is enabled and selected option index is below option count minus one | installs this Picker's focus, then advances `selection` to the next supplied option via binding | yes |
-| click | value slot | is enabled and selected option index equals option count minus one | installs this Picker's focus, leaves `selection` unchanged because the next option is unavailable | no |
-| click | value slot | not is enabled | leaves focus and `selection` unchanged | no |
-| click | previous chevron | always | does not install focus or change `selection`; the visual affordance is not independently clickable in 1.0 | no |
-| click | next chevron | always | does not install focus or change `selection`; the visual affordance is not independently clickable in 1.0 | no |
+| Event | Region           | Precondition                                                                | Effect                                                                                                    | Consumed |
+| ----- | ---------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| click | value slot       | is enabled and option count is positive and selected option index is absent | installs this Picker's focus, then sets `selection` to the first supplied option via binding              | yes      |
+| click | value slot       | is enabled and selected option index is below option count minus one        | installs this Picker's focus, then advances `selection` to the next supplied option via binding           | yes      |
+| click | value slot       | is enabled and selected option index equals option count minus one          | installs this Picker's focus, leaves `selection` unchanged because the next option is unavailable         | no       |
+| click | value slot       | not is enabled                                                              | leaves focus and `selection` unchanged                                                                    | no       |
+| click | previous chevron | always                                                                      | does not install focus or change `selection`; the visual affordance is not independently clickable in 1.0 | no       |
+| click | next chevron     | always                                                                      | does not install focus or change `selection`; the visual affordance is not independently clickable in 1.0 | no       |
 
 An enabled value-slot click deliberately follows the same non-wrapping next-direction rule as Right and Down. Pointer events outside the value slot have no Picker handler and bubble.
 
 ### Radio group
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | chip `i` | is enabled and `i` is below option count and `i` is not the selected index | installs this Picker's focus, then sets `selection` to option `i` via binding | yes |
-| click | chip `i` | is enabled and `i` is the selected index | installs this Picker's focus; leaves `selection` unchanged | yes |
-| click | chip `i` | `i` is at or above option count | no handler | no |
-| click | gutter, gaps, row ends | always | no handler; bubbles | no |
-| click | any | not is enabled | leaves focus and `selection` unchanged | no |
-| wheel-*, other mouse | any | always | no handler; bubbles | no |
+| Event                | Region                 | Precondition                                                               | Effect                                                                        | Consumed |
+| -------------------- | ---------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
+| click                | chip `i`               | is enabled and `i` is below option count and `i` is not the selected index | installs this Picker's focus, then sets `selection` to option `i` via binding | yes      |
+| click                | chip `i`               | is enabled and `i` is the selected index                                   | installs this Picker's focus; leaves `selection` unchanged                    | yes      |
+| click                | chip `i`               | `i` is at or above option count                                            | no handler                                                                    | no       |
+| click                | gutter, gaps, row ends | always                                                                     | no handler; bubbles                                                           | no       |
+| click                | any                    | not is enabled                                                             | leaves focus and `selection` unchanged                                        | no       |
+| wheel-*, other mouse | any                    | always                                                                     | no handler; bubbles                                                           | no       |
 
 ### Menu
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | option row | is enabled, option count is positive, row is not the custom row, and not editing | installs this Picker's focus, moves cursor to that row, then commits it via binding | yes |
-| click | option row | is enabled, option count is positive, row is not the custom row, and editing | ends editing and discards the draft; installs focus, moves cursor to that row, then commits it via binding | yes |
-| click | custom row | is enabled, option count is positive, and not editing | installs focus, moves cursor to the custom row, then chooses it and starts editing (same as Enter) | yes |
-| click | custom row | is enabled, option count is positive, and editing | installs focus and moves cursor to the custom row; editing and the draft continue | yes |
-| click | title row, below last option | always | no handler; bubbles | no |
-| wheel-up, wheel-down | any | is enabled and option count is positive | moves cursor one option up or down; consumed even when already at the first or last option | yes |
-| wheel-up, wheel-down | any | option count is zero | no handler; bubbles | no |
-| click | any | not is enabled | leaves focus, cursor, and `selection` unchanged | no |
-| other mouse | any | always | no handler; bubbles | no |
+| Event                | Region                       | Precondition                                                                     | Effect                                                                                                     | Consumed |
+| -------------------- | ---------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| click                | option row                   | is enabled, option count is positive, row is not the custom row, and not editing | installs this Picker's focus, moves cursor to that row, then commits it via binding                        | yes      |
+| click                | option row                   | is enabled, option count is positive, row is not the custom row, and editing     | ends editing and discards the draft; installs focus, moves cursor to that row, then commits it via binding | yes      |
+| click                | custom row                   | is enabled, option count is positive, and not editing                            | installs focus, moves cursor to the custom row, then chooses it and starts editing (same as Enter)         | yes      |
+| click                | custom row                   | is enabled, option count is positive, and editing                                | installs focus and moves cursor to the custom row; editing and the draft continue                          | yes      |
+| click                | title row, below last option | always                                                                           | no handler; bubbles                                                                                        | no       |
+| wheel-up, wheel-down | any                          | is enabled and option count is positive                                          | moves cursor one option up or down; consumed even when already at the first or last option                 | yes      |
+| wheel-up, wheel-down | any                          | option count is zero                                                             | no handler; bubbles                                                                                        | no       |
+| click                | any                          | not is enabled                                                                   | leaves focus, cursor, and `selection` unchanged                                                            | no       |
+| other mouse          | any                          | always                                                                           | no handler; bubbles                                                                                        | no       |
 
 The wheel moves the menu's cursor, not a viewport offset, and reveal then scrolls the list (key F7).
 
 ### Segmented control
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | segment `i` | is enabled and `i` is below option count and `i` is not the selected index | installs this Picker's focus, then sets `selection` to option `i` via binding | yes |
-| click | segment `i` | is enabled and `i` is the selected index | installs this Picker's focus; leaves `selection` unchanged | yes |
-| click | outside segments or `i` at or above option count | always | no handler; bubbles | no |
-| click | any | not is enabled | leaves focus and `selection` unchanged | no |
-| other mouse | any | always | no handler; bubbles | no |
+| Event       | Region                                           | Precondition                                                               | Effect                                                                        | Consumed |
+| ----------- | ------------------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
+| click       | segment `i`                                      | is enabled and `i` is below option count and `i` is not the selected index | installs this Picker's focus, then sets `selection` to option `i` via binding | yes      |
+| click       | segment `i`                                      | is enabled and `i` is the selected index                                   | installs this Picker's focus; leaves `selection` unchanged                    | yes      |
+| click       | outside segments or `i` at or above option count | always                                                                     | no handler; bubbles                                                           | no       |
+| click       | any                                              | not is enabled                                                             | leaves focus and `selection` unchanged                                        | no       |
+| other mouse | any                                              | always                                                                     | no handler; bubbles                                                           | no       |
 
 ## Menu collapsed in a host row
 
@@ -1138,43 +1138,43 @@ The multi-select open list, with its Space toggles and Enter-closes keys, is [Mu
 
 ### Mouse
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | host row | is enabled and closed | installs this Picker's focus, then opens the list as Enter does | yes |
-| click | host row | is enabled and open | installs focus and closes the list without committing | yes |
-| click | option row | is enabled and open | installs focus, moves cursor to that row, commits it via binding, and closes the list | yes |
-| click | outside the host row and list | open | closes the list without committing, as focus loss does; the click bubbles | no |
-| click | host row | not is enabled | leaves focus and the list unchanged | no |
-| wheel-up, wheel-down | list | is enabled and open | moves cursor one option up or down, clamped; consumed | yes |
-| wheel-up, wheel-down | host row | closed, or option count is zero | no handler; bubbles | no |
-| other mouse | any | always | no handler; bubbles | no |
+| Event                | Region                        | Precondition                    | Effect                                                                                | Consumed |
+| -------------------- | ----------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- | -------- |
+| click                | host row                      | is enabled and closed           | installs this Picker's focus, then opens the list as Enter does                       | yes      |
+| click                | host row                      | is enabled and open             | installs focus and closes the list without committing                                 | yes      |
+| click                | option row                    | is enabled and open             | installs focus, moves cursor to that row, commits it via binding, and closes the list | yes      |
+| click                | outside the host row and list | open                            | closes the list without committing, as focus loss does; the click bubbles             | no       |
+| click                | host row                      | not is enabled                  | leaves focus and the list unchanged                                                   | no       |
+| wheel-up, wheel-down | list                          | is enabled and open             | moves cursor one option up or down, clamped; consumed                                 | yes      |
+| wheel-up, wheel-down | host row                      | closed, or option count is zero | no handler; bubbles                                                                   | no       |
+| other mouse          | any                           | always                          | no handler; bubbles                                                                   | no       |
 
 ### Keys
 
 #### Closed
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Enter, Space | focused and is enabled and closed | opens the list below the row; the cursor starts on the first chosen option, or on the first option when none is chosen | yes |
-| Up, Down, Left, Right, digits, other keys | focused and is enabled and closed | no handler; bubbles | no |
-| any key | not focused or disabled | no handler; bubbles | no |
+| Key                                       | Precondition                      | Effect                                                                                                                 | Consumed |
+| ----------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
+| Enter, Space                              | focused and is enabled and closed | opens the list below the row; the cursor starts on the first chosen option, or on the first option when none is chosen | yes      |
+| Up, Down, Left, Right, digits, other keys | focused and is enabled and closed | no handler; bubbles                                                                                                    | no       |
+| any key                                   | not focused or disabled           | no handler; bubbles                                                                                                    | no       |
 
 #### Open list
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Up, Down | open and is enabled | moves cursor to the previous or next option; clamps without wrapping; `selection` unchanged | yes |
-| PgUp, PgDn, Home, End | open and is enabled | move cursor and scroll offset as the Menu keys do | yes |
-| Enter | open, not editing, cursor on an option | commits the cursor option via binding and closes the list; focus stays on the host row | yes |
-| Space | open, not editing, cursor on an option | commits the cursor option, as Enter does | yes |
-| Enter, Space | open, not editing, cursor on the custom row | starts editing, as in the Menu; the list stays open | yes |
-| Enter | open, editing | as the Menu's editing Enter: an accepted draft is committed via binding and closes the list; a rejected or empty draft keeps the list open | yes |
-| 1 to 9 | open, not editing, option count is at least N | commits the Nth option and closes the list | yes |
-| 1 to 9 | open, option count is below N | no handler; bubbles | no |
-| Esc | open, editing | ends editing and clears the draft; the list stays open | yes |
-| Esc | open, not editing | closes the list without committing | yes |
-| Left, Right, other keys | open, not editing | no handler; consumed so the row's value does not change behind the list | yes |
-| Tab, Shift-Tab | open | no handler; bubbles, and the resulting focus loss closes the list without committing | no |
+| Key                     | Precondition                                  | Effect                                                                                                                                     | Consumed |
+| ----------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Up, Down                | open and is enabled                           | moves cursor to the previous or next option; clamps without wrapping; `selection` unchanged                                                | yes      |
+| PgUp, PgDn, Home, End   | open and is enabled                           | move cursor and scroll offset as the Menu keys do                                                                                          | yes      |
+| Enter                   | open, not editing, cursor on an option        | commits the cursor option via binding and closes the list; focus stays on the host row                                                     | yes      |
+| Space                   | open, not editing, cursor on an option        | commits the cursor option, as Enter does                                                                                                   | yes      |
+| Enter, Space            | open, not editing, cursor on the custom row   | starts editing, as in the Menu; the list stays open                                                                                        | yes      |
+| Enter                   | open, editing                                 | as the Menu's editing Enter: an accepted draft is committed via binding and closes the list; a rejected or empty draft keeps the list open | yes      |
+| 1 to 9                  | open, not editing, option count is at least N | commits the Nth option and closes the list                                                                                                 | yes      |
+| 1 to 9                  | open, option count is below N                 | no handler; bubbles                                                                                                                        | no       |
+| Esc                     | open, editing                                 | ends editing and clears the draft; the list stays open                                                                                     | yes      |
+| Esc                     | open, not editing                             | closes the list without committing                                                                                                         | yes      |
+| Left, Right, other keys | open, not editing                             | no handler; consumed so the row's value does not change behind the list                                                                    | yes      |
+| Tab, Shift-Tab          | open                                          | no handler; bubbles, and the resulting focus loss closes the list without committing                                                       | no       |
 
 ## Sizing
 
@@ -1182,58 +1182,58 @@ Results use the `Medium` fixture label for the inline row, with the title hidden
 
 ### Inline cycling row
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 10x1 | Natural inline result: six `Medium` label cells, two spaces, and two one-cell chevrons. |
-| nil x nil, title "Size" | 15x1 | The title (four cells), one gap cell, and the 10x1 row side by side. |
-| 12 x nil, title "Size" | 10x2 | The row does not fit beside the title, so the title stacks above it; the row keeps its natural width. |
-| 10x1 | 10x1 | Tight fit retains the full natural presentation. |
-| 4x1 | 4x1 | Below the `5x1` floor, omit the value slot and retain the two directional affordances without drawing partial glyphs. |
-| 80x24 | 10x1 | Extra width and height do not enlarge a label-hugging inline Picker. |
+| Proposal                | Result | Rule                                                                                                                  |
+| ----------------------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| nil x nil               | 10x1   | Natural inline result: six `Medium` label cells, two spaces, and two one-cell chevrons.                               |
+| nil x nil, title "Size" | 15x1   | The title (four cells), one gap cell, and the 10x1 row side by side.                                                  |
+| 12 x nil, title "Size"  | 10x2   | The row does not fit beside the title, so the title stacks above it; the row keeps its natural width.                 |
+| 10x1                    | 10x1   | Tight fit retains the full natural presentation.                                                                      |
+| 4x1                     | 4x1    | Below the `5x1` floor, omit the value slot and retain the two directional affordances without drawing partial glyphs. |
+| 80x24                   | 10x1   | Extra width and height do not enlarge a label-hugging inline Picker.                                                  |
 
 ### Radio group
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
+| Proposal  | Result  | Rule                                                                                                                                                                                                                                       |
+| --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | nil x nil | one row | Every chip on one row at its natural width; a nil width does not wrap. The group measures width as the cursor slot plus each chip's label width, two pill-cap cells, and one gap cell between chips. Chip width is label + 2 caps + 1 gap. |
-| 20x2 | 2 rows | The four-option set wraps to two rows; wrapped rows indent three cells under the first chip (wrap-20). |
-| 14x4 | 4 rows | Each chip takes its own row when no two fit (wrap-14). |
-| 9x4 | 4 rows | The floor: the cursor gutter (two cells) plus the widest chip, "terra" or "fable" (five label cells and two pill caps). Re-derived under the wrap default (owner decision, 2026-10-18). |
-| 8x4 | 4 rows | Below the floor the widest chips tail-truncate with `truncation.mark`; chips are chrome, one row each. |
+| 20x2      | 2 rows  | The four-option set wraps to two rows; wrapped rows indent three cells under the first chip (wrap-20).                                                                                                                                     |
+| 14x4      | 4 rows  | Each chip takes its own row when no two fit (wrap-14).                                                                                                                                                                                     |
+| 9x4       | 4 rows  | The floor: the cursor gutter (two cells) plus the widest chip, "terra" or "fable" (five label cells and two pill caps). Re-derived under the wrap default (owner decision, 2026-10-18).                                                    |
+| 8x4       | 4 rows  | Below the floor the widest chips tail-truncate with `truncation.mark`; chips are chrome, one row each.                                                                                                                                     |
 
 ### Menu
 
 Menu fixtures: `Environment` (Production, Staging, and the custom row "Other (type your own)"), `Deploy region` (four options with descriptions), and `Channels` in [MultiPicker](multi-picker.md#sizing). A nil width never wraps; a finite width wraps content at word boundaries; a nil height reports every row (owner decision, 2026-10-18).
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 25x4 | `Environment`: four prefix cells plus "Other (type your own)" (21 cells); the title row plus every option row; the custom row is one of the rows and adds none. |
-| 40x4 | 40x4 | Title row plus three options, each on one row. |
-| 20x5 | 20x5 | The custom row's label wraps in the 16 cells after the prefix ("Other (type your" and "own)"), so the menu is one row taller than the option count; continuation rows indent under the label. |
-| 20x4, `.lineLimit(1)` | 20x4 | The app opts out of wrapping: each option keeps one row and "Other (type your own)" tail-truncates to "Other (type you…". |
-| 14x6 | 14x6 | The floor: four prefix cells plus the widest label word, "Production" (ten cells); the title "Environment" (eleven cells) is narrower. "Other (type your own)" takes three rows. Re-derived under the wrap default (owner decision, 2026-10-18). |
-| 13x7 | 13x7 | Below the floor "Production" breaks between grapheme clusters ("Productio" and "n") and the menu grows by one row; nothing clips. |
-| 40x3 | 40x3 | A fixed height shows the title row and two viewport rows; the option rows scroll in rows, an indicator column is reserved, and a partly visible option draws its visible rows (menu scrolling in rows). |
-| 40x5, aligned | 40x5 | Descriptions fixture, short descriptions: every description fits whole in the 26 cells after the column at cell 14, so the aligned layout is chosen and each option is one row. |
-| 40x10, own rows | 40x10 | Descriptions fixture, long ap-south description: it does not fit whole, so every description moves to its own row under its label; ap-south's wraps to two rows in the 36 cells after the indent. |
-| 20x15, own rows | 20x15 | In the 16 cells after the indent the descriptions take 2, 2, 4, and 2 rows; the title and four label rows make 15. Descriptions wrap and never tail-truncate. |
+| Proposal              | Result | Rule                                                                                                                                                                                                                                             |
+| --------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| nil x nil             | 25x4   | `Environment`: four prefix cells plus "Other (type your own)" (21 cells); the title row plus every option row; the custom row is one of the rows and adds none.                                                                                  |
+| 40x4                  | 40x4   | Title row plus three options, each on one row.                                                                                                                                                                                                   |
+| 20x5                  | 20x5   | The custom row's label wraps in the 16 cells after the prefix ("Other (type your" and "own)"), so the menu is one row taller than the option count; continuation rows indent under the label.                                                    |
+| 20x4, `.lineLimit(1)` | 20x4   | The app opts out of wrapping: each option keeps one row and "Other (type your own)" tail-truncates to "Other (type you…".                                                                                                                        |
+| 14x6                  | 14x6   | The floor: four prefix cells plus the widest label word, "Production" (ten cells); the title "Environment" (eleven cells) is narrower. "Other (type your own)" takes three rows. Re-derived under the wrap default (owner decision, 2026-10-18). |
+| 13x7                  | 13x7   | Below the floor "Production" breaks between grapheme clusters ("Productio" and "n") and the menu grows by one row; nothing clips.                                                                                                                |
+| 40x3                  | 40x3   | A fixed height shows the title row and two viewport rows; the option rows scroll in rows, an indicator column is reserved, and a partly visible option draws its visible rows (menu scrolling in rows).                                          |
+| 40x5, aligned         | 40x5   | Descriptions fixture, short descriptions: every description fits whole in the 26 cells after the column at cell 14, so the aligned layout is chosen and each option is one row.                                                                  |
+| 40x10, own rows       | 40x10  | Descriptions fixture, long ap-south description: it does not fit whole, so every description moves to its own row under its label; ap-south's wraps to two rows in the 36 cells after the indent.                                                |
+| 20x15, own rows       | 20x15  | In the 16 cells after the indent the descriptions take 2, 2, 4, and 2 rows; the title and four label rows make 15. Descriptions wrap and never tail-truncate.                                                                                    |
 
 ### Segmented control
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 1 row | Natural width: each segment is one padding cell, its icon, one cell between icon and label, its label, and one padding cell. A Nerd Font icon counts two cells, the glyph and its gap, so it needs no extra gap cell ([Nerd Font cells](../tokens.md#nerd-font-cells)). |
-| 24x1 | 1 row | The longest label tail-truncates first, down to two characters plus `truncation.mark` (narrow-24). |
-| 20x1 | 1 row | Below the label floor every segment is icon-only (narrow-20). |
+| Proposal  | Result | Rule                                                                                                                                                                                                                                                                    |
+| --------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil | 1 row  | Natural width: each segment is one padding cell, its icon, one cell between icon and label, its label, and one padding cell. A Nerd Font icon counts two cells, the glyph and its gap, so it needs no extra gap cell ([Nerd Font cells](../tokens.md#nerd-font-cells)). |
+| 24x1      | 1 row  | The longest label tail-truncates first, down to two characters plus `truncation.mark` (narrow-24).                                                                                                                                                                      |
+| 20x1      | 1 row  | Below the label floor every segment is icon-only (narrow-20).                                                                                                                                                                                                           |
 
 ### Collapsed host row
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil, closed | 1 row | The host row: the title as the host's label, the collapsed value, and `▾`. The host supplies the label column; the Picker takes the value column and the width after it. A nil width does not wrap. |
-| open | value rows + option rows | The host row plus the rows the options need, drawn below the host row and indented four cells; option rows wrap in the width after the indent and scroll like the menu. |
-| 24 x nil, closed, long value | 2 rows | The value is content (owner decision, 2026-10-18): "Europe West (Ireland)" wraps in the 12-cell value column to "Europe West" and "(Ireland) ▾"; `▾` follows the last word and moves to the next row like a word when it has no room. The row never widens. |
-| 24x1, closed, long value | 1 row | A host that fixes one row gets a marked cut: the value tail-truncates so that `▾` still fits after it, "Europe We… ▾". |
+| Proposal                     | Result                   | Rule                                                                                                                                                                                                                                                        |
+| ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil, closed            | 1 row                    | The host row: the title as the host's label, the collapsed value, and `▾`. The host supplies the label column; the Picker takes the value column and the width after it. A nil width does not wrap.                                                         |
+| open                         | value rows + option rows | The host row plus the rows the options need, drawn below the host row and indented four cells; option rows wrap in the width after the indent and scroll like the menu.                                                                                     |
+| 24 x nil, closed, long value | 2 rows                   | The value is content (owner decision, 2026-10-18): "Europe West (Ireland)" wraps in the 12-cell value column to "Europe West" and "(Ireland) ▾"; `▾` follows the last word and moves to the next row like a word when it has no room. The row never widens. |
+| 24x1, closed, long value     | 1 row                    | A host that fixes one row gets a marked cut: the value tail-truncates so that `▾` still fits after it, "Europe We… ▾".                                                                                                                                      |
 
 ## Environment
 

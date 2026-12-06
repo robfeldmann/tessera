@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 6: Grid, Table, and fitting"
+description: 'Slice 6: Grid, Table, and fitting'
 ---
 
 # Slice 6: `Grid`, `Table`, and fitting
@@ -39,4 +39,4 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 2. [`Table`](../../design/widgets/table.md) reuses the Flex representation for its column solver and has ScrollIndicator parity with ScrollView.
 3. `Flow` and `ViewThatFits` meet their catalog contracts, and the components that choose between arrangements do so only through `ViewThatFits`.
 
----
+------------------------------------------------------------------------

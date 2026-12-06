@@ -155,46 +155,46 @@ Not deterministic or not injectable:
 
 ## Capability table
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Run a Tessera app in a real terminal | Have | `TerminalSession.swift:345`; `TesseraShowcaseApp.swift:17-61` |
-| Run headless with scripted input bytes | Have | `InMemoryTerminalDevice.swift:67`; `InMemoryTerminalSession.swift:4-56` |
-| Capture every byte written | Have | `InMemoryTerminalDevice.swift:31`; `ShowcaseTerminalSessionTests.swift:12-45` |
-| Record lifecycle events (alt screen, raw mode, flush) | Have | `InMemoryTerminalDevice.swift:5-20` |
-| Render a view tree to a frame without a terminal | Have | `ViewGraph.swift:111`; `FrameSnapshot.swift:10-27` |
-| Assert terminal text, styles, links, cursor | Have | `VirtualTerminalSnapshotting.swift:14-59`; `ScreenSnapshot.swift:4-17` |
-| Snapshot the view graph tree | Have | `ViewGraphSnapshotting.swift:4-92` |
-| Snapshot diagnostics without timing | Have | `GraphDiagnosticsSnapshotting.swift:5-152` |
-| Per-node identity, frame, clip, proposal, size | Have | `NodeDiagnostics.swift`; `ViewGraph.swift:53` |
-| Textual dump of the runtime tree | Have | `ViewGraph.swift:144`; `DiagnosticsTests.swift:14` |
-| Read a node's clip in a test | Have | `ShowcaseFixtureTests.swift:258-273` |
-| Deterministic layout | Have | Spec.md:6799-6800 |
-| Deterministic keyed reconciliation | Have | `ReconciliationTests.swift:169-170` |
-| Skip Ghostty-dependent suites when absent | Have | `ghosttyUnavailable.swift:9-58` |
-| Import and layering enforcement | Have | `ImportBoundaryTests.swift:11-16`; `check-package-boundaries.py:8-30` |
-| FrameRegion escape compile-fail probe | Have | `scripts/check-frame-region-ownership.sh` |
-| Snapshot tests on macOS, Linux, Windows | Have | `ci.yml:232-235`; `ProjectStatus.md:22-23` |
-| Inject terminal size without a resize event | Partial | `InMemoryTerminalDevice.swift:75` |
-| Dirty-region inspection at runtime | Partial | `BufferDiff.swift:14`, package-only |
-| Frame diff inspection at runtime | Partial | `Renderer.swift:28-46`, package-only |
-| Clock injection for terminal probes | Partial | `TerminalSession.swift:233-234` |
-| Cross-platform terminal tests | Partial | Windows branches in `Tests/TesseraTerminalIOTests`; Linux via Lima |
-| Doctor report of dev state (not app state) | Partial | `scripts/dev-state.sh` via `justfiles/core.just:15` |
-| Live resize injection in in-memory path | Missing | `InMemoryTerminalDevice.swift:44-60` passes no `sizeChanges` |
-| Clock injection into runtime stats | Missing | `ViewGraph.swift:81,99,119` |
-| Deterministic probe IDs | Missing | `TerminalSession.swift:232` |
-| Route input through the view graph | Missing | `ViewGraph.swift:139-140` stub |
-| Focus model and focus inspection | Missing | Absent from HEAD; only `archive/phase4` |
-| Interactive controls (Button, TextField, Toggle) | Missing | `ShowcaseView.swift:149-150` placeholders |
-| Live inspector data in Showcase | Missing | `ShowcaseView.swift:135-184` static text |
-| Handler/responder inventory per node | Missing | `RuntimeNode.swift:20` never populated |
-| Focus and requirement change counts | Missing | `GraphStatistics.swift:51-52` declared, unused |
-| Public API for graph, layout frames, dirty regions | Missing | `RuntimeNode.swift:3` is `package` |
-| Logging or trace channel | Missing | No logging in `Sources/` |
-| Debug env flags (`TESSERA_*`) | Missing | Env used only for capability detection |
-| Control socket or remote inspection | Missing | Forbidden, Spec.md:7437, 7551 |
-| Headless step/drain runtime harness | Missing | Sketched only, Spec.md:8381-8455 |
-| Scripted worlds or deterministic screenshot command | Missing | Per-example fixtures only |
+| Capability                                            | Status  | Evidence                                                                      |
+| ----------------------------------------------------- | ------- | ----------------------------------------------------------------------------- |
+| Run a Tessera app in a real terminal                  | Have    | `TerminalSession.swift:345`; `TesseraShowcaseApp.swift:17-61`                 |
+| Run headless with scripted input bytes                | Have    | `InMemoryTerminalDevice.swift:67`; `InMemoryTerminalSession.swift:4-56`       |
+| Capture every byte written                            | Have    | `InMemoryTerminalDevice.swift:31`; `ShowcaseTerminalSessionTests.swift:12-45` |
+| Record lifecycle events (alt screen, raw mode, flush) | Have    | `InMemoryTerminalDevice.swift:5-20`                                           |
+| Render a view tree to a frame without a terminal      | Have    | `ViewGraph.swift:111`; `FrameSnapshot.swift:10-27`                            |
+| Assert terminal text, styles, links, cursor           | Have    | `VirtualTerminalSnapshotting.swift:14-59`; `ScreenSnapshot.swift:4-17`        |
+| Snapshot the view graph tree                          | Have    | `ViewGraphSnapshotting.swift:4-92`                                            |
+| Snapshot diagnostics without timing                   | Have    | `GraphDiagnosticsSnapshotting.swift:5-152`                                    |
+| Per-node identity, frame, clip, proposal, size        | Have    | `NodeDiagnostics.swift`; `ViewGraph.swift:53`                                 |
+| Textual dump of the runtime tree                      | Have    | `ViewGraph.swift:144`; `DiagnosticsTests.swift:14`                            |
+| Read a node's clip in a test                          | Have    | `ShowcaseFixtureTests.swift:258-273`                                          |
+| Deterministic layout                                  | Have    | Spec.md:6799-6800                                                             |
+| Deterministic keyed reconciliation                    | Have    | `ReconciliationTests.swift:169-170`                                           |
+| Skip Ghostty-dependent suites when absent             | Have    | `ghosttyUnavailable.swift:9-58`                                               |
+| Import and layering enforcement                       | Have    | `ImportBoundaryTests.swift:11-16`; `check-package-boundaries.py:8-30`         |
+| FrameRegion escape compile-fail probe                 | Have    | `scripts/check-frame-region-ownership.sh`                                     |
+| Snapshot tests on macOS, Linux, Windows               | Have    | `ci.yml:232-235`; `ProjectStatus.md:22-23`                                    |
+| Inject terminal size without a resize event           | Partial | `InMemoryTerminalDevice.swift:75`                                             |
+| Dirty-region inspection at runtime                    | Partial | `BufferDiff.swift:14`, package-only                                           |
+| Frame diff inspection at runtime                      | Partial | `Renderer.swift:28-46`, package-only                                          |
+| Clock injection for terminal probes                   | Partial | `TerminalSession.swift:233-234`                                               |
+| Cross-platform terminal tests                         | Partial | Windows branches in `Tests/TesseraTerminalIOTests`; Linux via Lima            |
+| Doctor report of dev state (not app state)            | Partial | `scripts/dev-state.sh` via `justfiles/core.just:15`                           |
+| Live resize injection in in-memory path               | Missing | `InMemoryTerminalDevice.swift:44-60` passes no `sizeChanges`                  |
+| Clock injection into runtime stats                    | Missing | `ViewGraph.swift:81,99,119`                                                   |
+| Deterministic probe IDs                               | Missing | `TerminalSession.swift:232`                                                   |
+| Route input through the view graph                    | Missing | `ViewGraph.swift:139-140` stub                                                |
+| Focus model and focus inspection                      | Missing | Absent from HEAD; only `archive/phase4`                                       |
+| Interactive controls (Button, TextField, Toggle)      | Missing | `ShowcaseView.swift:149-150` placeholders                                     |
+| Live inspector data in Showcase                       | Missing | `ShowcaseView.swift:135-184` static text                                      |
+| Handler/responder inventory per node                  | Missing | `RuntimeNode.swift:20` never populated                                        |
+| Focus and requirement change counts                   | Missing | `GraphStatistics.swift:51-52` declared, unused                                |
+| Public API for graph, layout frames, dirty regions    | Missing | `RuntimeNode.swift:3` is `package`                                            |
+| Logging or trace channel                              | Missing | No logging in `Sources/`                                                      |
+| Debug env flags (`TESSERA_*`)                         | Missing | Env used only for capability detection                                        |
+| Control socket or remote inspection                   | Missing | Forbidden, Spec.md:7437, 7551                                                 |
+| Headless step/drain runtime harness                   | Missing | Sketched only, Spec.md:8381-8455                                              |
+| Scripted worlds or deterministic screenshot command   | Missing | Per-example fixtures only                                                     |
 
 ## Gap list
 

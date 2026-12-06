@@ -38,17 +38,17 @@ The target contract is: pinned project-local npm and Python tooling own JavaScri
 
 ## Decision record
 
-| Area | Decision | Rationale |
-| --- | --- | --- |
-| Swift layout | Keep `swift-format` | It is already configured in `.swift-format` and the SwiftLint configuration explicitly defers brace, comma, and multiline layout to it. |
-| SwiftLint | Keep semantic rules only; run autocorrection before `swift-format` | The current `quality format` order leaves SwiftLint as the final mutator, and several active rules are layout-adjacent. The formatter must make the final layout decision. |
-| Markdown | Prettier formats; markdownlint checks structure using its Prettier-compatible style | `.markdownlint.json` exists but is omitted from the full gate, while the current rules can overlap Prettier's 90-column wrapping policy. |
-| DocC prose | Do not run Prettier or markdownlint inside `.docc` bundles | `.prettierignore` already excludes it; DocC markup/reference validation belongs to the existing `just docs lint` macOS job. |
-| JSON | Remove broad `jq --sort-keys` mutation; let scoped Prettier format ordinary JSON/YAML | Recursively sorting every JSON file is a second formatter and can alter generated or lock-file semantics. |
-| JavaScript tooling | Use local npm development dependencies and committed `package-lock.json` | npm ships with Node, so it asks less of Swift contributors than pnpm/Corepack while retaining reproducible project-local formatter and linter versions. |
-| Spelling | Add repository-pinned `codespell` as a check-only quality tool | It catches prose and identifier misspellings without allowing an automatic hook edit to silently alter source. |
-| Hooks | Replace `pre-commit` with Lefthook | A committed `lefthook.yml` can manage both existing stages without the external commit-message policy. Retain the staged-index snapshot strategy and do not use auto-stage behavior. |
-| CI | Separate portable quality from macOS-only DocC generation | `just quality lint` currently reaches a Ghostty build, network/cache state, and `xcrun docc`; that is unsuitable as a generic fast quality gate. |
+| Area               | Decision                                                                              | Rationale                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Swift layout       | Keep `swift-format`                                                                   | It is already configured in `.swift-format` and the SwiftLint configuration explicitly defers brace, comma, and multiline layout to it.                                              |
+| SwiftLint          | Keep semantic rules only; run autocorrection before `swift-format`                    | The current `quality format` order leaves SwiftLint as the final mutator, and several active rules are layout-adjacent. The formatter must make the final layout decision.           |
+| Markdown           | Prettier formats; markdownlint checks structure using its Prettier-compatible style   | `.markdownlint.json` exists but is omitted from the full gate, while the current rules can overlap Prettier's 90-column wrapping policy.                                             |
+| DocC prose         | Do not run Prettier or markdownlint inside `.docc` bundles                            | `.prettierignore` already excludes it; DocC markup/reference validation belongs to the existing `just docs lint` macOS job.                                                          |
+| JSON               | Remove broad `jq --sort-keys` mutation; let scoped Prettier format ordinary JSON/YAML | Recursively sorting every JSON file is a second formatter and can alter generated or lock-file semantics.                                                                            |
+| JavaScript tooling | Use local npm development dependencies and committed `package-lock.json`              | npm ships with Node, so it asks less of Swift contributors than pnpm/Corepack while retaining reproducible project-local formatter and linter versions.                              |
+| Spelling           | Add repository-pinned `codespell` as a check-only quality tool                        | It catches prose and identifier misspellings without allowing an automatic hook edit to silently alter source.                                                                       |
+| Hooks              | Replace `pre-commit` with Lefthook                                                    | A committed `lefthook.yml` can manage both existing stages without the external commit-message policy. Retain the staged-index snapshot strategy and do not use auto-stage behavior. |
+| CI                 | Separate portable quality from macOS-only DocC generation                             | `just quality lint` currently reaches a Ghostty build, network/cache state, and `xcrun docc`; that is unsuitable as a generic fast quality gate.                                     |
 
 ## Phase 1 — Establish policy and reproducible dependencies
 

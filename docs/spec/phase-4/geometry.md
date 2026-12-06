@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Geometry"
+description: Geometry
 ---
 
 # Geometry

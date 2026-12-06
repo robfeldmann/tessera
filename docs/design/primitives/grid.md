@@ -67,38 +67,38 @@ Grid measures, resolves, and places in this order:
 
 ## Variants
 
-| Configuration | Behavior |
-| --- | --- |
-| `Grid(columns: cs) { ... }` | One column per constraint in `cs`; `spacing` defaults to 0. |
-| `Grid(columns: cs, spacing: s) { ... }` | `s` cells between adjacent columns, none before the first or after the last; rows stay adjacent. |
-| `GridRow { ... }` with one cell per column | Cells fill the columns in source order. |
-| `GridRow { ... }` with fewer cells than columns | The row is valid; its trailing columns stay empty and have no node. |
-| `ForEach(items) { item in GridRow { ... } }` | One row per element; each row keeps its identity by `ForEach` id (key A2). |
-| `.ratio(1, n)` for each of `n` columns | Under a finite width `W`, equal tracks of `floor((W - s * (n - 1)) / n)` cells; the remainder is unused slack. |
-| Negative `spacing` | Rejected by `precondition` before layout; never clamped. |
+| Configuration                                   | Behavior                                                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `Grid(columns: cs) { ... }`                     | One column per constraint in `cs`; `spacing` defaults to 0.                                                    |
+| `Grid(columns: cs, spacing: s) { ... }`         | `s` cells between adjacent columns, none before the first or after the last; rows stay adjacent.               |
+| `GridRow { ... }` with one cell per column      | Cells fill the columns in source order.                                                                        |
+| `GridRow { ... }` with fewer cells than columns | The row is valid; its trailing columns stay empty and have no node.                                            |
+| `ForEach(items) { item in GridRow { ... } }`    | One row per element; each row keeps its identity by `ForEach` id (key A2).                                     |
+| `.ratio(1, n)` for each of `n` columns          | Under a finite width `W`, equal tracks of `floor((W - s * (n - 1)) / n)` cells; the remainder is unused slack. |
+| Negative `spacing`                              | Rejected by `precondition` before layout; never clamped.                                                       |
 
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). The fixture is the Anatomy grid: `[.length(6), .fill(1)]`, spacing 1, rows `Name`/`Tessera` and `State`/`ready to ship`. The first column's cells measure 4 and 5 cells wide, so its fixed six cells hold both; the second column's ideal is 13, from `ready to ship`, and its minimum is zero.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 20x2 | Column ideals 6 and 13 plus one spacing cell; each row is one row tall at those widths. |
-| 20x2 | 20x2 | A tight proposal matches the initial allocations, so no remainder is distributed. |
-| 14xnil | 14x3 | The fill column compresses from 13 to 7 cells; `ready to ship` wraps into two rows, so the second row is two rows tall. |
-| 5xnil | 7x2 | Under the minimum, the `.length(6)` floor and the spacing cell stay, the fill column compresses to zero, and the parent clips the trailing cells. |
-| 40x10 | 40x2 | Over the ideal, the fill column absorbs the 20 extra cells; extra height adds no rows. |
-| 20x1 | 20x2 | A finite height never compresses a row; Grid reports both rows and the parent clips the second. |
+| Proposal  | Result | Rule                                                                                                                                              |
+| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil | 20x2   | Column ideals 6 and 13 plus one spacing cell; each row is one row tall at those widths.                                                           |
+| 20x2      | 20x2   | A tight proposal matches the initial allocations, so no remainder is distributed.                                                                 |
+| 14xnil    | 14x3   | The fill column compresses from 13 to 7 cells; `ready to ship` wraps into two rows, so the second row is two rows tall.                           |
+| 5xnil     | 7x2    | Under the minimum, the `.length(6)` floor and the spacing cell stay, the fill column compresses to zero, and the parent clips the trailing cells. |
+| 40x10     | 40x2   | Over the ideal, the fill column absorbs the 20 extra cells; extra height adds no rows.                                                            |
+| 20x1      | 20x2   | A finite height never compresses a row; Grid reports both rows and the parent clips the second.                                                   |
 
 ## Allocation and diagnostics
 
-| Grid, proposal, and rows | Frames | Rule |
-| --- | --- | --- |
-| Anatomy grid, `14xnil` | rows: `(0,0) 14x1`, `(0,1) 14x2`; `Name: (0,0) 4x1`; `Tessera: (7,0) 7x1`; `State: (0,1) 5x1`; `ready to ship: (7,1) 7x2` | Cells sit at their cell's top-leading corner at their measured size. `paintOrder` is 0 and 1 for the rows, and 0 and 1 for each row's cells. |
-| `[.length(6), .fill(1)]`, spacing 1, `nil x nil`: `Name`/`Tessera`, then `GridRow { Text("Notes") }` | rows: `(0,0) 14x1`, `(0,1) 14x1`; `Name: (0,0) 4x1`; `Tessera: (7,0) 7x1`; `Notes: (0,1) 5x1` | An incomplete row leaves column 1 empty, with no node; the column still measures `Tessera`. |
-| `[.ratio(1, 3), .ratio(1, 3), .ratio(1, 3)]`, spacing 1, `21xnil`: `a`, `b`, `c` | row: `(0,0) 20x1`; `a: (0,0) 1x1`; `b: (7,0) 1x1`; `c: (14,0) 1x1` | The 19 cells left after spacing give three six-cell tracks; the leftover cell is unused, and Grid reports 20. |
-| `[.length(4), .length(3)]`, `nil x nil`: `Text("Gopher").frame(width: 6)`, `X` | row: `(0,0) 7x1`; `Gopher: (0,0) 6x1`, painted in `(0,0) 4x1`; `X: (4,0) 1x1` | A cell wider than its column keeps its measured size but paints only inside its cell: the row reads `GophX`. |
-| `[.length(6), .fill(1)]`, `9x1`, no rows | no child frames | An empty grid reports `0x0` and paints nothing. |
+| Grid, proposal, and rows                                                                             | Frames                                                                                                                    | Rule                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anatomy grid, `14xnil`                                                                               | rows: `(0,0) 14x1`, `(0,1) 14x2`; `Name: (0,0) 4x1`; `Tessera: (7,0) 7x1`; `State: (0,1) 5x1`; `ready to ship: (7,1) 7x2` | Cells sit at their cell's top-leading corner at their measured size. `paintOrder` is 0 and 1 for the rows, and 0 and 1 for each row's cells. |
+| `[.length(6), .fill(1)]`, spacing 1, `nil x nil`: `Name`/`Tessera`, then `GridRow { Text("Notes") }` | rows: `(0,0) 14x1`, `(0,1) 14x1`; `Name: (0,0) 4x1`; `Tessera: (7,0) 7x1`; `Notes: (0,1) 5x1`                             | An incomplete row leaves column 1 empty, with no node; the column still measures `Tessera`.                                                  |
+| `[.ratio(1, 3), .ratio(1, 3), .ratio(1, 3)]`, spacing 1, `21xnil`: `a`, `b`, `c`                     | row: `(0,0) 20x1`; `a: (0,0) 1x1`; `b: (7,0) 1x1`; `c: (14,0) 1x1`                                                        | The 19 cells left after spacing give three six-cell tracks; the leftover cell is unused, and Grid reports 20.                                |
+| `[.length(4), .length(3)]`, `nil x nil`: `Text("Gopher").frame(width: 6)`, `X`                       | row: `(0,0) 7x1`; `Gopher: (0,0) 6x1`, painted in `(0,0) 4x1`; `X: (4,0) 1x1`                                             | A cell wider than its column keeps its measured size but paints only inside its cell: the row reads `GophX`.                                 |
+| `[.length(6), .fill(1)]`, `9x1`, no rows                                                             | no child frames                                                                                                           | An empty grid reports `0x0` and paints nothing.                                                                                              |
 
 Origins are relative to the grid's origin. `dump()` records each node's proposal, size, frame, and `paintOrder` ([catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions)); render visits rows and then each row's cells in increasing `paintOrder`.
 

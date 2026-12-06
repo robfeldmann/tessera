@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Executable architecture boundaries"
+description: Executable architecture boundaries
 ---
 
 # Executable architecture boundaries

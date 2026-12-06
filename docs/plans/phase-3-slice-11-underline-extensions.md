@@ -4,7 +4,7 @@ stage: done
 created: 2026-07-07
 completed: 2026-07-09
 order: 27
-description: "Add semantic SGR underline style variants and colored underlines: undercurl and other SGR 4:x styles, underline color/reset, renderer diffing, compatibility with the legacy underline bit, snapshots, exact byte tests, and documentation."
+description: 'Add semantic SGR underline style variants and colored underlines: undercurl and other SGR 4:x styles, underline color/reset, renderer diffing, compatibility with the legacy underline bit, snapshots, exact byte tests, and documentation.'
 ---
 
 # Phase 3 Slice 11 Underline Extensions
@@ -88,9 +88,11 @@ Before making code changes, future implementers must read these four sources in 
   Defaults: `underlineStyle: .none`, `underlineColor: .default`.
 
 - Do not preserve a boolean `TextAttributes.underline` compatibility bridge. This API has not shipped, so prefer the clean model:
+
   - remove the underline bit from `TextAttributes` if it still exists;
   - update all demos, tests, and internal call sites from `.underline` to `underlineStyle: .single`;
   - make `style.underlineStyle` the single source of truth for whether text is underlined.
+
 - `underlineColor != .default` does not imply underline is enabled. It is styling state that becomes visible only when `underlineStyle != .none`.
 
 ### Rendering and degradation contract
@@ -215,18 +217,25 @@ Acceptance:
 ### Step 2.2 — Teach style diffing to transition underline state with targeted SGR resets
 
 - Files:
+
   - `Sources/TesseraTerminalRendering/StyleEncoding.swift`
   - `Sources/TesseraTerminalRendering/Renderer.swift` if renderer state needs a new cached style projection
   - `Tests/TesseraTerminalRenderingTests/RendererTests.swift`
+
 - Extend the style projection currently named `SGRAttributes` so equality includes:
+
   - foreground
   - background
   - non-underline attributes
   - effective underline style
   - underline color
+
 - Refactor `requiresReset(from:to:)` so underline removal and underline-color reset do not force a full `ControlSequence.resetAttributes` by themselves. Targeted sequences exist: `24` for underline style off and `59` for underline color reset.
+
 - Preserve existing reset behavior for attributes that still lack a safe local removal path in current code, such as the broad reset used when non-underline attributes are removed, unless the implementation chooses to improve those paths with tests.
+
 - Diff order should be deterministic and safe. Recommended order:
+
   1. foreground/background changes
   2. underline color changes (`58...` or `59`)
   3. non-underline added attributes
@@ -289,12 +298,15 @@ Acceptance:
 ### Step 3.2 — Extend buffer and virtual-terminal snapshot support where the harness exposes data
 
 - Files:
+
   - `Sources/TesseraTerminalTestSupport/BufferSnapshotting.swift`
   - `Sources/TesseraTerminalSnapshotSupport/RenderedCell.swift`
   - `Sources/TesseraTerminalSnapshotSupport/VirtualTerminal+Ghostty.swift`
   - `Sources/TesseraTerminalSnapshotSupport/VirtualTerminal+ghosttyUnavailable.swift`
   - `Tests/TesseraTerminalRenderingTests/RendererSnapshotTests.swift`
+
 - Buffer snapshots must include underline style and underline color metadata for non-default styles.
+
 - The Ghostty bridge currently reads `GhosttyStyle.underline` and `GhosttyStyle.underline_color`. If the C bridge exposes enough information, extend `RenderedCell` with:
 
   ```swift
@@ -305,6 +317,7 @@ Acceptance:
   or a snapshot-support-local mirror type if importing buffer style into snapshot support creates an undesirable dependency.
 
 - If Ghostty exposes only boolean underline through the available C surface, keep `RenderedCell.underline: Bool` as the portable field and document in tests that exact bytes, not virtual-terminal style inspection, prove variant/color encoding.
+
 - Add or update terminal debug snapshots so underlined cells still show readable metadata. Include variant/color only when the harness can observe them.
 
 Acceptance:

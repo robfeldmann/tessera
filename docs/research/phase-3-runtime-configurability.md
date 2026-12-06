@@ -17,20 +17,20 @@ Slice 12 closed the prior runtime-control gaps. Configuration still expresses st
 
 ### Runtime rendering policy
 
-| Policy | Current runtime behavior |
-| --- | --- |
-| Color | `setColorCapability(_:)` updates application override intent. The session keeps detected `capabilities.color` separate from `effectiveColorCapability`; it invalidates the renderer only if the effective depth changes. `NO_COLOR` and dumb-terminal constraints pin the effective result to `.noColor`. |
-| Hyperlinks | `setHyperlinkRendering(_:)` changes OSC 8 rendering and invalidates the renderer, so unchanged semantic cells are repainted with or without link metadata. |
-| Synchronized output | `setSynchronizedOutput(_:)` changes only future frame wrappers and requires no renderer invalidation. |
-| Underlines | `setUnderlineRendering(_:)` immediately overrides the startup projection and invalidates the renderer when the output projection changes. |
-| Cursor style | `setCursorStyle(_:)` changes or clears the effective style when cursor styling is enabled, through the serialized lifecycle reconciler. |
+| Policy              | Current runtime behavior                                                                                                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color               | `setColorCapability(_:)` updates application override intent. The session keeps detected `capabilities.color` separate from `effectiveColorCapability`; it invalidates the renderer only if the effective depth changes. `NO_COLOR` and dumb-terminal constraints pin the effective result to `.noColor`. |
+| Hyperlinks          | `setHyperlinkRendering(_:)` changes OSC 8 rendering and invalidates the renderer, so unchanged semantic cells are repainted with or without link metadata.                                                                                                                                                |
+| Synchronized output | `setSynchronizedOutput(_:)` changes only future frame wrappers and requires no renderer invalidation.                                                                                                                                                                                                     |
+| Underlines          | `setUnderlineRendering(_:)` immediately overrides the startup projection and invalidates the renderer when the output projection changes.                                                                                                                                                                 |
+| Cursor style        | `setCursorStyle(_:)` changes or clears the effective style when cursor styling is enabled, through the serialized lifecycle reconciler.                                                                                                                                                                   |
 
 ### Runtime application modes
 
-| Policy | Current runtime behavior |
-| --- | --- |
-| Mouse tracking | `setMouseTracking(_:)` changes disabled, button-event, or any-event tracking through the lifecycle transaction. |
-| Focus events | `setFocusEvents(_:)` enables or disables focus reporting through the lifecycle transaction. |
+| Policy         | Current runtime behavior                                                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mouse tracking | `setMouseTracking(_:)` changes disabled, button-event, or any-event tracking through the lifecycle transaction.                                                                                       |
+| Focus events   | `setFocusEvents(_:)` enables or disables focus reporting through the lifecycle transaction.                                                                                                           |
 | Kitty keyboard | `setKeyboardProtocol(_:)` applies explicit required/legacy policy immediately. Conditional `.kittyIfAvailable` remains requested but enables only after positively observed protocol-native evidence. |
 
 Raw mode and alternate screen remain fixed scoped-session ownership. Bracketed paste remains startup-only because changing it during an in-flight paste has no settled parser contract. Clipboard-writing policy remains fixed and security-sensitive. Kitty Graphics remains operational (`query`, `transmit`, `delete`) rather than a persistent application mode.

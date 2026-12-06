@@ -4,7 +4,7 @@ stage: done
 created: 2026-07-04
 completed: 2026-07-07
 order: 22
-description: "Add first-class Kitty Graphics Protocol (KGP) support: APC encoding and parsing, per-cell pixel geometry, session-scoped image transmission, frame-scoped placement, unconditional cleanup, a Ghostty snapshot harness, and a procedural-gradient demo panel."
+description: 'Add first-class Kitty Graphics Protocol (KGP) support: APC encoding and parsing, per-cell pixel geometry, session-scoped image transmission, frame-scoped placement, unconditional cleanup, a Ghostty snapshot harness, and a procedural-gradient demo panel.'
 ---
 
 # Phase 3 Slice 7 Kitty Graphics Protocol
@@ -60,9 +60,11 @@ Implemented in this slice: `ANSIByteEncoding` now has APC/ST helpers, `InputPars
 ### Step 1.1 — Add APC/ST encoding primitives and the KGP value/command types
 
 - Files:
+
   - `Sources/TesseraTerminalANSI/ANSIByteEncoding.swift`
   - new `Sources/TesseraTerminalCore/KittyGraphics.swift`
   - new `Sources/TesseraTerminalANSI/KittyGraphics.swift`
+
 - Add an APC introducer and String Terminator (ST) helper to `ANSIByteEncoding`, beside the existing `appendCSI`/`appendOSC`. Unlike `appendOSC` (BEL-terminated), APC bodies are always ST-terminated, so the terminator is a separate append call made at the encoding call site — mirroring how `encodeOSC` appends `ANSIByteEncoding.bell` itself after `appendOSC` rather than baking the terminator into the helper:
 
   ```swift
@@ -185,8 +187,10 @@ Acceptance:
 ### Step 1.2 — Wire `ControlSequence.kittyGraphics` through the encoder
 
 - Files:
+
   - `Sources/TesseraTerminalANSI/ControlSequence.swift`
   - `Sources/TesseraTerminalANSI/KittyGraphics.swift`
+
 - Add ONE new case to the `ControlSequence` enum declaration, alphabetized between `exitSynchronizedOutput` and `raw`:
 
   ```swift
@@ -363,10 +367,14 @@ Acceptance:
 ### Step 2.1 — Add the `.apc` parser state and stop shredding `ESC _`
 
 - Files:
+
   - `Sources/TesseraTerminalInput/InputParser.swift`
   - `Sources/TesseraTerminalInput/InputEvent.swift`
+
 - Add `case apc(accumulated: [UInt8])` to the parser's private `State` enum, alphabetized FIRST (`apc` sorts before `bracketedPaste`).
+
 - `InputParser.swift` currently has NO imports (it never touches `TesseraTerminalCore` types directly). Add `import TesseraTerminalCore` — Phase 2.2 needs it for `KittyGraphicsResponse`/`KittyImageID`/`KittyPlacementID`.
+
 - In `parseEscape(_:)`, add a `case 0x5F:` arm ABOVE the existing `case 0x20...0x7E:` arm (order matters: Swift tries switch cases top to bottom, and `0x5F` currently falls into that generic printable-ASCII range, producing `Key(code: .character("_"), modifiers: .alt)` — the exact bug this step fixes). The new arm enters `.apc`, seeded with the introducer bytes already consumed:
 
   ```swift
@@ -406,6 +414,7 @@ Acceptance:
   ```
 
 - Add a matching `case .apc(let accumulated): return parseAPC(byte, accumulated: accumulated)` arm to `feed(_:)`'s state switch, and a `case .apc(let accumulated): state = .ground; return [.unknown(accumulated)]` arm to `flush()`, mirroring the existing `.csi`/`.ss3` flush behavior (flush a still-open APC as `.unknown` rather than silently dropping it).
+
 - Bracketed paste isolation needs NO code change: `parseBracketedPaste` only watches for its own six-byte end marker (`ESC [ 2 0 1 ~`) and otherwise appends every byte — including `ESC _` sequences — to the paste buffer as literal payload. Verify this with a test in Step 2.3 rather than adding special-case code.
 
 Acceptance:
@@ -417,9 +426,12 @@ Acceptance:
 ### Step 2.2 — Decode `G`-prefixed APC payloads into `KittyGraphicsResponse`
 
 - Files:
+
   - `Sources/TesseraTerminalInput/InputParser.swift`
   - `Sources/TesseraTerminalInput/InputEvent.swift`
+
 - Add `case kittyGraphicsResponse(KittyGraphicsResponse)` to `InputEvent`, alphabetized between `key` and `paste`.
+
 - Add a private `decodeAPC(_:)` that takes the FULL delimited sequence (`ESC _ <payload> ESC \`, matching how `.unknown(accumulated)` elsewhere in this parser always wraps the full raw sequence including its introducer) and returns exactly one `InputEvent`:
 
   ```swift
@@ -502,8 +514,10 @@ Acceptance:
 ### Step 3.1 — Add `CellPixelSize` and the `TerminalDevice.cellPixelSize` seam
 
 - Files:
+
   - `Sources/TesseraTerminalCore/TerminalGeometry.swift`
   - `Sources/TesseraTerminalIO/TerminalDevice.swift`
+
 - Add the value type beside `TerminalSize` in the existing geometry file (do not create a new file; `TerminalGeometry.swift` already bundles `TerminalSize`/`TerminalPosition`/ `Rect` as one cohesive concept area):
 
   ```swift
@@ -515,6 +529,7 @@ Acceptance:
   ```
 
 - `TerminalSize` itself is NOT modified — it stays the resize-event payload; pixel geometry is a separate, independently-nil-able signal.
+
 - Add a new stored closure to `TerminalDevice`, inserted alphabetically between `bytes` and `cleanupState` (matching the struct's existing alphabetized property order), with a default of `{ nil }` so every existing `TerminalDevice(...)` call site in tests and `InMemoryTerminalDevice` keeps compiling unchanged:
 
   ```swift
@@ -532,6 +547,7 @@ Acceptance:
 ### Step 3.2 — Implement POSIX/Windows/in-memory pixel geometry and expose the session accessor
 
 - Files:
+
   - `Sources/TesseraTerminalIO/TerminalDevice+Live.swift`
   - `Sources/TesseraTerminalIO/WindowsConsole.swift`
   - `Sources/TesseraTerminalIO/PlatformIO.swift`
@@ -540,6 +556,7 @@ Acceptance:
   - `Tests/TesseraTerminalIOTests/TerminalDeviceLiveTests.swift`
   - `Tests/TesseraTerminalIOTests/PlatformIOSizeTests.swift`
   - `Tests/TesseraTerminalTests/TerminalSessionTests.swift`
+
 - POSIX (`#if os(macOS) || os(Linux)` block in `TerminalDevice+Live.swift`): add a private helper reading the SAME `TIOCGWINSZ` ioctl call `readTerminalSize(fileDescriptor:)` already uses (do not add a new syscall or a `CSI 16 t` active query — that query is explicitly deferred to Slice 6's active-query machinery; ratatui-image's own priority order documents `CSI 16 t` first, `TIOCGWINSZ` fallback, hardcoded default last — this slice ships the `TIOCGWINSZ` fallback tier):
 
   ```swift
@@ -562,6 +579,7 @@ Acceptance:
   Wire it into the POSIX branch of `TerminalDevice.live(handles:)`: `cellPixelSize: { readCellPixelSize(fileDescriptor: stdout) }` (non-throwing — any failure or zero field simply reports `nil`, matching the "advisory, not truth" posture the rest of this device already has for size).
 
 - Windows (`#if os(Windows)` branch of the same function): wire `cellPixelSize: { nil }` explicitly. `WindowsConsole.swift`'s `windowsTerminalSize(rawHandle:)` only reads the cell rectangle via `GetConsoleScreenBufferInfo`; do NOT add `GetCurrentConsoleFontEx` speculation — Windows Terminal has no KGP support (grounding facts), so there is no consumer for Windows pixel geometry yet.
+
 - `PlatformIO`: add a passthrough, alphabetized beside `size()`:
 
   ```swift
@@ -581,6 +599,7 @@ Acceptance:
   ```
 
 - `InMemoryTerminalDevice`: add an optional `storedCellPixelSize: CellPixelSize?` (default `nil`) alongside `storedSize`, an `init` parameter for it, and wire `cellPixelSize: { await self.storedCellPixelSize }` into the `terminalDevice` computed property.
+
 - Extend `TerminalDeviceLiveTests.PTYFixture.setSize` with optional `xPixel`/`yPixel` parameters defaulting to `0` (preserving every existing call site's behavior), so a new test can configure a PTY with real pixel geometry via `ioctl(TIOCSWINSZ)`.
 
 Add tests for:
@@ -603,10 +622,12 @@ Acceptance:
 ### Step 4.1 — Add `TerminalSession.queryKittyGraphicsSupport`/`transmitImage`/`deleteImages` and `Frame.placeImage`
 
 - Files:
+
   - `Sources/TesseraTerminal/TerminalSession.swift`
   - `Sources/TesseraTerminal/Frame.swift`
   - `Tests/TesseraTerminalTests/TerminalSessionTests.swift`
   - `Tests/TesseraTerminalTests/FrameTests.swift`
+
 - Add the session-scoped query, transmission, and deletion API. They follow the exact write-then-flush shape `TerminalSession.restoreCursorVisibility()` already uses for session-scoped I/O outside `draw`; the query writes the KGP `a=q` command immediately followed by DA1 before flushing so APC/no-response terminals can be fenced by DA1.
 
   ```swift
@@ -678,6 +699,7 @@ Acceptance:
   The anchor cell ends up `.raw(payload)` content with `.alwaysRepaint` diff policy — the self-healing rationale below depends on this being `.alwaysRepaint`, not `.opaque`. The non-anchor covered cells end up `diffPolicy == .opaque` (their content tag after `Buffer.markOpaque`'s cluster-reclaim step becomes `.blank`, not `.continuation` — this is harmless because `BufferDiff.splitAroundOpaqueCells` excludes `.opaque` cells from every future damage run purely by `diffPolicy`, regardless of content tag; assert on `diffPolicy`, not content, in tests).
 
 - Self-healing rationale (document this in the doc comment above, concisely): re-sending an identical `(image id, placement id)` placement is a flicker-free, in-place replace/move per the KGP spec. Marking the anchor `.alwaysRepaint` means `BufferDiff.dirtyColumns` (`oldCell != newCell || newCell.diffPolicy == .alwaysRepaint`) includes it in EVERY damage computation, so the placement bytes are re-emitted on every `draw`. This makes placements self-healing across `Renderer.encodeFrame`'s own `eraseInDisplay(.all)` call, which fires whenever `previous == nil` or the terminal size changed (`Renderer.swift:41-44`) — and per the KGP spec, `CSI 2 J` clears ALL images. Without `.alwaysRepaint` on the anchor, a resize would silently and permanently lose every placed image. Document the accompanying caveat too: the underlying image DATA can still be evicted by the terminal under storage-quota pressure even though the placement keeps re-sending; an `ENOENT`-style `KittyGraphicsResponse` (Phase 2) is the signal an app should use to retransmit via `transmitImage`.
+
 - The caller keeps `occupying`/`columns`/`rows` consistent; Tessera does not compute one from the other in this slice (Phase 4's `Image` view will, using `cellPixelSize`).
 
 Add tests for:
@@ -695,8 +717,10 @@ Acceptance:
 ### Step 4.2 — Add the unconditional delete-all cleanup sequence
 
 - Files:
+
   - `Sources/TesseraTerminalIO/ModeLifecycle.swift`
   - `Tests/TesseraTerminalIOTests/ModeLifecycleTests.swift`
+
 - `installCleanup()` (the emergency/signal-handler cleanup byte assembly, invoked by `enter(_:)` after all requested modes are acquired) currently builds `teardownBytes` conditionally per mode, then unconditionally shows the cursor. Add the delete-all APC UNCONDITIONALLY (about a dozen bytes; harmless on non-supporting terminals), positioned BEFORE the conditional `exitAltScreen` encode — a compliant terminal already clears alt-screen images on exit, but this is defense-in-depth against the documented WezTerm/Konsole non-conformance gaps:
 
   ```swift
@@ -757,19 +781,23 @@ Acceptance:
 ### Step 4.3 — Extend the Ghostty snapshot harness with graphics inspection endpoints
 
 - Files:
+
   - `Sources/TesseraTerminalSnapshotSupport/VirtualTerminal.swift`
   - new `Sources/TesseraTerminalSnapshotSupport/RenderedKittyGraphics.swift`
   - `Sources/TesseraTerminalSnapshotSupport/VirtualTerminal+Ghostty.swift`
   - `Sources/TesseraTerminalSnapshotSupport/VirtualTerminal+ghosttyUnavailable.swift`
   - `Tests/TesseraTerminalSnapshotSupportTests/VirtualTerminalTests.swift`
   - `Tests/TesseraTerminalANSITests/ANSIEncoderTests.swift`
+
 - The vendored `Sources/CGhosttyVT/include/ghostty/vt/kitty_graphics.h` (pinned revision `ae52f97dcac558735cfa916ea3965f247e5c6e9e`, per `scripts/ghostty-vt-version.txt`) already exposes a complete inspection API — READ THIS HEADER before writing this step, along with `selection.h` and `grid_ref.h` for the placement-rect return shape. Key entry points confirmed present in the pinned revision:
+
   - `ghostty_terminal_get()` with `GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS` to obtain a `GhosttyKittyGraphics` handle from an existing terminal.
   - Enabling storage: `GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT` (a non-zero limit must be set before any image is stored) and, for PNG format tests, `GHOSTTY_SYS_OPT_DECODE_PNG` via `ghostty_sys_set()`.
   - `ghostty_kitty_graphics_placement_iterator_new`/`_free`/`_set`/`_next`/`_get` to walk placements; `GhosttyKittyGraphicsPlacementData` fields include `IMAGE_ID`, `PLACEMENT_ID`, `COLUMNS`, `ROWS`, `Z`.
   - `ghostty_kitty_graphics_image`/`_get` for image metadata (`GhosttyKittyGraphicsImageData`), including format (`GhosttyKittyImageFormat`: RGB/RGBA/PNG/GRAY_ALPHA/GRAY).
   - `ghostty_kitty_graphics_placement_rect(iterator:image:terminal:out_selection:)` resolves a placement's on-screen grid rectangle (a `GhosttySelection`); the placement data fields alone (`X_OFFSET`/`Y_OFFSET`/`COLUMNS`/`ROWS`) do not include an anchor grid position, so this is the accessor to use for screen position, not manual reconstruction from the other fields.
   - If any needed accessor is missing from the pinned revision, bump it per `docs/guides/updating-ghostty-vt.md` rather than shelling out to a raw C call from Swift.
+
 - Add two new `unimplemented`-defaulted endpoints to `VirtualTerminal`, following the exact pattern `cell`/`cursor`/`snapshot` already use (placeholder values, wired through both `VirtualTerminal.ghostty(cols:rows:)` and `.ghosttyUnavailable`):
 
   ```swift

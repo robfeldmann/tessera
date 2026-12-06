@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 5 — Runtime + polish"
+description: Phase 5 — Runtime + polish
 ---
 
 # Phase 5 — Runtime + polish
@@ -31,13 +31,13 @@ host                      ApplicationRuntime (@MainActor) · harness scenarios (
 terminal                  TerminalSession (actor): modes, size, diff, bytes, input queue
 ```
 
-| Layer | Isolation | Owns | Crosses the boundary as |
-| --- | --- | --- | --- |
-| `Application` | none required: nonisolated, or `@MainActor` through an isolated conformance | its model | never; the host constructs it and keeps it |
-| `ViewGraph` | the host's; non-`Sendable`, created by the host | nodes, `NodeState`, focus, environment, the clock | never |
-| the canonical step | nonisolated code with an `isolated any Actor` parameter; the host passes its own | nothing | n/a |
-| `ApplicationRuntime`, the harness | `@MainActor` | the app, the graph, the loop, app effects | `TerminalSession` (an actor, `Sendable`) |
-| `TerminalSession` | its own actor | terminal authority: modes, size, the last drawn buffer, the renderer, bytes, the input queue | `Buffer`, `TerminalPosition?`, `InputEvent` (values); `events` is a `nonisolated let` stream |
+| Layer                             | Isolation                                                                        | Owns                                                                                         | Crosses the boundary as                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `Application`                     | none required: nonisolated, or `@MainActor` through an isolated conformance      | its model                                                                                    | never; the host constructs it and keeps it                                                   |
+| `ViewGraph`                       | the host's; non-`Sendable`, created by the host                                  | nodes, `NodeState`, focus, environment, the clock                                            | never                                                                                        |
+| the canonical step                | nonisolated code with an `isolated any Actor` parameter; the host passes its own | nothing                                                                                      | n/a                                                                                          |
+| `ApplicationRuntime`, the harness | `@MainActor`                                                                     | the app, the graph, the loop, app effects                                                    | `TerminalSession` (an actor, `Sendable`)                                                     |
+| `TerminalSession`                 | its own actor                                                                    | terminal authority: modes, size, the last drawn buffer, the renderer, bytes, the input queue | `Buffer`, `TerminalPosition?`, `InputEvent` (values); `events` is a `nonisolated let` stream |
 
 ### The app contract
 

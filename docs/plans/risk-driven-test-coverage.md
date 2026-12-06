@@ -43,7 +43,7 @@ The current production-source coverage is about 65% line coverage, with the larg
 Baseline from `swift test --enable-code-coverage` on 2026-06-10:
 
 | Scope                   | Line coverage | Function coverage | Region coverage |
-| ----------------------- | ------------: | ----------------: | --------------: |
+| ----------------------- |--------------:|------------------:|----------------:|
 | All project `Sources/`  |        75.68% |            75.70% |          74.97% |
 | Production sources only |        65.26% |            65.64% |          70.14% |
 

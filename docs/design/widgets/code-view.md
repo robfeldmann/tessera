@@ -261,14 +261,14 @@ Roles come from the highlighter's tokens: the eight `syntax.*` roles in [tokens]
 
 Schema: [README](../../design.md#state-model-table).
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| Source text | Binding | `String` | app-owned display data, redeclared on every update (key D2); a change re-renders, and the widget keeps no copy |
-| Path | Binding | `String?` | app-owned (key D2); gives the language; a change re-highlights the text |
-| Explicit tokens | Binding | `[SyntaxToken]?` | app-owned (key D2); when present, wins over the installed highlighter |
-| Highlighter | Environment | `SyntaxHighlighter?` | installed on an ancestor with `.syntaxHighlighter(_:)` (key M3); none draws plain |
-| Tab width | Environment | cells, or a closure from the language | 2 cells by default; set with `.codeTabWidth(_:)` |
-| Rendered rows | derived | rows | recomputed each layout pass from the source, tokens, width, tab width and `maxRows`; never stored (key D10) |
+| State           | Owner       | Type                                  | Reset or clamp rule                                                                                            |
+| --------------- | ----------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Source text     | Binding     | `String`                              | app-owned display data, redeclared on every update (key D2); a change re-renders, and the widget keeps no copy |
+| Path            | Binding     | `String?`                             | app-owned (key D2); gives the language; a change re-highlights the text                                        |
+| Explicit tokens | Binding     | `[SyntaxToken]?`                      | app-owned (key D2); when present, wins over the installed highlighter                                          |
+| Highlighter     | Environment | `SyntaxHighlighter?`                  | installed on an ancestor with `.syntaxHighlighter(_:)` (key M3); none draws plain                              |
+| Tab width       | Environment | cells, or a closure from the language | 2 cells by default; set with `.codeTabWidth(_:)`                                                               |
+| Rendered rows   | derived     | rows                                  | recomputed each layout pass from the source, tokens, width, tab width and `maxRows`; never stored (key D10)    |
 
 ## Key table
 
@@ -284,15 +284,15 @@ Schema: [README](../../design.md#sizing-table). Width does not wrap (Wrap except
 
 The examples use a three-line source, `fn main() {`, `run();` indented four spaces, and `}`, whose widest line is 11 cells.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 11x3 | Ideal size, gutter off: widest line 11 cells, height min(3, no maxRows) = 3 |
-| nil x nil | 15x3 | Ideal size with `lineNumbers(startingAt: 1)`: gutter 4 (last line 3) plus 11 cells |
-| nil x nil | 11x2 | Ideal height capped by `maxRows(2)`: min(3, 2) = 2 rows, footer counts toward them |
-| 11x3 | 11x3 | Tight fit: the proposal equals the ideal size, so nothing clips or fills (inferred) |
-| 9x3 | 9x3 | Narrower than the ideal: lines clip at column 9, height unchanged |
-| 6x2 | 6x2 | Under-minimum: below the 8x3 minimum, the block clips at the proposed 6x2 |
-| 40x9 | 40x3 | Over-maximum: fills 40 columns with blank cells; height stays at the ideal 3 rows |
+| Proposal  | Result | Rule                                                                                |
+| --------- | ------ | ----------------------------------------------------------------------------------- |
+| nil x nil | 11x3   | Ideal size, gutter off: widest line 11 cells, height min(3, no maxRows) = 3         |
+| nil x nil | 15x3   | Ideal size with `lineNumbers(startingAt: 1)`: gutter 4 (last line 3) plus 11 cells  |
+| nil x nil | 11x2   | Ideal height capped by `maxRows(2)`: min(3, 2) = 2 rows, footer counts toward them  |
+| 11x3      | 11x3   | Tight fit: the proposal equals the ideal size, so nothing clips or fills (inferred) |
+| 9x3       | 9x3    | Narrower than the ideal: lines clip at column 9, height unchanged                   |
+| 6x2       | 6x2    | Under-minimum: below the 8x3 minimum, the block clips at the proposed 6x2           |
+| 40x9      | 40x3   | Over-maximum: fills 40 columns with blank cells; height stays at the ideal 3 rows   |
 
 ## Environment
 

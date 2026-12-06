@@ -26,13 +26,13 @@ Can [solcreek/frost](https://github.com/solcreek/frost) provide a simpler, Lima-
 
 ### Assessment of the research assistant response
 
-| Claim | Assessment | Notes |
-| --- | --- | --- |
-| macOS cannot currently build an official Swift Windows `.exe` with `swift-sdk-generator`. | Correct, with wording caveat. | `swift-sdk-generator` currently lists Linux/FreeBSD as target platforms and macOS only as a host. Windows is not listed as a supported target. The assistant's "hard blocker, not about to be filled" wording is stronger than the evidence I found; the practical conclusion for Tessera is still correct: use a Windows environment to build/test Windows Swift today. |
-| Frost uses raw QEMU, not UTM. | Correct. | Frost uses shell scripts plus a Swift `vmkit` package to generate QEMU argv. It runs `qemu-system-aarch64` directly, with `-accel hvf` for the normal Windows ARM path, `swtpm` for TPM, `ramfb`, and QEMU user networking. |
-| Frost clones a golden `qcow2`, boots headless, forwards SSH on `localhost:2222`, copies a binary, runs it, streams output, propagates exit code, and tears down. | Correct for `bin/test-run.sh`. | The script creates a qcow2 overlay, copies UEFI vars, starts `swtpm`, boots QEMU, waits for SSH, optionally `scp`s one local file, runs `ssh "$RUNCMD"`, stores `$?`, shuts down best-effort, and exits with the guest command status. |
-| Interactive terminal UI can be viewed with `ssh -t -p 2222 ...`. | Partly correct. | Windows OpenSSH uses ConPTY on Windows 10+/Server 2019+, and `ssh -t` is the right shape for an interactive PTY. However, Frost has no persistent `start`/`shell` command equivalent to Lima. `test-run.sh` is designed to boot, run one command, shut down, and kill QEMU. Also, "exactly as a Windows user would" is too strong: the app runs behind Windows OpenSSH/ConPTY and renders into the macOS terminal, not into Windows Terminal/conhost locally. It is still very useful for Tessera terminal I/O testing. |
-| Example workflow: `ssh -p 2222 user@localhost "swift build"`. | Incomplete. | That only works while a Frost VM is already running and only after the golden image has Git, Visual Studio C++ tools, Swift, and a Tessera checkout. Frost's default provisioning installs networking/OpenSSH and hardens the VM; it does not install Tessera's Swift toolchain prerequisites. |
+| Claim                                                                                                                                                            | Assessment                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS cannot currently build an official Swift Windows `.exe` with `swift-sdk-generator`.                                                                        | Correct, with wording caveat.  | `swift-sdk-generator` currently lists Linux/FreeBSD as target platforms and macOS only as a host. Windows is not listed as a supported target. The assistant's "hard blocker, not about to be filled" wording is stronger than the evidence I found; the practical conclusion for Tessera is still correct: use a Windows environment to build/test Windows Swift today.                                                                                                                                                |
+| Frost uses raw QEMU, not UTM.                                                                                                                                    | Correct.                       | Frost uses shell scripts plus a Swift `vmkit` package to generate QEMU argv. It runs `qemu-system-aarch64` directly, with `-accel hvf` for the normal Windows ARM path, `swtpm` for TPM, `ramfb`, and QEMU user networking.                                                                                                                                                                                                                                                                                             |
+| Frost clones a golden `qcow2`, boots headless, forwards SSH on `localhost:2222`, copies a binary, runs it, streams output, propagates exit code, and tears down. | Correct for `bin/test-run.sh`. | The script creates a qcow2 overlay, copies UEFI vars, starts `swtpm`, boots QEMU, waits for SSH, optionally `scp`s one local file, runs `ssh "$RUNCMD"`, stores `$?`, shuts down best-effort, and exits with the guest command status.                                                                                                                                                                                                                                                                                  |
+| Interactive terminal UI can be viewed with `ssh -t -p 2222 ...`.                                                                                                 | Partly correct.                | Windows OpenSSH uses ConPTY on Windows 10+/Server 2019+, and `ssh -t` is the right shape for an interactive PTY. However, Frost has no persistent `start`/`shell` command equivalent to Lima. `test-run.sh` is designed to boot, run one command, shut down, and kill QEMU. Also, "exactly as a Windows user would" is too strong: the app runs behind Windows OpenSSH/ConPTY and renders into the macOS terminal, not into Windows Terminal/conhost locally. It is still very useful for Tessera terminal I/O testing. |
+| Example workflow: `ssh -p 2222 user@localhost "swift build"`.                                                                                                    | Incomplete.                    | That only works while a Frost VM is already running and only after the golden image has Git, Visual Studio C++ tools, Swift, and a Tessera checkout. Frost's default provisioning installs networking/OpenSSH and hardens the VM; it does not install Tessera's Swift toolchain prerequisites.                                                                                                                                                                                                                          |
 
 ### What Frost actually gives us
 
@@ -61,7 +61,6 @@ Missing for Tessera Phase 0 parity:
 There are two distinct workflows to prototype:
 
 1. **Clean, reproducible Windows test run.** Frost is a strong fit. Build a Tessera-ready golden once, then for each test create a disposable overlay, sync/checkout source, run `swift test --no-parallel`, return the exit code, and discard the VM state.
-
 2. **Interactive/incremental Windows development.** Frost needs a small wrapper layer. A persistent overlay would let us keep SwiftPM build artifacts and run `ssh -tt -p <port> tester@localhost` for an interactive session. This would behave more like Lima/UTM for day-to-day work, while still using Frost's QEMU config and image-building lessons.
 
 For terminal UI validation, SSH/ConPTY is probably acceptable and may be better than a GUI VM for scripted TUI work. It should not be treated as identical to launching in Windows Terminal until we verify the specific Windows Console APIs Tessera uses under OpenSSH.
@@ -112,10 +111,12 @@ For initial developer ergonomics, the persistent overlay is closer to the curren
 Because Frost is small, young, and already has a Swift `vmkit` core, it is reasonable to clone it locally and modify it during the prototype. Two implementation levels are available:
 
 1. **Repo-local wrapper scripts:** keep Frost as an external checkout or submodule and add Tessera scripts/recipes around it:
+
    - `windows-frost-build-base`
    - `windows-frost-provision-tessera`
    - `windows-frost-run`
    - `windows-frost-ssh`
+
 2. **Upstreamable Frost feature:** add a generic customization command, for example:
 
    ```sh
@@ -138,7 +139,9 @@ A Frost-created VM should be usable from UTM in principle, because both workflow
 The safest UTM import path is probably:
 
 1. Create a new UTM Windows ARM VM with similar settings.
+
 2. Stop it before first use or after creating its VM bundle.
+
 3. Replace its disk with a standalone copy/convert of the Frost golden:
 
    ```fish
@@ -146,8 +149,11 @@ The safest UTM import path is probably:
    ```
 
 4. Keep the disk interface as NVMe.
+
 5. Prefer copying Frost's UEFI vars into UTM's `efi_vars.fd`, or be prepared to repair the Windows Boot Manager entry if UTM's fresh vars do not discover it.
+
 6. Avoid depending on a Frost overlay's backing path from inside UTM; use a standalone qcow2 copy for manual GUI validation.
+
 7. Avoid or disable BitLocker unless the TPM state and UEFI vars are migrated together.
 
 This would make Frost the reproducible image builder/test harness while UTM remains an optional manual GUI viewer for checking how PowerShell, Windows Terminal, or conhost render Tessera example apps. The alternative is to add a Frost persistent GUI/VNC/cocoa start mode, but UTM import may be faster for manual validation.

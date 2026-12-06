@@ -12,14 +12,9 @@ The primitive owns the one canonical integer mapping from extents and position t
 ## Prior art
 
 - Ratatui `Scrollbar`: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/scrollbar.rs` (`ScrollbarOrientation`, `ScrollbarState`, and `part_lengths`) -- copy its separate vertical and horizontal strips, saturating treatment of malformed dimensions, bounded thumb, and the invariant that the terminal position puts the thumb wholly at track end. Reject its caller-owned mutable `ScrollbarState`, endpoint arrows, left/top placements, and nearest-integer rounding. Its configurable symbols and styles are not copied as an open-ended API: owner decision, omp2 review, 2026-10, reverses the earlier rejection of configurable styles; owner decision, 2026-10-10, replaces free thumb and track choices with curated presets, each a fixed thumb and track pair (see Decisions). Tessera receives immutable render inputs, has a parent-chosen placement, uses catalog glyph tokens, and floors the documented proportional equation so all three parents share the same result.
-- omp2 `Scroll`'s scrollbar, ScrollIndicator's counterpart in the [translation key](../translation-key.md#coverage) ([scroll.rs][scroll-bar], thumb formula at [L172][scroll-thumb], glyphs in [`Charset::scrollbar`][scroll-charset]) -- copy the default look, which is the `standard` preset (key K8): an accent `█` thumb on a `│` track, unchanged by the review, with omp2's `muted` track drawn in Tessera's `border` role ([scroll indicators](../tokens.md#scroll-indicators)). Copy its floored thumb position. Reject its click and drag on the bar, which jump the thumb ([scroll.rs][scroll-drag]): indicators are output-only (key F2).
+- omp2 `Scroll`'s scrollbar, ScrollIndicator's counterpart in the [translation key](../translation-key.md#coverage) ([scroll.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L168-L193), thumb formula at [L172](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L172), glyphs in [`Charset::scrollbar`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L211-L217)) -- copy the default look, which is the `standard` preset (key K8): an accent `█` thumb on a `│` track, unchanged by the review, with omp2's `muted` track drawn in Tessera's `border` role ([scroll indicators](../tokens.md#scroll-indicators)). Copy its floored thumb position. Reject its click and drag on the bar, which jump the thumb ([scroll.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L230-L256)): indicators are output-only (key F2).
 - [ScrollView](../widgets/scroll-view.md) -- copy its final-viewport inputs and its `floor`-based equation (`thumb = max(1, floor(track * viewport / content))`). Reject embedding that equation in a viewport widget: ScrollView determines stable overflow and clipping, then delegates only the indicator cells here.
 - [Table](../widgets/table.md) -- copy a one-cell trailing strip beside visible data rows and its proportional visible/total intent. Reject Table-specific thumb rendering and its draft scrollbar-drag behavior for this primitive. First-delivery indicators are output-only; Table keeps wheel/key scrolling in its own widget and must not add input behavior to this shared render node.
-
-[scroll-bar]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L168-L193
-[scroll-thumb]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L172
-[scroll-charset]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L211-L217
-[scroll-drag]: https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/scroll.rs#L230-L256
 
 ## Inputs and geometry
 
@@ -177,16 +172,16 @@ The strip has three axes: orientation (set by the parent's placement), the curat
 
 Curated presets (`.scrollIndicatorStyle(_ style: ScrollIndicatorStyle)`; owner decision, 2026-10-10; list and glyphs confirmed, owner decision, 2026-10-11). There is one list of eight presets, and each preset has a vertical glyph pair and a horizontal glyph pair; the set is closed, and thumb and track are never chosen separately.
 
-| Preset | Vertical thumb | Vertical track | Horizontal thumb | Horizontal track |
-| --- | --- | --- | --- | --- |
-| `standard` (default) | `█` | `│` | `🬋` | `─` |
-| `thin` | `┃` | `│` | `━` | `─` |
-| `inner` | `▌` | `│` | `🮂` | `─` |
-| `outer` | `▐` | `│` | `▂` | `─` |
-| `dashed` | `█` | `╎` | `🬋` | `╌` |
-| `dotted` | `█` | `┊` | `🬋` | `┈` |
-| `heavy` | `█` | `┃` | `🬋` | `━` |
-| `thumbOnly` | `█` | none | `🬋` | none |
+| Preset               | Vertical thumb | Vertical track | Horizontal thumb | Horizontal track |
+| -------------------- | -------------- | -------------- | ---------------- | ---------------- |
+| `standard` (default) | `█`            | `│`            | `🬋`              | `─`              |
+| `thin`               | `┃`            | `│`            | `━`              | `─`              |
+| `inner`              | `▌`            | `│`            | `🮂`              | `─`              |
+| `outer`              | `▐`            | `│`            | `▂`              | `─`              |
+| `dashed`             | `█`            | `╎`            | `🬋`              | `╌`              |
+| `dotted`             | `█`            | `┊`            | `🬋`              | `┈`              |
+| `heavy`              | `█`            | `┃`            | `🬋`              | `━`              |
+| `thumbOnly`          | `█`            | none           | `🬋`              | none             |
 
 The table's glyphs are the vocabulary the presets draw from, not public enums. Curated presets exclude mismatched pairs: no preset puts a thumb on a track of the same glyph, so every thumb stays distinguishable without colour, and no preset uses a full block on a horizontal track, which is too tall there (owner decision, 2026-10-10).
 
@@ -283,10 +278,10 @@ T  fg=primary bold
 
 Placement is parent-owned:
 
-| Placement | Reserves | Track | Used by |
-| --- | --- | --- | --- |
-| `reserved` (default) | one trailing column or bottom row | preset track | ScrollView, List, Table |
-| `.border` | nothing | the border line | Border, Box |
+| Placement            | Reserves                          | Track           | Used by                 |
+| -------------------- | --------------------------------- | --------------- | ----------------------- |
+| `reserved` (default) | one trailing column or bottom row | preset track    | ScrollView, List, Table |
+| `.border`            | nothing                           | the border line | Border, Box             |
 
 `.border` is opt-in with `.scrollIndicatorPlacement(.border)`, and applies only when the nearest ancestor is a bordered [Box](box.md). Without one, `.border` falls back to `reserved` (owner decision, 2026-10-10). The thumb overlays the box's right border; the border line is the track, the preset's track glyph is ignored, and no cell is reserved. lazygit draws the thumb over the border this way. The fixture paints the `thin` `┃` thumb; `inner` and `outer` ride the same edge, as shown in the [ScrollView](../widgets/scroll-view.md) in-border wireframe:
 
@@ -328,16 +323,16 @@ This primitive does not own idle, loading, error, or empty business states. Thos
 
 The following examples use normalized `C = 40`, `V = 10`, and `O = 15`. `nil` on the primary axis reports the viewport-length ideal so the primitive is independently measurable; parents normally give the finite exact track length that their reserved edge provides. An extra cross-axis proposal is never consumed. A zero cross-axis proposal produces no cells.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| vertical, `nil x nil` | `1x10` | Natural vertical size is one column by the viewport-length ideal track. |
-| vertical, `1x10` | `1x10` | Tight vertical proposal is accepted exactly. |
-| vertical, `0x10` | `0x10` | Under-minimum cross axis is honored as zero; no column is invented. |
-| vertical, `4x16` | `1x16` | Over-maximum cross axis is ignored while the finite primary track fills. |
-| horizontal, `nil x nil` | `10x1` | Natural horizontal size is the viewport-length ideal track by one row. |
-| horizontal, `10x1` | `10x1` | Tight horizontal proposal is accepted exactly. |
-| horizontal, `10x0` | `10x0` | Under-minimum cross axis is honored as zero; no row is invented. |
-| horizontal, `16x4` | `16x1` | Over-maximum cross axis is ignored while the finite primary track fills. |
+| Proposal                | Result | Rule                                                                     |
+| ----------------------- | ------ | ------------------------------------------------------------------------ |
+| vertical, `nil x nil`   | `1x10` | Natural vertical size is one column by the viewport-length ideal track.  |
+| vertical, `1x10`        | `1x10` | Tight vertical proposal is accepted exactly.                             |
+| vertical, `0x10`        | `0x10` | Under-minimum cross axis is honored as zero; no column is invented.      |
+| vertical, `4x16`        | `1x16` | Over-maximum cross axis is ignored while the finite primary track fills. |
+| horizontal, `nil x nil` | `10x1` | Natural horizontal size is the viewport-length ideal track by one row.   |
+| horizontal, `10x1`      | `10x1` | Tight horizontal proposal is accepted exactly.                           |
+| horizontal, `10x0`      | `10x0` | Under-minimum cross axis is honored as zero; no row is invented.         |
+| horizontal, `16x4`      | `16x1` | Over-maximum cross axis is ignored while the finite primary track fills. |
 
 In `.border` placement the primitive reports a zero-area contribution: it reserves no cell of its own, and Box composites the thumb onto the ring edge it already allocated. The thumb length and position come from the same equation, with the ring's edge between its corners as the track.
 

@@ -301,44 +301,44 @@ Under ASCII-only capability the deferred compact decrement affordance would use 
 
 ## State model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| value | Binding | `Binding<Value>` | App-owned source of truth (key D1). Reconciliation displays any supplied `Value` through its selected format. An enabled user step alone writes a value clamped to `minimum...maximum` through this binding. |
-| is enabled | Environment | `Bool` | Read on every reconciliation. `false` removes the node from focusability, clears `pressed affordance`, prevents activation, and leaves input unconsumed. |
-| semantic Styles | Environment | arrow and value roles | Read on every render. An arrow is `secondary` when available in range and `disabled` at its limit or when disabled; the enabled value is `primary` ([Row states](#row-states)). The label and `❯` cursor belong to the host row, not to Stepper. |
-| is focused | Environment | `Bool` | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Stepper reads it during rendering and checks `ResponderContext.isFocused` for events. Focus is shown by the host row's cursor and bold `focus` label, never by the arrows. |
-| formatted value | derived | `String` | Recompute on every update with either `String(describing: value)` or the supplied `FormatStyle`. It preserves the app-supplied value in display and never mutates the binding. |
-| stepped value | derived | `Value` | For an in-range value, advance or retreat by positive `Value.Stride` and clamp the write to `minimum...maximum`; a non-divisible final stride lands exactly on its endpoint. Fixed-width integers whose `Stride` is `Int` use reporting-overflow arithmetic and write the requested endpoint directly when that `Int` cannot be represented as `Value`. For an out-of-range value, write its range clamp. |
-| decrement is available | derived | `Bool` | Recompute on every update; false only when `value` equals `minimum`, otherwise true so an out-of-range value can be repaired by the next user step. |
-| increment is available | derived | `Bool` | Recompute on every update; false only when `value` equals `maximum`, otherwise true so an out-of-range value can be repaired by the next user step. |
-| pressed affordance | NodeState | `StepperDirection?` | Interaction in flight (key D7). Set only during a valid primary down or phased key down; clear on matching release, cancellation, focus loss, disablement, node removal, or when its affordance becomes unavailable. It never represents numeric data. |
+| State                  | Owner       | Type                  | Reset or clamp rule                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ----------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value                  | Binding     | `Binding<Value>`      | App-owned source of truth (key D1). Reconciliation displays any supplied `Value` through its selected format. An enabled user step alone writes a value clamped to `minimum...maximum` through this binding.                                                                                                                                                                                              |
+| is enabled             | Environment | `Bool`                | Read on every reconciliation. `false` removes the node from focusability, clears `pressed affordance`, prevents activation, and leaves input unconsumed.                                                                                                                                                                                                                                                  |
+| semantic Styles        | Environment | arrow and value roles | Read on every render. An arrow is `secondary` when available in range and `disabled` at its limit or when disabled; the enabled value is `primary` ([Row states](#row-states)). The label and `❯` cursor belong to the host row, not to Stepper.                                                                                                                                                          |
+| is focused             | Environment | `Bool`                | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Stepper reads it during rendering and checks `ResponderContext.isFocused` for events. Focus is shown by the host row's cursor and bold `focus` label, never by the arrows.                                                                                                                                       |
+| formatted value        | derived     | `String`              | Recompute on every update with either `String(describing: value)` or the supplied `FormatStyle`. It preserves the app-supplied value in display and never mutates the binding.                                                                                                                                                                                                                            |
+| stepped value          | derived     | `Value`               | For an in-range value, advance or retreat by positive `Value.Stride` and clamp the write to `minimum...maximum`; a non-divisible final stride lands exactly on its endpoint. Fixed-width integers whose `Stride` is `Int` use reporting-overflow arithmetic and write the requested endpoint directly when that `Int` cannot be represented as `Value`. For an out-of-range value, write its range clamp. |
+| decrement is available | derived     | `Bool`                | Recompute on every update; false only when `value` equals `minimum`, otherwise true so an out-of-range value can be repaired by the next user step.                                                                                                                                                                                                                                                       |
+| increment is available | derived     | `Bool`                | Recompute on every update; false only when `value` equals `maximum`, otherwise true so an out-of-range value can be repaired by the next user step.                                                                                                                                                                                                                                                       |
+| pressed affordance     | NodeState   | `StepperDirection?`   | Interaction in flight (key D7). Set only during a valid primary down or phased key down; clear on matching release, cancellation, focus loss, disablement, node removal, or when its affordance becomes unavailable. It never represents numeric data.                                                                                                                                                    |
 
 `minimum`, `maximum`, and `step` are immutable initializer configuration, not widget state. The closed range must have `minimum <= maximum`, and `step` must satisfy `step > .zero`; both are checked before node creation.
 
 ## Key table
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Up | is focused and is enabled and increment is available | Writes `stepped value` for increment through value binding, clamped to `minimum...maximum`. | yes |
-| Right | is focused and is enabled and increment is available | Writes `stepped value` for increment through value binding, clamped to `minimum...maximum`. | yes |
-| Down | is focused and is enabled and decrement is available | Writes `stepped value` for decrement through value binding, clamped to `minimum...maximum`. | yes |
-| Left | is focused and is enabled and decrement is available | Writes `stepped value` for decrement through value binding, clamped to `minimum...maximum`. | yes |
-| Up | is focused and is enabled and increment is available is false | Leaves value binding unchanged at the maximum endpoint so an ancestor may handle the key. | no |
-| Right | is focused and is enabled and increment is available is false | Leaves value binding unchanged at the maximum endpoint so an ancestor may handle the key. | no |
-| Down | is focused and is enabled and decrement is available is false | Leaves value binding unchanged at the minimum endpoint so an ancestor may handle the key. | no |
-| Left | is focused and is enabled and decrement is available is false | Leaves value binding unchanged at the minimum endpoint so an ancestor may handle the key. | no |
-| Up, Right, Down, Left | is enabled is false | Leaves value binding and pressed affordance unchanged; disabled nodes do not consume keys. | no |
+| Key                   | Precondition                                                  | Effect                                                                                      | Consumed |
+| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------- |
+| Up                    | is focused and is enabled and increment is available          | Writes `stepped value` for increment through value binding, clamped to `minimum...maximum`. | yes      |
+| Right                 | is focused and is enabled and increment is available          | Writes `stepped value` for increment through value binding, clamped to `minimum...maximum`. | yes      |
+| Down                  | is focused and is enabled and decrement is available          | Writes `stepped value` for decrement through value binding, clamped to `minimum...maximum`. | yes      |
+| Left                  | is focused and is enabled and decrement is available          | Writes `stepped value` for decrement through value binding, clamped to `minimum...maximum`. | yes      |
+| Up                    | is focused and is enabled and increment is available is false | Leaves value binding unchanged at the maximum endpoint so an ancestor may handle the key.   | no       |
+| Right                 | is focused and is enabled and increment is available is false | Leaves value binding unchanged at the maximum endpoint so an ancestor may handle the key.   | no       |
+| Down                  | is focused and is enabled and decrement is available is false | Leaves value binding unchanged at the minimum endpoint so an ancestor may handle the key.   | no       |
+| Left                  | is focused and is enabled and decrement is available is false | Leaves value binding unchanged at the minimum endpoint so an ancestor may handle the key.   | no       |
+| Up, Right, Down, Left | is enabled is false                                           | Leaves value binding and pressed affordance unchanged; disabled nodes do not consume keys.  | no       |
 
 ## Mouse table
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | decrement arrow | is enabled and decrement is available | Sets the Stepper's explicitly composed focus identity, then writes decremented stepped value through value binding. | yes |
-| click | increment arrow | is enabled and increment is available | Sets the Stepper's explicitly composed focus identity, then writes incremented stepped value through value binding. | yes |
-| click | decrement arrow | is enabled and decrement is available is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged at the minimum endpoint. | no |
-| click | increment arrow | is enabled and increment is available is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged at the maximum endpoint. | no |
-| click | decrement arrow | is enabled is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged; disabled input bubbles. | no |
-| click | increment arrow | is enabled is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged; disabled input bubbles. | no |
+| Event | Region          | Precondition                                   | Effect                                                                                                              | Consumed |
+| ----- | --------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| click | decrement arrow | is enabled and decrement is available          | Sets the Stepper's explicitly composed focus identity, then writes decremented stepped value through value binding. | yes      |
+| click | increment arrow | is enabled and increment is available          | Sets the Stepper's explicitly composed focus identity, then writes incremented stepped value through value binding. | yes      |
+| click | decrement arrow | is enabled and decrement is available is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged at the minimum endpoint. | no       |
+| click | increment arrow | is enabled and increment is available is false | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged at the maximum endpoint. | no       |
+| click | decrement arrow | is enabled is false                            | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged; disabled input bubbles. | no       |
+| click | increment arrow | is enabled is false                            | Leaves explicitly composed focus identity, value binding, and pressed affordance unchanged; disabled input bubbles. | no       |
 
 A click on the value slot or either separator has no Stepper activation handler and is unconsumed. A valid affordance click establishes explicit focus before it writes the one clamped step, as required by [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
 
@@ -346,15 +346,15 @@ A click on the value slot or either separator has no Stepper activation handler 
 
 The default Stepper is one row high and label-hugging. Its ideal width is the decrement arrow, two separator cells, the full formatted value, and the increment arrow: `4 + formatted value width`. It does not grow to fill extra proposal width. The value is atomic (owner decision, 2026-10-18): no proposal wraps or truncates it, so a narrower proposal reports the floor instead.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil with value `7` | 5x1 | Unconstrained ideal uses the one-cell value width plus both arrows and separators. |
-| nil x nil with value `1234` | 8x1 | Unconstrained ideal expands by the full four-cell formatted value width. |
-| 6x1 with value `42` | 6x1 | Tight proposal exactly fits both arrows, separators, and the two-cell value. |
-| 4x1 with value `7` | 5x1 | Under-floor proposal reports the declared 5x1 floor rather than clipping either arrow or the one-cell value. |
-| 4x1 with value `42` | 6x1 | The floor is value-wide: both arrows and the whole two-cell value; the value never truncates. |
-| 19x nil, host row, label `Retry attempts`, value `4` | 19x2 | The label wraps to `Retry` and `attempts` in its column; the Stepper stays 5x1 on the first row (Row label wrapping). |
-| 40x16 with value `42` | 6x1 | Over-maximum proposal keeps the content-hugging 6x1 result; extra cells remain parent-owned. |
+| Proposal                                             | Result | Rule                                                                                                                  |
+| ---------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------- |
+| nil x nil with value `7`                             | 5x1    | Unconstrained ideal uses the one-cell value width plus both arrows and separators.                                    |
+| nil x nil with value `1234`                          | 8x1    | Unconstrained ideal expands by the full four-cell formatted value width.                                              |
+| 6x1 with value `42`                                  | 6x1    | Tight proposal exactly fits both arrows, separators, and the two-cell value.                                          |
+| 4x1 with value `7`                                   | 5x1    | Under-floor proposal reports the declared 5x1 floor rather than clipping either arrow or the one-cell value.          |
+| 4x1 with value `42`                                  | 6x1    | The floor is value-wide: both arrows and the whole two-cell value; the value never truncates.                         |
+| 19x nil, host row, label `Retry attempts`, value `4` | 19x2   | The label wraps to `Retry` and `attempts` in its column; the Stepper stays 5x1 on the first row (Row label wrapping). |
+| 40x16 with value `42`                                | 6x1    | Over-maximum proposal keeps the content-hugging 6x1 result; extra cells remain parent-owned.                          |
 
 ## Environment
 

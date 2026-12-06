@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 3: mode lifecycle + real PlatformIO + signal handling"
+description: 'Slice 3: mode lifecycle + real PlatformIO + signal handling'
 ---
 
 # Slice 3: mode lifecycle + real PlatformIO + signal handling
@@ -12,9 +12,7 @@ This is the load-bearing reliability commitment of the whole library. Get this w
 ## The three problems this slice solves
 
 1. **Mode lifecycle.** Raw mode and alt screen aren't booleans you flip; they're nested state with strict ordering. Enter raw mode _then_ alt screen; exit alt screen _then_ raw mode. Doing it in the wrong order leaves the terminal subtly broken. We need a type that enforces this.
-
 2. **Async I/O.** Phase 1's "blocking `read(2)` in a `Task`" is fine for a walking skeleton but doesn't compose with the rest of an async program. We need `bytes` as an `AsyncSequence<UInt8>` and `write(_:)` as an async function — both backed by non-blocking I/O with proper cancellation.
-
 3. **Catastrophic-exit recovery.** Swift's `defer` runs on normal scope exit and thrown errors. It does _not_ run on signal-induced termination. `SIGINT`, `SIGTERM`, `SIGHUP`, `SIGQUIT` will kill the process with the terminal still in raw mode unless we install handlers.
 
 Each problem has a tidy solution; the work is in getting them to compose.
@@ -53,11 +51,8 @@ public actor ModeLifecycle {
 A few load-bearing properties of this design:
 
 - **Modes are entered as a set, all-or-nothing.** Either every requested mode is active or none are. If entering alt screen succeeds but enabling mouse tracking fails, the lifecycle rolls back the alt screen before throwing. This is critical — partial states are how terminals end up broken.
-
 - **`enter` is idempotent-ish.** Calling `enter` twice with overlapping mode sets is an error, not a no-op. Tessera applications enter modes once at startup; if you find yourself wanting to call `enter` mid-run, something is wrong with your design. (The exception is Phase 3's `mouseTracking`, which you may legitimately toggle. We'll handle that when we get there.)
-
 - **`exit` always works.** Even if state tracking gets confused, `exit` emits the disable sequence for every mode it _believes_ might be active _and_ the mode it _requested_ be active. Over-cleaning is fine; under-cleaning is what causes broken terminals. We bias hard toward over-cleaning.
-
 - **It's an actor, not a struct.** Mode state is shared mutable state by definition (the terminal is the state). Wrapping it in an actor gets Swift 6's strict concurrency happy and serializes mode transitions, which is exactly the semantics you want.
 
 ## The teardown discipline (the spicy part)
@@ -165,11 +160,8 @@ public actor TerminalSession {
 Design notes:
 
 - **Writes are buffered, with explicit `flush`.** Each `write` appends to an internal buffer; `flush` issues the actual `write(2)` syscall(s). The renderer in slice 4 will compose a whole frame, then flush once — one syscall per frame is the target. Per-`encode(into:)` syscalls would be catastrophic for performance.
-
 - **`bytes` is an `AsyncStream`, not an `AsyncSequence` protocol.** Concrete type, single owner, no generic gymnastics. Created in `init`, lives for the lifetime of the `PlatformIO`. The producer is a detached task doing non-blocking `read(2)` calls with `EAGAIN` handling and a self-pipe for cancellation.
-
 - **`sizeChanges` is driven by SIGWINCH.** Same global-atomic + signal-handler trick as the teardown: handler sets a flag, a polling task in `PlatformIO` notices, queries the new size via `TIOCGWINSZ`, yields to the stream.
-
 - **No Windows yet.** All of the above is POSIX-specific. Slice 3 is POSIX-only; Windows is a separate slice later in Phase 2. Conditional compilation guards the Windows-incompatible bits; on Windows, `PlatformIO.init()` throws `.unsupportedPlatform` for now.
 
 ## The non-blocking read loop
@@ -277,7 +269,5 @@ For clarity, things that look like they belong here but don't:
 ## Three things to flag
 
 1. **The "ModeLifecycle is an actor" decision.** The actor is still the right default, but do not expose an API that requires users to invent unstructured cleanup. Prefer a scoped `TerminalSession.withApplicationTerminal(configuration:) { ... }` entry point. A class plus a lock would make some syntax easier while making ownership and teardown less explicit; it should not be the default design.
-
 2. **The signal handler approach is genuinely subtle and easy to get wrong.** I'd plan to write that one file very carefully, with citations to async-signal-safe function lists in the doc comments, and have it reviewed by anyone you trust who knows POSIX well. It's the part of Tessera most likely to have a latent bug that bites someone six months from now.
-
 3. **Documented terminal recovery is a small detail that punches above its weight for user trust.** When (not if) someone's terminal ends up in a weird state during early development, a prominently documented one-command fix turns a class of bad first impressions into a non-issue. On POSIX that command already exists (`reset`, `stty sane`); on Windows there is no native equivalent, so document the PowerShell RIS one-liner. A shipped `tessera-reset` executable was considered and rejected: Tessera is a library, not a CLI, so it has no distribution path to the people who would run it.

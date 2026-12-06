@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 7: Kitty graphics protocol"
+description: 'Slice 7: Kitty graphics protocol'
 ---
 
 # Slice 7: Kitty graphics protocol

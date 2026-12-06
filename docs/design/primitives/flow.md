@@ -102,15 +102,15 @@ public struct Flow<Content: View>: View {
 
 Flow is a `View`, like `HStack` and `Flex`, so it can publish `stackAxis` to its items; its algorithm uses only the public [Layout protocol](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol). The items are the content's direct children, enumerated as a stack enumerates its children.
 
-| Configuration | Default | Effect |
-| --- | --- | --- |
-| `spacing: n` | 0 | `n` blank cells between adjacent items on one line; none at a line's start or end. |
-| `lineSpacing: n` | 0 | `n` blank rows between adjacent lines; none above the first line or below the last. |
-| `alignment: a` | `.topLeading` | `a.horizontal` places each line in Flow's width; `a.vertical` places each item in its line's height. |
-| negative `spacing` or `lineSpacing` | -- | Rejected by `precondition` before layout ([catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions)). |
-| no items | -- | Reports `0x0` and paints nothing. |
-| one item | -- | That item alone on one line, proposed the smaller of its ideal width and the width. |
-| `.layoutPriority(_:)` on an item | -- | Ignored: items do not compete for space. Priority on the Flow itself is read by its parent. |
+| Configuration                       | Default       | Effect                                                                                                                                                     |
+| ----------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spacing: n`                        | 0             | `n` blank cells between adjacent items on one line; none at a line's start or end.                                                                         |
+| `lineSpacing: n`                    | 0             | `n` blank rows between adjacent lines; none above the first line or below the last.                                                                        |
+| `alignment: a`                      | `.topLeading` | `a.horizontal` places each line in Flow's width; `a.vertical` places each item in its line's height.                                                       |
+| negative `spacing` or `lineSpacing` | --            | Rejected by `precondition` before layout ([catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions)). |
+| no items                            | --            | Reports `0x0` and paints nothing.                                                                                                                          |
+| one item                            | --            | That item alone on one line, proposed the smaller of its ideal width and the width.                                                                        |
+| `.layoutPriority(_:)` on an item    | --            | Ignored: items do not compete for space. Priority on the Flow itself is read by its parent.                                                                |
 
 Defaults follow the stacks: no gap unless asked for, and top-leading placement. Sums of item widths, spacing and line heights saturate at `Int.max` rather than wrapping negative, as in [Flex](flex.md#public-vocabulary).
 
@@ -143,14 +143,14 @@ The lines are stable under their own width. A parent that measures Flow at one w
 
 The tags fixture at `16 x nil` reports `14x2` and is placed in `14x2` bounds unless a row says otherwise. Its first line is 14 cells and its second 10.
 
-| Flow configuration and proposal | Child frames | Rule |
-| --- | --- | --- |
-| tags, `.topLeading`, `16 x nil` | swift `(0,0) 5x1`; terminal `(6,0) 8x1`; tui `(0,1) 3x1`; layout `(4,1) 6x1` | Lines start at the leading edge; spacing only between items on one line. |
-| tags, `.top`, `16 x nil` | tui `(2,1) 3x1`; layout `(6,1) 6x1` | The second line has four cells of slack and is offset by two. |
-| tags, `.topTrailing`, `16 x nil` | tui `(4,1) 3x1`; layout `(8,1) 6x1` | The second line takes all four cells of slack before it. |
-| tags, `lineSpacing: 1`, `16 x nil` | tui `(0,2) 3x1`; layout `(4,2) 6x1`; size `14x3` | One blank row between the lines; none after the last. |
-| `Flow(spacing: 1, alignment: .bottomLeading) { Text("a\nb"); Text("c") }`, nil x nil | `a\nb` `(0,0) 1x2`; `c` `(2,1) 1x1`; size `3x2` | The line is as tall as its tallest item; `c` sits on the line's bottom row. |
-| same with `.leading`, nil x nil | `c` `(2,0) 1x1` | Center: one row of slack, rounded down to an offset of 0. |
+| Flow configuration and proposal                                                      | Child frames                                                                 | Rule                                                                        |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| tags, `.topLeading`, `16 x nil`                                                      | swift `(0,0) 5x1`; terminal `(6,0) 8x1`; tui `(0,1) 3x1`; layout `(4,1) 6x1` | Lines start at the leading edge; spacing only between items on one line.    |
+| tags, `.top`, `16 x nil`                                                             | tui `(2,1) 3x1`; layout `(6,1) 6x1`                                          | The second line has four cells of slack and is offset by two.               |
+| tags, `.topTrailing`, `16 x nil`                                                     | tui `(4,1) 3x1`; layout `(8,1) 6x1`                                          | The second line takes all four cells of slack before it.                    |
+| tags, `lineSpacing: 1`, `16 x nil`                                                   | tui `(0,2) 3x1`; layout `(4,2) 6x1`; size `14x3`                             | One blank row between the lines; none after the last.                       |
+| `Flow(spacing: 1, alignment: .bottomLeading) { Text("a\nb"); Text("c") }`, nil x nil | `a\nb` `(0,0) 1x2`; `c` `(2,1) 1x1`; size `3x2`                              | The line is as tall as its tallest item; `c` sits on the line's bottom row. |
+| same with `.leading`, nil x nil                                                      | `c` `(2,0) 1x1`                                                              | Center: one row of slack, rounded down to an offset of 0.                   |
 
 ```wireframe 14x2 id=centered
 swift terminal
@@ -223,10 +223,10 @@ HStack(spacing: 1) {
 }
 ```
 
-| Stack proposal and children | Child frames | Rule |
-| --- | --- | --- |
-| `14 x nil` | `>`: `(0,0) 1x1`; Flow: `(2,0) 10x2` | After one spacing cell, 13 cells remain: `>` is offered 7 and takes 1, and the Flow is offered 12. `kimi` would make the first line 14, so it wraps; the Flow reports 10x2 and is re-measured at 10 with the same lines. |
-| `nil x nil` | `>`: `(0,0) 1x1`; Flow: `(2,0) 20x1` | A nil width is one line: 3 + 1 + 5 + 1 + 4 + 1 + 5 = 20. |
+| Stack proposal and children | Child frames                         | Rule                                                                                                                                                                                                                     |
+| --------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `14 x nil`                  | `>`: `(0,0) 1x1`; Flow: `(2,0) 10x2` | After one spacing cell, 13 cells remain: `>` is offered 7 and takes 1, and the Flow is offered 12. `kimi` would make the first line 14, so it wraps; the Flow reports 10x2 and is re-measured at 10 with the same lines. |
+| `nil x nil`                 | `>`: `(0,0) 1x1`; Flow: `(2,0) 20x1` | A nil width is one line: 3 + 1 + 5 + 1 + 4 + 1 + 5 = 20.                                                                                                                                                                 |
 
 ```wireframe 14x2 id=in-stack
 > sol terra
@@ -251,35 +251,35 @@ Every item is a structural child of the Flow with its own identity ([identity mo
 
 Schema: [README](../../design.md#sizing-table). The tags fixture is the one in [Anatomy](#anatomy): items of 5, 8, 3 and 6 cells with `spacing: 1`.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 25x1 | A nil width does not wrap: one line of ideal widths and three spacing cells. |
-| 25x1 | 25x1 | Tight: every item fits one line exactly. |
-| 16 x nil | 14x2 | `tui` would make the first line 18, so it starts line 2; Flow reports its widest line, 14. |
-| 10 x nil | 10x3 | `swift`, `terminal`, then `tui layout` at exactly 10. |
-| 8 x nil | 8x4 | Minimum: the widest item, `terminal`, stays whole; every item takes its own line. |
-| 6 x nil | 6x5 | Under-minimum: `terminal` is alone in a six-cell slot and Text breaks it into two rows; nothing is clipped. |
-| 0 x nil | 0x4 | Zero width: each item takes its own line in a zero slot, and Text reports `0x1`. |
-| 80x24 | 25x1 | Over-maximum: one line fits; Flow stretches nothing, and the height proposal adds no rows. |
-| 16x1 | 14x2 | A finite height never changes where lines break: Flow reports both lines, and its parent clips the second. |
+| Proposal  | Result | Rule                                                                                                        |
+| --------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| nil x nil | 25x1   | A nil width does not wrap: one line of ideal widths and three spacing cells.                                |
+| 25x1      | 25x1   | Tight: every item fits one line exactly.                                                                    |
+| 16 x nil  | 14x2   | `tui` would make the first line 18, so it starts line 2; Flow reports its widest line, 14.                  |
+| 10 x nil  | 10x3   | `swift`, `terminal`, then `tui layout` at exactly 10.                                                       |
+| 8 x nil   | 8x4    | Minimum: the widest item, `terminal`, stays whole; every item takes its own line.                           |
+| 6 x nil   | 6x5    | Under-minimum: `terminal` is alone in a six-cell slot and Text breaks it into two rows; nothing is clipped. |
+| 0 x nil   | 0x4    | Zero width: each item takes its own line in a zero slot, and Text reports `0x1`.                            |
+| 80x24     | 25x1   | Over-maximum: one line fits; Flow stretches nothing, and the height proposal adds no rows.                  |
+| 16x1      | 14x2   | A finite height never changes where lines break: Flow reports both lines, and its parent clips the second.  |
 
 The wide fixture in [Wide graphemes](#wide-graphemes) adds these rows:
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| wide, nil x nil | 14x1 | One line: three four-cell items and two spacing cells. |
-| wide, 9 x nil | 9x2 | Two items fit nine cells exactly; the third starts line 2. |
-| wide, 8 x nil | 4x3 | A second item would need nine cells, so each item takes a line, whole. |
-| wide, 3 x nil | 3x6 | Each item is wider than the line: alone in a three-cell slot, where Text puts each two-cell grapheme on its own row. |
+| Proposal        | Result | Rule                                                                                                                 |
+| --------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| wide, nil x nil | 14x1   | One line: three four-cell items and two spacing cells.                                                               |
+| wide, 9 x nil   | 9x2    | Two items fit nine cells exactly; the third starts line 2.                                                           |
+| wide, 8 x nil   | 4x3    | A second item would need nine cells, so each item takes a line, whole.                                               |
+| wide, 3 x nil   | 3x6    | Each item is wider than the line: alone in a three-cell slot, where Text puts each two-cell grapheme on its own row. |
 
 ## Environment
 
 Flow consumes no token. Like `HStack`, it publishes `stackAxis` `.horizontal` to its items, because each line runs horizontally ([Linear stacks](stacks.md#environment)). A `Divider` item is therefore a one-column vertical rule. Flow proposes items its own height, so under a nil height that rule is one row.
 
-| Value | Source | Default | Effect |
-| --- | --- | --- | --- |
-| `Subview.priority` | existing `.layoutPriority(_:)` value | 0 | ignored for items; the Flow's own is read by its parent |
-| descendant `stackAxis` | Flow | -- | `.horizontal`: a Divider item renders the vertical rule |
+| Value                  | Source                               | Default | Effect                                                  |
+| ---------------------- | ------------------------------------ | ------- | ------------------------------------------------------- |
+| `Subview.priority`     | existing `.layoutPriority(_:)` value | 0       | ignored for items; the Flow's own is read by its parent |
+| descendant `stackAxis` | Flow                                 | --      | `.horizontal`: a Divider item renders the vertical rule |
 
 ## Consumers
 

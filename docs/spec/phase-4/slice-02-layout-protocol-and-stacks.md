@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 2: The Layout protocol and stack containers"
+description: 'Slice 2: The Layout protocol and stack containers'
 ---
 
 # Slice 2: The `Layout` protocol and stack containers
@@ -140,4 +140,4 @@ The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content a
 1. **Resist Cassowary.** The deterministic tiered algorithm covers TUI needs; a constraint solver would destroy the "layout is readable integer math" property. Ratatui's move _away_ from purely solver-driven layout is the cautionary tale.
 2. **Min-size probing costs a second measure.** Memoization makes it fine; do not complicate the protocol with a separate "flexibility" method until profiling says so.
 
----
+------------------------------------------------------------------------

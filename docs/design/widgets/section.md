@@ -123,14 +123,14 @@ Degradation is glyph-only: the collapsed/expanded disclosure becomes `+`/`-` in 
 
 ## State model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| expansion | Binding | `Bool` (optional param) | app-owned; absent binding means always expanded; Section never writes it except for the header-click row below |
-| collapsibility | derived | `Bool` | structural: true exactly when an expansion binding was supplied at init; decides whether a disclosure glyph renders |
-| rows | derived | forwarded content | recomputed from the app's content builder on every update; contributes nothing to the flattened list when collapsed |
-| header styling | Environment | `secondary` | header text default |
-| header line limit | Environment | `Int?` pinned to 1 | Section pins `lineLimit(1)` on the header Text (Wrap exception); an inherited app `lineLimit` reaches the grouped rows and never the header |
-| disclosure glyphs | Environment | `disclosure.*` tokens | expanded/collapsed pair; ASCII pair below capability |
+| State             | Owner       | Type                    | Reset or clamp rule                                                                                                                         |
+| ----------------- | ----------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| expansion         | Binding     | `Bool` (optional param) | app-owned; absent binding means always expanded; Section never writes it except for the header-click row below                              |
+| collapsibility    | derived     | `Bool`                  | structural: true exactly when an expansion binding was supplied at init; decides whether a disclosure glyph renders                         |
+| rows              | derived     | forwarded content       | recomputed from the app's content builder on every update; contributes nothing to the flattened list when collapsed                         |
+| header styling    | Environment | `secondary`             | header text default                                                                                                                         |
+| header line limit | Environment | `Int?` pinned to 1      | Section pins `lineLimit(1)` on the header Text (Wrap exception); an inherited app `lineLimit` reaches the grouped rows and never the header |
+| disclosure glyphs | Environment | `disclosure.*` tokens   | expanded/collapsed pair; ASCII pair below capability                                                                                        |
 
 Collapsing while a grouped row is selected is the host List's "hidden selection" case: the List renders no selection and never mutates its binding ([List state model](list.md#state-model)). Section holds no `NodeState` at all.
 
@@ -138,32 +138,32 @@ Collapsing while a grouped row is selected is the host List's "hidden selection"
 
 Section consumes no keyboard input of its own; the host List dispatches these while focused, writing this Section's expansion binding ([List key table](list.md#key-table)).
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Left | host List focused, selection in this section, expansion is true | sets expansion to false via binding | yes |
-| Right | host List focused, selection in this section, expansion is false | sets expansion to true via binding | yes |
+| Key   | Precondition                                                     | Effect                              | Consumed |
+| ----- | ---------------------------------------------------------------- | ----------------------------------- | -------- |
+| Left  | host List focused, selection in this section, expansion is true  | sets expansion to false via binding | yes      |
+| Right | host List focused, selection in this section, expansion is false | sets expansion to true via binding  | yes      |
 
 ## Mouse table
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | header | collapsibility is true | toggles expansion via binding | yes |
-| click | header | collapsibility is false | none -- noninteractive label | no |
-| click | grouped rows | always | forwarded untouched to the row | no |
+| Event | Region       | Precondition            | Effect                         | Consumed |
+| ----- | ------------ | ----------------------- | ------------------------------ | -------- |
+| click | header       | collapsibility is true  | toggles expansion via binding  | yes      |
+| click | header       | collapsibility is false | none -- noninteractive label   | no       |
+| click | grouped rows | always                  | forwarded untouched to the row | no       |
 
 ## Sizing
 
 Section reports the extent of its current contribution to the host List's flattened rows; the List, not the Section, is greedy. Numbers use the anatomy's data set.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 11x4 | ideal: widest of header and rows, unwrapped (a nil width does not wrap); height = header + 3 rows while expanded |
-| 24 x 4 | 24x4 | fills the proposed width; header and rows fit unwrapped here, so height stays content-driven |
-| nil x nil (collapsed) | 11x1 | header only; rows contribute nothing |
-| 12 x nil | 12x4 | narrow width, nil height, with one row `Drafts and old mail`: the header stays one row; the row wraps in the 9 cells after the indent (`Drafts`, `and old`, `mail`), so height = 1 + 3 |
-| 8 x 2 | 8x2 | the declared floor (indent 3 + `Inbox` 5): header tail-truncates (`▾ Mailb…`), the row shows whole |
-| 6 x nil | 6x3 | under-minimum: header tail-truncates (`▾ Mai…`), the row breaks `Inbox` between graphemes after the indent (`Inb`, `ox`), so height = 1 + 2; never a layout failure |
-| 200 x 4 | 200x4 | fills width; height never exceeds header + rows |
+| Proposal              | Result | Rule                                                                                                                                                                                   |
+| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil             | 11x4   | ideal: widest of header and rows, unwrapped (a nil width does not wrap); height = header + 3 rows while expanded                                                                       |
+| 24 x 4                | 24x4   | fills the proposed width; header and rows fit unwrapped here, so height stays content-driven                                                                                           |
+| nil x nil (collapsed) | 11x1   | header only; rows contribute nothing                                                                                                                                                   |
+| 12 x nil              | 12x4   | narrow width, nil height, with one row `Drafts and old mail`: the header stays one row; the row wraps in the 9 cells after the indent (`Drafts`, `and old`, `mail`), so height = 1 + 3 |
+| 8 x 2                 | 8x2    | the declared floor (indent 3 + `Inbox` 5): header tail-truncates (`▾ Mailb…`), the row shows whole                                                                                     |
+| 6 x nil               | 6x3    | under-minimum: header tail-truncates (`▾ Mai…`), the row breaks `Inbox` between graphemes after the indent (`Inb`, `ox`), so height = 1 + 2; never a layout failure                    |
+| 200 x 4               | 200x4  | fills width; height never exceeds header + rows                                                                                                                                        |
 
 The 12 x nil row uses a Mailboxes section holding the single row `Drafts and old mail`.
 

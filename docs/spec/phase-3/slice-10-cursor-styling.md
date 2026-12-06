@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 10: Cursor styling"
+description: 'Slice 10: Cursor styling'
 ---
 
 # Slice 10: Cursor styling

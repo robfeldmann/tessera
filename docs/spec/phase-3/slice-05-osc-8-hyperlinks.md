@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 5: OSC 8 hyperlinks"
+description: 'Slice 5: OSC 8 hyperlinks'
 ---
 
 # Slice 5: OSC 8 hyperlinks

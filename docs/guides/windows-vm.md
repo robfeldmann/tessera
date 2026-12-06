@@ -1,6 +1,6 @@
 ---
 type: guide
-description: "Windows VM with UTM: create or import the Windows 11 ARM64 guest, provision it, snapshot it, push the working tree, and run the tests"
+description: 'Windows VM with UTM: create or import the Windows 11 ARM64 guest, provision it, snapshot it, push the working tree, and run the tests'
 ---
 
 # Windows VM with UTM

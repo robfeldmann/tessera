@@ -399,13 +399,13 @@ Below 9 columns nothing clips silently: the badge stays dropped, the title keeps
 
 ## Variants
 
-| Kind | Icon (Unicode / ASCII) | Default title | Role | Token |
-| --- | --- | --- | --- | --- |
-| `info` | ℹ / `(i)` | Info | `info` | [hue roles](../tokens.md#hue-roles) |
-| `success` | ✔ / `[ok]` | Success | `success` | [hue roles](../tokens.md#hue-roles) |
-| `warning` | ⚠ / `[!]` | Warning | `warning` | [hue roles](../tokens.md#hue-roles) |
-| `error` | ✘ / `[!!]` | Error | `error` | [hue roles](../tokens.md#hue-roles) |
-| none | none | none | rail `info`, body `primary` | `primary` |
+| Kind      | Icon (Unicode / ASCII) | Default title | Role                        | Token                               |
+| --------- | ---------------------- | ------------- | --------------------------- | ----------------------------------- |
+| `info`    | ℹ / `(i)`              | Info          | `info`                      | [hue roles](../tokens.md#hue-roles) |
+| `success` | ✔ / `[ok]`             | Success       | `success`                   | [hue roles](../tokens.md#hue-roles) |
+| `warning` | ⚠ / `[!]`              | Warning       | `warning`                   | [hue roles](../tokens.md#hue-roles) |
+| `error`   | ✘ / `[!!]`             | Error         | `error`                     | [hue roles](../tokens.md#hue-roles) |
+| none      | none                   | none          | rail `info`, body `primary` | `primary`                           |
 
 Kind icons are catalog names resolved by [Label](../primitives/label.md). The Unicode and ASCII glyphs match that catalog's columns. The info ASCII glyph is `(i)`, not `[i]` (owner decision, 2026-10-10).
 
@@ -413,12 +413,12 @@ Kind icons are catalog names resolved by [Label](../primitives/label.md). The Un
 
 Schema: [README](../../design.md#state-model-table). Every row is app-owned display data, a plain initializer parameter redeclared on every update (key D2). Callout stores no state: it has no `NodeState` row and no responder.
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| title | Binding | `String?` | app-owned display data, redeclared on every update (key D2); nil with a kind shows the kind's name |
-| kind | Binding | `CalloutKind?` | app-owned (key D2); nil draws no icon, an `info` rail and a `primary` body |
-| badge | Binding | `String?` | app-owned (key D2); nil draws no badge |
-| content | Binding | `@ViewBuilder` body | app content, redeclared on every update; wraps at width minus 2 |
+| State   | Owner   | Type                | Reset or clamp rule                                                                                |
+| ------- | ------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| title   | Binding | `String?`           | app-owned display data, redeclared on every update (key D2); nil with a kind shows the kind's name |
+| kind    | Binding | `CalloutKind?`      | app-owned (key D2); nil draws no icon, an `info` rail and a `primary` body                         |
+| badge   | Binding | `String?`           | app-owned (key D2); nil draws no badge                                                             |
+| content | Binding | `@ViewBuilder` body | app content, redeclared on every update; wraps at width minus 2                                    |
 
 ## Key table
 
@@ -432,15 +432,15 @@ Not focusable: no mouse table.
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil | 109x2 (Anatomy fixture) | A nil width does not wrap: the body is unwrapped, so width is 2 plus the body's 107 cells; height is header plus body rows |
-| 109 x 2 (tight) | 109x2 | The proposal equals the ideal: the body's one source line fits one row beside the rail |
-| 40 x nil | 40x4 | Body wraps at width minus 2 and gets every row (Anatomy) |
-| 40 x 3 (fixed height) | 40x3 | Header plus two body rows; the last visible body row is the rest of its source line and ends in `…` (owner decision, 2026-10-18) |
-| 9 x nil (minimum) | 9x20 | Floor re-derived in Minimum: body words whole at width minus 2; badge dropped, title truncated (owner decision, 2026-10-18) |
-| 8 x 2 (under-minimum) | 8x2 | Badge dropped; the title tail-truncates to `Build…`; the one body row is its source line cut to five cells plus `…` (`The c…`) |
-| 120 x nil (over-maximum) | 120x2 | The body takes the proposed width, so its one source line fits one row; Callout has no maximum |
+| Proposal                 | Result                  | Rule                                                                                                                             |
+| ------------------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                | 109x2 (Anatomy fixture) | A nil width does not wrap: the body is unwrapped, so width is 2 plus the body's 107 cells; height is header plus body rows       |
+| 109 x 2 (tight)          | 109x2                   | The proposal equals the ideal: the body's one source line fits one row beside the rail                                           |
+| 40 x nil                 | 40x4                    | Body wraps at width minus 2 and gets every row (Anatomy)                                                                         |
+| 40 x 3 (fixed height)    | 40x3                    | Header plus two body rows; the last visible body row is the rest of its source line and ends in `…` (owner decision, 2026-10-18) |
+| 9 x nil (minimum)        | 9x20                    | Floor re-derived in Minimum: body words whole at width minus 2; badge dropped, title truncated (owner decision, 2026-10-18)      |
+| 8 x 2 (under-minimum)    | 8x2                     | Badge dropped; the title tail-truncates to `Build…`; the one body row is its source line cut to five cells plus `…` (`The c…`)   |
+| 120 x nil (over-maximum) | 120x2                   | The body takes the proposed width, so its one source line fits one row; Callout has no maximum                                   |
 
 From 3 to 8 columns the badge drops, the title tail-truncates, and body words wider than width minus 2 break between grapheme clusters. Below 3 columns the rail and its gap leave no body cell; see Open questions.
 

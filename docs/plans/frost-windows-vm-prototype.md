@@ -205,6 +205,7 @@ This plan prototypes Frost as a scriptable Windows 11 ARM64 VM workflow for Tess
 ### Step 6.1 — Test importing a Frost qcow2 into UTM
 
 - Files: docs only unless helper scripts are useful.
+
 - Use a standalone qcow2 copy/convert rather than a backing overlay:
 
   ```fish
@@ -212,8 +213,11 @@ This plan prototypes Frost as a scriptable Windows 11 ARM64 VM workflow for Tess
   ```
 
 - Create a UTM Windows ARM VM with matching high-level settings: QEMU backend, `aarch64` `virt`, NVMe disk, TPM, UEFI boot, and similar memory/CPU.
+
 - Prefer copying Frost's UEFI vars into UTM's `efi_vars.fd`; if that fails, document any Windows Boot Manager repair steps.
+
 - Result: created `tessera-frost-import.utm` with a standalone Frost-built qcow2 and UEFI vars. Manual GUI validation confirmed the Frost-built image boots to the Windows login screen and desktop in UTM using the locally configured Frost account.
+
 - Acceptance: the Frost-built image boots to Windows in UTM or the blocker is clearly recorded.
 
 ### Step 6.2 — Document PowerShell/Windows Terminal manual validation steps
@@ -247,6 +251,7 @@ This plan prototypes Frost as a scriptable Windows 11 ARM64 VM workflow for Tess
 ### Step 7.2 — Decide whether to upstream, vendor, or keep wrapper-only integration
 
 - Files: docs, maybe future plan.
+
 - If a generic feature is needed, prefer an upstream PR shape such as:
 
   ```sh
@@ -259,7 +264,9 @@ This plan prototypes Frost as a scriptable Windows 11 ARM64 VM workflow for Tess
   or a `frost build --provision <script.ps1>` hook.
 
 - Avoid vendoring Frost into Tessera unless upstreaming/wrapper-only integration is not viable.
+
 - Result: keep wrapper-only integration for now; do not vendor Frost or add it as a submodule. Consider upstream PRs later for generic customize/workdir/persistent commands and runtime socket handling.
+
 - Acceptance: the project has a documented integration decision and any follow-up PR/plan is scoped.
 
 ## Phase 8 — UTM GUI workflow hardening

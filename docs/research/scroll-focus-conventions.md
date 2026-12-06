@@ -24,7 +24,7 @@ Should a ScrollView remain focusable when its content fits, and what should visu
 
 - [Apple HIG: Focus and selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection)
 - [AppKit `NSView.focusRingType`](https://developer.apple.com/documentation/appkit/nsview/focusringtype)
-- [SwiftUI `focusEffectDisabled(_:)`](<https://developer.apple.com/documentation/swiftui/view/focuseffectdisabled(_:)>)
+- [SwiftUI `focusEffectDisabled(_:)`](https://developer.apple.com/documentation/swiftui/view/focuseffectdisabled(_:))
 - [Textual scroll containers](https://github.com/Textualize/textual/blob/main/src/textual/containers.py)
 - [Textual scrollbar rendering](https://github.com/Textualize/textual/blob/main/src/textual/scrollbar.py)
 - [Cursive `ScrollView`](https://github.com/gyscos/cursive/blob/master/cursive-core/src/views/scroll_view.rs)

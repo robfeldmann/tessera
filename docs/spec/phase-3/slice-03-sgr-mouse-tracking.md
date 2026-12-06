@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 3: SGR mouse tracking"
+description: 'Slice 3: SGR mouse tracking'
 ---
 
 # Slice 3: SGR mouse tracking

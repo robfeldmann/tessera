@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 1: The snapshot harness"
+description: 'Slice 1: The snapshot harness'
 ---
 
 # Slice 1: The snapshot harness
@@ -170,11 +170,11 @@ Swift Testing may run tests in parallel, but each test should create and own its
 
 A terminal screen is a 2D text grid, which makes it unusually well suited to text snapshots. Use multiple readable representations rather than one giant dump for every test:
 
-| Strategy | Captures | Use for |
-| --- | --- | --- |
-| text grid | characters only | layout and everyday renderer behavior |
-| styled grid | characters + parallel style glyph grid | color/bold/underline behavior |
-| debug dump | cells, cursor, modes, selected metadata | complex failures and diagnostics |
+| Strategy    | Captures                                | Use for                               |
+| ----------- | --------------------------------------- | ------------------------------------- |
+| text grid   | characters only                         | layout and everyday renderer behavior |
+| styled grid | characters + parallel style glyph grid  | color/bold/underline behavior         |
+| debug dump  | cells, cursor, modes, selected metadata | complex failures and diagnostics      |
 
 The text-grid strategy should have an explicit whitespace policy:
 
@@ -293,4 +293,4 @@ The two byte streams are deliberately different. The final screen snapshots must
 7. At least one real renderer integration test feeds Tessera renderer bytes through `VirtualTerminal` and asserts the resulting screen.
 8. CI runs the harness on macOS and Linux. Windows skips are documented as future work.
 
----
+------------------------------------------------------------------------

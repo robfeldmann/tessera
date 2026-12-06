@@ -1,6 +1,6 @@
 ---
 type: guide
-description: "Updating Ghostty VT"
+description: Updating Ghostty VT
 ---
 
 # Updating Ghostty VT
@@ -66,12 +66,12 @@ Update the pinned revision when Tessera needs a Ghostty VT bug fix, API change, 
 
 ## Variants
 
-| Variant | Triples | Built on |
-| --- | --- | --- |
-| `macos-universal` | `arm64-apple-macosx`, `x86_64-apple-macosx` | `macos-26`, `--target aarch64-macos` and `--target x86_64-macos`, joined with `lipo` |
-| `linux-x86_64`, `linux-arm64` | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` | `ubuntu-latest` and `ubuntu-24.04-arm`, `--target <arch>-linux-gnu.2.28` (glibc 2.27 or later at run time) |
-| `linux-musl-x86_64`, `linux-musl-arm64` | `x86_64-swift-linux-musl`, `aarch64-swift-linux-musl` | `ubuntu-latest`, `--target <arch>-linux-musl`, for the Static Linux SDK |
-| `windows-x86_64`, `windows-arm64` | `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | `windows-latest` and `windows-11-arm`, `build-libghostty-vt.ps1` |
+| Variant                                 | Triples                                                       | Built on                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `macos-universal`                       | `arm64-apple-macosx`, `x86_64-apple-macosx`                   | `macos-26`, `--target aarch64-macos` and `--target x86_64-macos`, joined with `lipo`                       |
+| `linux-x86_64`, `linux-arm64`           | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`       | `ubuntu-latest` and `ubuntu-24.04-arm`, `--target <arch>-linux-gnu.2.28` (glibc 2.27 or later at run time) |
+| `linux-musl-x86_64`, `linux-musl-arm64` | `x86_64-swift-linux-musl`, `aarch64-swift-linux-musl`         | `ubuntu-latest`, `--target <arch>-linux-musl`, for the Static Linux SDK                                    |
+| `windows-x86_64`, `windows-arm64`       | `x86_64-unknown-windows-msvc`, `aarch64-unknown-windows-msvc` | `windows-latest` and `windows-11-arm`, `build-libghostty-vt.ps1`                                           |
 
 Each variant directory holds only the static library (`libghostty-vt.a`, or `ghostty-vt-static.lib` on Windows). The bundle root holds `info.json`, Ghostty's `LICENSE`, and `THIRD_PARTY_LICENSES/`, a copy of `scripts/ghostty-vt-licenses/` with the licenses of the other components linked into the archives (Highway, simdutf, Wuffs, uucode and its Unicode data and UTF-8 decoder, and Zig's standard library and compiler-rt). Headers and a module map stay out of the bundle, because Xcode 26.6 and Swift Build 6.3.3 do not see a module map inside a transitive artifact bundle. `CGhosttyVT` links `ntdll` on Windows itself, because Zig's standard library calls it and a bundle cannot declare system libraries. SwiftPM needs `unzip` on Linux to unpack the bundle. The packaging scripts refuse a variant whose triples another variant in the bundle already claims, such as a local `macos-arm64` added to a CI bundle's `macos-universal`.
 

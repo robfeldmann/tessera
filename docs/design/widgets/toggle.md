@@ -377,39 +377,39 @@ E  fg=secondary
 
 ## State model
 
-| State | Owner | Type | Reset or clamp rule |
-| --- | --- | --- | --- |
-| bound value | Binding | `Bool` | App-owned (key D1); Toggle reads it on every update and writes only the one inverted Boolean on a valid activation. |
-| is enabled | Environment | `Bool` | Read on every reconciliation. A transition to `false` clears `isPressed`, removes the node from focusability, and prevents activation immediately. |
-| semantic Styles | Environment | `primary`, `accent`, `secondary`, `disabled`, and `destructive` full `Style` values | Read on every render; nearest environment value wins. These roles are complete Styles, not foreground-color aliases. |
-| is focused | Environment | `Bool` | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Toggle reads it during rendering and checks `ResponderContext.isFocused` for events. Focus at paint is key E2. |
-| is pressed | NodeState | `Bool` | Interaction in flight (key D7). Set for enabled primary down or phased Enter/Space down. Clear on matching release, cancellation, focus loss, disablement, node removal, and every update when unfocused. |
-| label size and wrapping | derived | `TerminalSize` and rendered grapheme range | Recomputed from the proposed label slot on every layout; the label wraps at the slot width and tail-truncates only under a row budget; clamps to the allocated rectangle. |
-| text value word | derived | `String`, `true` or `false` | Derived from `bound value` on every render; never stored. Read only by the `.text` style. In a host row it is content: it wraps, and a host that fixes one row cuts it with `truncation.mark`. |
-| form-row context | Environment | `Bool` | Set by Form on each row; read on every render. Selects the `.text` default and omits the label in `.text`. An explicit `.toggleStyle` overrides the default. |
+| State                   | Owner       | Type                                                                                | Reset or clamp rule                                                                                                                                                                                       |
+| ----------------------- | ----------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| bound value             | Binding     | `Bool`                                                                              | App-owned (key D1); Toggle reads it on every update and writes only the one inverted Boolean on a valid activation.                                                                                       |
+| is enabled              | Environment | `Bool`                                                                              | Read on every reconciliation. A transition to `false` clears `isPressed`, removes the node from focusability, and prevents activation immediately.                                                        |
+| semantic Styles         | Environment | `primary`, `accent`, `secondary`, `disabled`, and `destructive` full `Style` values | Read on every render; nearest environment value wins. These roles are complete Styles, not foreground-color aliases.                                                                                      |
+| is focused              | Environment | `Bool`                                                                              | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; Toggle reads it during rendering and checks `ResponderContext.isFocused` for events. Focus at paint is key E2.   |
+| is pressed              | NodeState   | `Bool`                                                                              | Interaction in flight (key D7). Set for enabled primary down or phased Enter/Space down. Clear on matching release, cancellation, focus loss, disablement, node removal, and every update when unfocused. |
+| label size and wrapping | derived     | `TerminalSize` and rendered grapheme range                                          | Recomputed from the proposed label slot on every layout; the label wraps at the slot width and tail-truncates only under a row budget; clamps to the allocated rectangle.                                 |
+| text value word         | derived     | `String`, `true` or `false`                                                         | Derived from `bound value` on every render; never stored. Read only by the `.text` style. In a host row it is content: it wraps, and a host that fixes one row cuts it with `truncation.mark`.            |
+| form-row context        | Environment | `Bool`                                                                              | Set by Form on each row; read on every render. Selects the `.text` default and omits the label in `.text`. An explicit `.toggleStyle` overrides the default.                                              |
 
 The label closure is immutable widget configuration, not retained business state. A legacy press-only Enter or Space event inverts `bound value` once and clears `isPressed` before dispatch returns.
 
 ## Key table
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| Enter | focused and is enabled | For a phased stream, down sets `isPressed`; matching release inverts `bound value` once only if focus and enabled state still hold, then clears `isPressed`. A legacy press-only event inverts once and clears it before dispatch returns. | yes |
-| Space | focused and is enabled | For a phased stream, down sets `isPressed`; matching release inverts `bound value` once only if focus and enabled state still hold, then clears `isPressed`. A legacy press-only event inverts once and clears it before dispatch returns. | yes |
-| Enter | focused and is enabled is false | Does not mutate `isPressed` or `bound value`; bubbles to ancestors. | no |
-| Space | focused and is enabled is false | Does not mutate `isPressed` or `bound value`; bubbles to ancestors. | no |
-| printable characters | focused | Does not mutate Toggle state; bubbles to ancestors. | no |
+| Key                  | Precondition                    | Effect                                                                                                                                                                                                                                     | Consumed |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Enter                | focused and is enabled          | For a phased stream, down sets `isPressed`; matching release inverts `bound value` once only if focus and enabled state still hold, then clears `isPressed`. A legacy press-only event inverts once and clears it before dispatch returns. | yes      |
+| Space                | focused and is enabled          | For a phased stream, down sets `isPressed`; matching release inverts `bound value` once only if focus and enabled state still hold, then clears `isPressed`. A legacy press-only event inverts once and clears it before dispatch returns. | yes      |
+| Enter                | focused and is enabled is false | Does not mutate `isPressed` or `bound value`; bubbles to ancestors.                                                                                                                                                                        | no       |
+| Space                | focused and is enabled is false | Does not mutate `isPressed` or `bound value`; bubbles to ancestors.                                                                                                                                                                        | no       |
+| printable characters | focused                         | Does not mutate Toggle state; bubbles to ancestors.                                                                                                                                                                                        | no       |
 
 Press/release pairing uses the normalized key-event phase when available. A release after focus loss, disablement, or node removal can only clear its ephemeral press state and cannot invert `bound value`.
 
 ## Mouse table
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | Toggle hit target | is enabled | Slice 5 first focuses the node when it is focusable; internal primary down sets `isPressed`, and primary release inverts `bound value` once only when both points hit this same node, then clears it. | yes |
-| click | Toggle hit target | is enabled is false | Does not focus, press, or invert `bound value`; bubbles to an ancestor. | no |
-| double-click | Toggle hit target | is enabled | Has no distinct Toggle gesture; each constituent valid same-node click follows the `click` row and therefore inverts once. | yes |
-| drag | Toggle hit target | is pressed is true | Clears `isPressed` when release is outside this node; never inverts `bound value` for that release. | no |
+| Event        | Region            | Precondition        | Effect                                                                                                                                                                                                | Consumed |
+| ------------ | ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | Toggle hit target | is enabled          | Slice 5 first focuses the node when it is focusable; internal primary down sets `isPressed`, and primary release inverts `bound value` once only when both points hit this same node, then clears it. | yes      |
+| click        | Toggle hit target | is enabled is false | Does not focus, press, or invert `bound value`; bubbles to an ancestor.                                                                                                                               | no       |
+| double-click | Toggle hit target | is enabled          | Has no distinct Toggle gesture; each constituent valid same-node click follows the `click` row and therefore inverts once.                                                                            | yes      |
+| drag         | Toggle hit target | is pressed is true  | Clears `isPressed` when release is outside this node; never inverts `bound value` for that release.                                                                                                   | no       |
 
 The raw primary stream is internal so Toggle uses the same pressed feedback throughout its implemented checkbox presentation. The public pointer contract is Slice 5 same-node tap semantics, not a marker-only hit test or drag threshold. There is no `move` row: Toggle draws no hover and requests no pointer motion (key F4; see Prior art).
 
@@ -417,22 +417,22 @@ The raw primary stream is internal so Toggle uses the same pressed feedback thro
 
 The default checkbox style is label-hugging unless a parent forces a horizontal allocation, and as tall as the wrapped label needs: one row at its natural width. Its complete final allocation is the `Toggle hit target`.
 
-| Proposal | Result | Rule |
-| --- | --- | --- |
-| nil x nil with `Text("Receive mail")` | 14x1 | Natural default: one marker cell, one separator, and twelve label cells in Unicode and Nerd Font; ASCII renders 16x1. |
-| 16x1 with `Text("Receive mail")` | 14x1 | Label-hugging: the proposal is not filled; the control keeps its natural width. |
-| 1x1 with an empty label, Unicode charset | 0x1 | Below the 2x1 Unicode floor: suppress the control rather than draw a partial marker or advertise an incomplete hit target. |
-| 2x1 with an empty label, Unicode charset | 2x1 | At the Unicode floor: the one-cell marker and its separator are allocated; the empty label takes no cells. |
-| 3x1 with an empty label, ASCII charset | 0x1 | Below the 4x1 ASCII floor: suppress the control rather than draw a partial `[ ]` or advertise an incomplete hit target. |
-| 4x1 with an empty label, ASCII charset | 4x1 | At the ASCII floor: the complete `[ ]` marker and its separator are allocated; the empty label takes no cells. |
-| 80x24 with `Text("Receive mail")` | 14x1 | Extra available space does not make a label-hugging Toggle grow opportunistically. |
-| 40x1 forced frame allocation with `Text("Receive notifications")` | 40x1 | Parent-forced width expands the final hit target while preserving leading marker and label geometry, as shown by the mobile fixture. |
-| 9x nil with `Text("Receive mail")` | 9x2 | The floor: marker, separator, and `Receive` whole on row 0, `mail` on row 1 (owner decision, 2026-10-18). |
-| 12x nil with `Text("Receive notifications")` | 12x3 | Slot is ten cells: `Receive`, then `notifications` starts its own row and breaks between graphemes into `notificati` and `ons`. <!-- codespell:ignore ons --> |
-| 8x nil with `Text("Receive mail")` | 8x2 | Below the 9-column floor the slot is six cells: `Receiv` and `e mail`; the word breaks between graphemes and is never clipped. <!-- codespell:ignore receiv --> |
-| 8x1 with `Text("Receive mail")` | 8x1 | A finite height is a one-row budget: the last visible row is `Recei…`, so the control draws `☑ Recei…`. |
-| 4 x nil, `.text` in a host row, false binding | 4x2 | The value word is content in a host row (owner decision, 2026-10-18): `false` is wider than the 4-cell value column, so it breaks between graphemes into `fals` and `e`; nothing clips. <!-- codespell:ignore fals --> |
-| 4x1, `.text` in a host row, false binding | 4x1 | A host that fixes one row gets a marked cut: `fal…`. |
+| Proposal                                                          | Result | Rule                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil with `Text("Receive mail")`                             | 14x1   | Natural default: one marker cell, one separator, and twelve label cells in Unicode and Nerd Font; ASCII renders 16x1.                                                                                                  |
+| 16x1 with `Text("Receive mail")`                                  | 14x1   | Label-hugging: the proposal is not filled; the control keeps its natural width.                                                                                                                                        |
+| 1x1 with an empty label, Unicode charset                          | 0x1    | Below the 2x1 Unicode floor: suppress the control rather than draw a partial marker or advertise an incomplete hit target.                                                                                             |
+| 2x1 with an empty label, Unicode charset                          | 2x1    | At the Unicode floor: the one-cell marker and its separator are allocated; the empty label takes no cells.                                                                                                             |
+| 3x1 with an empty label, ASCII charset                            | 0x1    | Below the 4x1 ASCII floor: suppress the control rather than draw a partial `[ ]` or advertise an incomplete hit target.                                                                                                |
+| 4x1 with an empty label, ASCII charset                            | 4x1    | At the ASCII floor: the complete `[ ]` marker and its separator are allocated; the empty label takes no cells.                                                                                                         |
+| 80x24 with `Text("Receive mail")`                                 | 14x1   | Extra available space does not make a label-hugging Toggle grow opportunistically.                                                                                                                                     |
+| 40x1 forced frame allocation with `Text("Receive notifications")` | 40x1   | Parent-forced width expands the final hit target while preserving leading marker and label geometry, as shown by the mobile fixture.                                                                                   |
+| 9x nil with `Text("Receive mail")`                                | 9x2    | The floor: marker, separator, and `Receive` whole on row 0, `mail` on row 1 (owner decision, 2026-10-18).                                                                                                              |
+| 12x nil with `Text("Receive notifications")`                      | 12x3   | Slot is ten cells: `Receive`, then `notifications` starts its own row and breaks between graphemes into `notificati` and `ons`. <!-- codespell:ignore ons -->                                                          |
+| 8x nil with `Text("Receive mail")`                                | 8x2    | Below the 9-column floor the slot is six cells: `Receiv` and `e mail`; the word breaks between graphemes and is never clipped. <!-- codespell:ignore receiv -->                                                        |
+| 8x1 with `Text("Receive mail")`                                   | 8x1    | A finite height is a one-row budget: the last visible row is `Recei…`, so the control draws `☑ Recei…`.                                                                                                                |
+| 4 x nil, `.text` in a host row, false binding                     | 4x2    | The value word is content in a host row (owner decision, 2026-10-18): `false` is wider than the 4-cell value column, so it breaks between graphemes into `fals` and `e`; nothing clips. <!-- codespell:ignore fals --> |
+| 4x1, `.text` in a host row, false binding                         | 4x1    | A host that fixes one row gets a marked cut: `fal…`.                                                                                                                                                                   |
 
 ## Environment
 

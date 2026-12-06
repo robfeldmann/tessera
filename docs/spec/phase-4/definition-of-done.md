@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Definition of done for Phase 4"
+description: Definition of done for Phase 4
 ---
 
 # Definition of done for Phase 4

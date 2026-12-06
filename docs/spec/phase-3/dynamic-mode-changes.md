@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Dynamic mode changes (ModeLifecycle.apply)"
+description: Dynamic mode changes (ModeLifecycle.apply)
 ---
 
 # Dynamic mode changes (`ModeLifecycle.apply`)

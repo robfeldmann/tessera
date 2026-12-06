@@ -257,16 +257,16 @@ B  bold -- the bold run over inherited `primary`
 
 ## Variants
 
-| Configuration | Earliest slice | Behavior |
-| --- | --- | --- |
-| default (no modifier) | Slice 3 | Word-wraps at Unicode word boundaries for any finite width; a word wider than the width breaks between grapheme clusters. A nil width keeps source lines as rows. Slice 1 ships no wrapping and clips at the region edge until Slice 3 flips the default. |
-| `.lineLimit(nil)` | Slice 3 | Default. No app row budget: every row under a nil height; a finite height proposal is still a budget. |
-| `.lineLimit(n)` | Slice 3 | Row budget of `n` rows. The smaller of `n` and a finite height proposal wins. `n` below 1 traps before layout. |
-| `.truncationMode(.tail)` | Slice 3 | Default. The last visible row keeps the leading cells of its remainder and ends in `truncation.mark`, cut at a grapheme-safe boundary. |
-| `.truncationMode(.head)` | Slice 3 | Draws the mark in the first cell and keeps the trailing cells of the remainder. |
-| `.truncationMode(.middle)` | Slice 3 | Keeps `ceil((width - 1) / 2)` leading cells of the remainder, draws the mark, then keeps the remaining cells. |
-| `.truncationMode(.clip)` | Slice 3 | Opt-out: the last visible row keeps the leading cells of its remainder and draws no mark. |
-| `Text + Text` | Slice 3 | Styled runs: one leaf that measures, wraps, and truncates the joined string, and each run keeps its own attributes ([Styled runs](#styled-runs)). Plan 032 step 9.1. |
+| Configuration              | Earliest slice | Behavior                                                                                                                                                                                                                                                  |
+| -------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| default (no modifier)      | Slice 3        | Word-wraps at Unicode word boundaries for any finite width; a word wider than the width breaks between grapheme clusters. A nil width keeps source lines as rows. Slice 1 ships no wrapping and clips at the region edge until Slice 3 flips the default. |
+| `.lineLimit(nil)`          | Slice 3        | Default. No app row budget: every row under a nil height; a finite height proposal is still a budget.                                                                                                                                                     |
+| `.lineLimit(n)`            | Slice 3        | Row budget of `n` rows. The smaller of `n` and a finite height proposal wins. `n` below 1 traps before layout.                                                                                                                                            |
+| `.truncationMode(.tail)`   | Slice 3        | Default. The last visible row keeps the leading cells of its remainder and ends in `truncation.mark`, cut at a grapheme-safe boundary.                                                                                                                    |
+| `.truncationMode(.head)`   | Slice 3        | Draws the mark in the first cell and keeps the trailing cells of the remainder.                                                                                                                                                                           |
+| `.truncationMode(.middle)` | Slice 3        | Keeps `ceil((width - 1) / 2)` leading cells of the remainder, draws the mark, then keeps the remaining cells.                                                                                                                                             |
+| `.truncationMode(.clip)`   | Slice 3        | Opt-out: the last visible row keeps the leading cells of its remainder and draws no mark.                                                                                                                                                                 |
+| `Text + Text`              | Slice 3        | Styled runs: one leaf that measures, wraps, and truncates the joined string, and each run keeps its own attributes ([Styled runs](#styled-runs)). Plan 032 step 9.1.                                                                                      |
 
 Wrapping decides how many rows Text needs; the row budget decides how many it shows; truncation marks the last shown row when anything is hidden. Text never grows past its budget to reveal a truncated suffix.
 
@@ -276,41 +276,41 @@ Text measures against the proposal and renders against its final rectangle. A fi
 
 Text declares no minimum: every finite width shows every grapheme. The smallest width at which every word stays whole is the display width of the widest word (five cells for `Ship one thing`); components derive their floors from it ([README](../../design.md#wrap-and-truncation)).
 
-| Configuration and proposal | Result | Rule |
-| --- | --- | --- |
-| `Text("Hello")`, nil x nil | 5x1 | Ideal is the display width of the longest source line and the source line count. |
-| `Text("Hello")`, 5x1 | 5x1 | Tight allocation preserves the natural single-line fixture. |
-| `Text("Hello")`, 80x24 | 5x1 | Extra proposal does not stretch Text or create blank rows. |
-| `Text("release\nnotes")`, nil x nil | 7x2 | A nil width does not wrap; width is the longest source row and height the source row count. |
-| `Text("a\r\nb")`, nil x nil | 1x2 | Public initialization normalizes CRLF to two one-cell source rows. |
-| `Text("Ship one thing")`, 8xnil | 8x2 | A finite width wraps at word boundaries and a nil height reports every row. |
-| `Text("Ship one thing")`, 8x5 | 8x2 | A row budget larger than the rows needed adds no blank rows. |
-| `Text("Ship one thing")`, 8x1 | 8x1 | The height proposal is a one-row budget; the last visible row ends in the mark at c7. |
-| `Text("Ship one thing").lineLimit(1)`, 8xnil | 8x1 | `lineLimit` sets the same one-row budget under an unbounded height. |
-| `Text("Ship one thing")`, 4xnil | 4x4 | `thing` is wider than four cells, so it breaks between graphemes into `thin` and `g`. |
-| `Text("World")`, 3xnil | 3x2 | The overlong word breaks into `Wor` and `ld`; nothing is clipped. |
-| `Text("World")`, 3x1 | 3x1 | Two wrapped rows exceed the one-row budget; tail keeps `Wo` and draws the mark. |
-| `Text("World").truncationMode(.clip)`, 3x1 | 3x1 | Clip keeps `Wor` and draws no mark. |
-| `Text("release\nnotes").lineLimit(1)`, nil x nil | 8x1 | The hidden second source line puts the mark directly after `release`. |
-| `Text("東京")`, nil x nil | 4x1 | Two wide graphemes each occupy two terminal cells. |
-| `Text("東京")`, 3xnil | 2x2 | Each two-cell grapheme takes its own row; width is the widest row, not the proposal. |
-| `Text("東京")`, 1xnil | 1x2 | A grapheme wider than the whole width is drawn as the mark on its own row. |
-| `Text("Hello")`, 0xnil | 0x1 | A zero width holds no grapheme and no mark; Text paints nothing. |
-| `Text("")`, nil x nil | 0x1 | Empty content occupies one source row but paints no cells. |
-| `Text("Ship") + Text(" one thing")`, 8xnil | 8x2 | Runs measure as one string: the rows of `Text("Ship one thing")`, 8xnil. |
-| `Text("un") + Text("do").bold()`, 3xnil | 3x2 | `undo` is one word across the seam; it breaks into `und` and `o`. |
-| `Text("e") + Text("\u{301}").bold()`, nil x nil | 1x1 | The combining mark joins `e` in one grapheme, drawn with the first run's attributes. |
+| Configuration and proposal                       | Result | Rule                                                                                        |
+| ------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------- |
+| `Text("Hello")`, nil x nil                       | 5x1    | Ideal is the display width of the longest source line and the source line count.            |
+| `Text("Hello")`, 5x1                             | 5x1    | Tight allocation preserves the natural single-line fixture.                                 |
+| `Text("Hello")`, 80x24                           | 5x1    | Extra proposal does not stretch Text or create blank rows.                                  |
+| `Text("release\nnotes")`, nil x nil              | 7x2    | A nil width does not wrap; width is the longest source row and height the source row count. |
+| `Text("a\r\nb")`, nil x nil                      | 1x2    | Public initialization normalizes CRLF to two one-cell source rows.                          |
+| `Text("Ship one thing")`, 8xnil                  | 8x2    | A finite width wraps at word boundaries and a nil height reports every row.                 |
+| `Text("Ship one thing")`, 8x5                    | 8x2    | A row budget larger than the rows needed adds no blank rows.                                |
+| `Text("Ship one thing")`, 8x1                    | 8x1    | The height proposal is a one-row budget; the last visible row ends in the mark at c7.       |
+| `Text("Ship one thing").lineLimit(1)`, 8xnil     | 8x1    | `lineLimit` sets the same one-row budget under an unbounded height.                         |
+| `Text("Ship one thing")`, 4xnil                  | 4x4    | `thing` is wider than four cells, so it breaks between graphemes into `thin` and `g`.       |
+| `Text("World")`, 3xnil                           | 3x2    | The overlong word breaks into `Wor` and `ld`; nothing is clipped.                           |
+| `Text("World")`, 3x1                             | 3x1    | Two wrapped rows exceed the one-row budget; tail keeps `Wo` and draws the mark.             |
+| `Text("World").truncationMode(.clip)`, 3x1       | 3x1    | Clip keeps `Wor` and draws no mark.                                                         |
+| `Text("release\nnotes").lineLimit(1)`, nil x nil | 8x1    | The hidden second source line puts the mark directly after `release`.                       |
+| `Text("東京")`, nil x nil                          | 4x1    | Two wide graphemes each occupy two terminal cells.                                          |
+| `Text("東京")`, 3xnil                              | 2x2    | Each two-cell grapheme takes its own row; width is the widest row, not the proposal.        |
+| `Text("東京")`, 1xnil                              | 1x2    | A grapheme wider than the whole width is drawn as the mark on its own row.                  |
+| `Text("Hello")`, 0xnil                           | 0x1    | A zero width holds no grapheme and no mark; Text paints nothing.                            |
+| `Text("")`, nil x nil                            | 0x1    | Empty content occupies one source row but paints no cells.                                  |
+| `Text("Ship") + Text(" one thing")`, 8xnil       | 8x2    | Runs measure as one string: the rows of `Text("Ship one thing")`, 8xnil.                    |
+| `Text("un") + Text("do").bold()`, 3xnil          | 3x2    | `undo` is one word across the seam; it breaks into `und` and `o`.                           |
+| `Text("e") + Text("\u{301}").bold()`, nil x nil  | 1x1    | The combining mark joins `e` in one grapheme, drawn with the first run's attributes.        |
 
 ## Environment
 
-| Input | Text behavior |
-| --- | --- |
-| inherited Style | `defaultStyle` arrives with Slice 3; nearest ancestor wins per attribute, then explicit Text attributes, including a run's own, win. |
-| shared modifiers | Shared Slice 3 modifiers; on a `Text`, the attribute ones return `Text` and set run attributes ([Styled runs](#styled-runs)). |
-| line limit | `.lineLimit(_:)` writes `EnvironmentValues.lineLimit` (`Int?`, default `nil`); nearest ancestor wins, so one modifier on a List reaches every row. |
-| truncation mode | `.truncationMode(_:)` writes `EnvironmentValues.truncationMode` (`TruncationMode`, default `.tail`); nearest ancestor wins. |
-| background fill | `background` fills Text's allocated rectangle while foreground and attributes apply only to written cells. |
-| truncation mark | `truncation.mark` supplies `…`, drawn in the text's resolved Style: the inherited Style plus attributes every run shares. ASCII substitutes `~`. |
+| Input            | Text behavior                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| inherited Style  | `defaultStyle` arrives with Slice 3; nearest ancestor wins per attribute, then explicit Text attributes, including a run's own, win.               |
+| shared modifiers | Shared Slice 3 modifiers; on a `Text`, the attribute ones return `Text` and set run attributes ([Styled runs](#styled-runs)).                      |
+| line limit       | `.lineLimit(_:)` writes `EnvironmentValues.lineLimit` (`Int?`, default `nil`); nearest ancestor wins, so one modifier on a List reaches every row. |
+| truncation mode  | `.truncationMode(_:)` writes `EnvironmentValues.truncationMode` (`TruncationMode`, default `.tail`); nearest ancestor wins.                        |
+| background fill  | `background` fills Text's allocated rectangle while foreground and attributes apply only to written cells.                                         |
+| truncation mark  | `truncation.mark` supplies `…`, drawn in the text's resolved Style: the inherited Style plus attributes every run shares. ASCII substitutes `~`.   |
 
 A component that fixes a text region to one row (chrome) applies `.lineLimit(1)` directly to that Text, so an app's inherited `lineLimit` reaches content but not chrome.
 
@@ -325,18 +325,18 @@ A component that fixes a text region to one row (chrome) applies `.lineLimit(1)`
 
 Text installs no responder. These explicit no-op rows make the routing contract fixture-testable without giving a leaf focus or state.
 
-| Key | Precondition | Effect | Consumed |
-| --- | --- | --- | --- |
-| printable characters | always | installs no handler; dispatch continues | no |
-| Enter | always | installs no handler; dispatch continues | no |
-| Up / Down / Left / Right | always | installs no handler; dispatch continues | no |
+| Key                      | Precondition | Effect                                  | Consumed |
+| ------------------------ | ------------ | --------------------------------------- | -------- |
+| printable characters     | always       | installs no handler; dispatch continues | no       |
+| Enter                    | always       | installs no handler; dispatch continues | no       |
+| Up / Down / Left / Right | always       | installs no handler; dispatch continues | no       |
 
-| Event | Region | Precondition | Effect | Consumed |
-| --- | --- | --- | --- | --- |
-| click | Text content | always | installs no handler; dispatch continues | no |
-| drag | Text content | always | installs no handler; dispatch continues | no |
-| wheel-up | Text content | always | installs no handler; dispatch continues | no |
-| wheel-down | Text content | always | installs no handler; dispatch continues | no |
+| Event      | Region       | Precondition | Effect                                  | Consumed |
+| ---------- | ------------ | ------------ | --------------------------------------- | -------- |
+| click      | Text content | always       | installs no handler; dispatch continues | no       |
+| drag       | Text content | always       | installs no handler; dispatch continues | no       |
+| wheel-up   | Text content | always       | installs no handler; dispatch continues | no       |
+| wheel-down | Text content | always       | installs no handler; dispatch continues | no       |
 
 ## Requirements
 
@@ -386,12 +386,12 @@ Text installs no responder. These explicit no-op rows make the routing contract 
 
 ## Degradation
 
-| Capability or space | Text behavior |
-| --- | --- |
-| Full capability | Uses the resolved full Style; wide and combining grapheme geometry remains exact; truncation uses `…`. |
-| `NO_COLOR` | Preserves text and geometry; resolved Styles degrade to their attributes per the [degradation ladder](../tokens.md#degradation-ladder). |
-| 16-color | Preserves text geometry and resolves the inherited full Style to the indexed palette. |
-| ASCII-only | Preserves source ASCII text; borderless Text needs no glyph substitution; truncation changes from `…` to `~`. Unicode source text is rendered only when the active terminal capability can represent it. |
+| Capability or space        | Text behavior                                                                                                                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full capability            | Uses the resolved full Style; wide and combining grapheme geometry remains exact; truncation uses `…`.                                                                                                      |
+| `NO_COLOR`                 | Preserves text and geometry; resolved Styles degrade to their attributes per the [degradation ladder](../tokens.md#degradation-ladder).                                                                     |
+| 16-color                   | Preserves text geometry and resolves the inherited full Style to the indexed palette.                                                                                                                       |
+| ASCII-only                 | Preserves source ASCII text; borderless Text needs no glyph substitution; truncation changes from `…` to `~`. Unicode source text is rendered only when the active terminal capability can represent it.    |
 | Narrow or short allocation | Wraps at any finite width; a word wider than the width breaks between graphemes; a row budget ends the last visible row in the mark; a zero width paints nothing. Text never creates scroll state or focus. |
 
 ## Decisions

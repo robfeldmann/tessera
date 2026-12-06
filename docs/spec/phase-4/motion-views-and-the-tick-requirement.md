@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Motion views and the tick requirement"
+description: Motion views and the tick requirement
 ---
 
 # Motion views and the tick requirement

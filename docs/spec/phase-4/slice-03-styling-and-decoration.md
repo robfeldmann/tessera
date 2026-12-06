@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Slice 3: Styling, text wrapping, and decoration"
+description: 'Slice 3: Styling, text wrapping, and decoration'
 ---
 
 # Slice 3: Styling, text wrapping, and decoration
@@ -151,4 +151,4 @@ Under `.reserved` the parent reserves the trailing column or bottom row. Under `
 1. **One `Style` type.** If slice ordering pressure tempts a second view-layer style type "temporarily," stop and do the buffer work first. Two style types never merge back.
 2. **Emoji/ZWJ width will produce the first ugly bugs.** They are substrate (Phase 2 Slice 4) bugs surfacing through `Text`; fix them there, with view-layer regression tests pinning the symptom.
 
----
+------------------------------------------------------------------------

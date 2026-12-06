@@ -1,6 +1,6 @@
 ---
 type: spec
-description: "Phase 0 frozen module and ownership contract"
+description: Phase 0 frozen module and ownership contract
 ---
 
 # Phase 0 frozen module and ownership contract
