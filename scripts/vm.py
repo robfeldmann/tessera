@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
+import fcntl
 import html
 import json
 import os
@@ -39,6 +41,7 @@ import tempfile
 import threading
 import time
 import uuid
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -154,6 +157,68 @@ def storage() -> None:
     for variable, manager in (("TART_HOME", "tart"), ("LIMA_HOME", "lima")):
         if not os.environ.get(variable):
             os.environ[variable] = str(VM_ROOT / manager)
+
+
+def base_name(rel: MacOSRelease) -> str:
+    return os.environ.get("TESSERA_MACOS_BASE") or rel.base
+
+
+def instance_name(rel: MacOSRelease) -> str:
+    return os.environ.get("TESSERA_MACOS_VM_NAME") or rel.instance
+
+
+# One command at a time may change a VM or run in it, whichever checkout runs it: the lock
+# is a file in the shared VM root named after the VM, held for the whole command. Listing
+# the VMs, printing an address, and `linux-ssh` take no lock, and the macOS and Windows
+# shells hold it only while they start the guest, so an open shell never holds up a check.
+UNLOCKED = frozenset(
+    {"linux-ssh", "macos-names", "macos-ssh", "status", "windows-ip", "windows-ssh"}
+)
+
+
+@contextlib.contextmanager
+def vm_lock(name: str, command: str) -> Iterator[None]:
+    """Hold the exclusive lock of the VM `name`, waiting (and saying for whom) while another
+    command holds it. The lock file names the holder; the kernel drops the lock when its
+    process ends, however it ends."""
+    VM_ROOT.mkdir(parents=True, exist_ok=True)
+    with open(VM_ROOT / f"{name}.lock", "a+", encoding="utf-8") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            handle.seek(0)
+            holder = handle.read().strip() or "another command"
+            print(f"vm: {name} is in use by {holder}; waiting for it", flush=True)
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            print(f"vm: {name} is free; continuing", flush=True)
+        handle.truncate(0)
+        handle.write(f"{command} (process {os.getpid()}, from {ROOT})\n")
+        handle.flush()
+        try:
+            yield
+        finally:
+            handle.truncate(0)
+
+
+def locked_vm(args: argparse.Namespace) -> str | None:
+    """The VM whose lock the command takes, or None for a command that takes none."""
+    command = args.command
+    if command in UNLOCKED:
+        return None
+    if command == "macos-base":
+        return base_name(RELEASES[args.major])
+    if command == "macos-clone":
+        rel = RELEASES[args.major]
+        if instance_name(rel) == base_name(rel):
+            raise VMError(f"the instance and its base are both named {base_name(rel)}")
+        return instance_name(rel)
+    if command.startswith("macos-"):
+        return args.name
+    if command.startswith("windows-"):
+        # Resolve once: a pass-through command's leading `--name <vm>` is consumed here.
+        args.name = windows_name(args)
+        return args.name
+    return linux_name()
 
 
 # Tart
@@ -361,7 +426,7 @@ def wait_for_ssh(name: str, *, password: bool = False) -> None:
 
 def macos_base(major: str, xcode: str) -> None:
     rel = RELEASES[major]
-    base = os.environ.get("TESSERA_MACOS_BASE") or rel.base
+    base = base_name(rel)
     if base in tart_vms():
         raise VMError(
             f"{base} already exists; to rebuild it, delete it first with "
@@ -467,16 +532,18 @@ xcrun swift --version
 
 def macos_clone(major: str) -> None:
     rel = RELEASES[major]
-    base = os.environ.get("TESSERA_MACOS_BASE") or rel.base
-    name = os.environ.get("TESSERA_MACOS_VM_NAME") or rel.instance
-    vms = tart_vms()
-    if base not in vms:
-        raise VMError(
-            f"{base} does not exist; build it with `mise run vm:macos-base {major}`"
-        )
-    if name in vms:
-        raise VMError(f"{name} already exists")
-    run(["tart", "clone", base, name])
+    base = base_name(rel)
+    name = instance_name(rel)
+    # The base's lock keeps it from being copied while `macos-base` is still building it.
+    with vm_lock(base, "macos-clone"):
+        vms = tart_vms()
+        if base not in vms:
+            raise VMError(
+                f"{base} does not exist; build it with `mise run vm:macos-base {major}`"
+            )
+        if name in vms:
+            raise VMError(f"{name} already exists")
+        run(["tart", "clone", base, name])
     try:
         run(["tart", "set", name, "--cpu", CLONE_CPUS, "--memory", CLONE_MEMORY_MB])
         forget_host_key(name)
@@ -1327,7 +1394,9 @@ def dispatch(args: argparse.Namespace) -> int:
         elif command == "macos-check":
             return macos_check(name)
         elif command == "macos-ssh":
-            boot(name)
+            # Locked only while it starts the guest, so an open shell holds up nothing.
+            with vm_lock(name, command):
+                boot(name)
             return run([*ssh_args(name), *guest_args(args)], check=False).returncode
     elif command.startswith("windows-"):
         name = windows_name(args)
@@ -1352,7 +1421,8 @@ def dispatch(args: argparse.Namespace) -> int:
         elif command == "windows-delete":
             windows_delete(name)
         elif command == "windows-ssh":
-            windows_boot(name)
+            with vm_lock(name, command):
+                windows_boot(name)
             return run([*ssh_args(name), *guest_args(args)], check=False).returncode
         elif command == "windows-test":
             return windows_test(name, guest_args(args))
@@ -1378,7 +1448,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     storage()
     try:
-        return dispatch(args)
+        vm = locked_vm(args)
+        if vm is None:
+            return dispatch(args)
+        with vm_lock(vm, args.command):
+            return dispatch(args)
     except VMError as error:
         print(f"vm: {error}", file=sys.stderr)
         return 1

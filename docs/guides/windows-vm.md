@@ -171,7 +171,7 @@ mise run vm:windows-stop --force             # power off
 mise run vm:windows-stop --quit              # shut down, then quit UTM.app
 ```
 
-`vm:windows-start` launches UTM.app when needed, activates it once and hands focus back to the app you were using (about a second), and returns when `utmctl status` says `started` (about 8 seconds). The push, test, ssh, and smoke tasks start the guest themselves and leave it running. End a session with `vm:windows-stop --quit` so nothing keeps running between sessions. `mise run vm:windows-delete` removes the stopped guest's bundle, and `mise run vm:status` lists the Tart, Lima, and UTM guests; with UTM quit it reads the bundles instead of launching it.
+`vm:windows-start` launches UTM.app when needed, activates it once and hands focus back to the app you were using (about a second), and returns when `utmctl status` says `started` (about 8 seconds). The push, test, ssh, and smoke tasks start the guest themselves and leave it running. End a session with `vm:windows-stop --quit` so nothing keeps running between sessions; quitting UTM.app stops every UTM guest, not only the one named, so leave out `--quit` while another checkout is using a second Windows guest. `mise run vm:windows-delete` removes the stopped guest's bundle, and `mise run vm:status` lists the Tart, Lima, and UTM guests; with UTM quit it reads the bundles instead of launching it.
 
 ## Selecting a guest
 
