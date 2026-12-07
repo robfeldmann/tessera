@@ -9,7 +9,8 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 
 ## Next
 
-1. [Build the Phase 4 view layer with the tooling that proves it](plans/phase-4-view-layer-and-developer-tooling.md): Build the Phase 4 view layer from the omp2-reviewed catalog and the developer tooling that drives, pictures, and checks it, in one slice order where each component lands with its demo, its scenario, and the harness capability it needs.
+1. [Build the Phase 4 view layer with the tooling that proves it](plans/phase-4-view-layer-and-developer-tooling.md): Build the developer tooling that drives, pictures, and checks a Tessera app, with the first demos and a docs workspace kept in normalized form; it ends at Slice 6.5, and the view layer its later slices planned is built by the kind layer plan.
+2. [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of the 74 kinds of Tern's inventory, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 
 ## Done
 

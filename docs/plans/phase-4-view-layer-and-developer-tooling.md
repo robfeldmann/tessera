@@ -3,12 +3,14 @@ type: plan
 stage: planned
 created: 2026-10-22
 order: 36
-description: Build the Phase 4 view layer from the omp2-reviewed catalog and the developer tooling that drives, pictures, and checks it, in one slice order where each component lands with its demo, its scenario, and the harness capability it needs.
+description: Build the developer tooling that drives, pictures, and checks a Tessera app, with the first demos and a docs workspace kept in normalized form; it ends at Slice 6.5, and the view layer its later slices planned is built by the kind layer plan.
 ---
 
 # Build the Phase 4 view layer with the tooling that proves it
 
-Goal: Tessera's 1.0 view layer (styling, focus, pointer, scrolling, controls, collections, SplitView, the remaining views, and an intro app) lands component by component from the `ready` catalog docs, and every component arrives with a demo that runs live and headlessly, a scenario that an agent can run without prose, and the harness checks that catch the defect classes the archived attempts missed. When this is done, `mise run dev:run Examples/Scenarios` passes on macOS and Linux, `conform` gates every `implemented` catalog page, and a fresh agent given only the `tessera` skill can drive an app, read a failure, and take a shot.
+Goal: the tooling that proves a Tessera app is built and runs in CI: `TesseraRuntime` and the `Application` contract, the harness and the `tessera` command, the scenario language with its goldens, the projection, locators, invariant rules, cost bounds, and traces, the first demos with their scenarios, and a docs workspace kept in normalized form by a check. When this is done, `mise run dev:run Examples/Scenarios` passes on macOS, Linux, and Windows, and Slice 6.5's check holds `docs/`.
+
+This plan ends at Slice 6.5 (owner, 2026-12-05). It was written to carry Tessera's whole 1.0 view layer, component by component from the `ready` catalog docs, through Slice 21. [Build the kind layer](kind-layer.md) replaces Slices 7 through 21 with a library of the kinds of Tern's inventory. Their text stays below under "Slices not done", because the new plan cites it by slice number, and because it records what was not built here.
 
 This plan merges plan 032 (Phases 8-17, its open implementation phases; Phases 1-7 are complete and stay there as history) and plan 033 (the developer tooling, with its spikes, decisions, and owner feedback). Both are cancelled and link here (plan 035 Step 6.3).
 
@@ -21,23 +23,10 @@ This plan merges plan 032 (Phases 8-17, its open implementation phases; Phases 1
 - [x] 5 Scenario language, runner, the `tessera` CLI, and the CI corpus: `3faa2f4` and `ef4592b` on `phase-4/05-scenarios` (PR #66, stacked on #65); full `mise run core:test` runs 838 tests green on Xcode 26.6 and on Xcode 27.1 (750 on the base; 88 added across the parser, player, runner, golden, report, answerer, and command tests in `TesseraHarnessTests`), `swift test --package-path Examples` runs 25 tests on both toolchains (23 on the base; `ScenarioCorpusTests` added), and `mise run quality:format`, `quality:lint`, and `docs:lint` are green; neither `Package.resolved` changed. Two runs of `tessera run Examples/Scenarios` give the same bytes (`shasum` `55fa9588…` twice, 6,996 bytes of JSON); a parse error under `--json` is a report with `"verb":"parse"` and exit 2; a drifted golden fails without `--record` (exit 1, the first differing row named) and `--record` rewrites it (`(updated)`); and the local CI probe, with `counter-basics.scn`'s `expect text 2` changed to a wrong count, exits 1 with its failure at line 19 and exits 0 once reverted (reports below). CI on `ef4592b` (run 40074331235) and on the plan record `5b4dabf` (run 40075060791) passed all 14 jobs, and every `test` leg ran `tessera run --pretty Examples/Scenarios` and printed `5 scenarios, 5 passed, 0 failed`, `test (windows-latest)` included, with its goldens checked out by Git for Windows' defaults and LF by `.gitattributes`; the first run (`3faa2f4`, run 40073722211) failed only that leg, in the README table test, because a Windows checkout of `README.md` has CRLF endings and a `"\r\n"` is one `Character` (fixed in `ef4592b`). The seven findings of the critic review of PR #66 (the app finishing, case-folded shot names, a CRLF golden that had also drifted, `run --repeat PATH`, the unnamed JSON fields, the heredoc closer, and `check`'s app name) are addressed on top of it, and the PR carries the head's run.
 - [x] 6 Projection, locators, invariants, cost, trace, and shots, with the first demos: `6781c57` (the library: a resize's viewport reasons survive `update()`, and `TerminalSession.bytesDrawn`), `10f8484` (the projection, rules, `expect cost`, trace, grid goldens, and the six demos with their 12 scenarios), `b2c3161` (an `expect cost` bound in the `ForEach` scenario), `a7260a7` (the critic review's fixes: list-looking `siblings-disjoint`, the grid row rule, 62 styles, `run --pretty` warnings, empty arguments, the trace version and focus events, and the Flex, Stacks, and ZStack demo gaps), and `a7d0b5c` (the re-check's fix: a view list is recognised by its module-qualified type, so an app's own `ForEach` is not one) on `phase-4/06-projection` (PR #67, stacked on #66, merged with `origin/phase-4/05-scenarios` at `1cd10ea`); full `mise run core:test` runs 959 tests green on Xcode 26.6 and on Xcode 27.1 (838 on the base; 118 added in `TesseraHarnessTests` across the type-name, grid, projection, rule, statement, trace, replay, and command tests, and two `bytesDrawn` tests and one resize-reason test in the library), `swift test --package-path Examples` runs 39 tests on both toolchains (25 on the base; `PrimitiveDemoTests` added and the corpus floor raised to 16), and `mise run quality:format`, `quality:lint`, and `docs:lint` are green (the pre-commit hook's lint of `Examples/Tests` too); neither `Package.resolved` changed, and `git diff --name-only origin/phase-4/05-scenarios...HEAD` lists none. `mise run dev:run Examples/Scenarios` runs 16 scenarios, 16 passed, and two runs give the same bytes (`shasum` `968b46d6…` twice, 34,563 bytes of JSON; `--repeat 3` agrees); `siblings-disjoint` passes on the `foreach` demo after items are added, removed, and reversed (`check` after each step of `foreach-desktop.scn`), and on `zstack` with layers from a `ForEach` and an `if` (it fails there with the list-looking removed), while an app's own view named `ForEach` whose body is `Text; Text` under a `ZStack` is reported (a live test that fails under short-name matching). `tessera check foreach` exits 0 and names its five rules; `tessera check workspace mobileScreen` exits 1 with `error measured-within-proposal root/index(2)/id(catalog)/index(0)/index(0): measured 7 columns where 0 were offered` (Discoveries); tightening `foreach-desktop.scn`'s `expect cost bytes<=1000` to `<=100` fails with `step 1 (key +) took 430 bytes, above the bound 100`. `tessera run --trace` writes five records for `foreach-desktop.scn`, and every redraw names its reasons (`layoutEnvironmentChanged`, `layoutViewChanged`, `renderEnvironmentChanged`, `renderRequested`, `renderViewChanged`, `updateRequested`), with 2,577 bytes for the first frame and 430, 81, 473, and 457 for the four steps after it. CI on `b2c3161` (run 40083068340), on the plan record `5b8b4c1` (run 40083937741), and on the head after the critic fixes `6ea1bd5` (run 40087437615) passed all 14 jobs, and every `test` leg printed `16 scenarios, 16 passed, 0 failed`, `test (windows-latest)` included, with the new grid goldens checked out as LF; the PR carries the head's run after the re-check's fix.
 - [x] 6.5 Docs workspace in normalized form, kept by a check: PR 1 (#75) prepared the workspace; PR 2 (#84, `5e6db43`) is the unscoped `iwe normalize`, listed in `.git-blame-ignore-revs`; PR 3 adds `scripts/check-iwe.py` (31 tests under `quality:docs`) and the `iwe` hk step. `iwe schema validate`, `quality:wireframes`, `quality:plans`, `quality:lint`, and `core:test` pass, a second unscoped normalize of a copy changes nothing, and a page with double-quoted frontmatter passes the check after `hk fix` on it alone.
-- [ ] 7 Library fixes from the first demos
-- [ ] 8 Flow layout and `ViewThatFits`
-- [ ] 9 Styling and decoration, with pictures, roles, and catalog review
-- [ ] 10 Focus, key routing, and KeyLegend, with focus tooling
-- [ ] 11 Mouse, hit testing, and hover, with pointer tooling
-- [ ] 12 Interactive ScrollView, with scroll checks
-- [ ] 13 Roles and labels in the projection
-- [ ] 14 Controls
-- [ ] 15 Collections
-- [ ] 16 Interactive SplitView
-- [ ] 17 The animation path and the schedulable clock
-- [ ] 18 Remaining 1.0 views
-- [ ] 19 Live inspection
-- [ ] 20 Docs, skill, and the conformance gate
-- [ ] 21 Intro app and Phase 4 closure
 
-Next: Slice 6.5 is done, and nothing in this plan is active. Slices 7 through 21 are paused by the owner (2026-12-05); his review of the kind layer plan (#83) decides what replaces them. Slices 1 through 6 are merged (PRs #60, #59, #64, #65, #66, #67).
+Slices 7 through 21 were not done and have no boxes here. Their text is under "Slices not done", and [Build the kind layer](kind-layer.md) says where each one's work went.
+
+Next: Slice 6.5 is done (PRs #75, #84, and #85), so the plan's work is finished; it closes with its Outcome once [Build the kind layer](kind-layer.md) is approved. Slices 1 through 6 are merged (PRs #60, #59, #64, #65, #66, #67).
 
 ## Approach
 
@@ -51,9 +40,9 @@ Patterns to avoid. The Showcase (a monolithic demo app) and the archived batch a
 
 Files that orient a newcomer. [Developer tooling](../architecture/developer-tooling.md) (what the tools are and how they fit), `docs/spec/phase-4/architecture.md`, `docs/spec/phase-4/testing-posture.md`, `docs/design.md` (status ladder, wireframes, table schemas, graduation), `docs/design/tokens.md` (viewports, roles), `docs/design/translation-key.md`, `docs/research/phase-4-salvage-review.md`, the five spike READMEs under `spikes/`, and plan 033's "Tool surface" section (kept verbatim in the cancelled plan, which this plan cites rather than repeats).
 
-Non-goals. A `TesseraTern` backend (Tern Surface Protocol output), modal overlays, and post-1.0 views stay out.
+Non-goals. A `TesseraTern` backend (Tern Surface Protocol output), modal overlays, and post-1.0 views stay out of this plan; [the kind layer plan](kind-layer.md) takes up the first two.
 
-Open questions: Decision 9 (iii) below (how an app gets `tessera`); (i) and (ii) are decided.
+Open questions: none that this plan's remaining slice needs. Decision 9 (iii) below (how an app gets `tessera`) is carried to [the kind layer plan](kind-layer.md); (i) and (ii) are decided.
 
 ## Slices
 
@@ -131,6 +120,10 @@ PR 2, formatting only, after PRs #63 and #72 merge (both edit `docs/`): an unsco
 PR 3, the check: `scripts/check-iwe.py`, ported from `~/.dotfiles/scripts/check-iwe.py`; links may target anything inside the repository, directories included, with exact case, and anchors are still checked with GitHub's slugs; `--fix` takes paths, normalizes a scratch copy of the workspace, and copies back only the named pages, so a fixed page is exactly what the check expects, refusing an unscoped fix; it has no exclusion list. Its tests are `scripts/test_check_iwe.py`, run by a `quality:docs` task. An `iwe` hk step (`glob` `docs/**/*.md`, `docs/**/*.yaml`, and `docs/.iwe/**`; `check_first = false`; `check` copies the whole workspace and compares; `fix` is scoped to `{{files}}`; `depends` on `rumdl`) joins the check, fix, and pre-commit hooks. `.git-blame-ignore-revs` holds the formatting PR's squash SHA. The wording that says no formatter rewrites Markdown changes: `CONTRIBUTING.md` (around lines 129 and 158), `AGENTS.md` (around lines 12, 20, and 25), and the validation lines of the `planning`, `investigations`, and `design-catalog` skills. The agent rule reads, verbatim: "After editing anything under `docs/`, normalize only the documents you edited: `hk fix <path>…` (or `python3 scripts/check-iwe.py --fix docs/<page>.md`), which writes each named page exactly as the `iwe` check expects and touches no other file. Never run `iwe normalize` in `docs/` yourself, with or without `-k`: a bare `-k` leaves frontmatter as written, which the check then rejects, and without it every page is rewritten, which only the dedicated formatting commit does. Don't write a heading inside a block quote or a comment in frontmatter: iwe re-levels the heading and drops the comment. A fenced `markdown` block keeps a quoted heading."
 
 Delivers: the docs workspace is in `iwe normalize` form, a check holds it there, and an agent or a hook that edits a page normalizes that page and no other. Verify: `hk check --all` passes; an unscoped `iwe normalize` on a copy of the workspace changes nothing; rumdl, `quality:wireframes`, and `quality:plans` stay green; `iwe schema validate` from `docs/` passes; for PR 1, on scratch copies, `iwe normalize -k research/decision-9i-application-contract` leaves every heading as it was and rumdl passes, an unscoped normalize leaves `_em_` alone and both `observed:` notes in place, `quality:wireframes` is clean on the copy after an unscoped normalize (the seven design-catalog pages keep the empty rows at the edges of their wireframes), and an unscoped normalize followed by `plans.py --check` passes.
+
+## Slices not done
+
+Slices 7 through 21, as they stood when the plan ended at Slice 6.5 on 2026-12-05. None was started. [Build the kind layer](kind-layer.md) replaces them: Slice 7's fixes are its slices 0.2, 0.3, 0.5, and 0.6 (the demo redesigns of item ix are dropped); Slices 8 and 9 are in its milestone 1; Slices 10, 11, 13, 14, and 15 in its milestones 2 and 3; Slices 12, 16, and 17 in its milestone 4; Slice 18's views become kinds across its milestones; and Slices 19 through 21 are its milestone 6. Where the two differ, the kind layer plan holds.
 
 ### 7 Library fixes from the first demos
 
@@ -232,7 +225,7 @@ Delivers: Phase 4 closed. Verify: every catalog page for a shipped view is `impl
 
 ## Unattended execution
 
-Rules for an agent running slices of this plan without the owner. Slices 7 through 21 are paused (Decisions, 2026-12-05); no run starts them until the owner resumes the plan.
+Rules for an agent running slices of this plan without the owner. Only Slice 6.5 is run from this plan; Slices 7 through 21 are not, and [the kind layer plan](kind-layer.md) has its own rules.
 
 - Base and branches: each change is built on its own branch in a worktree created from the plan's branch with `wt switch --create BRANCH --base PLAN-BRANCH --no-cd`, so the worktree hooks run; the `main` worktree is not touched. The lead merges a change into the plan's branch once its reviewer agent says "ship" and the gate passes, and pushes the plan's branch after each landed change.
 - Pull requests: the plan's branch has one pull request, not a draft, with a Conventional Commit title, opened when the lead chooses and at the latest before a milestone review, so CI runs on it. Slice 6.5 is the exception: its pull requests go to `main` one at a time, because `.git-blame-ignore-revs` needs the formatting commit's own SHA there.
@@ -249,14 +242,14 @@ Rules for an agent running slices of this plan without the owner. Slices 7 throu
 
 ## Acceptance
 
-- [ ] Every open step of plans 032 (Phases 8-17) and 033 (A.2 onward) is covered by a slice above, and no step remains only in the cancelled plans.
-- [ ] Each component lands with its tests, its demo, and its scenario in one reviewable step, from a `ready` catalog doc.
+- [ ] Every open step of plans 032 (Phases 8-17) and 033 (A.2 onward) is covered by a slice of this plan or of [the kind layer plan](kind-layer.md), and no step remains only in the cancelled plans.
 - [ ] `mise run dev:run Examples/Scenarios` passes on macOS, Linux, and Windows in CI; committed goldens are text only and drift fails without `--record`; two runs give identical bytes.
-- [ ] An app outside this repository's package graph depends on Tessera, declares `Application`, adopts the harness, and runs a scenario with `check` in its own CI.
 - [ ] The stable surface the 2026-10-23 decision lists is public and documented in [Developer tooling](../architecture/developer-tooling.md#stability), and every other declaration in `TesseraHarness` is `package` or internal.
-- [ ] By Slice 10, focus is addressable, traced with cause, invariant-checked, and coverage-walked; by Slice 14, control demos use semantic locators; by Slice 21, `conform` gates `implemented` docs.
-- [ ] The spec's diagnostics paragraph carries every amendment this plan makes, and no test affordance is public API.
+- [ ] The spec's diagnostics paragraph carries every amendment Slices 1 through 6 made, and no test affordance is public API.
 - [ ] [Developer tooling](../architecture/developer-tooling.md) describes every tool as built, and no tool that has landed is still described only as designed.
+- [ ] Slice 6.5's Verify line holds on `main`.
+
+Not closed here, and carried in [the kind layer plan](kind-layer.md)'s Acceptance: each component lands with its tests, its demo, and its scenario in one reviewable step, from a `ready` catalog doc; an app outside this repository's package graph depends on Tessera, declares `Application`, adopts the harness, and runs a scenario with `check` in its own CI; focus is addressable, traced with cause, invariant-checked, and coverage-walked; control demos use semantic locators; and `conform` gates `implemented` docs.
 
 ## Decisions
 
@@ -345,6 +338,7 @@ Rules for an agent running slices of this plan without the owner. Slices 7 throu
 - 2026-12-05 The uncommitted OSC 12 cursor-colour decoding in the `main` checkout is discarded, not kept or recorded for later. (owner)
 - 2026-12-05 Whether a demo must show every style and variant that can differ ([developer tooling](../architecture/developer-tooling.md)) is settled when the plan is reworked, not now. (owner)
 - 2026-12-05 The two Decision 9 (i) spike worktrees, `decision-9-spike` and `decision-9-isolation`, are deleted; the decision and its research carry what they taught. (owner)
+- 2026-12-05 The plan ends at Slice 6.5, and [Build the kind layer](kind-layer.md) replaces Slices 7 through 21, whose text stays under "Slices not done". This follows the view-layer report of 2026-12-05 and its spike, which chose a library of Tern's kinds on Tessera's primitives over finishing the catalog's own widgets, and it supersedes the entry above that paused those slices. The open questions those slices held go with them: Decision 9 (iii), the spelling of styled runs, text selection, the clock's design, and what a demo must show. (owner)
 - 2026-12-06 Slice 6.5's fix copies back from a normalized scratch copy instead of running `iwe normalize -k`, and the agent rule names `hk fix <path>` instead of `iwe normalize -k <key>`. In iwe 0.37.0 a scoped normalize leaves frontmatter as written while the unscoped one the check compares against requotes it, so a page with a double-quoted `description:` stayed failing after its fix (found in review of PR 3). The alternative, keeping `-k` and having the check compare each page against its scoped normalize, would let frontmatter drift from the unscoped form the formatting commit set. (lead; owner to weigh)
 - Open, Decision 9: how app authors consume the harness. (i) Decided 2026-10-23; see the entries above. (ii) Distribution of libghostty-vt: decided 2026-10-22 (owner) after [libghostty-vt distribution](../research/libghostty-vt-distribution.md): an SE-0482 static-library artifact bundle built by Tessera's CI once per Ghostty pin and published as a release asset behind `binaryTarget(url:checksum:)`, with the pinned headers committed in `CGhosttyVT`. Taken and implemented 2026-10-22 by [Ship libghostty-vt as a prebuilt binary](libghostty-vt-binary-distribution.md): `Package.swift` links the `ghostty-vt-f54340ad7781` release, no test job builds Zig, and [libghostty-vt distribution](../architecture/libghostty-vt-distribution.md) records the rule. (iii) How an app gets `tessera`: a per-app executable calling `HarnessCLI.main(registry:)`, a prebuilt front end (GitHub releases, Homebrew, mise) that builds and forwards to that executable, or a SwiftPM command plugin. Deferred by the owner (2026-10-22); a per-app executable is needed under every option, so Slices 4-19 build that and nothing forecloses the others; settle before Slice 20. The owner leans toward the SwiftPM command plugin (2026-10-24); still to be settled before Slice 20.
 
@@ -416,6 +410,7 @@ Not started.
 ## References
 
 - Plan 032, [Phase 4 view layer, redesigned from the omp2 reference](omp2-reference-gallery-and-phase-4-redesign.md): Phases 8-17, the decision record, and the implementation rules.
+- Plan 040, [Build the kind layer](kind-layer.md): what replaces Slices 7 through 21.
 - Plan 033, [Developer tooling for agents and humans](developer-tooling.md): the tool surface, the scenario grammar sketch, the projection and invariant catalogue, the spikes table, and owner decisions 1-9.
 - Plan 034, [Terminal I/O concurrency review fixes](terminal-io-concurrency-review-fixes.md): Step 10.1 (layout flattening) and R-10.
 - Plan 035, [Toolchain, repository conventions, and plan consolidation](toolchain-conventions-and-plan-consolidation.md): Phase 6.
