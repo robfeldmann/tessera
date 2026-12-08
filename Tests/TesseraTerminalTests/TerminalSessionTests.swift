@@ -2455,6 +2455,100 @@ func
   #expect(rest.hasPrefix("\u{1B}[1;3H") == repositions)
 }
 
+struct GraphemeClusteringCase: Sendable, CustomTestStringConvertible {
+  var name: String
+  var identity: TerminalIdentityKind
+  var isNested = false
+  var state: PrivateModeState?
+  var clusters: Bool
+
+  var testDescription: String { name }
+}
+
+let graphemeClusteringCases = [
+  GraphemeClusteringCase(
+    name: "passive Ghostty, no report", identity: .ghostty, state: nil, clusters: true),
+  GraphemeClusteringCase(
+    name: "passive iTerm2, no report", identity: .iTerm2, state: nil, clusters: true),
+  GraphemeClusteringCase(
+    name: "passive WezTerm, no report", identity: .wezTerm, state: nil, clusters: true),
+  GraphemeClusteringCase(
+    name: "passive kitty, no report", identity: .kitty, state: nil, clusters: false),
+  GraphemeClusteringCase(
+    name: "passive Apple Terminal, no report", identity: .appleTerminal, state: nil,
+    clusters: false),
+  GraphemeClusteringCase(
+    name: "passive unknown, no report", identity: .unknown, state: nil, clusters: false),
+  GraphemeClusteringCase(
+    name: "passive Ghostty inside tmux", identity: .ghostty, isNested: true, state: nil,
+    clusters: false),
+  GraphemeClusteringCase(
+    name: "Ghostty that answers not recognised", identity: .ghostty,
+    state: .notRecognized,
+    clusters: true),
+  GraphemeClusteringCase(
+    name: "unknown that answers not recognised", identity: .unknown,
+    state: .notRecognized,
+    clusters: false),
+  GraphemeClusteringCase(
+    name: "Ghostty that reports the mode permanently off", identity: .ghostty,
+    state: .permanentlyReset, clusters: false),
+  GraphemeClusteringCase(
+    name: "unknown that reports the mode on", identity: .unknown, state: .set,
+    clusters: true),
+]
+
+@Test(.timeLimit(.minutes(1)), arguments: graphemeClusteringCases)
+func
+  `an emoji at the last two columns is drawn only when the terminal is taken to cluster`(
+    _ testCase: GraphemeClusteringCase
+  ) async throws
+{
+  let emoji = "\u{1F469}\u{200D}\u{1F4BB}"
+  let position = TerminalPosition(column: 2, row: 0)
+  let size = TerminalSize(columns: 4, rows: 1)
+  var capabilities = TerminalCapabilities.conservativeDefault
+  capabilities.identity = TerminalIdentity(kind: testCase.identity)
+  capabilities.isNested = testCase.isNested
+  if let state = testCase.state {
+    capabilities.recordPrivateModeStatus(PrivateModeStatus(mode: 2_027, state: state))
+  }
+  let device = InMemoryTerminalDevice(size: size)
+  let session = await makeSession(
+    device, synchronizedOutput: .disabled, capabilities: capabilities)
+
+  try await session.draw { frame in
+    frame.write(emoji, at: position)
+  }
+
+  let bytes = String(validating: await device.bytes, as: UTF8.self) ?? ""
+  #expect(bytes.contains(emoji) == testCase.clusters)
+}
+
+@Test(.timeLimit(.minutes(1)))
+func `passive detection of a clustering terminal draws what a mode 2027 report would`()
+  async throws
+{
+  let emoji = "\u{1F469}\u{200D}\u{1F4BB}"
+  let size = TerminalSize(columns: 4, rows: 1)
+  var passive = TerminalCapabilities.conservativeDefault
+  passive.identity = TerminalIdentity(kind: .ghostty)
+  var reported = TerminalCapabilities.conservativeDefault
+  reported.recordPrivateModeStatus(PrivateModeStatus(mode: 2_027, state: .set))
+  var drawn: [[UInt8]] = []
+  for capabilities in [passive, reported] {
+    let device = InMemoryTerminalDevice(size: size)
+    let session = await makeSession(
+      device, synchronizedOutput: .disabled, capabilities: capabilities)
+    try await session.draw { frame in
+      frame.write(emoji, at: TerminalPosition(column: 2, row: 0))
+    }
+    drawn.append(await device.bytes)
+  }
+
+  expectNoDifference(drawn[0], drawn[1])
+}
+
 @Test(.timeLimit(.minutes(1)))
 func `runtime synchronized output changes frame boundaries without repainting cells`()
   async throws

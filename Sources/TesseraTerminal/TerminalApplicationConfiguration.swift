@@ -136,6 +136,12 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   }
 
   /// Whether capability detection runs before startup.
+  ///
+  /// The default, ``CapabilityDetectionMode/passive``, sends no questions, so the terminal is
+  /// never asked whether it clusters graphemes (DEC mode 2027). The session then goes by the
+  /// terminal's detected identity: Ghostty, iTerm2, and WezTerm count as clustering, and every
+  /// other or unknown terminal counts as not clustering, so a frame repairs the row after each
+  /// multi-code-point grapheme.
   public var capabilityDetection: CapabilityDetectionMode
   /// Maximum time to await each serialized active-probe round, one second by default.
   ///

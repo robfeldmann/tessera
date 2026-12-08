@@ -296,16 +296,22 @@ public actor TerminalSession {
   /// Whether the terminal draws a multi-code-point grapheme in the cells its width says.
   ///
   /// True when the terminal reports grapheme clustering (DEC mode 2027) on, or when the
-  /// session turned it on. Otherwise the renderer cannot know how far the cursor moved
-  /// past such a grapheme.
+  /// session turned it on. Without a report (not asked, no answer, or mode not recognised) it
+  /// is true for a terminal whose identity is known to cluster by default. Otherwise the
+  /// renderer cannot know how far the cursor moved past such a grapheme.
   private var terminalClustersGraphemes: Bool {
     switch capabilities.privateModeStates[Self.graphemeClusteringMode] {
     case .permanentlySet, .set:
       true
     case .reset:
       enabledProtocolModes.contains(.graphemeClustering)
-    case .notRecognized, .permanentlyReset, nil:
+    case .permanentlyReset:
       false
+    case .notRecognized, nil:
+      TerminalCapabilityDetector.clustersGraphemesByDefault(
+        identity: capabilities.identity,
+        isNested: capabilities.isNested
+      )
     }
   }
 

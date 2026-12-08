@@ -108,6 +108,30 @@ package enum TerminalCapabilityDetector {
     return .unknown
   }
 
+  /// Whether a terminal with this identity advances the cursor by a whole grapheme
+  /// cluster's width in its default configuration, with no mode 2027 report to say so.
+  ///
+  /// Only identities that clustered in every release that can announce itself are
+  /// listed: Ghostty, iTerm2, and WezTerm. kitty clusters only since 0.42 and sets no
+  /// `TERM_PROGRAM` to tell the versions apart; Apple Terminal, Windows Terminal, and the
+  /// rest do not cluster, or do not in every release. A terminal inside a multiplexer
+  /// is the multiplexer's to answer, so a nested session never counts.
+  package static func clustersGraphemesByDefault(
+    identity: TerminalIdentity,
+    isNested: Bool
+  ) -> Bool {
+    guard !isNested else {
+      return false
+    }
+    switch identity.kind {
+    case .ghostty, .iTerm2, .wezTerm:
+      return true
+    case .appleTerminal, .dumb, .foot, .kitty, .other, .screen, .tmux, .unknown,
+      .windowsTerminal, .xterm:
+      return false
+    }
+  }
+
   private static func identityFromTermProgram(
     _ termProgram: String,
     version: String?

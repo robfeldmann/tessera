@@ -7,7 +7,7 @@ import Testing
 
 @testable import TesseraTerminal
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `probe coordinator runs graphics after unsupported keyboard evidence`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -67,7 +67,7 @@ func `probe coordinator runs graphics after unsupported keyboard evidence`() asy
   expectNoDifference(evidence.privateModes, expectedModes)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DA1 alone ends the DECRQM round without waiting for the timeout`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
@@ -117,7 +117,7 @@ func `DA1 alone ends the DECRQM round without waiting for the timeout`() async t
   expectNoDifference(evidence.privateModes, [:])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DA1 ends the DECRQM round with only the replies received so far`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let modes = [2_004, 1_004]
@@ -143,7 +143,7 @@ func `DA1 ends the DECRQM round with only the replies received so far`() async t
   expectNoDifference(evidence.privateModes, [2_004: .set])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DECRQM timeout retires the later rounds and resolves unknown evidence`()
   async throws
 {
@@ -172,7 +172,7 @@ func `DECRQM timeout retires the later rounds and resolves unknown evidence`()
   expectNoDifference(cachedEvidence, evidence)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `keyboard timeout skips graphics probe and resolves partial evidence`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -206,7 +206,7 @@ func `keyboard timeout skips graphics probe and resolves partial evidence`() asy
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `late DA1 after keyboard timeout is ignored`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
@@ -240,7 +240,7 @@ func `late DA1 after keyboard timeout is ignored`() async throws {
   #expect(!emissions.contains(kittyGraphicsProbeBytes(imageID)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `input closure resumes a probe and rejects an overlapping generation`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -280,7 +280,7 @@ func `input closure resumes a probe and rejects an overlapping generation`() asy
   expectNoDifference(emissionCount, 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed emit returns the probe generation to idle so a later reconcile retries`()
   async throws
 {
@@ -330,7 +330,7 @@ func `failed emit returns the probe generation to idle so a later reconcile retr
   expectNoDifference(cachedAfterRetry, evidence)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cancelled probe discards partial evidence and a later reconcile retries`()
   async throws
 {
@@ -392,7 +392,7 @@ func `cancelled probe discards partial evidence and a later reconcile retries`()
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled generation's DA1 does not end the retry's DECRQM round`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let (sleepStarted, sleepStartedSignal) = AsyncStream<Void>.makeStream()
@@ -426,7 +426,7 @@ func `a cancelled generation's DA1 does not end the retry's DECRQM round`() asyn
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed emit's DA1 does not end the retry's DECRQM round`() async throws {
   struct EmitFailure: Error, Equatable {}
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -452,7 +452,7 @@ func `a failed emit's DA1 does not end the retry's DECRQM round`() async throws 
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled color round's DA1 does not end the retry's DECRQM round`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -489,7 +489,7 @@ func `a cancelled color round's DA1 does not end the retry's DECRQM round`() asy
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed color write's DA1 does not end the retry's DECRQM round`() async throws {
   struct EmitFailure: Error, Equatable {}
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -517,7 +517,7 @@ func `a failed color write's DA1 does not end the retry's DECRQM round`() async 
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a timed-out round's late DA1 does not end the color round`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let sleepCalls = SleepCallCounter()
@@ -561,7 +561,7 @@ func `a timed-out round's late DA1 does not end the color round`() async throws 
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled color re-run's DA1 does not end the next re-run`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   try await resolveGenerationWithNothingInFlight(coordinator)
@@ -587,7 +587,7 @@ func `a cancelled color re-run's DA1 does not end the next re-run`() async throw
   try await expectColorRerunOutlastsEarlierDA1(coordinator)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a timed-out color round's late DA1 does not end the theme-change re-run`()
   async throws
 {
@@ -610,7 +610,7 @@ func `a timed-out color round's late DA1 does not end the theme-change re-run`()
   try await expectColorRerunOutlastsEarlierDA1(coordinator)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `semantic DECRQM events update live evidence without changing effective modes`()
   async throws
 {
@@ -629,7 +629,7 @@ func `semantic DECRQM events update live evidence without changing effective mod
   expectNoDifference(enabledModes, [])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed runtime apply publishes possible state without committing request`()
   async throws
 {
@@ -655,7 +655,7 @@ func `failed runtime apply publishes possible state without committing request`(
   try await lifecycle.exit()
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `active reconciliation preserves events and enables Kitty`() async throws {
   let device = ResponsiveProbeTerminalDevice(keyboardSupported: true)
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -811,7 +811,7 @@ func `a terminal that clusters on its own or never has grapheme clustering left 
   #expect(!flushes.contains(graphemeClusteringDisableBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DA1 before keyboard response leaves conditional Kitty disabled`() async throws {
   let device = ResponsiveProbeTerminalDevice(keyboardSupported: false)
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -837,7 +837,7 @@ func `DA1 before keyboard response leaves conditional Kitty disabled`() async th
   #expect(!flushes.contains(kittyKeyboardPopBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `required Kitty policy wins when active evidence remains unknown`() async throws {
   let device = InMemoryTerminalDevice()
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -862,7 +862,7 @@ func `required Kitty policy wins when active evidence remains unknown`() async t
   #expect(flushes.contains(kittyKeyboardPopBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `colour query bytes are encoded exactly`() {
   expectNoDifference(
     ActiveCapabilityProbeCoordinator.colorQueryBytes(scope: .all),
@@ -981,7 +981,7 @@ func `colour re-run during the generation waits for the generation's own color r
   expectNoDifference(count, 5)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `colour re-run does nothing without a resolved generation or after close`()
   async throws
 {
