@@ -7,7 +7,7 @@ page: Work
 group: work
 milestone: 5
 cells: fallback
-described: false
+described: true
 ---
 
 # Block
