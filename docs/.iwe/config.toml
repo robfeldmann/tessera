@@ -33,6 +33,9 @@ match = "architecture/**"
 [schemas.design]
 match = "design/**"
 
+[schemas.kind-page]
+match = "design/kinds/**"
+
 [schemas.guide]
 match = "guides/**"
 

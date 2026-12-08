@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Verify that docs/design/kinds.md matches the kind page frontmatter it is rendered from, in normalized form"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/test_kinds.py
+python3 scripts/kinds.py --check
