@@ -42,7 +42,6 @@ extension TextPage {
 
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
-      KindState("ansi", "preview-plain") { ansiPreview() },
 
       KindState("rows", "default") { rows() },
       KindState("rows", "preview") { rowsPreview() },
@@ -65,6 +64,9 @@ extension TextPage {
         "text", "effects",
         lacks: "the span prop `fx`: a text span carries a style and no effect"),
       KindGap("text", "preview-cost", lacks: "the prop `spend`"),
+      KindGap(
+        "ansi", "preview-plain",
+        lacks: "a way to show the escape codes undecoded: `Ansi` always decodes them"),
       KindGap(
         "md", "preview-fleet-marks",
         lacks: "the span props `href` and `status`: a mark carries a style and no link"),
@@ -555,9 +557,7 @@ extension TextPage {
     .frame(maxHeight: .lines(6))
   }
 
-  /// The previews `ansi` and `ansi plain`: a failed build's output with its colors. The
-  /// previews differ in the decoder a preview hands the views, which is no prop of the
-  /// kind, so both draw the same view.
+  /// The preview `ansi`: a failed build's output with its colors.
   @ViewBuilder
   private static func ansiPreview() -> some View {
     Ansi(
