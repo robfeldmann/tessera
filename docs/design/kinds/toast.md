@@ -7,7 +7,7 @@ page: Chrome
 group: chrome
 milestone: 3
 cells: fallback
-described: false
+described: true
 ---
 
 # Toast

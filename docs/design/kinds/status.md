@@ -7,7 +7,7 @@ page: Chrome
 group: chrome
 milestone: 1
 cells: fallback
-described: false
+described: true
 ---
 
 # Status
