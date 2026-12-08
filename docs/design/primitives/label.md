@@ -315,7 +315,7 @@ E  fg=warning
 
 ### In running text (40 columns)
 
-Icons written inside a line of text stand beside the words. The callout's kind colour draws the title and body. Inline icons take the surrounding text role (owner decision, 2026-10-10): here the body role, not each name's default role. An inline icon is a run in a `Text` joined with `Text + Text` ([Styled runs](text.md#styled-runs); key I5); its initializer is deferred to plan 032 step 9.1 ([Text](text.md#open-questions)).
+Icons written inside a line of text stand beside the words. The callout's kind colour draws the title and body. Inline icons take the surrounding text role (owner decision, 2026-10-10): here the body role, not each name's default role. An inline icon is a `TextSpan` in a `Text` ([Styled runs](text.md#styled-runs); key I5); its initializer is deferred to plan 032 step 9.1 ([Text](text.md#open-questions)).
 
 ```wireframe 40x4
 ℹ Branch ⎇ main

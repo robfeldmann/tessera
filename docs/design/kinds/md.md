@@ -25,7 +25,7 @@ Links are OSC 8 only in 1.0 (owner decision, 2026-10-18), so Markdown is display
 ## Prior art
 
 - omp2 `Markdown` component (key M4): [markdown.rs#L16](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L16), implemented at [#L41-L385](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/markdown.rs#L41-L385). Copy the element coverage and one blank row between blocks. Reject the `<md>` markup wrapper and omp2's rule that bare markup text is Markdown: Tessera's `Markdown` is an explicit view that takes a `String`, and `Text` never parses markup (key I6).
-- Key translations: the source is display data, a plain parameter redeclared on every update rather than refreshed with `set_text` (keys D2, A8); inline runs are `Text + Text` styled runs (key I1); links are OSC 8 hyperlinks, as `.link(URL)` writes them (key I7); pipe tables are Table's `grid` style (key K5); fenced code goes through the CodeView highlighter hook (key M3); and omp2's paced `reveal` of streamed text is post-1.0 (key L6).
+- Key translations: the source is display data, a plain parameter redeclared on every update rather than refreshed with `set_text` (keys D2, A8); inline runs are the `TextSpan`s of one `Text` (key I1); links are OSC 8 hyperlinks, as `.link(URL)` writes them (key I7); pipe tables are Table's `grid` style (key K5); fenced code goes through the CodeView highlighter hook (key M3); and omp2's paced `reveal` of streamed text is post-1.0 (key L6).
 - omp2 pipe tables: [markdown/mod.rs#L1529-L1541](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L1529-L1541), delimiter row check at [#L1467-L1474](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L1467-L1474). Copy the boxed grid with per-column alignment (left, centre, right). Copy the ASCII fallback (`+`, `-`, `|`).
 - omp2 fenced code: [markdown/mod.rs#L892-L943](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L892-L943). Copy the rule that fence rows are literal text in the code border role, and that the body is highlighted and indented two columns with no box around it.
 
@@ -489,7 +489,7 @@ Further roles, each defined in tokens.md:
 
 ## Primitive dependencies
 
-- [Text](../primitives/text.md): inline runs, as [styled runs](../primitives/text.md#styled-runs) (`Text + Text`, key I1). Plan 032 step 9.1 lands them before Markdown ([implementation order](../../spec/phase-4/architecture.md#implementation-order)).
+- [Text](../primitives/text.md): inline runs, as [styled runs](../primitives/text.md#styled-runs) (`TextSpan`s of one `Text`, key I1). Plan 032 step 9.1 lands them before Markdown ([implementation order](../../spec/phase-4/architecture.md#implementation-order)).
 - [Readable width](../primitives/readable-width.md): the prose blocks' maximum width.
 - [Leading rail](../primitives/leading-rail.md): block quote rails, one per level.
 - [Table](table.md): pipe tables, `grid` style.
