@@ -52,7 +52,8 @@ private let table: [KindTableRow] = [
         .record,
         fields: [
           "ask.text": "text", "ask.allow": "allow", "ask.deny": "deny",
-          "ask.always": "always", "ask.scopes": "scopes", "ask.scope": "scope",
+          "ask.always": "always", "ask.always: false": "hidesAlways",
+          "ask.scopes": "scopes", "ask.scope": "scope",
         ]
       ),
       TableProp(
@@ -478,9 +479,9 @@ struct `Work kinds` {
   }
 
   @Test
-  func `a tool ask without Always describes its always as false`() {
+  func `a tool ask without Always describes it as a flag, never as a false label`() {
     let hidden = ToolAsk("Open it?").withoutAlways().descriptionValue
-    #expect(hidden == .record(["text": .string("Open it?"), "always": .bool(false)]))
+    #expect(hidden == .record(["text": .string("Open it?"), "hidesAlways": .bool(true)]))
     let labeled = ToolAsk(always: "Forever").descriptionValue
     #expect(labeled == .record(["always": .string("Forever")]))
   }

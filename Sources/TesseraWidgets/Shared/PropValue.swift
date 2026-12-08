@@ -2,10 +2,21 @@ import TesseraCore
 
 /// A value a kind's prop takes, convertible to the value its description holds.
 ///
-/// A value describes in its own Swift terms. A named value is the name of its Swift case. A
-/// value with several shapes, such as an enum whose cases carry payloads, describes a case
-/// without a payload as its name and a case with one as a record of one field, the case's
-/// name, holding the payload. A record's fields are its Swift property names.
+/// A value describes in its own Swift terms, never in the shape the reference writes it in:
+///
+/// - A named value is the name of its Swift case.
+/// - A struct is a record whose fields are its stored properties' names. A property that is
+///   `nil` is left out, and so are an empty list and a `false` flag that cannot be `nil`;
+///   a value with none set is an empty record.
+/// - An enum case without a payload is its name. A case with one payload is a record of
+///   one field, the case's name, holding the payload. A case with several is a record of
+///   one field, the case's name, holding a record of the payloads under their labels; an
+///   unlabeled payload takes the name of the property it stands for, such as `id`.
+/// - A `nil` entry of a list is the name `none`, `Optional`'s case, so the entries keep
+///   their places.
+/// - A prop the reference writes as either a flag or text, such as a button's label or
+///   `false` to hide the button, is two Swift properties, the text and a flag, each
+///   described as itself; no value describes as a flag in one case and text in another.
 package protocol PropValue {
   /// The value kinds ``descriptionValue`` can be.
   static var propKinds: PropKinds { get }

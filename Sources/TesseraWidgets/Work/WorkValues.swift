@@ -502,7 +502,7 @@ private struct WorkFields {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
-    ["allow", "always", "deny", "scope", "scopes", "text"]
+    ["allow", "always", "deny", "hidesAlways", "scope", "scopes", "text"]
   }
 
   /// The question.
@@ -525,10 +525,9 @@ private struct WorkFields {
     fields.set("text", text)
     fields.set("allow", allow)
     fields.set("deny", deny)
+    fields.set("always", always)
     if hidesAlways {
-      fields.storage["always"] = .bool(false)
-    } else {
-      fields.set("always", always)
+      fields.storage["hidesAlways"] = .bool(true)
     }
     fields.set("scopes", scopes.isEmpty ? nil : scopes)
     fields.set("scope", scope)
@@ -921,11 +920,11 @@ private struct WorkFields {
   case steps
 }
 
-/// A choice of a question: a bare string as value and label, or a value with its own
-/// label and a second line.
+/// A choice of a question: a value that is also its label, or a value with its own label
+/// and a second line.
 @_spi(Kinds)
 public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, Sendable {
-  package static var propKinds: PropKinds { [.record, .string] }
+  package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["detail", "label", "value"] }
 
@@ -935,13 +934,8 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
   public var label: String?
   /// A second line on a card.
   public var detail: String?
-  /// Whether the choice is a bare string.
-  public var isBare: Bool
 
   package var descriptionValue: DescriptionValue {
-    if isBare {
-      return .string(value)
-    }
     var fields = WorkFields()
     fields.set("value", value)
     fields.set("label", label)
@@ -949,13 +943,12 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
     return fields.value
   }
 
-  /// A choice that is the bare string `value`, which is also its label.
+  /// A choice whose answer is `value`, which is also its label.
   public init(_ value: String) {
     self.value = value
-    isBare = true
   }
 
-  /// A choice that is the bare string `value`, which is also its label.
+  /// A choice whose answer is `value`, which is also its label.
   public init(stringLiteral value: String) {
     self.init(value)
   }
@@ -965,13 +958,12 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
     self.value = value
     self.label = label
     self.detail = detail
-    isBare = false
   }
 }
 
 /// A question's free-text answer, taken from an input view of the questionnaire.
 @_spi(Kinds) public struct QuestionOther: Hashable, PropValue, Sendable {
-  package static var propKinds: PropKinds { [.bool, .record] }
+  package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["placeholder"] }
 
@@ -981,11 +973,9 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
   /// The field's placeholder.
   public var placeholder: String?
 
+  /// A record holding the placeholder, empty when there is none.
   package var descriptionValue: DescriptionValue {
-    guard let placeholder else {
-      return .bool(true)
-    }
-    return .record(["placeholder": .string(placeholder)])
+    .record(placeholder.map { ["placeholder": .string($0)] } ?? [:])
   }
 
   /// A free-text answer whose field says `placeholder`.
