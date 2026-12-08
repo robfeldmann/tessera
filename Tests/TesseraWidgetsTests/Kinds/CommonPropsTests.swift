@@ -336,7 +336,7 @@ struct CommonPropsTests {
       Row { TesseraCore.Text("hidden") }.hidden()
       TesseraCore.Text("b")
     }
-    #expect(drawnText(col, columns: 10, rows: 4) == "a\n\n\nb")
+    #expect(drawnText(col, columns: 10, rows: 3) == "a\n\nb")
   }
 
   @Test

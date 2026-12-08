@@ -119,21 +119,21 @@ extension Spacing {
   /// The cells this named space is along `axis`, the gap `Row` and `Col` put between
   /// their children.
   ///
-  /// A terminal cell is about twice as tall as it is wide, so a space that looks the same
-  /// takes half as many rows as columns:
+  /// A row of cells is about twice as tall as a column is wide, and a blank row is a heavy
+  /// separator, so a space takes fewer rows than columns:
   ///
   /// |Name|Columns|Rows|
   /// |---|---|---|
   /// |`none`|0|0|
-  /// |`xs`|1|1|
+  /// |`xs`|1|0|
   /// |`sm`|2|1|
-  /// |`md`|3|2|
+  /// |`md`|3|1|
   /// |`lg`|4|2|
   ///
   /// Along a row the five sizes are five distinct gaps, which a conversion from the
   /// reference's pixels (0, 2, 6, 10 and 16 over a cell 8 wide) would not give: it would
-  /// round `xs` to nothing. Along a column `xs` and `sm`, and `md` and `lg`, share a
-  /// gap.
+  /// round `xs` to nothing. Along a column `none` and `xs` leave no blank row, so lines
+  /// that belong together stay together; `sm` and `md` leave one; and `lg` leaves two.
   package func cells(along axis: Axis) -> Int {
     let columns =
       switch self {
@@ -145,7 +145,7 @@ extension Spacing {
       }
     switch axis {
     case .horizontal: return columns
-    case .vertical: return (columns + 1) / 2
+    case .vertical: return columns / 2
     }
   }
 }

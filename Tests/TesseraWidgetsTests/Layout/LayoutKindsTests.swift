@@ -430,10 +430,10 @@ struct `Layout kinds` {
 
       xs:
       one
-
       two
-
       three
+
+
 
 
 
@@ -449,11 +449,11 @@ struct `Layout kinds` {
       md:
       one
 
-
       two
 
-
       three
+
+
 
       lg:
       one
@@ -778,11 +778,11 @@ struct `Layout kinds` {
       """
       ┌╌ card · Deploys ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
       ╎prod  live                            ╎
-      ╎                                      ╎
       ╎staging                        waiting╎
-      ╎                                      ╎
       ╎                                  done╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
 
       """
     }

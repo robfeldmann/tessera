@@ -2,10 +2,8 @@
 ┌╌ calendarView ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ calendarView ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
 
 ┌╌ calendarView ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

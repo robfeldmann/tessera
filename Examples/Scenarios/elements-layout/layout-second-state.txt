@@ -6,19 +6,19 @@ col/preview
 ╎Children stretch to the column's width,╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎10 points apart with gap md.╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
 ╎A centered column╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
  ┌╌ text ╌╌╌╌╌╌╌┐
  ╎2 points apart╎
  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
+row/flex-sizing
+┌╌ text ╌╌╌╌╌╌╌╌╌┐              ┌╌ text ╌┐               ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎grow 1, shrink 0╎              ╎shrink 1╎               ╎pushed to the far end╎
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

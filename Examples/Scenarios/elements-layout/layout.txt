@@ -5,12 +5,11 @@ col/default
 ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐
 ╎none    ╎       ╎xs      ╎       ╎sm      ╎       ╎md      ╎       ╎lg      ╎
 └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌┐
-╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌┐
-                 └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another l…╎
-                                                   └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌┘
-
+┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌┐
+                                  └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another l…╎
+                                                                    └╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
 ╎start   ╎   ╎main.rs ╎   ╎2 files ╎
@@ -20,5 +19,6 @@ col/default
              └╌╌╌╌╌╌╌╌┘
 
              ┌╌ text ╌┐
+┌╌ text ╌┐   ╎main.rs ╎   ┌╌ text ╌┐
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

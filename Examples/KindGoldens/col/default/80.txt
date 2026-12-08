@@ -1,12 +1,11 @@
 ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐
 ╎none    ╎       ╎xs      ╎       ╎sm      ╎       ╎md      ╎       ╎lg      ╎
 └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌┐
-╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌┐
-                 └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another l…╎
-                                                   └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌┘
-
+┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌┐
+                                  └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another l…╎
+                                                                    └╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
 ╎start   ╎   ╎main.rs ╎   ╎2 files ╎
@@ -43,44 +42,35 @@
              ╎lib.rs  ╎
              └╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐                                               ┌╌ text ╌┐
 ╎justify between: left╎                                               ╎right   ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                               └╌╌╌╌╌╌╌╌┘
-
 
                                                  ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐  ┌╌ text ╌┐
                                                  ╎justify end: left╎  ╎right   ╎
                                                  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌╌╌┐  ┌╌ text ╌┐
 ╎justify start╎  ╎next    ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎col align end, justify between╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
                   ┌╌ text ╌╌╌╌╌┐
                   ╎another line╎
                   └╌╌╌╌╌╌╌╌╌╌╌╌┘
-
 
 ┌╌ text ╌╌╌╌╌┐┌╌ text ╌┐┌╌ text ╌╌╌┐ ┌╌ text ╌┐
 ╎row gap none╎╎second  ╎╎row gap xs╎ ╎second  ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘ └╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌┐
 ╎col align …╎    ╎col align …╎    ╎col align …╎    ╎col align …╎    ╎col stret…╎
 └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌┘
-
 ┌╌ text ╌┐        ┌╌ text ╌┐         ┌╌ text ╌┐    ┌╌ text ╌┐       ┌╌ text ╌┐
 ╎wide    ╎        ╎wide    ╎         ╎wide    ╎    ╎wide    ╎       ╎wide    ╎
 └╌╌╌╌╌╌╌╌┘        └╌╌╌╌╌╌╌╌┘         └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘
-
 
 ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐
 ╎one     ╎  ╎two     ╎  ╎three   ╎  ╎four    ╎  ╎five    ╎  ╎six     ╎

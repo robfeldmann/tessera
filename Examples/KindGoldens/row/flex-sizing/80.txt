@@ -2,11 +2,9 @@
 ╎grow 1, shrink 0╎              ╎shrink 1╎               ╎pushed to the far end╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘              └╌╌╌╌╌╌╌╌┘               └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-
 ┌╌ text ╌╌┐  ┌╌ text ╌╌╌╌╌╌┐  ┌╌ text ╌╌╌┐
 ╎basis 0.5╎  ╎basis content╎  ╎basis 0.25╎
 └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
-
 
                                           ┌╌ text ╌╌╌╌╌╌┐
                                           ╎min h 10lines╎
@@ -19,11 +17,9 @@
 
 
 
-
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐  …                     ┌╌ text ╌╌┐
 ╎max w 20ch, long text╎  …                     ╎max w 0.5╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  …                     └╌╌╌╌╌╌╌╌╌┘
-
 
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎the sibling after a hidden node╎

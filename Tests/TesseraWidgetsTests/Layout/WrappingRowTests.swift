@@ -115,7 +115,7 @@ struct `Wrapping row` {
       Text("c")
     }
     .wrap()
-    #expect(drawnText(row, columns: 8, rows: 3) == "aaaa bbb\n\nc")
+    #expect(drawnText(row, columns: 8, rows: 2) == "aaaa bbb\nc")
   }
 
   @Test
@@ -135,7 +135,7 @@ struct `Wrapping row` {
       Text("cc")
     }
     .wrap()
-    #expect(measured(fractional, proposal) == TerminalSize(columns: 20, rows: 3))
+    #expect(measured(fractional, proposal) == TerminalSize(columns: 20, rows: 2))
   }
 
   @Test
