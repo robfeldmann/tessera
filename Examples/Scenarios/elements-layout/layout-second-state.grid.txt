@@ -3,26 +3,26 @@ elements · Layout · page 1 of 9
 [Layout] Text Data Lists Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 row/preview
-┌╌ row ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌┐         ╎
-╎╎api     ╎         ╎
-╎└╌╌╌╌╌╌╌╌┘         ╎
-╎┌╌ row ╌┐          ╎
-╎└╌╌╌╌╌╌╌┘          ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎pushed to the end╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ row ╌╌╌╌┐
-╎┌╌ text ╌┐╎
-╎╎between ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎spread  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
+┌╌ text ╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
+╎api     ╎    ╎pushed to the end╎
+└╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌┐                         ┌╌ text ╌┐                         ┌╌ text ╌┐
+╎between ╎                         ╎spread  ╎                         ╎out     ╎
+└╌╌╌╌╌╌╌╌┘                         └╌╌╌╌╌╌╌╌┘                         └╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 1╎  ╎wrapping item 2╎  ╎wrapping item 3╎  ╎wrapping item 4╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 5╎  ╎wrapping item 6╎  ╎wrapping item 7╎  ╎wrapping item 8╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ icon ╌┐  ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+└╌╌╌╌╌╌╌╌┘  ╎A long text beside a kind with no view yet wraps in the room the …╎
+            └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+card/default
 ────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  q quit
+[ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -45,9 +45,9 @@ AAAAAAAAAAA
 
 
 
+AAAAAAAAAAAA
 
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -2,28 +2,28 @@
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Above a spacer of size none╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spacer ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Above a spacer of size xs╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spacer ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Above a spacer of size sm╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spacer ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Above a spacer of size md╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spacer ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎Above a spacer of size lg╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ spacer ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──
 .  default

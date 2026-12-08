@@ -53,7 +53,7 @@ final class ElementsDemo: Demo {
         }
       }
       Divider()
-      Text("[ ] page  ↑↓ jk state  q quit", style: Style(attributes: [.dim]))
+      Text("[ ] page  ↑↓ jk state  Home top  q quit", style: Style(attributes: [.dim]))
     }
   }
 
