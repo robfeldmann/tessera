@@ -58,7 +58,8 @@ import TesseraCore
   public var icon: IconName?
   /// The text in its search field.
   public var query: String?
-  /// The search caret's position, in characters.
+  /// The search caret's position in the query, in UTF-16 code units; the query's end when
+  /// `nil`.
   public var cursor: Int?
   /// The search field's hint while it is empty.
   public var placeholder: String?
@@ -78,7 +79,8 @@ import TesseraCore
   /// The rows of the catalog; `nil` leaves the catalog the sheet already holds.
   public var items: [PickerItem]?
   // swiftlint:enable discouraged_optional_collection
-  /// Rows added to the catalog.
+  /// Rows added to the catalog, each replacing the row with its id if the catalog holds
+  /// one.
   public var itemsAdd: [PickerItem] = []
   /// The ids of the rows removed from the catalog.
   public var itemsDel: [String] = []
@@ -111,7 +113,7 @@ import TesseraCore
 
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {
-      Slot("preview", previewContent)
+      LabeledSlot("preview", previewContent)
     }
   }
 
@@ -168,7 +170,7 @@ import TesseraCore
     setting(\.query, query)
   }
 
-  /// This picker with its search caret `cursor` characters in.
+  /// This picker with its search caret `cursor` UTF-16 code units into the query.
   public func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
@@ -208,7 +210,8 @@ import TesseraCore
     setting(\.total, total)
   }
 
-  /// This picker with `items` added to its catalog.
+  /// This picker with `items` added to its catalog, each replacing the row with its id if
+  /// the catalog holds one.
   public func itemsAdd(_ items: [PickerItem]) -> Self {
     setting(\.itemsAdd, items)
   }

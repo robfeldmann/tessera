@@ -182,11 +182,13 @@ struct `Chrome kinds` {
   func
     `an overlay's fallback box holds its name, its title, and its slots at 80 columns`()
   {
-    assertInlineSnapshot(of: drawnText(confirm, columns: 80, rows: 6), as: .lines) {
+    assertInlineSnapshot(of: drawnText(confirm, columns: 80, rows: 8), as: .lines) {
       """
       ┌╌ overlay · Delete the 3 selected notes from the Deploys list? ╌┐
+      ╎end:                                                            ╎
       ╎x                                                               ╎
       ╎This can't be undone.                                           ╎
+      ╎foot:                                                           ╎
       ╎Cancel  Delete                                                  ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
@@ -196,11 +198,13 @@ struct `Chrome kinds` {
 
   @Test
   func `an overlay's fallback box cuts its heading at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(confirm, columns: 40, rows: 6), as: .lines) {
+    assertInlineSnapshot(of: drawnText(confirm, columns: 40, rows: 8), as: .lines) {
       """
       ┌╌ overlay · Delete the 3 selected no…╌┐
+      ╎end:                                  ╎
       ╎x                                     ╎
       ╎This can't be undone.                 ╎
+      ╎foot:                                 ╎
       ╎Cancel  Delete                        ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 

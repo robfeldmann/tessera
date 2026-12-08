@@ -48,7 +48,7 @@ import TesseraCore
 
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {
-      Slot("avatar", avatar)
+      LabeledSlot("avatar", avatar)
       Slot(content)
     }
   }

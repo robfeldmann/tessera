@@ -1,9 +1,11 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// The cells of a kind with no drawing of its own: a dashed box with the kind's name and
-/// its title in the top edge, and its slots' content stacked inside.
+/// its title in the top edge, and its slots' content stacked inside, each named slot's
+/// under a dim line with its name (see ``LabeledSlot``).
 ///
 /// ```
 /// ┌╌ card · Deploys ╌╌╌╌╌╌╌┐
@@ -12,9 +14,10 @@ import TesseraTerminalCore
 /// ```
 ///
 /// The box is as wide and as tall as its content or its heading, and no larger than its
-/// proposal; a heading that does not fit ends in `…`. Its content stacks from the top, one
-/// row per view, and is cut at the box's edges: content too tall for the box gives its last
-/// row inside to a `…`, so the bottom edge always shows.
+/// proposal, though never under two rows; a heading that does not fit ends in `…`. Its
+/// content stacks from the top, one row per view, and is cut at the box's edges: content
+/// too tall for the box gives its last row inside to a `…`, so the bottom edge always
+/// shows. A box offered or given a single row draws a `…` in place of itself.
 package struct FallbackBox<Content: View>: View {
   private let heading: String
   private let content: Content
@@ -47,9 +50,42 @@ package struct FallbackBox<Content: View>: View {
   }
 }
 
+/// A named slot of a fallback box: its content under a dim line with the slot's name, so
+/// the box tells it from the default slot's. A slot given no content shows no line.
+///
+/// ```
+/// ┌╌ overlay · Deploys ╌╌╌╌┐
+/// ╎end:                    ╎
+/// ╎3 running               ╎
+/// ╎prod is live            ╎
+/// └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+/// ```
+package struct LabeledSlot<Content: View>: View {
+  private let name: String
+  private let content: Content
+
+  package var body: some View {
+    if Content.self == EmptyView.self {
+      Slot(name, content)
+    } else {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("\(name):", style: Style(attributes: .dim))
+        Slot(name, content)
+      }
+    }
+  }
+
+  /// Places `content` in the slot called `name`.
+  package init(_ name: String, _ content: Content) {
+    self.name = name
+    self.content = content
+  }
+}
+
 /// Places a fallback box's four parts: the frame over the whole box, the heading in the top
 /// edge two columns in, the content inside the frame, and, when the content is taller than
-/// the inside, the mark of the cut on the inside's last row.
+/// the inside, the mark of the cut on the inside's last row. Offered or given a single row,
+/// it shows the mark of the cut alone in place of the box.
 private struct _FallbackLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let inner = ProposedSize(
@@ -62,13 +98,23 @@ private struct _FallbackLayout: Equatable, Layout {
     let rows = content.rows + 2
     return TerminalSize(
       columns: proposal.width.map { min(columns, $0) } ?? columns,
-      rows: proposal.height.map { min(rows, $0) } ?? rows
+      rows: proposal.height.map { max(min(rows, $0), 2) } ?? rows
     )
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let origin = bounds.origin
     let size = bounds.size
+    guard size.rows > 1, (proposal.height ?? 2) > 1 else {
+      for index in 0..<3 {
+        subviews[index].place(at: origin, proposal: ProposedSize(width: 0, height: 0))
+      }
+      subviews[3].place(
+        at: origin,
+        proposal: ProposedSize(width: size.columns, height: min(size.rows, 1))
+      )
+      return
+    }
     let columns = max(size.columns - 2, 0)
     let rows = max(size.rows - 2, 0)
     subviews[0].place(

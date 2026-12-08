@@ -443,9 +443,9 @@ struct `Lists kinds` {
     assertInlineSnapshot(of: drawnText(models, columns: 80, rows: 4), as: .lines) {
       """
       ┌╌ picker · Switch the model for the rest of this conversation ╌┐
+      ╎preview:                                                       ╎
       ╎preview text                                                   ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
       """
     }
   }
@@ -455,9 +455,9 @@ struct `Lists kinds` {
     assertInlineSnapshot(of: drawnText(models, columns: 40, rows: 4), as: .lines) {
       """
       ┌╌ picker · Switch the model for the …╌┐
+      ╎preview:                              ╎
       ╎preview text                          ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
       """
     }
   }

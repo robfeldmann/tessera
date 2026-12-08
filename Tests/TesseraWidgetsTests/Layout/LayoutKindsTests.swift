@@ -259,9 +259,9 @@ struct `Layout kinds` {
       ┌╌ card · Deploys to production this week ╌┐
       ╎prod is live                              ╎
       ╎staging waits for review                  ╎
+      ╎end:                                      ╎
       ╎⋯                                         ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
       """
     }
   }
@@ -273,18 +273,37 @@ struct `Layout kinds` {
       ┌╌ card · Deploys to production this …╌┐
       ╎prod is live                          ╎
       ╎staging waits for review              ╎
+      ╎end:                                  ╎
       ╎⋯                                     ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
       """
     }
   }
 
   @Test
-  func `a fallback box draws a corner in one cell`() {
+  func `a fallback box in a single row draws the mark of a cut in its place`() {
     assertInlineSnapshot(of: drawnText(deploys, columns: 1, rows: 1), as: .lines) {
       """
-      ┌
+      …
+      """
+    }
+  }
+
+  @Test
+  func `fallback boxes too many for their holder keep two rows each until the cut`() {
+    let field = Field("Name") {
+      ForEach(1...20, id: \.self) { Rule("r\($0)") }
+    }
+    assertInlineSnapshot(of: drawnText(field, columns: 30, rows: 8), as: .lines) {
+      """
+      ┌╌ field · Name ╌┐
+      ╎┌╌ rule · r1 ╌┐ ╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+      ╎┌╌ rule · r2 ╌┐ ╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+      ╎┌╌ rule · r3 ╌┐ ╎
+      ╎…               ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }
