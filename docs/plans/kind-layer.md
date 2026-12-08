@@ -24,7 +24,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 0.7 The kind layer in the spec — `863c0e6`; the gate passed (1027 tests, `quality:lint`), two critic rounds; the owner read the new page and approved it on 2026-12-07 ("Looks good!")
   - [x] 0.8 Kind pages, their schema, and the design guide — `30ef98f`, `473b5d6`; one critic round, its prose findings fixed and checked by the lead; gated on the branch (1034 tests, `quality:lint`, `quality:wireframes`, `quality:kinds`, `quality:docs`)
   - [x] 0.9 The description, its slots, and the walk — `97de8c2`, `86467c0`; two critic rounds, the second a ship after fixes, which the lead checked by reading the diff; gated on the branch (1092 tests, `quality:lint`, `docs:lint`, `core:examples`)
-  - [ ] 0.10 One event path
+  - [x] 0.10 One event path — `145fdf3`, `243ffc0`; two critic rounds, the second a ship after fixes, which the lead checked by reading the diff; gated on the branch with 0.11's pattern (1164 tests, `quality:lint`, `docs:lint`, `core:examples`, `quality:kinds`)
   - [ ] 0.11 Kind shells, the fallback box, and the counts
   - [ ] 0.12 The catalogue of states, the golden matrix, and the elements app
   - [ ] 0.13 The emitter
@@ -71,7 +71,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: 0.6 is on the branch with its critic's ship and waits on its gate and the Linux and Windows guest checks. 0.10 is being built. 0.11's pattern (the Layout page's kinds and `Shared/`) is being written from swift-tern-sdk's `main` at `9d38b75`; the other eight pages fan out when it lands. The owner is sent the rows of `docs/spec/phase-4/the-kind-layer.md` that 0.9 changed. Before 0.13, the kinds are checked against the SDK's tag, where the Swift spelling of icon values may differ.
+Next: 0.6 is on the branch with its critic's ship, its gate, and the Linux guest suite passed; it waits on the Windows guest suite, which needs the guest started at the work Mac (the owner is asked where it runs). 0.11's pattern (the Layout page's kinds and `Shared/`) is on the branch, written from swift-tern-sdk's `main` at `3c9a712`; the other eight pages and the props every kind takes are being built and join in one review. Before 0.13, the kinds are checked against the SDK's tag, and the owner settles whether `Row`, `Col` and `Spacer` stay beside `HStack`, `VStack` and the layout `Spacer`, which describe the same roles with different props.
 
 ## Approach
 
@@ -414,6 +414,7 @@ This plan's own.
 - 2026-12-07 The kind shells start from swift-tern-sdk's `main` (`9d38b75`) and not from a tag, and every kind stays `package` until the tag it is checked against exists; the alternatives were to wait for the tag, or to pin 0.4.2, which is known to be stale. The shells are hand-written, one file per kind, and not generated from a table (the lead's call, as 0.11 leaves it). (owner)
 - 2026-12-07 0.9, the walk: an app's own view with a `body` is walked through; a `ZStack`, an app's own `Layout`, a `ScrollView`, and a `SplitView` are each one cells node, so a kind under a `ZStack` does not reach a described surface, which matters for 3.3's layers; props are projected as text; everything new is `package`. A node carries a neutral layout value (flex constraint, priority, a fixed frame's width and height), and padding and flexible frames are dropped; the alternatives were a prop bag, or padding carried as insets. A value on a layout's only child belongs to that layout, as layout itself reads it; the alternative changed what layout reads. The library's structural views have no role, an app's own `Layout` takes its role from its type, and a label comes only from a `Text`. A role derived from a type name lowercases a leading acronym whole and treats a plural `s` as part of it (`IDs` gives `ids`). (owner to weigh)
 - 2026-12-07 0.9, keys: under a keyed slot with key `X` a node is `X` when the item can hold one node and `X#p` when it can hold several, `p` being its position in the item and not its order among the nodes present, so a node keeps its key when a sibling appears; the alternative documented "the first in order" and remounted both. A keyed slot inside another joins the keys with `/`, since the SDK joins a key to its parent's id with `.`; the alternative required apps to make inner keys unique, and the rule gives `x/x` for `ForEach { Row().id(item) }`. Siblings that still share a key get `key#n` with the smallest free `n`. (owner to weigh)
+- 2026-12-07 0.10: an event's value is typed strictly, so an integer, a decimal, `true` and `false` are typed, anything else is a string, and a quoted value is always a string. An event its node ignores fails the step; the alternative let it pass silently. The `event` statement matches described nodes only and its `nth` counts described nodes, so a node under an opaque layout or in a kind's own body cannot be reached by an event, and the failure names that layout or kind. A node receives an event without mutating and answers handled or ignored. A trace's event record gained the node, the name and the value, with a decimal written in plain form and never with an exponent; replay refuses event records. Delivering an event skips `Application.apply`. (owner to weigh)
 
 ## Discoveries
 
@@ -438,6 +439,8 @@ This plan's own.
 - `Examples/` is a separate package and cannot call `describedNodes()`, which is `package`: a test of a kind's description lives in the main package's tests, or reads the projection. — 0.9's report
 - A `RuntimeNode` is 328 bytes with and without the flag that marks a node the layout did not place. — 0.9's report, review round 2
 - swift-tern-sdk's kind list is `Kind.reference` in `Sources/TernWire/Node.swift`, its kinds by reference page are in `Tests/TernSDKTests/BuilderCoverageTests.swift`, and each kind's props and slots are in `Sources/TernSDK/Kinds/<Page>*.swift`; where they and the reference disagree, the reference wins. — the SDK session, 2026-12-07
+- swift-argument-parser keeps the shell a completion script was last generated for in one process-wide value, so candidate lists gain a blank line once a zsh script has been generated in the same process; two `HarnessCLITests` failed about one whole-target run in three until the suite was serialized and asked as bash. — 0.10's critic, round 2, confirmed by a probe
+- `utmctl` hangs without limit from an SSH session, where macOS denies Apple Events to UTM: a Windows guest run on the work Mac sat on `utmctl list` for fifty minutes, because `vm.py` calls `utmctl` with no time limit. The guest has to be started at the Mac; once it runs, the tasks work over SSH. — the lead, 2026-12-07
 
 ## Outcome
 
