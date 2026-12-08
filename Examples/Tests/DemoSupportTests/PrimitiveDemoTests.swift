@@ -184,12 +184,15 @@ struct PrimitiveDemoTests {
     async throws
   {
     // The vertical Spacer is 0 columns wide. Then one spacer takes 78 cells, two share 77 as 39
-    // and 38, `minLength: 20` changes nothing at 80 columns, and the priority spacer takes 77
-    // while the unprioritised one gets nothing.
+    // and 38, `minLength: 20` changes nothing at 80 columns, and the priority spacer takes the
+    // 77 its unprioritised neighbours leave, keeping `M` and `R` on screen, while the
+    // unprioritised spacer gets nothing.
     try await Demos.registry().withHeadlessHost("stacks", at: .desktop) { host in
       let spacers = host.projection.nodes.filter { $0.type == "Spacer" }.map(
         \.frame.columns)
       expectNoDifference(spacers, [0, 78, 39, 38, 39, 38, 77, 0])
+      expectNoDifference(
+        host.screenRows[19], "L" + String(repeating: " ", count: 77) + "MR")
     }
     // At 40 columns the share would be 19, so the floor of 20 binds and the plain Spacer is
     // left 17.
@@ -197,6 +200,8 @@ struct PrimitiveDemoTests {
       let spacers = host.projection.nodes.filter { $0.type == "Spacer" }.map(
         \.frame.columns)
       expectNoDifference(spacers, [0, 38, 19, 18, 20, 17, 37, 0])
+      expectNoDifference(
+        host.screenRows[19], "L" + String(repeating: " ", count: 37) + "MR")
     }
   }
 
