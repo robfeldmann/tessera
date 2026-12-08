@@ -7,7 +7,7 @@ page: Motion
 group: data
 milestone: 4
 cells: fallback
-described: false
+described: true
 ---
 
 # Chart

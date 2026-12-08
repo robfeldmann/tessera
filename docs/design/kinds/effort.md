@@ -7,7 +7,7 @@ page: Motion
 group: motion
 milestone: 4
 cells: fallback
-described: false
+described: true
 ---
 
 # Effort
