@@ -63,6 +63,7 @@ extension LayoutPage {
 
 extension LayoutPage {
   /// The section `col and row`: every gap, both alignments, justification, and wrapping.
+  /// Its justified columns show no spread: a column takes its content's height.
   @ViewBuilder
   private static func colAndRow() -> some View {
     Col(spacing: .md) {

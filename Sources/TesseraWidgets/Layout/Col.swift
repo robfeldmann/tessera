@@ -54,7 +54,9 @@ import TesseraLayout
     self.spacing = spacing
   }
 
-  /// This view with its children spread along it by `justification`.
+  /// This view with `justification` recorded for its children. A column takes its
+  /// content's height, so they spread only once something gives it a height, which no
+  /// prop does yet.
   public func justify(_ justification: Justification) -> Self {
     setting(\.justification, justification)
   }
