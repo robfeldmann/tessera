@@ -1,0 +1,10 @@
+── chars ──
+┌╌ dateView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+┌╌ dateView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

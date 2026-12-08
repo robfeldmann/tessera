@@ -1,0 +1,1056 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+// The Input page's states, with the sample data of the reference's `input` elements
+// module
+// and the Input previews of its preview catalogue.
+
+extension InputPage {
+  /// The states of the Input page's kinds.
+  public static var states: [KindState] {
+    [
+      KindState("editor", "typing") { editorTyping(step: 0) },
+      KindState("editor", "typing-step-1") { editorTyping(step: 1) },
+      KindState("editor", "typing-step-2") { editorTyping(step: 2) },
+      KindState("editor", "preview-empty") {
+        composer(draft("").placeholder("What are we cooking?"))
+      },
+      KindState("editor", "preview-ghost") {
+        composer(draft("/git-sync ").ghost("[base branch]"))
+      },
+      KindState("editor", "preview-one-line") {
+        composer(draft("Rename greet to welcome in src/greet.py"))
+      },
+      KindState("editor", "preview-few-lines") {
+        composer(
+          draft(
+            "Rename greet to welcome.\nKeep the old name as an alias.\nUpdate the tests."
+          )
+        )
+      },
+      KindState("editor", "preview-beyond-max-lines") {
+        composer(draft(longDraft).maxLines(5))
+      },
+      KindState("editor", "preview-long-unbroken-path") {
+        composer(draft(longPath))
+      },
+      KindState("editor", "preview-vim-normal") {
+        composer(draft("Rename greet to welcome").cursor(7).mode("NORMAL"))
+      },
+      KindState("editor", "preview-vim-visual") {
+        composer(draft("Rename greet to welcome").cursor(12).mode("VISUAL").anchor(7))
+      },
+      KindState("editor", "preview-readonly") {
+        composer(draft("Rename greet to welcome").readonly())
+      },
+      KindState("editor", "preview-not-sendable") {
+        composer(draft("Rename greet to welcome").sendable(false))
+      },
+      KindState("editor", "preview-sendable") {
+        composer(draft("Rename greet to welcome"))
+      },
+      KindState("editor", "preview-typeahead") {
+        composer(draft("git sta").sendable(false).typeahead())
+      },
+      KindState("editor", "preview-mention-decor") {
+        composer(
+          draft("Explain @src/greet.py to me")
+            .decor([EditorDecor(from: 8, to: 21, .accent, .strong)])
+        )
+      },
+      KindState("editor", "preview-non-latin") {
+        composer(draft("日本語で挨拶する関数を追加して 🚀 cafe\u{301}"))
+      },
+      KindState("editor", "preview-shell-draft") {
+        composer(
+          draft("!git status --short")
+            .language("bash")
+            .decor([EditorDecor(from: 0, to: 1, .hide)]),
+          role: "omp.editor.bash"
+        )
+      },
+
+      KindState("input", "addons") { inputAddons() },
+      KindState("input", "typing") { inputTyping(step: 0) },
+      KindState("input", "typing-step-1") { inputTyping(step: 1) },
+      KindState("input", "typing-step-2") { inputTyping(step: 2) },
+      KindState("input", "preview") { inputPreview() },
+
+      KindState("otp", "default") { otp() },
+      KindState("otp", "entry") { otpEntry(step: 0) },
+      KindState("otp", "entry-step-1") { otpEntry(step: 1) },
+      KindState("otp", "entry-step-2") { otpEntry(step: 2) },
+      KindState("otp", "preview") { otpPreview() },
+
+      KindState("select", "default") { select() },
+      KindState("select", "menu") { selectMenu(step: 0) },
+      KindState("select", "menu-step-1") { selectMenu(step: 1) },
+      KindState("select", "search") { selectSearch() },
+      KindState("select", "states") { selectStates() },
+      KindState("select", "preview") { selectPreview() },
+
+      KindState("calendar", "default") { calendar(step: 0) },
+      KindState("calendar", "default-step-1") { calendar(step: 1) },
+      KindState("calendar", "week") { calendarWeek() },
+      KindState("calendar", "preview") { calendarPreview() },
+
+      KindState("date", "default") { date() },
+      KindState("date", "open") { dateOpen(step: 0) },
+      KindState("date", "open-step-1") { dateOpen(step: 1) },
+      KindState("date", "preview") { datePreview() },
+
+      KindState("slider", "default") { slider() },
+      KindState("slider", "accent") { sliderAccent() },
+      KindState("slider", "drag") { sliderDrag(0.6) },
+      KindState("slider", "drag-step-1") { sliderDrag(0.7) },
+      KindState("slider", "drag-step-2") { sliderDrag(0.8) },
+      KindState("slider", "preview") { sliderPreview() },
+
+      KindState("switch", "default") { switches() },
+      KindState("switch", "flip") { switchFlip(isOn: false) },
+      KindState("switch", "flip-step-1") { switchFlip(isOn: true) },
+      KindState("switch", "preview") { switchPreview() },
+
+      KindState("button", "default") { button() },
+      KindState("button", "busy") { buttonBusy(step: 0) },
+      KindState("button", "busy-step-1") { buttonBusy(step: 1) },
+      KindState("button", "busy-step-2") { buttonBusy(step: 2) },
+
+      KindState("buttons", "default") { buttons() },
+      KindState("buttons", "preview") { buttonsPreview() },
+
+      KindState("field", "default") { field() },
+      KindState("field", "row") { fieldRow() },
+      KindState("field", "grid") { fieldGrid() },
+      KindState("field", "validate") { fieldValidate(step: 0) },
+      KindState("field", "validate-step-1") { fieldValidate(step: 1) },
+      KindState("field", "validate-step-2") { fieldValidate(step: 2) },
+      KindState("field", "preview") { fieldPreview() },
+    ]
+  }
+
+  /// The Input states the kinds cannot show yet.
+  public static var gaps: [KindGap] {
+    [
+      KindGap("editor", "default", lacks: "the common prop `hidden`"),
+      KindGap("editor", "preview-disabled", lacks: "the prop `disabled`"),
+      KindGap(
+        "editor", "preview-attachment-chip",
+        lacks: "the props `kind` and `expansion` of the card in its chips row"),
+      KindGap("input", "default", lacks: "the prop `typeahead`"),
+    ]
+  }
+}
+
+// MARK: - Editor
+
+extension InputPage {
+  /// Nine lines of a plan, which a field capped at five lines shows part of.
+  private static let longDraft = [
+    "Plan for the greeting:", "1. Add a welcome function to src/greet.py",
+    "2. Keep greet as an alias for one release", "3. Rename the tests to match",
+    "4. Update the README example", "5. Run the suite with coverage",
+    "6. Check the docs build", "7. Bump the version", "8. Write the changelog entry",
+  ].joined(separator: "\n")
+
+  /// A path with no break in it.
+  private static let longPath =
+    "Open /Users/example/projects/greeting-service/packages/core/src/templates/"
+    + "localized/ja/welcome-message-template-with-a-very-long-name.json"
+
+  /// The section `editor typing`: a draft, a suggestion after the caret, and the draft
+  /// with the suggestion taken.
+  @ViewBuilder
+  private static func editorTyping(step: Int) -> some View {
+    switch step {
+    case 0:
+      Editor("Post the changelog").cursor(18).accessibilityLabel("Draft")
+    case 1:
+      Editor("Post the changelog after @review")
+        .cursor(32)
+        .ghost(" and tag it")
+        .accessibilityLabel("Draft")
+    default:
+      Editor("Post the changelog after @review.").cursor(33).accessibilityLabel("Draft")
+    }
+  }
+
+  /// A draft of the preview composer holding `text`, with the caret at its end, as omp
+  /// sends one: sendable.
+  private static func draft(_ text: String) -> Editor {
+    Editor(text).cursor(text.utf16.count).sendable()
+  }
+
+  /// The previews' composer as omp sends it: a column holding the line with the editor,
+  /// and the bar with its spacer and the Send keycap.
+  @ViewBuilder
+  private static func composer(_ editor: Editor, role: String = "omp.editor")
+    -> some View
+  {
+    Col {
+      Row(alignment: .start, spacing: .sm) {
+        editor
+      }
+      .role("omp.composer.line")
+      Row(alignment: .center, spacing: .sm) {
+        Row {}.grow(1)
+        Kbd("enter").role("omp.composer.send").help("Send \u{23CE}")
+      }
+      .role("omp.composer.bar")
+    }
+    .role(role)
+  }
+}
+
+// MARK: - Input
+
+extension InputPage {
+  /// The section `input addons`: icons, keycaps, clear buttons, steppers, units, wells
+  /// around a value, secrets, and buttons in every look.
+  @ViewBuilder
+  private static func inputAddons() -> some View {
+    Col(spacing: .md) {
+      Input("alice")
+        .variant(.field)
+        .placeholder("Search rows")
+        .icon(.search)
+        .keyboardShortcut("cmd", "f")
+        .clear()
+        .cursor(5)
+        .accessibilityLabel("Search rows")
+      Input("4096").stepper().unit("bytes")
+      Input("deploy.acme")
+        .mono()
+        .icon(.link)
+        .prefix("https://")
+        .suffix(".com")
+        .buttons([EditorButton("open", text: "Open", icon: .open).variant(.default)])
+      Input("sk-live-4f9a2c")
+        .secret()
+        .reveal(false)
+        .buttons([EditorButton("copy", icon: .copy).help("Copy key")])
+        .accessibilityLabel("API key")
+      Input("sk-live-4f9a2c").secret().reveal().mono()
+      Input("Summarize the logs")
+        .placeholder("Ask a question…")
+        .cursor(18)
+        .buttons([
+          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+            .help("Send"),
+          EditorButton("clear", icon: .x).variant(.quiet).help("Clear"),
+          EditorButton("stop", text: "Stop").variant(.danger).keyboardShortcut("esc")
+            .help("Stop run"),
+          EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
+          EditorButton("mode=fast", text: "Fast"),
+          EditorButton("run", text: "Run").variant(.primary).busy(),
+          EditorButton("delete", icon: .trash).disabled().help("Delete"),
+        ])
+      Input().icon(.search).placeholder("Search").keyboardShortcut("esc")
+    }
+  }
+
+  /// The section `input typing`: two letters of a search, the word, and the field
+  /// cleared.
+  @ViewBuilder
+  private static func inputTyping(step: Int) -> some View {
+    switch step {
+    case 0: findInput("al").cursor(2)
+    case 1: findInput("alice").cursor(5)
+    default: findInput("").cursor(0)
+    }
+  }
+
+  private static func findInput(_ text: String) -> Input {
+    Input(text).icon(.search).clear().placeholder("Search rows")
+  }
+
+  /// The preview `input`: one line in each look.
+  @ViewBuilder
+  private static func inputPreview() -> some View {
+    Input("worker logs")
+      .cursor(6)
+      .anchor(0)
+      .placeholder("Filter")
+      .prompt([span("/", .muted)])
+    Input("alice").icon(.search).clear().placeholder("Search rows")
+    Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
+    Input("4096").stepper().unit("bytes")
+    Input("sk-live-4f9a2c").secret()
+    Input("deploy.acme")
+      .mono()
+      .prefix("https://")
+      .suffix(".com")
+      .buttons([EditorButton("open", text: "Open", icon: .open)])
+    Input("Summarize the logs")
+      .buttons([
+        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter"),
+        EditorButton("stop", text: "Stop").variant(.danger),
+      ])
+  }
+}
+
+// MARK: - Otp
+
+extension InputPage {
+  /// The section `otp`: every look, grouping, masks, and states.
+  @ViewBuilder
+  private static func otp() -> some View {
+    Col(spacing: .md) {
+      Text("Enter the code we sent to •••• 17")
+      Otp("481", length: 6)
+        .group(3)
+        .cursor(3)
+        .hint("Code sent to •••• 17")
+        .tone(.accent)
+        .help("Sign-in code")
+        .accessibilityLabel("Verification code")
+      Otp("48", length: 6).variant(.joined).group(3).cursor(2).hint("Resend in 0:24")
+      Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
+      Otp("", length: 8).group(4).cursor(0)
+      Otp("48").mask(.dot)
+      Otp("48").mask(.character("*"))
+      Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
+      Otp("4819", length: 4)
+        .variant(.underline)
+        .group(0)
+        .state(.success)
+        .hint("Verified")
+      Otp("").disabled()
+      Otp("").disabled(reason: "Sign in first")
+    }
+  }
+
+  /// The section `otp entry`: four digits typed, a wrong code, and a right one.
+  @ViewBuilder
+  private static func otpEntry(step: Int) -> some View {
+    switch step {
+    case 0:
+      Otp("4819", length: 6).group(3).cursor(4).hint("Resend in 0:24")
+    case 1:
+      Otp("481927", length: 6)
+        .group(3)
+        .state(.error)
+        .hint("Incorrect code. Request a new one.")
+    default:
+      Otp("481927", length: 6).group(3).state(.success).hint("Verified")
+    }
+  }
+
+  /// The preview `otp`: the three looks and a few states.
+  @ViewBuilder
+  private static func otpPreview() -> some View {
+    Otp("481", length: 6).hint("Code sent to •••• 17")
+    Otp("48").variant(.joined)
+    Otp("4819", length: 4).variant(.underline).group(0).withoutCursor()
+    Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
+    Otp("48").mask(.dot)
+    Otp("").disabled(reason: "Sign in first")
+  }
+}
+
+// MARK: - Select
+
+extension InputPage {
+  /// The models of the sections `select` and `select menu`.
+  private static let models: [SelectOption] = [
+    SelectOption(
+      "sonnet", label: "Heron 4.5", detail: "$3 / $15", icon: .provider("anthropic"),
+      group: "Anthropic"),
+    SelectOption(
+      "opus", label: "Opus 4.1", detail: "$15 / $75", icon: .provider("anthropic"),
+      group: "Anthropic"),
+    SelectOption("haiku", label: "Haiku 4.5", detail: "$1 / $5", group: "Anthropic"),
+    SelectOption("legacy", label: "Sonnet 3", detail: "retired", group: "Anthropic")
+      .disabled(),
+    "auto",
+  ]
+
+  /// The matches of the section `select search`.
+  private static let matches: [SelectOption] = [
+    SelectOption(
+      "sonnet", label: "Heron 4.5", detail: "200k", icon: .provider("anthropic"),
+      group: "Anthropic"),
+    SelectOption(
+      "sonnet4", label: "Sonnet 4", detail: "200k", icon: .provider("anthropic"),
+      group: "Anthropic"),
+    SelectOption(
+      "sonar", label: "Sonar Pro", detail: "200k", icon: .provider("perplexity"),
+      group: "Perplexity"),
+  ]
+
+  /// The section `select`: the field look with a current model, a placeholder, and a
+  /// disabled picker.
+  @ViewBuilder
+  private static func select() -> some View {
+    Col(spacing: .md) {
+      Select(models, selection: "sonnet")
+        .label("Model")
+        .variant(.field)
+        .controlSize(.md)
+        .open(false)
+        .active("sonnet")
+        .tone(.accent)
+        .help("Model")
+      Select(["us-east-1", "eu-west-1", "ap-south-1"])
+        .controlSize(.sm)
+        .placeholder("Select a zone…")
+      Select(["haiku", "sonnet"], selection: "haiku").disabled(reason: "Set by your plan")
+    }
+  }
+
+  /// The section `select menu`: both looks open, then closed on the chosen model.
+  @ViewBuilder
+  private static func selectMenu(step: Int) -> some View {
+    Col(spacing: .md) {
+      if step == 0 {
+        Select(models, selection: "sonnet").label("Model").open().active("opus")
+        Select(models, selection: "sonnet")
+          .label("Model")
+          .variant(.quiet)
+          .open()
+          .active("haiku")
+      } else {
+        Select(models, selection: "opus").label("Model").open(false).active("opus")
+        Select(models, selection: "opus").label("Model").variant(.quiet).open(false)
+      }
+    }
+  }
+
+  /// The section `select search`: a filter with matches, an empty one, and none found.
+  @ViewBuilder
+  private static func selectSearch() -> some View {
+    Col(spacing: .md) {
+      Select(matches, selection: "sonnet")
+        .search()
+        .query("son")
+        .cursor(3)
+        .total(24)
+        .open()
+        .active("sonnet")
+        .placeholder("Filter models…")
+        .accessibilityLabel("Model search")
+      Select(["acme-api", "acme-web", "acme-docs"])
+        .variant(.quiet)
+        .search()
+        .label("Repo")
+        .query("")
+        .cursor(0)
+        .placeholder("Find a project…")
+        .open()
+      Select([]).search().query("gpt-9").total(24).open().emptyText("Nothing found")
+    }
+  }
+
+  /// The section `select states`: a long value, a disabled quiet picker, icons on
+  /// options, and no options.
+  @ViewBuilder
+  private static func selectStates() -> some View {
+    Col(spacing: .md) {
+      Select(
+        ["feature/very-long-branch-name-for-the-release-train", "main"],
+        selection: "feature/very-long-branch-name-for-the-release-train"
+      )
+      .label("Branch")
+      .controlSize(.sm)
+      Select(["low", "high"], selection: "high")
+        .variant(.quiet)
+        .label("Effort")
+        .controlSize(.sm)
+        .disabled(reason: "Locked by the plan")
+      Select(
+        [
+          SelectOption("main", label: "main", icon: .branch),
+          SelectOption("dev", label: "dev", icon: .branch),
+        ],
+        selection: "main"
+      )
+      .variant(.quiet)
+      .controlSize(.sm)
+      Select([]).variant(.quiet).placeholder("Pick a host")
+    }
+  }
+
+  /// The preview `select`: closed in both looks, then open with the current option
+  /// checked.
+  @ViewBuilder
+  private static func selectPreview() -> some View {
+    Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+    Select(
+      [
+        SelectOption("sonnet", label: "Sonnet 4.5", detail: "$3 / $15"),
+        SelectOption("opus", label: "Opus 4.1", detail: "$15 / $75"),
+      ],
+      selection: "sonnet"
+    )
+    .label("Model")
+    .variant(.quiet)
+    Select(
+      [
+        SelectOption("sonnet", label: "Sonnet 4.5", detail: "default"),
+        SelectOption("opus", label: "Opus 4.1", detail: "deep"),
+        SelectOption("haiku", label: "Haiku 4.5", detail: "fast"),
+      ],
+      selection: "sonnet"
+    )
+    .open()
+    .active("opus")
+  }
+}
+
+// MARK: - Calendar
+
+extension InputPage {
+  /// The marks of the deploy calendar.
+  private static let deployMarks = [
+    CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .warning),
+  ]
+
+  /// The section `calendar`: a range of days beside a calendar with limits, marks, and a
+  /// note, then both moved on.
+  @ViewBuilder
+  private static func calendar(step: Int) -> some View {
+    Row(spacing: .lg) {
+      if step == 0 {
+        CalendarView(.range("2026-10-12", "2026-10-16"))
+          .range()
+          .month("2026-10")
+          .today("2026-10-30")
+        CalendarView(.day("2026-10-21"))
+          .earliest("2026-10-06")
+          .latest("2026-10-27")
+          .weekStart(.sun)
+          .marks(deployMarks)
+          .note("Builds run Mon–Wed · 3 queued")
+          .cursor("2026-10-21")
+      } else {
+        CalendarView(.range("2026-11-02", "2026-11-06"))
+          .range()
+          .month("2026-11")
+          .today("2026-10-30")
+        CalendarView(.day("2026-10-22"))
+          .earliest("2026-10-06")
+          .latest("2026-10-27")
+          .weekStart(.sun)
+          .marks(deployMarks)
+          .note("Builds run Mon–Wed · 3 queued")
+      }
+    }
+  }
+
+  /// The section `calendar week`: a range waiting for its end, a week with presets, and a
+  /// day strip.
+  @ViewBuilder
+  private static func calendarWeek() -> some View {
+    Col(spacing: .md) {
+      CalendarView(.range("2026-10-12", nil))
+        .range()
+        .month("2026-10")
+        .today("2026-10-12")
+        .marks([CalendarMark("2026-10-19", tone: .success)])
+      CalendarView(.range("2026-10-24", "2026-10-30"))
+        .variant(.week)
+        .range()
+        .preset("7d")
+        .presets([
+          CalendarPreset("today", label: "Today"),
+          CalendarPreset("yesterday", label: "Yesterday"),
+          CalendarPreset("7d", label: "Past week"),
+          CalendarPreset("30d", label: "Past month"),
+          CalendarPreset("custom", label: "Custom…"),
+        ])
+        .note("7 days · 1,052 runs")
+      CalendarView(.day("2026-10-27")).variant(.week).today("2026-10-30").presets([])
+    }
+  }
+
+  /// The preview `calendar`: a month with a range, one with marks, and a week with
+  /// presets.
+  @ViewBuilder
+  private static func calendarPreview() -> some View {
+    CalendarView(.range("2026-10-12", "2026-10-16"))
+      .range()
+      .today("2026-10-30")
+      .month("2026-10")
+    CalendarView(.day("2026-10-21"))
+      .earliest("2026-10-06")
+      .latest("2026-10-27")
+      .weekStart(.sun)
+      .today("2026-10-30")
+      .marks(deployMarks)
+      .note("Deploys run Tue–Thu · 3 scheduled")
+    CalendarView(.range("2026-10-24", "2026-10-30"))
+      .variant(.week)
+      .range()
+      .today("2026-10-30")
+      .preset("7d")
+      .presets([
+        CalendarPreset("today", label: "Today"),
+        CalendarPreset("7d", label: "Last 7 days"),
+        CalendarPreset("30d", label: "Last 30 days"),
+      ])
+      .note("7 days · 1,284 runs")
+  }
+}
+
+// MARK: - Date
+
+extension InputPage {
+  /// The section `date`: a day, a placeholder with limits, a range, and an empty range.
+  @ViewBuilder
+  private static func date() -> some View {
+    Col(spacing: .md) {
+      DateView(.day("2026-10-30")).today("2026-10-12")
+      DateView()
+        .placeholder("Start day")
+        .earliest("2026-10-06")
+        .weekStart(.sun)
+        .cursor("2026-10-07")
+      DateView(.range("2026-10-19", "2026-10-30")).range()
+      DateView().range().placeholder("Choose days")
+    }
+  }
+
+  /// The section `date open`: both fields open under their calendars, then closed on the
+  /// chosen days.
+  @ViewBuilder
+  private static func dateOpen(step: Int) -> some View {
+    Col(spacing: .md) {
+      if step == 0 {
+        DateView(.day("2026-10-30"))
+          .open()
+          .month("2026-10")
+          .latest("2026-10-31")
+          .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
+          .note("Due on Friday")
+        DateView(.range("2026-10-19", nil))
+          .range()
+          .open()
+          .month("2026-10")
+          .earliest("2026-10-06")
+          .latest("2026-10-27")
+          .weekStart(.mon)
+      } else {
+        DateView(.day("2026-10-30"))
+          .open(false)
+          .month("2026-10")
+          .latest("2026-10-31")
+          .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
+          .note("Due on Friday")
+        DateView(.range("2026-10-19", "2026-10-27"))
+          .range()
+          .open(false)
+          .month("2026-10")
+          .earliest("2026-10-06")
+          .latest("2026-10-27")
+          .weekStart(.mon)
+      }
+    }
+  }
+
+  /// The preview `date`: closed with a day, with a range, with a placeholder, and open.
+  @ViewBuilder
+  private static func datePreview() -> some View {
+    DateView(.day("2026-10-30"))
+    DateView(.range("2026-10-19", "2026-10-30")).range()
+    DateView().placeholder("Start date")
+    DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10")
+  }
+}
+
+// MARK: - Slider
+
+extension InputPage {
+  /// The section `slider`: units, formats, every tick setting, disabled sliders, and a
+  /// range.
+  @ViewBuilder
+  private static func slider() -> some View {
+    Col(spacing: .sm) {
+      Slider("Opacity", value: 72, in: 0...100, step: 1)
+        .unit("%")
+        .ticks(.hidden)
+        .accessibilityLabel("Opacity")
+      Slider("Font size", value: 13, in: 9...24, step: 1).unit("px").format(.number)
+      Slider("Row spacing", value: 1.45, in: 1...2, step: 0.05).ticks(.divisions(4))
+      Slider("Steps", value: 0.5, in: 0...1, step: 0.25)
+        .ticks(.at([0, 0.25, 0.5, 0.75, 1]))
+      Slider("Ticks", value: 3, in: 0...10, step: 1).ticks(.everyStep)
+      Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+      Slider("Locked", value: 20).disabled()
+      Slider("Top P", value: 0.9, in: 0...1, step: 0.01).format(.percent)
+      Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
+    }
+  }
+
+  /// The section `slider accent`: the accent look with ticks, formats, a range, and a
+  /// disabled slider.
+  @ViewBuilder
+  private static func sliderAccent() -> some View {
+    Col(spacing: .md) {
+      Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
+        .variant(.accent)
+        .ticks(.everyStep)
+        .tone(.accent)
+      Slider("Budget", value: 0.9, in: 0...1, step: 0.01)
+        .variant(.accent)
+        .format(.percent)
+        .ticks(.at([0, 0.5, 1]))
+      Slider("Window", values: 200...1_200, in: 0...2_000, step: 50)
+        .variant(.accent)
+        .format(.duration)
+        .ticks(.divisions(4))
+      Slider("Fixed", value: 0.3, in: 0...1, step: 0.1)
+        .variant(.accent)
+        .ticks(.hidden)
+        .disabled(reason: "Set by the model")
+    }
+  }
+
+  /// The section `slider drag`: the temperature at `value`.
+  @ViewBuilder
+  private static func sliderDrag(_ value: Double) -> some View {
+    Slider("Temperature", value: value, in: 0...1, step: 0.1)
+      .variant(.accent)
+      .ticks(.everyStep)
+  }
+
+  /// The preview `slider`: both looks, a range, and a disabled slider.
+  @ViewBuilder
+  private static func sliderPreview() -> some View {
+    Slider("Opacity", value: 72, step: 1).unit("%")
+    Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
+    Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).variant(.accent)
+    Slider("Volume", value: 40).disabled(reason: "Muted by your admin")
+  }
+}
+
+// MARK: - Switch
+
+extension InputPage {
+  /// The section `switch`: the three looks, on and off, disabled, and with labels.
+  @ViewBuilder
+  private static func switches() -> some View {
+    Col(spacing: .sm) {
+      Switch("Wrap text", isOn: true)
+        .hint("Fold lines to fit the pane")
+        .help("Applies to every pane")
+      Switch("Clock on lines", isOn: false)
+      Switch("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
+      Switch("Offline mode", isOn: false).disabled()
+      Switch("Auto-scroll", isOn: true).variant(.compact)
+      Switch("Show dotfiles", isOn: false).variant(.compact)
+      Switch("Group by owner", isOn: true).variant(.compact).disabled(reason: "Locked")
+      Switch("Telemetry", isOn: false).variant(.segment)
+      Switch("Theme", isOn: true)
+        .variant(.segment)
+        .labels(off: "Light", on: "Dark")
+        .tone(.accent)
+      Switch("Mode", isOn: false)
+        .variant(.segment)
+        .labels(off: "dry", on: "live")
+        .disabled()
+    }
+  }
+
+  /// The section `switch flip`: a switch off, then on.
+  @ViewBuilder
+  private static func switchFlip(isOn: Bool) -> some View {
+    Switch("Wrap text", isOn: isOn).hint("Fold lines to fit the pane")
+  }
+
+  /// The preview `switch`: the three looks.
+  @ViewBuilder
+  private static func switchPreview() -> some View {
+    Switch("Wrap long lines", isOn: true).hint("Soft-wrap instead of scrolling")
+    Switch("Follow output", isOn: true).variant(.compact)
+    Switch("Theme", isOn: true).variant(.segment).labels(off: "Light", on: "Dark")
+  }
+}
+
+// MARK: - Button
+
+extension InputPage {
+  /// The section `button`: every variant, the compact size, a pressed button, a busy one,
+  /// and a disabled one.
+  @ViewBuilder
+  private static func button() -> some View {
+    Col(spacing: .md) {
+      Row(spacing: .sm) {
+        Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Follow").variant(.quiet).pressed()
+        Button("Delete").variant(.danger).help("Delete this deploy")
+        Button("Cancel").variant(.default).disabled()
+      }
+      Row(spacing: .sm) {
+        Button("Approve").controlSize(.sm)
+        Button("Retry", icon: .repeat).controlSize(.sm)
+        Button("Saving").controlSize(.sm).busy()
+        Button("Publish").controlSize(.sm).disabled(reason: "Log in to publish")
+        Button(icon: .more)
+          .controlSize(.sm)
+          .help("Other choices")
+          .accessibilityLabel("Other choices")
+        Button("Filter").variant(.quiet).controlSize(.sm).pressed().tone(.accent)
+      }
+      Row(spacing: .sm) {
+        Button("Deploying", icon: .rocket).variant(.primary).busy()
+        Button("Rerun", icon: .repeat)
+      }
+    }
+  }
+
+  /// The section `button busy`: a button, working, and finished.
+  @ViewBuilder
+  private static func buttonBusy(step: Int) -> some View {
+    switch step {
+    case 0:
+      Button("Save").variant(.primary).controlSize(.sm)
+    case 1:
+      Button("Save").variant(.primary).controlSize(.sm).busy()
+    default:
+      Button("Save").variant(.primary).controlSize(.sm).disabled(reason: "Already saved")
+    }
+  }
+}
+
+// MARK: - Buttons
+
+extension InputPage {
+  /// The section `buttons`: joined groups, split buttons, a toolbar, and a plain group.
+  @ViewBuilder
+  private static func buttons() -> some View {
+    Col(spacing: .md) {
+      Row(spacing: .lg) {
+        Buttons(label: "History") {
+          Button("Undo", icon: .undo)
+          Button("Redo", icon: .redo)
+        }
+        .variant(.joined)
+        Buttons(label: "Dates") {
+          Button(icon: .arrowLeft).help("Previous")
+          Button("Today")
+          Button(icon: .arrowRight).help("Next")
+        }
+        .variant(.joined)
+        Buttons {
+          Button("Keep")
+          Button("Discard").variant(.danger)
+          Button("Commit").disabled()
+          Button("Saving").busy()
+        }
+        .variant(.joined)
+        .controlSize(.sm)
+      }
+      Row(spacing: .lg) {
+        Buttons {
+          Button("Deploy", icon: .rocket).variant(.primary)
+          Button(icon: .chev).variant(.primary).help("Release options")
+        }
+        .variant(.split)
+        Buttons {
+          Button("Run", icon: .run)
+          Button(icon: .chev).help("Run options")
+        }
+        .variant(.split)
+        .controlSize(.sm)
+      }
+      Row(spacing: .lg) {
+        Buttons(label: "View") {
+          Button(icon: .search).help("Find")
+          Button(icon: .eye).pressed().help("Preview")
+          Button(icon: .more).disabled(reason: "Nothing selected").help("More")
+          Button(icon: .trash).variant(.danger).help("Delete")
+        }
+        .variant(.toolbar)
+        Buttons(label: "Format") {
+          Button("Bold", icon: .bold).pressed()
+          Button("Italic", icon: .italic)
+          Button("Mono", icon: .code)
+        }
+        .controlSize(.sm)
+      }
+    }
+  }
+
+  /// The preview `buttons`: a joined group, a decision group, a split button, and a
+  /// toolbar.
+  @ViewBuilder
+  private static func buttonsPreview() -> some View {
+    Buttons(label: "History") {
+      Button("Undo", icon: .undo)
+      Button("Redo", icon: .redo)
+    }
+    Buttons {
+      Button("Keep")
+      Button("Discard").variant(.danger)
+      Button("Commit").disabled(reason: "Nothing to commit")
+      Button("Saving").busy()
+    }
+    Buttons {
+      Button("Deploy", icon: .rocket).variant(.primary)
+      Button(icon: .chev).variant(.primary).help("Deploy options")
+    }
+    .variant(.split)
+    Buttons(label: "View") {
+      Button(icon: .search).help("Find")
+      Button(icon: .eye).pressed().help("Preview")
+      Button(icon: .more).help("More")
+    }
+    .variant(.toolbar)
+  }
+}
+
+// MARK: - Field
+
+extension InputPage {
+  /// The section `field`: a hint and a required mark, an error, a warning, flags without
+  /// a note, and styled labels and hints.
+  @ViewBuilder
+  private static func field() -> some View {
+    Col(spacing: .lg) {
+      Field("App name") {
+        Input("api-gateway")
+      }
+      .hint("Lowercase letters, numbers and hyphens")
+      .required()
+      .tone(.accent)
+      Field("Port", variant: .stacked) {
+        Input("70000")
+      }
+      .error("Enter a valid port number")
+      Field("Region") {
+        Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+      }
+      .warning("eu-west-1 is nearly at capacity")
+      Field("Token") {
+        Input().secret().placeholder("Required")
+      }
+      .error()
+      Field("Sync") {
+        Switch("Sync now", isOn: true)
+      }
+      .warning()
+      Field([span("API", .strong), span(" key")] as [TextSpan]) {
+        Input("sk-live-4f9a2c").secret()
+      }
+      .hint([span("Stored in "), span("~/.config/acme", .path)] as [TextSpan])
+    }
+  }
+
+  /// The section `field row`: the label beside the control, with hints, a warning, and an
+  /// error.
+  @ViewBuilder
+  private static func fieldRow() -> some View {
+    Col(spacing: .none) {
+      Field("Auto-update", variant: .row) {
+        Select(["never", "daily", "weekly"], selection: "daily")
+      }
+      .hint("Check daily, install on restart")
+      Field("Retries", variant: .row) {
+        Input("3").stepper()
+      }
+      Field("Endpoint", variant: .row) {
+        Input("https://ci.example.com")
+      }
+      .warning("Slow to respond, retrying")
+      Field("Open at login", variant: .row) {
+        Switch(isOn: true)
+      }
+      .hint("Start acme-api when you sign in")
+      Field("Telemetry", variant: .row) {
+        Switch(isOn: false)
+      }
+      .error("Turned off by your admin")
+    }
+  }
+
+  /// The section `field grid`: labels in a column of a set width, with a warning, an
+  /// error, a hint, and no label.
+  @ViewBuilder
+  private static func fieldGrid() -> some View {
+    Col(spacing: .md) {
+      Field("Name", variant: .grid) {
+        Input("users")
+      }
+      .labelWidth(.characters(14))
+      Field("Region", variant: .grid) {
+        Select(["eu-west-1"], selection: "eu-west-1")
+      }
+      .labelWidth(.characters(14))
+      .warning("Almost at its limit")
+      Field("Replicas", variant: .grid) {
+        Input("3")
+      }
+      .labelWidth(.fraction(0.3))
+      .error("This region allows at most 2 replicas")
+      Field("Public", variant: .grid) {
+        Switch(isOn: false)
+      }
+      .labelWidth(.characters(14))
+      .hint("Visible to anyone with the URL")
+      Field(variant: .grid) {
+        Switch("Back up daily", isOn: true)
+      }
+      .labelWidth(.characters(14))
+    }
+  }
+
+  /// The section `field validate`: an error, the value fixed, and an empty value flagged.
+  @ViewBuilder
+  private static func fieldValidate(step: Int) -> some View {
+    switch step {
+    case 0:
+      Field("Port") {
+        Input("70000")
+      }
+      .error("Enter a valid port number")
+    case 1:
+      Field("Port") {
+        Input("8080")
+      }
+    default:
+      Field("Port") {
+        Input("")
+      }
+      .error()
+    }
+  }
+
+  /// The preview `field`: the three looks around inputs, a select, a switch, and a date,
+  /// with a hint, an error, and a warning.
+  @ViewBuilder
+  private static func fieldPreview() -> some View {
+    Field("Service name") {
+      Input("api-gateway")
+    }
+    .hint("Lowercase letters, digits and dashes")
+    .required()
+    Field("Port") {
+      Input("70000")
+    }
+    .error("Must be 1–65535")
+    Field("Region") {
+      Select(["eu-west-1", "us-east-1"], selection: "eu-west-1")
+    }
+    .warning("Near its quota")
+    Field("Auto-update", variant: .row) {
+      Select(["Never", "Daily", "Weekly"], selection: "Daily")
+    }
+    .hint("Check daily, install on quit")
+    Field("Launch at login", variant: .row) {
+      Switch(isOn: true)
+    }
+    .hint("Start when you sign in")
+    Field("Telemetry", variant: .row) {
+      Switch(isOn: false)
+    }
+    .error("Blocked by your organization")
+    Field("Replicas", variant: .grid) {
+      Input("3")
+    }
+    .error("Quota allows 2 replicas")
+    Field("Due", variant: .grid) {
+      DateView(.day("2026-10-30"))
+    }
+  }
+}

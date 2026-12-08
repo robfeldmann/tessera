@@ -1,0 +1,18 @@
+── chars ──
+┌╌ select · Branch ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+┌╌ select · Effort ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
