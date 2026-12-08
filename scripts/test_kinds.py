@@ -159,13 +159,22 @@ class KindsPageTests(unittest.TestCase):
         self.edit_page("props:\n- grow\n- wrap\n", "")
         code, _, err = self.run_main("--check")
         self.assertEqual(code, 1)
-        self.assertIn("props must be a list", err)
+        self.assertIn("props must be a list of prop names", err)
 
     def test_props_that_are_not_a_list_are_refused(self) -> None:
         self.edit_page("props:\n- grow\n- wrap\n", "props: grow\n")
         code, _, err = self.run_main("--check")
         self.assertEqual(code, 1)
-        self.assertIn("props must be a list", err)
+        self.assertIn("props must be a list of prop names", err)
+
+    def test_props_with_no_items_at_the_margin_are_refused(self) -> None:
+        for props in ("props:\n", "props:\n  - grow\n"):
+            with self.subTest(props=props):
+                self.edit_page("props:\n- grow\n- wrap\n", props)
+                code, _, err = self.run_main("--check")
+                self.assertEqual(code, 1)
+                self.assertIn("an empty one written as `props: []`", err)
+                self.edit_page(props, "props:\n- grow\n- wrap\n")
 
     def test_props_out_of_order_or_repeated_are_refused(self) -> None:
         for props in ("- wrap\n- grow\n", "- grow\n- grow\n- wrap\n"):

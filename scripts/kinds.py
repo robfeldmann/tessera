@@ -48,7 +48,7 @@ kind: reference
 
 # Kinds
 
-Every view kind of the reference has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for, other than the common props every kind takes, which stay out unless the SDK or the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference, and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
+Every view kind of the reference has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with a checkout of the SDK. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference, and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
 """
 
 
@@ -72,26 +72,28 @@ class Kind:
 def parse_frontmatter(text: str) -> dict[str, str | list[str]]:
     """The frontmatter's top-level fields: a scalar is its text, a list its items.
 
-    A list is a block of `- item` lines, which is the form `iwe normalize` writes, or an
-    empty flow list `[]`.
+    A list is a block of `- item` lines at the margin, which is the form `iwe normalize`
+    writes, or an empty flow list `[]`; a key with neither is an empty scalar.
     """
     match = FRONTMATTER_RE.match(text)
     if not match:
         return {}
     fields: dict[str, str | list[str]] = {}
-    items: list[str] | None = None
+    block: str | None = None
     for line in match.group(1).splitlines():
-        if items is not None and line.startswith("- "):
+        if block is not None and line.startswith("- "):
+            items = fields[block]
+            if not isinstance(items, list):
+                items = fields[block] = []
             items.append(line[2:].strip().strip("'\""))
             continue
-        items = None
+        block = None
         key, separator, value = line.partition(":")
         if separator and not line.startswith((" ", "\t")):
-            value = value.strip()
-            if value:
-                fields[key.strip()] = [] if value == "[]" else value.strip("'\"")
-            else:
-                items = fields[key.strip()] = []
+            key, value = key.strip(), value.strip()
+            fields[key] = [] if value == "[]" else value.strip("'\"")
+            if not value:
+                block = key
     return fields
 
 
@@ -138,7 +140,9 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
             problems.append("described must be true or false")
         props = fields.get("props")
         if not isinstance(props, list):
-            problems.append("props must be a list of the reference's prop names")
+            problems.append(
+                "props must be a list of prop names, an empty one written as `props: []`"
+            )
         elif not all(PROP_RE.fullmatch(prop) for prop in props):
             problems.append("props must be names of letters only")
         elif props != sorted(set(props)):

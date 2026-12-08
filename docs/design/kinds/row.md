@@ -11,7 +11,6 @@ described: true
 props:
 - align
 - gap
-- hidden
 - justify
 - wrap
 ---

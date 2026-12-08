@@ -1,0 +1,131 @@
+"""Tests for the comparison of the kind pages' props with the SDK's builders."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kind_props  # noqa: E402
+
+BUILDERS = textwrap.dedent(
+    """\
+    public struct Col: Sendable {
+      public func gap(_ gap: Int) -> Self { setting("gap", gap) }
+      public func wrap(_ wrap: Bool) -> Self {
+        modified { element in element.set("wrap", wrap) }
+      }
+      func record() { fields.set("hidden", 1) }
+    }
+
+    extension Col {
+      public func tag(_ name: String) -> Self {
+        modified { element in element.setAttribute("attrs", name) }
+      }
+    }
+
+    public struct Spacing {
+      func build() { props["size"] = 1; if props["note"] == nil { } }
+    }
+
+    public struct Spacer {
+      func build() { props["size"] = 1; if props["note"] == nil { } }
+    }
+    """
+)
+
+LEFT_OUT = textwrap.dedent(
+    """\
+    private let leftOut: [String: [String: String]] = [
+      "col": ["hidden": "no modifier keeps a view mounted"],
+      "spacer": [
+        "note": "a spacer has no note",
+      ],
+    ]
+    """
+)
+
+
+def page(wire: str, swift: str, props: list[str]) -> str:
+    items = "".join(f"- {prop}\n" for prop in props) or "props: []\n"
+    header = "props:\n" + items if props else items
+    return f"---\nkind: view\nwire: {wire}\nswift: {swift}\n{header}---\n\n# {swift}\n"
+
+
+class KindPropsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        self.sdk = root / "sdk"
+        kinds = self.sdk / "Sources/TernSDK/Kinds"
+        kinds.mkdir(parents=True)
+        (kinds / "Layout.swift").write_text(BUILDERS, encoding="utf-8")
+        self.pages = root / "pages"
+        self.pages.mkdir()
+        self.left_out = root / "PropCoverageTests.swift"
+        self.left_out.write_text(LEFT_OUT, encoding="utf-8")
+        self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
+        self.write("spacer", "SpacerView", ["note", "size"])
+        for patcher in (
+            mock.patch.object(kind_props.kinds, "KINDS", self.pages),
+            mock.patch.object(kind_props, "LEFT_OUT", self.left_out),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def write(self, wire: str, swift: str, props: list[str]) -> None:
+        (self.pages / f"{wire}.md").write_text(page(wire, swift, props), encoding="utf-8")
+
+    def run_main(self, *argv: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = kind_props.main(["--sdk", str(self.sdk), *argv])
+        return code, out.getvalue()
+
+    def test_a_page_that_lists_what_the_sdk_writes_passes(self) -> None:
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 0)
+        self.assertIn("list every prop", out)
+
+    def test_a_prop_the_sdk_writes_and_the_page_lacks_is_reported(self) -> None:
+        self.write("col", "Col", ["attrs", "hidden", "wrap"])
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("col: the SDK writes gap; the page does not list it", out)
+
+    def test_a_setattribute_call_writes_the_attrs_prop_and_a_props_assignment_its_key(
+        self,
+    ) -> None:
+        sdk = kind_props.sdk_props(self.sdk)
+        self.assertEqual(sdk["Col"], {"attrs", "gap", "wrap"})
+        self.assertEqual(sdk["Spacer"], {"size"})
+
+    def test_a_prop_the_sdk_does_not_write_is_reported_unless_left_out(self) -> None:
+        self.write("col", "Col", ["attrs", "gap", "hidden", "wrap", "extra"])
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("col: the page lists extra; the SDK does not write it", out)
+        self.assertNotIn("hidden", out)
+
+    def test_a_listed_prop_the_sdk_does_not_write_is_reported_without_leftout(self) -> None:
+        self.left_out.write_text("private let leftOut: [String: [String: String]] = [\n]\n")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("col: the page lists hidden; the SDK does not write it", out)
+
+    def test_a_differing_run_without_check_still_exits_zero(self) -> None:
+        self.write("col", "Col", ["attrs", "wrap"])
+        code, out = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertIn("the SDK writes gap", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

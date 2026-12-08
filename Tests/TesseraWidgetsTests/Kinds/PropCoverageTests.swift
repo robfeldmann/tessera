@@ -7,10 +7,10 @@ import Testing
 ///
 /// A kind page's `props:` is the reference's wire props for the kind: each prop the SDK's
 /// builders write for it, and each the reference's own sample data sets that the SDK has
-/// no builder for, other than the common props every kind takes through ``CommonProps``
-/// (`key` too, from `.id(_:)`), which the SDK's modifiers set on any kind. A prop of the
-/// page is covered when a row of the kind's table names it among its references or it is
-/// one of those, and otherwise the kind lacks it and ``leftOut`` says so.
+/// no builder for. A common prop's name is listed when the kind's builder writes it as a
+/// prop of its own, such as a breadcrumb's `max`. A prop of the page is covered when a row
+/// of the kind's table names it among its references, and otherwise the kind lacks it and
+/// ``leftOut`` says so.
 @Suite
 struct `Prop coverage` {
   /// Every kind's table, whatever its page.
@@ -20,19 +20,13 @@ struct `Prop coverage` {
   ].flatMap(\.self)
 
   /// Each kind page's wire name and its listed props.
-  private static let pages: [(wire: String, props: [String])] = documentedProps
-
-  /// The props every kind takes: the reference names of the common props ``CommonProps``
-  /// holds, `min` and `max` for their `w` and `h`, and `key`.
-  private static let everyKind: Set<String> = Set(
-    commonPropsTable.flatMap(\.references).map { String($0.split(separator: ".")[0]) }
-  ).union(["key"])
+  private static let pages: [(wire: String, props: PropsList)] = documentedProps
 
   /// The reference props a kind's table covers, by the kind's reference name.
   private static var covered: [String: Set<String>] {
     Dictionary(
       uniqueKeysWithValues: tables.map { row in
-        (row.reference, Set(row.props.flatMap(\.references)).union(everyKind))
+        (row.reference, Set(row.props.flatMap(\.references)))
       })
   }
 
@@ -51,7 +45,13 @@ struct `Prop coverage` {
   @Test
   func `a prop a kind page lists has a row in the kind's table or is left out`() {
     let covered = Self.covered
-    for (wire, props) in Self.pages {
+    for (wire, listed) in Self.pages {
+      guard case .names(let props) = listed else {
+        Issue.record(
+          "`\(wire)`: `props:` is not a list of names; write an empty list as `props: []`"
+        )
+        continue
+      }
       let named = covered[wire] ?? []
       let excused = leftOut[wire] ?? [:]
       for prop in props where !named.contains(prop) && excused[prop] == nil {
@@ -68,10 +68,10 @@ struct `Prop coverage` {
   func `a prop left out is listed by its kind page and still missing from its table`() {
     let covered = Self.covered
     let listed = Dictionary(
-      uniqueKeysWithValues: Self.pages.map { ($0.wire, Set($0.props)) })
+      uniqueKeysWithValues: Self.pages.map { ($0.wire, Set($0.props.names)) })
     for (wire, excused) in leftOut.sorted(by: { $0.key < $1.key }) {
       guard let props = listed[wire] else {
-        Issue.record("`\(wire)` is left out of but has no kind page")
+        Issue.record("`\(wire)` is in `leftOut` but has no kind page")
         continue
       }
       let named = covered[wire] ?? []
@@ -96,6 +96,9 @@ struct `Prop coverage` {
 ///
 /// Each is a prop its kind page lists that no row of the kind's table names. A prop that
 /// gains a row leaves this list, and the test fails until it does.
+private let toastButton =
+  "`Toast` has no button: the SDK's `onAction` sends its `action` and `label`"
+
 private let leftOut: [String: [String: String]] = [
   "agent": ["hovercard": "a modifier cannot add a slot to the node"],
   "button": ["actions": "pointer actions arrive with events"],
@@ -135,7 +138,6 @@ private let leftOut: [String: [String: String]] = [
     "modal": "a picker is always modal",
     "search": "a picker's search is its query and nothing else",
   ],
-  "row": ["hidden": "no modifier keeps a view mounted without laying it out"],
   "seg": ["actions": "pointer actions arrive with events"],
   "text": [
     "actions": "pointer actions arrive with events",
@@ -143,14 +145,14 @@ private let leftOut: [String: [String: String]] = [
     "spend": "`Text` has no cost to show beside its spans",
   ],
   "toast": [
-    "action": "the reference's page does not list it; the SDK sends it for a button",
-    "label": "the reference's page does not list it; the SDK sends it for a button",
+    "action": toastButton,
+    "label": toastButton,
   ],
   "tool": ["access": "`Tool` has no access to show"],
 ]
 
 /// Each kind page's wire name and the props its frontmatter lists, in the pages' order.
-private let documentedProps: [(wire: String, props: [String])] = {
+private let documentedProps: [(wire: String, props: PropsList)] = {
   let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .deletingLastPathComponent()
@@ -171,20 +173,38 @@ private let documentedProps: [(wire: String, props: [String])] = {
   }
 }()
 
-/// The items of the `props:` list in `text`'s frontmatter: a block of `- name` lines, or
-/// none when the list is written `[]`.
-private func listedProps(_ text: String) -> [String] {
+/// What a kind page's `props:` holds.
+private enum PropsList {
+  /// Neither a block of `- name` lines at the margin nor `[]`: no key, no items, or items
+  /// indented.
+  case missing
+  /// A block of `- name` lines at the margin, or `[]`.
+  case names([String])
+
+  var names: [String] {
+    if case .names(let names) = self {
+      return names
+    }
+    return []
+  }
+}
+
+/// The `props:` list in `text`'s frontmatter.
+private func listedProps(_ text: String) -> PropsList {
   var names: [String] = []
+  var found = false
   var inList = false
   for line in text.split(whereSeparator: \.isNewline).dropFirst() {
     if line == "---" {
       break
     }
-    if inList, line.hasPrefix("- ") {
+    if line == "props: []" {
+      found = true
+    } else if inList, line.hasPrefix("- ") {
+      found = true
       names.append(String(line.dropFirst(2)).trimmingCharacters(in: .whitespaces))
-    } else {
-      inList = line == "props:"
     }
+    inList = line == "props:" || (inList && line.hasPrefix("- "))
   }
-  return names
+  return found ? .names(names) : .missing
 }
