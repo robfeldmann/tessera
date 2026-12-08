@@ -7,7 +7,7 @@ page: Data
 group: data
 milestone: 1
 cells: fallback
-described: false
+described: true
 ---
 
 # Stats

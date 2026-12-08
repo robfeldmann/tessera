@@ -7,7 +7,7 @@ page: Data
 group: text-and-marks
 milestone: 1
 cells: fallback
-described: false
+described: true
 ---
 
 # Avatars

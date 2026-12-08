@@ -7,7 +7,7 @@ page: Data
 group: documents
 milestone: 5
 cells: fallback
-described: false
+described: true
 ---
 
 # JSON
