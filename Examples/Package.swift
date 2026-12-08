@@ -85,6 +85,7 @@ let DemoSupport: Target.Dependency = .byName(name: "DemoSupport")
 let ExampleSupport: Target.Dependency = .byName(name: "ExampleSupport")
 let HelloTessera: Target.Dependency = .byName(name: "HelloTessera")
 let InputInspector: Target.Dependency = .byName(name: "InputInspector")
+let KindCatalogue: Target.Dependency = .byName(name: "KindCatalogue")
 let LifecycleModesDemo: Target.Dependency = .byName(name: "LifecycleModesDemo")
 let Phase3ProtocolsDemo: Target.Dependency = .byName(name: "Phase3ProtocolsDemo")
 let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
@@ -99,6 +100,7 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "ExampleSupport",
   "HelloTessera",
   "InputInspector",
+  "KindCatalogue",
   "LifecycleModesDemo",
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
@@ -128,6 +130,7 @@ package.targets.append(contentsOf: [
   .target(
     name: "DemoSupport",
     dependencies: [
+      KindCatalogue,
       Tessera,
       TesseraHarness,
     ]
@@ -151,6 +154,27 @@ package.targets.append(contentsOf: [
 package.targets.append(
   .target(name: "ExampleSupport")
 )
+
+// MARK: KindCatalogue
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "KindCatalogue",
+    dependencies: [
+      Tessera
+    ]
+  ),
+  .testTarget(
+    name: "KindCatalogueTests",
+    dependencies: [
+      CustomDump,
+      DemoSupport,
+      KindCatalogue,
+      Tessera,
+      TesseraHarness,
+    ]
+  ),
+])
 
 // MARK: HelloTessera
 

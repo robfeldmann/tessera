@@ -11,6 +11,7 @@ public enum Demos {
   public static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     register(Counter.self, into: &registry)
+    register(ElementsDemo.self, into: &registry)
     register(FlexDemo.self, into: &registry)
     register(ForEachDemo.self, into: &registry)
     register(FramePaddingDemo.self, into: &registry)
@@ -19,6 +20,7 @@ public enum Demos {
     register(TextTruncationDemo.self, into: &registry)
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
+    KindStateApp.registerCatalogue(into: &registry)
     return registry
   }
 

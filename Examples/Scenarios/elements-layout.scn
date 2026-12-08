@@ -1,0 +1,27 @@
+# The elements app opens on the Layout page, steps through its states, and pages away and back.
+# siblings-disjoint is left out: a fallback box lays its frame over its content by design.
+app elements
+size desktop
+
+expect text 0 "elements · Layout · page 1 of 9"
+expect text 1 "[Layout] Text Data Lists Motion Input Chrome Work El"
+expect text 3 "col/default"
+check no-dirty-after-pass measured-within-proposal requirements-aggregate
+shot layout
+
+key j
+expect text 3 "row/preview"
+key ArrowDown
+expect text 3 "card/default"
+key k
+expect text 3 "row/preview"
+shot layout-second-state
+
+key ]
+expect text 0 "elements · Text · page 2 of 9"
+expect text 1 "Layout [Text] Data Lists Motion Input Chrome Work El"
+key [
+expect text 0 "elements · Layout · page 1 of 9"
+expect text 3 "col/default"
+key Home
+key q

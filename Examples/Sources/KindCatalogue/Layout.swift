@@ -1,0 +1,726 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+// The Layout page's states, with the sample data of the reference's `layout` elements module
+// and the Layout previews of its preview catalogue.
+
+extension LayoutPage {
+  /// The states of the Layout page's kinds.
+  public static var states: [KindState] {
+    [
+      KindState("col", "default") { colAndRow() },
+
+      KindState("row", "preview") { rowPreview() },
+
+      KindState("card", "default") { card() },
+      KindState("card", "status") { cardStatus() },
+      KindState("card", "tones") { cardTones() },
+      KindState("card", "fold") { cardFold() },
+      KindState("card", "preview") { cardPreview(selected: false) },
+      KindState("card", "preview-selected") { cardPreview(selected: true) },
+
+      KindState("section", "default") { section() },
+      KindState("section", "preview") { sectionPreview() },
+
+      KindState("split", "default", rows: 60) { split() },
+      KindState("split", "drag") { splitDrag(sizes: [0.36, 0.64], active: nil) },
+      KindState("split", "drag-step-1") { splitDrag(sizes: [0.3, 0.7], active: 0) },
+      KindState("split", "preview") { splitPreview() },
+
+      KindState("scroll", "default") { scroll() },
+      KindState("scroll", "stick") { scrollStick(buildLog) },
+      KindState("scroll", "stick-step-1") { scrollStick(buildLog + ["deploy: start"]) },
+      KindState("scroll", "preview") { scrollPreview() },
+
+      KindState("empty", "default") { empty() },
+      KindState("empty", "drop") {
+        emptyDrop(text: "Drop a .toml file here, or", over: false)
+      },
+      KindState("empty", "drop-step-1") {
+        emptyDrop(text: "Let go to import", over: true)
+      },
+      KindState("empty", "blank-pane", rows: 12) { blankPane() },
+      KindState("empty", "preview") { emptyPreview() },
+
+      KindState("rule", "default") { rule() },
+
+      KindState("spacer", "default") { spacer() },
+      KindState("spacer", "preview") { spacerPreview() },
+    ]
+  }
+
+  /// The Layout states the kinds cannot show yet.
+  public static var gaps: [KindGap] {
+    [
+      KindGap("col", "preview", lacks: "the common prop `hidden`"),
+      KindGap("row", "flex-sizing", lacks: "the common prop `hidden`"),
+    ]
+  }
+}
+
+// MARK: - Col and row
+
+extension LayoutPage {
+  /// The section `col and row`: every gap, both alignments, justification, and wrapping.
+  @ViewBuilder
+  private static func colAndRow() -> some View {
+    Col(spacing: .md) {
+      Row(alignment: .start, spacing: .lg) {
+        Col(spacing: .none) {
+          Text("none")
+          Text("another line")
+        }
+        Col(spacing: .xs) {
+          Text("xs")
+          Text("another line")
+        }
+        Col(spacing: .sm) {
+          Text("sm")
+          Text("another line")
+        }
+        Col(spacing: .md) {
+          Text("md")
+          Text("another line")
+        }
+        Col(spacing: .lg) {
+          Text("lg")
+          Text("another line")
+        }
+      }
+      Col(spacing: .sm) {
+        rowAligned(.start, "start")
+        rowAligned(.center, "center")
+        rowAligned(.end, "end")
+        rowAligned(.baseline, "baseline")
+        rowAligned(.stretch, "stretch")
+      }
+      Row(spacing: .sm) {
+        Text("justify between: left")
+        Text("right")
+      }.justify(.between)
+      Row(spacing: .sm) {
+        Text("justify end: left")
+        Text("right")
+      }.justify(.end)
+      Row(spacing: .sm) {
+        Text("justify start")
+        Text("next")
+      }
+      Col(alignment: .end, spacing: .xs) {
+        Text("col align end, justify between")
+        Text("another line")
+      }
+      .justify(.between)
+      Row(spacing: .none) {
+        Row(spacing: .none) {
+          Text("row gap none")
+          Text("second")
+        }
+        Row(spacing: .xs) {
+          Text("row gap xs")
+          Text("second")
+        }
+      }
+      Row(alignment: .start, spacing: .lg) {
+        Col(alignment: .start, spacing: .xs) {
+          Text("col align start")
+          Text("wide")
+        }
+        Col(alignment: .center, spacing: .xs) {
+          Text("col align center")
+          Text("wide")
+        }
+        Col(alignment: .end, spacing: .xs) {
+          Text("col align end")
+          Text("wide")
+        }
+        Col(alignment: .baseline, spacing: .xs) {
+          Text("col align baseline")
+          Text("wide")
+        }
+        Col(alignment: .stretch, spacing: .xs) {
+          Text("col stretch, justify end")
+          Text("wide")
+        }
+        .justify(.end)
+      }
+      Row(spacing: .sm) {
+        Text("one")
+        Text("two")
+        Text("three")
+        Text("four")
+        Text("five")
+        Text("six")
+      }
+      .wrap()
+    }
+    .wrap()
+  }
+
+  private static func rowAligned(_ alignment: TesseraWidgets.Alignment, _ label: String)
+    -> some View
+  {
+    Row(alignment: alignment, spacing: .md) {
+      Text(label)
+      Col(spacing: .none) {
+        Text("main.rs")
+        Text("lib.rs")
+      }
+      Text("2 files")
+    }
+  }
+
+  /// The preview `row`: a row pushed apart by a growing empty row, one spread out, one that
+  /// wraps, and a long text beside an icon.
+  @ViewBuilder
+  private static func rowPreview() -> some View {
+    Row(spacing: .sm) {
+      TesseraWidgets.Text(span("api", .strong))
+      Row {}.grow(1)
+      Text("pushed to the end")
+    }
+    Row(spacing: .md) {
+      Text("between")
+      Text("spread")
+      Text("out")
+    }.justify(.between)
+    Row(spacing: .sm) {
+      ForEach(Array(1...8), id: \.self) { Text("wrapping item \($0)") }
+    }
+    .wrap()
+    Row(alignment: .start, spacing: .sm) {
+      Icon(.lightbulb)
+      Text(
+        "A long text beside a kind with no view yet wraps in the room the box leaves it."
+      )
+      .wrap(.word)
+    }
+  }
+}
+
+// MARK: - Card
+
+extension LayoutPage {
+  /// The section `card`: a head with an icon, meta, and end buttons; styled heads; the
+  /// common props; a head given as a view; the selected, inset, and bare looks; no head.
+  @ViewBuilder
+  private static func card() -> some View {
+    Col(spacing: .md) {
+      Card("Services", icon: .server, meta: "18 · 3 slow") {
+        Text("queue, mailer, cache and 15 more")
+      } end: {
+        Row(spacing: .sm) {
+          Button("Refresh", icon: .repeat).keyboardShortcut("r")
+          Button("More").variant(.quiet).controlSize(.sm)
+        }
+      }
+      Card(
+        [span("Notes", .strong), span("  draft", .muted)],
+        meta: [span("updated 5 min ago", .muted)]
+      ) {
+        Text("Body text sits beneath the head text.")
+      }
+      Card("git log") { Text("role lens.git.log implies a branch icon") }
+        .role("lens.git.log")
+        .help("Tooltip on the card")
+        .accessibilityLabel("Git log card")
+        .link("https://example.com/acme-api/log")
+        .mark(.pick)
+      Card {
+        Text("the head child is a node, not text")
+      } header: {
+        Text("Head as a node")
+      }
+      Card("selected") { Text("an accent ring and halo") }.selected()
+      Card("inset") { Text("the body is flush with the edges") }.inset()
+      Card("the bare variant") { Text("a plain head row over an indented body") }
+        .variant(.bare)
+        .status(.done)
+        .collapsible()
+      Card {
+        Text("No head: nothing above the body.")
+      } header: {
+      }
+    }
+  }
+
+  /// The section `card status`: one card per status.
+  @ViewBuilder
+  private static func cardStatus() -> some View {
+    Col(spacing: .sm) {
+      Card("Pending") { Text("queued") }.status(.pending)
+      Card("Running") { Text("building now") }.status(.running)
+      Card("Done") { Text("finished") }.status(.done)
+      Card("Failed") { Text("exit 2") }.status(.error).tone(.error)
+      Card("Canceled") { Text("stopped by the user") }.status(.cancelled)
+    }
+  }
+
+  /// The section `card tones`: one card per tone, two to a row where the width allows.
+  @ViewBuilder
+  private static func cardTones() -> some View {
+    Row(spacing: .sm) {
+      Card("untoned") { Text("Body") }.status(.running).basis(.fraction(0.48)).grow(1)
+      tonedCard("neutral", .neutral)
+      tonedCard("accent", .accent)
+      tonedCard("info", .info)
+      tonedCard("success", .success, status: .done)
+      tonedCard("warning", .warning)
+      tonedCard("error", .error, status: .error)
+      tonedCard("pending", .pending, status: .pending)
+      tonedCard("muted", .muted, status: .cancelled)
+      tonedCard("user", .user)
+    }
+    .wrap()
+  }
+
+  private static func tonedCard(_ head: String, _ tone: Tone, status: WorkStatus? = nil)
+    -> some View
+  {
+    Card(head) { Text("Body") }.status(status).tone(tone).basis(.fraction(0.48)).grow(1)
+  }
+
+  /// The section `card fold`: open, collapsed, and collapsed with a preview of its body.
+  @ViewBuilder
+  private static func cardFold() -> some View {
+    Col(spacing: .md) {
+      Card("Open") {
+        ForEach(Array(1...5), id: \.self) { Text("check \($0): ok") }
+      }
+      .status(.done)
+      .collapsible()
+      .role("lens.build")
+      Card("Collapsed") {
+        Text("check 1: ok")
+        Text("check 2: ok")
+      }
+      .status(.done)
+      .collapsible()
+      .collapsed()
+      Card("Collapsed, showing 2 lines") {
+        Text("check 1: ok")
+        Text("check 2: ok")
+        Text("step 3: failed")
+        Text("step 4: skipped")
+        Text("step 5: skipped")
+      }
+      .status(.error)
+      .collapsible()
+      .collapsed()
+      .preview(.lines(2))
+      .tone(.error)
+      Card("Collapsed, preview auto") {
+        Text("line one")
+        Text("line two")
+        Text("line three")
+      }
+      .collapsible()
+      .collapsed()
+      .preview(.auto)
+    }
+  }
+
+  /// The previews `card/default` and `card/selected`: omp's welcome and user message, a
+  /// collapsible card with a status, and one in the error tone; the selected state selects
+  /// the user message.
+  @ViewBuilder
+  private static func cardPreview(selected: Bool) -> some View {
+    Card {
+      Row(alignment: .center, spacing: .md) {
+        Image(builtin: .omp, alt: "omp")
+        Col {
+          Text(span("omp", .strong)).wrap(.none)
+          Text(span("v19.0.1", .dim, .mono)).wrap(.none)
+        }
+      }
+      Row(alignment: .start, spacing: .sm) {
+        Icon(.lightbulb)
+        Text("Start your prompt with `!` to run it as bash").wrap(.word)
+      }
+    } header: {
+    }
+    .role("omp.welcome")
+    Card {
+      Md("Read greet.py, then edit it.")
+    } header: {
+    }
+    .selected(selected)
+    .role("omp.user")
+    .tone(.user)
+    Card(span("Build", .strong), meta: "3 steps") { Text("Every step passed.") }
+      .status(.done)
+      .collapsible()
+    Card("Failed run") { Text("exit 1") }.status(.error).tone(.error)
+  }
+}
+
+// MARK: - Section
+
+extension LayoutPage {
+  /// The section `section`: open with a styled head, collapsed, a head given as a view, and
+  /// one with no fold.
+  @ViewBuilder
+  private static func section() -> some View {
+    Col(spacing: .md) {
+      Section([span("Environment", .strong), span(" 2", .muted)]) {
+        Text("PATH /usr/bin")
+        Text("HOME /Users/dev")
+      }
+      .collapsible()
+      .collapsed(false)
+      Section("Collapsed section") { Text("hidden while collapsed") }
+        .collapsible()
+        .collapsed()
+      Section {
+        Text("the head child is a node")
+      } header: {
+        Text("Head as a node")
+      }
+      .collapsible()
+      Section("Plain section") { Text("a section with no fold") }
+    }
+  }
+
+  /// The preview `section`: one open with a text head, and a folded one whose head is a
+  /// view, as omp's thinking is.
+  @ViewBuilder
+  private static func sectionPreview() -> some View {
+    Section("Notes") { Text("A section's body is set in past a rule.") }
+    Section {
+      Md("Folded until opened.")
+    } header: {
+      TesseraWidgets.Text(span("Thinking…", .muted))
+    }
+    .collapsible()
+    .collapsed()
+  }
+}
+
+// MARK: - Split
+
+extension LayoutPage {
+  /// The line of Lua the sample panes show.
+  private static let helloSource = "print(\"hello\")"  // swiftlint:disable:this no_print
+
+  /// The section `split`: the three variants, minimums by pane and for every pane, and a
+  /// split that grows into the height it is offered.
+  @ViewBuilder
+  private static func split() -> some View {
+    Col(spacing: .md) {
+      Split(.row, sizes: [0.36, 0.64]) {
+        pane("server.lua", "client.lua")
+        pane(helloSource)
+      }
+      .variant(.hairline)
+      .minimums([.characters(18), .characters(30)])
+      Split(.col, sizes: [0.6, 0.4]) {
+        pane("build facts")
+        pane("the second card")
+      }
+      .variant(.gutter)
+      .height(.lines(11))
+      .active(0)
+      Split(.row, sizes: [0.5, 0.25, 0.25]) {
+        pane("pane one")
+        pane("pane two")
+        pane("pane three")
+      }
+      .variant(.tiles)
+      .minimum(.characters(18))
+      Split(sizes: [0.5, 0.5]) {
+        pane("no minimum")
+        pane("a fifth of the split")
+      }
+      .minimums([nil, .fraction(0.2)])
+      .frame(maxHeight: .lines(12))
+      Split(.row) {
+        pane("the split keeps 30 cells")
+      }
+      .frame(minWidth: .characters(30))
+      .grow(1)
+    }
+  }
+
+  /// A pane of a split: a column of lines with no gap.
+  private static func pane(_ lines: String...) -> some View {
+    Col(spacing: .none) {
+      ForEach(lines, id: \.self) { Text($0) }
+    }
+  }
+
+  /// The section `split drag`: a hairline split before and after its handle is dragged.
+  private static func splitDrag(sizes: [Double], active: Int?) -> some View {
+    Split(.row, sizes: sizes) {
+      pane("server.lua")
+      pane(helloSource)
+    }
+    .variant(.hairline)
+    .active(active)
+  }
+
+  /// The preview `split`: the three looks, side by side and stacked.
+  @ViewBuilder
+  private static func splitPreview() -> some View {
+    Split(sizes: [0.36, 0.64]) {
+      pane("server.lua")
+      pane("client.lua")
+    }
+    Split(.col, sizes: [0.6, 0.4]) {
+      pane("build facts")
+      pane("the second card")
+    }
+    .variant(.gutter)
+    .height(.lines(8))
+    Split(sizes: [0.5, 0.25, 0.25]) {
+      pane("one")
+      pane("two")
+      pane("three")
+    }
+    .variant(.tiles)
+    .minimum(.characters(10))
+  }
+}
+
+// MARK: - Scroll
+
+extension LayoutPage {
+  /// The lines of the section `scroll stick` before a line arrives.
+  private static let buildLog = [
+    "build: start", "build: compile", "build: link", "build: test", "build: done",
+  ]
+
+  /// The section `scroll`: kept to its end, fading, with a bar, let go of its end, and each
+  /// gap.
+  @ViewBuilder
+  private static func scroll() -> some View {
+    Col(spacing: .md) {
+      Scroll {
+        lines(
+          "build 1: start", "build 1: compile", "build 1: link", "build 1: test",
+          "build 1: done", "build 2: start")
+      }
+      .stick(.end)
+      .bar(.auto)
+      .frame(maxHeight: .lines(14))
+      Scroll {
+        lines(
+          "change one", "change two", "change three", "change four", "change five",
+          "change six", "change seven", "change eight", "change nine")
+      }
+      .variant(.fade)
+      .noun("change")
+      .frame(maxHeight: .lines(8))
+      Scroll(spacing: .sm) {
+        lines(
+          "Ada: the build is green", "Grace: deploying now", "Ada: thanks", "Grace: done")
+      }
+      .stick(.end)
+      .noun("message", plural: "messages")
+      .frame(maxHeight: .lines(20))
+      Scroll {
+        lines("line one", "line two", "line three", "line four", "line five", "line six")
+      }
+      .variant(.bar)
+      .bar(.always)
+      .noun("line")
+      .frame(maxHeight: .lines(4))
+      Scroll {
+        lines("opens at its start", "line two", "line three", "line four")
+      }
+      .stick(.end)
+      .pinned(false)
+      .frame(maxHeight: .lines(4))
+      Scroll(spacing: .none) { lines("gap none", "second", "third") }
+        .frame(maxHeight: .lines(3))
+      Scroll(spacing: .xs) { lines("gap xs", "second", "third") }
+        .frame(maxHeight: .lines(3))
+      Scroll(spacing: .md) { lines("gap md", "second", "third") }
+        .frame(maxHeight: .lines(3))
+      Scroll(spacing: .lg) { lines("gap lg", "second", "third") }
+        .frame(maxHeight: .lines(3))
+    }
+  }
+
+  /// Texts, one per line.
+  private static func lines(_ texts: String...) -> some View {
+    ForEach(texts, id: \.self) { Text($0) }
+  }
+
+  /// The section `scroll stick`: a log kept to its end, before and after a line arrives.
+  private static func scrollStick(_ lines: [String]) -> some View {
+    Scroll {
+      ForEach(lines, id: \.self) { Text($0) }
+    }
+    .stick(.end)
+    .frame(maxHeight: .lines(4))
+  }
+
+  /// The preview `scroll`: a log kept to its end, one let go of its end, and a fading list,
+  /// twelve lines each.
+  @ViewBuilder
+  private static func scrollPreview() -> some View {
+    Scroll { numbered("build") }
+      .stick(.end)
+      .frame(maxHeight: .lines(4))
+    Scroll { numbered("log") }
+      .stick(.end)
+      .pinned(false)
+      .noun("line")
+      .frame(maxHeight: .lines(4))
+    Scroll { numbered("change") }
+      .variant(.fade)
+      .noun("change")
+      .frame(maxHeight: .lines(5))
+  }
+
+  private static func numbered(_ prefix: String) -> some View {
+    ForEach(Array(1...12), id: \.self) { Text("\(prefix) \($0)") }
+  }
+}
+
+// MARK: - Empty
+
+extension LayoutPage {
+  /// The section `empty`: centred with an action, inline and framed, inline in the error
+  /// tone, and with no icon in the warning tone.
+  @ViewBuilder
+  private static func empty() -> some View {
+    Col(spacing: .md) {
+      Empty("No releases yet", icon: .inbox, text: "Push to main or run make ship.") {
+        Button("New release", icon: .rocket).variant(.primary)
+      }
+      .variant(.center)
+      Empty(icon: .search, text: "Nothing matches “acme”") {
+        Button("Clear").variant(.quiet).controlSize(.sm).keyboardShortcut("esc")
+      }
+      .variant(.inline)
+      .framed()
+      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach acme-api") {
+        Button("Retry", icon: .repeat).variant(.default).controlSize(.sm)
+      }
+      .variant(.inline)
+      .tone(.error)
+      Empty("Nothing indexed", text: "Run the indexer first.").tone(.warning)
+    }
+  }
+
+  /// The section `empty drop`: a drop target before and while a file is held over it.
+  private static func emptyDrop(text: String, over: Bool) -> some View {
+    Empty("No config yet", icon: .filePlus, text: text) {
+      Button("Create").variant(.primary).keyboardShortcut("n")
+    }
+    .variant(.drop)
+    .over(over)
+  }
+
+  /// The section `blank pane`: an error pane that takes the height it is offered.
+  private static func blankPane() -> some View {
+    Empty(
+      "Could not load releases", icon: .warn, text: "The API said 503 Service Unavailable"
+    ) {
+      Button("Try again").variant(.primary)
+      Button("Open logs").variant(.quiet)
+    }
+    .variant(.center)
+    .tone(.error)
+    .grow(1)
+  }
+
+  /// The preview `empty`: the three looks of an empty state, and the error pane.
+  @ViewBuilder
+  private static func emptyPreview() -> some View {
+    Empty("No deployments yet", text: "Push to main or run tern deploy.") {
+      Button("New deployment", icon: .rocket).variant(.primary)
+    }
+    Empty(icon: .search, text: "Nothing matches “zzz”") {
+      Button("Clear").variant(.quiet).controlSize(.sm)
+    }
+    .variant(.inline)
+    .framed()
+    Empty("No environment yet", text: "Drop a .env file here, or") {
+      Button("Create")
+    }
+    .variant(.drop)
+    Empty("Could not load deployments", text: "The API said 503 Service Unavailable") {
+      Button("Try again")
+    }
+    .tone(.error)
+  }
+}
+
+// MARK: - Rule
+
+extension LayoutPage {
+  /// The section `rule`: bare, labelled, styled, with an icon and a time, toned, with an end
+  /// button, and the note and pin variants.
+  @ViewBuilder
+  private static func rule() -> some View {
+    Col(spacing: .sm) {
+      Text("today")
+      Rule()
+      Rule("Yesterday")
+      Rule([span("Yesterday", .strong), span("  12 files", .muted)])
+      Rule("Save point 3", icon: .history, time: "14:02")
+      Rule("History trimmed · 96k → 22k", icon: .warn).tone(.warning)
+      Rule("Checkpoint 4", time: "14:10") {
+        Button("Open").variant(.quiet).controlSize(.sm)
+      }
+      Rule("Ben joined the session", icon: .user, time: "14:01").variant(.note)
+      Rule("Save point 3", icon: .history, time: "14:02") {
+        Button("Restore").variant(.quiet).controlSize(.sm)
+      }
+      .variant(.note)
+      Rule("Save point 3", icon: .history, time: "14:02").variant(.pin)
+      Rule("Joined", icon: .user, time: "14:05") {
+        Button("Restore", icon: .undo).variant(.quiet).controlSize(.sm)
+      }
+      .variant(.pin)
+      .tone(.success)
+    }
+  }
+}
+
+// MARK: - Spacer
+
+extension LayoutPage {
+  /// The section `spacer`: a spacer of each size, and the default, between two labels.
+  @ViewBuilder
+  private static func spacer() -> some View {
+    Row(alignment: .start, spacing: .lg) {
+      spaced("none", .none)
+      spaced("xs", .xs)
+      spaced("sm", .sm)
+      spaced("md", .md)
+      spaced("lg", .lg)
+      Col(spacing: .none) {
+        Text("default")
+        Spacer()
+        Text("default")
+      }
+    }
+  }
+
+  private static func spaced(_ label: String, _ size: Spacing) -> some View {
+    Col(spacing: .none) {
+      Text(label)
+      Spacer(size)
+      Text(label)
+    }
+  }
+
+  /// The preview `spacer`: a spacer of each size, under a line naming it.
+  @ViewBuilder
+  private static func spacerPreview() -> some View {
+    spacedPreview("none", .none)
+    spacedPreview("xs", .xs)
+    spacedPreview("sm", .sm)
+    spacedPreview("md", .md)
+    spacedPreview("lg", .lg)
+  }
+
+  @ViewBuilder
+  private static func spacedPreview(_ label: String, _ size: Spacing) -> some View {
+    Text("Above a spacer of size \(label)")
+    Spacer(size)
+  }
+}

@@ -1,0 +1,20 @@
+── chars ──
+┌╌ empty · No deployments yet ╌┐
+╎┌╌ button ╌┐                  ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘                  ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ empty ╌╌╌╌┐
+╎┌╌ button ╌┐╎
+╎└╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ empty · No environment yet ╌┐
+╎┌╌ button ╌┐                  ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘                  ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ empty · Could not load deployments ╌┐
+╎┌╌ button ╌┐                          ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘                          ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

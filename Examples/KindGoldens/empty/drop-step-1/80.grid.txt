@@ -1,0 +1,8 @@
+── chars ──
+┌╌ empty · No config yet ╌┐
+╎┌╌ button ╌┐             ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘             ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

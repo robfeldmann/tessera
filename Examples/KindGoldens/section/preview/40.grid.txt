@@ -1,0 +1,22 @@
+── chars ──
+┌╌ section · Notes ╌┐
+╎┌╌ text ╌┐         ╎
+╎└╌╌╌╌╌╌╌╌┘         ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ section ╌┐
+╎header:    ╎
+╎┌╌ text ╌┐ ╎
+╎└╌╌╌╌╌╌╌╌┘ ╎
+╎┌╌ md ╌┐   ╎
+╎└╌╌╌╌╌╌┘   ╎
+└╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+
+
+
+
+.AAAAAAA
+── legend ──
+.  default
+A  dim
