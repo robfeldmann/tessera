@@ -53,10 +53,13 @@ A state's name is lowercase words joined by hyphens, unique among its kind's sta
 - **A section with steps** (a `next` frame after the first) gives one state per frame: the first under the section's name, then `<name>-step-1`, `<name>-step-2`. `split drag` is `split/drag` and `split/drag-step-1`.
 - **A section whose title names no kind** takes its whole title under the kind it demonstrates: `blank pane` is `empty/blank-pane`.
 - **A preview**, a state of `PreviewCatalogue.states`, is `preview` for its default state, and `preview-<name>` for its others: `card/selected` is `card/preview-selected`.
+- **A section whose name would be `preview`** is `preview-section`, so that it does not collide with the kind's default preview: `code preview` is `code/preview-section`.
 
 ## Gaps
 
 When a kind lacks the prop or slot a section's sample data sets, leave the state out and list it in `gaps` as `KindGap(kind, name, lacks:)`, naming what the kind lacks. Never draw a state with the missing part quietly dropped: the gaps list is what tells the kind's owner what to add, and the coverage test fails when a state is both drawn and listed as a gap. A kind needs at least one state; a kind whose every section and preview is a gap gets a state named `minimal`, drawn from its first section's data with only the props the kind has.
+
+Two states of a kind never draw the same view. When the reference tells two apart by something a state cannot show (a host setting, or where the node is placed), draw one and list the other as a gap that names what is missing.
 
 ## Goldens
 
