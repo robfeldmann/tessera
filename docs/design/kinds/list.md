@@ -7,7 +7,7 @@ page: Lists
 group: lists
 milestone: 2
 cells: fallback
-described: false
+described: true
 ---
 
 # List
