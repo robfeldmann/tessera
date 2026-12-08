@@ -34,8 +34,6 @@ import TesseraCore
   /// The tone of the status dot at its bottom right.
   public var status: Tone?
 
-  package var descriptionLabel: String? { text }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

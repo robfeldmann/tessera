@@ -54,8 +54,6 @@ import TesseraCore
   /// The menu's text when it has no options.
   public var emptyText: String?
 
-  package var descriptionLabel: String? { label }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

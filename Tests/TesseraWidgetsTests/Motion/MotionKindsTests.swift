@@ -227,9 +227,9 @@ struct `Motion kinds` {
   }
 
   @Test
-  func `a chart's summary is its description's label and a prop`() throws {
+  func `a chart's summary is a prop and not its description's label`() throws {
     let description = try #require(describedRoot(latency).viewDescription)
-    #expect(description.label == "p95 latency over the last seven days, in milliseconds")
+    #expect(description.label == nil)
     #expect(
       description.props["summary"]
         == .spans(["p95 latency over the last seven days, in milliseconds"])
@@ -269,22 +269,11 @@ struct `Motion kinds` {
   }
 
   @Test
-  func `a chart's fallback box holds its name and its summary at 80 columns`() {
+  func `a chart's fallback box holds its name at 80 columns`() {
     assertInlineSnapshot(of: drawnText(latency, columns: 80, rows: 3), as: .lines) {
       """
-      ┌╌ chart · p95 latency over the last seven days, in milliseconds ╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-      """
-    }
-  }
-
-  @Test
-  func `a chart's fallback box cuts its summary at 40 columns`() {
-    assertInlineSnapshot(of: drawnText(latency, columns: 40, rows: 3), as: .lines) {
-      """
-      ┌╌ chart · p95 latency over the last …╌┐
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ chart ╌┐
+      └╌╌╌╌╌╌╌╌╌┘
 
       """
     }

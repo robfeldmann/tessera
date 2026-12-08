@@ -24,8 +24,6 @@ import TesseraCore
   /// The muted text after the stack, which is also the group's accessible name.
   public var label: String?
 
-  package var descriptionLabel: String? { label }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

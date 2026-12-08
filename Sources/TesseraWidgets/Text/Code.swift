@@ -47,8 +47,6 @@ import TesseraCore
   /// Whether the overview strip shows above the lines.
   public var showsOverview = false
 
-  package var descriptionLabel: String? { path }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

@@ -46,8 +46,6 @@ import TesseraCore
   private let content: Content
   private let avatar: Avatar
 
-  package var descriptionLabel: String? { author }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {
       Slot("avatar", avatar)

@@ -109,8 +109,6 @@ import TesseraCore
 
   private let previewContent: Preview
 
-  package var descriptionLabel: String? { title?.plainText }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {
       Slot("preview", previewContent)

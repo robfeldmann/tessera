@@ -30,8 +30,6 @@ import TesseraCore
   /// Whether it is dimmed and cannot be chosen.
   public var isDisabled = false
 
-  package var descriptionLabel: String? { label.plainText }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

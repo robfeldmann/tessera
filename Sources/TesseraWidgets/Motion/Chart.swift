@@ -61,8 +61,6 @@ import TesseraCore
   /// A heatmap's month labels above its columns.
   public var cols: [ChartCol] = []
 
-  package var descriptionLabel: String? { summary?.plainText }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

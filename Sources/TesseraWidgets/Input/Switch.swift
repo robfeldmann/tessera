@@ -30,8 +30,6 @@ import TesseraCore
   /// Whether the switch is dimmed and inert, and why.
   public var disabled: Disabling?
 
-  package var descriptionLabel: String? { label }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

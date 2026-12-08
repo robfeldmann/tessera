@@ -15,6 +15,11 @@ import TesseraCore
 ///   [KindProp("title", \.title), KindProp("collapsed", \.isCollapsed)]
 /// }
 /// ```
+///
+/// The description's label, which is also the title of the fallback box, follows from the
+/// props' names: the text of the first prop named `title`, `head`, `label`, `name`, `path`
+/// or `tag`, in that order, that holds text. It is what tells two views of one kind apart,
+/// never the kind's content, and no kind chooses its own.
 package protocol KindView: DescribedView {
   /// The role of the kind's description: its Swift name with the leading capitals
   /// lowercased, such as `card` for `Card` or `progressView` for `ProgressView`.
@@ -25,16 +30,34 @@ package protocol KindView: DescribedView {
 
   /// The kind's props, in the order the reference lists them.
   static var props: [KindProp<Self>] { get }
-
-  /// The name a person reads for this view: the text of its title-like prop, such as a
-  /// card's title or a rule's label; `nil` when it has none. It is the description's label
-  /// and the title of the fallback box.
-  var descriptionLabel: String? { get }
 }
 
+/// The Swift names of the props that name a view, in the order a view's label is looked
+/// for: what a person reads to tell two views of one kind apart in a list of boxes.
+private let labelProps = ["title", "head", "label", "name", "path", "tag"]
+
 extension KindView {
-  /// No label.
-  package var descriptionLabel: String? { nil }
+  /// The name a person reads for this view, and the title of its fallback box: the text of
+  /// its first prop named, in this order, `title`, `head`, `label`, `name`, `path` or `tag`
+  /// that holds text; `nil` when it has none.
+  ///
+  /// A label tells two views of one kind apart, so it is never the kind's content: a
+  /// toast's or a segment's text, an avatar's initials, an image's alt text, a block's
+  /// command or a chart's summary is no label. A kind does not choose its label: it follows
+  /// from the names of its props.
+  package var descriptionLabel: String? {
+    for name in labelProps {
+      guard let prop = Self.props.first(where: { $0.name == name }) else {
+        continue
+      }
+      switch prop.value(self) {
+      case .string(let text): return text
+      case .spans(let spans): return spans.map(\.content).joined()
+      default: continue
+      }
+    }
+    return nil
+  }
 
   /// A description with the kind's role, its label, and every prop of ``props`` that holds
   /// a value.

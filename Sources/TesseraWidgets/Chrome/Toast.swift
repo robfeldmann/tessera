@@ -24,8 +24,6 @@ import TesseraCore
   /// How many milliseconds the toast stays at most.
   public var ttl: Int?
 
-  package var descriptionLabel: String? { text }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

@@ -56,8 +56,6 @@ import TesseraCore
   /// The icon buttons before the ×, in order.
   public var actions: [IconAct] = []
 
-  package var descriptionLabel: String? { name }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

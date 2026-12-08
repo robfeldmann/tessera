@@ -172,9 +172,9 @@ struct `Chrome kinds` {
   }
 
   @Test
-  func `a toast's text is its description's label and a prop`() throws {
+  func `a toast's text is a prop and not its description's label`() throws {
     let description = try #require(describedRoot(Toast("Saved")).viewDescription)
-    #expect(description.label == "Saved")
+    #expect(description.label == nil)
     #expect(description.props["text"] == .string("Saved"))
   }
 

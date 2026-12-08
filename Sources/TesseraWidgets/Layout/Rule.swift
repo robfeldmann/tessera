@@ -29,8 +29,6 @@ import TesseraCore
 
   private let end: End
 
-  package var descriptionLabel: String? { label?.plainText }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {
       Slot("end", end)

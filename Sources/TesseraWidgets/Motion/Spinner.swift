@@ -20,8 +20,6 @@ import TesseraCore
   /// The text after the indicator.
   public var label: Spans?
 
-  package var descriptionLabel: String? { label?.plainText }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }

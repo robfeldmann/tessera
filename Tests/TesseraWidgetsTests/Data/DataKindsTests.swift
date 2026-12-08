@@ -364,18 +364,20 @@ struct `Data kinds` {
   }
 
   @Test
-  func `the kinds with a name of their own use it as their description's label`() throws {
-    let labels: [(any View, String)] = [
+  func `the kinds with a name, a label, or a path use it as their description's label`()
+    throws
+  {
+    let labels: [(any View, String?)] = [
       (Attachment("report.pdf"), "report.pdf"),
-      (Avatar("Ada"), "Ada"),
+      (Avatar("Ada"), nil),
       (Avatars([AvatarsItem("Ada")], label: "1 reviewer"), "1 reviewer"),
-      (Image(blob: "0a1b", alt: "Build graph"), "Build graph"),
+      (Image(blob: "0a1b", alt: "Build graph"), nil),
       (Media("docs/diagram.png"), "docs/diagram.png"),
+      (Badge("beta"), nil),
     ]
     for (view, label) in labels {
       #expect(try describedRoot(view).viewDescription?.label == label)
     }
-    #expect(try describedRoot(Badge("beta")).viewDescription?.label == nil)
   }
 
   @Test

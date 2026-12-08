@@ -26,8 +26,6 @@ import TesseraCore
   /// together, as a before and after pair does.
   public var compare: String?
 
-  package var descriptionLabel: String? { path }
-
   public var body: some View {
     FallbackBox(Self.role, title: descriptionLabel) {}
   }
