@@ -8,6 +8,31 @@ group: fields
 milestone: 3
 cells: fallback
 described: true
+props:
+- anchor
+- buttons
+- clear
+- cursor
+- decor
+- ghost
+- icon
+- keys
+- lang
+- mode
+- mono
+- placeholder
+- prefix
+- prompt
+- readonly
+- reveal
+- secret
+- sendable
+- stepper
+- suffix
+- text
+- typeahead
+- unit
+- variant
 ---
 
 # Input

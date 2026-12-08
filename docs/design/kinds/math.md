@@ -8,6 +8,9 @@ group: images-and-stand-ins
 milestone: 5
 cells: fallback
 described: true
+props:
+- display
+- text
 ---
 
 # Math

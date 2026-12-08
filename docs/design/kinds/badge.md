@@ -8,6 +8,8 @@ group: text-and-marks
 milestone: 1
 cells: fallback
 described: true
+props:
+- text
 ---
 
 # Badge

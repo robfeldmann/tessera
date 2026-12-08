@@ -8,6 +8,12 @@ group: lists
 milestone: 2
 cells: fallback
 described: true
+props:
+- empty
+- filter
+- max
+- selected
+- virtual
 ---
 
 # List

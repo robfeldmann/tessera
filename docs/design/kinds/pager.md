@@ -8,6 +8,14 @@ group: lists
 milestone: 2
 cells: fallback
 described: true
+props:
+- label
+- loading
+- page
+- pages
+- size
+- total
+- variant
 ---
 
 # Pager

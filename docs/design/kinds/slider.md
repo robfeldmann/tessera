@@ -8,6 +8,17 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- disabled
+- format
+- label
+- max
+- min
+- step
+- ticks
+- unit
+- value
+- variant
 ---
 
 # Slider

@@ -8,6 +8,14 @@ group: text-and-marks
 milestone: 1
 cells: fallback
 described: true
+props:
+- blob
+- icon
+- seed
+- size
+- status
+- text
+- variant
 ---
 
 # Avatar

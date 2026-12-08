@@ -40,6 +40,7 @@ TITLE_RE = re.compile(r"^# (.+?)\s*$", re.MULTILINE)
 WIRE_RE = re.compile(r"[a-z]+")
 SWIFT_RE = re.compile(r"[A-Z][A-Za-z]*")
 GROUP_RE = re.compile(r"[a-z]+(-[a-z]+)*")
+PROP_RE = re.compile(r"[A-Za-z]+")
 
 HEADER = """---
 kind: reference
@@ -47,7 +48,7 @@ kind: reference
 
 # Kinds
 
-Every view kind of the reference has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. Each `wire` name is the kind's name in the TSP reference, and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
+Every view kind of the reference has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for, other than the common props every kind takes, which stay out unless the SDK or the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference, and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
 """
 
 
@@ -68,16 +69,35 @@ class Kind:
         return f"[`{self.wire}`](kinds/{self.path.name})"
 
 
-def parse_frontmatter(text: str) -> dict[str, str]:
+def parse_frontmatter(text: str) -> dict[str, str | list[str]]:
+    """The frontmatter's top-level fields: a scalar is its text, a list its items.
+
+    A list is a block of `- item` lines, which is the form `iwe normalize` writes, or an
+    empty flow list `[]`.
+    """
     match = FRONTMATTER_RE.match(text)
     if not match:
         return {}
-    fields: dict[str, str] = {}
+    fields: dict[str, str | list[str]] = {}
+    items: list[str] | None = None
     for line in match.group(1).splitlines():
+        if items is not None and line.startswith("- "):
+            items.append(line[2:].strip().strip("'\""))
+            continue
+        items = None
         key, separator, value = line.partition(":")
         if separator and not line.startswith((" ", "\t")):
-            fields[key.strip()] = value.strip().strip("'\"")
+            value = value.strip()
+            if value:
+                fields[key.strip()] = [] if value == "[]" else value.strip("'\"")
+            else:
+                items = fields[key.strip()] = []
     return fields
+
+
+def scalar(fields: dict[str, str | list[str]], key: str) -> str:
+    value = fields.get(key, "")
+    return value if isinstance(value, str) else ""
 
 
 def load_kinds() -> tuple[list[Kind], list[str]]:
@@ -95,28 +115,35 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
         if fields.get("kind") != "view" or not TITLE_RE.search(text):
             errors.append(f"{name}: needs `kind: view` frontmatter and a level-one title")
             continue
-        wire = fields.get("wire", "")
+        wire = scalar(fields, "wire")
         if not WIRE_RE.fullmatch(wire) or wire != path.stem:
             problems.append(f"wire must be the file name `{path.stem}`")
-        swift = fields.get("swift", "")
+        swift = scalar(fields, "swift")
         if not SWIFT_RE.fullmatch(swift):
             problems.append("swift must be a capitalised Swift type name")
-        page = fields.get("page", "")
+        page = scalar(fields, "page")
         if page not in PAGES:
             problems.append(f"page must be one of {', '.join(PAGES)}")
-        group = fields.get("group", "")
+        group = scalar(fields, "group")
         if not GROUP_RE.fullmatch(group):
             problems.append("group must be lowercase words joined by hyphens")
-        milestone = fields.get("milestone", "")
+        milestone = scalar(fields, "milestone")
         if not milestone.isdigit() or int(milestone) not in MILESTONES:
             problems.append(f"milestone must be one of {', '.join(map(str, MILESTONES))}")
-        cells = fields.get("cells", "")
+        cells = scalar(fields, "cells")
         if cells not in CELLS:
             problems.append(f"cells must be one of {', '.join(CELLS)}")
-        described = fields.get("described", "")
+        described = scalar(fields, "described")
         if described not in ("true", "false"):
             problems.append("described must be true or false")
-        status = fields.get("status", "")
+        props = fields.get("props")
+        if not isinstance(props, list):
+            problems.append("props must be a list of the reference's prop names")
+        elif not all(PROP_RE.fullmatch(prop) for prop in props):
+            problems.append("props must be names of letters only")
+        elif props != sorted(set(props)):
+            problems.append("props must be sorted and without repeats")
+        status = scalar(fields, "status")
         if status not in STATUSES:
             problems.append(f"status must be one of {', '.join(STATUSES)}")
         if problems:

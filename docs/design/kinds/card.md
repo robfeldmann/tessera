@@ -8,6 +8,19 @@ group: layout
 milestone: 1
 cells: fallback
 described: true
+props:
+- collapsed
+- collapsible
+- expansion
+- head
+- icon
+- inset
+- kind
+- meta
+- preview
+- selected
+- status
+- variant
 ---
 
 # Card

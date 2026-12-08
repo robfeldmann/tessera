@@ -8,6 +8,10 @@ group: images-and-stand-ins
 milestone: 5
 cells: fallback
 described: true
+props:
+- link
+- path
+- rev
 ---
 
 # Media

@@ -8,6 +8,12 @@ group: motion
 milestone: 4
 cells: fallback
 described: true
+props:
+- lines
+- rows
+- shape
+- tiles
+- variant
 ---
 
 # Skeleton

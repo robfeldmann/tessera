@@ -8,6 +8,19 @@ group: images-and-stand-ins
 milestone: 5
 cells: fallback
 described: true
+props:
+- actions
+- attrs
+- checked
+- class
+- disabled
+- hidden
+- hovercard
+- name
+- tag
+- text
+- type
+- value
 ---
 
 # El

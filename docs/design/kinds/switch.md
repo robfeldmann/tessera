@@ -8,6 +8,13 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- disabled
+- hint
+- label
+- labels
+- on
+- variant
 ---
 
 # Switch

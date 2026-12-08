@@ -8,6 +8,8 @@ group: data
 milestone: 2
 cells: fallback
 described: true
+props:
+- nodes
 ---
 
 # Tree

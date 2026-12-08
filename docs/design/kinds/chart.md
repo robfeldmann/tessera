@@ -8,6 +8,32 @@ group: data
 milestone: 4
 cells: fallback
 described: true
+props:
+- caption
+- cells
+- cols
+- frontier
+- kind
+- labels
+- last
+- marks
+- max
+- min
+- points
+- rows
+- selected
+- series
+- size
+- summary
+- tips
+- token
+- total
+- unit
+- xLabel
+- xLog
+- xUnit
+- yLabel
+- yUnit
 ---
 
 # Chart

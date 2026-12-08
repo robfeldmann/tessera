@@ -8,6 +8,8 @@ group: data
 milestone: 1
 cells: fallback
 described: true
+props:
+- items
 ---
 
 # Stats

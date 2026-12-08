@@ -8,6 +8,14 @@ group: images-and-stand-ins
 milestone: 5
 cells: fallback
 described: true
+props:
+- actions
+- alt
+- blob
+- builtin
+- h
+- path
+- w
 ---
 
 # Image

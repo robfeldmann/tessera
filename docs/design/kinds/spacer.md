@@ -8,6 +8,8 @@ group: layout
 milestone: 1
 cells: fallback
 described: true
+props:
+- size
 ---
 
 # SpacerView

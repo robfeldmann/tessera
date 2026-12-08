@@ -8,6 +8,15 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- age
+- cmd
+- cwd
+- exit
+- lens
+- line
+- state
+- took
 ---
 
 # Block

@@ -8,6 +8,17 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- actions
+- author
+- continued
+- pending
+- reactions
+- reveal
+- side
+- status
+- time
+- variant
 ---
 
 # Message

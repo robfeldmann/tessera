@@ -8,6 +8,18 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- active
+- align
+- caret
+- disabled
+- icon
+- items
+- open
+- size
+- text
+- trigger
+- variant
 ---
 
 # Menu

@@ -8,6 +8,18 @@ group: documents
 milestone: 5
 cells: fallback
 described: true
+props:
+- folds
+- lang
+- marks
+- numbers
+- nums
+- overview
+- path
+- preview
+- start
+- text
+- wrap
 ---
 
 # Code

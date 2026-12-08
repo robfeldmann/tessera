@@ -8,6 +8,21 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- agent
+- badges
+- collapsed
+- collapsible
+- depth
+- hovercard
+- model
+- name
+- retry
+- stats
+- status
+- task
+- thinking
+- tool
 ---
 
 # Agent

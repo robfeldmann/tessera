@@ -8,6 +8,21 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- active
+- cursor
+- disabled
+- empty
+- label
+- open
+- options
+- placeholder
+- query
+- search
+- size
+- total
+- value
+- variant
 ---
 
 # Select

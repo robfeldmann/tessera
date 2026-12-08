@@ -8,6 +8,16 @@ group: fields
 milestone: 3
 cells: fallback
 described: true
+props:
+- cursor
+- disabled
+- group
+- hint
+- length
+- mask
+- state
+- text
+- variant
 ---
 
 # Otp

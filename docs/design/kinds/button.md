@@ -8,6 +8,16 @@ group: input
 milestone: 2
 cells: fallback
 described: true
+props:
+- actions
+- busy
+- disabled
+- icon
+- keys
+- on
+- size
+- text
+- variant
 ---
 
 # Button

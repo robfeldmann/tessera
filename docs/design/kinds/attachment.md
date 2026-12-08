@@ -8,6 +8,20 @@ group: images-and-stand-ins
 milestone: 5
 cells: fallback
 described: true
+props:
+- actions
+- blob
+- error
+- ext
+- meta
+- mime
+- name
+- path
+- progress
+- removable
+- size
+- state
+- variant
 ---
 
 # Attachment

@@ -30,6 +30,9 @@ PAGE = textwrap.dedent(
     milestone: 1
     cells: fallback
     described: false
+    props:
+    - grow
+    - wrap
     ---
 
     # Col
@@ -151,6 +154,39 @@ class KindsPageTests(unittest.TestCase):
         code, _, err = self.run_main("--check")
         self.assertEqual(code, 1)
         self.assertIn("cells must be one of", err)
+
+    def test_a_page_without_props_is_refused(self) -> None:
+        self.edit_page("props:\n- grow\n- wrap\n", "")
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("props must be a list", err)
+
+    def test_props_that_are_not_a_list_are_refused(self) -> None:
+        self.edit_page("props:\n- grow\n- wrap\n", "props: grow\n")
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("props must be a list", err)
+
+    def test_props_out_of_order_or_repeated_are_refused(self) -> None:
+        for props in ("- wrap\n- grow\n", "- grow\n- grow\n- wrap\n"):
+            with self.subTest(props=props):
+                self.edit_page("- grow\n- wrap\n", props)
+                code, _, err = self.run_main("--check")
+                self.assertEqual(code, 1)
+                self.assertIn("props must be sorted and without repeats", err)
+                self.edit_page(props, "- grow\n- wrap\n")
+
+    def test_a_prop_name_that_is_not_letters_is_refused(self) -> None:
+        self.edit_page("- wrap", "- wrap-up")
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("props must be names of letters only", err)
+
+    def test_a_kind_with_no_props_lists_none(self) -> None:
+        self.edit_page("props:\n- grow\n- wrap\n", "props: []\n")
+        self.run_main()
+        code, _, _ = self.run_main("--check")
+        self.assertEqual(code, 0)
 
     def test_a_swift_name_shared_by_two_kinds_is_refused(self) -> None:
         (self.pages / "row.md").write_text(PAGE.replace("wire: col", "wire: row"), encoding="utf-8")

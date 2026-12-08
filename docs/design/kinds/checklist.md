@@ -8,6 +8,10 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- mode
+- note
+- phases
 ---
 
 # Checklist

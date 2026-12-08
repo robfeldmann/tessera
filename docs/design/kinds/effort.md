@@ -8,6 +8,8 @@ group: motion
 milestone: 4
 cells: fallback
 described: true
+props:
+- level
 ---
 
 # Effort

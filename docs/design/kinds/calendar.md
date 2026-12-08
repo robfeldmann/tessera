@@ -8,6 +8,20 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- cursor
+- marks
+- max
+- min
+- month
+- note
+- preset
+- presets
+- range
+- today
+- value
+- variant
+- weekStart
 ---
 
 # CalendarView

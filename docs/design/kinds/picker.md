@@ -8,6 +8,42 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- actions
+- anchor
+- columns
+- completion
+- confirm
+- current
+- cursor
+- empty
+- flow
+- focus
+- hits
+- icon
+- items
+- itemsAdd
+- itemsDel
+- layout
+- message
+- modal
+- noun
+- order
+- placeholder
+- preview
+- query
+- scope
+- scopes
+- search
+- selected
+- size
+- state
+- strip
+- subtitle
+- tab
+- tabs
+- title
+- total
 ---
 
 # Picker

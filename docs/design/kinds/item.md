@@ -8,6 +8,14 @@ group: lists
 milestone: 2
 cells: fallback
 described: true
+props:
+- actions
+- detail
+- disabled
+- hint
+- icon
+- label
+- value
 ---
 
 # Item

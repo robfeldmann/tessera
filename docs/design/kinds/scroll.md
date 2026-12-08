@@ -8,6 +8,13 @@ group: panes
 milestone: 4
 cells: fallback
 described: true
+props:
+- bar
+- gap
+- noun
+- pinned
+- stick
+- variant
 ---
 
 # Scroll

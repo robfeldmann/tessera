@@ -8,6 +8,12 @@ group: layout
 milestone: 1
 cells: drawn
 described: true
+props:
+- align
+- gap
+- hidden
+- justify
+- wrap
 ---
 
 # Row

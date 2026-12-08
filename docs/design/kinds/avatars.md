@@ -8,6 +8,11 @@ group: text-and-marks
 milestone: 1
 cells: fallback
 described: true
+props:
+- items
+- label
+- max
+- size
 ---
 
 # Avatars

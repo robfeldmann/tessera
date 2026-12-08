@@ -8,6 +8,12 @@ group: chrome
 milestone: 3
 cells: fallback
 described: true
+props:
+- action
+- label
+- sub
+- text
+- ttl
 ---
 
 # Toast

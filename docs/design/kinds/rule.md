@@ -8,6 +8,11 @@ group: layout
 milestone: 1
 cells: fallback
 described: true
+props:
+- icon
+- label
+- time
+- variant
 ---
 
 # Rule

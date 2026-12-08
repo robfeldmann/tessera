@@ -8,6 +8,13 @@ group: panes
 milestone: 4
 cells: fallback
 described: true
+props:
+- active
+- dir
+- h
+- min
+- sizes
+- variant
 ---
 
 # Split

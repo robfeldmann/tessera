@@ -8,6 +8,12 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- error
+- frames
+- lang
+- selected
+- variant
 ---
 
 # Stacktrace

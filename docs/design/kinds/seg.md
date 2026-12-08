@@ -8,6 +8,13 @@ group: chrome
 milestone: 1
 cells: fallback
 described: true
+props:
+- actions
+- icon
+- priority
+- side
+- spans
+- text
 ---
 
 # Seg

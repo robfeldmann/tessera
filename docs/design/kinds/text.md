@@ -8,6 +8,18 @@ group: text-and-marks
 milestone: 1
 cells: fallback
 described: true
+props:
+- actions
+- cite
+- hidden
+- lines
+- measure
+- sources
+- spans
+- spend
+- text
+- truncate
+- wrap
 ---
 
 # Text

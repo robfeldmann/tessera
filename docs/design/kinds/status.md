@@ -8,6 +8,8 @@ group: chrome
 milestone: 1
 cells: fallback
 described: true
+props:
+- transparent
 ---
 
 # Status

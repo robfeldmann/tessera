@@ -8,6 +8,11 @@ group: data
 milestone: 4
 cells: fallback
 described: true
+props:
+- h
+- index
+- loop
+- variant
 ---
 
 # Carousel

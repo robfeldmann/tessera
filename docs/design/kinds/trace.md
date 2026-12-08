@@ -8,6 +8,17 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- age
+- icon
+- lines
+- open
+- sources
+- status
+- summary
+- title
+- took
+- variant
 ---
 
 # Trace

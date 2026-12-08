@@ -8,6 +8,18 @@ group: data
 milestone: 2
 cells: fallback
 described: true
+props:
+- bar
+- cols
+- empty
+- hint
+- multi
+- picked
+- rows
+- selectable
+- selected
+- sort
+- variant
 ---
 
 # Table

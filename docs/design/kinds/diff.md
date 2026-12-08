@@ -8,6 +8,12 @@ group: documents
 milestone: 5
 cells: fallback
 described: true
+props:
+- hunks
+- lang
+- mode
+- path
+- text
 ---
 
 # Diff

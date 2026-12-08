@@ -5,7 +5,7 @@ description:
 maxDepth: 5
 frontmatter:
   type: object
-  required: [kind, status, wire, swift, page, group, milestone, cells, described]
+  required: [kind, status, wire, swift, page, group, milestone, cells, described, props]
   properties:
     kind: { const: view }
     status:
@@ -42,3 +42,12 @@ frontmatter:
     described:
       type: boolean
       description: Whether the kind gives a description to the emitter.
+    props:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        pattern: "^[A-Za-z]+$"
+      description:
+        The reference's props for the kind, sorted. A test fails when one has no row in
+        the kind's table and is not left out there.

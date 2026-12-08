@@ -8,6 +8,19 @@ group: choices
 milestone: 3
 cells: fallback
 described: true
+props:
+- cursor
+- marks
+- max
+- min
+- month
+- note
+- open
+- placeholder
+- range
+- today
+- value
+- weekStart
 ---
 
 # DateView

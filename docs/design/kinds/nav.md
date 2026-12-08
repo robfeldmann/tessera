@@ -8,6 +8,11 @@ group: lists
 milestone: 2
 cells: fallback
 described: true
+props:
+- active
+- items
+- open
+- variant
 ---
 
 # Nav

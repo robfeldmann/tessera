@@ -8,6 +8,13 @@ group: work
 milestone: 5
 cells: fallback
 described: true
+props:
+- answers
+- hint
+- items
+- step
+- submit
+- variant
 ---
 
 # Questions

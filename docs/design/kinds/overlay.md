@@ -8,6 +8,15 @@ group: chrome
 milestone: 3
 cells: fallback
 described: true
+props:
+- anchor
+- head
+- icon
+- meta
+- modal
+- side
+- size
+- variant
 ---
 
 # Overlay

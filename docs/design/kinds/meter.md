@@ -8,6 +8,16 @@ group: data
 milestone: 1
 cells: fallback
 described: true
+props:
+- label
+- marks
+- parts
+- size
+- steps
+- style
+- thresholds
+- total
+- value
 ---
 
 # Meter

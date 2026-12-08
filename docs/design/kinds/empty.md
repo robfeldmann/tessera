@@ -8,6 +8,13 @@ group: layout
 milestone: 1
 cells: fallback
 described: true
+props:
+- frame
+- icon
+- over
+- text
+- title
+- variant
 ---
 
 # Empty

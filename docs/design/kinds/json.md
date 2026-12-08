@@ -8,6 +8,9 @@ group: documents
 milestone: 5
 cells: fallback
 described: true
+props:
+- open
+- value
 ---
 
 # JSON
