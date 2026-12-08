@@ -7,7 +7,7 @@ page: El
 group: images-and-stand-ins
 milestone: 5
 cells: fallback
-described: false
+described: true
 ---
 
 # El
