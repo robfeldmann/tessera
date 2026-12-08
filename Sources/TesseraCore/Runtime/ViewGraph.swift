@@ -433,9 +433,10 @@ extension ViewGraph {
     return true
   }
 
-  /// Keeps the node props given to `view` from reaching `children` when the walk makes a
-  /// node of `view` and goes on into them: the content of a slot, and the views a described
-  /// stack arranges, as ``NodeProps`` says.
+  /// Keeps the node props given to `view`, and their entry among the environment
+  /// overrides, from reaching `children` when the walk makes a node of `view` and goes on
+  /// into them: the content of a slot, and the views a described stack arranges, as
+  /// ``NodeProps`` says.
   private func endNodeProps(
     below view: any View,
     in environment: EnvironmentValues,
@@ -447,6 +448,9 @@ extension ViewGraph {
     }
     for index in children.indices {
       children[index].environment.nodeProps = nil
+      children[index].environmentOverrides.removeAll {
+        $0 == EnvironmentValues.nodePropsOverrideName
+      }
     }
   }
 

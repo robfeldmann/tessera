@@ -203,6 +203,24 @@ struct CommonPropsTests {
   }
 
   @Test
+  func `only the kind's own node records the common props among its overrides`() {
+    let graph = ViewGraph(
+      root: { Card("Deploys") { Rule("today") }.tone(.warning) },
+      size: TerminalSize(columns: 40, rows: 6)
+    )
+    graph.layoutIfNeeded()
+    let overrides = graph.diagnostics.nodes.compactMap { node in
+      node.viewDescription.flatMap { description in
+        ["card", "rule"].contains(description.role)
+          ? "\(description.role): \(node.environmentOverrides)" : nil
+      }
+    }
+    #expect(
+      overrides == [#"card: ["\\EnvironmentValues.nodeProps"]"#, #"rule: ["stackAxis"]"#]
+    )
+  }
+
+  @Test
   func `the common props table covers the reference's and states each prop`() {
     let listed = Set(
       commonPropsTable.flatMap(\.references).map { String($0.prefix { $0 != "." }) }

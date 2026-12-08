@@ -44,7 +44,7 @@ package struct _ViewChild {
   package let slot: _ViewSlot
   package let view: any View
   package var environment: EnvironmentValues
-  package let environmentOverrides: [String]
+  package var environmentOverrides: [String]
 
   package init<Content: View>(
     slot: _ViewSlot,

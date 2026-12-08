@@ -74,32 +74,81 @@ extension EnvironmentValues {
   }
 }
 
-/// Sets props of ``CommonProps`` for the view it holds.
+/// Sets one prop of ``CommonProps`` for the view it holds: to `value`, or, when `value` is
+/// `nil`, back to none unless the modifier leaves an unset prop as it was.
 private struct _CommonPropsModifier<Content: View, Value: Hashable>:
-  View, _StructuralView
+  View, _EquatableEnvironmentModifier
 {
   typealias Body = Never
 
   let content: Content
-  let values: [WritableKeyPath<CommonProps, Value?>: Value?]
+  let keyPath: WritableKeyPath<CommonProps, Value?>
+  let value: Value?
+  let keepsUnset: Bool
+
+  var environmentOverrideKeyPath: AnyKeyPath {
+    keyPath
+  }
+
+  func _hasSameEnvironmentOverride(as other: any _EquatableEnvironmentModifier) -> Bool {
+    keyPath == other.environmentOverrideKeyPath
+      && other._isEnvironmentOverrideValueEqual(to: value)
+  }
+
+  func _isEnvironmentOverrideValueEqual(to other: Any) -> Bool {
+    guard let other = other as? Value? else {
+      return false
+    }
+    return value == other
+  }
 
   func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [String],
     _ visit: (_ViewChild) -> Void
   ) {
-    var props = environment.commonProps
-    for (keyPath, value) in values {
-      props[keyPath: keyPath] = value
+    _visitChildren(
+      in: environment,
+      environmentOverrides: environmentOverrides,
+      reusing: nil,
+      visit
+    )
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [String],
+    reusing resolvedEnvironment: EnvironmentValues?,
+    _ visit: (_ViewChild) -> Void
+  ) {
+    guard value != nil || !keepsUnset else {
+      visit(
+        _ViewChild(
+          slot: .index(0),
+          view: content,
+          environment: environment,
+          environmentOverrides: environmentOverrides
+        )
+      )
+      return
     }
-    var resolved = environment
-    resolved.nodeProps = props == CommonProps() ? nil : props
+    let childEnvironment: EnvironmentValues
+    if let resolvedEnvironment {
+      childEnvironment = resolvedEnvironment
+    } else {
+      var props = environment.commonProps
+      props[keyPath: keyPath] = value
+      var resolved = environment
+      resolved.nodeProps = props == CommonProps() ? nil : props
+      childEnvironment = resolved
+    }
     visit(
       _ViewChild(
         slot: .index(0),
         view: content,
-        environment: resolved,
-        environmentOverrides: environmentOverrides + ["\\EnvironmentValues.commonProps"]
+        environment: childEnvironment,
+        environmentOverrides: environmentOverrides
+          + [EnvironmentValues.nodePropsOverrideName]
       )
     )
   }
@@ -107,65 +156,72 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
 extension View {
   private func setting<Value: Hashable>(
-    _ values: [WritableKeyPath<CommonProps, Value?>: Value?]
-  ) -> some View {
-    _CommonPropsModifier(content: self, values: values)
+    _ keyPath: WritableKeyPath<CommonProps, Value?>,
+    _ value: Value?,
+    keepsUnset: Bool = false
+  ) -> _CommonPropsModifier<Self, Value> {
+    _CommonPropsModifier(
+      content: self,
+      keyPath: keyPath,
+      value: value,
+      keepsUnset: keepsUnset
+    )
   }
 
   /// This view with `role`, a name of the program's own for its style sheet. Use names
   /// under the program's id, such as `myplugin.row`.
   @_spi(Kinds)
   public func role(_ role: String) -> some View {
-    setting([\.role: role])
+    setting(\.role, role)
   }
 
   /// This view with its chrome in `tone`'s color, or the default's when `tone` is `nil`.
   @_spi(Kinds)
   public func tone(_ tone: Tone?) -> some View {
-    setting([\.tone: tone])
+    setting(\.tone, tone)
   }
 
   /// This view with `mark` drawn over it for a drag in progress, or none when `mark` is
   /// `nil`.
   @_spi(Kinds)
   public func mark(_ mark: Mark?) -> some View {
-    setting([\.mark: mark])
+    setting(\.mark, mark)
   }
 
   /// This view with `text` as its tooltip.
   @_spi(Kinds)
   public func help(_ text: String) -> some View {
-    setting([\.help: text])
+    setting(\.help, text)
   }
 
   /// This view with `label` as its accessible name, for a view that shows no text.
   @_spi(Kinds)
   public func accessibilityLabel(_ label: String) -> some View {
-    setting([\.accessibilityLabel: label])
+    setting(\.accessibilityLabel, label)
   }
 
   /// This view linked to `link`, which opening or copying the view uses.
   @_spi(Kinds)
   public func link(_ link: String) -> some View {
-    setting([\.link: link])
+    setting(\.link, link)
   }
 
   /// This view taking `grow` shares of the free space along its row or column.
   @_spi(Kinds)
   public func grow(_ grow: Double = 1) -> some View {
-    setting([\.grow: grow])
+    setting(\.grow, grow)
   }
 
   /// This view giving up `shrink` shares of the space its row or column lacks.
   @_spi(Kinds)
   public func shrink(_ shrink: Double = 1) -> some View {
-    setting([\.shrink: shrink])
+    setting(\.shrink, shrink)
   }
 
   /// This view's size along its row or column before it grows or shrinks.
   @_spi(Kinds)
   public func basis(_ basis: Basis) -> some View {
-    setting([\.basis: basis])
+    setting(\.basis, basis)
   }
 
   /// This view's least and greatest sizes; a greatest height also clips it. A bound not
@@ -177,10 +233,9 @@ extension View {
     maxWidth: Extent? = nil,
     maxHeight: Extent? = nil
   ) -> some View {
-    let bounds: [WritableKeyPath<CommonProps, Extent?>: Extent?] = [
-      \.minWidth: minWidth, \.minHeight: minHeight,
-      \.maxWidth: maxWidth, \.maxHeight: maxHeight,
-    ]
-    return setting(bounds.filter { $0.value != nil })
+    setting(\.minWidth, minWidth, keepsUnset: true)
+      .setting(\.minHeight, minHeight, keepsUnset: true)
+      .setting(\.maxWidth, maxWidth, keepsUnset: true)
+      .setting(\.maxHeight, maxHeight, keepsUnset: true)
   }
 }
