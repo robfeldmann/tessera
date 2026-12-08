@@ -44,6 +44,25 @@ private struct SizedLeaf: LeafView, Equatable {
   }
 }
 
+/// A leaf that fills any width it is offered, as a `ScrollView` does, with a small ideal.
+private struct FillingLeaf: LeafView, Equatable {
+  let idealColumns: Int
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? idealColumns, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {}
+}
+
 private struct LeadingLayout: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     subviews.reduce(into: TerminalSize(columns: 0, rows: 0)) { size, subview in
@@ -162,6 +181,42 @@ private struct StackFrameCase: Sendable {
     ]
   ),
   StackFrameCase(
+    name: "priority reserves lower minimums",
+    expected: [
+      Rect(column: 0, row: 0, columns: 4, rows: 1),
+      Rect(column: 4, row: 0, columns: 2, rows: 1),
+    ]
+  ),
+  StackFrameCase(
+    name: "natural widths 7 and 3 offered 10 take 7 and 3",
+    expected: [
+      Rect(column: 0, row: 0, columns: 7, rows: 1),
+      Rect(column: 7, row: 0, columns: 3, rows: 1),
+    ]
+  ),
+  StackFrameCase(
+    name: "least flexible first takes the remainder",
+    expected: [
+      Rect(column: 0, row: 0, columns: 5, rows: 1),
+      Rect(column: 5, row: 0, columns: 4, rows: 1),
+      Rect(column: 9, row: 0, columns: 2, rows: 1),
+    ]
+  ),
+  StackFrameCase(
+    name: "a tier keeps the minimums of its unmeasured children",
+    expected: [
+      Rect(column: 0, row: 0, columns: 5, rows: 1),
+      Rect(column: 5, row: 0, columns: 3, rows: 1),
+    ]
+  ),
+  StackFrameCase(
+    name: "the less flexible child takes the extra cell",
+    expected: [
+      Rect(column: 0, row: 0, columns: 5, rows: 1),
+      Rect(column: 5, row: 0, columns: 6, rows: 1),
+    ]
+  ),
+  StackFrameCase(
     name: "spacer minimum and fill",
     expected: [
       Rect(column: 0, row: 0, columns: 2, rows: 1),
@@ -212,6 +267,43 @@ private func `HStack frame tables preserve main axis distribution`(
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 8, idealRows: 1)
       }
     }
+  case "priority reserves lower minimums":
+    graph = laidOut(size: TerminalSize(columns: 6, rows: 4)) {
+      HStack {
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 8, idealRows: 1)
+          .layoutPriority(1)
+        SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 4, idealRows: 1)
+      }
+    }
+  case "natural widths 7 and 3 offered 10 take 7 and 3":
+    graph = laidOut(size: TerminalSize(columns: 10, rows: 4)) {
+      HStack {
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 7, idealRows: 1)
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 3, idealRows: 1)
+      }
+    }
+  case "least flexible first takes the remainder":
+    graph = laidOut(size: TerminalSize(columns: 11, rows: 4)) {
+      HStack {
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 2, idealRows: 1)
+      }
+    }
+  case "a tier keeps the minimums of its unmeasured children":
+    graph = laidOut(size: TerminalSize(columns: 8, rows: 4)) {
+      HStack {
+        SizedLeaf(minimumColumns: 5, minimumRows: 1, idealColumns: 12, idealRows: 1)
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 5, idealRows: 1)
+      }
+    }
+  case "the less flexible child takes the extra cell":
+    graph = laidOut(size: TerminalSize(columns: 11, rows: 4)) {
+      HStack {
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
+        SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 9, idealRows: 1)
+      }
+    }
   case "spacer minimum and fill":
     graph = laidOut(size: TerminalSize(columns: 14, rows: 4)) {
       HStack(spacing: 1) {
@@ -237,6 +329,62 @@ private func `HStack frame tables preserve main axis distribution`(
     actual = sizedFrames(in: graph)
   }
   #expect(actual == fixture.expected)
+}
+
+@Test
+func `a priority Spacer leaves its lower tier neighbours on screen`() {
+  let graph = laidOut(size: TerminalSize(columns: 9, rows: 4)) {
+    HStack {
+      rigid(1, 1)
+      Spacer().layoutPriority(1)
+      rigid(1, 1)
+      Spacer()
+      rigid(1, 1)
+    }
+  }
+
+  #expect(
+    sizedFrames(in: graph) == [
+      Rect(column: 0, row: 0, columns: 1, rows: 1),
+      Rect(column: 7, row: 0, columns: 1, rows: 1),
+      Rect(column: 8, row: 0, columns: 1, rows: 1),
+    ])
+  #expect(
+    frames(of: Spacer.self, in: graph) == [
+      Rect(column: 1, row: 0, columns: 6, rows: 0),
+      Rect(column: 8, row: 0, columns: 0, rows: 0),
+    ])
+}
+
+@Test
+func `a Spacer leaves a later Spacer its minimum length`() {
+  let graph = laidOut(size: TerminalSize(columns: 6, rows: 4)) {
+    HStack {
+      Spacer()
+      Spacer(minLength: 5)
+    }
+  }
+
+  #expect(
+    frames(of: Spacer.self, in: graph) == [
+      Rect(column: 0, row: 0, columns: 1, rows: 0),
+      Rect(column: 1, row: 0, columns: 5, rows: 0),
+    ])
+}
+
+@Test
+func `a filling child takes what a bounded child leaves`() {
+  let graph = laidOut(size: TerminalSize(columns: 10, rows: 4)) {
+    HStack {
+      SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 3, idealRows: 1)
+      FillingLeaf(idealColumns: 2)
+    }
+  }
+
+  #expect(sizedFrames(in: graph) == [Rect(column: 0, row: 0, columns: 3, rows: 1)])
+  #expect(
+    frames(of: FillingLeaf.self, in: graph)
+      == [Rect(column: 3, row: 0, columns: 7, rows: 1)])
 }
 
 @Test
