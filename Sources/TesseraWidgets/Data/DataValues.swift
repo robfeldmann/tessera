@@ -233,12 +233,6 @@ import TesseraCore
 
 /// An item of a tree, with the items nested under it.
 @_spi(Kinds) public struct TreeNode: Equatable, PropValue, Sendable {
-  /// Whether an item shows its children, as it was asked.
-  private enum Fold: Equatable, Sendable {
-    case closed
-    case open
-  }
-
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["children", "icon", "id", "label", "open"] }
@@ -254,19 +248,15 @@ import TesseraCore
 
   /// Whether `children` is described even when it is empty.
   private let sendsChildren: Bool
-  /// Whether its children show.
-  private var fold: Fold?
+  /// Whether its children show, as it was asked; by default a parent shows them folded.
+  private var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
       "id": .string(id), "label": label.descriptionValue,
     ]
     fields["icon"] = icon?.descriptionValue
-    switch fold {
-    case .closed: fields["open"] = .bool(false)
-    case .open: fields["open"] = .bool(true)
-    case nil: break
-    }
+    fields["open"] = isOpen.map(DescriptionValue.bool)
     if sendsChildren || !children.isEmpty {
       fields["children"] = children.descriptionValue
     }
@@ -303,7 +293,7 @@ import TesseraCore
   /// default a parent shows them folded.
   public func open(_ open: Bool = true) -> Self {
     var copy = self
-    copy.fold = open ? .open : .closed
+    copy.isOpen = open
     return copy
   }
 }
@@ -518,10 +508,10 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     case text(Spans, dot: Tone?, icon: IconName?, tone: Tone?, help: String?)
   }
 
-  package static var propKinds: PropKinds { [.record, .spans] }
+  package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
-    ["badge", "button", "dot", "help", "icon", "meter", "spark", "text", "tone"]
+    ["badge", "button", "meter", "plain", "spark", "text"]
   }
 
   private let content: Content
@@ -548,7 +538,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
       fields["help"] = help.map(DescriptionValue.string)
       return .record(["meter": .record(fields)])
     case .plain(let spans):
-      return spans.descriptionValue
+      return .record(["plain": spans.descriptionValue])
     case .spark(let values, let tone, let min, let max, let help):
       var fields: [String: DescriptionValue] = ["values": values.descriptionValue]
       fields["tone"] = tone?.descriptionValue
@@ -562,7 +552,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
       fields["icon"] = icon?.descriptionValue
       fields["tone"] = tone?.descriptionValue
       fields["help"] = help.map(DescriptionValue.string)
-      return .record(fields)
+      return .record(["text": .record(fields)])
     }
   }
 
@@ -649,9 +639,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
 @_spi(Kinds) public struct TableRow: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> {
-    ["cells", "disabled", "disabledReason", "help", "id", "menu"]
-  }
+  package static var fields: Set<String> { ["cells", "disabled", "help", "id", "menu"] }
 
   /// The row's identity, which its events name.
   public let id: String
@@ -661,11 +649,9 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   public let help: String?
   /// The right-click actions.
   public let menu: [Act]
-  /// Whether the row is dimmed and inert.
-  public private(set) var disabled = false
-  /// Why it is, shown as its tooltip in place of `help`; it describes in place of the
-  /// flag.
-  public private(set) var disabledReason: String?
+  /// Whether the row is dimmed and inert, and why; a reason shows as its tooltip in place
+  /// of `help`.
+  public private(set) var disabled: Disabling?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -676,11 +662,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     if !menu.isEmpty {
       fields["menu"] = menu.descriptionValue
     }
-    if let disabledReason {
-      fields["disabledReason"] = .string(disabledReason)
-    } else if disabled {
-      fields["disabled"] = .bool(true)
-    }
+    fields["disabled"] = disabled?.descriptionValue
     return .record(fields)
   }
 
@@ -704,16 +686,14 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
-    copy.disabled = disabled
-    copy.disabledReason = nil
+    copy.disabled = disabled ? .yes : nil
     return copy
   }
 
   /// This row disabled, with `reason` as its tooltip in place of its `help`.
   public func disabled(reason: String) -> Self {
     var copy = self
-    copy.disabled = true
-    copy.disabledReason = reason
+    copy.disabled = .reason(reason)
     return copy
   }
 }

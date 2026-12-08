@@ -170,7 +170,7 @@ private let table: [KindTableRow] = [
         fields: ["<n>": "single", "{ lo, hi }": "range"]
       ),
       TableProp(
-        "min, max",
+        ["min", "max"],
         "bounds",
         .record,
         fields: ["min": "lowerBound", "max": "upperBound"]
@@ -237,8 +237,14 @@ private let table: [KindTableRow] = [
     props: [
       TableProp("label", "label", .spans),
       TableProp("hint", "hint", .spans),
-      TableProp("error", "error", [.bool, .spans]),
-      TableProp("warning", "warning", [.bool, .spans]),
+      TableProp(
+        "error", "error", [.name, .record], names: ["true": "flag"],
+        fields: ["<text>": "message"]
+      ),
+      TableProp(
+        "warning", "warning", [.name, .record], names: ["true": "flag"],
+        fields: ["<text>": "message"]
+      ),
       TableProp("required", "required", .bool),
       TableProp(
         "labelWidth", "labelWidth", .record, fields: SharedSpellings.extentFields),
@@ -256,8 +262,8 @@ private let icon = TableProp(
   fields: SharedSpellings.iconFields
 )
 
-/// A disabled prop: a flag, or the reason as text.
-private let disabled = TableProp("disabled", "disabled", [.bool, .string])
+/// A disabled prop: a flag, or the reason.
+private let disabled = SharedSpellings.disabled
 
 /// The decorations of an editor's or an input's text.
 private let decor = TableProp(

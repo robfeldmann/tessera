@@ -205,7 +205,7 @@ struct CommonPropsTests {
   @Test
   func `the common props table covers the reference's and states each prop`() {
     let listed = Set(
-      commonPropsTable.map { String($0.reference.prefix { $0 != "." }) }
+      commonPropsTable.flatMap(\.references).map { String($0.prefix { $0 != "." }) }
     )
     #expect(listed.isDisjoint(with: commonPropsElsewhere.keys))
     #expect(listed.union(commonPropsElsewhere.keys) == referenceCommonProps)

@@ -51,3 +51,13 @@ extension Spans: SpansConvertible {
 @_spi(Kinds) extension Array: SpansConvertible where Element == TextSpan {
   @_spi(Kinds) public var spans: Spans { Spans(self) }
 }
+
+/// How a styled range of text moves.
+@_spi(Kinds) public enum SpanEffect: NamedOption {
+  /// No effect.
+  case none
+  /// The range fades in and out.
+  case pulse
+  /// A highlight sweeps across the characters.
+  case shimmer
+}

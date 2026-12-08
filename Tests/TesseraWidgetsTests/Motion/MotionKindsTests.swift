@@ -20,7 +20,7 @@ private let table: [KindTableRow] = [
     "shimmer",
     Shimmer.self,
     props: [
-      TableProp("text", "text", .spans),
+      TableProp(["text", "spans"], "text", .spans),
       TableProp("mode", "mode", .name, names: spelled("classic", "kitt")),
       TableProp("palette", "palette", .record, fields: spelled("high", "low", "mid")),
     ]
@@ -99,7 +99,7 @@ private let table: [KindTableRow] = [
     Chart.self,
     props: [
       TableProp(
-        "kind",
+        ["kind", "series", "cells"],
         "data",
         .record,
         fields: [

@@ -13,7 +13,7 @@ import TesseraCore
       KindProp("label", \.label),
       KindProp("hint", \.hint),
       KindProp("labels", \.labels),
-      KindProp("disabled", \.disabledState),
+      KindProp("disabled", \.disabled),
     ]
   }
 
@@ -28,7 +28,7 @@ import TesseraCore
   /// The texts of the segment look, off first.
   public var labels: SwitchLabels?
   /// Whether the switch is dimmed and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
 
   package var descriptionLabel: String? { label }
 
@@ -59,11 +59,11 @@ import TesseraCore
 
   /// This switch dimmed and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This switch dimmed and inert, with `reason` as its tooltip.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 }

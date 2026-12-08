@@ -147,27 +147,6 @@ import TesseraCore
 
 // MARK: - Unions
 
-/// How a menu, a menu row, a picker item, a scope or an action is disabled.
-@_spi(Kinds) public enum Disabling: Hashable, PropValue, Sendable {
-  /// Dimmed and inert, with this reason as its tooltip.
-  case reason(String)
-  /// Dimmed and inert.
-  case yes
-
-  package static var propKinds: PropKinds { [.name, .record] }
-
-  package static var names: Set<String> { ["yes"] }
-
-  package static var fields: Set<String> { ["reason"] }
-
-  package var descriptionValue: DescriptionValue {
-    switch self {
-    case .reason(let reason): .record(["reason": .string(reason)])
-    case .yes: .name("yes")
-    }
-  }
-}
-
 /// A count or a note written as a number or as text.
 @_spi(Kinds) public enum TextOrNumber: Hashable, PropValue, Sendable {
   /// A number.
@@ -429,13 +408,14 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     /// A section's title.
     case header(String)
     /// A row with its fields.
-    case row(Act, Row)
+    case row(Row)
     /// A line between groups of rows.
     case separator
   }
 
-  /// A row's fields other than its act.
+  /// A row's fields.
   private struct Row: Hashable, Sendable {
+    var act: Act
     var checked: Bool?  // swiftlint:disable:this discouraged_optional_boolean
     var danger = false
     var detail: String?
@@ -466,8 +446,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
       return .record(["header": .string(title)])
     case .separator:
       return .name("separator")
-    case .row(let act, let row):
-      var fields: [String: DescriptionValue] = ["act": act.descriptionValue]
+    case .row(let row):
+      var fields: [String: DescriptionValue] = ["act": row.act.descriptionValue]
       fields["label"] = row.label.map(DescriptionValue.string)
       fields["icon"] = row.icon?.descriptionValue
       if !row.keys.isEmpty {
@@ -495,7 +475,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// A row that runs `act`, labeled `label` (by default from the act) and led by `icon`.
   public init(_ act: Act, label: String? = nil, icon: IconName? = nil) {
-    entry = .row(act, Row(icon: icon, label: label))
+    entry = .row(Row(act: act, icon: icon, label: label))
   }
 
   private init(entry: Entry) {
@@ -511,19 +491,16 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// a row written as its name gains them.
   private func changing(_ change: (inout Row) -> Void) -> Self {
     var row: Row
-    let act: Act
     switch entry {
-    case .act(let named):
-      act = named
-      row = Row()
-    case .row(let named, let fields):
-      act = named
+    case .act(let act):
+      row = Row(act: act)
+    case .row(let fields):
       row = fields
     case .header, .separator:
       return self
     }
     change(&row)
-    return Self(entry: .row(act, row))
+    return Self(entry: .row(row))
   }
 
   /// This row showing `key` at its right, display only.

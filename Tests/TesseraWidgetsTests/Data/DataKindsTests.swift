@@ -52,8 +52,8 @@ private let table: [KindTableRow] = [
         "rows",
         .list,
         fields: [
-          "id": "id", "cells": "cells", "disabled": "disabled",
-          "disabled (a reason)": "disabledReason", "menu": "menu", "title": "help",
+          "id": "id", "cells": "cells", "disabled": "disabled", "menu": "menu",
+          "title": "help",
         ]
       ),
       TableProp("selectable", "selectable", .bool),
@@ -402,20 +402,20 @@ struct `Data kinds` {
     )
     #expect(
       TableRow("a").disabled().descriptionValue
-        == .record(["id": .string("a"), "disabled": .bool(true)])
+        == .record(["id": .string("a"), "disabled": .name("yes")])
     )
     #expect(
       TableRow("a", help: "First").disabled(reason: "Locked").descriptionValue
         == .record([
           "id": .string("a"), "help": .string("First"),
-          "disabledReason": .string("Locked"),
+          "disabled": .record(["reason": .string("Locked")]),
         ])
     )
   }
 
   @Test
-  func `a table cell describes as spans or as a record of the shape it holds`() {
-    #expect(TableCell("alpha").descriptionValue == .spans(["alpha"]))
+  func `a table cell describes as a record of the shape it holds`() {
+    #expect(TableCell("alpha").descriptionValue == .record(["plain": .spans(["alpha"])]))
     #expect(
       TableCell.badge("live", tone: .success).descriptionValue
         == .record([
@@ -424,7 +424,7 @@ struct `Data kinds` {
     )
     #expect(
       TableCell.text("up", dot: .success).descriptionValue
-        == .record(["text": .spans(["up"]), "dot": .name("success")])
+        == .record(["text": .record(["text": .spans(["up"]), "dot": .name("success")])])
     )
     #expect(
       TableCell.spark([1, 2]).descriptionValue

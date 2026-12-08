@@ -11,7 +11,7 @@ private let table: [KindTableRow] = [
     "text",
     TesseraWidgets.Text.self,
     props: [
-      TableProp("text", "text", .spans),
+      TableProp(["text", "spans"], "text", .spans),
       TableProp("wrap", "wrap", .name, names: spelled("char", "none", "word")),
       TableProp("truncate", "truncationMode", .name, names: SharedSpellings.truncation),
       TableProp("lines", "lineLimit", .integer),

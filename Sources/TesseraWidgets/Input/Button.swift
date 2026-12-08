@@ -15,7 +15,7 @@ import TesseraCore
       KindProp("variant", \.variant),
       KindProp("controlSize", \.controlSize),
       KindProp("pressed", \.isPressed),
-      KindProp("disabled", \.disabledState),
+      KindProp("disabled", \.disabled),
       KindProp("busy", \.isBusy),
     ]
   }
@@ -33,7 +33,7 @@ import TesseraCore
   /// Whether the button is drawn pressed, as a toggle that is on.
   public var isPressed = false
   /// Whether the button is dimmed and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
   /// Whether the button shows a spinner and refuses clicks.
   public var isBusy = false
 
@@ -87,12 +87,12 @@ import TesseraCore
 
   /// This button dimmed and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This button dimmed and inert, with `reason` as its tooltip.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 
   /// This button showing a spinner and refusing clicks when `busy` is true.

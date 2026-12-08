@@ -14,7 +14,7 @@ import TesseraCore
       KindProp("label", \.label),
       KindProp("placeholder", \.placeholder),
       KindProp("controlSize", \.controlSize),
-      KindProp("disabled", \.disabledState),
+      KindProp("disabled", \.disabled),
       KindProp("open", \.isOpen),
       KindProp("active", \.active),
       KindProp("search", \.isSearchable),
@@ -38,7 +38,7 @@ import TesseraCore
   /// The select's size.
   public var controlSize: ControlSize?
   /// Whether the select is dimmed and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
   /// Whether the menu shows.
   public var isOpen = false
   /// The value of the highlighted option.
@@ -89,12 +89,12 @@ import TesseraCore
 
   /// This select dimmed and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This select dimmed and inert, with `reason` as its trigger's tooltip.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 
   /// This select with its menu showing when `on` is true.

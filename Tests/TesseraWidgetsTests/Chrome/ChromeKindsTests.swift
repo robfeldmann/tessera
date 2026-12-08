@@ -25,7 +25,7 @@ private let table: [KindTableRow] = [
     "seg",
     Seg<EmptyView>.self,
     props: [
-      TableProp("text", "text", .spans),
+      TableProp(["text", "spans"], "text", .spans),
       icon,
       TableProp("side", "side", .name, names: spelled("left", "right")),
       TableProp("priority", "priority", .number),

@@ -12,8 +12,9 @@ import Testing
 /// A page's table is test data: it is where the reference's spellings live, so no
 /// reference prop name or value spelling appears in the kinds' sources.
 struct TableProp: Sendable {
-  /// The prop's name in the reference.
-  let reference: String
+  /// The prop's names in the reference: one, or each of the reference props the Swift prop
+  /// stands for, such as `min` and `max` for a slider's `bounds`.
+  let references: [String]
   /// The kind's name for the prop: the label a caller writes to set it.
   let name: String
   /// The value kinds the prop's description can hold.
@@ -31,7 +32,17 @@ struct TableProp: Sendable {
     names: [String: String] = [:],
     fields: [String: String] = [:]
   ) {
-    self.reference = reference
+    self.init([reference], name, kinds, names: names, fields: fields)
+  }
+
+  init(
+    _ references: [String],
+    _ name: String,
+    _ kinds: PropKinds,
+    names: [String: String] = [:],
+    fields: [String: String] = [:]
+  ) {
+    self.references = references
     self.name = name
     self.kinds = kinds
     self.names = names
@@ -308,6 +319,9 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
       check(value, of: prop, at: "\(row).\(name)")
     }
     describedSlots[description.role, default: []].formUnion(node.slots.keys)
+    if let kind = sample as? any KindView {
+      checkSwiftNames(of: kind)
+    }
   }
   for row in table {
     let swift = swiftName(row.kind)
@@ -322,7 +336,7 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
     }
     #expect(statedProps(row.kind) == expected, "\(row)'s props")
     #expect(
-      row.common.isDisjoint(with: row.props.map(\.reference)),
+      row.common.isDisjoint(with: row.props.flatMap(\.references)),
       "\(row) lists a common prop"
     )
     #expect(
@@ -333,6 +347,106 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
     #expect(describedProps[role, default: []] == Set(row.props.map(\.name)), "\(row)")
     #expect(describedSlots[role, default: []] == Set(row.slots.values), "\(row)'s slots")
   }
+}
+
+/// Checks that every prop of `kind` describes in its value's Swift names: a record's fields
+/// are the stored properties of a structure (a flag stored as `isOpen` is the field `open`),
+/// a case with a payload is a record of the case's name holding the payload, a case without
+/// one is the case's name, the labels of a payload of several values are the fields of its
+/// record (each unlabeled value takes one other name), a structure that only wraps one
+/// value describes as that value, and a structure that stores its form as an enumeration
+/// describes the form's case as one of its fields.
+private func checkSwiftNames<Kind: KindView>(of kind: Kind) {
+  for prop in Kind.props {
+    if let described = prop.value(kind) {
+      checkSwiftNames(
+        described, of: prop.swiftValue(kind), at: "\(Kind.self).\(prop.name)")
+    }
+  }
+}
+
+private func checkSwiftNames(
+  _ described: DescriptionValue, of value: Any, at path: String
+) {
+  let mirror = Mirror(reflecting: value)
+  switch (mirror.displayStyle, described) {
+  case (.optional?, _):
+    if let wrapped = mirror.children.first?.value {
+      checkSwiftNames(described, of: wrapped, at: path)
+    }
+  case (_, _) where value is JSONValue:
+    break
+  case (.collection?, .list(let elements)), (.set?, .list(let elements)):
+    for (index, (element, child)) in zip(elements, mirror.children).enumerated() {
+      checkSwiftNames(element, of: child.value, at: "\(path)[\(index)]")
+    }
+  case (.dictionary?, .record(let fields)):
+    for child in mirror.children {
+      let pair = Mirror(reflecting: child.value).children.map(\.value)
+      if let key = pair.first as? String, let field = fields[key] {
+        checkSwiftNames(field, of: pair[1], at: "\(path).\(key)")
+      }
+    }
+  case (.enum?, .record(let fields)):
+    let payload = mirror.children.first
+    #expect(Array(fields.keys) == [payload?.label], "\(path) is not \(value)'s case")
+    if let payload, let field = fields.first?.value {
+      checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
+    }
+  case (.enum?, .name(let name)):
+    if mirror.children.isEmpty, !(value is CustomStringConvertible) {
+      #expect(name == "\(value)", "\(path) is not \(value)'s case")
+    } else if let payload = mirror.children.first {
+      Issue.record(
+        "\(path): the case \(payload.label ?? "") describes without its payload")
+    }
+  case (.enum?, _) where !mirror.children.isEmpty:
+    let label = mirror.children.first?.label ?? ""
+    Issue.record("\(path): the case \(label) is not a record of its payload")
+  case (.struct?, _) where wraps(mirror, described) && !(value is Spans):
+    checkSwiftNames(described, of: mirror.children.first?.value ?? (), at: path)
+  case (.struct?, .record(let fields)), (.tuple?, .record(let fields)):
+    var children: [String: Any] = [:]
+    var forms: [String: Any] = [:]
+    var unlabeled = 0
+    for child in mirror.children {
+      guard let label = child.label, !label.hasPrefix(".") else {
+        unlabeled += 1
+        continue
+      }
+      children[label] = child.value
+      let form = Mirror(reflecting: child.value)
+      if form.displayStyle == .enum, let payload = form.children.first?.label {
+        forms[payload] = form.children.first?.value
+      } else if form.displayStyle == .enum {
+        forms["\(child.value)"] = ()
+      }
+    }
+    for key in fields.keys.sorted() {
+      let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
+      if let child = children[key] ?? children[flag] ?? forms[key] {
+        checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
+      } else if unlabeled > 0 {
+        unlabeled -= 1
+      } else {
+        Issue.record("\(path).\(key) is not a stored property of \(type(of: value))")
+      }
+    }
+  default:
+    break
+  }
+}
+
+/// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has
+/// one stored property, and `described` is not a record holding it as a field.
+private func wraps(_ mirror: Mirror, _ described: DescriptionValue) -> Bool {
+  guard mirror.children.count == 1, let label = mirror.children.first?.label else {
+    return false
+  }
+  if case .record(let fields) = described {
+    return fields[label] == nil
+  }
+  return true
 }
 
 /// Checks that `value` is one `prop` states: one of its value kinds, and a name or a

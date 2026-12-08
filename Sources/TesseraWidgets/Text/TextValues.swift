@@ -19,14 +19,14 @@ import TesseraCore
   /// The tone that tints the row.
   public var tone: Tone?
   /// Whether the fold starts open, when given.
-  public var opening: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["from": .integer(from), "to": .integer(to)]
     fields["label"] = label.map(DescriptionValue.string)
     fields["note"] = note?.descriptionValue
     fields["tone"] = tone?.descriptionValue
-    fields["open"] = opening.map(DescriptionValue.bool)
+    fields["open"] = isOpen.map(DescriptionValue.bool)
     return .record(fields)
   }
 
@@ -51,7 +51,7 @@ import TesseraCore
   /// before; the open state is then the surface's.
   public func open(_ open: Bool = true) -> Self {
     var copy = self
-    copy.opening = open
+    copy.isOpen = open
     return copy
   }
 }

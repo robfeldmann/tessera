@@ -16,7 +16,7 @@ import TesseraCore
       KindProp("format", \.format),
       KindProp("ticks", \.ticks),
       KindProp("variant", \.variant),
-      KindProp("disabled", \.disabledState),
+      KindProp("disabled", \.disabled),
     ]
   }
 
@@ -37,7 +37,7 @@ import TesseraCore
   /// The slider's look.
   public var variant: SliderVariant?
   /// Whether the slider is dimmed and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
 
   package var descriptionLabel: String? { label }
 
@@ -90,11 +90,11 @@ import TesseraCore
 
   /// This slider dimmed and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This slider dimmed and inert, with `reason` as its tooltip.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 }

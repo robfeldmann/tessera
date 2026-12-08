@@ -139,7 +139,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The tooltip, and the accessible name of an icon-only button.
   public var help: String?
   /// Whether the button is faded and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
   /// Whether a spinner takes the icon's place and the button is inert.
   public var isBusy = false
 
@@ -152,7 +152,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
       described["keys"] = keys.descriptionValue
     }
     described["help"] = help.map(DescriptionValue.string)
-    described["disabled"] = disabledState?.descriptionValue
+    described["disabled"] = disabled?.descriptionValue
     if isBusy {
       described["busy"] = .bool(true)
     }
@@ -195,12 +195,12 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// This button faded and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This button faded and inert, with `reason` as its tooltip.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 
   /// This button with a spinner, inert, when `busy` is true.
@@ -231,7 +231,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The span tokens.
   public let style: [SpanToken]
   /// The effect.
-  public let effect: InputSpanEffect?
+  public let effect: SpanEffect?
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = [
@@ -243,7 +243,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// The UTF-16 range `from..<to` of the text drawn with the tokens `style`, and with
   /// `effect`.
-  public init(from: Int, to: Int, _ style: SpanToken..., effect: InputSpanEffect? = nil) {
+  public init(from: Int, to: Int, _ style: SpanToken..., effect: SpanEffect? = nil) {
     self.from = from
     self.to = to
     self.style = style
@@ -266,12 +266,16 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The state with this note.
   case message(Spans)
 
-  package static var propKinds: PropKinds { [.bool, .spans] }
+  package static var propKinds: PropKinds { [.name, .record] }
+
+  package static var names: Set<String> { ["flag"] }
+
+  package static var fields: Set<String> { ["message"] }
 
   package var descriptionValue: DescriptionValue {
     switch self {
-    case .flag: .bool(true)
-    case .message(let message): message.descriptionValue
+    case .flag: .name("flag")
+    case .message(let message): .record(["message": message.descriptionValue])
     }
   }
 }
@@ -284,33 +288,6 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   case row
   /// The label over the control over the note.
   case stacked
-}
-
-/// Whether a control is dimmed and inert, and why.
-@_spi(Kinds) public enum InputDisabled: Hashable, PropValue, Sendable {
-  /// Dimmed and inert.
-  case inert
-  /// Dimmed and inert, with this reason as the tooltip.
-  case reason(String)
-
-  package static var propKinds: PropKinds { [.bool, .string] }
-
-  package var descriptionValue: DescriptionValue {
-    switch self {
-    case .inert: .bool(true)
-    case .reason(let reason): .string(reason)
-    }
-  }
-}
-
-/// How a styled range of text moves.
-@_spi(Kinds) public enum InputSpanEffect: NamedOption {
-  /// No effect.
-  case none
-  /// The range fades in and out.
-  case pulse
-  /// A highlight sweeps across the characters.
-  case shimmer
 }
 
 /// The active cell of a one-time code.

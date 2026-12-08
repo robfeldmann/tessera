@@ -85,6 +85,9 @@ package struct KindProp<Kind> {
   /// The prop's description in `kind`, or `nil` when it holds no value.
   package let value: (Kind) -> DescriptionValue?
 
+  /// The Swift value the prop's description is made from in `kind`.
+  package let swiftValue: (Kind) -> Any
+
   /// The prop `name`, held at `keyPath`.
   package init<Value: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, Value>) {
     self.name = name
@@ -92,6 +95,7 @@ package struct KindProp<Kind> {
     names = Value.names
     fields = Value.fields
     value = { $0[keyPath: keyPath].descriptionValue }
+    swiftValue = { $0[keyPath: keyPath] }
   }
 
   /// The prop `name`, held at `keyPath` and absent while it is `nil`.
@@ -101,6 +105,7 @@ package struct KindProp<Kind> {
     names = Value.names
     fields = Value.fields
     value = { $0[keyPath: keyPath]?.descriptionValue }
+    swiftValue = { $0[keyPath: keyPath] as Any }
   }
 
   /// The flag `name`, held at `keyPath` and absent while it is `false`.
@@ -110,6 +115,7 @@ package struct KindProp<Kind> {
     names = []
     fields = []
     value = { $0[keyPath: keyPath] ? .bool(true) : nil }
+    swiftValue = { $0[keyPath: keyPath] }
   }
 
   /// The list `name`, held at `keyPath` and absent while it is empty.
@@ -122,5 +128,6 @@ package struct KindProp<Kind> {
       let elements = kind[keyPath: keyPath]
       return elements.isEmpty ? nil : .list(elements.map(\.descriptionValue))
     }
+    swiftValue = { $0[keyPath: keyPath] }
   }
 }

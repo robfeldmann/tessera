@@ -18,7 +18,7 @@ import TesseraCore
       KindProp("mask", \.mask),
       KindProp("state", \.state),
       KindProp("hint", \.hint),
-      KindProp("disabled", \.disabledState),
+      KindProp("disabled", \.disabled),
     ]
   }
 
@@ -40,7 +40,7 @@ import TesseraCore
   /// A quiet line under the cells.
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
-  public var disabledState: InputDisabled?
+  public var disabled: Disabling?
 
   public var body: some View {
     FallbackBox(Self.role) {}
@@ -89,11 +89,11 @@ import TesseraCore
 
   /// This code dimmed and inert when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
-    setting(\.disabledState, disabled ? .inert : nil)
+    setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This code dimmed and inert, with `reason` as its reason.
   public func disabled(reason: String) -> Self {
-    setting(\.disabledState, .reason(reason))
+    setting(\.disabled, .reason(reason))
   }
 }
