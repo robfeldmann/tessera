@@ -43,7 +43,7 @@ package enum _ViewSlot: Hashable, CustomStringConvertible {
 package struct _ViewChild {
   package let slot: _ViewSlot
   package let view: any View
-  package let environment: EnvironmentValues
+  package var environment: EnvironmentValues
   package let environmentOverrides: [String]
 
   package init<Content: View>(

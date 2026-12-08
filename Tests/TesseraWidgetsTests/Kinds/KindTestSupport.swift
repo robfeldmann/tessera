@@ -198,6 +198,41 @@ struct StatedProp: Equatable {
   let fields: Set<String>
 }
 
+/// The props every kind takes, as the SDK's modifiers name them on the wire: what a page's
+/// `common:` may list.
+let referenceCommonProps: Set<String> = [
+  "actions", "aria", "basis", "grow", "hidden", "hovercard", "href", "key", "mark", "max",
+  "min", "role", "shrink", "title", "tone",
+]
+
+/// The common props ``CommonProps`` holds, each reference name beside its Swift name, in
+/// its order. `min.w` is the `w` field of the reference's `min`.
+let commonPropsTable: [TableProp] = [
+  TableProp("role", "role", .string),
+  TableProp("tone", "tone", .name, names: SharedSpellings.tone),
+  TableProp("mark", "mark", .name, names: SharedSpellings.mark),
+  TableProp("title", "help", .string),
+  TableProp("aria", "accessibilityLabel", .string),
+  TableProp("href", "link", .string),
+  TableProp("grow", "grow", .number),
+  TableProp("shrink", "shrink", .number),
+  TableProp(
+    "basis", "basis", [.name, .record],
+    names: SharedSpellings.basisNames, fields: SharedSpellings.basisFields),
+  TableProp("min.w", "minWidth", .record, fields: SharedSpellings.extentFields),
+  TableProp("min.h", "minHeight", .record, fields: SharedSpellings.extentFields),
+  TableProp("max.w", "maxWidth", .record, fields: SharedSpellings.extentFields),
+  TableProp("max.h", "maxHeight", .record, fields: SharedSpellings.extentFields),
+]
+
+/// The common props that are not in ``CommonProps``, each with where it is instead.
+let commonPropsElsewhere: [String: String] = [
+  "actions": "left out: pointer actions arrive with events",
+  "hidden": "left out: no modifier keeps a view mounted without laying it out",
+  "hovercard": "left out: a modifier cannot add a slot to the node",
+  "key": "the node's key, from `.id(_:)`",
+]
+
 /// How many of `kinds` draw the fallback box.
 func fallbackCount(_ kinds: [any KindView.Type]) -> Int {
   kinds.count { $0.cells == .fallback }
@@ -289,6 +324,10 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
     #expect(
       row.common.isDisjoint(with: row.props.map(\.reference)),
       "\(row) lists a common prop"
+    )
+    #expect(
+      row.common.isSubset(of: referenceCommonProps),
+      "\(row) lists \(row.common.subtracting(referenceCommonProps)) as common"
     )
     let role = row.kind.role
     #expect(describedProps[role, default: []] == Set(row.props.map(\.name)), "\(row)")

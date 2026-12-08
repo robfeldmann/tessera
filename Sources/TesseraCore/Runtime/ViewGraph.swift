@@ -271,6 +271,7 @@ extension ViewGraph {
         in: environment,
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
+      endNodeProps(below: view, in: environment, of: &children)
       node.children = children.map { child in
         buildNode(
           view: child.view,
@@ -389,6 +390,7 @@ extension ViewGraph {
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
+    endNodeProps(below: view, in: environment, of: &children)
     let childrenChanged = reconcileChildren(
       of: node,
       with: children,
@@ -429,6 +431,23 @@ extension ViewGraph {
       return false
     }
     return true
+  }
+
+  /// Keeps the node props given to `view` from reaching `children` when the walk makes a
+  /// node of `view` and goes on into them: the content of a slot, and the views a described
+  /// stack arranges, as ``NodeProps`` says.
+  private func endNodeProps(
+    below view: any View,
+    in environment: EnvironmentValues,
+    of children: inout [_ViewChild]
+  ) {
+    guard environment._hasNodeProps, view is any _SlotMarker || view is any DescribedView
+    else {
+      return
+    }
+    for index in children.indices {
+      children[index].environment.nodeProps = nil
+    }
   }
 
   private func hasChangedErasedContentType(old: any View, new: any View) -> Bool {

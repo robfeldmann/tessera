@@ -30,6 +30,10 @@ package struct DescribedNode: Equatable, Sendable {
   /// The view's description, or `nil` for a cells node.
   package var viewDescription: ViewDescription?
 
+  /// The props the modifiers above the node gave it, beside its description's own, under
+  /// their own names; see ``NodeProps``. A cells node can hold them too.
+  package var nodeProps: [String: DescriptionValue]
+
   /// What the default slot holds, or for a stack the views it arranges, in order.
   package var children: [Self]
 
@@ -47,6 +51,7 @@ package struct DescribedNode: Equatable, Sendable {
     key: String? = nil,
     layout: DescribedLayout? = nil,
     viewDescription: ViewDescription?,
+    nodeProps: [String: DescriptionValue] = [:],
     children: [Self] = [],
     slots: [String: [Self]] = [:]
   ) {
@@ -54,6 +59,7 @@ package struct DescribedNode: Equatable, Sendable {
     self.key = key
     self.layout = layout
     self.viewDescription = viewDescription
+    self.nodeProps = nodeProps
     self.children = children
     self.slots = slots
   }
@@ -416,7 +422,9 @@ enum DescriptionWalk {
     key: String?,
     layout: DescribedLayout?
   ) -> DescribedNode {
-    DescribedNode(identity: node.identity, key: key, layout: layout, viewDescription: nil)
+    DescribedNode(
+      identity: node.identity, key: key, layout: layout, viewDescription: nil,
+      nodeProps: node.environment.nodeProps?.describedProps ?? [:])
   }
 
   private static func describedNode(
@@ -427,7 +435,8 @@ enum DescriptionWalk {
     reach: Reach?
   ) -> DescribedNode {
     var described = DescribedNode(
-      identity: node.identity, key: key, layout: layout, viewDescription: description)
+      identity: node.identity, key: key, layout: layout, viewDescription: description,
+      nodeProps: node.environment.nodeProps?.describedProps ?? [:])
     if node.leafStorage != nil {
       return described
     }
