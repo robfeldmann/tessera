@@ -1,0 +1,10 @@
+── chars ──
+┌╌ code · src/greet.py ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ code ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ code ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

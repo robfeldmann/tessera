@@ -1,0 +1,7 @@
+── chars ──
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Scanning the project╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

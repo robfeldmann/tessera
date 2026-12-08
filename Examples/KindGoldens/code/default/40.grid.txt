@@ -1,0 +1,12 @@
+── chars ──
+┌╌ code ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ code · src/server.lua ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ code ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ code ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

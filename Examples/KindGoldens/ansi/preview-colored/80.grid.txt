@@ -1,0 +1,6 @@
+── chars ──
+┌╌ ansi ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
