@@ -27,7 +27,7 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 
 ## Table
 
-[`Table`](../../design/widgets/table.md) resolves its columns through the Phase 2.5 `FlexConstraint` representation rather than creating a competing solver. It consumes [`ScrollIndicator`](../../design/primitives/scroll-indicator.md) output with the same overflow geometry as ScrollView, establishing indicator parity. Its styles (`.plain` by default, `.bordered`, and `.grid`), `.alternatingRowBackgrounds()`, sorting by column identity rather than title, and default row hover are catalog contract.
+[`Table`](../../design/kinds/table.md) resolves its columns through the Phase 2.5 `FlexConstraint` representation rather than creating a competing solver. It consumes [`ScrollIndicator`](../../design/primitives/scroll-indicator.md) output with the same overflow geometry as ScrollView, establishing indicator parity. Its styles (`.plain` by default, `.bordered`, and `.grid`), `.alternatingRowBackgrounds()`, sorting by column identity rather than title, and default row hover are catalog contract.
 
 ## NavigationSplitView is post-1.0
 
@@ -36,7 +36,7 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 ## Definition of done for slice 6
 
 1. Grid snapshot tests cover resolved columns, row heights, spacing, clipping, and paint order while proving the shared Flex solver is the only allocator.
-2. [`Table`](../../design/widgets/table.md) reuses the Flex representation for its column solver and has ScrollIndicator parity with ScrollView.
+2. [`Table`](../../design/kinds/table.md) reuses the Flex representation for its column solver and has ScrollIndicator parity with ScrollView.
 3. `Flow` and `ViewThatFits` meet their catalog contracts, and the components that choose between arrangements do so only through `ViewThatFits`.
 
 ------------------------------------------------------------------------

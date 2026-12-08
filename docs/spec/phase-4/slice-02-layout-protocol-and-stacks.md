@@ -109,11 +109,11 @@ If children overflow the proposal, trailing children clip — stacks never go ne
 
 ## Static controlled `SplitView` pane geometry
 
-The first [`SplitView`](../../design/widgets/split-view.md) is a static, controlled pane layout: the app supplies the pane state through bindings, and layout derives fixed pane frames from it. It establishes divider placement and clipping only; it has no keyboard or pointer manipulation yet. This intentionally narrow geometry foundation is replaced, not extended by parallel code paths, by Phase 2.5's multi-pane min/ideal/max negotiation.
+The first [`SplitView`](../../design/kinds/split.md) is a static, controlled pane layout: the app supplies the pane state through bindings, and layout derives fixed pane frames from it. It establishes divider placement and clipping only; it has no keyboard or pointer manipulation yet. This intentionally narrow geometry foundation is replaced, not extended by parallel code paths, by Phase 2.5's multi-pane min/ideal/max negotiation.
 
 ## `ScrollView` viewport foundation
 
-The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
+The first [`ScrollView`](../../design/kinds/scroll.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
 
 ## Invalidation semantics (graph-wide, defined here)
 
@@ -131,7 +131,7 @@ The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content a
 
 1. `Layout`, `Subviews`, `LayoutValueKey` are public; stacks, `Spacer`, `frame`, `padding`, `layoutPriority`, `id`, and [`Divider`](../../design/primitives/divider.md) ship; Slice 1's interim stacking rule is deleted.
 2. The stack distribution algorithm matches the normative steps, with table tests.
-3. Static controlled [`SplitView`](../../design/widgets/split-view.md) pane geometry and the [`ScrollView`](../../design/widgets/scroll-view.md) viewport foundation meet their documented measurement, clipping, clamping, and non-reserved-overflow rules.
+3. Static controlled [`SplitView`](../../design/kinds/split.md) pane geometry and the [`ScrollView`](../../design/kinds/scroll.md) viewport foundation meet their documented measurement, clipping, clamping, and non-reserved-overflow rules.
 4. `dump()` includes proposal, size, and absolute frame per node.
 5. A third-party-style custom layout works using only public API.
 

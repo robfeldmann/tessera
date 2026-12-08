@@ -45,7 +45,7 @@ Callout("Build warning", kind: .warning, badge: "1 note") {
 - The badge is an initializer parameter, not the `.badge(_:tone:)` modifier that key B11 names for omp2's `badge` attribute. The owner chose `.badge(_:)` for list rows and tab items, plus a standalone `Badge` view (owner decision, omp2 review, 2026-10, in [Badge](../primitives/badge.md#api-direction)). The header badge is neither, and it takes its tone from `kind`, so Callout draws a standalone `Badge`. Key B11 needs this exception.
 - Without `kind`, there is no icon, the title shows only when given, and the rail is `info`.
 - The heavy rail is selected through the `.leadingRail(style:role:)` primitive's heavy style; it ships in 1.0 (owner decision, 2026-10-10). See [Leading rail](../primitives/leading-rail.md).
-- The body is `@ViewBuilder` only (owner decision, 2026-10-10). Markdown content is composed as `Callout { Markdown(src) }`; the body takes no Markdown source string. See [Markdown](markdown.md).
+- The body is `@ViewBuilder` only (owner decision, 2026-10-10). Markdown content is composed as `Callout { Markdown(src) }`; the body takes no Markdown source string. See [Markdown](../kinds/md.md).
 
 ## Anatomy
 
@@ -458,7 +458,7 @@ From 3 to 8 columns the badge drops, the title tail-truncates, and body words wi
 - [Badge](../primitives/badge.md): header badge in the kind's tone.
 - [Text](../primitives/text.md): body wrapping and header truncation.
 - [Leading rail](../primitives/leading-rail.md): the rail glyph, role and column.
-- [Markdown](markdown.md) is not a dependency: an app composes `Callout { Markdown(src) }` (keys I6, M4).
+- [Markdown](../kinds/md.md) is not a dependency: an app composes `Callout { Markdown(src) }` (keys I6, M4).
 
 ## Requirements
 

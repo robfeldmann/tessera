@@ -5,6 +5,8 @@ status: ready
 
 # Stepper
 
+> **After 1.0.** Owner decision, 2026-12-05: Stepper moves out of 1.0 and stays in the catalog until it is scheduled.
+
 `Stepper<Value>` is Tessera's controlled bounded numeric control for values where `Value` is `Comparable & Strideable` and `Value.Stride` is `Comparable & SignedNumeric`. The application owns its `Binding<Value>` and supplies immutable closed-range and stride configuration; Stepper only derives its formatted display and a pending step, while retaining at most transient press feedback in `NodeState`. It presents two obvious affordances for bounded arithmetic without privately retaining or silently normalizing the numeric value.
 
 This widget follows the controlled-widget rule in [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md). Its explicit focus and key delivery come from [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md), and its pointer delivery from [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
@@ -78,7 +80,7 @@ Callouts (6x1, 0-based):
 
 > Wrap exception (rules 1 and 2): the value is atomic: it never wraps or truncates. The neighbouring label gives way first (owner decision, 2026-10-18). The arrows are chrome and stay on the value's row. Breaking the value across rows, or marking it with `…`, would show the user a number that is not the bound number.
 
-Stepper has no label of its own: the label belongs to the host row ([LabeledContent](labeled-content.md) or a [Form](form.md) row), where it is content and wraps (see [Row label wrapping](#row-label-wrapping)).
+Stepper has no label of its own: the label belongs to the host row ([LabeledContent](../kinds/kv.md) or a [Form](form.md) row), where it is content and wraps (see [Row label wrapping](#row-label-wrapping)).
 
 ## States
 
@@ -157,7 +159,7 @@ Owner decision, omp2 review, 2026-10. The Stepper sits in a labelled row. The ac
 - Arrows stay visible when unfocused, so the row still reads as a stepper that can be changed.
 - An arrow at its limit switches to the `disabled` role and keeps its place, so the value never shifts sideways; in range both arrows are `secondary`.
 - Focus is marked by the `❯` cursor and the bold `focus` label, not by the arrows. The host row draws both; Stepper paints no focus style of its own (owner decision, 2026-10-10).
-- A standalone Stepper is arrows plus value. Its label comes from [LabeledContent](labeled-content.md), and the host row owns the cursor (owner decision, 2026-10-10).
+- A standalone Stepper is arrows plus value. Its label comes from [LabeledContent](../kinds/kv.md), and the host row owns the cursor (owner decision, 2026-10-10).
 - A disabled row renders its label, value and both arrows in `disabled` and cannot take focus.
 
 ```wireframe 40x6

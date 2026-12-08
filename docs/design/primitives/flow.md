@@ -127,7 +127,7 @@ This rule is normative. `sizeThatFits` and `placeSubviews` both run it with the 
 
 A nil width does not wrap: every item is measured at `nil x H` and all of them share one line. A zero width gives each item of positive ideal width a line of its own.
 
-The height proposal `H` passes through to every item, as an `HStack` passes its height to its children; it never changes where lines break. Flow is layout, not content, so it has no row budget of its own: when its lines need more rows than a finite `H`, it reports them all and its parent clips the trailing lines, as it clips a stack's trailing children ([stack algorithm](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-stack-algorithm-normative)). A Flow whose every line must stay reachable goes in a [ScrollView](../widgets/scroll-view.md).
+The height proposal `H` passes through to every item, as an `HStack` passes its height to its children; it never changes where lines break. Flow is layout, not content, so it has no row budget of its own: when its lines need more rows than a finite `H`, it reports them all and its parent clips the trailing lines, as it clips a stack's trailing children ([stack algorithm](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-stack-algorithm-normative)). A Flow whose every line must stay reachable goes in a [ScrollView](../kinds/scroll.md).
 
 The lines are stable under their own width. A parent that measures Flow at one width and then re-proposes the width Flow reported gets the same lines: every line still fits, and every break was forced at the wider width too. The [stack fixture](#in-stacks-and-flex) pins this.
 
@@ -283,8 +283,8 @@ Flow consumes no token. Like `HStack`, it publishes `stackAxis` `.horizontal` to
 
 ## Consumers
 
-- [Picker radio group](../widgets/picker.md#radio-group), and [MultiPicker's](../widgets/multi-picker.md): a cursor gutter beside `Flow(spacing: 1) { chips }`, as in the [stack fixture](#in-stacks-and-flex). Wrapped lines start under the first chip; a chip wider than the line is proposed the line width and tail-truncates by its own one-row rule; a nil width keeps every chip on one line.
-- [TabView](../widgets/tab-view.md): the bar wraps its chips onto more rows with Flow (key G6); no chip wraps internally.
+- [Picker radio group](../kinds/picker.md#radio-group), and [MultiPicker's](../widgets/multi-picker.md): a cursor gutter beside `Flow(spacing: 1) { chips }`, as in the [stack fixture](#in-stacks-and-flex). Wrapped lines start under the first chip; a chip wider than the line is proposed the line width and tail-truncates by its own one-row rule; a nil width keeps every chip on one line.
+- [TabView](../kinds/tabs.md): the bar wraps its chips onto more rows with Flow (key G6); no chip wraps internally.
 
 ## Requirements
 

@@ -96,11 +96,11 @@ Recomputed during reconciliation as the union over live nodes (an `.onTap` anywh
 
 ## Controls and focused viewport interaction
 
-[`Button`](../../design/widgets/button.md), `Toggle`, and `Picker` are controlled responders: their catalog-owned contracts receive current values through `Binding` and report a user action by writing that binding or invoking their documented action. The graph supplies focus and routing only; it never manufactures a model value or interprets an unhandled key.
+[`Button`](../../design/kinds/button.md), `Toggle`, and `Picker` are controlled responders: their catalog-owned contracts receive current values through `Binding` and report a user action by writing that binding or invoking their documented action. The graph supplies focus and routing only; it never manufactures a model value or interprets an unhandled key.
 
-[`TextField`](../../design/widgets/text-field.md) lands whole on a shared text editing core (grapheme-safe cursor, selection, and reveal). It participates in document-order focus, receives focused key and paste routing, and requests redraw through `ResponderContext`; its controlled editing contract is in Slice 7. This preserves the rule that `NodeState` contains only ephemeral UI state.
+[`TextField`](../../design/kinds/input.md) lands whole on a shared text editing core (grapheme-safe cursor, selection, and reveal). It participates in document-order focus, receives focused key and paste routing, and requests redraw through `ResponderContext`; its controlled editing contract is in Slice 7. This preserves the rule that `NodeState` contains only ephemeral UI state.
 
-The Slice 2 [`ScrollView`](../../design/widgets/scroll-view.md) viewport gains keyboard movement. Focused movement changes its controlled offset (or its ephemeral offset where the catalog permits one) and clamps it to content bounds; the viewport takes focus only while it can scroll, and moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/widgets/split-view.md) divider gains focused keyboard resize, writing its controlled pane state through Phase 2.5's final negotiation.
+The Slice 2 [`ScrollView`](../../design/kinds/scroll.md) viewport gains keyboard movement. Focused movement changes its controlled offset (or its ephemeral offset where the catalog permits one) and clamps it to content bounds; the viewport takes focus only while it can scroll, and moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/kinds/split.md) divider gains focused keyboard resize, writing its controlled pane state through Phase 2.5's final negotiation.
 
 ## Tests
 

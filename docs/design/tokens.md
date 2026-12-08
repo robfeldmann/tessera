@@ -385,7 +385,7 @@ The Unicode column holds text-presentation symbols only; Tessera never draws col
 
 Corrections and additions (owner decision, 2026-10-19): `folder` is U+F07B, the closed folder (U+F115 is Font Awesome's open-folder outline); `idle` is U+F10C, the empty circle, so it no longer shares `enabled`'s filled U+F111; `info`, `mail`, `search` and `secret` are new rows. `file-diff`, `grid`, `list`, `gear`, `home` and `terminal` are the names Picker's segments and TabView's tabs use; their ASCII forms are omp2's (`file-diff` shares `file`'s `[F]`, as in omp2).
 
-Default roles follow omp2's rule: `error` takes `error`; `done` and `success` take `success`; `warning` takes `warning` (owner decision, 2026-10-10); `info` takes `info`; `pending`, `image` and `secret` take `secondary`; any other name takes `accent`. Callers may replace the icon's role (`.labelIconRole(_:)`); the title stays `primary`. ContentUnavailableView is such a caller: it draws `mail`, `search` and its other non-tone icons in `secondary`, and a tone icon (`warning`, `error`, `success`, `info`) keeps its default role ([ContentUnavailableView](widgets/content-unavailable-view.md)). Icons written inside running text take the surrounding text role (owner decision, 2026-10-10).
+Default roles follow omp2's rule: `error` takes `error`; `done` and `success` take `success`; `warning` takes `warning` (owner decision, 2026-10-10); `info` takes `info`; `pending`, `image` and `secret` take `secondary`; any other name takes `accent`. Callers may replace the icon's role (`.labelIconRole(_:)`); the title stays `primary`. ContentUnavailableView is such a caller: it draws `mail`, `search` and its other non-tone icons in `secondary`, and a tone icon (`warning`, `error`, `success`, `info`) keeps its default role ([ContentUnavailableView](kinds/empty.md)). Icons written inside running text take the surrounding text role (owner decision, 2026-10-10).
 
 ### Nerd Font cells
 
@@ -416,7 +416,7 @@ Disclosure glyphs draw in `secondary`. Every ASCII expander is `-` or `+`: Outli
 
 ### Caps
 
-The ends of Button and Badge shapes ([Button shape](widgets/button.md#shape)).
+The ends of Button and Badge shapes ([Button shape](kinds/button.md#shape)).
 
 | Token          | Nerd Font                                                      | Unicode                      | ASCII                                                                                |
 | -------------- | -------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
@@ -504,7 +504,7 @@ Frame sets for ProgressView's indeterminate style (owner decision, 2026-10-19). 
 
 A fallback set runs at its own interval. `quarters` and the trial `quadrant` set are dropped: Maple Mono NF carries only `◶` of the quarters, so the frames jump between fonts. `halves` stays at the owner's request, although Geometric Shapes glyphs are absent from many coding fonts (Maple Mono NF included) and render from a fallback font; an app-supplied custom set such as `◢ ◣ ◤ ◥` has the same font dependence.
 
-The spinner glyph is `accent`. Frames derive from the injected clock; a spinner stores no state. Tessera has no reduced-motion setting in 1.0: terminals report no such preference, and the spinner is the only animation in the catalog. Whether shimmer and elapsed time join it in 1.0 is an [open question](widgets/progress-view.md#open-questions).
+The spinner glyph is `accent`. Frames derive from the injected clock; a spinner stores no state. Tessera has no reduced-motion setting in 1.0: terminals report no such preference, and the spinner is the only animation in the catalog. Whether shimmer and elapsed time join it in 1.0 is an [open question](kinds/progress.md#open-questions).
 
 ### Truncation
 

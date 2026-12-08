@@ -5,7 +5,7 @@ status: wireframed
 
 # NavigationSplitView
 
-> **Post-1.0.** Owner decision, omp2 review, 2026-10: NavigationSplitView moves out of 1.0 and stays in the catalog until it is scheduled ([Spec](../../spec/phase-4/slice-06-grid-table-and-fitting.md#navigationsplitview-is-post-10)). Apps compose multi-column layouts from nested [SplitViews](split-view.md) for 1.0.
+> **Post-1.0.** Owner decision, omp2 review, 2026-10: NavigationSplitView moves out of 1.0 and stays in the catalog until it is scheduled ([Spec](../../spec/phase-4/slice-06-grid-table-and-fitting.md#navigationsplitview-is-post-10)). Apps compose multi-column layouts from nested [SplitViews](../kinds/split.md) for 1.0.
 
 `NavigationSplitView` is a controlled semantic container for **sidebar**, **content**, and optional **inspector** columns. It owns exactly the coordination every multi-pane app re-derives by hand -- responsive presentation tiers, rendered-column resolution from an app-owned visibility binding, compact single-column replacement driven by an app-owned preference binding, and focus continuity across tier changes -- and nothing else. It paints no chrome: no titlebar, no toggle buttons, no close controls, no per-column headers. In regular and standard space it composes the supplied columns through `SplitView`, whose dividers are the only cells this container causes to be painted; in compact space it renders exactly one supplied, full-screen column. The container never owns selection, destinations, a history stack, or source/browser behavior. There is no `NodeState`, implicit animation, or alternate divider solver.
 
@@ -318,10 +318,10 @@ The container itself consumes only the divider tokens through `SplitView`: `divi
 
 ## Primitive dependencies
 
-- [SplitView](split-view.md) -- regular and standard geometry, dividers, min-size negotiation, divider drag, and collapse focus targeting. Ready.
+- [SplitView](../kinds/split.md) -- regular and standard geometry, dividers, min-size negotiation, divider drag, and collapse focus targeting. Ready.
 - [Divider](../primitives/divider.md) -- canonical divider vocabulary. Ready. [Blended junctions](../primitives/divider.md#blended-junctions) -- specified 2026-08-17, awaiting the buffer merge seam; the anatomy's `┼` junctions depend on it.
 - [Text](../primitives/text.md) -- labels and safe clipping. Ready.
-- [List](list.md) -- the sidebar child and the inactive-selection dimming story. Ready.
+- [List](../kinds/list.md) -- the sidebar child and the inactive-selection dimming story. Ready.
 - Delegated focus appearance ([Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md)) -- lands in plan 032 step 10.2; the app-side mechanism for emphasizing a focused column without container chrome.
 - Button -- no longer a container dependency: toggles are app affordances the app composes wherever it wants them.
 

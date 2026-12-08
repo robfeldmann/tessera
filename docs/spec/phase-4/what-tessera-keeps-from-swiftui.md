@@ -26,4 +26,4 @@ A kind of the [kind layer](the-kind-layer.md) takes the name swift-tern-sdk give
 
 ## What Tessera takes from Tern's design guide
 
-Tessera's design guide for the kinds and the demos is the TSP design guide in Tessera's words: a page, not a pile of cards; colour carries meaning only; one primary action; four states for every view; keys are the app's, and visible. It leaves out what a terminal cannot do: "open in sans" and the two control densities, and the rest of [what cells cannot carry](the-kind-layer.md#what-cells-cannot-carry).
+Tessera's [design guide](../../design/guide.md) for the kinds and the demos is the TSP design guide in Tessera's words: a page, not a pile of cards; colour carries meaning only; one primary action; four states for every view; keys are the app's, and visible. It leaves out what a terminal cannot do: "open in sans" and the two control densities, and the rest of [what cells cannot carry](the-kind-layer.md#what-cells-cannot-carry).
