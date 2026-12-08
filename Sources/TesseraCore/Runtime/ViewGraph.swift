@@ -196,11 +196,14 @@ extension ViewGraph {
   }
 
   /// The described tree of the graph as of its last update, without the views its last
-  /// layout did not place.
+  /// layout did not place, though with every view a hidden view holds.
   ///
   /// The root is treated as a slot: each view in it becomes a described node, a cells node,
   /// or is passed through to what it holds. A described view's own cells are never in the
   /// tree; the walk enters it only through its slots, or through the children of a stack.
+  /// A hidden view, one whose walk treatment is
+  /// ``_DescriptionWalkTreatment/passThroughHidden``, places none of what it holds, and the
+  /// walk describes that where it stands among its siblings.
   package func describedNodes() -> [DescribedNode] {
     DescriptionWalk.tree(in: rootNode)
   }
@@ -211,7 +214,8 @@ extension ViewGraph {
   /// The node is found by building the described tree as of the last update, so an event
   /// for a node that tree does not hold is an error that names the node, and never reaches
   /// a view: a node no longer in the graph, a node drawn as cells, or an identity that
-  /// several nodes of the tree share. A view that takes the event changes the app's state
+  /// several nodes of the tree share. A node a hidden view holds is in the tree but takes
+  /// no events until it is shown. A view that takes the event changes the app's state
   /// through the closures it holds; the graph does not change until the next ``update()``,
   /// which a host runs after every delivery as it does after every input event, so the
   /// change invalidates, lays out, and draws as any other does. A node's identity follows
@@ -224,19 +228,23 @@ extension ViewGraph {
   ) throws(EventDeliveryError) -> EventDisposition {
     let reach = DescriptionWalk.Reach(target: identity)
     _ = DescriptionWalk.tree(in: rootNode, reach: reach)
-    switch reach.views.count {
+    switch reach.found.count {
     case 0:
       guard let reason = DescriptionWalk.whyNotDescribed(identity, under: rootNode) else {
         throw .nodeGone(identity)
       }
       throw .notDescribed(identity, reason)
     case 1:
-      guard let view = reach.views[0] else {
+      switch reach.found[0] {
+      case .view(let view):
+        return view.receive(event)
+      case .cells:
         throw .notDescribed(identity, .cells)
+      case .hidden:
+        throw .hidden(identity)
       }
-      return view.receive(event)
     default:
-      throw .sharedIdentity(identity, count: reach.views.count)
+      throw .sharedIdentity(identity, count: reach.found.count)
     }
   }
 }

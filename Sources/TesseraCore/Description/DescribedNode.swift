@@ -125,6 +125,14 @@ package enum _DescriptionWalkTreatment {
   /// The view is dropped and the walk continues into its children: the described surface
   /// owns what it does, such as spacing.
   case passThrough
+  /// Like ``passThrough``, for a view that hides what it holds: the view places none of it,
+  /// so it draws nothing and takes no room, yet the walk describes it where it stands among
+  /// its siblings, every view under it included, and refuses an event for any of them with
+  /// ``EventDeliveryError/hidden(_:)``.
+  ///
+  /// Nothing under a hidden view is placed, so the walk cannot tell what a layout there
+  /// would leave unplaced once shown: it describes every view under the hidden one.
+  case passThroughHidden
   /// Like ``passThrough``, except that when everything the view holds is cells, or it holds
   /// nothing, one cells node starts at this view, so Tessera lays the cells out at the size
   /// this view fixes.
@@ -151,28 +159,45 @@ extension _DescriptionWalkable {
 /// Builds the described tree from a graph's runtime nodes.
 enum DescriptionWalk {
   /// What a walk found at one identity while it built the tree: for each node of the tree
-  /// that stands for it, the described view, or `nil` for a cells node.
+  /// that stands for it, what it is.
   ///
   /// An identity that two nodes of the tree share, as two rows of a `ForEach` that were given
   /// the same id do, is reached twice.
   final class Reach {
+    /// What a node of the tree that stands for the identity is.
+    enum Found {
+      /// A cells node.
+      case cells
+      /// A node a hidden view holds, which takes no events.
+      case hidden
+      /// A described view, which takes events.
+      case view(any DescribedView)
+    }
+
     /// The identity looked for.
     let target: NodeIdentity
 
-    /// The view of each node of the tree that stands for `target`, in tree order.
-    private(set) var views: [(any DescribedView)?] = []
+    /// What each node of the tree that stands for `target` is, in tree order.
+    private(set) var found: [Found] = []
 
     init(target: NodeIdentity) {
       self.target = target
     }
 
-    /// Notes the nodes `emitted` for `node`, when `node` is what was looked for.
-    func note(_ node: RuntimeNode, emitted: [DescribedNode]) {
+    /// Notes the nodes `emitted` for `node`, when `node` is what was looked for; `hidden`
+    /// is whether a hidden view holds `node`.
+    func note(_ node: RuntimeNode, emitted: [DescribedNode], hidden: Bool) {
       guard node.identity == target else {
         return
       }
       for emitted in emitted where emitted.identity == target {
-        views.append(emitted.isCells ? nil : node.view as? any DescribedView)
+        if hidden {
+          found.append(.hidden)
+        } else if !emitted.isCells, let view = node.view as? any DescribedView {
+          found.append(.view(view))
+        } else {
+          found.append(.cells)
+        }
       }
     }
   }
@@ -196,17 +221,20 @@ enum DescriptionWalk {
   /// `key` is what the keyed slots above `node` and below the enclosing described node give
   /// it, `node`'s own slot included. `layout` is what the views between them gave `node`.
   /// `claimed` is whether an emitted node above already took the layout values of the chain
-  /// of single children `node` is in. A node the layout did not place draws nothing and
-  /// becomes nothing.
+  /// of single children `node` is in. `hidden` is whether a hidden view holds `node`. A
+  /// node the layout did not place draws nothing and becomes nothing, unless it is a hidden
+  /// view or one holds it.
   static func nodes(
     in node: RuntimeNode,
     key: PendingKey? = nil,
     layout: DescribedLayout? = nil,
     claimed: Bool = false,
+    hidden: Bool = false,
     reach: Reach? = nil
   ) -> [DescribedNode] {
-    let emitted = emit(in: node, key: key, layout: layout, claimed: claimed, reach: reach)
-    reach?.note(node, emitted: emitted)
+    let emitted = emit(
+      in: node, key: key, layout: layout, claimed: claimed, hidden: hidden, reach: reach)
+    reach?.note(node, emitted: emitted, hidden: hidden)
     return emitted
   }
 
@@ -215,9 +243,11 @@ enum DescriptionWalk {
     key: PendingKey?,
     layout: DescribedLayout?,
     claimed: Bool,
+    hidden: Bool,
     reach: Reach?
   ) -> [DescribedNode] {
-    if node.isHidden {
+    let hidden = hidden || hides(node)
+    if node.isHidden, !hidden {
       return []
     }
     if let described = node.view as? any DescribedView {
@@ -225,7 +255,7 @@ enum DescriptionWalk {
       return [
         describedNode(
           node, description: description, key: key?.key,
-          layout: owned(layout, by: node, claimed: claimed), reach: reach)
+          layout: owned(layout, by: node, claimed: claimed), hidden: hidden, reach: reach)
       ]
     }
     if node.leafStorage != nil {
@@ -254,7 +284,8 @@ enum DescriptionWalk {
     let content = node.children.flatMap {
       nodes(
         in: $0, key: descending(key, into: $0, of: node),
-        layout: single ? layout : nil, claimed: claimed && single, reach: reach)
+        layout: single ? layout : nil, claimed: claimed && single, hidden: hidden,
+        reach: reach)
     }
     if case .passThroughKeepingCells = treatment, content.allSatisfy(\.isCells) {
       return [
@@ -301,10 +332,18 @@ enum DescriptionWalk {
     if path.isEmpty {
       return nil
     }
-    if path.contains(where: \.isHidden) {
+    // What a hidden view holds is described though no layout placed it.
+    if path.prefix(while: { !hides($0) }).contains(where: \.isHidden) {
       return .notPlaced
     }
     return cause(along: path.dropLast()) ?? .cells
+  }
+
+  /// Whether `node` is a hidden view: one whose walk treatment is
+  /// ``_DescriptionWalkTreatment/passThroughHidden``.
+  private static func hides(_ node: RuntimeNode) -> Bool {
+    (node.view as? any _DescriptionWalkable)?._descriptionWalkTreatment
+      == .passThroughHidden
   }
 
   /// The first thing on the way down `ancestors`, from the root, that keeps the walk from
@@ -432,6 +471,7 @@ enum DescriptionWalk {
     description: ViewDescription,
     key: String?,
     layout: DescribedLayout?,
+    hidden: Bool,
     reach: Reach?
   ) -> DescribedNode {
     var described = DescribedNode(
@@ -445,13 +485,14 @@ enum DescriptionWalk {
     if node.view is any _StructuralView {
       described.children = node.children.flatMap {
         nodes(
-          in: $0, key: descending(nil, into: $0, of: node), claimed: single, reach: reach)
+          in: $0, key: descending(nil, into: $0, of: node), claimed: single,
+          hidden: hidden, reach: reach)
       }
     } else {
       for child in node.children {
         collectSlots(
           in: child, nesting: 0, key: descending(nil, into: child, of: node),
-          claimed: single, reach: reach, into: &described)
+          claimed: single, hidden: hidden, reach: reach, into: &described)
       }
     }
     uniquingKeys(&described.children)
@@ -468,16 +509,19 @@ enum DescriptionWalk {
   /// one of their slots; a marker met at zero nesting is the outer view's own. `key` is what
   /// the keyed slots in the outer view's own body give `node`, which the marker's content
   /// carries on. `claimed` is whether the chain from the outer view to `node` is of single
-  /// children, whose layout values the outer view took.
+  /// children, whose layout values the outer view took. `hidden` is whether a hidden view
+  /// holds `node`.
   private static func collectSlots(
     in node: RuntimeNode,
     nesting: Int,
     key: PendingKey?,
     claimed: Bool,
+    hidden: Bool,
     reach: Reach?,
     into described: inout DescribedNode
   ) {
-    if node.isHidden {
+    let hidden = hidden || hides(node)
+    if node.isHidden, !hidden {
       return
     }
     var nesting = nesting
@@ -486,14 +530,15 @@ enum DescriptionWalk {
       guard nesting == 0 else {
         for child in node.children {
           collectSlots(
-            in: child, nesting: nesting - 1, key: key, claimed: single, reach: reach,
-            into: &described)
+            in: child, nesting: nesting - 1, key: key, claimed: single, hidden: hidden,
+            reach: reach, into: &described)
         }
         return
       }
       let content = node.children.flatMap {
         nodes(
-          in: $0, key: descending(key, into: $0, of: node), claimed: single, reach: reach)
+          in: $0, key: descending(key, into: $0, of: node), claimed: single,
+          hidden: hidden, reach: reach)
       }
       if let name = marker.name {
         if !content.isEmpty {
@@ -513,8 +558,8 @@ enum DescriptionWalk {
       // Keys inside a nested described view's own body are that view's, not the outer's.
       let childKey = nesting == 0 ? descending(key, into: child, of: node) : key
       collectSlots(
-        in: child, nesting: nesting, key: childKey, claimed: single, reach: reach,
-        into: &described)
+        in: child, nesting: nesting, key: childKey, claimed: single, hidden: hidden,
+        reach: reach, into: &described)
     }
   }
 

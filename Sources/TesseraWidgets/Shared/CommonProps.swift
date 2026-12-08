@@ -325,9 +325,15 @@ extension View {
   }
 
   /// This view hidden when `hidden` is `true`: kept out of the layout of its row or column,
-  /// drawn as nothing, out of the described tree so it takes no events, and still mounted,
-  /// so the state of the views it holds is the same when it is shown again. A hidden view
-  /// takes no room and no gap, and its `grow` and `frame` lay out as none.
+  /// drawn as nothing, and still mounted, so the state of the views it holds is the same
+  /// when it is shown again. A hidden view takes no room, and its `grow` and `frame` lay
+  /// out as none. It stays in the described tree where it stands among its siblings, with
+  /// its `hidden` prop `true` and every view it holds, and neither it nor any of them takes
+  /// an event until it is shown.
+  ///
+  /// A ``Row`` or a ``Col`` gives a hidden child no gap. A plain `VStack` or `HStack` with
+  /// spacing still puts its spacing on both sides of a hidden child, as of any child that
+  /// measures nothing.
   ///
   /// The modifiers set around a kind, down to a `frame`, are the kind's own, and hide with
   /// it; a view around them, such as a `padding`, still takes its own room.
@@ -605,9 +611,10 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 /// prop.
 ///
 /// A hidden view measures nothing and places its content nowhere, so the graph keeps the
-/// content mounted with its state, gives it no room and draws it as nothing, and the walk
-/// leaves it out of the described tree, so it takes no events. It lays out as a view with
-/// no `grow`, `shrink` or `basis`. The walk passes through the modifier to the view.
+/// content mounted with its state, gives it no room and draws it as nothing. It lays out
+/// as a view with no `grow`, `shrink` or `basis`. The walk passes through the modifier to
+/// the view, and while the view is hidden describes it and all it holds though nothing of
+/// them is placed, and refuses events for them.
 private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkable,
   _LayoutValueProvider, _LayoutView
 {
@@ -617,7 +624,7 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
   let hidden: Bool
 
   var _descriptionWalkTreatment: _DescriptionWalkTreatment {
-    .passThrough
+    hides ? .passThroughHidden : .passThrough
   }
 
   var chainedProps: _ChainedProps {

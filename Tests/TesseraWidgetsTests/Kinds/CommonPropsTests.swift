@@ -107,6 +107,35 @@ private struct HidingRow: View {
   }
 }
 
+/// A probe hidden when the model says so, beside a column whose probe hides with it.
+private struct HidingProbes: View {
+  let model: HidingModel
+
+  var body: some View {
+    Row(spacing: .xs) {
+      ClickProbe(model: model).hidden(model.hidden)
+      Col { ClickProbe(model: model) }.hidden(model.hidden)
+    }
+  }
+}
+
+/// Three rules in a row, the middle one holding a rule of its own and hidden when the
+/// model says so, above a rule whose `end` slot holds only a rule that hides with it.
+private struct HidingRules: View {
+  let model: HidingModel
+
+  var body: some View {
+    Col {
+      Row {
+        Rule("a")
+        Rule("b") { Rule("inner") }.hidden(model.hidden)
+        Rule("c")
+      }
+      Rule("slot") { Rule("only").hidden(model.hidden) }
+    }
+  }
+}
+
 /// The text `graph` draws now, each line's trailing spaces trimmed.
 @MainActor
 private func text(of graph: ViewGraph, columns: Int, rows: Int) -> String {
@@ -137,6 +166,13 @@ private func text(of graph: ViewGraph, columns: Int, rows: Int) -> String {
 @MainActor
 private func outline<Root: View>(_ root: Root) -> String {
   let graph = ViewGraph(root: { root }, size: TerminalSize(columns: 40, rows: 12))
+  return outline(of: graph)
+}
+
+/// The described tree of `graph` after a layout, one node a line: its role or `cells`, its
+/// label when `labels` is `true`, its key, and its common props.
+@MainActor
+private func outline(of graph: ViewGraph, labels: Bool = false) -> String {
   graph.layoutIfNeeded()
   var lines: [String] = []
   func append(_ node: DescribedNode, depth: Int, slot: String?) {
@@ -145,6 +181,9 @@ private func outline<Root: View>(_ root: Root) -> String {
       line += "\(slot): "
     }
     line += node.viewDescription?.role ?? "cells"
+    if labels, let label = node.viewDescription?.label {
+      line += " \(label)"
+    }
     if let key = node.key {
       line += " key=\(key)"
     }
@@ -284,7 +323,7 @@ struct CommonPropsTests {
   func `a hidden child between two shown ones in a row leaves one gap`() {
     let row = Row(spacing: .sm) {
       TesseraCore.Text("a")
-      TesseraCore.Text("hidden").hidden()
+      Col { TesseraCore.Text("hidden") }.hidden()
       TesseraCore.Text("b")
     }
     #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
@@ -294,7 +333,7 @@ struct CommonPropsTests {
   func `a hidden child between two shown ones in a column leaves one gap`() {
     let col = Col(spacing: .md) {
       TesseraCore.Text("a")
-      TesseraCore.Text("hidden").hidden()
+      Row { TesseraCore.Text("hidden") }.hidden()
       TesseraCore.Text("b")
     }
     #expect(drawnText(col, columns: 10, rows: 4) == "a\n\n\nb")
@@ -331,34 +370,70 @@ struct CommonPropsTests {
   }
 
   @Test
-  func `a hidden view is out of the described tree and takes no events`() throws {
+  func `a hidden view stays in the described tree in its place, with all it holds`() {
     let model = HidingModel()
     let graph = ViewGraph(
-      root: { HidingRow(model: model) }, size: TerminalSize(columns: 10, rows: 1))
+      root: { HidingRules(model: model) }, size: TerminalSize(columns: 40, rows: 4))
+    assertInlineSnapshot(of: outline(of: graph, labels: true), as: .lines) {
+      """
+      col
+        row
+          rule a
+          rule b hidden=bool(false)
+            end: rule inner
+          rule c
+        rule slot
+          end: rule only hidden=bool(false)
+      """
+    }
+
+    model.hidden = true
+    graph.update()
+    assertInlineSnapshot(of: outline(of: graph, labels: true), as: .lines) {
+      """
+      col
+        row
+          rule a
+          rule b hidden=bool(true)
+            end: rule inner
+          rule c
+        rule slot
+          end: rule only hidden=bool(true)
+      """
+    }
+  }
+
+  @Test
+  func `a hidden view and all it holds take no events until shown`() throws {
+    let model = HidingModel()
+    let graph = ViewGraph(
+      root: { HidingProbes(model: model) }, size: TerminalSize(columns: 10, rows: 1))
     graph.layoutIfNeeded()
-    let shown = try #require(graph.describedNodes().first)
-    let probe = try #require(
-      shown.children.first { $0.viewDescription?.role == "clickProbe" })
-    let identity = probe.identity
+    let row = try #require(graph.describedNodes().first)
+    let probe = try #require(row.children.first).identity
+    let inner = try #require(row.children.last?.children.first).identity
     let click = DescribedEvent(name: "click")
-    #expect(try graph.deliver(click, to: identity) == .handled)
-    #expect(model.clicks == 1)
+    #expect(try graph.deliver(click, to: probe) == .handled)
+    #expect(try graph.deliver(click, to: inner) == .handled)
+    #expect(model.clicks == 2)
 
     model.hidden = true
     graph.update()
     graph.layoutIfNeeded()
-    let hiding = try #require(graph.describedNodes().first)
-    #expect(hiding.children.allSatisfy { $0.viewDescription?.role != "clickProbe" })
-    #expect(throws: EventDeliveryError.notDescribed(identity, .notPlaced)) {
-      try graph.deliver(click, to: identity)
+    #expect(throws: EventDeliveryError.hidden(probe)) {
+      try graph.deliver(click, to: probe)
     }
-    #expect(model.clicks == 1)
+    #expect(throws: EventDeliveryError.hidden(inner)) {
+      try graph.deliver(click, to: inner)
+    }
+    #expect(model.clicks == 2)
 
     model.hidden = false
     graph.update()
     graph.layoutIfNeeded()
-    #expect(try graph.deliver(click, to: identity) == .handled)
-    #expect(model.clicks == 2)
+    #expect(try graph.deliver(click, to: probe) == .handled)
+    #expect(try graph.deliver(click, to: inner) == .handled)
+    #expect(model.clicks == 4)
   }
 
   @Test

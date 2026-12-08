@@ -7,12 +7,12 @@ import Testing
 ///
 /// A kind page's `props:` is the reference's wire props for the kind: each prop the SDK's
 /// builders write for it, and each the reference's own sample data sets that the SDK has
-/// no builder for. A common prop's name is listed when the kind's builder writes it as a
-/// prop of its own, such as a breadcrumb's `max`. A prop of the page is covered when a row
-/// of the kind's table names it among its references, or when it is one of the props
-/// ``CommonProps`` gives every view and no kind's table names as a prop of its own, such
-/// as `hidden`; a common prop a kind states as its own, such as a picker's `title`, needs
-/// the kind's row. Otherwise the kind lacks it and ``leftOut`` says so.
+/// no builder for. A page lists a common prop for one of two reasons: the kind's builder
+/// writes it as a prop of its own, such as a breadcrumb's `max` or a tool's `href`, or the
+/// samples set it on the kind, as they set `actions`, `hidden` and `hovercard`. A prop of
+/// the page is covered when a row of the kind's table names it among its references, or
+/// when it is one the samples set that ``CommonProps`` holds, such as `hidden`. Otherwise
+/// the kind lacks it and ``leftOut`` says so.
 @Suite
 struct `Prop coverage` {
   /// Every kind's table, whatever its page.
@@ -24,12 +24,11 @@ struct `Prop coverage` {
   /// Each kind page's wire name and its listed props.
   private static let pages: [(wire: String, props: PropsList)] = documentedProps
 
-  /// The reference props every view takes through ``CommonProps``, less those a kind's
-  /// table names for itself: the props a page may list that need no row.
-  private static let everyKindTakes: Set<String> = {
-    let own = Set(tables.flatMap { $0.props.flatMap(\.references) })
-    return Set(commonPropsTable.flatMap(\.references)).subtracting(own)
-  }()
+  /// The common props a page lists because the reference's samples set them on the kind,
+  /// not because its builder writes them as its own; those ``CommonProps`` holds need no
+  /// row.
+  private static let everyKindTakes: Set<String> = Set(["actions", "hidden", "hovercard"])
+    .intersection(commonPropsTable.flatMap(\.references))
 
   /// The reference props a kind's table covers, by the kind's reference name, with those
   /// every view takes.
@@ -104,8 +103,9 @@ struct `Prop coverage` {
 
 /// The props the kinds lack, each kind's by its reference name, with why.
 ///
-/// Each is a prop its kind page lists that no row of the kind's table names and no common
-/// prop covers. A prop that gains a row leaves this list, and the test fails until it does.
+/// Each is a prop its kind page lists that no row of the kind's table names and that is
+/// not one of the common props the samples set that ``CommonProps`` holds. A prop that
+/// gains a row leaves this list, and the test fails until it does.
 private let toastButton =
   "`Toast` has no button: the SDK's `onAction` sends its `action` and `label`"
 

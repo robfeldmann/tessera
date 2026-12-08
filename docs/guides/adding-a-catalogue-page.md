@@ -34,7 +34,7 @@ extension LayoutPage {
   }
 
   public static var gaps: [KindGap] {
-    [KindGap("editor", "preview-disabled", lacks: "the prop `disabled`")]
+    [KindGap("card", "preview-chips", lacks: "the props `kind` and `expansion`")]
   }
 }
 ```

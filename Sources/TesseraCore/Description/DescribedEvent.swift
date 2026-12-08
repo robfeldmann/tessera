@@ -23,6 +23,10 @@ package struct DescribedEvent: Equatable, Sendable {
 
 /// Why an event could not be delivered to a node.
 package enum EventDeliveryError: Error, Equatable, Sendable {
+  /// The node is in the described tree, but it is hidden, or a hidden view holds it, so it
+  /// takes no events until it is shown.
+  case hidden(NodeIdentity)
+
   /// No node of the graph has this identity: it was never there, or it has been removed.
   case nodeGone(NodeIdentity)
 
@@ -53,6 +57,9 @@ extension EventDeliveryError: CustomStringConvertible {
     switch self {
     case .nodeGone(let identity):
       "no node `\(identity)` is in the graph"
+    case .hidden(let identity):
+      "`\(identity)` is hidden, or inside a hidden view, so it draws nothing and takes no "
+        + "events"
     case .notDescribed(let identity, let reason):
       switch reason {
       case .cells:
