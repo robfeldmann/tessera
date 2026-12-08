@@ -215,9 +215,12 @@ struct CommonPropsTests {
           ? "\(description.role): \(node.environmentOverrides)" : nil
       }
     }
-    // The name is the key path as Swift prints it, which differs by platform.
+    // The names are the key paths as Swift prints them, which differ by platform. The
+    // card's box sets the stack context back to none for its content.
     let nodeProps = [EnvironmentValues.nodePropsOverrideName]
-    #expect(overrides == ["card: \(nodeProps)", #"rule: ["stackAxis"]"#])
+    let context = String(reflecting: \EnvironmentValues.kindStackContext)
+    let ruleOverrides = [context, "stackAxis"]
+    #expect(overrides == ["card: \(nodeProps)", "rule: \(ruleOverrides)"])
   }
 
   @Test

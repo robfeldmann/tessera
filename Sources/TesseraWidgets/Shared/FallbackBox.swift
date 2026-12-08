@@ -22,6 +22,10 @@ import TesseraTerminalCore
 /// The frame is not one view under the rest but separate runs of cells (the left and right
 /// edges, the top edge's dashes, the bottom edge) beside the heading and the content, so
 /// no two views of the box overlap.
+///
+/// The box tells a kind's `frame` that it draws the kind, so the frame lays out its least
+/// bounds alone (see ``KindDrawnByFallbackBox``), and it lays its content out outside any
+/// row or column, which sees no ``KindStackContext``.
 package struct FallbackBox<Content: View>: View {
   private let heading: String
   private let content: Content
@@ -37,9 +41,11 @@ package struct FallbackBox<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
           content
         }
+        .environment(\.kindStackContext, nil)
       }
       TesseraCore.Text("…")
     }
+    .layoutValue(key: KindDrawnByFallbackBox.self, value: true)
   }
 
   /// A box for the kind `role`, headed by `title` when it has one, around `content`.
@@ -55,6 +61,14 @@ package struct FallbackBox<Content: View>: View {
     }
     self.content = content()
   }
+}
+
+/// Whether a view is a kind a ``FallbackBox`` draws: the box is a placeholder for the kind's
+/// own drawing, so its `frame`'s greatest bounds are described but not laid out, as capping
+/// the placeholder would hide the content it shows. A row or a column is not, whatever it
+/// holds.
+enum KindDrawnByFallbackBox: LayoutValueKey {
+  static let defaultValue = false
 }
 
 /// A named slot of a fallback box: its content under a dim line with the slot's name, so

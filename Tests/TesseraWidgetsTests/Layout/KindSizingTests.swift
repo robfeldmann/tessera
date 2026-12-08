@@ -66,15 +66,6 @@ struct `Layout kinds sizing` {
   }
 
   @Test
-  func `a child's fraction basis is its start width in the row`() {
-    let row = Row(spacing: .none) {
-      Text("a").basis(.fraction(0.5))
-      Text("b")
-    }
-    #expect(drawnText(row, columns: 10, rows: 1) == "a    b")
-  }
-
-  @Test
   func `a stretching row gives each column its height`() {
     let row = Row(alignment: .stretch, spacing: .sm) {
       Col {
@@ -154,5 +145,142 @@ struct `Layout kinds sizing` {
     }
     .justify(.between)
     #expect(drawnText(column, columns: 4, rows: 4) == "a\nb\n\n")
+  }
+
+  @Test
+  func `a stretched column gives its children its width`() {
+    let justified = Col(alignment: .stretch) {
+      Row(spacing: .none) {
+        Text("a")
+        Text("b")
+      }
+      .justify(.between)
+      Text("wide text")
+    }
+    let drawn = drawnText(justified, columns: 20, rows: 2)
+    #expect(drawn == "a                  b\nwide text")
+    let growing = Col(alignment: .stretch) {
+      Row(spacing: .none) {
+        Text("a")
+        Row {}.grow()
+        Text("b")
+      }
+    }
+    #expect(drawnText(growing, columns: 20, rows: 1) == "a                  b")
+  }
+
+  @Test
+  func `a fraction bound in a row is of the row's width`() {
+    let greatest = Row(spacing: .none) {
+      Text("abcdefgh").frame(maxWidth: .fraction(0.5))
+      Text("|")
+    }
+    #expect(drawnText(greatest, columns: 20, rows: 1) == "abcdefgh|")
+    let least = Row(spacing: .none) {
+      Text("ab").frame(minWidth: .fraction(0.5))
+      Text("|")
+    }
+    #expect(drawnText(least, columns: 20, rows: 1) == "ab        |")
+  }
+
+  @Test
+  func `a frame clips its view to its greatest size wherever it is placed`() {
+    let text = Text("abcdefghijkl").frame(maxWidth: .characters(4))
+    #expect(drawnText(text, columns: 20, rows: 3) == "abcd\n\n")
+    let column = Col {
+      Text("1")
+      Text("2")
+      Text("3")
+      Text("4")
+    }
+    .frame(maxHeight: .lines(2))
+    #expect(drawnText(column, columns: 4, rows: 4) == "1\n2\n\n")
+  }
+
+  @Test
+  func `a frame's greatest bounds wait for a kind a fallback box draws`() {
+    let card = Card("c") {
+      Text("1")
+      Text("2")
+      Text("3")
+    }
+    .frame(maxHeight: .lines(2))
+    assertInlineSnapshot(of: drawnText(card, columns: 12, rows: 6), as: .lines) {
+      """
+      ┌╌ card ·…╌┐
+      ╎1         ╎
+      ╎2         ╎
+      ╎3         ╎
+      └╌╌╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+  }
+
+  @Test
+  func `an empty stack that fills what it is offered takes no gap`() {
+    let justified = Row(spacing: .sm) {
+      Text("a")
+      Row {}.justify(.end)
+      Text("b")
+    }
+    #expect(drawnText(justified, columns: 10, rows: 1) == "a  b")
+    let stretched = Row(alignment: .stretch, spacing: .sm) {
+      Text("a")
+      Col {}
+      Text("b")
+    }
+    #expect(drawnText(stretched, columns: 10, rows: 1) == "a  b")
+    let emptyText = Row(spacing: .sm) {
+      Text("a")
+      Text("")
+      Text("b")
+    }
+    #expect(drawnText(emptyText, columns: 10, rows: 1) == "a    b")
+  }
+
+  @Test
+  func `a row that cannot shrink takes no more than it is offered`() {
+    let column = Col(alignment: .end) {
+      Text("right")
+      Row(spacing: .none) {
+        Text("aaaa").shrink(0)
+        Text("bbbb").shrink(0)
+      }
+    }
+    #expect(drawnText(column, columns: 6, rows: 2) == " right\naaaabb")
+  }
+
+  @Test
+  func `shrinking children are cut to one size, the leftover cell to the first`() {
+    let row = Row(spacing: .none) {
+      Text("aaaaaa").lineLimit(1)
+      Text("bbbbbb").lineLimit(1)
+      Text("cc").lineLimit(1)
+    }
+    #expect(drawnText(row, columns: 10, rows: 1) == "aaa…bbb…cc")
+    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbb…cc")
+  }
+
+  @Test
+  func `growing children share the spare room with nothing lost to rounding`() {
+    let row = Row(spacing: .none) {
+      Text("a").grow()
+      Text("b").grow()
+      Text("c").grow()
+    }
+    #expect(drawnText(row, columns: 13, rows: 1) == "a    b   c")
+  }
+
+  @Test
+  func `a row justified between skips an empty child`() {
+    let row = Row(spacing: .none) {
+      Text("a")
+      Row {}
+      Text("b")
+      Text("c")
+    }
+    .justify(.between)
+    #expect(drawnText(row, columns: 10, rows: 1) == "a   b    c")
   }
 }
