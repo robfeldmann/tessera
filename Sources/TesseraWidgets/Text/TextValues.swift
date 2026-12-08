@@ -1,0 +1,203 @@
+import TesseraCore
+
+/// A run of lines of a code block drawn as one row.
+@_spi(Kinds) public struct CodeFold: Equatable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> {
+    ["from", "label", "note", "open", "to", "tone"]
+  }
+
+  /// The first line, as the gutter numbers it.
+  public var from: Int
+  /// The last line.
+  public var to: Int
+  /// The row's label.
+  public var label: String?
+  /// The note after the row's label.
+  public var note: Spans?
+  /// The tone that tints the row.
+  public var tone: Tone?
+  /// Whether the fold starts open, when given.
+  public var opening: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  package var descriptionValue: DescriptionValue {
+    var fields: [String: DescriptionValue] = ["from": .integer(from), "to": .integer(to)]
+    fields["label"] = label.map(DescriptionValue.string)
+    fields["note"] = note?.descriptionValue
+    fields["tone"] = tone?.descriptionValue
+    fields["open"] = opening.map(DescriptionValue.bool)
+    return .record(fields)
+  }
+
+  /// The lines `from` to `to`, in the gutter's numbering, folded to one row. The row reads
+  /// `label`, with a sparkline of the lines' marks and then `note`, tinted by `tone`. A
+  /// fold that overlaps an earlier one or falls outside the text is dropped.
+  public init(
+    from: Int,
+    to: Int,
+    label: String? = nil,
+    note: (any SpansConvertible)? = nil,
+    tone: Tone? = nil
+  ) {
+    self.from = from
+    self.to = to
+    self.label = label
+    self.note = note?.spans
+    self.tone = tone
+  }
+
+  /// This fold open or folded as it starts. Opening only opens a fold that was not drawn
+  /// before; the open state is then the surface's.
+  public func open(_ open: Bool = true) -> Self {
+    var copy = self
+    copy.opening = open
+    return copy
+  }
+}
+
+/// A marked line of a code block.
+@_spi(Kinds) public struct CodeMark: Hashable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> {
+    ["heat", "line", "ranges", "tone", "wash"]
+  }
+
+  /// The line, as the gutter numbers it.
+  public var line: Int
+  /// Its tone.
+  public var tone: Tone?
+  /// Its score, from zero to one.
+  public var heat: Double?
+  /// The scores that wash the row from left to right.
+  public var wash: [Double]
+  /// The byte ranges of the line it marks.
+  public var ranges: [Range<Int>]
+
+  package var descriptionValue: DescriptionValue {
+    var fields: [String: DescriptionValue] = ["line": .integer(line)]
+    fields["tone"] = tone?.descriptionValue
+    fields["heat"] = heat.map(DescriptionValue.number)
+    if !wash.isEmpty {
+      fields["wash"] = .list(wash.map(DescriptionValue.number))
+    }
+    if !ranges.isEmpty {
+      fields["ranges"] = .list(
+        ranges.map {
+          .record([
+            "lowerBound": .integer($0.lowerBound), "upperBound": .integer($0.upperBound),
+          ])
+        }
+      )
+    }
+    return .record(fields)
+  }
+
+  /// The line `line`, counted in the gutter's numbering, given a bar and number in `tone`
+  /// (the accent when nil and neither `heat` nor `wash` is given). `heat` is a score from
+  /// zero to one that washes the row on a ramp from untinted to a strong amber-to-red;
+  /// `wash` is a list of such scores that washes the row as a gradient from left to right
+  /// in place of the tone's tint. `ranges` are byte offsets into the line's UTF-8, each
+  /// from its first byte up to, not including, its last.
+  public init(
+    line: Int,
+    tone: Tone? = nil,
+    heat: Double? = nil,
+    wash: [Double] = [],
+    ranges: [Range<Int>] = []
+  ) {
+    self.line = line
+    self.tone = tone
+    self.heat = heat
+    self.wash = wash
+    self.ranges = ranges
+  }
+}
+
+/// A hunk of a diff given directly.
+@_spi(Kinds) public struct DiffHunk: Hashable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["lines", "newStart", "oldStart"] }
+
+  /// The first old line's number.
+  public var oldStart: Int?
+  /// The first new line's number.
+  public var newStart: Int?
+  /// The hunk's lines.
+  public var lines: [String]
+
+  package var descriptionValue: DescriptionValue {
+    var fields: [String: DescriptionValue] = [
+      "lines": .list(lines.map(DescriptionValue.string))
+    ]
+    fields["oldStart"] = oldStart.map(DescriptionValue.integer)
+    fields["newStart"] = newStart.map(DescriptionValue.integer)
+    return .record(fields)
+  }
+
+  /// A hunk of `lines`, each a string starting with a plus, a minus or a space (any other
+  /// line, and an empty one, reads as context), numbered from `oldStart` and `newStart`,
+  /// which are one when nil. A line starting with a backslash is skipped.
+  public init(oldStart: Int? = nil, newStart: Int? = nil, lines: [String]) {
+    self.oldStart = oldStart
+    self.newStart = newStart
+    self.lines = lines
+  }
+}
+
+/// How a diff is laid out.
+@_spi(Kinds) public enum DiffMode: NamedOption {
+  /// The reader's setting decides: split when the block is wide, unified otherwise.
+  case auto
+  /// Old on the left, new on the right.
+  case split
+  /// One column, numbered once per line.
+  case unified
+}
+
+/// How the spans of a text that cite a source look.
+@_spi(Kinds) public enum TextCite: NamedOption {
+  /// A small numbered chip after the run, one per source: the default.
+  case chip
+  /// The run underlined in dots, with superscript numbers after it.
+  case note
+  /// The first source's domain in a pill, with a count for more.
+  case pill
+}
+
+/// How long a text's lines may grow.
+@_spi(Kinds) public enum TextMeasure: NamedOption {
+  /// Capped at 80 cells, for readable paragraphs.
+  case prose
+}
+
+/// The lines a block of text shows before the rest is folded behind a button.
+@_spi(Kinds) public struct TextPreview: Hashable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["lines"] }
+
+  /// The number of lines shown.
+  public var lines: Int
+
+  package var descriptionValue: DescriptionValue {
+    .record(["lines": .cells(lines)])
+  }
+
+  /// A preview of the first `lines` lines.
+  public init(lines: Int) {
+    self.lines = lines
+  }
+}
+
+/// How a text breaks into lines.
+@_spi(Kinds) public enum TextWrap: NamedOption {
+  /// Breaks anywhere.
+  case char
+  /// Keeps each newline-separated line on one line.
+  case none
+  /// Breaks between words, and by character a word longer than the line: the default.
+  case word
+}
