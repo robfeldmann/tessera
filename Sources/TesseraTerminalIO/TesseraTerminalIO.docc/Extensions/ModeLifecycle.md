@@ -28,6 +28,7 @@ A terminal mode that the lifecycle can acquire.
 - ``ModeLifecycle/Mode/altScreen``
 - ``ModeLifecycle/Mode/bracketedPaste``
 - ``ModeLifecycle/Mode/focusEvents``
+- ``ModeLifecycle/Mode/graphemeClustering``
 - ``ModeLifecycle/Mode/mouseTracking(_:)``
 - ``ModeLifecycle/Mode/kittyKeyboard``
 - ``ModeLifecycle/Mode/colorSchemeNotifications``

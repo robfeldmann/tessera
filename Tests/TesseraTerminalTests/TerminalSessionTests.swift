@@ -2418,6 +2418,41 @@ func `draw owns complete synchronized output wrapper around renderer and cursor 
   #expect(containsBytes(syncExit, in: disabledBytes) == false)
 }
 
+@Test(
+  arguments: [
+    (PrivateModeState?.none, true),
+    (.notRecognized, true),
+    (.permanentlyReset, true),
+    (.set, false),
+    (.permanentlySet, false),
+  ]
+)
+func
+  `a frame repositions the cursor after a multi-code-point grapheme only when the terminal may not cluster`(
+    state: PrivateModeState?,
+    repositions: Bool
+  ) async throws
+{
+  var capabilities = TerminalCapabilities.conservativeDefault
+  if let state {
+    capabilities.recordPrivateModeStatus(PrivateModeStatus(mode: 2_027, state: state))
+  }
+  let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 1))
+  let session = await makeSession(
+    device, synchronizedOutput: .disabled, capabilities: capabilities)
+
+  try await session.draw { frame in
+    frame.write("\u{1F469}\u{200D}\u{1F4BB}X", at: TerminalPosition(column: 0, row: 0))
+  }
+
+  let bytes = String(validating: await device.bytes, as: UTF8.self) ?? ""
+  let afterGrapheme = try #require(
+    bytes.range(of: "\u{1F469}\u{200D}\u{1F4BB}")
+  ).upperBound
+  let rest = bytes[afterGrapheme...]
+  #expect(rest.hasPrefix("\u{1B}[1;3H") == repositions)
+}
+
 @Test
 func `runtime synchronized output changes frame boundaries without repainting cells`()
   async throws
@@ -3198,7 +3233,7 @@ private let kittyGraphicsTransmitBytes =
   Array("\u{1B}_Ga=t,i=7,f=100,t=d,q=1,m=0;SGk=\u{1B}\\".utf8)
 private let kittyGraphicsQueryProbeBytes =
   Array("\u{1B}_Gi=17,s=1,v=1,a=q,t=d,f=24;AAAA\u{1B}\\\u{1B}[c".utf8)
-private let privateModeProbeModes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026]
+private let privateModeProbeModes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027]
 private let privateModeStatusProbeBytes =
   privateModeProbeModes.flatMap { mode in
     Array("\u{1B}[?\(mode)$p".utf8)

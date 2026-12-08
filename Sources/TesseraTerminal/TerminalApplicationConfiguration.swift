@@ -266,7 +266,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       case .mouseTracking, .cursorStyle:
         return false
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .focusEvents,
-        .kittyKeyboard, .rawMode:
+        .graphemeClustering, .kittyKeyboard, .rawMode:
         return true
       }
     }
@@ -292,7 +292,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       case .mouseTracking(.buttonEvents):
         requestedButtonEvents = true
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .cursorStyle,
-        .focusEvents, .kittyKeyboard, .rawMode:
+        .focusEvents, .graphemeClustering, .kittyKeyboard, .rawMode:
         continue
       }
     }
@@ -319,7 +319,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       case .cursorStyle:
         continue
       case .rawMode, .altScreen, .bracketedPaste, .colorSchemeNotifications,
-        .focusEvents, .mouseTracking, .kittyKeyboard:
+        .focusEvents, .graphemeClustering, .mouseTracking, .kittyKeyboard:
         continue
       }
     }
@@ -574,6 +574,7 @@ extension TerminalCapabilities {
     var capabilities = self
     capabilities.bracketedPaste = .probing
     capabilities.focusEvents = .probing
+    capabilities.graphemeClustering = .probing
     capabilities.mouseTracking = .probing
     capabilities.kittyGraphics = .probing
     capabilities.kittyKeyboard = .probing

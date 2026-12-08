@@ -203,6 +203,76 @@ func `damage render advances cursor by wide cell width`() {
   #expect(bytes == escape("[1;1H") + escape("[0m") + utf8("你x") + escape("[0m"))
 }
 
+@Test(arguments: ["\u{1F469}\u{200D}\u{1F4BB}", "\u{1F1EB}\u{1F1F7}", "\u{2764}\u{FE0F}"])
+func `a terminal that may not cluster gets a position after a multi-code-point grapheme`(
+  grapheme: String
+) {
+  let previous = Buffer(size: TerminalSize(columns: 4, rows: 1))
+  var current = previous
+  current.write("\(grapheme)xy", at: TerminalPosition(column: 0, row: 0))
+  var renderer = Renderer()
+  var bytes: [UInt8] = []
+
+  renderer.encodeFrame(
+    previous: previous,
+    current: current,
+    wrapInSynchronizedOutput: false,
+    colorCapability: .truecolor,
+    terminalClustersGraphemes: false,
+    into: &bytes
+  )
+
+  #expect(
+    bytes
+      == escape("[1;1H") + escape("[0m") + utf8(grapheme) + escape("[1;3H") + utf8("xy")
+      + escape("[0m")
+  )
+}
+
+@Test
+func `a terminal that clusters keeps its cursor after a multi-code-point grapheme`() {
+  let grapheme = "\u{1F469}\u{200D}\u{1F4BB}"
+  let previous = Buffer(size: TerminalSize(columns: 4, rows: 1))
+  var current = previous
+  current.write("\(grapheme)xy", at: TerminalPosition(column: 0, row: 0))
+  var renderer = Renderer()
+  var bytes: [UInt8] = []
+
+  renderer.encodeFrame(
+    previous: previous,
+    current: current,
+    wrapInSynchronizedOutput: false,
+    colorCapability: .truecolor,
+    terminalClustersGraphemes: true,
+    into: &bytes
+  )
+
+  #expect(
+    bytes == escape("[1;1H") + escape("[0m") + utf8("\(grapheme)xy") + escape("[0m"))
+}
+
+@Test
+func
+  `a terminal that may not cluster keeps its cursor after a single-code-point wide cell`()
+{
+  let previous = Buffer(size: TerminalSize(columns: 3, rows: 1))
+  var current = previous
+  current.write("你x", at: TerminalPosition(column: 0, row: 0))
+  var renderer = Renderer()
+  var bytes: [UInt8] = []
+
+  renderer.encodeFrame(
+    previous: previous,
+    current: current,
+    wrapInSynchronizedOutput: false,
+    colorCapability: .truecolor,
+    terminalClustersGraphemes: false,
+    into: &bytes
+  )
+
+  #expect(bytes == escape("[1;1H") + escape("[0m") + utf8("你x") + escape("[0m"))
+}
+
 @Test
 func `damage render precomposes decomposed combining graphemes`() {
   let previous = Buffer(size: TerminalSize(columns: 1, rows: 1))

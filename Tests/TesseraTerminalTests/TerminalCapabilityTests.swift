@@ -501,6 +501,7 @@ func `active detection marks protocols probing before support`() {
     TerminalCapabilities(
       bracketedPaste: .probing,
       focusEvents: .probing,
+      graphemeClustering: .probing,
       mouseTracking: .probing,
       kittyGraphics: .probing,
       kittyKeyboard: .probing,
@@ -553,6 +554,27 @@ func `DECRQM evidence aggregates direct and mouse capabilities deterministically
       2_004: .reset,
     ]
   )
+}
+
+@Test(
+  arguments: [
+    (PrivateModeState.notRecognized, CapabilityStatus.unsupported),
+    (.permanentlyReset, .unsupported),
+    (.permanentlySet, .supported),
+    (.reset, .supported),
+    (.set, .supported),
+  ]
+)
+func `DECRQM evidence for grapheme clustering maps to its capability`(
+  state: PrivateModeState,
+  expected: CapabilityStatus
+) {
+  var capabilities = TerminalCapabilities()
+  expectNoDifference(capabilities.graphemeClustering, .unknown)
+
+  capabilities.recordPrivateModeStatus(PrivateModeStatus(mode: 2_027, state: state))
+
+  expectNoDifference(capabilities.graphemeClustering, expected)
 }
 
 @Test

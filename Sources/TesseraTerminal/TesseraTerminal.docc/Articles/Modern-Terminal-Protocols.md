@@ -34,6 +34,8 @@ During a session, update focus, mouse, keyboard, and cursor requests with ``Term
 
 Frame rendering can encode OSC 8 hyperlinks, extended underline styling, and DEC synchronized output according to ``HyperlinkRenderingMode``, `TesseraTerminalANSI/UnderlineRenderingPolicy`, and ``SynchronizedOutputPolicy``. Color policy is selected with ``ColorCapabilityOverride`` and is reflected by ``TerminalSession/effectiveColorCapability``. These policies apply to future draws and can be changed through the corresponding session methods.
 
+Some graphemes take more than one code point: a ZWJ emoji, a regional-indicator pair, a variation-selector-16 sequence. A terminal that does not cluster them draws such a grapheme in more cells than Tessera's width table gives it, which would shift the rest of its row. Active detection asks for DEC private mode 2027 (grapheme clustering) with the other mode queries, in ``TerminalCapabilities/graphemeClustering``. A terminal that reports the mode off has it turned on for the session and off again when the session ends, and one that reports it on is left as it is. Where the terminal does not report the mode, a frame moves the cursor to the column the width table gives after each multi-code-point grapheme, so a grapheme drawn wrongly cannot displace its neighbours.
+
 OSC 52 clipboard writes are separately gated by ``ClipboardWriteMode`` and ``ClipboardWritePolicy``. Calling `TerminalSession.copyToClipboard(_:selection:intent:)` requires a ``ClipboardUserIntent`` as well as an enabled session policy.
 
 ## Terminal colors

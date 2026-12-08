@@ -164,6 +164,75 @@ func `enter enables focus tracking after bracketed paste`() async throws {
 }
 
 @Test
+func `enter enables grapheme clustering after focus tracking`() async throws {
+  let device = LifecycleTestDevice()
+  let lifecycle = await makeLifecycle(device)
+
+  try await lifecycle.enter([
+    .rawMode, .altScreen, .bracketedPaste, .focusEvents, .graphemeClustering,
+  ])
+
+  let activeModes = await lifecycle.activeModes
+  let flushes = await device.events.filter(\.isFlush).map(\.flushBytes)
+
+  expectNoDifference(
+    activeModes,
+    [.rawMode, .altScreen, .bracketedPaste, .focusEvents, .graphemeClustering]
+  )
+  expectNoDifference(
+    flushes,
+    [bracketedPasteEnableBytes, focusEnableBytes, graphemeClusteringEnableBytes]
+  )
+}
+
+@Test
+func `exit disables grapheme clustering after mouse tracking and before focus`()
+  async throws
+{
+  let device = LifecycleTestDevice()
+  let lifecycle = await makeLifecycle(device)
+
+  try await lifecycle.enter([
+    .rawMode, .altScreen, .bracketedPaste, .focusEvents, .graphemeClustering,
+    .mouseTracking(.anyEvent),
+  ])
+  try await lifecycle.exit()
+
+  let flushes = await device.events.filter(\.isFlush).map(\.flushBytes)
+
+  expectNoDifference(
+    Array(flushes.suffix(5)),
+    [
+      kittyGraphicsDeleteAllBytes,
+      mouseDisableBytes,
+      graphemeClusteringDisableBytes,
+      focusDisableBytes,
+      bracketedPasteDisableBytes,
+    ]
+  )
+}
+
+@Test
+func `apply enables and disables grapheme clustering without touching other modes`()
+  async throws
+{
+  let device = LifecycleTestDevice()
+  let lifecycle = await makeLifecycle(device)
+
+  try await lifecycle.enter([.rawMode, .altScreen])
+  try await lifecycle.apply(applicationModes: [.graphemeClustering])
+  try await lifecycle.apply(applicationModes: [.graphemeClustering])
+  try await lifecycle.apply(applicationModes: [])
+
+  let flushes = await device.events.filter(\.isFlush).map(\.flushBytes)
+
+  expectNoDifference(
+    flushes,
+    [graphemeClusteringEnableBytes, graphemeClusteringDisableBytes]
+  )
+}
+
+@Test
 func `enter enables color scheme notifications after the alternate screen`() async throws
 {
   let device = LifecycleTestDevice()
@@ -1084,6 +1153,33 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
+  @Test
+  func `cleanup bytes disable grapheme clustering between mouse and focus`() async throws
+  {
+    let registry = TestCleanupRegistry()
+    let lifecycle = await makeLifecycle(
+      LifecycleTestDevice(cleanupState: testCleanupState()),
+      cleanupRegistry: registry.client
+    )
+
+    try await lifecycle.enter([
+      .rawMode, .altScreen, .bracketedPaste, .focusEvents, .graphemeClustering,
+      .mouseTracking(.anyEvent),
+    ])
+
+    let bytes = await registry.teardownBytes
+    expectNoDifference(
+      bytes,
+      kittyGraphicsDeleteAllBytes
+        + mouseDisableBytes
+        + graphemeClusteringDisableBytes
+        + focusDisableBytes
+        + bracketedPasteDisableBytes
+        + Array("\u{1B}[?1049l".utf8)
+        + Array("\u{1B}[?25h".utf8)
+    )
+  }
+
   @Test(arguments: [MouseTracking.buttonEvents, .anyEvent])
   func `cleanup bytes defensively disable mouse tracking for either granularity`(
     _ granularity: MouseTracking
@@ -1455,6 +1551,8 @@ private func lifecycleEventLog(_ events: [LifecycleTestDevice.Event]) -> String 
 
 private let bracketedPasteEnableBytes = Array("\u{1B}[?2004h".utf8)
 private let bracketedPasteDisableBytes = Array("\u{1B}[?2004l".utf8)
+private let graphemeClusteringEnableBytes = Array("\u{1B}[?2027h".utf8)
+private let graphemeClusteringDisableBytes = Array("\u{1B}[?2027l".utf8)
 private let focusEnableBytes = Array("\u{1B}[?1004h".utf8)
 private let focusDisableBytes = Array("\u{1B}[?1004l".utf8)
 private let colorSchemeNotificationsEnableBytes = Array("\u{1B}[?2031h".utf8)

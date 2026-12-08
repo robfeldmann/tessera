@@ -13,7 +13,7 @@ func `probe coordinator runs graphics after unsupported keyboard evidence`() asy
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
   let imageID = KittyImageID(rawValue: 41)
-  let modes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026]
+  let modes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027]
 
   let evidence = try await coordinator.reconcile(
     privateModes: modes,
@@ -688,6 +688,64 @@ func `active reconciliation preserves events and enables Kitty`() async throws {
   #expect(flushes.contains(kittyKeyboardPopBytes))
 }
 
+@Test(.timeLimit(.minutes(1)))
+func `a terminal reporting grapheme clustering off has it enabled and restored`()
+  async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: 2)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { session in
+    expectNoDifference(session.capabilities.graphemeClustering, .supported)
+    try await session.draw { frame in
+      frame.write("\u{1F469}\u{200D}\u{1F4BB}X", at: TerminalPosition(column: 0, row: 0))
+    }
+  }
+
+  let flushes = await device.flushes
+  let frames = flushes.map { String(validating: $0, as: UTF8.self) ?? "" }
+  #expect(frames.contains { $0.contains("\u{1F469}\u{200D}\u{1F4BB}X") })
+  expectNoDifference(flushes.filter { $0 == graphemeClusteringEnableBytes }.count, 1)
+  expectNoDifference(flushes.filter { $0 == graphemeClusteringDisableBytes }.count, 1)
+  let enable = try #require(flushes.firstIndex(of: graphemeClusteringEnableBytes))
+  let disable = try #require(flushes.firstIndex(of: graphemeClusteringDisableBytes))
+  #expect(enable < disable)
+}
+
+@Test(.timeLimit(.minutes(1)), arguments: [1, 3, 0, 4, nil])
+func `a terminal that clusters on its own or never has grapheme clustering left alone`(
+  reply: Int?
+) async throws {
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: reply)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { _ in }
+
+  let flushes = await device.flushes
+  #expect(!flushes.contains(graphemeClusteringEnableBytes))
+  #expect(!flushes.contains(graphemeClusteringDisableBytes))
+}
+
 @Test
 func `DA1 before keyboard response leaves conditional Kitty disabled`() async throws {
   let device = ResponsiveProbeTerminalDevice(keyboardSupported: false)
@@ -1063,9 +1121,13 @@ private actor ProbeEmissionRecorder {
   }
 }
 
+private let graphemeClusteringEnableBytes = Array("\u{1B}[?2027h".utf8)
+private let graphemeClusteringDisableBytes = Array("\u{1B}[?2027l".utf8)
+
 private actor ResponsiveProbeTerminalDevice {
   private let inputContinuation: AsyncStream<[UInt8]>.Continuation
   private let inputStream: AsyncStream<[UInt8]>
+  private let graphemeClusteringReply: Int?
   private let keyboardSupported: Bool
 
   private(set) var flushes: [[UInt8]] = []
@@ -1079,10 +1141,13 @@ private actor ResponsiveProbeTerminalDevice {
     )
   }
 
-  init(keyboardSupported: Bool) {
+  /// A device that answers every mode query with `set`, except grapheme clustering, which
+  /// it answers with `graphemeClusteringReply`, or not at all when that is `nil`.
+  init(keyboardSupported: Bool, graphemeClusteringReply: Int? = 1) {
     let stream = AsyncStream<[UInt8]>.makeStream()
     self.inputContinuation = stream.continuation
     self.inputStream = stream.stream
+    self.graphemeClusteringReply = graphemeClusteringReply
     self.keyboardSupported = keyboardSupported
   }
 
@@ -1093,7 +1158,10 @@ private actor ResponsiveProbeTerminalDevice {
     if bytes == privateModeProbeBytes(activePrivateModeProbeModes) {
       var response = Array("x".utf8)
       for mode in activePrivateModeProbeModes {
-        response.append(contentsOf: "\u{1B}[?\(mode);1$y".utf8)
+        let reply = mode == 2_027 ? graphemeClusteringReply : 1
+        if let reply {
+          response.append(contentsOf: "\u{1B}[?\(mode);\(reply)$y".utf8)
+        }
       }
       response.append(contentsOf: "\u{1B}[?1;2c".utf8)
       inputContinuation.yield(response)
@@ -1144,7 +1212,9 @@ private func makeProbeSession(_ device: InMemoryTerminalDevice) async -> Termina
   return session
 }
 
-private let activePrivateModeProbeModes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026]
+private let activePrivateModeProbeModes = [
+  2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027,
+]
 private let kittyKeyboardProbeBytes = Array("\u{1B}[?u\u{1B}[c".utf8)
 
 /// One color round, spelled out: `OSC 10 ; ? ST`, `OSC 11 ; ? ST`, `OSC 4 ; n ; ? ST` for

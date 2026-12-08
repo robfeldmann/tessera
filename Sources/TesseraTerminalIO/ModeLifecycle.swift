@@ -87,6 +87,13 @@ public actor ModeLifecycle {
     /// Focus events.
     case focusEvents
 
+    /// Grapheme clustering (DEC private mode 2027).
+    ///
+    /// With the mode set, the terminal draws a multi-code-point grapheme (a ZWJ emoji, a
+    /// regional-indicator pair, a variation-selector-16 sequence) in the cells its width
+    /// says, so the rest of the row stays put.
+    case graphemeClustering
+
     /// Mouse tracking.
     case mouseTracking(MouseTracking)
 
@@ -101,6 +108,7 @@ public actor ModeLifecycle {
     case cursorStyle
     case bracketedPaste
     case focusEvents
+    case graphemeClustering
     case mouseTracking
     case kittyKeyboard
   }
@@ -112,6 +120,7 @@ public actor ModeLifecycle {
     .cursorStyle,
     .bracketedPaste,
     .focusEvents,
+    .graphemeClustering,
     .mouseTracking,
     .kittyKeyboard,
   ]
@@ -166,7 +175,7 @@ public actor ModeLifecycle {
   private static func isSupported(_ mode: Mode) -> Bool {
     switch mode {
     case .rawMode, .altScreen, .colorSchemeNotifications, .cursorStyle, .bracketedPaste,
-      .focusEvents, .mouseTracking, .kittyKeyboard:
+      .focusEvents, .graphemeClustering, .mouseTracking, .kittyKeyboard:
       true
     }
   }
@@ -185,6 +194,8 @@ public actor ModeLifecycle {
       modes.contains(.bracketedPaste) ? .bracketedPaste : nil
     case .focusEvents:
       modes.contains(.focusEvents) ? .focusEvents : nil
+    case .graphemeClustering:
+      modes.contains(.graphemeClustering) ? .graphemeClustering : nil
     case .mouseTracking:
       requestedMouseTracking(in: modes).map(Mode.mouseTracking)
     case .kittyKeyboard:
@@ -198,7 +209,7 @@ public actor ModeLifecycle {
       case .mouseTracking, .cursorStyle:
         return false
       case .rawMode, .altScreen, .bracketedPaste, .colorSchemeNotifications,
-        .focusEvents, .kittyKeyboard:
+        .focusEvents, .graphemeClustering, .kittyKeyboard:
         return true
       }
     }
@@ -224,7 +235,7 @@ public actor ModeLifecycle {
       case .mouseTracking(.buttonEvents):
         requestedButtonEvents = true
       case .rawMode, .altScreen, .colorSchemeNotifications, .cursorStyle,
-        .bracketedPaste, .focusEvents, .kittyKeyboard:
+        .bracketedPaste, .focusEvents, .graphemeClustering, .kittyKeyboard:
         continue
       }
     }
@@ -249,7 +260,7 @@ public actor ModeLifecycle {
       case .cursorStyle:
         continue
       case .rawMode, .altScreen, .colorSchemeNotifications, .bracketedPaste,
-        .focusEvents, .mouseTracking, .kittyKeyboard:
+        .focusEvents, .graphemeClustering, .mouseTracking, .kittyKeyboard:
         continue
       }
     }
@@ -314,6 +325,8 @@ public actor ModeLifecycle {
       .bracketedPaste
     case .focusEvents:
       .focusEvents
+    case .graphemeClustering:
+      .graphemeClustering
     case .mouseTracking:
       .mouseTracking
     case .kittyKeyboard:
@@ -454,8 +467,8 @@ public actor ModeLifecycle {
     let normalizedApplicationModes = Self.normalized(requestedApplicationModes)
     let invalidModes = normalizedApplicationModes.filter { mode in
       switch mode {
-      case .cursorStyle, .bracketedPaste, .focusEvents, .mouseTracking,
-        .kittyKeyboard:
+      case .cursorStyle, .bracketedPaste, .focusEvents, .graphemeClustering,
+        .mouseTracking, .kittyKeyboard:
         return false
       case .rawMode, .altScreen, .colorSchemeNotifications:
         return true
@@ -469,16 +482,16 @@ public actor ModeLifecycle {
       switch mode {
       case .rawMode, .altScreen, .colorSchemeNotifications:
         return true
-      case .cursorStyle, .bracketedPaste, .focusEvents, .mouseTracking,
-        .kittyKeyboard:
+      case .cursorStyle, .bracketedPaste, .focusEvents, .graphemeClustering,
+        .mouseTracking, .kittyKeyboard:
         return false
       }
     }
     let desiredModes = fixedModes.union(normalizedApplicationModes)
     let applicationModes = modes.filter { mode in
       switch mode {
-      case .cursorStyle, .bracketedPaste, .focusEvents, .mouseTracking,
-        .kittyKeyboard:
+      case .cursorStyle, .bracketedPaste, .focusEvents, .graphemeClustering,
+        .mouseTracking, .kittyKeyboard:
         return true
       case .rawMode, .altScreen, .colorSchemeNotifications:
         return false
@@ -621,6 +634,10 @@ public actor ModeLifecycle {
       await io.write(ControlSequence.enableFocusTracking(false).bytes)
       try await io.flush()
 
+    case .graphemeClustering:
+      await io.write(ControlSequence.enableGraphemeClustering(false).bytes)
+      try await io.flush()
+
     case .mouseTracking:
       await io.write(ControlSequence.disableMouseTracking.bytes)
       try await io.flush()
@@ -662,6 +679,10 @@ public actor ModeLifecycle {
       await io.write(ControlSequence.enableFocusTracking(true).bytes)
       try await io.flush()
 
+    case .graphemeClustering:
+      await io.write(ControlSequence.enableGraphemeClustering(true).bytes)
+      try await io.flush()
+
     case .mouseTracking(let granularity):
       await io.write(ControlSequence.enableMouseTracking(granularity).bytes)
       try await io.flush()
@@ -688,6 +709,11 @@ public actor ModeLifecycle {
     // both tracking granularities and SGR encoding.
     if Self.requestedMouseTracking(in: cleanupModes) != nil {
       ControlSequence.disableMouseTracking.encode(into: &teardownBytes)
+    }
+
+    // DEC private mode 2027: disable grapheme clustering, `CSI ? 2027 l`.
+    if cleanupModes.contains(.graphemeClustering) {
+      ControlSequence.enableGraphemeClustering(false).encode(into: &teardownBytes)
     }
 
     // DEC private mode 1004: disable focus event reports, `CSI ? 1004 l`.

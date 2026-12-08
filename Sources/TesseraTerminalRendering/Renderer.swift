@@ -52,6 +52,7 @@ package struct Renderer {
     colorCapability: ColorCapability,
     underlineRendering: UnderlineRenderingPolicy = .extended,
     renderHyperlinks: Bool = true,
+    terminalClustersGraphemes: Bool = true,
     into bytes: inout [UInt8]
   ) {
     if wrapInSynchronizedOutput {
@@ -76,6 +77,7 @@ package struct Renderer {
         colorCapability: colorCapability,
         underlineRendering: underlineRendering,
         renderHyperlinks: renderHyperlinks,
+        terminalClustersGraphemes: terminalClustersGraphemes,
         into: &bytes
       )
     }
@@ -104,6 +106,7 @@ package struct Renderer {
     colorCapability: ColorCapability,
     underlineRendering: UnderlineRenderingPolicy,
     renderHyperlinks: Bool,
+    terminalClustersGraphemes: Bool,
     into bytes: inout [UInt8]
   ) {
     for column in run.columns {
@@ -130,7 +133,15 @@ package struct Renderer {
       currentStyle = cell.style
       currentHyperlink = hyperlink
       encodeContent(cell.content, into: &bytes)
-      believedCursorPosition = TerminalPosition(column: column + cell.width, row: run.row)
+      if !terminalClustersGraphemes, isMultiScalar(cell.content) {
+        // A terminal that does not cluster may advance by the width of each code point, not
+        // of the grapheme, so the next cell gets an explicit position and the rest of the
+        // row stays where the buffer put it.
+        believedCursorPosition = nil
+      } else {
+        believedCursorPosition = TerminalPosition(
+          column: column + cell.width, row: run.row)
+      }
     }
   }
 
@@ -163,6 +174,13 @@ package struct Renderer {
     case .raw(let payload):
       ControlSequence.raw(payload).encode(into: &bytes)
     }
+  }
+
+  private func isMultiScalar(_ content: Cell.Content) -> Bool {
+    guard case .grapheme(let grapheme) = content else {
+      return false
+    }
+    return terminalText(for: grapheme).unicodeScalars.count > 1
   }
 
   private func terminalText(for grapheme: String) -> String {
