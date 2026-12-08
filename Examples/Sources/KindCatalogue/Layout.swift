@@ -52,6 +52,7 @@ extension LayoutPage {
   /// The Layout states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
+      KindGap("card", "preview-chips", lacks: "the props `kind` and `expansion`"),
       KindGap("col", "preview", lacks: "the common prop `hidden`"),
       KindGap("row", "flex-sizing", lacks: "the common prop `hidden`"),
     ]
