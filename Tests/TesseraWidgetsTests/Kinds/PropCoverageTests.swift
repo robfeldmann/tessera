@@ -9,8 +9,10 @@ import Testing
 /// builders write for it, and each the reference's own sample data sets that the SDK has
 /// no builder for. A common prop's name is listed when the kind's builder writes it as a
 /// prop of its own, such as a breadcrumb's `max`. A prop of the page is covered when a row
-/// of the kind's table names it among its references, and otherwise the kind lacks it and
-/// ``leftOut`` says so.
+/// of the kind's table names it among its references, or when it is one of the props
+/// ``CommonProps`` gives every view and no kind's table names as a prop of its own, such
+/// as `hidden`; a common prop a kind states as its own, such as a picker's `title`, needs
+/// the kind's row. Otherwise the kind lacks it and ``leftOut`` says so.
 @Suite
 struct `Prop coverage` {
   /// Every kind's table, whatever its page.
@@ -22,11 +24,19 @@ struct `Prop coverage` {
   /// Each kind page's wire name and its listed props.
   private static let pages: [(wire: String, props: PropsList)] = documentedProps
 
-  /// The reference props a kind's table covers, by the kind's reference name.
+  /// The reference props every view takes through ``CommonProps``, less those a kind's
+  /// table names for itself: the props a page may list that need no row.
+  private static let everyKindTakes: Set<String> = {
+    let own = Set(tables.flatMap { $0.props.flatMap(\.references) })
+    return Set(commonPropsTable.flatMap(\.references)).subtracting(own)
+  }()
+
+  /// The reference props a kind's table covers, by the kind's reference name, with those
+  /// every view takes.
   private static var covered: [String: Set<String>] {
     Dictionary(
       uniqueKeysWithValues: tables.map { row in
-        (row.reference, Set(row.props.flatMap(\.references)))
+        (row.reference, Set(row.props.flatMap(\.references)).union(everyKindTakes))
       })
   }
 
@@ -82,8 +92,8 @@ struct `Prop coverage` {
         } else if named.contains(prop) {
           Issue.record(
             """
-            `\(wire)`: the prop `\(prop)` has a row in its table now; remove it from \
-            `leftOut`
+            `\(wire)`: the prop `\(prop)` is covered now, by a row in its table or as a \
+            common prop; remove it from `leftOut`
             """
           )
         }
@@ -94,8 +104,8 @@ struct `Prop coverage` {
 
 /// The props the kinds lack, each kind's by its reference name, with why.
 ///
-/// Each is a prop its kind page lists that no row of the kind's table names. A prop that
-/// gains a row leaves this list, and the test fails until it does.
+/// Each is a prop its kind page lists that no row of the kind's table names and no common
+/// prop covers. A prop that gains a row leaves this list, and the test fails until it does.
 private let toastButton =
   "`Toast` has no button: the SDK's `onAction` sends its `action` and `label`"
 
@@ -116,15 +126,12 @@ private let leftOut: [String: [String: String]] = [
     "yLabel": "the scatter chart: `ChartData` has no scatter case",
     "yUnit": "the scatter chart: `ChartData` has no scatter case",
   ],
-  "col": ["hidden": "no modifier keeps a view mounted without laying it out"],
   "editor": [
     "actions": "pointer actions arrive with events",
     "disabled": "`Editor` has no way to be disabled",
-    "hidden": "no modifier keeps a view mounted without laying it out",
   ],
   "el": [
     "actions": "pointer actions arrive with events",
-    "hidden": "no modifier keeps a view mounted without laying it out",
     "hovercard": "a modifier cannot add a slot to the node",
   ],
   "image": ["actions": "pointer actions arrive with events"],
@@ -141,7 +148,6 @@ private let leftOut: [String: [String: String]] = [
   "seg": ["actions": "pointer actions arrive with events"],
   "text": [
     "actions": "pointer actions arrive with events",
-    "hidden": "no modifier keeps a view mounted without laying it out",
     "spend": "`Text` has no cost to show beside its spans",
   ],
   "toast": [

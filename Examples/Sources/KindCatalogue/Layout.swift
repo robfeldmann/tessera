@@ -9,7 +9,9 @@ extension LayoutPage {
   public static var states: [KindState] {
     [
       KindState("col", "default") { colAndRow() },
+      KindState("col", "preview") { colPreview() },
 
+      KindState("row", "flex-sizing") { flexSizing() },
       KindState("row", "preview") { rowPreview() },
 
       KindState("card", "default") { card() },
@@ -52,9 +54,7 @@ extension LayoutPage {
   /// The Layout states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("card", "preview-chips", lacks: "the props `kind` and `expansion`"),
-      KindGap("col", "preview", lacks: "the common prop `hidden`"),
-      KindGap("row", "flex-sizing", lacks: "the common prop `hidden`"),
+      KindGap("card", "preview-chips", lacks: "the props `kind` and `expansion`")
     ]
   }
 }
@@ -170,6 +170,60 @@ extension LayoutPage {
         Text("lib.rs")
       }
       Text("2 files")
+    }
+  }
+
+  /// The section `flex sizing`: a row that grows, shrinks and pushes, one of bases, one of
+  /// least sizes, one of greatest sizes, and a hidden line that takes no room before its
+  /// sibling.
+  @ViewBuilder
+  private static func flexSizing() -> some View {
+    Col(spacing: .md) {
+      Row(spacing: .sm) {
+        Text("grow 1, shrink 0").grow(1).shrink(0)
+        Text("shrink 1").shrink(1)
+        Row {}.grow(1)
+        Text("pushed to the far end")
+      }
+      Row(spacing: .sm) {
+        Text("basis 0.5").basis(.fraction(0.5))
+        Text("basis content").basis(.content)
+        Text("basis 0.25").basis(.fraction(0.25))
+      }
+      Row(spacing: .sm) {
+        Text("min w 40ch").frame(minWidth: .characters(40))
+        Text("min h 10lines").frame(minHeight: .lines(10))
+        Text("min w 0.25").frame(minWidth: .fraction(0.25))
+      }
+      Row(alignment: .start, spacing: .sm) {
+        Text("max w 20ch, long text").frame(maxWidth: .characters(20))
+        Col(spacing: .none) {
+          Text("clipped line one")
+          Text("clipped line two")
+          Text("clipped line three")
+          Text("clipped line four")
+          Text("clipped line five")
+        }
+        .frame(maxHeight: .lines(3))
+        Text("max w 0.5").frame(maxWidth: .fraction(0.5))
+      }
+      Text("hidden: not laid out").hidden()
+      Text("the sibling after a hidden node")
+    }
+  }
+
+  /// The preview `col`: stretched children, a centered column, and a hidden one that takes
+  /// no room.
+  @ViewBuilder
+  private static func colPreview() -> some View {
+    Col(spacing: .md) {
+      Text("Children stretch to the column's width,")
+      Text("10 points apart with gap md.")
+      Col(alignment: .center, spacing: .xs) {
+        Text("A centered column")
+        Text("2 points apart")
+      }
+      Col {}.hidden()
     }
   }
 

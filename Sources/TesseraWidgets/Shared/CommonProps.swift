@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalCore
 
 /// The props every kind takes, as the modifiers above a view set them: a style role, a
-/// tone, a mark, a tooltip, an accessible name, a link, and how the view shares the space
-/// of its row or column.
+/// tone, a mark, a tooltip, an accessible name, a link, whether the view is hidden, and
+/// how the view shares the space of its row or column.
 ///
 /// A kind's body reads them from ``TesseraCore/EnvironmentValues/commonProps``. They
 /// describe on the node the walk makes of the view, beside its description's props, each
@@ -21,6 +21,7 @@ package struct CommonProps: Hashable, NodeProps {
       KindProp("help", \.help),
       KindProp("accessibilityLabel", \.accessibilityLabel),
       KindProp("link", \.link),
+      KindProp("hidden", \.hidden),
       KindProp("grow", \.grow),
       KindProp("shrink", \.shrink),
       KindProp("basis", \.basis),
@@ -43,6 +44,9 @@ package struct CommonProps: Hashable, NodeProps {
   package var accessibilityLabel: String?
   /// What the view links to.
   package var link: String?
+  /// Whether the view is kept out of the layout and draws nothing, though it stays
+  /// mounted.
+  package var hidden: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The shares of free space the view takes along its row or column.
   package var grow: Double?
   /// The shares of missing space the view gives up along its row or column.
@@ -184,6 +188,9 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   /// sets none of `grow`, `shrink` and `basis`.
   private var flex: KindFlex? {
     let props = chainedProps.props
+    if props.hidden == true {
+      return KindFlex()
+    }
     guard props.grow != nil || props.shrink != nil || props.basis != nil else {
       return nil
     }
@@ -317,6 +324,18 @@ extension View {
     setting(\.link, link)
   }
 
+  /// This view hidden when `hidden` is `true`: kept out of the layout of its row or column,
+  /// drawn as nothing, out of the described tree so it takes no events, and still mounted,
+  /// so the state of the views it holds is the same when it is shown again. A hidden view
+  /// takes no room and no gap, and its `grow` and `frame` lay out as none.
+  ///
+  /// The modifiers set around a kind, down to a `frame`, are the kind's own, and hide with
+  /// it; a view around them, such as a `padding`, still takes its own room.
+  @_spi(Kinds)
+  public func hidden(_ hidden: Bool = true) -> some View {
+    _KindHidden(content: self, hidden: hidden)
+  }
+
   /// This view taking `grow` shares of the free space along its row or column.
   @_spi(Kinds)
   public func grow(_ grow: Double = 1) -> some View {
@@ -447,9 +466,17 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     return props
   }
 
+  /// Whether the view the frame holds is hidden, so the frame lays out as none.
+  private var isHidden: Bool {
+    content.chainedProps.props.hidden == true
+  }
+
   /// The bounds this frame lays out: its own, less those a nearer frame sets, and less the
-  /// greatest ones when a fallback box draws the view.
+  /// greatest ones when a fallback box draws the view; none when the view is hidden.
   private var laidOut: CommonProps {
+    guard !isHidden else {
+      return CommonProps()
+    }
     let nearer = content.chainedProps.props
     var props = CommonProps()
     for (keyPath, value) in bounds where nearer[keyPath: keyPath] == nil {
@@ -462,8 +489,12 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     return props
   }
 
-  /// Which of the bounds the run of frames around the view lays out are fractions.
+  /// Which of the bounds the run of frames around the view lays out are fractions; none
+  /// when the view is hidden.
   private var fractions: KindFrameFractions {
+    guard !isHidden else {
+      return KindFrameFractions()
+    }
     var props = frameBounds
     if content.isDrawnByFallbackBox {
       props.maxWidth = nil
@@ -567,6 +598,107 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 
   private func clamp(_ value: Int, _ least: Int?, _ greatest: Int?) -> Int {
     min(max(value, least ?? value), greatest ?? Int.max)
+  }
+}
+
+/// Keeps the view it holds out of the layout while it is hidden, and sets `hidden` as its
+/// prop.
+///
+/// A hidden view measures nothing and places its content nowhere, so the graph keeps the
+/// content mounted with its state, gives it no room and draws it as nothing, and the walk
+/// leaves it out of the described tree, so it takes no events. It lays out as a view with
+/// no `grow`, `shrink` or `basis`. The walk passes through the modifier to the view.
+private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkable,
+  _LayoutValueProvider, _LayoutView
+{
+  typealias Body = Never
+
+  let content: Content
+  let hidden: Bool
+
+  var _descriptionWalkTreatment: _DescriptionWalkTreatment {
+    .passThrough
+  }
+
+  var chainedProps: _ChainedProps {
+    var chained = content.chainedProps
+    chained.set(\.hidden, to: hidden)
+    return chained
+  }
+
+  var linkedView: any View {
+    content
+  }
+
+  var ownFrameBounds: CommonProps {
+    CommonProps()
+  }
+
+  /// Whether the run of modifiers this one is in hides the view: the nearest `hidden`
+  /// decides.
+  private var hides: Bool {
+    chainedProps.props.hidden == true
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [String],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    visit(
+      _ViewChild(
+        slot: .index(0),
+        view: content.setting(\.hidden, hidden),
+        environment: environment,
+        environmentOverrides: environmentOverrides
+      )
+    )
+  }
+
+  func _sizeThatFits(
+    _ proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) -> TerminalSize {
+    guard !hides else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    return subviews.first?.measure(proposal) ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func _placeSubviews(
+    in bounds: Rect,
+    proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) {
+    guard !hides else {
+      return
+    }
+    subviews.first?.place(bounds.origin, proposal)
+  }
+
+  func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return hides == other.hides
+  }
+
+  func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    guard hides else {
+      return nil
+    }
+    switch key {
+    case ObjectIdentifier(KindFlex.self): return KindFlex()
+    case ObjectIdentifier(KindFrameFractions.self): return KindFrameFractions()
+    default: return nil
+    }
+  }
+
+  func _hasSameLayoutValues(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return hides == other.hides
   }
 }
 

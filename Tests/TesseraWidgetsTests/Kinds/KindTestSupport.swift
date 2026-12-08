@@ -237,6 +237,7 @@ let commonPropsTable: [TableProp] = [
   TableProp("title", "help", .string),
   TableProp("aria", "accessibilityLabel", .string),
   TableProp("href", "link", .string),
+  TableProp("hidden", "hidden", .bool),
   TableProp("grow", "grow", .number),
   TableProp("shrink", "shrink", .number),
   TableProp(
@@ -251,7 +252,6 @@ let commonPropsTable: [TableProp] = [
 /// The common props that are not in ``CommonProps``, each with where it is instead.
 let commonPropsElsewhere: [String: String] = [
   "actions": "left out: pointer actions arrive with events",
-  "hidden": "left out: no modifier keeps a view mounted without laying it out",
   "hovercard": "left out: a modifier cannot add a slot to the node",
   "key": "the node's key, from `.id(_:)`",
 ]

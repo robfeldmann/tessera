@@ -34,7 +34,7 @@ extension LayoutPage {
   }
 
   public static var gaps: [KindGap] {
-    [KindGap("col", "preview", lacks: "the common prop `hidden`")]
+    [KindGap("editor", "preview-disabled", lacks: "the prop `disabled`")]
   }
 }
 ```

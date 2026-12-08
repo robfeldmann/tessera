@@ -1,6 +1,10 @@
 elements · Input · page 6 of 9
 Layout Text Data Lists Motion [Input] Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
+editor/typing
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
 editor/typing-step-1
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
@@ -16,9 +20,5 @@ editor/preview-empty
                                                                        └╌╌╌╌╌╌╌┘
 
 editor/preview-ghost
-┌╌ editor ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
-                                                                       ┌╌ kbd ╌┐
-                                                                       └╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

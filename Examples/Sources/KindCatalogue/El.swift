@@ -24,7 +24,7 @@ extension ElPage {
   /// The El states the kind cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("el", "props", lacks: "the common prop `hidden` and the slot `hovercard`"),
+      KindGap("el", "props", lacks: "the slot `hovercard`"),
       KindGap(
         "el", "preview-props",
         lacks: "the `input` type `text`, which `ElType` has no case for"),

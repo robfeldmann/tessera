@@ -9,11 +9,11 @@ check no-dirty-after-pass measured-within-proposal siblings-disjoint requirement
 shot layout
 
 key j
-expect text 3 "row/preview"
+expect text 3 "col/preview"
 key ArrowDown
-expect text 3 "card/default"
+expect text 3 "row/flex-sizing"
 key k
-expect text 3 "row/preview"
+expect text 3 "col/preview"
 shot layout-second-state
 
 key ]

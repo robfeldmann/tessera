@@ -37,6 +37,101 @@ private struct TwoRules: View {
   }
 }
 
+/// How many states a ``SerialLeaf`` made, and the model that says whether the leaf is
+/// hidden.
+private final class HidingModel {
+  var hidden = false
+  var statesMade = 0
+  var clicks = 0
+}
+
+/// A leaf that draws the serial its state was made with, so a state that survives draws
+/// the same serial and a remounted one draws the next.
+private struct SerialLeaf: LeafView {
+  typealias NodeState = Int
+
+  let model: HidingModel
+
+  func makeState() -> Int {
+    model.statesMade += 1
+    return model.statesMade
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Int,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 1, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Int,
+    environment: EnvironmentValues
+  ) {
+    region.write("\(state)", at: TerminalPosition(column: 0, row: 0))
+  }
+}
+
+/// A kind that counts the clicks it receives and holds a ``SerialLeaf``.
+private struct ClickProbe: KindView {
+  static var role: String { "clickProbe" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] { [] }
+
+  let model: HidingModel
+
+  var body: some View {
+    SerialLeaf(model: model)
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    model.clicks += 1
+    return .handled
+  }
+}
+
+/// A row of a probe between two texts, which hides when the model says so.
+private struct HidingRow: View {
+  let model: HidingModel
+
+  var body: some View {
+    Row(spacing: .xs) {
+      TesseraCore.Text("a")
+      ClickProbe(model: model).hidden(model.hidden)
+      TesseraCore.Text("b")
+    }
+  }
+}
+
+/// The text `graph` draws now, each line's trailing spaces trimmed.
+@MainActor
+private func text(of graph: ViewGraph, columns: Int, rows: Int) -> String {
+  var buffer = Buffer(size: TerminalSize(columns: columns, rows: rows))
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<rows)
+    .map { row in
+      let line = (0..<columns)
+        .map { column -> String in
+          if case .grapheme(let grapheme) = buffer[row, column].content {
+            return grapheme
+          }
+          return " "
+        }
+        .joined()
+      return String(line.reversed().drop { $0 == " " }.reversed())
+    }
+    .joined(separator: "\n")
+}
+
 /// The described tree of `root`, one node a line: its role or `cells`, its key, and its
 /// common props.
 @MainActor
@@ -167,6 +262,103 @@ struct CommonPropsTests {
         rule link=string("https://example.com")
       """
     }
+  }
+
+  @Test
+  func `a hidden prop describes as given and a nearer modifier wins`() {
+    let col = Col {
+      Rule("shown").hidden(false)
+      Rule("overridden").hidden(false).hidden(true).hidden(false)
+    }
+    assertInlineSnapshot(of: outline(col), as: .lines) {
+      """
+      col
+        rule hidden=bool(false)
+        rule hidden=bool(false)
+      """
+    }
+    #expect(CommonProps(hidden: true).describedProps == ["hidden": .bool(true)])
+  }
+
+  @Test
+  func `a hidden child between two shown ones in a row leaves one gap`() {
+    let row = Row(spacing: .sm) {
+      TesseraCore.Text("a")
+      TesseraCore.Text("hidden").hidden()
+      TesseraCore.Text("b")
+    }
+    #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
+  }
+
+  @Test
+  func `a hidden child between two shown ones in a column leaves one gap`() {
+    let col = Col(spacing: .md) {
+      TesseraCore.Text("a")
+      TesseraCore.Text("hidden").hidden()
+      TesseraCore.Text("b")
+    }
+    #expect(drawnText(col, columns: 10, rows: 4) == "a\n\n\nb")
+  }
+
+  @Test
+  func `a hidden child that grows or has a frame takes nothing`() {
+    let row = Row(spacing: .xs) {
+      TesseraCore.Text("a")
+      TesseraCore.Text("grows").grow().hidden()
+      TesseraCore.Text("grew").hidden().grow(3)
+      TesseraCore.Text("framed").frame(minWidth: .characters(8)).hidden()
+      TesseraCore.Text("bounded").hidden().frame(minWidth: .characters(8))
+      TesseraCore.Text("b")
+    }
+    #expect(drawnText(row, columns: 20, rows: 1) == "a b")
+  }
+
+  @Test
+  func `a hidden view stays mounted, so its state is the same shown again`() {
+    let model = HidingModel()
+    let graph = ViewGraph(
+      root: { HidingRow(model: model) }, size: TerminalSize(columns: 10, rows: 1))
+    #expect(text(of: graph, columns: 10, rows: 1) == "a 1 b")
+
+    model.hidden = true
+    graph.update()
+    #expect(text(of: graph, columns: 10, rows: 1) == "a b")
+
+    model.hidden = false
+    graph.update()
+    #expect(text(of: graph, columns: 10, rows: 1) == "a 1 b")
+    #expect(model.statesMade == 1)
+  }
+
+  @Test
+  func `a hidden view is out of the described tree and takes no events`() throws {
+    let model = HidingModel()
+    let graph = ViewGraph(
+      root: { HidingRow(model: model) }, size: TerminalSize(columns: 10, rows: 1))
+    graph.layoutIfNeeded()
+    let shown = try #require(graph.describedNodes().first)
+    let probe = try #require(
+      shown.children.first { $0.viewDescription?.role == "clickProbe" })
+    let identity = probe.identity
+    let click = DescribedEvent(name: "click")
+    #expect(try graph.deliver(click, to: identity) == .handled)
+    #expect(model.clicks == 1)
+
+    model.hidden = true
+    graph.update()
+    graph.layoutIfNeeded()
+    let hiding = try #require(graph.describedNodes().first)
+    #expect(hiding.children.allSatisfy { $0.viewDescription?.role != "clickProbe" })
+    #expect(throws: EventDeliveryError.notDescribed(identity, .notPlaced)) {
+      try graph.deliver(click, to: identity)
+    }
+    #expect(model.clicks == 1)
+
+    model.hidden = false
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try graph.deliver(click, to: identity) == .handled)
+    #expect(model.clicks == 2)
   }
 
   @Test

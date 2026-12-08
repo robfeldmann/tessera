@@ -8,6 +8,7 @@ extension InputPage {
   /// The states of the Input page's kinds.
   public static var states: [KindState] {
     [
+      KindState("editor", "default") { editorDefault() },
       KindState("editor", "typing") { editorTyping(step: 0) },
       KindState("editor", "typing-step-1") { editorTyping(step: 1) },
       KindState("editor", "typing-step-2") { editorTyping(step: 2) },
@@ -125,7 +126,6 @@ extension InputPage {
   /// The Input states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("editor", "default", lacks: "the common prop `hidden`"),
       KindGap("editor", "preview-disabled", lacks: "the prop `disabled`"),
       KindGap(
         "editor", "preview-vim-normal",
@@ -158,6 +158,83 @@ extension InputPage {
   private static let longPath =
     "Open /Users/example/projects/greeting-service/packages/core/src/templates/"
     + "localized/ja/welcome-message-template-with-a-very-long-name.json"
+
+  /// The section `editor`: every look of the editor in one column, a hidden draft among
+  /// them, and the composer the reference docks below. The state draws the dock as main
+  /// content, after the column.
+  @ViewBuilder
+  private static func editorDefault() -> some View {
+    Col(spacing: .md) {
+      Editor("Post the changelog after @review")
+        .cursor(32)
+        .anchor(25)
+        .ghost(" and tag it")
+        .decor([EditorDecor(from: 25, to: 32, .accent)])
+        .prompt([span("› ", .muted)])
+        .maxLines(6)
+        .sendable()
+        .role("demo.draft")
+        .help("Draft note")
+        .tone(.accent)
+        .grow(1)
+      Editor()
+        .placeholder([span("Write a reply, Enter to send", .em)])
+        .variant(.field)
+        .buttons([
+          EditorButton("attach", icon: .plus).help("Attach file"),
+          EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+            .help("Send"),
+        ])
+        .accessibilityLabel("Reply")
+      Editor("local total = 42\nprint(total)\n")
+        .language("lua")
+        .highlight(false)
+        .cursor(6)
+        .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
+        .gutter(["1 │ ", "2 │ ", "3 │ "])
+        .virtualText(["  : integer", "", ""])
+        .nowrap()
+        .maxLines(2)
+        .topline(1)
+        .followCursor(false)
+      Editor("Ship the notes to the teamm.")
+        .language("markdown")
+        .highlight(true)
+        .decor([EditorDecor(from: 22, to: 27, .typo)])
+      Editor("pnpm test")
+        .prompt([span("$ ", .muted)])
+        .cursor(9)
+        .typeahead()
+        .accessibilityLabel("Shell input")
+      Editor("git status").mode("INSERT").cursor(3).variant(.well)
+      Editor("git status").mode("NORMAL").cursor(0)
+      Editor("Two files changed, one test added.")
+        .readonly()
+        .accessibilityLabel("Generated summary")
+        .frame(minWidth: .characters(30), maxHeight: .lines(6))
+      Editor("Old draft").tone(.warning).hidden()
+    }
+    composerDock()
+  }
+
+  /// The dock of the section `editor`: a composer with a prompt, a copy button, a stop
+  /// button that cannot run, and a busy one.
+  private static func composerDock() -> some View {
+    Editor("Summarize the failing test")
+      .variant(.field)
+      .cursor(26)
+      .prompt([span("› ", .muted)])
+      .buttons([
+        EditorButton("attach", icon: .plus).help("Attach file"),
+        EditorButton("copy", icon: .copy).variant(.quiet).help("Copy draft"),
+        EditorButton("stop", icon: .x).variant(.danger).help("Stop")
+          .disabled(reason: "Nothing running"),
+        EditorButton("run", text: "Run").variant(.primary).busy(),
+        EditorButton("send", text: "Send").variant(.primary).keyboardShortcut("enter")
+          .help("Send"),
+      ])
+      .accessibilityLabel("Message")
+  }
 
   /// The section `editor typing`: a draft, a suggestion after the caret, and the draft
   /// with the suggestion taken.
