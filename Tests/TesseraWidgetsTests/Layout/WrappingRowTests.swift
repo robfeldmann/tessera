@@ -96,6 +96,63 @@ struct `Wrapping row` {
         == "word1-abcdeword2-abcde\nword3-abcdeword4-abcde")
   }
 
+  @Test
+  func `lines are a gap apart and a child that would cross the gap breaks before it`() {
+    let row = Row(spacing: .sm) {
+      Text("a").basis(.fraction(0.5))
+      Text("b").basis(.fraction(0.5))
+      Text("c").basis(.fraction(0.5))
+    }
+    .wrap()
+    #expect(drawnText(row, columns: 10, rows: 5) == "a\n\nb\n\nc")
+  }
+
+  @Test
+  func `a child that exactly fills the line stays on it`() {
+    let row = Row(spacing: .xs) {
+      Text("aaaa")
+      Text("bbb")
+      Text("c")
+    }
+    .wrap()
+    #expect(drawnText(row, columns: 8, rows: 3) == "aaaa bbb\n\nc")
+  }
+
+  @Test
+  func `a wrapping row is its longest line unless it fills the length offered`() {
+    let proposal = ProposedSize(width: 20, height: nil)
+    let plain = Row(spacing: .xs) {
+      Text("aaaa")
+      Text("bbbb")
+      Text("cc")
+    }
+    .wrap()
+    #expect(measured(plain, proposal) == TerminalSize(columns: 12, rows: 1))
+    #expect(measured(plain.justify(.end), proposal) == TerminalSize(columns: 20, rows: 1))
+    let fractional = Row(spacing: .xs) {
+      Text("aaaa").basis(.fraction(0.5))
+      Text("bbbb").basis(.fraction(0.5))
+      Text("cc")
+    }
+    .wrap()
+    #expect(measured(fractional, proposal) == TerminalSize(columns: 20, rows: 3))
+  }
+
+  @Test
+  func `stretch makes a line's children as tall as the line`() {
+    let row = Row(alignment: .stretch, spacing: .none) {
+      Text("a")
+      Col {
+        Text("x")
+        Text("y")
+        Text("z")
+      }
+      Col { Text("q") }.justify(.end)
+    }
+    .wrap()
+    #expect(drawnText(row, columns: 8, rows: 3) == "ax\n y\n zq")
+  }
+
   /// What `view` measures under `proposal`.
   private func measured(_ view: some View, _ proposal: ProposedSize) -> TerminalSize {
     let measurement = Measurement()
