@@ -7,7 +7,7 @@ page: Input
 group: input
 milestone: 2
 cells: fallback
-described: false
+described: true
 ---
 
 # Buttons

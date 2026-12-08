@@ -7,7 +7,7 @@ page: Input
 group: choices
 milestone: 3
 cells: fallback
-described: false
+described: true
 ---
 
 # Switch

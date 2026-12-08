@@ -7,7 +7,7 @@ page: Input
 group: fields
 milestone: 3
 cells: fallback
-described: false
+described: true
 ---
 
 # Editor

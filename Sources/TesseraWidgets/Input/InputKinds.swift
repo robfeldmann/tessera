@@ -1,0 +1,12 @@
+import TesseraCore
+
+/// The kinds of the Input page, in the reference's order.
+package enum InputKinds: KindPageIndex {
+  package static var kinds: [any KindView.Type] {
+    [
+      Editor.self, Input.self, Otp.self, Select.self, CalendarView.self, DateView.self,
+      Slider.self, Switch.self, Button.self, Buttons<EmptyView>.self,
+      Field<EmptyView>.self,
+    ]
+  }
+}
