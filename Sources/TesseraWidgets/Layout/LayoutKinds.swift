@@ -12,7 +12,7 @@ package enum LayoutKinds: KindPageIndex {
       Scroll<EmptyView>.self,
       Empty<EmptyView>.self,
       Rule<EmptyView>.self,
-      Spacer.self,
+      SpacerView.self,
     ]
   }
 }

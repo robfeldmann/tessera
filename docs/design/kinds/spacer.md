@@ -2,7 +2,7 @@
 kind: view
 status: sketch
 wire: spacer
-swift: Spacer
+swift: SpacerView
 page: Layout
 group: layout
 milestone: 1
@@ -10,7 +10,7 @@ cells: fallback
 described: true
 ---
 
-# Spacer
+# SpacerView
 
 Vertical space.
 

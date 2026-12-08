@@ -32,8 +32,8 @@ Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds th
 
 ## Names
 
-- **Kind**: the SDK builder's name, which is the reference name capitalised except `CalendarView`, `DateView` and `ProgressView`; a styled run of text is `TextSpan`.
-- **Role**: the Swift name with its leading capitals lowercased (`card`, `kv`, `json`, `progressView`). It differs from the reference name only for those four.
+- **Kind**: the SDK builder's name, which is the reference name capitalised except `CalendarView`, `DateView`, `ProgressView` and `SpacerView`; a styled run of text is `TextSpan`.
+- **Role**: the Swift name with its leading capitals lowercased (`card`, `kv`, `json`, `progressView`, `spacerView`). It differs from the reference name only for those five.
 - **Prop**: the label a caller writes to set it, as the SDK writes it: an initializer's argument label, a positional parameter's name, or a modifier's name. `Row(alignment:spacing:)` gives `alignment` and `spacing` (reference `align` and `gap`); `.height(_:)` gives `height` (reference `h`). Two modifiers that set one reference prop share one stored property and one prop. One Swift prop may stand for several reference props: `Slider`'s `bounds` for `min` and `max`, a text's `text` for `text` and `spans`.
 - **Slot**: the label of the `@ViewBuilder` argument (`header`, `end`); the default slot is unnamed.
 - **Named value**: an enum conforming to `NamedOption`, one case per SDK member, the case named as the SDK's Swift member (`alignCenter`, `ascending`); a Swift keyword case is backticked.
@@ -107,11 +107,11 @@ Each page's test file holds:
 
 ## Names the core also uses
 
-`Text`, `Spacer` and `Alignment` are both kinds and core types (`TesseraCore.Text`, `TesseraLayout.Spacer`, `TesseraLayout.Alignment`); no other kind's name is a public name of another module. How a bare name resolves depends on what the file imports:
+`Text` and `Alignment` are both kinds and core types (`TesseraCore.Text`, `TesseraLayout.Alignment`); no other kind's name is a public name of another module. How a bare name resolves depends on what the file imports:
 
 - A file that does not import the SPI sees no kind; `import Tessera` code keeps its meaning.
-- Inside `TesseraWidgets`, the module's own kind wins; a file there that means the core view writes `TesseraCore.Text` or `TesseraLayout.Spacer`.
-- A file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` gets the kind for `Text("x")`, `Text(string)`, a string literal in a view builder, `Text("x").lineLimit(2)`, and `Spacer()`; the core's spacer is `Spacer(minLength:)`. `Text` built from a `TextSpan` or an array of them, and `Alignment` with a bare member such as `Alignment.center`, are ambiguous there, because the core types take the same arguments: write `TesseraWidgets.Text(…)` and `TesseraWidgets.Alignment`, or pass `.center` where the type is known. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if one of the bare spellings stops building the kind.
+- Inside `TesseraWidgets`, the module's own kind wins; a file there that means the core view writes `TesseraCore.Text` or `TesseraLayout.Alignment`.
+- A file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` gets the kind for `Text("x")`, `Text(string)`, a string literal in a view builder, and `Text("x").lineLimit(2)`. `Text` built from a `TextSpan` or an array of them, and `Alignment` with a bare member such as `Alignment.center`, are ambiguous there, because the core types take the same arguments: write `TesseraWidgets.Text(…)` and `TesseraWidgets.Alignment`, or pass `.center` where the type is known. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if one of the bare spellings stops building the kind.
 - A test file that imports the core modules and `@testable import TesseraWidgets` sees both everywhere: qualify, or add a file-private alias.
 
 ## Checks

@@ -2,9 +2,10 @@ import TesseraCore
 
 /// A fixed block of vertical space (`spacer`).
 ///
-/// For space that grows, a stack's flexible spacer is the view to use.
-@_spi(Kinds) public struct Spacer: KindView {
-  package static var role: String { "spacer" }
+/// Unlike TesseraLayout's `Spacer`, which grows to fill what a stack leaves, this takes
+/// the height its `size` names and no more.
+@_spi(Kinds) public struct SpacerView: KindView {
+  package static var role: String { "spacerView" }
 
   package static var cells: KindCells { .fallback }
 

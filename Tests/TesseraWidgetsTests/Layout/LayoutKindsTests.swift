@@ -134,7 +134,7 @@ private let table: [KindTableRow] = [
   ),
   KindTableRow(
     "spacer",
-    TesseraWidgets.Spacer.self,
+    SpacerView.self,
     props: [TableProp("size", "size", .name, names: spacing)]
   ),
 ]
@@ -211,7 +211,7 @@ private var samples: [any View] {
       .over(),
     Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }
       .variant(.pin),
-    TesseraWidgets.Spacer(.md),
+    SpacerView(.md),
   ]
 }
 

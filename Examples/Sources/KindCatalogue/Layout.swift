@@ -681,7 +681,7 @@ extension LayoutPage {
   }
 }
 
-// MARK: - Spacer
+// MARK: - SpacerView
 
 extension LayoutPage {
   /// The section `spacer`: a spacer of each size, and the default, between two labels.
@@ -695,7 +695,7 @@ extension LayoutPage {
       spaced("lg", .lg)
       Col(spacing: .none) {
         Text("default")
-        Spacer()
+        SpacerView()
         Text("default")
       }
     }
@@ -704,7 +704,7 @@ extension LayoutPage {
   private static func spaced(_ label: String, _ size: Spacing) -> some View {
     Col(spacing: .none) {
       Text(label)
-      Spacer(size)
+      SpacerView(size)
       Text(label)
     }
   }
@@ -722,6 +722,6 @@ extension LayoutPage {
   @ViewBuilder
   private static func spacedPreview(_ label: String, _ size: Spacing) -> some View {
     Text("Above a spacer of size \(label)")
-    Spacer(size)
+    SpacerView(size)
   }
 }

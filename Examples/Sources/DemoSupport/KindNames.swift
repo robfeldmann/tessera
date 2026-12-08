@@ -15,9 +15,9 @@ enum KindNames {
     built { Text("text") }
   }
 
-  /// `Spacer()` builds the `spacer` kind; the core's spacer takes a minimum length.
-  static func spacers() -> (TesseraWidgets.Spacer, TesseraLayout.Spacer) {
-    (Spacer(), Spacer(minLength: 1))
+  /// `Spacer` is the layout's flexible space, and the `spacer` kind is `SpacerView`.
+  static func spacers() -> (Spacer, SpacerView) {
+    (Spacer(minLength: 1), SpacerView())
   }
 
   private static func built<Content: View>(
