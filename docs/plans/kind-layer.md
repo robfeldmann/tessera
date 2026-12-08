@@ -15,14 +15,14 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
 ## Progress
 
 - [ ] 0 Every kind on screen
-  - [ ] 0.1 Text that truncates and takes styled spans
-  - [ ] 0.2 Stacks share space fairly
+  - [x] 0.1 Text that truncates and takes styled spans — `f22610d`, `bb5b710`, `3779851`; two critic rounds, the second a ship; gated with 0.2 and 0.8 on the branch (1047 tests, `quality:lint`, `docs:lint`, `core:examples`)
+  - [x] 0.2 Stacks share space fairly — `e1ce88e`, `871ebd0`, `262b29b`; two critic rounds, the second a ship; the gate passed on it alone (1030 tests, `quality:lint`, `core:examples`)
   - [ ] 0.3 `Flex` wraps, aligns, and keeps its weights
   - [x] 0.4 Zero frames under a hidden child — `1183c9c`; the gate passed on it alone (1031 tests, `quality:lint`), and its critic said ship once the tests pinned the origin and every descendant
   - [ ] 0.5 Reconciliation and rule fixes carried from plan 036
   - [ ] 0.6 Multi-code-point graphemes keep their row
   - [x] 0.7 The kind layer in the spec — `863c0e6`; the gate passed (1027 tests, `quality:lint`), two critic rounds; the owner's read of the new page is still due before 0.9 merges
-  - [ ] 0.8 Kind pages, their schema, and the design guide
+  - [x] 0.8 Kind pages, their schema, and the design guide — `30ef98f`, `473b5d6`; one critic round, its prose findings fixed and checked by the lead; gated on the branch (1034 tests, `quality:lint`, `quality:wireframes`, `quality:kinds`, `quality:docs`)
   - [ ] 0.9 The description, its slots, and the walk
   - [ ] 0.10 One event path
   - [ ] 0.11 Kind shells, the fallback box, and the counts
@@ -71,7 +71,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: 0.1, 0.2, 0.3, 0.5, and 0.8 are with their critics and 0.6 is being built; each lands once its critic says ship and the gate passes, 0.8 after a rebase onto 0.7's spec pages. 0.9 starts now that 0.7 has landed. The owner reads `docs/spec/phase-4/the-kind-layer.md` before 0.9 merges. One call under Decisions is still open inside milestone 0: the SDK tag, to be asked again before 0.11 starts.
+Next: 0.3 and 0.5 are in their second critic round, 0.9 in its first, and 0.6 is being built; each lands once its critic says ship and the gate passes. The owner reads `docs/spec/phase-4/the-kind-layer.md` before 0.9 merges. 0.10 starts when 0.9 lands. One call under Decisions is still open inside milestone 0: the SDK tag, to be asked again before 0.11 starts.
 
 ## Approach
 
@@ -406,6 +406,9 @@ This plan's own.
 - 2026-12-07 Slices are built on the owner's laptop, each in its own copy-on-write checkout of `kind-layer/m0`, and the whole gate runs once per slice on a second Mac before the slice lands; nothing unfinished goes to GitHub. This replaces the worktree clause under Unattended execution for attended work. (owner)
 - 2026-12-07 0.4: a child its layout did not place is not laid out at all, and neither are its descendants; each gets a zero frame and an empty clip at the layout's origin. The alternative was to keep running the hidden subtree's layout and zero the result, which keeps the old measurement counts and does needless work. (owner to weigh)
 - 2026-12-07 0.7's wording calls: the description's second emitter is "another protocol" and Rex is not named; the page names `receive`, `TextSpan`, and `SurfaceRegions.childID` and leaves final Swift spellings to DocC; how the walk sends a `ZStack`, a `Flex`, or a fixed `frame` is left unspecified for 0.9; a stand-in is a cell drawing and does not count as a fallback; a kind cut from 1.0 records its reason on its kind page, where Acceptance says the Outcome; the emitter delivers a wire event to the node that held that id in the last frame it sent, which Contract 5 implies and does not say. What happens to a wire event whose node is gone is left to 0.10. (owner to weigh)
+- 2026-12-07 0.1's rules where the design page was silent or wrong for a `Text` that does not wrap yet: when a row fits and only hidden lines below it earn the mark, every mode cuts as tail does (the alternative keeps each mode's own cut, and head mode then eats the first letter); a hidden line earns the mark only if it or a later line holds something to draw, so a trailing newline earns none (the alternative marks any hidden line); in middle mode a cell the leading side cannot use goes to the trailing side (the alternative is two fixed halves, which wastes cells beside wide characters); under a line limit above 1 every visible row wider than the width is cut. `Text.style` is removed with no shim, and `Text(_ spans: TextSpan...)` is the SDK's own spelling. The page's `.clip` mode and the ASCII mark are not built here; they stay with wrapping in 1.3. (owner to weigh)
+- 2026-12-07 0.2: a tier's flexible children are offered space least flexible first, flexibility being ideal less minimum, each offer leaving the tier's unmeasured children and every lower tier their minimums; what a child leaves unused is offered again to the children that took their whole offer, until none is left or none takes more. The alternative to offering again was a second measurement of each child at the largest size it could get. (owner to weigh)
+- 2026-12-07 0.8: the schema's `kind` field gains `view` (a kind page) and `reference`; each kind's group, milestone, and Swift name are taken from the reference index and from swift-tern-sdk's `main`, to be checked against the pinned tag in 0.11; the gallery lists kind pages under a Kinds group with `kind-<name>` slugs; the design guide says Tab and Shift-Tab move focus and `[` and `]` switch views, where the reference guide uses Tab for views, and that a page must read at 40 columns; a kind page is `ready` when the owner approves its wireframes. No colour role or tone value is added to `tokens.md`: tones are settled with their drawing sheet. (owner to weigh)
 
 ## Discoveries
 
@@ -420,6 +423,10 @@ This plan's own.
 - `HarnessCLITests`' completion tests fail intermittently, with extra blank lines on stdout, while several builds run on the same Mac; they passed in both gate runs on a quiet machine. — reports of 0.4 and 0.5; a race between parallel tests is suspected and not shown
 - Over SSH the login keychain is locked, so SwiftPM cannot download the `GhosttyVTLibrary` binary artifact (status -25308) and `core:test` stops before compiling; `swift package resolve --disable-keychain` fetches it. — the first gate run of 0.4
 - A language server rooted in a checkout rewrites its `Package.resolved`, dropping the `swift-issue-reporting` pin, as a plain SwiftPM command does. — the main checkout and three slice checkouts, 2026-12-07
+- In a `VStack`, `Spacer().layoutPriority(1)` always gets 0 rows: the priority wrapper is proposed no height, so the `Spacer` falls back to its `minLength`. The fair distribution of 0.2 therefore does not reach a prioritised spacer on the vertical axis. The base commit behaves the same. — 0.2's critic, `ViewGraph.swift` where a priority wrapper measures its child; not fixed
+- `tessera check flex 80x24` reports 17 `measured-within-proposal` violations on the base commit: the demo's bars are wider than their allocations. — 0.5's report, confirmed byte-identical on `2bc394a` by its critic; 0.3 sizes the wrapping page's texts to their allocations
+- `scripts/check-package-boundaries.py` reads `swift package dump-package` on standard input; run bare it reports "Invalid SwiftPM package description". — 0.9's report
+- A commit made with `git commit -a` in a checkout a language server watches can carry the rewritten `Package.resolved`; two slice commits did and were amended before landing. — 0.1 and 0.9
 
 ## Outcome
 
