@@ -340,6 +340,33 @@ struct CommonPropsTests {
   }
 
   @Test
+  func `a hidden child between two shown ones in a wrapping row leaves one gap`() {
+    let row = Row(spacing: .sm) {
+      TesseraCore.Text("a")
+      TesseraCore.Text("hidden").hidden()
+      TesseraCore.Text("b")
+    }
+    .wrap()
+    #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
+  }
+
+  @Test
+  func `a hidden child at a wrapping row's line break takes no room, gap or line`() {
+    // Counted, the hidden child would not fit after `aaa` and would start a second line,
+    // taking `bbb` with it; the text under the row shows how many lines the row takes.
+    let col = Col(spacing: .none) {
+      Row(spacing: .sm) {
+        TesseraCore.Text("aaa")
+        TesseraCore.Text("hidden").hidden()
+        TesseraCore.Text("bbb")
+      }
+      .wrap()
+      TesseraCore.Text("z")
+    }
+    #expect(drawnText(col, columns: 8, rows: 3) == "aaa  bbb\nz\n")
+  }
+
+  @Test
   func `a hidden child that grows or has a frame takes nothing`() {
     let row = Row(spacing: .xs) {
       TesseraCore.Text("a")
