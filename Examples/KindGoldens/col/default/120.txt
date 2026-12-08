@@ -63,42 +63,6 @@
 ╎col align end, justify between╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                   ┌╌ text ╌╌╌╌╌┐
                   ╎another line╎
                   └╌╌╌╌╌╌╌╌╌╌╌╌┘
@@ -109,50 +73,13 @@
 └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘ └╌╌╌╌╌╌╌╌┘
 
 
-┌╌ text ╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐
-╎col align start╎    ╎col align center╎    ╎col align end╎    ╎col align baseline╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎col align start╎    ╎col align center╎    ╎col align end╎    ╎col align baseline╎    ╎col stretch, justify end╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ text ╌┐               ┌╌ text ╌┐             ┌╌ text ╌┐    ┌╌ text ╌┐
-╎wide    ╎               ╎wide    ╎             ╎wide    ╎    ╎wide    ╎
-└╌╌╌╌╌╌╌╌┘               └╌╌╌╌╌╌╌╌┘             └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                                                                      ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-                                                                                      ╎col stretch, justify end╎
-                                                                                      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-                                                                                      ┌╌ text ╌┐
-                                                                                      ╎wide    ╎
-                                                                                      └╌╌╌╌╌╌╌╌┘
+┌╌ text ╌┐               ┌╌ text ╌┐             ┌╌ text ╌┐    ┌╌ text ╌┐              ┌╌ text ╌┐
+╎wide    ╎               ╎wide    ╎             ╎wide    ╎    ╎wide    ╎              ╎wide    ╎
+└╌╌╌╌╌╌╌╌┘               └╌╌╌╌╌╌╌╌┘             └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘              └╌╌╌╌╌╌╌╌┘
 
 
 ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐
