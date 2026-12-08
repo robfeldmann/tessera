@@ -2,8 +2,7 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // The Input page's states, with the sample data of the reference's `input` elements
-// module
-// and the Input previews of its preview catalogue.
+// module and the Input previews of its preview catalogue.
 
 extension InputPage {
   /// The states of the Input page's kinds.
@@ -33,12 +32,6 @@ extension InputPage {
       },
       KindState("editor", "preview-long-unbroken-path") {
         composer(draft(longPath))
-      },
-      KindState("editor", "preview-vim-normal") {
-        composer(draft("Rename greet to welcome").cursor(7).mode("NORMAL"))
-      },
-      KindState("editor", "preview-vim-visual") {
-        composer(draft("Rename greet to welcome").cursor(12).mode("VISUAL").anchor(7))
       },
       KindState("editor", "preview-readonly") {
         composer(draft("Rename greet to welcome").readonly())
@@ -135,6 +128,14 @@ extension InputPage {
       KindGap("editor", "default", lacks: "the common prop `hidden`"),
       KindGap("editor", "preview-disabled", lacks: "the prop `disabled`"),
       KindGap(
+        "editor", "preview-vim-normal",
+        lacks: "the document's focus on the editor: the reference draws the program's "
+          + "caret only while the focus names the field"),
+      KindGap(
+        "editor", "preview-vim-visual",
+        lacks: "the document's focus on the editor: the reference draws the program's "
+          + "selection only while the focus names the field"),
+      KindGap(
         "editor", "preview-attachment-chip",
         lacks: "the props `kind` and `expansion` of the card in its chips row"),
       KindGap("input", "default", lacks: "the prop `typeahead`"),
@@ -182,7 +183,8 @@ extension InputPage {
   }
 
   /// The previews' composer as omp sends it: a column holding the line with the editor,
-  /// and the bar with its spacer and the Send keycap.
+  /// and the bar with its spacer and the Send keycap. The state draws it as main content,
+  /// where the reference sits it in the dock.
   @ViewBuilder
   private static func composer(_ editor: Editor, role: String = "omp.editor")
     -> some View
