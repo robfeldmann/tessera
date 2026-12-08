@@ -32,10 +32,10 @@ shot weights-1-2
 # each: `H` starts at 2 and `I` at 4. A child with no `.flex` value shares the surplus with a
 # `fill(1)` as weight 1 against weight 1, 77 cells as 38 each with the odd one to the earlier
 # child, so `K` starts at 41. A child smaller than the cross axis sits at the leading edge,
-# because `Flex` takes no alignment: `•` is on the top row of the three-row `┃`, and `◦` is at
-# the left edge of the eight-column bar's column.
+# under the default `.start` alignment: `•` is on the top row of the three-row `┃`, and `◦` is
+# at the left edge of the eight-column bar's column.
 type "n"
-expect text 0 "Flex: priority, defaults, cross axis"
+expect text 0 "Flex: priority, defaults, alignment"
 expect node type=Text text="E" frame 27,3,1x1
 expect node type=Text text="H" frame 2,5,1x1
 expect node type=Text text="I" frame 4,5,1x1
@@ -46,9 +46,43 @@ expect node type=Text text="◦" frame 0,15,1x1
 check
 shot variants
 
-# Back on the first page, spacing 2 takes two more cells from row 1's fill: 80 - 4 - 4 - 4 = 68,
-# and `B` starts after the first child's four cells and two spacing cells.
-type "ns"
+# `.center` offsets each small child by half its slack rounded down: 2 rows halve to 1, 7
+# columns to 3. `.end` offsets it by all of the slack.
+type "a"
+expect text "spacing 1   alignment .center"
+expect node type=Text text="•" frame 2,10,1x1
+expect node type=Text text="◦" frame 3,15,1x1
+type "a"
+expect node type=Text text="•" frame 2,11,1x1
+expect node type=Text text="◦" frame 7,15,1x1
+check
+shot alignment-end
+
+# The third page goes back to the first. There, spacing 2 takes two more cells from
+# row 1's fill: 80 - 4 - 4 - 4 = 68, and `B` starts after the first child's four cells
+# and two spacing cells.
+type "nns"
 expect node type=_LayoutValueModifier nth=1 frame 6,3,80x1
 expect text 20 "spacing 2"
 check no-dirty-after-pass siblings-disjoint requirements-aggregate
+
+# The wrapping page, back at spacing 1. Every text there is as wide as its allocation.
+# Capped bars of 30, 20, 25, 10, and 40 cells break greedily: 30 + 1 + 20 + 1 + 25 is
+# 77, and the 10 would make 88, so it opens line 2. The mixed row fits one line, slots
+# 10, 12, 10, 6, and 8, and shares its 30 spare cells 1:2:1 between the fills and the
+# `min` child, the odd cell to the first: frames (0, 18), (19, 12), (32, 25), (58, 6),
+# and (65, 15).
+type "ssnn"
+expect text 0 "Flex: wrapping"
+expect node type=Flex nth=0 frame 0,3,77x2
+expect node type=_LayoutValueModifier nth=1 frame 31,3,20x1
+expect node type=_LayoutValueModifier nth=2 frame 52,3,25x1
+expect node type=_LayoutValueModifier nth=3 frame 0,4,10x1
+expect node type=_LayoutValueModifier nth=4 frame 11,4,40x1
+expect node type=Flex nth=1 frame 0,6,80x1
+expect node type=_LayoutValueModifier nth=6 frame 19,6,12x1
+expect node type=_LayoutValueModifier nth=7 frame 32,6,10x1
+expect node type=_LayoutValueModifier nth=8 frame 58,6,6x1
+expect node type=_LayoutValueModifier nth=9 frame 65,6,3x1
+shot wrapping
+check

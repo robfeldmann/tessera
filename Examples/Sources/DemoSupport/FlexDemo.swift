@@ -1,7 +1,7 @@
 import Tessera
 import TesseraHarness
 
-/// `Flex`: explicit integer constraints on one axis, in two pages (`n` switches them).
+/// `Flex`: explicit integer constraints on one axis, in three pages (`n` switches them).
 ///
 /// Page one shows the constraint vocabulary (`length`, `fill`, `max`, `percentage`, `ratio`,
 /// and `min`) as bars whose width is the allocation the constraint resolved to. Most bars are
@@ -15,8 +15,11 @@ import TesseraHarness
 /// Page two shows what the constraint rows do not: three equal fills against the same three
 /// with a `layoutPriority` tier on the last (the higher tier takes the whole remainder), a
 /// child with no `.flex` value beside a `fill(1)`, and where a child smaller than the cross
-/// axis sits, which is the leading edge for both axes because `Flex` takes no alignment.
-/// `s` cycles the spacing of every row between 0, 1, and 2. `q` quits.
+/// axis sits, which `a` cycles through `.start`, `.center`, and `.end` for both axes.
+///
+/// Page three wraps: five capped bars that continue on as many lines as the width needs,
+/// and five mixed constraints whose lines are each solved on their own. `s` cycles the
+/// spacing of every row between 0, 1, and 2. `q` quits.
 final class FlexDemo: Demo {
   static let name = "flex"
   static let minimum = TerminalSize(columns: 40, rows: 22)
@@ -27,7 +30,17 @@ final class FlexDemo: Demo {
     (1, 1), (1, 2), (1, 3), (2, 1),
   ]
 
+  private static let alignments: [FlexAlignment] = [.start, .center, .end]
+
+  private static let titles = [
+    "Flex: constraints", "Flex: priority, defaults, alignment", "Flex: wrapping",
+  ]
+
+  /// The keys only one page uses, ahead of the keys every page shares.
+  private static let pageKeys = ["w weights   ", "a align   ", ""]
+
   private var weightIndex = 0
+  private var alignmentIndex = 0
   private var spacing = 1
   private var page = 0
   private var quitRequested = false
@@ -40,18 +53,26 @@ final class FlexDemo: Demo {
     Self.weights[weightIndex]
   }
 
+  private var alignment: FlexAlignment {
+    Self.alignments[alignmentIndex]
+  }
+
   var body: some View {
     VStack(spacing: 0) {
-      Text(page == 0 ? "Flex: constraints" : "Flex: priority, defaults, cross axis")
+      Text(Self.titles[page])
       Divider()
-      if page == 0 {
-        constraints
-      } else {
-        variants
+      switch page {
+      case 0: constraints
+      case 1: variants
+      default: wrapping
       }
       Divider()
-      Text("spacing \(spacing)")
-      Text("w weights   s spacing   n page   q quit")
+      if page == 1 {
+        Text("spacing \(spacing)   alignment .\(alignment)")
+      } else {
+        Text("spacing \(spacing)")
+      }
+      Text(Self.pageKeys[page] + "s spacing   n page   q quit")
     }
   }
 
@@ -89,9 +110,9 @@ final class FlexDemo: Demo {
     }
   }
 
-  /// Page two: what priority and a missing constraint do, and where a child smaller than the
-  /// cross axis sits. Each row has short children, because the allocation shows only in where
-  /// the next child starts.
+  /// Page two: what priority and a missing constraint do, and where a child smaller than
+  /// the cross axis sits under the current alignment. Each row has short children,
+  /// because the allocation shows only in where the next child starts.
   @ViewBuilder private var variants: some View {
     row("fill(1) fill(1) fill(1)") {
       Text("D").flex(.fill(1))
@@ -109,16 +130,43 @@ final class FlexDemo: Demo {
     }
     VStack(alignment: .leading, spacing: 0) {
       Text("cross axis: 3-row child, 1-row child")
-      Flex(.horizontal, spacing: spacing) {
+      Flex(.horizontal, spacing: spacing, alignment: alignment) {
         Text("┃\n┃\n┃").flex(.length(1))
         Text("•").flex(.length(1))
       }
     }
     VStack(alignment: .leading, spacing: 0) {
       Text("cross axis: 8-column child, 1-column")
-      Flex(.vertical, spacing: spacing) {
+      Flex(.vertical, spacing: spacing, alignment: alignment) {
         Text("########").flex(.length(1))
         Text("◦").flex(.length(1))
+      }
+    }
+  }
+
+  /// Page three: wrapped rows. Every text is as wide as the cells its constraint gives
+  /// it, so each child fits its allocation: the capped bars show their lines, and the
+  /// mixed row shows that each line shares its own spare cells, through where each child
+  /// starts.
+  @ViewBuilder private var wrapping: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("wrap, max: 30 20 25 10 40")
+      Flex(.horizontal, spacing: spacing, wrap: .wrap) {
+        bar("A", count: 30).flex(.max(30))
+        bar("B", count: 20).flex(.max(20))
+        bar("C", count: 25).flex(.max(25))
+        bar("D", count: 10).flex(.max(10))
+        bar("E", count: 40).flex(.max(40))
+      }
+    }
+    VStack(alignment: .leading, spacing: 0) {
+      Text("fill(1) length(12) fill(2) max(6) min(8)")
+      Flex(.horizontal, spacing: spacing, wrap: .wrap) {
+        bar("F", count: 10).flex(.fill(1))
+        bar("G", count: 12).flex(.length(12))
+        bar("H", count: 10).flex(.fill(2))
+        bar("I", count: 6).flex(.max(6))
+        bar("J", count: 3).flex(.min(8))
       }
     }
   }
@@ -137,9 +185,10 @@ final class FlexDemo: Demo {
       return
     }
     switch key.code {
+    case .character("a"): alignmentIndex = (alignmentIndex + 1) % Self.alignments.count
     case .character("w"): weightIndex = (weightIndex + 1) % Self.weights.count
     case .character("s"): spacing = (spacing + 1) % 3
-    case .character("n"): page = (page + 1) % 2
+    case .character("n"): page = (page + 1) % Self.titles.count
     default: break
     }
   }
@@ -154,9 +203,10 @@ final class FlexDemo: Demo {
     }
   }
 
-  /// A run of `letter` wider than any allocation the demo's rows can give it.
-  private func bar(_ letter: String) -> Text {
-    Text(String(repeating: letter, count: 80))
+  /// A run of `count` copies of `letter`; by default wider than any allocation the demo's
+  /// rows can give it.
+  private func bar(_ letter: String, count: Int = 80) -> Text {
+    Text(String(repeating: letter, count: count))
   }
 
   /// A column of `letter` taller than the vertical sample's frame.

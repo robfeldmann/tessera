@@ -217,24 +217,34 @@ struct PrimitiveDemoTests {
   }
 
   @Test
-  func `flex page two shows a priority tier, an unflexed child, and the cross axis`()
+  func `flex page two shows a priority tier, an unflexed child, and the alignments`()
     async throws
   {
     try await Demos.registry().withHeadlessHost("flex", at: .desktop) { host in
+      @MainActor func frames() -> [String: Projection.Box] {
+        Dictionary(
+          host.projection.nodes.compactMap { node in node.text.map { ($0, node.frame) } }
+        ) { first, _ in first }
+      }
       try await host.send(key("n"))
-      let frames = Dictionary(
-        host.projection.nodes.compactMap { node in node.text.map { ($0, node.frame) } }
-      ) { first, _ in first }
-      #expect(host.screenRows[0] == "Flex: priority, defaults, cross axis")
+      #expect(host.screenRows[0] == "Flex: priority, defaults, alignment")
       // Three equal fills split 75 cells; with a priority tier the third takes them all.
       // No flex value is weight 1 beside a fill(1): 38 cells each, the odd one to the first.
       expectNoDifference(
-        ["E", "H", "I", "K", "◦"].map { frames[$0]?.column }, [27, 2, 4, 41, 0])
-      // A child smaller than the cross axis sits at the leading edge.
-      expectNoDifference(
-        frames["•"], Projection.Box(column: 2, row: 9, columns: 1, rows: 1))
-      let violations = Checker.run(CheckRule.allCases, on: host.projection)
-      #expect(violations.isEmpty, "\(violations.map(\.text))")
+        ["E", "H", "I", "K", "◦"].map { frames()[$0]?.column }, [27, 2, 4, 41, 0])
+      // A child smaller than the cross axis sits at the start, then half the slack
+      // rounded down, then all of it: 2 rows of slack beside the bar, 7 columns below
+      // the hashes.
+      var offsets: [[Int?]] = []
+      for _ in 0..<3 {
+        offsets.append([frames()["•"]?.row, frames()["◦"]?.column])
+        let violations = Checker.run(CheckRule.allCases, on: host.projection)
+        #expect(violations.isEmpty, "\(violations.map(\.text))")
+        try await host.send(key("a"))
+      }
+      expectNoDifference(offsets, [[9, 0], [10, 3], [11, 7]])
+      try await host.send(key("n"))
+      #expect(host.screenRows[0] == "Flex: wrapping")
       try await host.send(key("n"))
       #expect(host.screenRows[0] == "Flex: constraints")
     }
