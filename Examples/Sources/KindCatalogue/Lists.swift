@@ -8,8 +8,8 @@ extension ListsPage {
   /// The states of the Lists page's kinds.
   public static var states: [KindState] {
     [
-      KindState("list", "default") { fileList(selection: "f2") },
-      KindState("list", "default-step-1") { fileList(selection: "f5") },
+      KindState("list", "default") { fileList(selection: "f2", empty: true) },
+      KindState("list", "default-step-1") { fileList(selection: "f5", empty: false) },
       KindState("list", "virtual") { buildLog(selection: "l3") },
       KindState("list", "virtual-step-1") { buildLog(selection: "l7") },
 
@@ -53,8 +53,8 @@ extension ListsPage {
       KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
       KindState("pager", "preview") { pagerPreview() },
 
-      KindState("picker", "models") { modelsPicker() },
-      KindState("picker", "models-step-1") { modelsPickerAfterUpdate() },
+      KindState("picker", "models") { modelsPicker(updated: false) },
+      KindState("picker", "models-step-1") { modelsPicker(updated: true) },
       KindState("picker", "sessions") { sessionsPicker(focus: .scopes) },
       KindState("picker", "sessions-step-1") { sessionsPicker(focus: .preview) },
       KindState("picker", "screen") { providersPicker() },
@@ -93,9 +93,9 @@ extension ListsPage {
 
 extension ListsPage {
   /// The section `list`: files with a filter, a line cap, a disabled row, a hinted row, and
-  /// an empty list that says why.
+  /// an empty list that says why, which only the first frame holds.
   @ViewBuilder
-  private static func fileList(selection: String) -> some View {
+  private static func fileList(selection: String, empty: Bool) -> some View {
     List(selection: selection) {
       Item("session-log")
         .detail("logs/session.log")
@@ -125,8 +125,10 @@ extension ListsPage {
     }
     .filter("log")
     .max(.lines(4))
-    List {}
-      .empty([span("No results for “zzz”", .muted)])
+    if empty {
+      List {}
+        .empty([span("No results for “zzz”", .muted)])
+    }
   }
 
   /// The section `list virtual`: a log drawn only for the rows in view, capped at half the
@@ -486,18 +488,20 @@ extension ListsPage {
 // MARK: - Tabs
 
 extension ListsPage {
+  /// The items of the underlined strip: two plain tabs and one with a muted count.
+  private static var underlineTabItems: [TabsItem] {
+    [
+      TabsItem("Files", id: "files"),
+      TabsItem([span("Commits "), span("12", .muted)], id: "commits"),
+      TabsItem("Checks", id: "checks"),
+    ]
+  }
+
   /// The section `tabs`: underlined tabs with a muted count, one active.
   @ViewBuilder
   private static func underlineTabs(selection: String) -> some View {
-    Tabs(
-      [
-        TabsItem("Files", id: "files"),
-        TabsItem([span("Commits "), span("12", .muted)], id: "commits"),
-        TabsItem("Checks", id: "checks"),
-      ],
-      selection: selection
-    )
-    .variant(.underline)
+    Tabs(underlineTabItems, selection: selection)
+      .variant(.underline)
   }
 
   /// The section `tabs segmented`: a segmented filter.
@@ -517,7 +521,7 @@ extension ListsPage {
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
   @ViewBuilder
   private static func tabsPreview() -> some View {
-    underlineTabs(selection: "files")
+    Tabs(underlineTabItems, selection: "files")
     segmentedTabs()
   }
 }
@@ -872,10 +876,12 @@ extension ListsPage {
   }
 
   /// The section `picker models`: a palette of models in two groups, filtered by `cl`, with
-  /// a mark, facts, a badge, a current row, a disabled row, and an action bar.
+  /// a mark, facts, a badge, a current row, a disabled row, and an action bar. Its second
+  /// frame has the catalog add a model and drop one: that frame's `itemsAdd`, `itemsDel`,
+  /// `order`, `total`, and selection come over the first frame's picker.
   @ViewBuilder
-  private static func modelsPicker() -> some View {
-    Picker(
+  private static func modelsPicker(updated: Bool) -> some View {
+    let picker = Picker(
       items: [
         PickerItem("anthropic/claude-sonnet", id: "sonnet")
           .mono()
@@ -903,7 +909,7 @@ extension ListsPage {
           .tone(.muted)
           .disabled(reason: "ollama is not running"),
       ],
-      selection: "sonnet"
+      selection: updated ? "gpt-4o" : "sonnet"
     )
     .size(.md)
     .layout(.rows)
@@ -918,55 +924,37 @@ extension ListsPage {
     .focus(.list)
     .state(.ready)
     .empty("No models yet")
-    .total(140)
-    .order([
-      .group("anthropic", label: "Anthropic", count: 3),
-      "sonnet", "opus", "haiku",
-      .group("local", label: "Local", count: 1),
-      "local-llama",
-    ])
     .current(["opus"])
     .hits(["sonnet": [PickerHit(0, 2)], "opus": [PickerHit(0, 2)]])
     .columns(modelColumns)
     .actions(modelActions)
-  }
-
-  /// The step of `picker models` after the catalog adds a model and drops one.
-  @ViewBuilder
-  private static func modelsPickerAfterUpdate() -> some View {
-    Picker(selection: "gpt-4o")
-      .size(.md)
-      .layout(.rows)
-      .preview(.none)
-      .title("Model")
-      .subtitle("Used for this session")
-      .icon(.sparkle)
-      .query("cl")
-      .cursor(2)
-      .placeholder("Filter models…")
-      .noun("models")
-      .focus(.list)
-      .state(.ready)
-      .empty("No models yet")
-      .total(141)
-      .itemsAdd([
-        PickerItem("openai/gpt-4o", id: "gpt-4o")
-          .mono()
-          .mark(PickerMark("OpenAI", seed: "openai"))
-          .facts(["ctx": 128_000, "price": "$5"])
-          .hits([PickerHit(0, 2)])
-      ])
-      .itemsDel(["local-llama"])
-      .order([
-        .group("anthropic", label: "Anthropic", count: 3),
-        "sonnet", "opus", "haiku",
-        .group("openai", label: "OpenAI", count: 1),
-        "gpt-4o",
-      ])
-      .current(["opus"])
-      .hits(["sonnet": [PickerHit(0, 2)], "opus": [PickerHit(0, 2)]])
-      .columns(modelColumns)
-      .actions(modelActions)
+    if updated {
+      picker
+        .total(141)
+        .itemsAdd([
+          PickerItem("openai/gpt-4o", id: "gpt-4o")
+            .mono()
+            .mark(PickerMark("OpenAI", seed: "openai"))
+            .facts(["ctx": 128_000, "price": "$5"])
+            .hits([PickerHit(0, 2)])
+        ])
+        .itemsDel(["local-llama"])
+        .order([
+          .group("anthropic", label: "Anthropic", count: 3),
+          "sonnet", "opus", "haiku",
+          .group("openai", label: "OpenAI", count: 1),
+          "gpt-4o",
+        ])
+    } else {
+      picker
+        .total(140)
+        .order([
+          .group("anthropic", label: "Anthropic", count: 3),
+          "sonnet", "opus", "haiku",
+          .group("local", label: "Local", count: 1),
+          "local-llama",
+        ])
+    }
   }
 
   /// The section `picker sessions`: a large sheet of rows with scopes, tabs, a strip, fact

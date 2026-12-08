@@ -15,12 +15,12 @@ list/default-step-1
 ╎┌╌ item · deploy-notes ╌┐╎
 ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ list ╌┐
-└╌╌╌╌╌╌╌╌┘
 
 list/virtual
 ┌╌ list ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎┌╌ item · step 1 · checkout ╌┐    ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
+╎┌╌ item · step 2 · install ╌┐     ╎
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -41,9 +41,9 @@ AAAAAAAAAAAAAAAAAAA
 
 
 
-
-
 AAAAAAAAAAAA
+
+
 
 
 
