@@ -332,7 +332,6 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Design guide](design/guide.md)                                | reference | —          | —                                                               |
 | [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
 | [Flex](design/primitives/flex.md)                              | primitive | ready      | —                                                               |
-| [Flow](design/primitives/flow.md)                              | primitive | ready      | —                                                               |
 | [Form](design/widgets/form.md)                                 | widget    | ready      | —                                                               |
 | [Frame](design/primitives/frame.md)                            | primitive | ready      | —                                                               |
 | [Grid](design/primitives/grid.md)                              | primitive | specified  | owner answers: extra and bare cells, row spacing, cell priority |

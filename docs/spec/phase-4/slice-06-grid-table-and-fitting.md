@@ -5,7 +5,7 @@ description: 'Slice 6: Grid, Table, and fitting'
 
 # Slice 6: `Grid`, `Table`, and fitting
 
-Slice 6 consumes the Phase 2.5 Flex solver and final SplitView geometry; it does not reopen either allocator. It delivers `Flow`, `ViewThatFits`, `Grid`, and `Table`.
+Slice 6 consumes the Phase 2.5 Flex solver and final SplitView geometry; it does not reopen either allocator. It delivers wrapped `Flex`, `ViewThatFits`, `Grid`, and `Table`.
 
 ```swift
 public struct Grid<Content: View>: View {
@@ -23,7 +23,7 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 
 ## Flow layout and `ViewThatFits`
 
-[`Flow`](../../design/primitives/flow.md) places its children left to right in source order and starts a new line when the next child would pass the proposed width; each child keeps its ideal width, capped at the line width, and is never split or stretched. Picker's radio chips wrap this way and never clip. [`ViewThatFits`](../../design/primitives/view-that-fits.md) holds candidate arrangements in order of preference and shows the first whose ideal size fits the proposal on its tested axes, or the last when none fits; it never places the others. Layout priority is read by the parent, never among candidates or Flow items: `.layoutPriority(_:)` on a candidate or an item does nothing, while priority on the `ViewThatFits` or the `Flow` itself decides, through the enclosing stack or Flex allocation, which one keeps its preferred arrangement longer. Priority fitting is therefore one shared mechanism rather than per-component rules. Form's stacked layout, the description layouts of Picker and MultiPicker, LabeledContent's stacked form, and ProgressView's label placement all choose through `ViewThatFits`. `HStack` never wraps, so the stack contract stays unchanged.
+[Wrapped `Flex`](../../design/primitives/flex.md#wrapping) places its children left to right in source order and starts a new line when the next child would pass the proposed width; each child without a `.flex` constraint keeps its ideal width, capped at the line width, and is never split or stretched. Picker's radio chips wrap this way and never clip. [`ViewThatFits`](../../design/primitives/view-that-fits.md) holds candidate arrangements in order of preference and shows the first whose ideal size fits the proposal on its tested axes, or the last when none fits; it never places the others. Layout priority is read by the parent, never among candidates or the unannotated children of a wrapped `Flex`: `.layoutPriority(_:)` on one of them does nothing, while priority on the `ViewThatFits` or the `Flex` itself decides, through the enclosing stack or Flex allocation, which one keeps its preferred arrangement longer. Priority fitting is therefore one shared mechanism rather than per-component rules. Form's stacked layout, the description layouts of Picker and MultiPicker, LabeledContent's stacked form, and ProgressView's label placement all choose through `ViewThatFits`. `HStack` never wraps, so the stack contract stays unchanged.
 
 ## Table
 
@@ -37,6 +37,6 @@ Lip Gloss's `Join`/`Place`/`Compose` vocabulary maps onto existing primitives: `
 
 1. Grid snapshot tests cover resolved columns, row heights, spacing, clipping, and paint order while proving the shared Flex solver is the only allocator.
 2. [`Table`](../../design/kinds/table.md) reuses the Flex representation for its column solver and has ScrollIndicator parity with ScrollView.
-3. `Flow` and `ViewThatFits` meet their catalog contracts, and the components that choose between arrangements do so only through `ViewThatFits`.
+3. Wrapped `Flex` and `ViewThatFits` meet their catalog contracts, and the components that choose between arrangements do so only through `ViewThatFits`.
 
 ------------------------------------------------------------------------
