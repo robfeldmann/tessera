@@ -36,12 +36,18 @@ import TesseraCore
   /// Whether the numbered list of cited sources is drawn under the text.
   public var showsSources: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
-  /// The text on one line, ending in `…` where it does not fit: the fallback box cannot
-  /// wrap it, and a line wider than its box would measure more than the box offered.
+  /// The text, each of its lines cut at the box's edge: the core text's line limit is what
+  /// clamps a line to the width it is offered, and the text's own line count shows every
+  /// line.
   public var body: some View {
     FallbackBox(Self.role) {
-      TesseraCore.Text(text.plainText).lineLimit(1)
+      TesseraCore.Text(text.plainText).lineLimit(lineCount)
     }
+  }
+
+  /// The number of lines the text's own line breaks make, at least one.
+  private var lineCount: Int {
+    max(text.plainText.split(separator: "\n", omittingEmptySubsequences: false).count, 1)
   }
 
   /// Text of `spans`, in order.

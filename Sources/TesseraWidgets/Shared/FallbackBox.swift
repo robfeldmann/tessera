@@ -30,7 +30,7 @@ package struct FallbackBox<Content: View>: View {
     _FallbackLayout {
       _FrameRun.leadingEdge
       _FrameRun.trailingEdge
-      TesseraCore.Text("╌ \(heading) ").lineLimit(1)
+      TesseraCore.Text("╌ \(heading) ").lineLimit(1).truncationMode(.tail)
       _FrameRun.dashes
       _FrameRun.dashes
       _InnerFrame {
@@ -109,7 +109,8 @@ private struct _FallbackLayout: Equatable, Layout {
     static let cut = 6
   }
 
-  /// The columns a heading needs at most: the heading and the dash before it.
+  /// The fewest columns a box needs to show its heading: the corners, the dash before the
+  /// heading and a column of it.
   private static let narrowestHeadingBox = 5
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
@@ -131,7 +132,9 @@ private struct _FallbackLayout: Equatable, Layout {
     guard columns > 0, rows > 0 else {
       return
     }
+    let innerColumns = max(columns - 2, 0)
     guard rows > 1 else {
+      placeContent(in: subviews, at: origin, columns: innerColumns, rows: 0)
       subviews[Part.cut].place(
         at: origin, proposal: ProposedSize(width: columns, height: 1))
       return
@@ -146,7 +149,6 @@ private struct _FallbackLayout: Equatable, Layout {
       )
     }
 
-    let innerColumns = max(columns - 2, 0)
     guard innerColumns > 0 else {
       return
     }
@@ -172,26 +174,36 @@ private struct _FallbackLayout: Equatable, Layout {
       proposal: ProposedSize(width: innerColumns, height: 1)
     )
 
+    // The content is placed even when the inside has no room for it, at no height, so that
+    // it stays in the graph and the inside clips it.
     let inside = rows - 2
-    guard inside > 0 else {
-      return
-    }
     let content = subviews[Part.content].sizeThatFits(
       ProposedSize(width: innerColumns, height: nil))
-    let isCut = content.rows > inside
-    let shown = isCut ? inside - 1 : inside
-    if shown > 0 {
-      subviews[Part.content].place(
-        at: TerminalPosition(column: origin.column + 1, row: origin.row + 1),
-        proposal: ProposedSize(width: innerColumns, height: shown)
-      )
-    }
+    let isCut = inside > 0 && content.rows > inside
+    let shown = isCut ? inside - 1 : max(inside, 0)
+    placeContent(
+      in: subviews,
+      at: TerminalPosition(column: origin.column + 1, row: origin.row + 1),
+      columns: innerColumns,
+      rows: shown
+    )
     if isCut {
       subviews[Part.cut].place(
         at: TerminalPosition(column: origin.column + 1, row: origin.row + 1 + shown),
         proposal: ProposedSize(width: innerColumns, height: 1)
       )
     }
+  }
+
+  /// Places the content at `origin`, `columns` wide, when there are columns to place it in.
+  private func placeContent(
+    in subviews: Subviews, at origin: TerminalPosition, columns: Int, rows: Int
+  ) {
+    guard columns > 0 else {
+      return
+    }
+    subviews[Part.content].place(
+      at: origin, proposal: ProposedSize(width: columns, height: rows))
   }
 }
 
@@ -214,7 +226,7 @@ private struct _InnerFrame: Equatable, Layout {
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     subviews.first?.place(
       at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: nil)
+      proposal: ProposedSize(width: proposal.width, height: nil)
     )
   }
 }

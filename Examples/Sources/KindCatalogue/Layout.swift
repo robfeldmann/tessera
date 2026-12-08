@@ -39,7 +39,7 @@ extension LayoutPage {
       KindState("empty", "drop-step-1") {
         emptyDrop(text: "Let go to import", over: true)
       },
-      KindState("empty", "blank-pane", rows: 12) { blankPane() },
+      KindState("empty", "blank-pane") { blankPane() },
       KindState("empty", "preview") { emptyPreview() },
 
       KindState("rule", "default") { rule() },

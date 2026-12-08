@@ -72,7 +72,7 @@ One state from the command line, with the natural height measured for you at 40 
 
 ```sh
 mise run dev:shot kinds/rule/default mobile
-mise run dev:shot kinds/rule/default 80x33   # rows: the line count of 80.txt
+mise run dev:shot kinds/rule/default 80x<rows>   # <rows>: the line count of 80.txt
 ```
 
 ## The elements app

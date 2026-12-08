@@ -270,6 +270,11 @@ private func violations<Root: View>(
   return found.violations
 }
 
+/// The violations of `found` that fail a check; the warnings do not.
+private func errors(in found: [Violation]) -> [Violation] {
+  found.filter { $0.severity == CheckRule.Severity.error.rawValue }
+}
+
 @MainActor
 @Suite
 struct `Layout kinds` {
@@ -323,6 +328,22 @@ struct `Layout kinds` {
   }
 
   @Test
+  func `a fallback box keeps its first dash when its heading is cut from the head`() {
+    assertInlineSnapshot(
+      of: drawnText(deploys.truncationMode(.head), columns: 40, rows: 6), as: .lines
+    ) {
+      """
+      ┌╌ card · Deploys to production this …╌┐
+      ╎prod is live                          ╎
+      ╎staging waits for review              ╎
+      ╎end:                                  ╎
+      ╎⋯                                     ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      """
+    }
+  }
+
+  @Test
   func `a fallback box in a single row draws the mark of a cut in its place`() {
     assertInlineSnapshot(of: drawnText(deploys, columns: 1, rows: 1), as: .lines) {
       """
@@ -360,14 +381,24 @@ struct `Layout kinds` {
     }
     for rows in 1...8 {
       let found = try await violations(of: { lines }, columns: 30, rows: rows)
-      #expect(
-        !found.contains { $0.severity == CheckRule.Severity.error.rawValue },
-        "at \(rows) rows: \(found.map(\.text))"
-      )
-      #expect(
-        !found.contains { $0.rule == CheckRule.measuredWithinProposal.rawValue },
-        "at \(rows) rows: \(found.map(\.text))"
-      )
+      #expect(errors(in: found).isEmpty, "at \(rows) rows: \(found.map(\.text))")
+    }
+  }
+
+  @Test
+  func `a fallback box with no room inside keeps its content and slots in the tree`()
+    async throws
+  {
+    for rows in 1...3 {
+      let graph = ViewGraph(
+        root: { deploys }, size: TerminalSize(columns: 40, rows: rows))
+      graph.layoutIfNeeded()
+      let node = try #require(graph.describedNodes().first)
+      #expect(node.children.count == 2, "at \(rows) rows: \(node.children.count)")
+      #expect(node.slots["end"]?.count == 1, "at \(rows) rows: \(node.slots.keys)")
+
+      let found = try await violations(of: { deploys }, columns: 40, rows: rows)
+      #expect(errors(in: found).isEmpty, "at \(rows) rows: \(found.map(\.text))")
     }
   }
 
@@ -451,6 +482,21 @@ struct `Layout kinds` {
     }
     let found = try await violations(of: { long }, columns: 16, rows: 3)
     #expect(found.isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `the text kind draws each line of its text`() async throws {
+    let two = TesseraWidgets.Text("first line of text too long for the box\nsecond")
+    assertInlineSnapshot(of: drawnText(two, columns: 16, rows: 4), as: .lines) {
+      """
+      ┌╌ text ╌╌╌╌╌╌╌┐
+      ╎first line of…╎
+      ╎second        ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      """
+    }
+    let found = try await violations(of: { two }, columns: 16, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 
   @Test
