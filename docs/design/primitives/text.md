@@ -139,7 +139,7 @@ Callouts (8x1, 0-based):
 
 ### Truncation
 
-Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMode(_:)` takes a `TruncationMode` and defaults to `.tail`; `.head` and `.middle` are additional modes. Truncation applies only to the last visible row, and only when content is hidden: the wrapped rows exceed the row budget, or a grapheme is wider than the whole width.
+Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMode(_:)` takes a `TruncationMode` and defaults to `.tail`; `.head` and `.middle` are additional modes. Truncation applies only to the last visible row, and only when content is hidden: the wrapped rows exceed the row budget, or a grapheme is wider than the whole width. Until Text wraps, each source line is one row, so under a line limit every visible row wider than the width is cut by the mode, and without a limit none is.
 
 - `.tail` keeps the leading cells of the remainder and draws the mark after them.
 - `.head` draws the mark in the first cell and keeps the trailing cells of the remainder.
