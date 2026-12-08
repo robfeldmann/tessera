@@ -71,6 +71,11 @@ extension WorkPage {
     [
       KindGap("agent", "stats", lacks: "the prop `hovercard`"),
       KindGap("tool", "preview-access", lacks: "the prop `access`"),
+      KindGap(
+        "tool",
+        "preview-shell-running",
+        lacks: "a `shell` kind for the run's command child"
+      ),
     ]
   }
 }
@@ -676,8 +681,8 @@ extension WorkPage {
 
 extension WorkPage {
   /// The section `stacktrace frames`: a card of frames with the application's frames apart
-  /// from the library's, and a frame with no function; `longStack` is the step's
-  /// shorter stack with its fourth frame selected.
+  /// from the library's, and a frame with no function; `longStack: true` draws the
+  /// section's five frames, and `false` the step's three frames.
   @ViewBuilder
   private static func stacktraceFrames(selected: Int, longStack: Bool) -> some View {
     Stacktrace(
