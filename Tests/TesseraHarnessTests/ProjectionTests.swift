@@ -775,4 +775,52 @@ struct ProjectionTests {
       """#
     }
   }
+
+  @Test
+  func `a node has a role, a label taken only from text, and its props as text`()
+    async throws
+  {
+    let projection = try await project(of: "roles")
+
+    let lines = projection.nodes.map { node in
+      var line = String(repeating: "  ", count: node.depth) + node.type
+      if let role = node.role {
+        line += " role=\(role)"
+      }
+      if let label = node.label {
+        line += " label=\(label.debugDescription)"
+      }
+      for (name, value) in (node.props ?? [:]).sorted(by: { $0.key < $1.key }) {
+        line += " \(name)=\(value)"
+      }
+      return line
+    }
+
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
+      """
+      TupleView
+        VStack role=col alignment=name(leading) spacing=cells(0)
+          HStack role=row alignment=name(top) spacing=cells(1)
+            Text role=text label="Save"
+            Spacer role=spacer minLength=cells(2)
+          Divider role=rule
+          _LayoutContainer
+            URLBar role=urlBar
+              TupleView
+                Text role=text label="url"
+          _LayoutContainer role=overlap
+            Text role=text label="grid"
+      """
+    }
+  }
+
+  @Test
+  func `a derived role lowercases the first word, a leading acronym as one word`() {
+    #expect(Projection.Node.derivedRole(type: "Row") == "row")
+    #expect(Projection.Node.derivedRole(type: "URLBar") == "urlBar")
+    #expect(Projection.Node.derivedRole(type: "HTTP2Client") == "http2Client")
+    #expect(Projection.Node.derivedRole(type: "IDs") == "ids")
+    #expect(Projection.Node.derivedRole(type: "IDsView") == "idsView")
+    #expect(Projection.Node.derivedRole(type: "_StackLayout") == "stackLayout")
+  }
 }

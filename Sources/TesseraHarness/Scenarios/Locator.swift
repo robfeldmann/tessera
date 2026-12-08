@@ -1,4 +1,5 @@
-/// `key=value` node selector: `type=Text id=root/index(1) text="Submit" nth=2`.
+/// `key=value` node selector: `type=Text id=root/index(1) text="Submit" nth=2`, or
+/// `role=row label="Save"`.
 ///
 /// A selector addresses nodes by meaning and is re-resolved against a fresh ``Projection`` at
 /// every statement. Every key filters; `nth` then picks one match by zero-based position in tree
@@ -15,10 +16,12 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
     case ambiguous([Projection.Node])
   }
 
-  static let accepted = "type, layout, id, text, nth"
+  static let accepted = "type, layout, role, label, id, text, nth"
 
   package var type: String?
   package var layout: String?
+  package var role: String?
+  package var label: String?
   package var id: String?
   package var text: String?
   package var nth: Int?
@@ -27,6 +30,8 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
     var terms: [String] = []
     if let type { terms.append("type=\(type)") }
     if let layout { terms.append("layout=\(layout)") }
+    if let role { terms.append("role=\(role)") }
+    if let label { terms.append("label=\"\(label)\"") }
     if let id { terms.append("id=\(id)") }
     if let text { terms.append("text=\"\(text)\"") }
     if let nth { terms.append("nth=\(nth)") }
@@ -43,13 +48,16 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
       let key = String(token[..<equals])
       let value = String(token[token.index(after: equals)...])
       // An empty `text=` would match every leaf that shows anything, and an empty `type=`,
-      // `layout=`, or `id=` nothing at all; either is a mistake in the scenario, not a query.
-      if value.isEmpty, ["type", "layout", "id", "text"].contains(key) {
+      // `layout=`, `role=`, `label=`, or `id=` nothing at all; either is a mistake in the
+      // scenario, not a query.
+      if value.isEmpty, ["type", "layout", "role", "label", "id", "text"].contains(key) {
         throw Failure(message: "locator key `\(key)` needs a value that is not empty")
       }
       switch key {
       case "type": locator.type = value
       case "layout": locator.layout = value
+      case "role": locator.role = value
+      case "label": locator.label = value
       case "id": locator.id = value
       case "text": locator.text = value
       case "nth":
@@ -83,6 +91,11 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
   ///
   /// - `type` is the short type name (`Text`, `_LayoutContainer`), `layout` the short name of a
   ///   `_LayoutContainer`'s algorithm (`_FrameLayout`, `_PaddingLayout`).
+  /// - `role` is the node's role exactly: a described view's (`row`, `rule`), or one derived
+  ///   from the type of any other (`text`), or for an app's own `Layout` from the layout's
+  ///   type (`myGrid`). The library's view lists, modifiers, `frame`, and `padding` have
+  ///   none. `label` is the node's label exactly: a described view's, or for a `Text` that
+  ///   is not described the text it shows.
   /// - `id` is a node's full identity path, or the id the app gave it: the `X` of `.id(X)` or of
   ///   a `ForEach` key.
   /// - `text` is a substring of the text the node's own cells show, so a container has none and
@@ -94,6 +107,12 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
         return false
       }
       if let layout, node.layout != layout {
+        return false
+      }
+      if let role, node.role != role {
+        return false
+      }
+      if let label, node.label != label {
         return false
       }
       if let id, node.path != id, Self.userID(ofPath: node.path) != id {

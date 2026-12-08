@@ -39,3 +39,10 @@ public struct Divider: Equatable, LeafView {
     }
   }
 }
+
+extension Divider: DescribedView {
+  /// A `rule`, whose orientation the described surface takes from its stack.
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "rule")
+  }
+}

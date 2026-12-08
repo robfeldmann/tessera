@@ -521,3 +521,36 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
     return true
   }
 }
+
+extension HStack: DescribedView {
+  /// A `row` with its `alignment` and its `spacing` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(
+      role: "row",
+      props: [
+        "alignment": .name(String(describing: alignment)),
+        "spacing": .cells(spacing),
+      ]
+    )
+  }
+}
+
+extension VStack: DescribedView {
+  /// A `col` with its `alignment` and its `spacing` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(
+      role: "col",
+      props: [
+        "alignment": .name(String(describing: alignment)),
+        "spacing": .cells(spacing),
+      ]
+    )
+  }
+}
+
+extension Spacer: DescribedView {
+  /// A `spacer` with its `minLength` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
+  }
+}

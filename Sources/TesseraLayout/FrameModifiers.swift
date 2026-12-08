@@ -199,3 +199,47 @@ private func _validateBounds(minimum: Int?, maximum: Int?, axis: String) {
     precondition(minimum <= maximum, "Frame minimum \(axis) must not exceed its maximum.")
   }
 }
+
+/// A layout the description walk treats as something other than a cells node.
+private protocol _DescriptionWalkLayout {
+  var walkTreatment: _DescriptionWalkTreatment { get }
+
+  func describeLayout(into layout: inout DescribedLayout)
+}
+
+extension _DescriptionWalkLayout {
+  func describeLayout(into layout: inout DescribedLayout) {}
+}
+
+extension _FrameLayout: _DescriptionWalkLayout {
+  /// A frame that fixes an axis keeps a cells node it holds at that size; any other frame is
+  /// dropped, since the described surface owns size.
+  var walkTreatment: _DescriptionWalkTreatment {
+    width == nil && height == nil ? .passThrough : .passThroughKeepingCells
+  }
+
+  /// A fixed width or height is the size the frame gives what it holds.
+  func describeLayout(into layout: inout DescribedLayout) {
+    layout.width = layout.width ?? width
+    layout.height = layout.height ?? height
+  }
+}
+
+extension _PaddingLayout: _DescriptionWalkLayout {
+  /// Padding is dropped: the described surface owns spacing.
+  var walkTreatment: _DescriptionWalkTreatment {
+    .passThrough
+  }
+}
+
+extension _LayoutContainer: _DescriptionWalkable {
+  /// `frame` and `padding` are passed through; any other layout, an app's own included, is
+  /// drawn as cells.
+  package var _descriptionWalkTreatment: _DescriptionWalkTreatment {
+    (layout as? any _DescriptionWalkLayout)?.walkTreatment ?? .cells
+  }
+
+  package func _describeLayout(into layout: inout DescribedLayout) {
+    (self.layout as? any _DescriptionWalkLayout)?.describeLayout(into: &layout)
+  }
+}

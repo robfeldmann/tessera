@@ -194,6 +194,16 @@ extension ViewGraph {
     markSubtreeNeedsLayout(rootNode)
     return measured
   }
+
+  /// The described tree of the graph as of its last update, without the views its last
+  /// layout did not place.
+  ///
+  /// The root is treated as a slot: each view in it becomes a described node, a cells node,
+  /// or is passed through to what it holds. A described view's own cells are never in the
+  /// tree; the walk enters it only through its slots, or through the children of a stack.
+  package func describedNodes() -> [DescribedNode] {
+    DescriptionWalk.tree(in: rootNode)
+  }
 }
 
 extension ViewGraph {
@@ -553,6 +563,7 @@ extension ViewGraph {
 
   private func place(_ node: RuntimeNode, in frame: Rect, clip: Rect) {
     node.frame = frame
+    node.isHidden = false
     node.clip =
       frame.intersection(clip)
       ?? Rect(column: frame.origin.column, row: frame.origin.row, columns: 0, rows: 0)
@@ -675,6 +686,7 @@ extension ViewGraph {
   private func placeHidden(_ node: RuntimeNode, at origin: TerminalPosition, clip: Rect) {
     let frame = Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
     setListFrame(node, frame, clip: clip)
+    node.isHidden = true
     for child in node.children {
       placeHidden(child, at: origin, clip: node.clip)
     }
@@ -696,6 +708,7 @@ extension ViewGraph {
 
   private func setListFrame(_ list: RuntimeNode, _ frame: Rect, clip: Rect) {
     list.frame = frame
+    list.isHidden = false
     list.clip =
       frame.intersection(clip)
       ?? Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
@@ -813,26 +826,43 @@ extension ViewGraph {
 
   private func appendDiagnostics(_ node: RuntimeNode, to result: inout [NodeDiagnostics])
   {
-    result.append(
-      NodeDiagnostics(
-        identity: node.identity,
-        viewType: node.viewTypeName,
-        parentIdentity: node.parent?.identity,
-        childIdentities: node.children.map(\.identity),
-        proposal: node.proposal,
-        measuredSize: node.measuredSize,
-        frame: node.frame,
-        clip: node.clip,
-        environmentOverrides: node.environmentOverrides,
-        handlerKinds: node.handlerKinds,
-        requestedTerminalRequirements: node.terminalRequirements,
-        needsLayout: node.needsLayout,
-        needsRender: node.needsRender
-      )
+    var diagnostics = NodeDiagnostics(
+      identity: node.identity,
+      viewType: node.viewTypeName,
+      parentIdentity: node.parent?.identity,
+      childIdentities: node.children.map(\.identity),
+      proposal: node.proposal,
+      measuredSize: node.measuredSize,
+      frame: node.frame,
+      clip: node.clip,
+      environmentOverrides: node.environmentOverrides,
+      handlerKinds: node.handlerKinds,
+      requestedTerminalRequirements: node.terminalRequirements,
+      needsLayout: node.needsLayout,
+      needsRender: node.needsRender
     )
+    diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
+    diagnostics.isStructural = isStructural(node.view)
+    result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)
     }
+  }
+
+  /// Whether `view` is one of the library's structural nodes: a view list, a slot, a
+  /// modifier, an identity wrapper, or a layout the described tree passes through, such as
+  /// `frame` or `padding`. A layout drawn as cells, an app's own included, is not one.
+  private func isStructural(_ view: any View) -> Bool {
+    guard view is any _StructuralView else {
+      return false
+    }
+    guard let walkable = view as? any _DescriptionWalkable else {
+      return !(view is any _LayoutView)
+    }
+    if case .cells = walkable._descriptionWalkTreatment {
+      return false
+    }
+    return true
   }
 
   private func appendDump(_ node: RuntimeNode, depth: Int, to lines: inout [String]) {

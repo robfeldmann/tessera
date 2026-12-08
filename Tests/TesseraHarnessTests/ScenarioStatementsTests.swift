@@ -132,7 +132,7 @@ struct NewStatementParserTests {
       of: message("expect node colour=red frame 0,0,1x1"), as: .customDump
     ) {
       """
-      "unknown locator key `colour`; accepted: type, layout, id, text, nth"
+      "unknown locator key `colour`; accepted: type, layout, role, label, id, text, nth"
       """
     }
   }
@@ -640,6 +640,25 @@ struct NewStatementPlayerTests {
       """)
 
     expectNoDifference(report.failures, [])
+  }
+
+  @Test
+  func `a locator finds a described view by its role and a leaf by its label`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app layers
+      expect node role=col frame 0,0,80x24
+      expect node role=zStack frame 0,0,6x1
+      expect node role=text label=Go frame 1,2,2x1
+      expect node label=b frame 0,5,1x1
+      """)
+    let partial = try await play("app layers\nexpect node label=G frame 1,2,2x1")
+
+    expectNoDifference(report.failures, [])
+    expectNoDifference(
+      partial.failures.map(\.message), [#"locator `label="G"` matches no node"#])
   }
 
   @Test

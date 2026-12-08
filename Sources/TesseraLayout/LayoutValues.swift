@@ -60,3 +60,19 @@ extension View {
     layoutValue(key: _LayoutPriorityKey.self, value: priority)
   }
 }
+
+extension _LayoutValueModifier: _DescriptionWalkable {
+  /// A layout value is dropped from the described tree, and the node it marks carries the
+  /// ones a described surface can use: a ``FlexConstraint`` and a layout priority.
+  package var _descriptionWalkTreatment: _DescriptionWalkTreatment {
+    .passThrough
+  }
+
+  package func _describeLayout(into layout: inout DescribedLayout) {
+    if Key.self == FlexConstraint.self, let constraint = value as? FlexConstraint {
+      layout.constraint = layout.constraint ?? constraint.describedConstraint
+    } else if Key.self == _LayoutPriorityKey.self, let priority = value as? Int {
+      layout.priority = layout.priority ?? priority
+    }
+  }
+}

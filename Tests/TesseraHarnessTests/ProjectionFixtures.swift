@@ -65,6 +65,33 @@ final class LayersApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app's own view whose type name starts with an acronym.
+private struct URLBar: View {
+  var body: some View {
+    Text("url")
+  }
+}
+
+/// Described views, an app's own view and layout, and a divider, for the roles, labels, and
+/// props.
+final class RolesApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 1) {
+        Text("Save")
+        Spacer(minLength: 2)
+      }
+      Divider()
+      URLBar().padding(1)
+      Overlap {
+        Text("grid")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Text with a style of its own: bold red, then underlined on a blue background.
 final class StyledApp: Application {
   var body: some View {
@@ -215,6 +242,7 @@ enum ProjectionFixtures {
     registry.register("dropped", viewports: [.desktop]) { DroppedApp() }
     registry.register("overlap", viewports: [.desktop]) { OverlapApp() }
     registry.register("overflow", viewports: [.desktop]) { OverflowApp() }
+    registry.register("roles", viewports: [.desktop]) { RolesApp() }
     registry.register("layers", viewports: [.desktop]) { LayersApp() }
     registry.register("styled", viewports: [.desktop]) { StyledApp() }
     registry.register("wide", viewports: [.desktop]) { WideApp() }

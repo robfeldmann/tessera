@@ -11,7 +11,7 @@ enum TypeName {
   /// `_ViewList` marks in `TesseraCore`, and the `Optional` an `if` without an `else` builds.
   private static let viewLists: Set<String> = [
     "TesseraCore.ConditionalView", "TesseraCore.EmptyView", "TesseraCore.ForEach",
-    "TesseraCore.TupleView", "Swift.Optional",
+    "TesseraCore.Slot", "TesseraCore.TupleView", "Swift.Optional",
   ]
 
   /// `TesseraLayout.VStack<TesseraCore.TupleView<…>>` becomes `VStack`.
@@ -36,6 +36,11 @@ enum TypeName {
   /// happens to be called `ForEach` or `TupleView` is a composite with one child, not a list.
   static func isViewList(_ reflected: String) -> Bool {
     viewLists.contains(genericFree(reflected))
+  }
+
+  /// Whether the reflected type is the library's `Text`, whose label is the text it shows.
+  static func isText(_ reflected: String) -> Bool {
+    reflected == "TesseraCore.Text"
   }
 
   /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`

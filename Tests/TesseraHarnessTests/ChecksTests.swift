@@ -37,7 +37,8 @@ struct ChecksTests {
       measured: measured.map { Projection.Extent(columns: $0.columns, rows: $0.rows) },
       frame: box(frame), clip: box(clip ?? frame), needsLayout: dirty.layout,
       needsRender: dirty.render, environmentOverrides: [], handlerKinds: [],
-      requirements: requirements, text: text)
+      requirements: requirements, text: text,
+      role: Projection.Node.derivedRole(type: type))
   }
 
   private func projection(

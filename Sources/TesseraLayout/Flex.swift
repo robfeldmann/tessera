@@ -43,6 +43,26 @@ public enum FlexConstraint: Equatable, LayoutValueKey, Sendable {
   }
 }
 
+extension FlexConstraint {
+  /// The constraint as the described tree carries it.
+  var describedConstraint: DescribedLayout.Constraint {
+    switch self {
+    case .fill(let weight):
+      .fill(weight)
+    case .length(let extent):
+      .length(extent)
+    case .max(let extent):
+      .max(extent)
+    case .min(let extent):
+      .min(extent)
+    case .percentage(let percentage):
+      .percentage(percentage)
+    case .ratio(let numerator, let denominator):
+      .ratio(numerator, denominator)
+    }
+  }
+}
+
 extension View {
   /// Supplies an explicit main-axis constraint to the nearest enclosing layout.
   public func flex(_ constraint: FlexConstraint) -> some View {
@@ -848,4 +868,36 @@ package func _saturatingMultiplyDivide(
 
 package func _saturatingSum<S: Sequence>(_ values: S) -> Int where S.Element == Int {
   values.reduce(0, _saturatingAdd)
+}
+
+extension Flex: DescribedView {
+  /// A `row` when horizontal and a `col` when vertical, with its `spacing` in cells, its
+  /// cross-axis `alignment` (`start`, `center`, or `end`), and whether it `wrap`s; a wrapping
+  /// one adds its `lineSpacing` in cells. Each child's ``FlexConstraint`` is on the child's
+  /// described node.
+  package var viewDescription: ViewDescription {
+    var props: [String: DescriptionValue] = [
+      "alignment": .name(alignment.name),
+      "spacing": .cells(spacing),
+      "wrap": .bool(wrap != .noWrap),
+    ]
+    if case .wrap(let lineSpacing) = wrap {
+      props["lineSpacing"] = .cells(lineSpacing)
+    }
+    return ViewDescription(role: axis == .horizontal ? "row" : "col", props: props)
+  }
+}
+
+extension FlexAlignment {
+  /// The alignment's case name.
+  fileprivate var name: String {
+    switch self {
+    case .center:
+      "center"
+    case .end:
+      "end"
+    case .start:
+      "start"
+    }
+  }
 }

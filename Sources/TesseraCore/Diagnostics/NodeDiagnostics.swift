@@ -15,6 +15,11 @@ public struct NodeDiagnostics: Equatable, Sendable {
   public let requestedTerminalRequirements: TerminalRequirements
   public let needsLayout: Bool
   public let needsRender: Bool
+  /// The node's description when its view is described, for tools that address nodes by role.
+  package var viewDescription: ViewDescription?
+  /// Whether the node is one of the library's structural nodes (a view list, a slot, a
+  /// modifier, or an identity wrapper), which has no role a tool can address it by.
+  package var isStructural = false
 
   public init(
     identity: NodeIdentity,
