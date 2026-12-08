@@ -1,0 +1,12 @@
+── chars ──
+┌╌ shimmer ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ shimmer ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ shimmer ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ shimmer ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

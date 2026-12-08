@@ -1,0 +1,6 @@
+── chars ──
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

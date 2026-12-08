@@ -1,0 +1,16 @@
+── chars ──
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skeleton ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

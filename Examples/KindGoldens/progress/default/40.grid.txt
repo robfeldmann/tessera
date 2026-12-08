@@ -1,0 +1,20 @@
+── chars ──
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ progressView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
