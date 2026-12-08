@@ -9,10 +9,13 @@ import TesseraCore
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("open", \.open)
+      KindProp("value", \.value),
+      KindProp("open", \.open),
     ]
   }
 
+  /// The value the tree shows.
+  public var value: JSONValue
   /// How many levels of containers start expanded.
   public var open: Int?
 
@@ -20,8 +23,9 @@ import TesseraCore
     FallbackBox(Self.role) {}
   }
 
-  /// A JSON tree with the first `open` levels of containers expanded.
-  public init(open: Int? = nil) {
+  /// A tree of `value` with the first `open` levels of containers expanded.
+  public init(_ value: JSONValue, open: Int? = nil) {
+    self.value = value
     self.open = open
   }
 }

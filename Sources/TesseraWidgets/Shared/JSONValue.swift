@@ -28,6 +28,8 @@ public indirect enum JSONValue: Hashable, PropValue, Sendable {
 
   package static var names: Set<String> { ["null"] }
 
+  package static var isKeyed: Bool { true }
+
   package var descriptionValue: DescriptionValue {
     switch self {
     case .array(let elements): .list(elements.map(\.descriptionValue))

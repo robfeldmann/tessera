@@ -87,7 +87,16 @@ private let table: [KindTableRow] = [
   KindTableRow(
     "json",
     JSON.self,
-    props: [TableProp("open", "open", .integer)]
+    props: [
+      TableProp(
+        "value",
+        "value",
+        [.bool, .integer, .list, .name, .number, .record, .string],
+        names: spelled("null"),
+        keyed: true
+      ),
+      TableProp("open", "open", .integer),
+    ]
   ),
   KindTableRow(
     "badge",
@@ -292,7 +301,7 @@ private var samples: [any View] {
       .open(),
       TreeNode("README", id: "readme"),
     ]),
-    JSON(open: 2),
+    JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
     Badge("beta"),
     Kbd("⌘", "K"),
     Icon(.folder),

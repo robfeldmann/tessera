@@ -16,6 +16,7 @@ private let table: [KindTableRow] = [
     props: [
       TableProp("tag", "tag", .string),
       TableProp("class", "class", .string),
+      TableProp("attrs", "attributes", .record, keyed: true),
       TableProp("text", "text", .string),
       TableProp("type", "type", .name, names: spelled("checkbox", "radio")),
       TableProp("name", "name", .string),
@@ -35,7 +36,8 @@ private let table: [KindTableRow] = [
 private var samples: [any View] {
   [
     El("p", text: "Runs: ") { Text("prod") }
-      .class("lead"),
+      .class("lead")
+      .data("state", "open"),
     El(type: .checkbox, name: "notify", value: "yes")
       .checked()
       .disabled(),
@@ -85,6 +87,28 @@ struct `El kinds` {
     #expect(plain.props["type"] == .name("radio"))
     let set = try #require(describedRoot(El(type: .radio).checked()).viewDescription)
     #expect(set.props["checked"] == .bool(true))
+  }
+
+  @Test
+  func `an element's attribute modifiers write one table of attributes`() throws {
+    let cell = El("td") {}
+      .data("col", "size")
+      .aria("sort", "descending")
+      .aria("hidden", true)
+      .ariaRole("cell")
+      .colspan(2)
+      .attribute("rowspan", 1.5)
+      .data("dropped", "yes")
+      .data("dropped", nil)
+    let description = try #require(describedRoot(cell).viewDescription)
+    #expect(
+      description.props["attributes"]
+        == .record([
+          "data-col": .string("size"), "aria-sort": .string("descending"),
+          "aria-hidden": .bool(true), "role": .string("cell"), "colspan": .integer(2),
+          "rowspan": .number(1.5),
+        ])
+    )
   }
 
   @Test

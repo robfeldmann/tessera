@@ -17,6 +17,9 @@ import TesseraCore
 /// - A prop the reference writes as either a flag or text, such as a button's label or
 ///   `false` to hide the button, is two Swift properties, the text and a flag, each
 ///   described as itself; no value describes as a flag in one case and text in another.
+/// - Data a program hands over as it is, such as a JSON value or an element's attributes,
+///   describes as itself rather than as its Swift cases: its records are keyed by the
+///   data's own keys (``isKeyed``).
 package protocol PropValue {
   /// The value kinds ``descriptionValue`` can be.
   static var propKinds: PropKinds { get }
@@ -28,6 +31,10 @@ package protocol PropValue {
   /// The fields ``descriptionValue`` can hold, when it can be a record.
   static var fields: Set<String> { get }
 
+  /// Whether the records ``descriptionValue`` holds are keyed by the data's own keys
+  /// rather than by ``fields``.
+  static var isKeyed: Bool { get }
+
   /// This value as a description holds it.
   var descriptionValue: DescriptionValue { get }
 }
@@ -38,6 +45,9 @@ extension PropValue {
 
   /// No fields.
   package static var fields: Set<String> { [] }
+
+  /// Records keyed by ``fields``.
+  package static var isKeyed: Bool { false }
 }
 
 /// A set of the value kinds of ``DescriptionValue``, one per case.

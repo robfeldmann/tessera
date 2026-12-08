@@ -14,6 +14,7 @@ import TesseraCore
     [
       KindProp("tag", \.tag),
       KindProp("class", \.className),
+      KindProp("attributes", \.attributes),
       KindProp("text", \.text),
       KindProp("type", \.type),
       KindProp("name", \.name),
@@ -27,6 +28,9 @@ import TesseraCore
   public var tag: String
   /// The space-separated class names for the program's style sheets.
   public var className: String?
+  /// The element's other attributes by name, such as `data-state`, `aria-live`, `role`,
+  /// `colspan` or `rowspan`, each a string, a number or a flag.
+  public var attributes: [String: JSONValue] = [:]
   /// The plain text drawn before the children.
   public var text: String?
   /// The control's type, for an `input`.
@@ -63,6 +67,102 @@ import TesseraCore
   /// terminal's and it drops them.
   public func `class`(_ names: String?) -> Self {
     setting(\.className, names)
+  }
+
+  /// This element with the attribute `name` set to `value`, or removed when `value` is
+  /// `nil`. Only `data-*`, `aria-*`, `role`, `colspan` and `rowspan` are drawn.
+  public func attribute(_ name: String, _ value: JSONValue?) -> Self {
+    var copy = self
+    copy.attributes[name] = value
+    return copy
+  }
+
+  /// This element with the attribute `name` set to the string `value`.
+  public func attribute(_ name: String, _ value: String) -> Self {
+    attribute(name, .string(value))
+  }
+
+  /// This element with the attribute `name` set to the integer `value`.
+  public func attribute(_ name: String, _ value: Int) -> Self {
+    attribute(name, .integer(value))
+  }
+
+  /// This element with the attribute `name` set to the number `value`.
+  public func attribute(_ name: String, _ value: Double) -> Self {
+    attribute(name, .number(value))
+  }
+
+  /// This element with the attribute `name` set to the flag `value`.
+  public func attribute(_ name: String, _ value: Bool) -> Self {
+    attribute(name, .bool(value))
+  }
+
+  /// This element with the attribute `data-<name>` set to `value`, or removed when `value`
+  /// is `nil`.
+  public func data(_ name: String, _ value: JSONValue?) -> Self {
+    attribute("data-" + name, value)
+  }
+
+  /// This element with the attribute `data-<name>` set to the string `value`.
+  public func data(_ name: String, _ value: String) -> Self {
+    data(name, .string(value))
+  }
+
+  /// This element with the attribute `data-<name>` set to the integer `value`.
+  public func data(_ name: String, _ value: Int) -> Self {
+    data(name, .integer(value))
+  }
+
+  /// This element with the attribute `data-<name>` set to the number `value`.
+  public func data(_ name: String, _ value: Double) -> Self {
+    data(name, .number(value))
+  }
+
+  /// This element with the attribute `data-<name>` set to the flag `value`.
+  public func data(_ name: String, _ value: Bool) -> Self {
+    data(name, .bool(value))
+  }
+
+  /// This element with the attribute `aria-<name>` set to `value`, or removed when `value`
+  /// is `nil`.
+  public func aria(_ name: String, _ value: JSONValue?) -> Self {
+    attribute("aria-" + name, value)
+  }
+
+  /// This element with the attribute `aria-<name>` set to the string `value`.
+  public func aria(_ name: String, _ value: String) -> Self {
+    aria(name, .string(value))
+  }
+
+  /// This element with the attribute `aria-<name>` set to the integer `value`.
+  public func aria(_ name: String, _ value: Int) -> Self {
+    aria(name, .integer(value))
+  }
+
+  /// This element with the attribute `aria-<name>` set to the number `value`.
+  public func aria(_ name: String, _ value: Double) -> Self {
+    aria(name, .number(value))
+  }
+
+  /// This element with the attribute `aria-<name>` set to the flag `value`.
+  public func aria(_ name: String, _ value: Bool) -> Self {
+    aria(name, .bool(value))
+  }
+
+  /// This element with the ARIA role `role` in place of its tag's own, or its tag's own
+  /// when `role` is `nil`.
+  public func ariaRole(_ role: String?) -> Self {
+    attribute("role", role.map(JSONValue.string))
+  }
+
+  /// This table cell spanning `count` columns.
+  public func colspan(_ count: Int) -> Self {
+    attribute("colspan", count)
+  }
+
+  /// This table cell spanning `count` rows.
+  public func rowspan(_ count: Int) -> Self {
+    attribute("rowspan", count)
   }
 }
 

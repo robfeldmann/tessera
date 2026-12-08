@@ -105,6 +105,9 @@ package struct KindProp<Kind> {
   /// The fields the prop's description can hold, or hold in its list elements.
   package let fields: Set<String>
 
+  /// Whether the records the prop's description holds are keyed by the data's own keys.
+  package let isKeyed: Bool
+
   /// The prop's description in `kind`, or `nil` when it holds no value.
   package let value: (Kind) -> DescriptionValue?
 
@@ -117,6 +120,7 @@ package struct KindProp<Kind> {
     kinds = Value.propKinds
     names = Value.names
     fields = Value.fields
+    isKeyed = Value.isKeyed
     value = { $0[keyPath: keyPath].descriptionValue }
     swiftValue = { $0[keyPath: keyPath] }
   }
@@ -127,6 +131,7 @@ package struct KindProp<Kind> {
     kinds = Value.propKinds
     names = Value.names
     fields = Value.fields
+    isKeyed = Value.isKeyed
     value = { $0[keyPath: keyPath]?.descriptionValue }
     swiftValue = { $0[keyPath: keyPath] as Any }
   }
@@ -137,6 +142,7 @@ package struct KindProp<Kind> {
     kinds = .bool
     names = []
     fields = []
+    isKeyed = false
     value = { $0[keyPath: keyPath] ? .bool(true) : nil }
     swiftValue = { $0[keyPath: keyPath] }
   }
@@ -147,9 +153,28 @@ package struct KindProp<Kind> {
     kinds = .list
     names = Element.names
     fields = Element.fields
+    isKeyed = Element.isKeyed
     value = { kind in
       let elements = kind[keyPath: keyPath]
       return elements.isEmpty ? nil : .list(elements.map(\.descriptionValue))
+    }
+    swiftValue = { $0[keyPath: keyPath] }
+  }
+
+  /// The table `name`, held at `keyPath`, described as a record keyed by its own keys and
+  /// absent while it is empty.
+  package init<Element: PropValue>(
+    _ name: String,
+    _ keyPath: KeyPath<Kind, [String: Element]>
+  ) {
+    self.name = name
+    kinds = .record
+    names = []
+    fields = []
+    isKeyed = true
+    value = { kind in
+      let table = kind[keyPath: keyPath]
+      return table.isEmpty ? nil : .record(table.mapValues(\.descriptionValue))
     }
     swiftValue = { $0[keyPath: keyPath] }
   }

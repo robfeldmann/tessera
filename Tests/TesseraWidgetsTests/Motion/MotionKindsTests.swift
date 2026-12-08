@@ -248,6 +248,17 @@ struct `Motion kinds` {
   }
 
   @Test
+  func `a line or an area takes a bare list of numbers`() throws {
+    let points: DescriptionValue = .list([
+      .record(["value": .number(1)]), .record(["value": .number(2)]),
+    ])
+    let line = try #require(describedRoot(Chart(line: [1, 2])).viewDescription)
+    #expect(line.props["data"] == .record(["line": points]))
+    let area = try #require(describedRoot(Chart(area: [1, 2])).viewDescription)
+    #expect(area.props["data"] == .record(["area": points]))
+  }
+
+  @Test
   func `a heatmap describes a missing cell as none`() throws {
     let description = try #require(
       describedRoot(Chart(heatmap: [[0.5, nil]]).tips([[nil, "b"]])).viewDescription

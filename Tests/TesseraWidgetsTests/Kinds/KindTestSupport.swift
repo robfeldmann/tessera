@@ -24,15 +24,18 @@ struct TableProp: Sendable {
   /// Each reference spelling of a record's field or a shape, beside the Swift field or
   /// case it describes as.
   let fields: [String: String]
+  /// Whether the prop's records are keyed by the data's own keys, as a JSON value's are.
+  let isKeyed: Bool
 
   init(
     _ reference: String,
     _ name: String,
     _ kinds: PropKinds,
     names: [String: String] = [:],
-    fields: [String: String] = [:]
+    fields: [String: String] = [:],
+    keyed: Bool = false
   ) {
-    self.init([reference], name, kinds, names: names, fields: fields)
+    self.init([reference], name, kinds, names: names, fields: fields, keyed: keyed)
   }
 
   init(
@@ -40,13 +43,15 @@ struct TableProp: Sendable {
     _ name: String,
     _ kinds: PropKinds,
     names: [String: String] = [:],
-    fields: [String: String] = [:]
+    fields: [String: String] = [:],
+    keyed: Bool = false
   ) {
     self.references = references
     self.name = name
     self.kinds = kinds
     self.names = names
     self.fields = fields
+    isKeyed = keyed
   }
 }
 
@@ -197,7 +202,13 @@ func role(ofKindNamed swift: String) -> String {
 /// The props `kind` states, in its order.
 func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {
   kind.props.map { prop in
-    StatedProp(name: prop.name, kinds: prop.kinds, names: prop.names, fields: prop.fields)
+    StatedProp(
+      name: prop.name,
+      kinds: prop.kinds,
+      names: prop.names,
+      fields: prop.fields,
+      isKeyed: prop.isKeyed
+    )
   }
 }
 
@@ -207,6 +218,7 @@ struct StatedProp: Equatable {
   let kinds: PropKinds
   let names: Set<String>
   let fields: Set<String>
+  var isKeyed = false
 }
 
 /// The props every kind takes, as the SDK's modifiers name them on the wire: what a page's
@@ -331,7 +343,8 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
         name: prop.name,
         kinds: prop.kinds,
         names: Set(prop.names.values),
-        fields: Set(prop.fields.values)
+        fields: Set(prop.fields.values),
+        isKeyed: prop.isKeyed
       )
     }
     #expect(statedProps(row.kind) == expected, "\(row)'s props")
@@ -463,7 +476,7 @@ private func check(_ value: DescriptionValue, of prop: StatedProp, at path: Stri
     switch element {
     case .name(let name):
       #expect(prop.names.contains(name), "\(path) names \(name)")
-    case .record(let fields):
+    case .record(let fields) where !prop.isKeyed:
       #expect(Set(fields.keys).isSubset(of: prop.fields), "\(path) holds \(fields.keys)")
     default:
       break
