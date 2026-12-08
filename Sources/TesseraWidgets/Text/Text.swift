@@ -45,6 +45,16 @@ import TesseraCore
     text = Spans(spans)
   }
 
+  /// Text of the plain string `text`.
+  public init(_ text: String) {
+    self.text = text.spans
+  }
+
+  /// Text of `spans`, in order.
+  public init(_ spans: [TextSpan]) {
+    text = Spans(spans)
+  }
+
   /// Text of `text`: a plain string, a span, or spans.
   public init(_ text: some SpansConvertible) {
     self.text = text.spans
