@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// The lines a collapsed card shows.
 @_spi(Kinds) public enum CardPreview: Hashable, PropValue, Sendable {
@@ -112,6 +113,40 @@ import TesseraCore
   case sm
   /// Extra small.
   case xs
+}
+
+extension Spacing {
+  /// The cells this named space is along `axis`, for every kind that lays children out
+  /// with a gap: `row`, `col`, `scroll`, and the fixed `spacer`.
+  ///
+  /// A terminal cell is about twice as tall as it is wide, so a space that looks the same
+  /// takes half as many rows as columns:
+  ///
+  /// |Name|Columns|Rows|
+  /// |---|---|---|
+  /// |`none`|0|0|
+  /// |`xs`|1|1|
+  /// |`sm`|2|1|
+  /// |`md`|3|2|
+  /// |`lg`|4|2|
+  ///
+  /// Five sizes stay five distinct gaps along a row, which a conversion from the
+  /// reference's pixels (0, 2, 6, 10 and 16 over a cell 8 wide) would not give: it would
+  /// round `xs` to nothing.
+  package func cells(along axis: Axis) -> Int {
+    let columns =
+      switch self {
+      case .none: 0
+      case .xs: 1
+      case .sm: 2
+      case .md: 3
+      case .lg: 4
+      }
+    switch axis {
+    case .horizontal: return columns
+    case .vertical: return (columns + 1) / 2
+    }
+  }
 }
 
 /// The direction a split lays its panes out in.

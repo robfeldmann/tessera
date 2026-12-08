@@ -24,22 +24,22 @@ Every view kind of the reference has one page in `design/kinds/`, whose frontmat
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 74    |
+| fallback | 72    |
 | stand-in | 0     |
-| drawn    | 0     |
+| drawn    | 2     |
 
 ## Kinds
 
 | Kind                                  | Swift          | Page   | Group                | Milestone | Cells    | Described | Status     |
 | ------------------------------------- | -------------- | ------ | -------------------- | --------- | -------- | --------- | ---------- |
 | [`card`](kinds/card.md)               | `Card`         | Layout | layout               | 1         | fallback | yes       | sketch     |
-| [`col`](kinds/col.md)                 | `Col`          | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`col`](kinds/col.md)                 | `Col`          | Layout | layout               | 1         | drawn    | yes       | sketch     |
 | [`empty`](kinds/empty.md)             | `Empty`        | Layout | layout               | 1         | fallback | yes       | wireframed |
-| [`row`](kinds/row.md)                 | `Row`          | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`row`](kinds/row.md)                 | `Row`          | Layout | layout               | 1         | drawn    | yes       | sketch     |
 | [`rule`](kinds/rule.md)               | `Rule`         | Layout | layout               | 1         | fallback | yes       | sketch     |
 | [`scroll`](kinds/scroll.md)           | `Scroll`       | Layout | panes                | 4         | fallback | yes       | wireframed |
 | [`section`](kinds/section.md)         | `Section`      | Layout | layout               | 1         | fallback | yes       | wireframed |
-| [`spacer`](kinds/spacer.md)           | `Spacer`       | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`spacer`](kinds/spacer.md)           | `SpacerView`   | Layout | layout               | 1         | fallback | yes       | sketch     |
 | [`split`](kinds/split.md)             | `Split`        | Layout | panes                | 4         | fallback | yes       | wireframed |
 | [`ansi`](kinds/ansi.md)               | `Ansi`         | Text   | documents            | 5         | fallback | yes       | sketch     |
 | [`code`](kinds/code.md)               | `Code`         | Text   | documents            | 5         | fallback | yes       | wireframed |

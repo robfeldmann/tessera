@@ -4,7 +4,7 @@ import Testing
 
 /// The most kinds that may draw the fallback box: every kind of the reference. A kind that
 /// gains a drawing of its own lowers it.
-private let fallbackCeiling = 74
+private let fallbackCeiling = 72
 
 @Suite
 struct `Kind pages` {

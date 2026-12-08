@@ -6,7 +6,7 @@ swift: Col
 page: Layout
 group: layout
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 ---
 

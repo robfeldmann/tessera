@@ -12,6 +12,9 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
+/// The Layout page's cross-axis name, which the layout package's own would hide.
+private typealias Alignment = TesseraWidgets.Alignment
+
 /// The Layout page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 private let table: [KindTableRow] = [
@@ -275,6 +278,27 @@ private func errors(in found: [Violation]) -> [Violation] {
   found.filter { $0.severity == CheckRule.Severity.error.rawValue }
 }
 
+/// The described nodes of `node` and below, one line each: the role and the props of its
+/// description, or a dash for a node that has none, indented by depth, slots after
+/// children.
+private func outline(_ node: DescribedNode, depth: Int = 0) -> String {
+  let indent = String(repeating: "  ", count: depth)
+  let head =
+    node.viewDescription.map { description in
+      let props = description.props.keys.sorted().map { name in
+        "\(name)=\(description.props[name].map { "\($0)" } ?? "")"
+      }
+      return ([description.role] + props).joined(separator: " ")
+    } ?? "-"
+  var lines = [indent + head]
+  lines += node.children.map { outline($0, depth: depth + 1) }
+  for name in node.slots.keys.sorted() {
+    lines.append("\(indent)  \(name):")
+    lines += (node.slots[name] ?? []).map { outline($0, depth: depth + 2) }
+  }
+  return lines.joined(separator: "\n")
+}
+
 @MainActor
 @Suite
 struct `Layout kinds` {
@@ -287,7 +311,388 @@ struct `Layout kinds` {
 
   @Test
   func `the Layout page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(LayoutKinds.kinds) <= 9)
+    #expect(fallbackCount(LayoutKinds.kinds) <= 7)
+  }
+
+  @Test
+  func `a row and a column describe their own props and children whatever lays them out`()
+    throws
+  {
+    let views: [any View] = [
+      Row(spacing: .md) {
+        Text("a")
+        Text("b")
+      },
+      Row(alignment: .end) {
+        Text("a")
+        Text("b")
+      }.justify(.between),
+      Row {
+        Text("a")
+        Text("b")
+      }.justify(.end),
+      Row {
+        Text("a")
+        Text("b")
+      }.wrap(),
+      Col(spacing: .lg) {
+        Text("a")
+        Text("b")
+      },
+    ]
+    let outlines = try views.map { try outline(describedRoot($0)) }
+    assertInlineSnapshot(of: outlines.joined(separator: "\n--\n"), as: .lines) {
+      """
+      row spacing=name("md")
+        -
+        -
+      --
+      row alignment=name("end") justify=name("between")
+        -
+        -
+      --
+      row justify=name("end")
+        -
+        -
+      --
+      row wrap=bool(true)
+        -
+        -
+      --
+      col spacing=name("lg")
+        -
+        -
+      """
+    }
+  }
+
+  @Test
+  func `a row lays three children side by side at each named spacing`() async throws {
+    let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
+    var pictures: [String] = []
+    for gap in spacings {
+      let row = Row(spacing: gap) {
+        Text("one")
+        Text("two")
+        Text("three")
+      }
+      pictures.append("\(gap):\n" + drawnText(row, columns: 30, rows: 2))
+      let found = try await violations(of: { row }, columns: 40, rows: 4)
+      #expect(errors(in: found).isEmpty, "at \(gap): \(found.map(\.text))")
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
+      """
+      none:
+      onetwothree
+
+      xs:
+      one two three
+
+      sm:
+      one  two  three
+
+      md:
+      one   two   three
+
+      lg:
+      one    two    three
+
+      """
+    }
+  }
+
+  @Test
+  func `a column lays three children one under another at each named spacing`()
+    async throws
+  {
+    let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
+    var pictures: [String] = []
+    for gap in spacings {
+      let column = Col(spacing: gap) {
+        Text("one")
+        Text("two")
+        Text("three")
+      }
+      pictures.append("\(gap):\n" + drawnText(column, columns: 10, rows: 8))
+      let found = try await violations(of: { column }, columns: 40, rows: 12)
+      #expect(errors(in: found).isEmpty, "at \(gap): \(found.map(\.text))")
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
+      """
+      none:
+      one
+      two
+      three
+
+
+
+
+
+      xs:
+      one
+
+      two
+
+      three
+
+
+
+      sm:
+      one
+
+      two
+
+      three
+
+
+
+      md:
+      one
+
+
+      two
+
+
+      three
+
+      lg:
+      one
+
+
+      two
+
+
+      three
+
+      """
+    }
+  }
+
+  @Test
+  func `a row lines its children up across it by its alignment`() async throws {
+    let alignments: [Alignment?] = [nil, .start, .center, .end]
+    var pictures: [String] = []
+    for alignment in alignments {
+      let row = Row(alignment: alignment) {
+        Text("tall\nest\nbox")
+        Text("short")
+      }
+      pictures.append(
+        "\(alignment.map { "\($0)" } ?? "default"):\n"
+          + drawnText(row, columns: 12, rows: 3))
+      let found = try await violations(of: { row }, columns: 40, rows: 6)
+      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
+      """
+      default:
+      tall
+      est short
+      box
+      start:
+      tallshort
+      est
+      box
+      center:
+      tall
+      est short
+      box
+      end:
+      tall
+      est
+      box short
+      """
+    }
+  }
+
+  @Test
+  func `a column lines its children up across it by its alignment`() async throws {
+    let alignments: [Alignment?] = [nil, .start, .center, .end]
+    var pictures: [String] = []
+    for alignment in alignments {
+      let column = Col(alignment: alignment) {
+        Text("a long line")
+        Text("short")
+      }
+      pictures.append(
+        "\(alignment.map { "\($0)" } ?? "default"):\n"
+          + drawnText(column, columns: 13, rows: 2))
+      let found = try await violations(of: { column }, columns: 40, rows: 6)
+      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
+      """
+      default:
+      a long line
+      short
+      start:
+      a long line
+      short
+      center:
+      a long line
+         short
+      end:
+      a long line
+            short
+      """
+    }
+  }
+
+  @Test
+  func `a row justified between spreads its children over a wider box`() async throws {
+    let row = Row(spacing: .xs) {
+      Text("one")
+      Text("two")
+      Text("three")
+    }
+    .justify(.between)
+    assertInlineSnapshot(of: drawnText(row, columns: 30, rows: 2), as: .lines) {
+      """
+      one         two          three
+
+      """
+    }
+    let found = try await violations(of: { row }, columns: 40, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `a row justified to the end packs its children against the end of a wider box`()
+    async throws
+  {
+    let row = Row(spacing: .xs) {
+      Text("one")
+      Text("two")
+      Text("three")
+    }.justify(.end)
+    assertInlineSnapshot(of: drawnText(row, columns: 30, rows: 2), as: .lines) {
+      """
+                       one two three
+
+      """
+    }
+    let found = try await violations(of: { row }, columns: 40, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `a column justified between and to the end uses the height it is offered`()
+    async throws
+  {
+    let between = Col {
+      Text("one")
+      Text("two")
+      Text("three")
+    }.justify(.between)
+    let end = Col {
+      Text("one")
+      Text("two")
+      Text("three")
+    }.justify(.end)
+    assertInlineSnapshot(
+      of: [drawnText(between, columns: 8, rows: 6), drawnText(end, columns: 8, rows: 6)]
+        .joined(separator: "\n--\n"),
+      as: .lines
+    ) {
+      """
+      one
+
+      two
+
+
+      three
+      --
+
+
+
+      one
+      two
+      three
+      """
+    }
+    for column in [between, end] {
+      let found = try await violations(of: { column }, columns: 40, rows: 8)
+      #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+    }
+  }
+
+  @Test
+  func `a wrapping row flows its children onto more lines in a narrower box`()
+    async throws
+  {
+    let row = Row(spacing: .sm) {
+      Text("alpha")
+      Text("beta")
+      Text("gamma")
+      Text("delta")
+      Text("epsilon")
+    }
+    .wrap()
+    assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 4), as: .lines) {
+      """
+      alpha  beta  gamma
+
+      delta  epsilon
+
+      """
+    }
+    for columns in [12, 20, 40] {
+      let found = try await violations(of: { row }, columns: columns, rows: 8)
+      #expect(errors(in: found).isEmpty, "at \(columns) columns: \(found.map(\.text))")
+    }
+  }
+
+  @Test
+  func `a wrapping column starts a new column when its height runs out`() {
+    let column = Col {
+      Text("alpha")
+      Text("beta")
+      Text("gamma")
+      Text("delta")
+    }
+    .wrap()
+    assertInlineSnapshot(of: drawnText(column, columns: 20, rows: 3), as: .lines) {
+      """
+      alphadelta
+      beta
+      gamma
+      """
+    }
+  }
+
+  @Test
+  func `a row inside a column inside a fallback box keeps every invariant rule`()
+    async throws
+  {
+    let view = Card("Deploys") {
+      Col(spacing: .xs) {
+        Row(spacing: .sm) {
+          Text("prod")
+          Text("live")
+        }
+        Row(spacing: .sm) {
+          Text("staging")
+          Text("waiting")
+        }.justify(.between)
+        Row { Text("done") }.justify(.end)
+      }
+    }
+    assertInlineSnapshot(of: drawnText(view, columns: 40, rows: 8), as: .lines) {
+      """
+      ┌╌ card · Deploys ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎prod  live                            ╎
+      ╎                                      ╎
+      ╎staging                        waiting╎
+      ╎                                      ╎
+      ╎                                  done╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+    for columns in [40, 80, 120] {
+      let found = try await violations(of: { view }, columns: columns, rows: 10)
+      #expect(errors(in: found).isEmpty, "at \(columns) columns: \(found.map(\.text))")
+    }
   }
 
   @Test
@@ -365,7 +770,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box nested in another keeps every invariant rule`() async throws {
     let found = try await violations(
-      of: { Col(spacing: .md) { Card("Outer") { Rule("Inner") } } },
+      of: { Scroll(spacing: .md) { Card("Outer") { Rule("Inner") } } },
       columns: 40,
       rows: 12
     )
@@ -568,17 +973,17 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box taller than its space keeps its bottom edge and marks the cut`() {
-    let column = Col {
+    let column = Card("Tall") {
       ForEach(1...20, id: \.self) { Text("child \($0)") }
     }
     assertInlineSnapshot(of: drawnText(column, columns: 40, rows: 6), as: .lines) {
       """
-      ┌╌ col ╌╌┐
-      ╎child 1 ╎
-      ╎child 2 ╎
-      ╎child 3 ╎
-      ╎…       ╎
-      └╌╌╌╌╌╌╌╌┘
+      ┌╌ card · Tall ╌┐
+      ╎child 1        ╎
+      ╎child 2        ╎
+      ╎child 3        ╎
+      ╎…              ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }

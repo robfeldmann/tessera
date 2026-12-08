@@ -1,10 +1,11 @@
 import TesseraCore
+import TesseraLayout
 
 /// Children stacked top to bottom (`col`).
 @_spi(Kinds) public struct Col<Content: View>: KindView {
   package static var role: String { "col" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -27,9 +28,14 @@ import TesseraCore
   private let content: Content
 
   public var body: some View {
-    FallbackBox(Self.role) {
-      Slot(content)
-    }
+    KindStack(
+      .vertical,
+      spacing: spacing,
+      alignment: alignment,
+      justification: justification,
+      wraps: wraps,
+      content: Slot(content)
+    )
   }
 
   /// A column of `content`, lined up across it by `alignment`, the surface's own gap apart.
