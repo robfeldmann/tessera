@@ -12,7 +12,7 @@ import TesseraCore
       KindProp("stick", \.stick),
       KindProp("pinned", \.isPinned),
       KindProp("bar", \.bar),
-      KindProp("gap", \.spacing),
+      KindProp("spacing", \.spacing),
       KindProp("noun", \.noun),
     ]
   }

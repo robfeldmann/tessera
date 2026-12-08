@@ -9,10 +9,10 @@ import TesseraCore
   package static var props: [KindProp<Self>] {
     [
       KindProp("variant", \.variant),
-      KindProp("dir", \.direction),
+      KindProp("direction", \.direction),
       KindProp("sizes", \.sizes),
-      KindProp("min", \.minimum),
-      KindProp("h", \.height),
+      KindProp("minimum", \.minimum),
+      KindProp("height", \.height),
       KindProp("active", \.activeHandle),
     ]
   }

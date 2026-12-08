@@ -6,31 +6,75 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// One kind of a reference page as its page lists it: its props with the value kinds each
-/// takes, its named slots, and the common props its table repeats.
-struct KindTableRow: CustomTestStringConvertible, Sendable {
-  /// The kind's name in the reference.
-  let wire: String
-  /// The kind's own props and the value kinds each can hold.
-  let props: [String: PropKinds]
-  /// The kind's named slots, such as `head` and `end`.
-  let slots: Set<String>
-  /// Props every kind takes that the kind's table also lists, such as `tone` or `key`.
-  let common: Set<String>
-
-  var testDescription: String { wire }
+/// One prop of a kind as its reference page lists it, beside the name and the values the
+/// kind gives it.
+///
+/// A page's table is test data: it is where the reference's spellings live, so no
+/// reference prop name or value spelling appears in the kinds' sources.
+struct TableProp: Sendable {
+  /// The prop's name in the reference.
+  let reference: String
+  /// The kind's name for the prop: the label a caller writes to set it.
+  let name: String
+  /// The value kinds the prop's description can hold.
+  let kinds: PropKinds
+  /// Each reference spelling of a named value, beside the Swift case it describes as.
+  let names: [String: String]
+  /// Each reference spelling of a record's field or a shape, beside the Swift field or
+  /// case it describes as.
+  let fields: [String: String]
 
   init(
-    _ wire: String,
-    props: [String: PropKinds] = [:],
-    slots: Set<String> = [],
+    _ reference: String,
+    _ name: String,
+    _ kinds: PropKinds,
+    names: [String: String] = [:],
+    fields: [String: String] = [:]
+  ) {
+    self.reference = reference
+    self.name = name
+    self.kinds = kinds
+    self.names = names
+    self.fields = fields
+  }
+}
+
+/// One kind of a reference page as its page lists it: its name, its props, its named
+/// slots, and the common props its table repeats.
+struct KindTableRow: CustomTestStringConvertible {
+  /// The kind's name in the reference.
+  let reference: String
+  /// The kind's view.
+  let kind: any KindView.Type
+  /// The kind's own props, in the order the reference lists them.
+  let props: [TableProp]
+  /// The kind's named slots, each reference name beside the kind's, such as `head` beside
+  /// `header`.
+  let slots: [String: String]
+  /// The reference's names of props every kind takes that the kind's table also lists,
+  /// such as `tone`, `key` or `aria`.
+  let common: Set<String>
+
+  var testDescription: String { reference }
+
+  init(
+    _ reference: String,
+    _ kind: any KindView.Type,
+    props: [TableProp] = [],
+    slots: [String: String] = [:],
     common: Set<String> = []
   ) {
-    self.wire = wire
+    self.reference = reference
+    self.kind = kind
     self.props = props
     self.slots = slots
     self.common = common
   }
+}
+
+/// Spellings the reference and Swift share, each beside itself.
+func spelled(_ names: String...) -> [String: String] {
+  Dictionary(uniqueKeysWithValues: names.map { ($0, $0) })
 }
 
 /// A kind as both its page and its code state it.
@@ -44,8 +88,13 @@ struct KindRecord: Comparable, CustomStringConvertible, Sendable {
     "\(wire) \(swift) cells=\(cells) described=\(described)"
   }
 
+  /// The record without its reference name, which only a page's table states.
+  var coded: Self {
+    Self(wire: "", swift: swift, cells: cells, described: described)
+  }
+
   static func < (lhs: Self, rhs: Self) -> Bool {
-    lhs.wire < rhs.wire
+    (lhs.swift, lhs.wire) < (rhs.swift, rhs.wire)
   }
 }
 
@@ -91,8 +140,9 @@ func documentedKinds(of page: KindPage) -> [KindRecord] {
   documentedKinds.filter { $0.page == page.rawValue }.map(\.record).sorted()
 }
 
-private func frontmatter(_ text: String) -> [String: String] {
-  let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+/// The fields of `text`'s frontmatter, whatever its lines end with.
+func frontmatter(_ text: String) -> [String: String] {
+  let lines = text.split(whereSeparator: \.isNewline)
   guard lines.first == "---" else {
     return [:]
   }
@@ -110,22 +160,42 @@ private func frontmatter(_ text: String) -> [String: String] {
   return fields
 }
 
-/// The record `kind`'s code states: its role, its Swift name, its cells, and that it is
-/// described.
+/// The record `kind`'s code states: its Swift name, its cells, and that it is described.
 func codedRecord(_ kind: any KindView.Type) -> KindRecord {
-  let reflected = String(describing: kind)
-  let swift = reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
-  return KindRecord(
-    wire: kind.role,
-    swift: swift,
+  KindRecord(
+    wire: "",
+    swift: swiftName(kind),
     cells: kind.cells.rawValue,
     described: true
   )
 }
 
-/// The props `kind` states, with the value kinds each can hold.
-func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [String: PropKinds] {
-  Dictionary(uniqueKeysWithValues: kind.props.map { ($0.name, $0.kinds) })
+/// `kind`'s Swift name, without its generic arguments.
+func swiftName(_ kind: any KindView.Type) -> String {
+  let reflected = String(describing: kind)
+  return reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
+}
+
+/// The role a kind named `swift` describes as: the name with its leading capitals
+/// lowercased.
+func role(ofKindNamed swift: String) -> String {
+  let capitals = swift.prefix(while: \.isUppercase)
+  return capitals.lowercased() + swift[capitals.endIndex...]
+}
+
+/// The props `kind` states, in its order.
+func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {
+  kind.props.map { prop in
+    StatedProp(name: prop.name, kinds: prop.kinds, names: prop.names, fields: prop.fields)
+  }
+}
+
+/// A prop as a kind states it.
+struct StatedProp: Equatable {
+  let name: String
+  let kinds: PropKinds
+  let names: Set<String>
+  let fields: Set<String>
 }
 
 /// How many of `kinds` draw the fallback box.
@@ -169,38 +239,81 @@ func drawnText<Root: View>(_ view: Root, columns: Int, rows: Int) -> String {
     .joined(separator: "\n")
 }
 
-/// Checks `kinds` against `table`: the same kinds in the reference's order, each stating the
-/// table's own props with their value kinds and none of the common ones, and `samples`, which
-/// together set every prop and fill every slot, describing exactly those props and slots.
+/// Checks `page`'s kinds against `table`, and `samples`, which together set every prop
+/// and fill every slot, against both.
+///
+/// The kinds are the table's, in its order, each with the role its Swift name gives and
+/// the record its kind page states. Each states the table's props, in its order, under
+/// the kind's names, with the table's value kinds, Swift cases and fields, and none of
+/// the common ones. The samples describe exactly those props and slots, with values the props
+/// state.
 @MainActor
-func checkTable(
-  _ table: [KindTableRow],
-  kinds: [any KindView.Type],
-  samples: [any View]
-) throws {
-  #expect(kinds.map(codedRecord).map(\.wire) == table.map(\.wire))
+func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) throws {
+  let kinds = try #require(page.index, "\(page.indexName) is missing").kinds
+  #expect(kinds.map(swiftName) == table.map { swiftName($0.kind) })
+  let records = table.map { row in
+    KindRecord(
+      wire: row.reference,
+      swift: swiftName(row.kind),
+      cells: row.kind.cells.rawValue,
+      described: true
+    )
+  }
+  #expect(records.sorted() == documentedKinds(of: page))
   var describedProps: [String: Set<String>] = [:]
   var describedSlots: [String: Set<String>] = [:]
   for sample in samples {
     let node = try describedRoot(sample)
     let description = try #require(node.viewDescription)
+    let row = try #require(table.first { $0.kind.role == description.role })
+    let stated = statedProps(row.kind)
     for (name, value) in description.props {
       describedProps[description.role, default: []].insert(name)
-      let row = table.first { $0.wire == description.role }
-      let expected = try #require(row?.props[name], "\(description.role).\(name)")
-      #expect(
-        expected.contains(PropKinds(of: value)),
-        "\(description.role).\(name) is \(PropKinds(of: value)), not \(expected)"
-      )
+      let prop = try #require(stated.first { $0.name == name }, "\(row).\(name)")
+      check(value, of: prop, at: "\(row).\(name)")
     }
     describedSlots[description.role, default: []].formUnion(node.slots.keys)
   }
   for row in table {
-    let kind = try #require(kinds.first { $0.role == row.wire })
-    let stated = statedProps(kind)
-    #expect(stated == row.props, "\(row.wire)'s props")
-    #expect(row.common.isDisjoint(with: stated.keys), "\(row.wire) states a common prop")
-    #expect(describedProps[row.wire, default: []] == Set(row.props.keys), "\(row.wire)")
-    #expect(describedSlots[row.wire, default: []] == row.slots, "\(row.wire)'s slots")
+    let swift = swiftName(row.kind)
+    #expect(row.kind.role == role(ofKindNamed: swift), "\(swift)'s role")
+    let expected = row.props.map { prop in
+      StatedProp(
+        name: prop.name,
+        kinds: prop.kinds,
+        names: Set(prop.names.values),
+        fields: Set(prop.fields.values)
+      )
+    }
+    #expect(statedProps(row.kind) == expected, "\(row)'s props")
+    #expect(
+      row.common.isDisjoint(with: row.props.map(\.reference)),
+      "\(row) lists a common prop"
+    )
+    let role = row.kind.role
+    #expect(describedProps[role, default: []] == Set(row.props.map(\.name)), "\(row)")
+    #expect(describedSlots[role, default: []] == Set(row.slots.values), "\(row)'s slots")
+  }
+}
+
+/// Checks that `value` is one `prop` states: one of its value kinds, and a name or a
+/// record field, or a list of them, that it lists.
+private func check(_ value: DescriptionValue, of prop: StatedProp, at path: String) {
+  #expect(prop.kinds.contains(PropKinds(of: value)), "\(path) is \(PropKinds(of: value))")
+  let elements: [DescriptionValue]
+  if case .list(let values) = value {
+    elements = values
+  } else {
+    elements = [value]
+  }
+  for element in elements {
+    switch element {
+    case .name(let name):
+      #expect(prop.names.contains(name), "\(path) names \(name)")
+    case .record(let fields):
+      #expect(Set(fields.keys).isSubset(of: prop.fields), "\(path) holds \(fields.keys)")
+    default:
+      break
+    }
   }
 }

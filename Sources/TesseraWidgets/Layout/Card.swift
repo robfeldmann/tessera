@@ -3,8 +3,8 @@ import TesseraCore
 /// A framed panel: a head of an icon, a title, muted meta and a status chip over a body,
 /// which may fold (`card`).
 ///
-/// The head is a title, or a view in the `head` slot; the `end` slot is drawn at the head's
-/// right end.
+/// The head is a title, or a view in the `header` slot; the `end` slot is drawn at the
+/// head's right end.
 @_spi(Kinds) public struct Card<Content: View, Head: View, End: View>: KindView {
   package static var role: String { "card" }
 
@@ -12,7 +12,7 @@ import TesseraCore
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("head", \.title),
+      KindProp("title", \.title),
       KindProp("icon", \.icon),
       KindProp("meta", \.meta),
       KindProp("status", \.status),
@@ -50,11 +50,11 @@ import TesseraCore
   private let head: Head
   private let end: End
 
-  package var label: String? { title?.plainText }
+  package var descriptionLabel: String? { title?.plainText }
 
   public var body: some View {
-    FallbackBox(Self.role, title: label) {
-      Slot("head", head)
+    FallbackBox(Self.role, title: descriptionLabel) {
+      Slot("header", head)
       Slot(content)
       Slot("end", end)
     }

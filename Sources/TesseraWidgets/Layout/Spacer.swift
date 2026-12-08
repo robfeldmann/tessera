@@ -16,9 +16,7 @@ import TesseraCore
   public var size: Spacing?
 
   public var body: some View {
-    FallbackBox(Self.role) {
-      EmptyView()
-    }
+    FallbackBox(Self.role) {}
   }
 
   /// A spacer the surface's own height.

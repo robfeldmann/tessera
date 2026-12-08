@@ -1,12 +1,32 @@
 import TesseraCore
 
 /// A value a kind's prop takes, convertible to the value its description holds.
+///
+/// A value describes in its own Swift terms. A named value is the name of its Swift case. A
+/// value with several shapes, such as an enum whose cases carry payloads, describes a case
+/// without a payload as its name and a case with one as a record of one field, the case's
+/// name, holding the payload. A record's fields are its Swift property names.
 package protocol PropValue {
   /// The value kinds ``descriptionValue`` can be.
   static var propKinds: PropKinds { get }
 
+  /// The names ``descriptionValue`` can be, when it can be a name: the Swift cases of the
+  /// value's named options.
+  static var names: Set<String> { get }
+
+  /// The fields ``descriptionValue`` can hold, when it can be a record.
+  static var fields: Set<String> { get }
+
   /// This value as a description holds it.
   var descriptionValue: DescriptionValue { get }
+}
+
+extension PropValue {
+  /// No names.
+  package static var names: Set<String> { [] }
+
+  /// No fields.
+  package static var fields: Set<String> { [] }
 }
 
 /// A set of the value kinds of ``DescriptionValue``, one per case.
@@ -19,7 +39,7 @@ package struct PropKinds: CustomStringConvertible, OptionSet, Sendable {
   package static let integer = Self(rawValue: 1 << 2)
   /// Several values in order.
   package static let list = Self(rawValue: 1 << 3)
-  /// One of the kind's named options.
+  /// One of the value's named options.
   package static let name = Self(rawValue: 1 << 4)
   /// A fractional number.
   package static let number = Self(rawValue: 1 << 5)
@@ -30,10 +50,7 @@ package struct PropKinds: CustomStringConvertible, OptionSet, Sendable {
   /// A plain string that is not text a person reads.
   package static let string = Self(rawValue: 1 << 8)
 
-  /// A measure: a count of cells or a fraction of the parent.
-  package static let extent: Self = [.cells, .number]
-
-  private static let names: [(Self, String)] = [
+  private static let kindNames: [(Self, String)] = [
     (.bool, "bool"), (.cells, "cells"), (.integer, "integer"), (.list, "list"),
     (.name, "name"), (.number, "number"), (.record, "record"), (.spans, "spans"),
     (.string, "string"),
@@ -41,9 +58,9 @@ package struct PropKinds: CustomStringConvertible, OptionSet, Sendable {
 
   package let rawValue: UInt16
 
-  /// The description, as the kinds' names joined by `|`, such as `cells|number`.
+  /// The description, as the kinds' names joined by `|`, such as `name|record`.
   package var description: String {
-    Self.names.filter { contains($0.0) }.map(\.1).joined(separator: "|")
+    Self.kindNames.filter { contains($0.0) }.map(\.1).joined(separator: "|")
   }
 
   package init(rawValue: UInt16) {
@@ -88,19 +105,20 @@ extension String: PropValue {
 
 extension Array: PropValue where Element: PropValue {
   package static var propKinds: PropKinds { .list }
+  package static var names: Set<String> { Element.names }
+  package static var fields: Set<String> { Element.fields }
   package var descriptionValue: DescriptionValue { .list(map(\.descriptionValue)) }
 }
 
-/// A prop value that is one of a set of names, such as a tone or a variant.
+/// A prop value that is one of a closed set of names, such as a tone or a variant: an enum
+/// whose cases carry no payload.
 ///
-/// The names the reference lists are static members; any other name is `init(rawValue:)`,
-/// which a surface that does not know it treats as absent.
-package protocol NamedOption: Hashable, PropValue, RawRepresentable, Sendable
-where RawValue == String {
-  init(rawValue: String)
-}
+/// A named option describes as the name of its Swift case, so its type gives it no raw
+/// value and no custom description.
+package protocol NamedOption: CaseIterable, Hashable, PropValue, Sendable {}
 
 extension NamedOption {
   package static var propKinds: PropKinds { .name }
-  package var descriptionValue: DescriptionValue { .name(rawValue) }
+  package static var names: Set<String> { Set(allCases.map { String(describing: $0) }) }
+  package var descriptionValue: DescriptionValue { .name(String(describing: self)) }
 }

@@ -3,18 +3,21 @@ import TesseraCore
 /// A view for one kind of the Tern element reference: its props, its slots, and its
 /// description.
 ///
-/// A kind states its props once, in ``props``: each entry names a prop and the stored property
-/// that holds it. The kind's description is built from that list, so a prop the kind stores
-/// and lists is always described, under its own name, as the value its type converts to. A
-/// prop that is `nil` is left out of the description.
+/// A kind states its props once, in ``props``: each entry names a prop and the stored
+/// property that holds it. A prop's name is the one a caller writes to set it: the argument
+/// label of the kind's initializer, the name of a positional parameter, or the name of the
+/// modifier. The kind's description is built from that list, so a prop the kind stores and
+/// lists is always described, under that name, as the value its type converts to. A prop
+/// that is `nil` is left out of the description.
 ///
 /// ```swift
 /// package static var props: [KindProp<Self>] {
-///   [KindProp("title", \.title), KindProp("collapsed", \.collapsed)]
+///   [KindProp("title", \.title), KindProp("collapsed", \.isCollapsed)]
 /// }
 /// ```
 package protocol KindView: DescribedView {
-  /// The kind's name in the reference, such as `card`; the role of its description.
+  /// The role of the kind's description: its Swift name with the leading capitals
+  /// lowercased, such as `card` for `Card` or `progressView` for `ProgressView`.
   static var role: String { get }
 
   /// How the kind draws in cells.
@@ -23,13 +26,15 @@ package protocol KindView: DescribedView {
   /// The kind's props, in the order the reference lists them.
   static var props: [KindProp<Self>] { get }
 
-  /// The name a person reads for this view, such as a card's title; `nil` when it has none.
-  var label: String? { get }
+  /// The name a person reads for this view: the text of its title-like prop, such as a
+  /// card's title or a rule's label; `nil` when it has none. It is the description's label
+  /// and the title of the fallback box.
+  var descriptionLabel: String? { get }
 }
 
 extension KindView {
   /// No label.
-  package var label: String? { nil }
+  package var descriptionLabel: String? { nil }
 
   /// A description with the kind's role, its label, and every prop of ``props`` that holds
   /// a value.
@@ -40,7 +45,7 @@ extension KindView {
         described[prop.name] = value
       }
     }
-    return ViewDescription(role: Self.role, label: label, props: described)
+    return ViewDescription(role: Self.role, label: descriptionLabel, props: described)
   }
 
   /// A copy of this view with `value` at `keyPath`, for the modifiers that set one prop.
@@ -71,6 +76,12 @@ package struct KindProp<Kind> {
   /// The value kinds the prop's description can hold.
   package let kinds: PropKinds
 
+  /// The names the prop's description can be, or hold as list elements.
+  package let names: Set<String>
+
+  /// The fields the prop's description can hold, or hold in its list elements.
+  package let fields: Set<String>
+
   /// The prop's description in `kind`, or `nil` when it holds no value.
   package let value: (Kind) -> DescriptionValue?
 
@@ -78,6 +89,8 @@ package struct KindProp<Kind> {
   package init<Value: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, Value>) {
     self.name = name
     kinds = Value.propKinds
+    names = Value.names
+    fields = Value.fields
     value = { $0[keyPath: keyPath].descriptionValue }
   }
 
@@ -85,6 +98,8 @@ package struct KindProp<Kind> {
   package init<Value: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, Value?>) {
     self.name = name
     kinds = Value.propKinds
+    names = Value.names
+    fields = Value.fields
     value = { $0[keyPath: keyPath]?.descriptionValue }
   }
 
@@ -92,6 +107,8 @@ package struct KindProp<Kind> {
   package init(_ name: String, _ keyPath: KeyPath<Kind, Bool>) {
     self.name = name
     kinds = .bool
+    names = []
+    fields = []
     value = { $0[keyPath: keyPath] ? .bool(true) : nil }
   }
 
@@ -99,6 +116,8 @@ package struct KindProp<Kind> {
   package init<Element: PropValue>(_ name: String, _ keyPath: KeyPath<Kind, [Element]>) {
     self.name = name
     kinds = .list
+    names = Element.names
+    fields = Element.fields
     value = { kind in
       let elements = kind[keyPath: keyPath]
       return elements.isEmpty ? nil : .list(elements.map(\.descriptionValue))

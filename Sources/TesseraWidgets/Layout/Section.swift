@@ -3,7 +3,7 @@ import TesseraCore
 /// A disclosure group with no frame: a chevron and a head over a body indented past a rule
 /// (`section`).
 ///
-/// The head is text, or a view in the `head` slot.
+/// The head is text, or a view in the `header` slot.
 @_spi(Kinds) public struct Section<Content: View, Head: View>: KindView {
   package static var role: String { "section" }
 
@@ -27,11 +27,11 @@ import TesseraCore
   private let content: Content
   private let header: Head
 
-  package var label: String? { head?.plainText }
+  package var descriptionLabel: String? { head?.plainText }
 
   public var body: some View {
-    FallbackBox(Self.role, title: label) {
-      Slot("head", header)
+    FallbackBox(Self.role, title: descriptionLabel) {
+      Slot("header", header)
       Slot(content)
     }
   }

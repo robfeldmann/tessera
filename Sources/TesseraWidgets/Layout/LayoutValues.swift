@@ -9,6 +9,10 @@ import TesseraCore
 
   package static var propKinds: PropKinds { [.name, .record] }
 
+  package static var names: Set<String> { ["auto"] }
+
+  package static var fields: Set<String> { ["lines"] }
+
   package var descriptionValue: DescriptionValue {
     switch self {
     case .auto: .name("auto")
@@ -18,75 +22,45 @@ import TesseraCore
 }
 
 /// How a card draws.
-@_spi(Kinds) public struct CardVariant: NamedOption {
+@_spi(Kinds) public enum CardVariant: NamedOption {
   /// Without a ring, a fill, or rounding: a plain head over an indented body.
-  public static let bare = Self(rawValue: "bare")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case bare
 }
 
 /// How an empty state draws.
-@_spi(Kinds) public struct EmptyVariant: NamedOption {
+@_spi(Kinds) public enum EmptyVariant: NamedOption {
   /// Centered in the space it is given.
-  public static let center = Self(rawValue: "center")
+  case center
   /// A drop zone.
-  public static let drop = Self(rawValue: "drop")
+  case drop
   /// One row in the flow of its parent.
-  public static let inline = Self(rawValue: "inline")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case inline
 }
 
 /// How a row or a column spreads its children along its main axis.
-@_spi(Kinds) public struct Justification: NamedOption {
+@_spi(Kinds) public enum Justification: NamedOption {
   /// The free space between the children.
-  public static let between = Self(rawValue: "between")
+  case between
   /// The children at the end.
-  public static let end = Self(rawValue: "end")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case end
 }
 
 /// How a rule draws.
-@_spi(Kinds) public struct RuleVariant: NamedOption {
+@_spi(Kinds) public enum RuleVariant: NamedOption {
   /// A hairline across.
-  public static let line = Self(rawValue: "line")
+  case line
   /// A note row.
-  public static let note = Self(rawValue: "note")
+  case note
   /// A pinned marker in a transcript.
-  public static let pin = Self(rawValue: "pin")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case pin
 }
 
 /// When a scroll box's bar shows.
-@_spi(Kinds) public struct ScrollBar: NamedOption {
+@_spi(Kinds) public enum ScrollBar: NamedOption {
   /// Always, while there is something to scroll.
-  public static let always = Self(rawValue: "always")
+  case always
   /// While scrolling and while the pointer is in.
-  public static let auto = Self(rawValue: "auto")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case auto
 }
 
 /// What a scroll box's counts are called, as in "4 more lines".
@@ -96,76 +70,56 @@ import TesseraCore
   /// A noun made plural with an `s`.
   case regular(String)
 
-  package static var propKinds: PropKinds { [.record, .string] }
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["irregular", "regular"] }
 
   package var descriptionValue: DescriptionValue {
     switch self {
-    case .regular(let singular):
-      .string(singular)
     case .irregular(let singular, let plural):
-      .record(["singular": .string(singular), "plural": .string(plural)])
+      .record([
+        "irregular": .record(["singular": .string(singular), "plural": .string(plural)])
+      ])
+    case .regular(let singular):
+      .record(["regular": .string(singular)])
     }
   }
 }
 
 /// Which end a scroll box keeps in view while its content grows.
-@_spi(Kinds) public struct ScrollStick: NamedOption {
+@_spi(Kinds) public enum ScrollStick: NamedOption {
   /// The end.
-  public static let end = Self(rawValue: "end")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case end
 }
 
 /// How a scroll box draws.
-@_spi(Kinds) public struct ScrollVariant: NamedOption {
+@_spi(Kinds) public enum ScrollVariant: NamedOption {
   /// A thin overlay bar.
-  public static let bar = Self(rawValue: "bar")
+  case bar
   /// The bar, with the edges fading where content continues.
-  public static let fade = Self(rawValue: "fade")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case fade
 }
 
 /// The space between a row's, a column's, or a scroll box's children, or a spacer's size.
-@_spi(Kinds) public struct Spacing: NamedOption {
+@_spi(Kinds) public enum Spacing: NamedOption {
   /// Large.
-  public static let lg = Self(rawValue: "lg")
+  case lg
   /// Medium.
-  public static let md = Self(rawValue: "md")
+  case md
   /// None.
-  public static let none = Self(rawValue: "none")
+  case none
   /// Small.
-  public static let sm = Self(rawValue: "sm")
+  case sm
   /// Extra small.
-  public static let xs = Self(rawValue: "xs")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case xs
 }
 
 /// The direction a split lays its panes out in.
-@_spi(Kinds) public struct SplitDir: NamedOption {
+@_spi(Kinds) public enum SplitDir: NamedOption {
   /// Stacked, with handles moving up and down.
-  public static let col = Self(rawValue: "col")
+  case col
   /// Side by side, with handles moving left and right.
-  public static let row = Self(rawValue: "row")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case row
 }
 
 /// The least size of a split's panes along the split.
@@ -175,31 +129,28 @@ import TesseraCore
   /// One least size for every pane.
   case every(Extent)
 
-  package static var propKinds: PropKinds { Extent.propKinds.union(.list) }
+  package static var propKinds: PropKinds { .record }
 
-  /// The list holds `none` for a pane with no least size.
+  package static var fields: Set<String> { ["each", "every"] }
+
+  /// The list of `each` holds the name `none`, `Optional`'s case, for a pane with no least
+  /// size.
   package var descriptionValue: DescriptionValue {
     switch self {
-    case .every(let extent):
-      extent.descriptionValue
     case .each(let extents):
-      .list(extents.map { $0?.descriptionValue ?? .name("none") })
+      .record(["each": .list(extents.map { $0?.descriptionValue ?? .name("none") })])
+    case .every(let extent):
+      .record(["every": extent.descriptionValue])
     }
   }
 }
 
 /// How a split draws.
-@_spi(Kinds) public struct SplitVariant: NamedOption {
+@_spi(Kinds) public enum SplitVariant: NamedOption {
   /// Every pane its own card, with a dotted grip in the gap.
-  public static let gutter = Self(rawValue: "gutter")
+  case gutter
   /// One framed box with hairline dividers.
-  public static let hairline = Self(rawValue: "hairline")
+  case hairline
   /// Every pane its own card, with the gap as the handle.
-  public static let tiles = Self(rawValue: "tiles")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case tiles
 }

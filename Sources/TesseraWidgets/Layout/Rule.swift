@@ -12,7 +12,7 @@ import TesseraCore
   package static var props: [KindProp<Self>] {
     [
       KindProp("variant", \.variant),
-      KindProp("label", \.text),
+      KindProp("label", \.label),
       KindProp("icon", \.icon),
       KindProp("time", \.time),
     ]
@@ -21,7 +21,7 @@ import TesseraCore
   /// The rule's look.
   public var variant: RuleVariant?
   /// The label on the rule.
-  public var text: Spans?
+  public var label: Spans?
   /// The icon before the label.
   public var icon: IconName?
   /// The time after the label.
@@ -29,10 +29,10 @@ import TesseraCore
 
   private let end: End
 
-  package var label: String? { text?.plainText }
+  package var descriptionLabel: String? { label?.plainText }
 
   public var body: some View {
-    FallbackBox(Self.role, title: label) {
+    FallbackBox(Self.role, title: descriptionLabel) {
       Slot("end", end)
     }
   }
@@ -45,7 +45,7 @@ import TesseraCore
     time: String? = nil,
     @ViewBuilder end: () -> End
   ) {
-    text = label?.spans
+    self.label = label?.spans
     self.icon = icon
     self.time = time
     self.end = end()

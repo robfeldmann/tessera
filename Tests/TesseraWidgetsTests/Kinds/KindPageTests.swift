@@ -20,7 +20,13 @@ struct `Kind pages` {
       }
       return
     }
-    #expect(index.kinds.map(codedRecord).sorted() == documented)
+    #expect(index.kinds.map(codedRecord).sorted() == documented.map(\.coded).sorted())
+  }
+
+  @Test
+  func `a kind page's frontmatter reads the same whatever its lines end with`() {
+    let fields = frontmatter("---\r\nwire: card\r\nswift: Card\r\n---\r\n\r\n# Card\r\n")
+    #expect(fields == ["wire": "card", "swift": "Card"])
   }
 
   @Test

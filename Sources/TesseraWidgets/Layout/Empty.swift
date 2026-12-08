@@ -13,7 +13,7 @@ import TesseraCore
       KindProp("icon", \.icon),
       KindProp("title", \.title),
       KindProp("text", \.text),
-      KindProp("frame", \.isFramed),
+      KindProp("framed", \.isFramed),
       KindProp("over", \.isOver),
     ]
   }
@@ -33,10 +33,10 @@ import TesseraCore
 
   private let content: Content
 
-  package var label: String? { title?.plainText }
+  package var descriptionLabel: String? { title?.plainText }
 
   public var body: some View {
-    FallbackBox(Self.role, title: label) {
+    FallbackBox(Self.role, title: descriptionLabel) {
       Slot(content)
     }
   }

@@ -1,226 +1,199 @@
+import TesseraCore
+
 /// How the children of a `row` or a `col`, or the cells of a column, line up across the
 /// main axis.
-@_spi(Kinds) public struct Alignment: NamedOption {
+@_spi(Kinds) public enum Alignment: NamedOption {
   /// On their first line's text baseline.
-  public static let baseline = Self(rawValue: "baseline")
+  case baseline
   /// Centered.
-  public static let center = Self(rawValue: "center")
+  case center
   /// At the end.
-  public static let end = Self(rawValue: "end")
+  case end
   /// At the start.
-  public static let start = Self(rawValue: "start")
+  case start
   /// Stretched to fill.
-  public static let stretch = Self(rawValue: "stretch")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case stretch
 }
 
 /// A name a handler answers: the act a pointer action or a menu row runs. `copy` and `open`
-/// are the surface's own; an app names its own acts with a string literal.
-@_spi(Kinds) public struct Act: ExpressibleByStringLiteral, NamedOption {
+/// are the surface's own; an app names its own acts with a string literal, and an act
+/// describes as its name.
+@_spi(Kinds)
+public struct Act: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// Copies the node's text, or its link.
-  public static let copy = Self(rawValue: "copy")
+  public static let copy = Self("copy")
   /// Opens the node's link.
-  public static let open = Self(rawValue: "open")
+  public static let open = Self("open")
 
-  public let rawValue: String
+  package static var propKinds: PropKinds { .name }
 
-  public init(rawValue: String) {
-    self.rawValue = rawValue
+  package static var names: Set<String> { ["copy", "open"] }
+
+  /// The name.
+  public let name: String
+
+  package var descriptionValue: DescriptionValue { .name(name) }
+
+  /// The act named `name`.
+  public init(_ name: String) {
+    self.name = name
   }
 
+  /// The act named `value`.
   public init(stringLiteral value: String) {
-    self.init(rawValue: value)
+    self.init(value)
   }
 }
 
 /// How a button draws.
-@_spi(Kinds) public struct ButtonVariant: NamedOption {
-  /// In the error color, for an action that destroys.
-  public static let danger = Self(rawValue: "danger")
+@_spi(Kinds) public enum ButtonVariant: NamedOption {
   /// The plain button.
-  public static let `default` = Self(rawValue: "default")
+  case `default`
+  /// In the error color, for an action that destroys.
+  case danger
   /// Filled in the accent color, for the main action.
-  public static let primary = Self(rawValue: "primary")
+  case primary
   /// Without a frame.
-  public static let quiet = Self(rawValue: "quiet")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case quiet
 }
 
 /// The size of a control.
-@_spi(Kinds) public struct ControlSize: NamedOption {
+@_spi(Kinds) public enum ControlSize: NamedOption {
   /// The standard size.
-  public static let md = Self(rawValue: "md")
+  case md
   /// The compact size.
-  public static let sm = Self(rawValue: "sm")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
-}
-
-/// The name of an icon: it carries the reference's icon name, such as `app-vim` or
-/// `mi-rust`, written as a string literal.
-@_spi(Kinds) public struct IconName: ExpressibleByStringLiteral, NamedOption {
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
-
-  public init(stringLiteral value: String) {
-    self.init(rawValue: value)
-  }
+  case sm
 }
 
 /// A mark a surface draws on a node for a drag in progress.
-@_spi(Kinds) public struct Mark: NamedOption {
+@_spi(Kinds) public enum Mark: NamedOption {
   /// Where a drop would land.
-  public static let drop = Self(rawValue: "drop")
+  case drop
   /// What the drag picked up.
-  public static let pick = Self(rawValue: "pick")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case pick
 }
 
 /// A style token of a run of text, such as `muted` or `ins`. A theme or an app names its
 /// own tokens with a string literal.
-@_spi(Kinds) public struct SpanToken: ExpressibleByStringLiteral, NamedOption {
+@_spi(Kinds)
+public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// The accent color.
-  public static let accent = Self(rawValue: "accent")
+  public static let accent = Self("accent")
   /// Inline code.
-  public static let code = Self(rawValue: "code")
+  public static let code = Self("code")
   /// Deleted text.
-  public static let del = Self(rawValue: "del")
+  public static let del = Self("del")
   /// Dimmed.
-  public static let dim = Self(rawValue: "dim")
+  public static let dim = Self("dim")
   /// Emphasis.
-  public static let em = Self(rawValue: "em")
+  public static let em = Self("em")
   /// The error color.
-  public static let error = Self(rawValue: "error")
+  public static let error = Self("error")
   /// Hidden.
-  public static let hide = Self(rawValue: "hide")
+  public static let hide = Self("hide")
   /// An icon glyph.
-  public static let icon = Self(rawValue: "icon")
+  public static let icon = Self("icon")
   /// The info color.
-  public static let info = Self(rawValue: "info")
+  public static let info = Self("info")
   /// Inserted text.
-  public static let ins = Self(rawValue: "ins")
+  public static let ins = Self("ins")
   /// A key cap.
-  public static let key = Self(rawValue: "key")
+  public static let key = Self("key")
   /// A link.
-  public static let link = Self(rawValue: "link")
+  public static let link = Self("link")
   /// Highlighted.
-  public static let mark = Self(rawValue: "mark")
+  public static let mark = Self("mark")
   /// Monospaced.
-  public static let mono = Self(rawValue: "mono")
+  public static let mono = Self("mono")
   /// Muted.
-  public static let muted = Self(rawValue: "muted")
+  public static let muted = Self("muted")
   /// A number.
-  public static let num = Self(rawValue: "num")
+  public static let num = Self("num")
   /// A path.
-  public static let path = Self(rawValue: "path")
+  public static let path = Self("path")
   /// The pending color.
-  public static let pending = Self(rawValue: "pending")
+  public static let pending = Self("pending")
   /// Strong.
-  public static let strong = Self(rawValue: "strong")
+  public static let strong = Self("strong")
   /// The success color.
-  public static let success = Self(rawValue: "success")
+  public static let success = Self("success")
   /// A title.
-  public static let title = Self(rawValue: "title")
+  public static let title = Self("title")
   /// A typographic mark.
-  public static let typo = Self(rawValue: "typo")
+  public static let typo = Self("typo")
   /// The warning color.
-  public static let warning = Self(rawValue: "warning")
+  public static let warning = Self("warning")
 
-  public let rawValue: String
+  package static var propKinds: PropKinds { .name }
 
-  public init(rawValue: String) {
-    self.rawValue = rawValue
+  package static var names: Set<String> {
+    [
+      "accent", "code", "del", "dim", "em", "error", "hide", "icon", "info", "ins",
+      "key", "link", "mark", "mono", "muted", "num", "path", "pending", "strong",
+      "success", "title", "typo", "warning",
+    ]
   }
 
+  /// The name.
+  public let name: String
+
+  package var descriptionValue: DescriptionValue { .name(name) }
+
+  /// The token named `name`.
+  public init(_ name: String) {
+    self.name = name
+  }
+
+  /// The token named `value`.
   public init(stringLiteral value: String) {
-    self.init(rawValue: value)
+    self.init(value)
   }
 }
 
 /// The meaning a node's color carries.
-@_spi(Kinds) public struct Tone: NamedOption {
+@_spi(Kinds) public enum Tone: NamedOption {
   /// The accent color.
-  public static let accent = Self(rawValue: "accent")
+  case accent
   /// An error.
-  public static let error = Self(rawValue: "error")
+  case error
   /// Information.
-  public static let info = Self(rawValue: "info")
+  case info
   /// Muted.
-  public static let muted = Self(rawValue: "muted")
+  case muted
   /// No meaning.
-  public static let neutral = Self(rawValue: "neutral")
+  case neutral
   /// Work waiting to finish.
-  public static let pending = Self(rawValue: "pending")
+  case pending
   /// Success.
-  public static let success = Self(rawValue: "success")
+  case success
   /// The person's own.
-  public static let user = Self(rawValue: "user")
+  case user
   /// A warning.
-  public static let warning = Self(rawValue: "warning")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case warning
 }
 
 /// Where text that does not fit is cut.
-@_spi(Kinds) public struct Truncation: NamedOption {
+@_spi(Kinds) public enum Truncation: NamedOption {
   /// At the end, keeping the start.
-  public static let end = Self(rawValue: "end")
+  case end
   /// In the middle, keeping both ends.
-  public static let middle = Self(rawValue: "middle")
+  case middle
   /// At the start, keeping the end.
-  public static let start = Self(rawValue: "start")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case start
 }
 
 /// The state of a piece of work, such as a card's or a tool's.
-@_spi(Kinds) public struct WorkStatus: NamedOption {
+@_spi(Kinds) public enum WorkStatus: NamedOption {
   /// Waiting for the person's approval.
-  public static let ask = Self(rawValue: "ask")
+  case ask
   /// Cancelled.
-  public static let cancelled = Self(rawValue: "cancelled")
+  case cancelled
   /// Done.
-  public static let done = Self(rawValue: "done")
+  case done
   /// Failed.
-  public static let error = Self(rawValue: "error")
+  case error
   /// Waiting to start.
-  public static let pending = Self(rawValue: "pending")
+  case pending
   /// Running.
-  public static let running = Self(rawValue: "running")
-
-  public let rawValue: String
-
-  public init(rawValue: String) {
-    self.rawValue = rawValue
-  }
+  case running
 }

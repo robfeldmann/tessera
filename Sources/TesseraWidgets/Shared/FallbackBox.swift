@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// The cells of a kind with no drawing of its own: a dashed box with the kind's name and its
-/// title in the top edge, and its slots' content stacked inside.
+/// The cells of a kind with no drawing of its own: a dashed box with the kind's name and
+/// its title in the top edge, and its slots' content stacked inside.
 ///
 /// ```
 /// ┌╌ card · Deploys ╌╌╌╌╌╌╌┐
@@ -11,9 +11,10 @@ import TesseraTerminalCore
 /// └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 /// ```
 ///
-/// The box is as wide as its content or its heading, whichever is wider, and no wider than
-/// its proposal; a heading that does not fit ends in `…`. Its content stacks from the top,
-/// one row per view.
+/// The box is as wide and as tall as its content or its heading, and no larger than its
+/// proposal; a heading that does not fit ends in `…`. Its content stacks from the top, one
+/// row per view, and is cut at the box's edges: content too tall for the box gives its last
+/// row inside to a `…`, so the bottom edge always shows.
 package struct FallbackBox<Content: View>: View {
   private let heading: String
   private let content: Content
@@ -22,9 +23,12 @@ package struct FallbackBox<Content: View>: View {
     _FallbackLayout {
       _DashedFrame()
       TesseraCore.Text(" \(heading) ").lineLimit(1)
-      VStack(alignment: .leading, spacing: 0) {
-        content
+      _InnerFrame {
+        VStack(alignment: .leading, spacing: 0) {
+          content
+        }
       }
+      TesseraCore.Text("…")
     }
   }
 
@@ -43,8 +47,9 @@ package struct FallbackBox<Content: View>: View {
   }
 }
 
-/// Places a fallback box's three parts: the frame over the whole box, the heading in the top
-/// edge two columns in, and the content inside the frame.
+/// Places a fallback box's four parts: the frame over the whole box, the heading in the top
+/// edge two columns in, the content inside the frame, and, when the content is taller than
+/// the inside, the mark of the cut on the inside's last row.
 private struct _FallbackLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let inner = ProposedSize(
@@ -54,15 +59,18 @@ private struct _FallbackLayout: Equatable, Layout {
     let content = subviews[2].sizeThatFits(inner)
     let heading = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1))
     let columns = max(content.columns + 2, heading.columns + 4)
+    let rows = content.rows + 2
     return TerminalSize(
       columns: proposal.width.map { min(columns, $0) } ?? columns,
-      rows: content.rows + 2
+      rows: proposal.height.map { min(rows, $0) } ?? rows
     )
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let origin = bounds.origin
     let size = bounds.size
+    let columns = max(size.columns - 2, 0)
+    let rows = max(size.rows - 2, 0)
     subviews[0].place(
       at: origin,
       proposal: ProposedSize(width: size.columns, height: size.rows)
@@ -71,12 +79,40 @@ private struct _FallbackLayout: Equatable, Layout {
       at: TerminalPosition(column: origin.column + 2, row: origin.row),
       proposal: ProposedSize(width: max(size.columns - 4, 0), height: min(size.rows, 1))
     )
+    let content = subviews[2].sizeThatFits(ProposedSize(width: columns, height: nil))
+    let isCut = content.rows > rows && rows > 0
+    let shown = isCut ? rows - 1 : rows
     subviews[2].place(
       at: TerminalPosition(column: origin.column + 1, row: origin.row + 1),
-      proposal: ProposedSize(
-        width: max(size.columns - 2, 0),
-        height: max(size.rows - 2, 0)
+      proposal: ProposedSize(width: columns, height: shown)
+    )
+    if isCut {
+      subviews[3].place(
+        at: TerminalPosition(column: origin.column + 1, row: origin.row + 1 + shown),
+        proposal: ProposedSize(width: columns, height: 1)
       )
+    }
+  }
+}
+
+/// The inside of a fallback box: its content, cut to the size the box gives it.
+///
+/// Its frame is never larger than its proposal, so the content, whose frame may be, is
+/// clipped to the inside of the box.
+private struct _InnerFrame: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let content =
+      subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(
+      columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
+      rows: proposal.height.map { min(content.rows, $0) } ?? content.rows
+    )
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
     )
   }
 }

@@ -8,8 +8,8 @@ import TesseraCore
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("gap", \.spacing),
-      KindProp("align", \.alignment),
+      KindProp("spacing", \.spacing),
+      KindProp("alignment", \.alignment),
       KindProp("justify", \.justification),
       KindProp("wrap", \.wraps),
     ]

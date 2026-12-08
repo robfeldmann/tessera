@@ -4,6 +4,8 @@ import TesseraCore
 @_spi(Kinds) public struct Chip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
+  package static var fields: Set<String> { ["help", "text", "tone"] }
+
   /// The chip's text.
   public var text: String
   /// Its tone.
@@ -29,6 +31,8 @@ import TesseraCore
 /// An icon button that runs an act.
 @_spi(Kinds) public struct IconAct: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["act", "help", "icon"] }
 
   /// The act a click runs.
   public var act: Act
@@ -56,12 +60,14 @@ import TesseraCore
 @_spi(Kinds) public struct MeterPart: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
+  package static var fields: Set<String> { ["hatch", "label", "token", "value"] }
+
   /// The part's value.
   public var value: Double
   /// The style token it is filled with.
   public var token: SpanToken?
   /// Its name in the tooltip.
-  package var label: String?
+  public var label: String?
   /// Whether it is striped.
   public var hatch: Bool
 
@@ -92,6 +98,8 @@ import TesseraCore
 /// A meter's warning and danger levels.
 @_spi(Kinds) public struct Thresholds: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["bad", "warn"] }
 
   /// The warning level.
   public var warn: Double?

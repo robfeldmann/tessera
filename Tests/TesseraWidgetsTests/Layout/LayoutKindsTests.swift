@@ -1,5 +1,6 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraLayout
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -7,63 +8,147 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
-/// The Layout page's kinds as the reference lists them, in its order.
+/// The Layout page's kinds as the reference lists them, in its order, each prop under its
+/// reference name beside the kind's.
 private let table: [KindTableRow] = [
   KindTableRow(
     "col",
-    props: ["gap": .name, "align": .name, "justify": .name, "wrap": .bool]
+    Col<EmptyView>.self,
+    props: [
+      TableProp("gap", "spacing", .name, names: spacing),
+      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
+      TableProp("justify", "justify", .name, names: justification),
+      TableProp("wrap", "wrap", .bool),
+    ]
   ),
   KindTableRow(
     "row",
-    props: ["gap": .name, "align": .name, "justify": .name, "wrap": .bool]
+    Row<EmptyView>.self,
+    props: [
+      TableProp("gap", "spacing", .name, names: spacing),
+      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
+      TableProp("justify", "justify", .name, names: justification),
+      TableProp("wrap", "wrap", .bool),
+    ]
   ),
   KindTableRow(
     "card",
+    Card<EmptyView, EmptyView, EmptyView>.self,
     props: [
-      "head": .spans, "icon": .name, "meta": .spans, "status": .name,
-      "collapsible": .bool, "collapsed": .bool, "preview": [.name, .record],
-      "selected": .bool, "inset": .bool, "variant": .name,
+      TableProp("head", "title", .spans),
+      icon,
+      TableProp("meta", "meta", .spans),
+      TableProp("status", "status", .name, names: SharedSpellings.workStatus),
+      TableProp("collapsible", "collapsible", .bool),
+      TableProp("collapsed", "collapsed", .bool),
+      TableProp(
+        "preview",
+        "preview",
+        [.name, .record],
+        names: spelled("auto"),
+        fields: ["{lines: <n>}": "lines"]
+      ),
+      TableProp("selected", "selected", .bool),
+      TableProp("inset", "inset", .bool),
+      TableProp("variant", "variant", .name, names: spelled("bare")),
     ],
-    slots: ["head", "end"],
+    slots: ["head": "header", "end": "end"],
     common: ["role", "tone", "key"]
   ),
   KindTableRow(
     "section",
-    props: ["head": .spans, "collapsible": .bool, "collapsed": .bool],
-    slots: ["head"],
+    Section<EmptyView, EmptyView>.self,
+    props: [
+      TableProp("head", "head", .spans),
+      TableProp("collapsible", "collapsible", .bool),
+      TableProp("collapsed", "collapsed", .bool),
+    ],
+    slots: ["head": "header"],
     common: ["key"]
   ),
   KindTableRow(
     "split",
+    Split<EmptyView>.self,
     props: [
-      "variant": .name, "dir": .name, "sizes": .list, "min": [.cells, .number, .list],
-      "h": .extent, "active": .integer,
+      TableProp(
+        "variant", "variant", .name, names: spelled("gutter", "hairline", "tiles")
+      ),
+      TableProp("dir", "direction", .name, names: spelled("col", "row")),
+      TableProp("sizes", "sizes", .list),
+      TableProp(
+        "min",
+        "minimum",
+        .record,
+        fields: ["<extent>": "every", "[<extent> | null]": "each"]
+      ),
+      TableProp("h", "height", .record, fields: SharedSpellings.extentFields),
+      TableProp("active", "active", .integer),
     ],
     common: ["grow", "key"]
   ),
   KindTableRow(
     "scroll",
+    Scroll<EmptyView>.self,
     props: [
-      "variant": .name, "stick": .name, "pinned": .bool, "bar": .name, "gap": .name,
-      "noun": [.string, .record],
+      TableProp("variant", "variant", .name, names: spelled("bar", "fade")),
+      TableProp("stick", "stick", .name, names: spelled("end")),
+      TableProp("pinned", "pinned", .bool),
+      TableProp("bar", "bar", .name, names: spelled("always", "auto")),
+      TableProp("gap", "spacing", .name, names: spacing),
+      TableProp(
+        "noun",
+        "noun",
+        .record,
+        fields: ["<singular>": "regular", "[<singular>, <plural>]": "irregular"]
+      ),
     ]
   ),
   KindTableRow(
     "empty",
+    Empty<EmptyView>.self,
     props: [
-      "variant": .name, "icon": .name, "title": .spans, "text": .spans, "frame": .bool,
-      "over": .bool,
+      TableProp("variant", "variant", .name, names: spelled("center", "drop", "inline")),
+      icon,
+      TableProp("title", "title", .spans),
+      TableProp("text", "text", .spans),
+      TableProp("frame", "framed", .bool),
+      TableProp("over", "over", .bool),
     ],
     common: ["tone"]
   ),
   KindTableRow(
     "rule",
-    props: ["variant": .name, "label": .spans, "icon": .name, "time": .string],
-    slots: ["end"],
+    Rule<EmptyView>.self,
+    props: [
+      TableProp("variant", "variant", .name, names: spelled("line", "note", "pin")),
+      TableProp("label", "label", .spans),
+      icon,
+      TableProp("time", "time", .string),
+    ],
+    slots: ["end": "end"],
     common: ["tone"]
   ),
-  KindTableRow("spacer", props: ["size": .name]),
+  KindTableRow(
+    "spacer",
+    TesseraWidgets.Spacer.self,
+    props: [TableProp("size", "size", .name, names: spacing)]
+  ),
 ]
+
+/// The reference's spellings of a gap or a spacer's size.
+private let spacing = spelled("lg", "md", "none", "sm", "xs")
+
+/// The reference's spellings of a row's or a column's justification.
+private let justification = spelled("between", "end")
+
+/// An icon prop, as every kind that takes one lists it.
+private let icon = TableProp(
+  "icon",
+  "icon",
+  [.name, .record],
+  names: SharedSpellings.icon,
+  fields: SharedSpellings.iconFields
+)
 
 /// Views that together set every prop and fill every slot of the page's kinds.
 @MainActor
@@ -75,7 +160,7 @@ private var samples: [any View] {
     Row(alignment: .baseline, spacing: .none) { Text("a") }
       .justify(.end)
       .wrap(),
-    Card("Deploys", icon: "app-vim", meta: "3 today") {
+    Card("Deploys", icon: .app(.vim), meta: "3 today") {
       Text("prod is live")
     } end: {
       Text("⋯")
@@ -87,11 +172,12 @@ private var samples: [any View] {
     .selected()
     .inset()
     .variant(.bare),
-    Card {
+    Card(icon: .folder) {
       Text("body")
     } header: {
       Text("custom head")
-    },
+    }
+    .preview(.auto),
     Section("Recent") { Text("a") }
       .collapsible()
       .collapsed(),
@@ -115,25 +201,31 @@ private var samples: [any View] {
       .noun("entry", plural: "entries"),
     Scroll { Text("a") }
       .noun("line"),
-    Empty("No files", icon: "folder", text: "Drop some here")
+    Empty("No files", icon: .folderOpen, text: "Drop some here")
       .variant(.drop)
       .framed()
       .over(),
-    Rule("Checkpoint", icon: "flag", time: "12:04") { Text("undo") }
+    Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }
       .variant(.pin),
-    Spacer(.md),
+    TesseraWidgets.Spacer(.md),
   ]
 }
 
 /// A card with a long title, a body of two lines, and a view in its `end` slot.
 @MainActor
 private var deploys: some View {
-  Card("Deploys to production this week", icon: "app-vim", meta: "3 today") {
+  Card("Deploys to production this week", icon: .app(.vim), meta: "3 today") {
     Text("prod is live")
     Text("staging waits for review")
   } end: {
     Text("⋯")
   }
+}
+
+/// A line of text 60 columns wide, whatever it is offered.
+@MainActor
+private var wideLine: some View {
+  Text(String(repeating: "0123456789", count: 6)).frame(width: 60)
 }
 
 @MainActor
@@ -143,12 +235,21 @@ struct `Layout kinds` {
   func `every Layout kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, kinds: LayoutKinds.kinds, samples: samples)
+    try checkTable(table, page: .layout, samples: samples)
   }
 
   @Test
   func `the Layout page's fallback count is at most its ceiling`() {
     #expect(fallbackCount(LayoutKinds.kinds) <= 9)
+  }
+
+  @Test
+  func `a rule's label is its description's label and a prop`() throws {
+    let description = try #require(
+      describedRoot(Rule("Checkpoint") { Text("undo") }).viewDescription
+    )
+    #expect(description.label == "Checkpoint")
+    #expect(description.props["label"] == .spans(["Checkpoint"]))
   }
 
   @Test
@@ -184,6 +285,71 @@ struct `Layout kinds` {
     assertInlineSnapshot(of: drawnText(deploys, columns: 1, rows: 1), as: .lines) {
       """
       ┌
+      """
+    }
+  }
+
+  @Test
+  func `a fallback box cuts a line wider than itself at its edge`() {
+    let card = Card("Wide") { wideLine }
+    assertInlineSnapshot(of: drawnText(card, columns: 40, rows: 4), as: .lines) {
+      """
+      ┌╌ card · Wide ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎01234567890123456789012345678901234567╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+  }
+
+  @Test
+  func `a fallback box inside another cuts its content at its own edge`() {
+    let cards = Card("Outer") {
+      Card("Inner") { wideLine }
+      Text("after")
+    }
+    assertInlineSnapshot(of: drawnText(cards, columns: 40, rows: 7), as: .lines) {
+      """
+      ┌╌ card · Outer ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎┌╌ card · Inner ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+      ╎╎012345678901234567890123456789012345╎╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+      ╎after                                 ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+  }
+
+  @Test
+  func `two fallback boxes side by side each cut their content at their own edge`() {
+    let cards = HStack(spacing: 0) {
+      Card("Left") { wideLine }
+      Card("Right") { wideLine }
+    }
+    assertInlineSnapshot(of: drawnText(cards, columns: 40, rows: 4), as: .lines) {
+      """
+      ┌╌ card · Left ╌╌╌╌┐┌╌ card · Right ╌╌╌┐
+      ╎012345678901234567╎╎012345678901234567╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+  }
+
+  @Test
+  func `a fallback box taller than its space keeps its bottom edge and marks the cut`() {
+    let column = Col {
+      ForEach(1...20, id: \.self) { Text("child \($0)") }
+    }
+    assertInlineSnapshot(of: drawnText(column, columns: 40, rows: 6), as: .lines) {
+      """
+      ┌╌ col ╌╌┐
+      ╎child 1 ╎
+      ╎child 2 ╎
+      ╎child 3 ╎
+      ╎…       ╎
+      └╌╌╌╌╌╌╌╌┘
       """
     }
   }
