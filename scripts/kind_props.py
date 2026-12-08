@@ -5,10 +5,11 @@ Run it by hand when the SDK pin moves, against a checkout of the SDK:
 
     python3 scripts/kind_props.py --sdk ../swift-tern-sdk [--check]
 
-It reads `Sources/TernSDK/Kinds/*.swift`. Each kind's builder type (the page's `swift:`
-name) writes a prop wherever its body, or an extension of it, calls `set("x", …)`,
+It reads `Sources/TernSDK/Kinds/*.swift`. A type builds the kind named by the
+`AnyElement(kind:)` in its body, and writes a prop wherever its body, or an extension of
+it, calls `set("x", …)`,
 `setting("x", …)` or `setAttribute(…)` (the wire prop `attrs`), or assigns `props["x"]`.
-Calls on a value record's `fields` and the common modifiers outside `Kinds/` are not
+Types building one kind merge their props. Calls on a value record's `fields` and the common modifiers outside `Kinds/` are not
 kind props.
 
 For each kind it prints the props the SDK writes that the page's `props:` lacks, and the
@@ -37,24 +38,39 @@ DECL_RE = re.compile(
 CALL_RE = re.compile(r'(?<!fields\.)\b(set|setting|setAttribute)\(\s*"([\w.\-]+)"')
 ASSIGN_RE = re.compile(r'\bprops\["(\w+)"\]\s*=(?!=)')
 
-# Kinds whose page names a Swift type the SDK builds with others: a spacer is the SDK's
-# `Spacer`, and an `El` is built by `El` and its `input` form `ElInput`.
-BUILDERS = {"SpacerView": ["Spacer"], "El": ["El", "ElInput"]}
+KIND_RE = re.compile(r'AnyElement\(\s*kind:\s*(?:"(\w+)"|\.(\w+))')
+KEY_RE = re.compile(r'"(\w+)":\s*(?:"|\w)')
+
+
+def kind_files(sdk: Path) -> list[Path]:
+    return sorted((sdk / "Sources/TernSDK/Kinds").glob("*.swift"))
 
 
 def sdk_props(sdk: Path) -> dict[str, set[str]]:
-    """The wire props each type of the SDK's kind builders writes."""
-    written: dict[str, set[str]] = {}
-    for path in sorted((sdk / "Sources/TernSDK/Kinds").glob("*.swift")):
+    """The wire props the SDK's builders write, by the wire name of the kind they build.
+
+    A type builds the kind named by its `AnyElement(kind:)`; its props are those its body and
+    its extensions write, so two types building one kind merge.
+    """
+    types: dict[str, set[str]] = {}
+    built: dict[str, set[str]] = {}
+    for path in kind_files(sdk):
         text = path.read_text(encoding="utf-8")
         declarations = list(DECL_RE.finditer(text))
         for index, declaration in enumerate(declarations):
             end = declarations[index + 1].start() if index + 1 < len(declarations) else len(text)
             body = text[declaration.start() : end]
-            props = written.setdefault(declaration.group(1), set())
+            name = declaration.group(1)
+            props = types.setdefault(name, set())
             for call in CALL_RE.finditer(body):
                 props.add("attrs" if call.group(1) == "setAttribute" else call.group(2))
             props.update(ASSIGN_RE.findall(body))
+            for kind in KIND_RE.finditer(body):
+                built.setdefault(name, set()).add(kind.group(1) or kind.group(2))
+    written: dict[str, set[str]] = {}
+    for name, kinds_built in built.items():
+        for wire in kinds_built:
+            written.setdefault(wire, set()).update(types[name])
     return written
 
 
@@ -70,23 +86,20 @@ def left_out(path: Path) -> dict[str, set[str]]:
         if kind:
             wire, line = kind.group(1), kind.group(2)
             named.setdefault(wire, set())
-        prop = re.match(r'^\s*"(\w+)": "', line)
-        if prop and wire:
-            named[wire].add(prop.group(1))
+        if wire:
+            named[wire].update(match.group(1) for match in KEY_RE.finditer(line))
     return named
 
 
 def differences(
-    pages: dict[str, tuple[str, list[str]]],
+    pages: dict[str, list[str]],
     written: dict[str, set[str]],
     named: dict[str, set[str]],
 ) -> list[str]:
     """One line for each kind with a prop the SDK writes and its page lacks, or the reverse."""
     lines: list[str] = []
-    for wire, (swift, listed) in sorted(pages.items()):
-        sdk: set[str] = set()
-        for name in BUILDERS.get(swift, [swift]):
-            sdk |= written.get(name, set())
+    for wire, listed in sorted(pages.items()):
+        sdk = written.get(wire, set())
         lacking = sorted(sdk - set(listed))
         unwritten = sorted(set(listed) - sdk - named.get(wire, set()))
         if lacking:
@@ -99,14 +112,13 @@ def differences(
     return lines
 
 
-def load_pages(directory: Path) -> dict[str, tuple[str, list[str]]]:
-    pages: dict[str, tuple[str, list[str]]] = {}
+def load_pages(directory: Path) -> dict[str, list[str]]:
+    pages: dict[str, list[str]] = {}
     for path in sorted(directory.glob("*.md")):
         fields = kinds.parse_frontmatter(path.read_text(encoding="utf-8"))
         props = fields.get("props")
-        swift = fields.get("swift")
-        if isinstance(props, list) and isinstance(swift, str):
-            pages[path.stem] = (swift, props)
+        if isinstance(props, list):
+            pages[path.stem] = props
     return pages
 
 
@@ -115,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sdk", required=True, type=Path, help="a swift-tern-sdk checkout")
     parser.add_argument("--check", action="store_true", help="exit 1 when anything differs")
     arguments = parser.parse_args(argv)
+    if not kind_files(arguments.sdk):
+        print(
+            f"--sdk: no Sources/TernSDK/Kinds/*.swift under {arguments.sdk}", file=sys.stderr
+        )
+        return 2
     found = differences(
         load_pages(kinds.KINDS), sdk_props(arguments.sdk), left_out(LEFT_OUT)
     )

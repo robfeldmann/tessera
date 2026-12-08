@@ -17,6 +17,7 @@ import kind_props  # noqa: E402
 BUILDERS = textwrap.dedent(
     """\
     public struct Col: Sendable {
+      init() { anyElement = AnyElement(kind: "col") }
       public func gap(_ gap: Int) -> Self { setting("gap", gap) }
       public func wrap(_ wrap: Bool) -> Self {
         modified { element in element.set("wrap", wrap) }
@@ -30,12 +31,15 @@ BUILDERS = textwrap.dedent(
       }
     }
 
-    public struct Spacing {
+    public struct SpacerView {
+      init() { anyElement = AnyElement(kind: .spacer) }
       func build() { props["size"] = 1; if props["note"] == nil { } }
     }
 
-    public struct Spacer {
-      func build() { props["size"] = 1; if props["note"] == nil { } }
+    public struct Gutter {
+      init() { anyElement = AnyElement(
+        kind: "spacer", children: []) }
+      func build() { props["edge"] = 1 }
     }
     """
 )
@@ -47,6 +51,8 @@ LEFT_OUT = textwrap.dedent(
       "spacer": [
         "note": "a spacer has no note",
       ],
+      "toast": ["action": toastButton, "label": toastButton],
+      "card": ["lead": "a card has no lead", "tail": toastButton],
     ]
     """
 )
@@ -72,7 +78,7 @@ class KindPropsTests(unittest.TestCase):
         self.left_out = root / "PropCoverageTests.swift"
         self.left_out.write_text(LEFT_OUT, encoding="utf-8")
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
-        self.write("spacer", "SpacerView", ["note", "size"])
+        self.write("spacer", "SpacerView", ["edge", "note", "size"])
         for patcher in (
             mock.patch.object(kind_props.kinds, "KINDS", self.pages),
             mock.patch.object(kind_props, "LEFT_OUT", self.left_out),
@@ -104,8 +110,10 @@ class KindPropsTests(unittest.TestCase):
         self,
     ) -> None:
         sdk = kind_props.sdk_props(self.sdk)
-        self.assertEqual(sdk["Col"], {"attrs", "gap", "wrap"})
-        self.assertEqual(sdk["Spacer"], {"size"})
+        self.assertEqual(sdk["col"], {"attrs", "gap", "wrap"})
+
+    def test_two_types_building_one_kind_merge_their_props(self) -> None:
+        self.assertEqual(kind_props.sdk_props(self.sdk)["spacer"], {"edge", "size"})
 
     def test_a_prop_the_sdk_does_not_write_is_reported_unless_left_out(self) -> None:
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap", "extra"])
@@ -119,6 +127,22 @@ class KindPropsTests(unittest.TestCase):
         code, out = self.run_main("--check")
         self.assertEqual(code, 1)
         self.assertIn("col: the page lists hidden; the SDK does not write it", out)
+
+    def test_a_leftout_entry_names_its_prop_whatever_its_value(self) -> None:
+        named = kind_props.left_out(self.left_out)
+        self.assertEqual(named["toast"], {"action", "label"})
+        self.assertEqual(named["card"], {"lead", "tail"})
+        self.assertEqual(named["col"], {"hidden"})
+
+    def test_an_sdk_without_kind_builders_exits_2_naming_the_path(self) -> None:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code, out = self.run_main("--check")
+            self.assertEqual(code, 0)
+            empty = Path(self.temp.name) / "empty"
+            code = kind_props.main(["--sdk", str(empty), "--check"])
+        self.assertEqual(code, 2)
+        self.assertIn(f"--sdk: no Sources/TernSDK/Kinds/*.swift under {empty}", err.getvalue())
 
     def test_a_differing_run_without_check_still_exits_zero(self) -> None:
         self.write("col", "Col", ["attrs", "wrap"])
