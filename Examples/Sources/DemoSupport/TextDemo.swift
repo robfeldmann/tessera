@@ -5,10 +5,12 @@ import TesseraHarness
 ///
 /// The sheet shows every kind of content `Text` takes: ASCII, wide CJK, emoji clusters,
 /// combining marks, source lines, and empty content. Each is measured in terminal cells at
-/// grapheme boundaries, so `東京` is four columns and a combining mark never gains one. Below
-/// them is the Unicode demo's chat transcript, a ruler that counts the 40 columns of the
-/// `mobile` viewport, and a probe that `n` and `p` step through one sample at a time with the
-/// size it should measure.
+/// grapheme boundaries, so `東京` is four columns and a combining mark never gains one. The
+/// emoji row follows each cluster with a `|`, and the probe follows its sample with one, so a
+/// cluster that takes more or fewer cells than it measures moves the `|` off its column.
+/// Below them is the Unicode demo's chat transcript, a ruler that counts the 40 columns of
+/// the `mobile` viewport, and a probe that `n` and `p` step through one sample at a time with
+/// the size it should measure.
 ///
 /// The demo shows measurement and placement only, with no wrapping, truncation, or styled runs.
 /// `q` quits.
@@ -29,6 +31,8 @@ final class TextDemo: Demo {
     Sample(name: "ascii", text: "Hello", measures: "5x1"),
     Sample(name: "wide", text: "東京", measures: "4x1"),
     Sample(name: "emoji", text: "👩🏽‍💻", measures: "2x1"),
+    Sample(name: "flag", text: "🇯🇵", measures: "2x1"),
+    Sample(name: "heart", text: "❤️", measures: "2x1"),
     Sample(name: "combining", text: "e\u{0301}", measures: "1x1"),
     Sample(name: "halfwidth", text: "ｱｲｳ", measures: "3x1"),
     Sample(name: "lines", text: "release\nnotes", measures: "7x2"),
@@ -54,7 +58,7 @@ final class TextDemo: Demo {
       Divider()
       row("ascii", "Hello, Tessera")
       row("wide", "東京 中文 한글")
-      row("emoji", "👩🏽‍💻 🧑🏿‍🚀 🇯🇵")
+      row("emoji", "👩🏽‍💻|🧑🏿‍🚀|🇯🇵|❤️|")
       row("marks", "Ti\u{0065}\u{0302}\u{0301}ng Vi\u{0065}\u{0302}\u{0323}t")
       row("lines", "first source line\nsecond source line")
       row("empty", "")
@@ -64,7 +68,10 @@ final class TextDemo: Demo {
       Text("Minh: Ti\u{0065}\u{0302}\u{0301}ng Vi\u{0065}\u{0302}\u{0323}t — cảm ơn!")
       Text("Bo 🧑🏿‍🚀: https://tessera.dev/labs")
       Divider()
-      Text(sample.text).frame(height: 2)
+      HStack(spacing: 0) {
+        Text(sample.text).frame(height: 2)
+        Text("|")
+      }
       Text("\(sample.name): measures \(sample.measures)")
       Text(Self.ruler)
       Text("n next   p previous   q quit")

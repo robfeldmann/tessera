@@ -95,13 +95,14 @@ struct PrimitiveDemoTests {
       expectNoDifference(
         wide?.frame, Projection.Box(column: 9, row: 3, columns: 14, rows: 1))
       #expect(host.screenRows[3] == "wide     東京 中文 한글")
+      #expect(host.screenRows[4] == "emoji    👩🏽‍💻|🧑🏿‍🚀|🇯🇵|❤️|")
       var probes: [[Int]] = []
-      for _ in ["wide", "emoji", "combining", "halfwidth"] {
+      for _ in ["wide", "emoji", "flag", "heart", "combining", "halfwidth"] {
         try await host.send(key("n"))
         let probe = host.projection.nodes.filter { $0.layout == "_FrameLayout" }[6]
         probes.append([probe.frame.columns, probe.frame.rows])
       }
-      expectNoDifference(probes, [[4, 2], [2, 2], [1, 2], [3, 2]])
+      expectNoDifference(probes, [[4, 2], [2, 2], [2, 2], [2, 2], [1, 2], [3, 2]])
     }
   }
 
