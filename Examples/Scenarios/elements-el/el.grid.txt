@@ -1,0 +1,54 @@
+── chars ──
+elements · El · page 9 of 9
+Layout Text Data Lists Motion Input Chrome Work [El]
+────────────────────────────────────────────────────────────────────────────────
+el/tags
+┌╌ el · div ╌╌╌╌╌╌╌╌╌╌┐
+╎┌╌ el · div ╌┐       ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
+╎┌╌ el · div ╌╌╌╌┐    ╎
+╎╎┌╌ el · span ╌┐╎    ╎
+╎╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎    ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
+╎┌╌ el · p ╌┐         ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘         ╎
+╎┌╌ el · section ╌┐   ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
+╎┌╌ el · header ╌┐    ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
+╎┌╌ el · footer ╌┐    ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
+╎┌╌ el · nav ╌┐       ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
+╎┌╌ el · aside ╌┐     ╎
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAA
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
