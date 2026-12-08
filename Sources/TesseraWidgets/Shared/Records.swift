@@ -1,15 +1,15 @@
 import TesseraCore
 
 /// A small labeled chip: its text, its tone, and its tooltip.
-package struct Chip: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct Chip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   /// The chip's text.
-  package var text: String
+  public var text: String
   /// Its tone.
-  package var tone: Tone?
+  public var tone: Tone?
   /// Its tooltip.
-  package var help: String?
+  public var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["text": .string(text)]
@@ -19,7 +19,7 @@ package struct Chip: Hashable, PropValue, Sendable {
   }
 
   /// A chip reading `text` in `tone`, with `help` as its tooltip.
-  package init(_ text: String, tone: Tone? = nil, help: String? = nil) {
+  public init(_ text: String, tone: Tone? = nil, help: String? = nil) {
     self.text = text
     self.tone = tone
     self.help = help
@@ -27,15 +27,15 @@ package struct Chip: Hashable, PropValue, Sendable {
 }
 
 /// An icon button that runs an act.
-package struct IconAct: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct IconAct: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   /// The act a click runs.
-  package var act: Act
+  public var act: Act
   /// Its icon.
-  package var icon: IconName?
+  public var icon: IconName?
   /// Its tooltip and accessible name.
-  package var help: String?
+  public var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["act": act.descriptionValue]
@@ -45,7 +45,7 @@ package struct IconAct: Hashable, PropValue, Sendable {
   }
 
   /// A button running `act`, drawn as `icon`, with `help` as its tooltip.
-  package init(_ act: Act, icon: IconName? = nil, help: String? = nil) {
+  public init(_ act: Act, icon: IconName? = nil, help: String? = nil) {
     self.act = act
     self.icon = icon
     self.help = help
@@ -53,17 +53,17 @@ package struct IconAct: Hashable, PropValue, Sendable {
 }
 
 /// One stacked part of a meter.
-package struct MeterPart: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct MeterPart: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   /// The part's value.
-  package var value: Double
+  public var value: Double
   /// The style token it is filled with.
-  package var token: SpanToken?
+  public var token: SpanToken?
   /// Its name in the tooltip.
   package var label: String?
   /// Whether it is striped.
-  package var hatch: Bool
+  public var hatch: Bool
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["value": .number(value)]
@@ -76,7 +76,7 @@ package struct MeterPart: Hashable, PropValue, Sendable {
   }
 
   /// A part of `value` filled with `token`, named `label`, striped when `hatch` is true.
-  package init(
+  public init(
     _ value: Double,
     token: SpanToken? = nil,
     label: String? = nil,
@@ -90,13 +90,13 @@ package struct MeterPart: Hashable, PropValue, Sendable {
 }
 
 /// A meter's warning and danger levels.
-package struct Thresholds: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct Thresholds: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   /// The warning level.
-  package var warn: Double?
+  public var warn: Double?
   /// The danger level.
-  package var bad: Double?
+  public var bad: Double?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]
@@ -106,7 +106,7 @@ package struct Thresholds: Hashable, PropValue, Sendable {
   }
 
   /// Levels warning at `warn` and bad at `bad`.
-  package init(warn: Double? = nil, bad: Double? = nil) {
+  public init(warn: Double? = nil, bad: Double? = nil) {
     self.warn = warn
     self.bad = bad
   }

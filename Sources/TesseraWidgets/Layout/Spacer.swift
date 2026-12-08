@@ -3,7 +3,7 @@ import TesseraCore
 /// A fixed block of vertical space (`spacer`).
 ///
 /// For space that grows, a stack's flexible spacer is the view to use.
-package struct Spacer: KindView {
+@_spi(Kinds) public struct Spacer: KindView {
   package static var role: String { "spacer" }
 
   package static var cells: KindCells { .fallback }
@@ -13,19 +13,19 @@ package struct Spacer: KindView {
   }
 
   /// The spacer's height; `nil` leaves it to the surface.
-  package var size: Spacing?
+  public var size: Spacing?
 
-  package var body: some View {
+  public var body: some View {
     FallbackBox(Self.role) {
       EmptyView()
     }
   }
 
   /// A spacer the surface's own height.
-  package init() {}
+  public init() {}
 
   /// A spacer `size` tall.
-  package init(_ size: Spacing) {
+  public init(_ size: Spacing) {
     self.size = size
   }
 }

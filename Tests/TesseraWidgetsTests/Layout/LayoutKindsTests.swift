@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text

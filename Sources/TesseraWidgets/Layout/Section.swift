@@ -4,7 +4,7 @@ import TesseraCore
 /// (`section`).
 ///
 /// The head is text, or a view in the `head` slot.
-package struct Section<Content: View, Head: View>: KindView {
+@_spi(Kinds) public struct Section<Content: View, Head: View>: KindView {
   package static var role: String { "section" }
 
   package static var cells: KindCells { .fallback }
@@ -18,18 +18,18 @@ package struct Section<Content: View, Head: View>: KindView {
   }
 
   /// The head's text, when the head is not a view.
-  package var head: Spans?
+  public var head: Spans?
   /// Whether the head folds the section.
-  package var isCollapsible = false
+  public var isCollapsible = false
   /// Whether the section starts folded.
-  package var isCollapsed = false
+  public var isCollapsed = false
 
   private let content: Content
   private let header: Head
 
   package var label: String? { head?.plainText }
 
-  package var body: some View {
+  public var body: some View {
     FallbackBox(Self.role, title: label) {
       Slot("head", header)
       Slot(content)
@@ -37,25 +37,25 @@ package struct Section<Content: View, Head: View>: KindView {
   }
 
   /// A section whose head holds `header`, holding `content`.
-  package init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head) {
+  public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head) {
     self.content = content()
     self.header = header()
   }
 
   /// This section with a head that folds it.
-  package func collapsible(_ collapsible: Bool = true) -> Self {
+  public func collapsible(_ collapsible: Bool = true) -> Self {
     setting(\.isCollapsible, collapsible)
   }
 
   /// This section starting folded, when it is collapsible.
-  package func collapsed(_ collapsed: Bool = true) -> Self {
+  public func collapsed(_ collapsed: Bool = true) -> Self {
     setting(\.isCollapsed, collapsed)
   }
 }
 
 extension Section where Head == EmptyView {
   /// A section headed `head`, holding `content`.
-  package init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) {
+  public init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) {
     self.init(content: content) {}
     self.head = head.spans
   }

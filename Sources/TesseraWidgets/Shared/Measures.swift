@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// A size bound, such as a minimum width or a height.
-package enum Extent: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum Extent: Hashable, PropValue, Sendable {
   /// This many columns.
   case characters(Int)
   /// This fraction of the parent, between 0 and 1.
@@ -20,7 +20,7 @@ package enum Extent: Hashable, PropValue, Sendable {
 }
 
 /// The size a node starts from in its parent's main axis before space is shared out.
-package enum Basis: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum Basis: Hashable, PropValue, Sendable {
   /// The node's own size, without shrinking.
   case content
   /// This fraction of the parent, between 0 and 1.

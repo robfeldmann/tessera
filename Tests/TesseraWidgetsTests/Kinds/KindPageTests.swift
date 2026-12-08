@@ -1,6 +1,6 @@
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// The most kinds that may draw the fallback box: every kind of the reference. A kind that
 /// gains a drawing of its own lowers it.

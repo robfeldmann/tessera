@@ -127,7 +127,7 @@ final class StackApp: Application {
       }
       HStack(spacing: 0) {
         Text("left")
-        TesseraLayout.Spacer()
+        Spacer()
         Text("right")
       }
       Divider()
@@ -160,7 +160,7 @@ final class GreedyApp: Application {
   var body: some View {
     VStack(spacing: 0) {
       Text("Greedy")
-      TesseraLayout.Spacer()
+      Spacer()
       Text("footer")
     }
   }

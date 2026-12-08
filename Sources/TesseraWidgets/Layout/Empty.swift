@@ -2,7 +2,7 @@ import TesseraCore
 
 /// What a pane, a card, a list, or a drop target shows when it has nothing yet (`empty`):
 /// an icon, a title, one muted line, and the actions that fill it.
-package struct Empty<Content: View>: KindView {
+@_spi(Kinds) public struct Empty<Content: View>: KindView {
   package static var role: String { "empty" }
 
   package static var cells: KindCells { .fallback }
@@ -19,23 +19,23 @@ package struct Empty<Content: View>: KindView {
   }
 
   /// The empty state's look.
-  package var variant: EmptyVariant?
+  public var variant: EmptyVariant?
   /// Its icon.
-  package var icon: IconName?
+  public var icon: IconName?
   /// Its title.
-  package var title: Spans?
+  public var title: Spans?
   /// The muted line under the title.
-  package var text: Spans?
+  public var text: Spans?
   /// Whether an inline empty state is drawn in a hairline card.
-  package var isFramed = false
+  public var isFramed = false
   /// Whether a drag is over a drop zone.
-  package var isOver = false
+  public var isOver = false
 
   private let content: Content
 
   package var label: String? { title?.plainText }
 
-  package var body: some View {
+  public var body: some View {
     FallbackBox(Self.role, title: label) {
       Slot(content)
     }
@@ -43,7 +43,7 @@ package struct Empty<Content: View>: KindView {
 
   /// An empty state titled `title` after `icon`, with the muted line `text` and the
   /// actions `content`.
-  package init(
+  public init(
     _ title: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
     text: (any SpansConvertible)? = nil,
@@ -56,24 +56,24 @@ package struct Empty<Content: View>: KindView {
   }
 
   /// This empty state's look.
-  package func variant(_ variant: EmptyVariant) -> Self {
+  public func variant(_ variant: EmptyVariant) -> Self {
     setting(\.variant, variant)
   }
 
   /// This inline empty state drawn in a hairline card.
-  package func framed(_ framed: Bool = true) -> Self {
+  public func framed(_ framed: Bool = true) -> Self {
     setting(\.isFramed, framed)
   }
 
   /// This drop zone lit while a drag is over it.
-  package func over(_ over: Bool = true) -> Self {
+  public func over(_ over: Bool = true) -> Self {
     setting(\.isOver, over)
   }
 }
 
 extension Empty where Content == EmptyView {
   /// An empty state titled `title` after `icon`, with the muted line `text` and no actions.
-  package init(
+  public init(
     _ title: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
     text: (any SpansConvertible)? = nil

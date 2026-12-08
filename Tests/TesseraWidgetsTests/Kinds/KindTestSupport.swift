@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// One kind of a reference page as its page lists it: its props with the value kinds each
 /// takes, its named slots, and the common props its table repeats.
