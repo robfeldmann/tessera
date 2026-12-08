@@ -2,24 +2,36 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// The layout `Row` and `Col` share: `content` along `axis`, laid out through
-/// `HStack`/`VStack`, or `Flex` when it wraps.
+/// The layout `Row` and `Col` share: `content` along `axis` as the reference's flex row or
+/// column lays it out, or `Flex` when a row wraps.
 ///
+/// - Each child takes the size it would take alone along the axis, or its `basis` when
+///   that is a fraction of the stack. When there is room to spare, a child with `grow`
+///   takes its share of it, by its `grow` against its siblings'. When the children do not
+///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room,
+///   the largest first down to one common size, none below the size it takes when offered
+///   none; the others keep theirs. What still does not fit is cut at each child's edge.
+/// - A child that shows nothing and does not grow, such as an empty `Row {}`, takes no
+///   room and no gap.
 /// - The gap between children is `spacing`'s cells along the axis, none when `nil`. A
 ///   wrapped line's gap is `spacing`'s cells across it.
 /// - `alignment` places a child across the axis. A row's `nil` is the center, a column's
-///   the leading edge. A terminal has no baseline below the first line of text and the
-///   stacks cannot stretch a child, so `baseline` and `stretch` take the start.
-/// - `justification` `.end` packs a row's children against its end, and `.between` puts
-///   the free space between them, the first at the start and the last at the end. `nil`
-///   packs them at the start. A justified row fills the width it is offered, so there is
-///   free space to share. A column's justification takes effect only once something gives
-///   it a height, as in the reference, and no prop does yet, so a justified column takes
-///   its content's height and draws as a plain one.
+///   the leading edge. `stretch` offers each child the stack's whole cross extent, at the
+///   start. A row of cells has no baseline below the first line of text, so `baseline`
+///   takes the start.
+/// - `justification` `.end` packs the children against the stack's end, and `.between`
+///   puts the free space between them, the first at the start and the last at the end.
+///   `nil` packs them at the start. A row fills the width it is offered when it is
+///   justified or a child grows, so there is free space to share. A column takes its
+///   content's height unless it is given one, by its own least height, by its `grow`
+///   inside a column given a height, or by a row that stretches it; then it takes that
+///   height, its growing children share what its children leave, and the rest is spread
+///   by its justification. A column given no height has no room to spare, so its
+///   children do not grow.
 /// - `wraps` flows a row's children onto more lines, each as long as the space allows. A
 ///   wrapping row packs each line at its start whatever its justification, as `Flex` has
-///   no free space to share out. A column ignores `wraps`: the reference styles it on
-///   rows only.
+///   no free space to share out, and its children's `grow`, `shrink` and `basis` do not
+///   lay out. A column ignores `wraps`: the reference styles it on rows only.
 ///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
 /// kind's own, whichever of these lays them out.
@@ -32,47 +44,18 @@ package struct KindStack<Content: View>: View {
   private let content: Content
 
   package var body: some View {
-    if wraps && axis == .horizontal {
-      _Contained {
-        Flex(
-          axis,
-          spacing: gap(along: axis),
-          alignment: crossAlignment,
-          wrap: .wrap(lineSpacing: gap(along: crossAxis))
-        ) {
-          content
-        }
-      }
-    } else if let distribution {
-      _SpreadLayout(
-        gap: gap(along: axis),
-        alignment: crossAlignment,
-        distribution: distribution
-      ) {
-        content
-      }
-    } else {
-      stack(spacing: gap(along: axis)) {
-        content
-      }
+    EnvironmentReader { environment in
+      stack(given: environment)
+        .environment(\.kindStackContext, context)
     }
   }
 
-  /// How a justified row shares out free space, `nil` when it packs at the start and for a
-  /// column, which takes only its content's height.
-  private var distribution: _SpreadLayout.Distribution? {
-    guard axis == .horizontal else {
-      return nil
+  /// What the stack tells the children it holds of how it lays them out.
+  private var context: KindStackContext {
+    switch axis {
+    case .horizontal: .row(stretches: alignment == .stretch)
+    case .vertical: .column
     }
-    return switch justification {
-    case .between: .between
-    case .end: .end
-    case nil: nil
-    }
-  }
-
-  private var crossAxis: Axis {
-    axis == .horizontal ? .vertical : .horizontal
   }
 
   /// Where a child sits across the axis.
@@ -85,20 +68,8 @@ package struct KindStack<Content: View>: View {
     }
   }
 
-  private var verticalAlignment: VerticalAlignment {
-    switch crossAlignment {
-    case .center: .center
-    case .end: .bottom
-    case .start: .top
-    }
-  }
-
-  private var horizontalAlignment: HorizontalAlignment {
-    switch crossAlignment {
-    case .center: .center
-    case .end: .trailing
-    case .start: .leading
-    }
+  private var crossAxis: Axis {
+    axis == .horizontal ? .vertical : .horizontal
   }
 
   /// A stack along `axis` of `content`, `alignment` across it.
@@ -118,117 +89,289 @@ package struct KindStack<Content: View>: View {
     self.content = content
   }
 
+  @ViewBuilder
+  private func stack(given environment: EnvironmentValues) -> some View {
+    if wraps && axis == .horizontal {
+      _Contained {
+        Flex(
+          axis,
+          spacing: gap(along: axis),
+          alignment: crossAlignment,
+          wrap: .wrap(lineSpacing: gap(along: crossAxis))
+        ) {
+          content
+        }
+      }
+    } else {
+      _LineLayout(
+        axis: axis,
+        gap: gap(along: axis),
+        alignment: crossAlignment,
+        stretches: alignment == .stretch,
+        justification: justification,
+        fill: fill(given: environment)
+      ) {
+        content
+      }
+    }
+  }
+
+  /// The extent the stack takes along its axis. A column given a height takes it: the
+  /// height it is offered when it grows in a column or a row stretches it, and at least
+  /// its own least height. A row fills the width it is offered by its own rule.
+  private func fill(given environment: EnvironmentValues) -> _LineLayout.Fill {
+    guard axis == .vertical else {
+      return .content
+    }
+    let props = environment.commonProps
+    switch environment.kindStackContext {
+    case .column where (props.grow ?? 0) > 0, .row(stretches: true):
+      return .offered
+    case .column, .row, nil:
+      return props.minHeight.map(_LineLayout.Fill.least) ?? .content
+    }
+  }
+
   private func gap(along axis: Axis) -> Int {
     (spacing ?? Spacing.none).cells(along: axis)
   }
+}
 
-  @ViewBuilder
-  private func stack<Children: View>(
-    spacing: Int,
-    @ViewBuilder content: () -> Children
-  ) -> some View {
-    switch axis {
-    case .horizontal:
-      HStack(alignment: verticalAlignment, spacing: spacing, content: content)
-    case .vertical:
-      VStack(alignment: horizontalAlignment, spacing: spacing, content: content)
-    }
+/// How the row or the column nearest above a view lays it out.
+enum KindStackContext: Hashable {
+  /// The view is in a column.
+  case column
+  /// The view is in a row, which offers it the row's height when it `stretches`.
+  case row(stretches: Bool)
+}
+
+private enum KindStackContextKey: EnvironmentKey {
+  static let defaultValue: KindStackContext? = nil
+}
+
+extension EnvironmentValues {
+  /// How the row or the column nearest above the view lays it out, `nil` outside one.
+  fileprivate var kindStackContext: KindStackContext? {
+    get { self[KindStackContextKey.self] }
+    set { self[KindStackContextKey.self] = newValue }
   }
 }
 
-/// Lays children out in a row with the free space shared out between them, the first at
-/// the start and the last at the end, or all of it before the first child. A stack's
-/// flexible space cannot sit between children the node tree must keep as the kind's own.
-///
-/// It fills the width it is proposed, so there is free space to share, and reports at
-/// least its children's compressed width, as `HStack` does. Children that do not fit
-/// compress as a `Flex` line does, and none grows past its ideal size. With `between`, a
-/// single child is at the start.
-private struct _SpreadLayout: Equatable, Layout {
-  /// Where the free space goes.
-  enum Distribution: Equatable {
-    /// Between the children.
-    case between
-    /// Before the first child.
-    case end
+/// How a child of a row or a column shares its space, as its `grow`, `shrink` and `basis`
+/// props set it.
+struct KindFlex: Equatable, LayoutValueKey {
+  static let defaultValue = Self()
+
+  /// The shares of the free space the child takes.
+  var grow: Double = 0
+  /// Whether the child gives up room when the children do not fit: it does unless this is
+  /// 0 or its basis is its content.
+  var shrink: Double = 1
+  /// The size the child starts from before it grows or shrinks.
+  var basis: Basis?
+
+  /// Whether the child gives up room when the children do not fit.
+  var shrinks: Bool {
+    shrink > 0 && basis != .content
   }
 
+  /// The child's start size along a stack whose extent is `extent`: its basis's fraction
+  /// of `extent`, or `ideal`, its own.
+  func start(ideal: Int, in extent: Int?) -> Int {
+    guard case .fraction(let fraction) = basis, let extent else {
+      return ideal
+    }
+    return Int((min(max(fraction, 0), 1) * Double(extent)).rounded(.down))
+  }
+}
+
+/// Divides `spare` cells among `weights` in proportion, the cells left by rounding down
+/// one each to the first weighted entries.
+private func shares(of spare: Int, by weights: [Double]) -> [Int] {
+  let total = weights.reduce(0, +)
+  guard spare > 0, total > 0 else {
+    return weights.map { _ in 0 }
+  }
+  var shares = weights.map { Int((Double(spare) * $0 / total).rounded(.down)) }
+  var left = spare - shares.reduce(0, +)
+  for index in shares.indices where left > 0 && weights[index] > 0 {
+    shares[index] += 1
+    left -= 1
+  }
+  return shares
+}
+
+/// Lays children out along one axis as a flex row or column does; ``KindStack`` says how.
+private struct _LineLayout: Equatable, Layout {
+  /// The extent the stack takes along its axis.
+  enum Fill: Equatable {
+    /// Its children's, or the extent it is offered when it is justified or a child grows.
+    case content
+    /// The extent it is offered.
+    case offered
+    /// Its children's, and at least this.
+    case least(Extent)
+  }
+
+  /// The children's extents along the axis and the stack's.
+  private struct Plan {
+    /// Whether each child shows anything; one that does not takes no room and no gap.
+    var shown: [Bool]
+    var allocations: [Int]
+    /// The children's extents and the gaps between them.
+    var used: Int
+    /// The stack's extent along the axis.
+    var extent: Int
+  }
+
+  let axis: Axis
   let gap: Int
   let alignment: FlexAlignment
-  let distribution: Distribution
+  let stretches: Bool
+  let justification: Justification?
+  let fill: Fill
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.isEmpty == false else {
-      return TerminalSize(columns: 0, rows: 0)
+    let plan = plan(proposal, subviews: subviews)
+    // A stretching stack is as thick as its children are offered nothing across, so a
+    // child that fills what it is offered takes the stack's extent, not the space around.
+    let offeredCross = crossOf(proposal)
+    var cross = 0
+    for index in subviews.indices where plan.shown[index] {
+      let size = subviews[index].sizeThatFits(
+        sized(main: plan.allocations[index], cross: stretches ? nil : offeredCross))
+      cross = max(cross, crossOf(size))
     }
-    let result = resolve(proposal, subviews: subviews)
-    var rows = 0
-    for (index, subview) in subviews.enumerated() {
-      let size = subview.sizeThatFits(
-        ProposedSize(width: result.allocations[index], height: proposal.height))
-      rows = max(rows, size.rows)
+    if stretches, let offeredCross {
+      cross = min(cross, offeredCross)
     }
-    return TerminalSize(
-      columns: proposal.width.map { max($0, result.total) } ?? result.total,
-      rows: rows
-    )
+    return sized(main: plan.extent, cross: cross)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.isEmpty == false else {
-      return
-    }
-    let result = resolve(proposal, subviews: subviews)
-    let freeSpace = max(bounds.size.columns - result.total, 0)
-    let betweenCount = subviews.count - 1
-    var consumed = 0
-    for (index, subview) in subviews.enumerated() {
-      let allocation = result.allocations[index]
-      let childProposal = ProposedSize(width: allocation, height: proposal.height)
-      let measured = subview.sizeThatFits(childProposal).rows
+    let plan = plan(proposal, subviews: subviews)
+    let count = plan.shown.count { $0 }
+    let spare = max(mainOf(bounds.size) - plan.used, 0)
+    let crossExtent = crossOf(bounds.size)
+    let crossProposal = stretches ? crossExtent : crossOf(proposal)
+    var main = 0
+    var placed = 0
+    for index in subviews.indices {
+      let allocation = plan.allocations[index]
       let extra =
-        switch distribution {
-        case .between: betweenCount > 0 ? freeSpace * index / betweenCount : 0
-        case .end: freeSpace
+        switch justification {
+        case .between: count > 1 ? spare * placed / (count - 1) : 0
+        case .end: spare
+        case nil: 0
         }
-      let column = bounds.origin.column + consumed + gap * index + extra
-      let row = bounds.origin.row + offset(slack: max(bounds.size.rows - measured, 0))
-      subview.place(
-        at: TerminalPosition(column: column, row: row),
+      let childProposal = sized(main: allocation, cross: crossProposal)
+      let size = subviews[index].sizeThatFits(childProposal)
+      let crossOffset = stretches ? 0 : offset(slack: max(crossExtent - crossOf(size), 0))
+      let origin = position(main: main + extra, cross: crossOffset, in: bounds)
+      subviews[index].place(
+        at: origin,
         proposal: childProposal,
         clip: Rect(
-          origin: TerminalPosition(column: column, row: bounds.origin.row),
-          size: TerminalSize(columns: allocation, rows: bounds.size.rows)
+          origin: position(main: main + extra, cross: 0, in: bounds),
+          size: sized(main: allocation, cross: crossExtent)
         )
       )
-      consumed += allocation
+      if plan.shown[index] {
+        main += allocation + gap
+        placed += 1
+      }
     }
   }
 
-  /// The columns each child takes, and the width they and their gaps take together.
-  private func resolve(
-    _ proposal: ProposedSize,
-    subviews: Subviews
-  ) -> (allocations: [Int], total: Int) {
-    let items = subviews.map { subview in
-      let ideal = subview.sizeThatFits(ProposedSize(width: nil, height: proposal.height))
-        .columns
-      let minimum = subview.sizeThatFits(ProposedSize(width: 0, height: proposal.height))
-        .columns
-      return _FlexResolverItem.range(
-        minimum: min(minimum, ideal),
-        ideal: ideal,
-        maximum: ideal,
-        priority: subview.priority
+  private func plan(_ proposal: ProposedSize, subviews: Subviews) -> Plan {
+    let offered = mainOf(proposal)
+    let cross = crossOf(proposal)
+    let flexes = subviews.map { $0[KindFlex.self] }
+    let ideals = subviews.map { $0.sizeThatFits(sized(main: nil, cross: cross)) }
+    let empty = TerminalSize(columns: 0, rows: 0)
+    let shown = subviews.indices.map { index in
+      flexes[index].grow > 0 || ideals[index] != empty
+        || subviews[index].sizeThatFits(sized(main: offered, cross: cross)) != empty
+    }
+    let shownIndices = subviews.indices.filter { shown[$0] }
+    let gaps = gap * max(shownIndices.count - 1, 0)
+    var allocations = subviews.indices.map { index in
+      shown[index] ? flexes[index].start(ideal: mainOf(ideals[index]), in: offered) : 0
+    }
+    // A row grows its children into the width it is offered; a column, only into a
+    // height it is given, as a flex column of content height has no free space.
+    let room: Int? =
+      switch fill {
+      case .content: axis == .horizontal ? offered : nil
+      case .offered: offered
+      case .least(let least): least.cells(of: offered)
+      }
+    let used = allocations.reduce(0, +)
+    if let room, used <= max(room - gaps, 0) {
+      let grown = shares(of: room - gaps - used, by: flexes.map { max($0.grow, 0) })
+      for index in shownIndices {
+        allocations[index] += grown[index]
+      }
+    } else if let offered, used > max(offered - gaps, 0) {
+      let minimums = subviews.map {
+        mainOf($0.sizeThatFits(sized(main: 0, cross: cross)))
+      }
+      shrink(
+        &allocations,
+        to: max(offered - gaps, 0),
+        shrinking: shownIndices.filter { flexes[$0].shrinks },
+        minimums: minimums
       )
     }
-    let gaps = gap * max(subviews.count - 1, 0)
-    let resolution = _FlexResolver.resolve(
-      available: proposal.width.map { max($0 - gaps, 0) },
-      spacing: gap,
-      items: items
-    )
-    return (resolution.allocations, resolution.total)
+    let total = allocations.reduce(0, +) + gaps
+    let grows = shownIndices.contains { flexes[$0].grow > 0 }
+    var extent = total
+    switch fill {
+    case .content where axis == .horizontal && (justification != nil || grows),
+      .offered:
+      extent = max(total, offered ?? total)
+    case .least(let least):
+      extent = max(total, least.cells(of: offered) ?? total)
+    case .content:
+      break
+    }
+    return Plan(shown: shown, allocations: allocations, used: total, extent: extent)
+  }
+
+  /// Cuts the `shrinking` children of `allocations` to one common extent, each kept at
+  /// least at its entry in `minimums` and at most at its own, so the allocations fit
+  /// `available` where the minimums allow.
+  private func shrink(
+    _ allocations: inout [Int],
+    to available: Int,
+    shrinking: [Int],
+    minimums: [Int]
+  ) {
+    let kept = allocations.indices.filter { !shrinking.contains($0) }
+    let target = available - kept.reduce(0) { $0 + allocations[$1] }
+    let starts = allocations
+    let floors = allocations.indices.map { min(minimums[$0], starts[$0]) }
+    func total(_ cap: Int) -> Int {
+      shrinking.reduce(0) { $0 + min(starts[$1], max(floors[$1], cap)) }
+    }
+    var low = 0
+    var high = shrinking.map { starts[$0] }.max() ?? 0
+    while low < high {
+      let middle = (low + high + 1) / 2
+      if total(middle) <= target {
+        low = middle
+      } else {
+        high = middle - 1
+      }
+    }
+    var left = max(target - total(low), 0)
+    for index in shrinking {
+      allocations[index] = min(starts[index], max(floors[index], low))
+      if left > 0, allocations[index] == low, starts[index] > low {
+        allocations[index] += 1
+        left -= 1
+      }
+    }
   }
 
   private func offset(slack: Int) -> Int {
@@ -237,6 +380,42 @@ private struct _SpreadLayout: Equatable, Layout {
     case .end: slack
     case .start: 0
     }
+  }
+
+  private func mainOf(_ proposal: ProposedSize) -> Int? {
+    axis == .horizontal ? proposal.width : proposal.height
+  }
+
+  private func crossOf(_ proposal: ProposedSize) -> Int? {
+    axis == .horizontal ? proposal.height : proposal.width
+  }
+
+  private func mainOf(_ size: TerminalSize) -> Int {
+    axis == .horizontal ? size.columns : size.rows
+  }
+
+  private func crossOf(_ size: TerminalSize) -> Int {
+    axis == .horizontal ? size.rows : size.columns
+  }
+
+  private func sized(main: Int?, cross: Int?) -> ProposedSize {
+    axis == .horizontal
+      ? ProposedSize(width: main, height: cross)
+      : ProposedSize(width: cross, height: main)
+  }
+
+  private func sized(main: Int, cross: Int) -> TerminalSize {
+    axis == .horizontal
+      ? TerminalSize(columns: main, rows: cross)
+      : TerminalSize(columns: cross, rows: main)
+  }
+
+  private func position(main: Int, cross: Int, in bounds: Rect) -> TerminalPosition {
+    axis == .horizontal
+      ? TerminalPosition(
+        column: bounds.origin.column + main, row: bounds.origin.row + cross)
+      : TerminalPosition(
+        column: bounds.origin.column + cross, row: bounds.origin.row + main)
   }
 }
 

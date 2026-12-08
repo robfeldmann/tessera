@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalCore
 
 /// The props every kind takes, as the modifiers above a view set them: a style role, a
 /// tone, a mark, a tooltip, an accessible name, a link, and how the view shares the space
@@ -74,10 +75,45 @@ extension EnvironmentValues {
   }
 }
 
+/// The props a run of modifiers set for the view they hold, read from the run itself, the
+/// nearest one winning, where the environment carries them only to the views below it.
+private struct _ChainedProps {
+  /// The props the run sets.
+  var props = CommonProps()
+  /// The props a modifier of the run set, each to its value or back to none.
+  private var setKeyPaths: Set<AnyKeyPath> = []
+
+  /// Sets the prop at `keyPath` to `value`, unless a nearer modifier set it.
+  mutating func set<Value>(
+    _ keyPath: WritableKeyPath<CommonProps, Value?>, to value: Value?
+  ) {
+    guard setKeyPaths.insert(keyPath).inserted else {
+      return
+    }
+    props[keyPath: keyPath] = value
+  }
+}
+
+/// A modifier that sets props of ``CommonProps`` for the view it holds.
+private protocol _CommonPropsLink {
+  /// The props this modifier and the run of them directly below it set.
+  var chainedProps: _ChainedProps { get }
+}
+
+extension View {
+  /// The props the run of modifiers that is this view sets, none when it is not one.
+  fileprivate var chainedProps: _ChainedProps {
+    (self as? any _CommonPropsLink)?.chainedProps ?? _ChainedProps()
+  }
+}
+
 /// Sets one prop of ``CommonProps`` for the view it holds: to `value`, or, when `value` is
 /// `nil`, back to none unless the modifier leaves an unset prop as it was.
+///
+/// It also gives the row or the column the view is in the view's `grow`, `shrink` and
+/// `basis`, as the run of modifiers directly around the view sets them.
 private struct _CommonPropsModifier<Content: View, Value: Hashable>:
-  View, _EquatableEnvironmentModifier
+  View, _CommonPropsLink, _EquatableEnvironmentModifier, _LayoutValueProvider
 {
   typealias Body = Never
 
@@ -88,6 +124,24 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   var environmentOverrideKeyPath: AnyKeyPath {
     keyPath
+  }
+
+  var chainedProps: _ChainedProps {
+    var chained = content.chainedProps
+    if value != nil || !keepsUnset {
+      chained.set(keyPath, to: value)
+    }
+    return chained
+  }
+
+  /// The view's share of its row's or column's space, `nil` when the run of modifiers
+  /// sets none of `grow`, `shrink` and `basis`.
+  private var flex: KindFlex? {
+    let props = chainedProps.props
+    guard props.grow != nil || props.shrink != nil || props.basis != nil else {
+      return nil
+    }
+    return KindFlex(grow: props.grow ?? 0, shrink: props.shrink ?? 1, basis: props.basis)
   }
 
   func _hasSameEnvironmentOverride(as other: any _EquatableEnvironmentModifier) -> Bool {
@@ -152,10 +206,21 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
       )
     )
   }
+
+  func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(KindFlex.self) ? flex : nil
+  }
+
+  func _hasSameLayoutValues(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return flex == other.flex
+  }
 }
 
 extension View {
-  private func setting<Value: Hashable>(
+  fileprivate func setting<Value: Hashable>(
     _ keyPath: WritableKeyPath<CommonProps, Value?>,
     _ value: Value?,
     keepsUnset: Bool = false
@@ -224,8 +289,12 @@ extension View {
     setting(\.basis, basis)
   }
 
-  /// This view's least and greatest sizes; a greatest height also clips it. A bound not
-  /// given is left as it was.
+  /// This view's least and greatest sizes; a greatest size also clips it. A bound not
+  /// given is left as it was. The view lays out within the bounds at its top leading
+  /// corner, and the nearest `frame` that sets a bound wins, as for the node's props.
+  ///
+  /// The bounds are ``Extent`` values, so a call such as `.frame(maxWidth: .lines(4))`
+  /// takes this frame where Tessera's takes counts of cells.
   @_spi(Kinds)
   public func frame(
     minWidth: Extent? = nil,
@@ -233,9 +302,150 @@ extension View {
     maxWidth: Extent? = nil,
     maxHeight: Extent? = nil
   ) -> some View {
-    setting(\.minWidth, minWidth, keepsUnset: true)
-      .setting(\.minHeight, minHeight, keepsUnset: true)
-      .setting(\.maxWidth, maxWidth, keepsUnset: true)
-      .setting(\.maxHeight, maxHeight, keepsUnset: true)
+    _KindFrame(
+      content: self,
+      minWidth: minWidth,
+      minHeight: minHeight,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight
+    )
+  }
+}
+
+extension Extent {
+  /// The cells this extent comes to in a parent `offered` cells long, `nil` for a fraction
+  /// of a parent that offers no length.
+  func cells(of offered: Int?) -> Int? {
+    switch self {
+    case .characters(let count), .lines(let count):
+      max(count, 0)
+    case .fraction(let fraction):
+      offered.map { Int((min(max(fraction, 0), 1) * Double($0)).rounded(.down)) }
+    }
+  }
+}
+
+/// Lays the view it holds out within least and greatest sizes, and sets them as its props.
+///
+/// The view is offered at most the greatest size, takes at least the least one, and is
+/// clipped to the frame. A bound a nearer `frame` sets is that frame's alone, so the bounds
+/// laid out are the ones described. The walk passes through the frame to the view.
+private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable,
+  _LayoutView
+{
+  typealias Body = Never
+
+  let content: Content
+  let minWidth: Extent?
+  let minHeight: Extent?
+  let maxWidth: Extent?
+  let maxHeight: Extent?
+
+  var _descriptionWalkTreatment: _DescriptionWalkTreatment {
+    .passThrough
+  }
+
+  var chainedProps: _ChainedProps {
+    var chained = content.chainedProps
+    for (keyPath, value) in bounds where value != nil {
+      chained.set(keyPath, to: value)
+    }
+    return chained
+  }
+
+  /// Each bound with where it goes among the props.
+  private var bounds: [(WritableKeyPath<CommonProps, Extent?>, Extent?)] {
+    [
+      (\.minWidth, minWidth),
+      (\.minHeight, minHeight),
+      (\.maxWidth, maxWidth),
+      (\.maxHeight, maxHeight),
+    ]
+  }
+
+  /// The bounds this frame lays out: its own, less those a nearer frame sets.
+  private var laidOut: CommonProps {
+    let nearer = content.chainedProps.props
+    var props = CommonProps()
+    for (keyPath, value) in bounds where nearer[keyPath: keyPath] == nil {
+      props[keyPath: keyPath] = value
+    }
+    return props
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [String],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    visit(
+      _ViewChild(
+        slot: .index(0),
+        view:
+          content
+          .setting(\.minWidth, minWidth, keepsUnset: true)
+          .setting(\.minHeight, minHeight, keepsUnset: true)
+          .setting(\.maxWidth, maxWidth, keepsUnset: true)
+          .setting(\.maxHeight, maxHeight, keepsUnset: true),
+        environment: environment,
+        environmentOverrides: environmentOverrides
+      )
+    )
+  }
+
+  func _sizeThatFits(
+    _ proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) -> TerminalSize {
+    let bounds = laidOut
+    let size =
+      subviews.first?.measure(offer(proposal, bounds))
+      ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(
+      columns: clamp(
+        size.columns,
+        bounds.minWidth?.cells(of: proposal.width),
+        bounds.maxWidth?.cells(of: proposal.width)
+      ),
+      rows: clamp(
+        size.rows,
+        bounds.minHeight?.cells(of: proposal.height),
+        bounds.maxHeight?.cells(of: proposal.height)
+      )
+    )
+  }
+
+  func _placeSubviews(
+    in bounds: Rect,
+    proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) {
+    subviews.first?.placeClipped(bounds.origin, offer(proposal, laidOut), bounds)
+  }
+
+  func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return laidOut == other.laidOut
+  }
+
+  /// What the frame offers the view: what it is offered, at most the greatest size.
+  private func offer(_ proposal: ProposedSize, _ bounds: CommonProps) -> ProposedSize {
+    ProposedSize(
+      width: capped(proposal.width, bounds.maxWidth?.cells(of: proposal.width)),
+      height: capped(proposal.height, bounds.maxHeight?.cells(of: proposal.height))
+    )
+  }
+
+  private func capped(_ offered: Int?, _ greatest: Int?) -> Int? {
+    guard let offered else {
+      return nil
+    }
+    return greatest.map { min(offered, $0) } ?? offered
+  }
+
+  private func clamp(_ value: Int, _ least: Int?, _ greatest: Int?) -> Int {
+    min(max(value, least ?? value), greatest ?? Int.max)
   }
 }

@@ -1,8 +1,8 @@
 ── chars ──
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-  ┌╌ kbd ╌┐
-  └╌╌╌╌╌╌╌┘
+                                                                       ┌╌ kbd ╌┐
+                                                                       └╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──
 .  default

@@ -12,13 +12,13 @@ editor/typing-step-2
 editor/preview-empty
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-  ┌╌ kbd ╌┐
-  └╌╌╌╌╌╌╌┘
+                                                                       ┌╌ kbd ╌┐
+                                                                       └╌╌╌╌╌╌╌┘
 
 editor/preview-ghost
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-  ┌╌ kbd ╌┐
-  └╌╌╌╌╌╌╌┘
+                                                                       ┌╌ kbd ╌┐
+                                                                       └╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

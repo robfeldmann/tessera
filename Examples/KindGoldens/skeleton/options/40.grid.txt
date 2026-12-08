@@ -1,6 +1,9 @@
 ── chars ──
-┌╌ skeleton ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ skelet…╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+
+
 ┌╌ skeleton ╌┐
 └╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ skeleton ╌┐

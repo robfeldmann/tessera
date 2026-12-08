@@ -1,7 +1,7 @@
 ── chars ──
-┌╌ text ╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
-╎api     ╎    ╎pushed to the end╎
-└╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌┐           ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
+╎api     ╎           ╎pushed to the end╎
+└╌╌╌╌╌╌╌╌┘           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ text ╌┐     ┌╌ text ╌┐     ┌╌ text ╌┐
 ╎between ╎     ╎spread  ╎     ╎out     ╎
 └╌╌╌╌╌╌╌╌┘     └╌╌╌╌╌╌╌╌┘     └╌╌╌╌╌╌╌╌┘

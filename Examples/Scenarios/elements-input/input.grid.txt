@@ -17,8 +17,8 @@ editor/typing-step-2
 editor/preview-empty
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-  ┌╌ kbd ╌┐
-  └╌╌╌╌╌╌╌┘
+                                                                       ┌╌ kbd ╌┐
+                                                                       └╌╌╌╌╌╌╌┘
 
 editor/preview-ghost
 ────────────────────────────────────────────────────────────────────────────────
