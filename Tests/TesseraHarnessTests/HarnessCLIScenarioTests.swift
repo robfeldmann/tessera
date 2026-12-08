@@ -1079,9 +1079,9 @@ struct HarnessCLIScenarioTests {
         stdout: """
           FAIL <scratch>/traces<scratch>/a.trace.jsonl
             line 1: step 0: resize 40x10
-              the changed nodes differ from the recording
-              expected: {"added":["root","root/index(0)","root/index(0)/index(0)","root/index(0)/index(1)","root/index(0)/index(2)","root/index(0)/index(2)/index(0)","root/index(0)/index(2)/index(1)","root/index(0)/index(3)","root/index(0)/index(3)/index(0)","root/index(0)/index(3)/index(1)","root/index(0)/index(3)/index(2)","root/index(0)/index(4)","root/index(0)/index(5)"],"changed":[],"removed":[]}
-              actual:   {"added":["root","root/index(0)","root/index(0)/index(0)","root/index(0)/index(1)","root/index(0)/index(2)"],"changed":[],"removed":[]}
+              the reasons differ from the recording
+              expected: layoutViewChanged, renderRequested, renderViewChanged, updateRequested
+              actual:   renderRequested, updateRequested
               screen:
                 0| Greedy
                 1| 
@@ -1094,9 +1094,9 @@ struct HarnessCLIScenarioTests {
                 8| 
                 9| footer
             line 2: step 1: key R
-              the changed rows differ from the recording
-              expected: [2]
-              actual:   []
+              the recording drew a frame and the replay drew none
+              expected: drew true
+              actual:   drew false
               screen:
                 0| Greedy
                 1| 
@@ -1109,9 +1109,9 @@ struct HarnessCLIScenarioTests {
                 8| 
                 9| footer
             line 3: step 2: key o
-              the changed nodes differ from the recording
-              expected: {"added":[],"changed":["root/index(0)/index(2)","root/index(0)/index(2)/index(1)"],"removed":[]}
-              actual:   {"added":[],"changed":[],"removed":[]}
+              the recording drew a frame and the replay drew none
+              expected: drew true
+              actual:   drew false
               screen:
                 0| Greedy
                 1| 
@@ -1124,9 +1124,9 @@ struct HarnessCLIScenarioTests {
                 8| 
                 9| footer
             line 4: step 3: key b
-              the changed nodes differ from the recording
-              expected: {"added":[],"changed":["root/index(0)/index(2)","root/index(0)/index(2)/index(1)"],"removed":[]}
-              actual:   {"added":[],"changed":[],"removed":[]}
+              the recording drew a frame and the replay drew none
+              expected: drew true
+              actual:   drew false
               screen:
                 0| Greedy
                 1| 
@@ -1139,9 +1139,9 @@ struct HarnessCLIScenarioTests {
                 8| 
                 9| footer
             line 5: step 4: resize 30x8
-              the changed nodes differ from the recording
-              expected: {"added":[],"changed":["root","root/index(0)","root/index(0)/index(0)","root/index(0)/index(1)","root/index(0)/index(2)","root/index(0)/index(3)","root/index(0)/index(3)/index(1)","root/index(0)/index(3)/index(2)","root/index(0)/index(4)","root/index(0)/index(5)"],"removed":[]}
-              actual:   {"added":[],"changed":["root","root/index(0)","root/index(0)/index(0)","root/index(0)/index(1)","root/index(0)/index(2)"],"removed":[]}
+              the reasons differ from the recording
+              expected: layoutViewChanged, layoutViewportChanged, renderRequested, renderViewChanged, renderViewportChanged, updateRequested
+              actual:   layoutViewportChanged, renderRequested, renderViewportChanged, updateRequested
               screen:
                 0| Greedy
                 1| 
@@ -1152,9 +1152,9 @@ struct HarnessCLIScenarioTests {
                 6| 
                 7| footer
             line 6: step 5: key Backspace
-              the changed nodes differ from the recording
-              expected: {"added":[],"changed":["root/index(0)/index(2)","root/index(0)/index(2)/index(1)"],"removed":[]}
-              actual:   {"added":[],"changed":[],"removed":[]}
+              the recording drew a frame and the replay drew none
+              expected: drew true
+              actual:   drew false
               screen:
                 0| Greedy
                 1| 

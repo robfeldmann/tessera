@@ -63,7 +63,7 @@ A demo is a small worked application that its component serves, not a specimen s
 3. Register it with one line in `Demos.registry()`.
 4. Add its two scenarios to `Examples/Scenarios` and a snapshot test beside the others.
 
-A demo is interactive, shows every style or variant that can differ, and reads well at 40 columns: no row is wider than the `mobile` viewport. It uses only what the library provides. A root that returns one view from a `@ViewBuilder` body is dirty after every update (the builder wraps it in a non-equatable tuple view), so a demo's draw count says nothing about whether its state changed; a body that returns its root explicitly does skip clean steps.
+A demo is interactive, shows every style or variant that can differ, and reads well at 40 columns: no row is wider than the `mobile` viewport. It uses only what the library provides. A root built by a `@ViewBuilder` body is clean after a step that changes nothing, so a demo's draw count shows whether its state changed: an idle step reports `drew: false`.
 
 ## Rules
 

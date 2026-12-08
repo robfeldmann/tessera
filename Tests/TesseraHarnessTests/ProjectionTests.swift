@@ -701,21 +701,17 @@ struct ProjectionTests {
       """
       Projection.Statistics(
         bodyEvaluations: 0,
-        equatableSkips: 0,
+        equatableSkips: 5,
         focusChanges: 0,
         invalidationReasons: [
-          [0]: "layoutEnvironmentChanged",
-          [1]: "layoutViewChanged",
-          [2]: "renderEnvironmentChanged",
-          [3]: "renderRequested",
-          [4]: "renderViewChanged",
-          [5]: "updateRequested"
+          [0]: "renderRequested",
+          [1]: "updateRequested"
         ],
-        leafUpdates: 5,
+        leafUpdates: 0,
         measurements: 29,
         nodesCreated: 0,
         nodesDestroyed: 0,
-        nodesUpdated: 13,
+        nodesUpdated: 8,
         placements: 13,
         renderedNodes: 5,
         terminalRequirementChanges: 0

@@ -101,9 +101,6 @@ private struct Stable: Equatable, View {
 }
 
 /// An app whose steps sometimes change nothing: `+` counts and every other key is ignored.
-///
-/// The body returns its root explicitly: a view builder would wrap it in a tuple view, which
-/// is not equatable and so is dirty after every update.
 final class SteadyApp: Application {
   private var count = 0
 
@@ -223,10 +220,10 @@ enum ProjectionFixtures {
     registry.register("wide", viewports: [.desktop]) { WideApp() }
     registry.register("steady", viewports: [.desktop]) { SteadyApp() }
     registry.register("growing", viewports: [.desktop]) { GrowingApp() }
-    registry.register("shadowed-zstack", viewports: [.desktop]) { ShadowedZStackApp() }
     registry.register("list-layers", viewports: [.desktop]) { ListLayersApp() }
     registry.register("list-overlap", viewports: [.desktop]) { ListOverlapApp() }
     registry.register("shadowed-list", viewports: [.desktop]) { ShadowedListApp() }
+    registry.register("shadowed-zstack", viewports: [.desktop]) { ShadowedZStackApp() }
     return registry
   }
 }

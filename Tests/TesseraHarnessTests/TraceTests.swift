@@ -103,36 +103,22 @@ struct TraceTests {
           0,
           true,
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "renderEnvironmentChanged",
-            [3]: "renderRequested",
-            [4]: "renderViewChanged",
-            [5]: "updateRequested"
+            [0]: "renderRequested",
+            [1]: "updateRequested"
           ]
         ),
         [1]: (
           1,
-          true,
+          false,
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "renderEnvironmentChanged",
-            [3]: "renderRequested",
-            [4]: "renderViewChanged",
-            [5]: "updateRequested"
+            [0]: "updateRequested"
           ]
         ),
         [2]: (
           2,
-          true,
+          false,
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "renderEnvironmentChanged",
-            [3]: "renderRequested",
-            [4]: "renderViewChanged",
-            [5]: "updateRequested"
+            [0]: "updateRequested"
           ]
         )
       ]
@@ -161,12 +147,8 @@ struct TraceTests {
             detail: nil
           ),
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "renderEnvironmentChanged",
-            [3]: "renderRequested",
-            [4]: "renderViewChanged",
-            [5]: "updateRequested"
+            [0]: "renderRequested",
+            [1]: "updateRequested"
           ]
         ),
         [1]: (
@@ -179,14 +161,10 @@ struct TraceTests {
             detail: nil
           ),
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "layoutViewportChanged",
-            [3]: "renderEnvironmentChanged",
-            [4]: "renderRequested",
-            [5]: "renderViewChanged",
-            [6]: "renderViewportChanged",
-            [7]: "updateRequested"
+            [0]: "layoutViewportChanged",
+            [1]: "renderRequested",
+            [2]: "renderViewportChanged",
+            [3]: "updateRequested"
           ]
         ),
         [2]: (
@@ -199,12 +177,7 @@ struct TraceTests {
             detail: nil
           ),
           [
-            [0]: "layoutEnvironmentChanged",
-            [1]: "layoutViewChanged",
-            [2]: "renderEnvironmentChanged",
-            [3]: "renderRequested",
-            [4]: "renderViewChanged",
-            [5]: "updateRequested"
+            [0]: "updateRequested"
           ]
         )
       ]

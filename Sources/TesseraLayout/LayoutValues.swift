@@ -37,6 +37,13 @@ package struct _LayoutValueModifier<Content: View, Key: LayoutValueKey>: View,
     }
     return value
   }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return _isEqual(value, other.value)
+  }
 }
 
 extension View {

@@ -17,7 +17,7 @@ private struct _LinearDistribution {
   let size: TerminalSize
 }
 
-private struct _LinearStackLayout: Layout {
+private struct _LinearStackLayout: Equatable, Layout {
   let axis: _LinearAxis
   let horizontalAlignment: HorizontalAlignment
   let verticalAlignment: VerticalAlignment
@@ -329,6 +329,12 @@ public struct HStack<Content: View>: View, _LayoutView {
     layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return layout == other.layout
+  }
 }
 
 /// Arranges children from top to bottom in source order.
@@ -389,6 +395,12 @@ public struct VStack<Content: View>: View, _LayoutView {
     layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return layout == other.layout
+  }
 }
 
 /// Overlays children in source order inside common bounds.
@@ -461,10 +473,17 @@ public struct ZStack<Content: View>: View, _LayoutView {
       )
     }
   }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return alignment == other.alignment
+  }
 }
 
 /// Flexible empty space in the main axis of a linear stack.
-public struct Spacer: LeafView, _LayoutValueProvider {
+public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   public typealias Body = Never
 
   private let minLength: Int

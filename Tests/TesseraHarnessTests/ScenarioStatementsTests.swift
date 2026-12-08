@@ -396,12 +396,8 @@ struct NewStatementPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -477,12 +473,8 @@ struct NewStatementPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [

@@ -254,6 +254,12 @@ extension ViewGraph {
     return node
   }
 
+  /// Brings `node` up to date with `view`, marking it for layout only when something it
+  /// lays out or draws changed: its environment, its own layout values, or its children.
+  ///
+  /// A view that is not equatable is re-evaluated on every update, but a structural or
+  /// composite view whose children all reconcile unchanged leaves the graph clean, so a
+  /// root built by a view builder costs no layout or drawing when nothing changed.
   private func reconcile<Content: View>(
     node: RuntimeNode,
     view: Content,
@@ -261,16 +267,10 @@ extension ViewGraph {
     environmentOverrides: [String]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    let sameEnvironment = node.environment._hasSameStorage(as: environment)
+    let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
       new: view
-    )
-    let reusedChildEnvironment = reusableChildEnvironment(
-      for: node,
-      view: view,
-      parentEnvironment: environment,
-      parentEnvironmentOverrides: environmentOverrides
     )
 
     if sameType, sameEnvironment, viewsAreEqual(node.view, view) {
@@ -294,6 +294,8 @@ extension ViewGraph {
       )
     }
 
+    let oldView = node.view
+    let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
@@ -302,8 +304,7 @@ extension ViewGraph {
     if let leafStorage = node.leafStorage {
       leafStorage.update(from: view)
       statistics.leafUpdates += 1
-      recordInvalidation(environmentChanged: !sameEnvironment)
-      node.markNeedsLayout()
+      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
       return node
     }
 
@@ -315,9 +316,12 @@ extension ViewGraph {
         environment: environment,
         environmentOverrides: environmentOverrides
       )
-      reconcileChildren(of: node, with: [child], discardExisting: false)
-      recordInvalidation(environmentChanged: !sameEnvironment)
-      node.markNeedsLayout()
+      let childrenChanged = reconcileChildren(
+        of: node,
+        with: [child],
+        discardExisting: false
+      )
+      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: childrenChanged)
       return node
     }
 
@@ -326,7 +330,13 @@ extension ViewGraph {
       modifier._visitChildren(
         in: environment,
         environmentOverrides: environmentOverrides,
-        reusing: reusedChildEnvironment
+        reusing: reusableChildEnvironment(
+          of: node,
+          replacing: oldView,
+          with: modifier,
+          sameEnvironment: sameEnvironment
+            && oldEnvironmentOverrides == environmentOverrides
+        )
       ) { children.append($0) }
     } else {
       structural._visitChildren(
@@ -334,14 +344,46 @@ extension ViewGraph {
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
-    reconcileChildren(
+    let childrenChanged = reconcileChildren(
       of: node,
       with: children,
       discardExisting: erasedContentTypeChanged
     )
-    recordInvalidation(environmentChanged: !sameEnvironment)
-    node.markNeedsLayout()
+    invalidate(
+      node,
+      environmentChanged: !sameEnvironment,
+      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
+    )
     return node
+  }
+
+  /// Records why `node` changed and marks it and its ancestors for layout, unless nothing
+  /// did.
+  private func invalidate(
+    _ node: RuntimeNode,
+    environmentChanged: Bool,
+    viewChanged: Bool
+  ) {
+    guard environmentChanged || viewChanged else {
+      return
+    }
+    recordInvalidation(environmentChanged: environmentChanged)
+    node.markNeedsLayout()
+  }
+
+  /// Whether `new` asks for the layout `old` did, apart from its children: the same
+  /// algorithm and values for a layout view, and the same values for the enclosing layout to
+  /// read. Any other structural or composite view shapes layout only through its children.
+  private func hasSameOwnLayout(_ old: any View, _ new: any View) -> Bool {
+    if let layout = old as? any _LayoutView, !layout._hasSameLayout(as: new) {
+      return false
+    }
+    if let provider = old as? any _LayoutValueProvider,
+      !provider._hasSameLayoutValues(as: new)
+    {
+      return false
+    }
+    return true
   }
 
   private func hasChangedErasedContentType(old: any View, new: any View) -> Bool {
@@ -355,18 +397,19 @@ extension ViewGraph {
     return old.erasedContentType != new.erasedContentType
   }
 
-  private func reusableChildEnvironment<Content: View>(
-    for node: RuntimeNode,
-    view: Content,
-    parentEnvironment: EnvironmentValues,
-    parentEnvironmentOverrides: [String]
+  /// The environment `node`'s one child already holds, when `modifier` would hand it the
+  /// same one: the parent's environment and overrides are unchanged and `modifier` sets
+  /// what `old` did.
+  private func reusableChildEnvironment(
+    of node: RuntimeNode,
+    replacing old: any View,
+    with modifier: any _EquatableEnvironmentModifier,
+    sameEnvironment: Bool
   ) -> EnvironmentValues? {
     guard
-      node.environment._hasSameStorage(as: parentEnvironment),
-      node.environmentOverrides == parentEnvironmentOverrides,
-      let old = node.view as? any _EquatableEnvironmentModifier,
-      let new = view as? any _EquatableEnvironmentModifier,
-      old._hasSameEnvironmentOverride(as: new),
+      sameEnvironment,
+      let old = old as? any _EquatableEnvironmentModifier,
+      old._hasSameEnvironmentOverride(as: modifier),
       node.children.count == 1,
       node.children[0].slot == .index(0)
     else {
@@ -390,19 +433,25 @@ extension ViewGraph {
     }
   }
 
+  /// Reconciles `node`'s children with `newChildren`, matched by slot.
+  ///
+  /// Returns whether the children changed as a list: a child was added, removed, replaced by
+  /// one of another type, or moved. A child that changed in place marks itself.
   private func reconcileChildren(
     of node: RuntimeNode,
     with newChildren: [_ViewChild],
     discardExisting: Bool
-  ) {
+  ) -> Bool {
     var remaining = node.children
     var reconciled: [RuntimeNode] = []
     reconciled.reserveCapacity(newChildren.count)
+    var changed = false
 
     if discardExisting {
       for child in remaining {
         destroy(child)
       }
+      changed = !remaining.isEmpty
       remaining.removeAll(keepingCapacity: true)
     }
 
@@ -417,6 +466,9 @@ extension ViewGraph {
         )
         updated.parent = node
         reconciled.append(updated)
+        // A child found past the front of the remaining ones moved ahead of the ones
+        // before it.
+        changed = changed || existingIndex != 0 || updated !== existing
       } else {
         reconciled.append(
           buildNode(
@@ -428,6 +480,7 @@ extension ViewGraph {
             environmentOverrides: child.environmentOverrides
           )
         )
+        changed = true
       }
     }
 
@@ -435,6 +488,7 @@ extension ViewGraph {
       destroy(removed)
     }
     node.children = reconciled
+    return changed || !remaining.isEmpty
   }
 
   private func destroy(_ node: RuntimeNode) {

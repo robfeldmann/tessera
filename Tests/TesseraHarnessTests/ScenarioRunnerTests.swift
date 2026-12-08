@@ -187,12 +187,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -387,12 +385,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -559,12 +555,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -614,12 +608,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -650,12 +642,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -689,12 +679,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -779,12 +767,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -834,12 +820,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -870,12 +854,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -909,12 +891,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -978,12 +958,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1033,12 +1011,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1069,12 +1045,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1108,12 +1082,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1238,12 +1210,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1293,12 +1263,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1329,12 +1297,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1368,12 +1334,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1457,12 +1421,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1512,12 +1474,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1548,12 +1508,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1587,12 +1545,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1701,12 +1657,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1756,12 +1710,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1792,12 +1744,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1831,12 +1781,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1926,12 +1874,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1981,12 +1927,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2017,12 +1961,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2056,12 +1998,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2210,12 +2150,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -2265,12 +2203,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2301,12 +2237,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2340,12 +2274,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2439,12 +2371,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -2494,12 +2424,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2530,12 +2458,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2569,12 +2495,10 @@ struct ScenarioRunnerFileTests {
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],

@@ -460,7 +460,7 @@ private struct _FlexDistribution {
   let size: TerminalSize
 }
 
-private struct _FlexLayout: Layout {
+private struct _FlexLayout: Equatable, Layout {
   let alignment: FlexAlignment
   let axis: Axis
   let spacing: Int
@@ -800,6 +800,13 @@ public struct Flex<Content: View>: View, _LayoutView {
     subviews: _LayoutSubviewsProxy
   ) {
     layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+  }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return layout == other.layout
   }
 }
 

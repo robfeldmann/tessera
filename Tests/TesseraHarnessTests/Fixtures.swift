@@ -176,9 +176,6 @@ private struct StillLabel: Equatable, View {
 }
 
 /// An app whose body never changes, so no step leaves the graph needing a render.
-///
-/// The body returns its root explicitly: a view builder would wrap it in a tuple view, which
-/// is not equatable and so is dirty after every update.
 final class StillApp: Application {
   var body: some View {
     let label = StillLabel()

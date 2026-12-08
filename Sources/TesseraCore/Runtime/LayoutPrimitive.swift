@@ -66,9 +66,35 @@ package protocol _LayoutView: _StructuralView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   )
+
+  /// Whether `other` measures and places the same subviews exactly as this view does.
+  ///
+  /// Reconciliation lays out a view whose children did not change again only when this is
+  /// `false`. The default is `false`, which a view keeps when its layout reads something it
+  /// cannot compare, such as a binding.
+  func _hasSameLayout(as other: any View) -> Bool
+}
+
+extension _LayoutView {
+  package func _hasSameLayout(as other: any View) -> Bool {
+    false
+  }
 }
 
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {
   func _layoutValue(for key: ObjectIdentifier) -> Any?
+
+  /// Whether `other` supplies the same values to the enclosing layout as this view does.
+  ///
+  /// Reconciliation asks a structural provider, such as a modifier, and lays out the
+  /// enclosing layout again when this is `false`, which is the default. A leaf that changed
+  /// is laid out again without asking, and an equatable leaf that did not is skipped.
+  func _hasSameLayoutValues(as other: any View) -> Bool
+}
+
+extension _LayoutValueProvider {
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    false
+  }
 }

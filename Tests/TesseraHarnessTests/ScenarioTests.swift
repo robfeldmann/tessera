@@ -629,12 +629,10 @@ struct ScenarioPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -995,12 +993,10 @@ struct ScenarioPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1123,10 +1119,8 @@ struct ScenarioPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1158,12 +1152,9 @@ struct ScenarioPlayerTests {
               size: nil,
               detail: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1173,10 +1164,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           )
         ]
@@ -1242,10 +1233,8 @@ struct ScenarioPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1277,12 +1266,9 @@ struct ScenarioPlayerTests {
               size: nil,
               detail: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1292,10 +1278,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           ),
           [2]: TraceRecord(
@@ -1309,12 +1295,9 @@ struct ScenarioPlayerTests {
               size: nil,
               detail: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1324,10 +1307,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           ),
           [3]: TraceRecord(
@@ -1341,12 +1324,9 @@ struct ScenarioPlayerTests {
               size: nil,
               detail: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1356,10 +1336,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           )
         ]
@@ -1413,10 +1393,8 @@ struct ScenarioPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [

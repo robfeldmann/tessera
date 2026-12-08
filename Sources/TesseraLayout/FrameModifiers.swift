@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraTerminalCore
 
-private struct _FrameLayout: Layout {
+private struct _FrameLayout: Equatable, Layout {
   let width: Int?
   let height: Int?
   let minWidth: Int?
@@ -80,7 +80,7 @@ private struct _FrameLayout: Layout {
   }
 }
 
-private struct _PaddingLayout: Layout {
+private struct _PaddingLayout: Equatable, Layout {
   let insets: EdgeInsets
 
   private var insetSize: TerminalSize {
