@@ -1,0 +1,10 @@
+── chars ──
+┌╌ suggestions ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ suggestions ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ suggestions ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

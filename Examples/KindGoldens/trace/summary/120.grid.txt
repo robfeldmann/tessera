@@ -1,0 +1,10 @@
+── chars ──
+┌╌ trace ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ trace ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ trace ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

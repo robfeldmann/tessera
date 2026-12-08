@@ -1,0 +1,6 @@
+── chars ──
+┌╌ prefs · Deploy settings ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

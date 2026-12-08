@@ -1,0 +1,10 @@
+── chars ──
+┌╌ stacktrace ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ stacktrace ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ stacktrace ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
