@@ -21,7 +21,10 @@ private let completionRequests: [[String]] = [
   ["replay", "--", "--app", "4", "0", "tessera", "replay", "t.jsonl", "--app", ""],
 ]
 
+// Serialized because swift-argument-parser keeps the requesting shell in a process-wide
+// value that generating a completion script sets and that a candidate request reads.
 @MainActor
+@Suite(.serialized)
 struct HarnessCLITests {
   /// Runs a command. `terminal` says standard output is a terminal and `input` says standard
   /// input is; neither defaults to `true`, so no test opens a live session by accident.
@@ -52,6 +55,18 @@ struct HarnessCLITests {
       configuration: .default,
       executableName: executable
     )
+  }
+
+  /// Runs a completion request as a bash completion script makes it. The script's
+  /// `SAP_SHELL` tells the library which shell is asking, so the candidates do not depend on
+  /// the shell a completion script generated earlier in the process left behind: for zsh
+  /// the library adds a trailing `" "` line.
+  private func complete(
+    _ request: [String], registry: ApplicationRegistry? = nil
+  ) async -> CommandOutput {
+    setenv("SAP_SHELL", "bash", 1)
+    defer { unsetenv("SAP_SHELL") }
+    return await run(arguments: ["---completion"] + request, registry: registry)
   }
 
   private func duplicated() -> ApplicationRegistry {
@@ -679,7 +694,7 @@ struct HarnessCLITests {
   func `every command that takes an app name completes the registered names`(
     request: [String]
   ) async throws {
-    let output = await run(arguments: ["---completion"] + request)
+    let output = await complete(request)
 
     let names = try Fixtures.registry().names()
     expectNoDifference(
@@ -688,7 +703,7 @@ struct HarnessCLITests {
 
   @Test(arguments: completionRequests)
   func `a registry with a duplicate name completes nothing`(request: [String]) async {
-    let output = await run(arguments: ["---completion"] + request, registry: duplicated())
+    let output = await complete(request, registry: duplicated())
 
     expectNoDifference(output, CommandOutput(exitCode: 0))
   }
