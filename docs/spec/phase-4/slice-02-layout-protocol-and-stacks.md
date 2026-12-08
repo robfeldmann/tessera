@@ -113,7 +113,7 @@ The first [`SplitView`](../../design/widgets/split-view.md) is a static, control
 
 ## `ScrollView` viewport foundation
 
-The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive in plan 032 Phase 12 under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
+The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
 
 ## Invalidation semantics (graph-wide, defined here)
 

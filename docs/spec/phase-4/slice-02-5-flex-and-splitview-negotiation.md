@@ -69,7 +69,7 @@ Collapsed panes retain their complete bound sizing but contribute no resolver it
 
 1. Flex's catalog document is `ready`; table tests cover every constraint, default, priority, remainder, over-constraint, validation, and overflow branch.
 2. Final SplitView negotiation deletes the static allocator and has exact min/ideal/max, collapse, clipping, resize, and controlled-state tests.
-3. Pane-set breakpoints (which panes show at which width) are application policy, not SplitView contract; the SplitView demo of plan 032 Phase 15 carries SplitView's fixtures at the canonical 40x16 and 80x24 sizes.
+3. Pane-set breakpoints (which panes show at which width) are application policy, not SplitView contract; the SplitView demo carries SplitView's fixtures at the canonical 40x16 and 80x24 sizes.
 4. Grid and Table remain Slice 6 consumers of this established geometry rather than pulling their unrelated scope forward.
 
 ------------------------------------------------------------------------

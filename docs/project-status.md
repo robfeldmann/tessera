@@ -53,24 +53,19 @@ The [design catalog](design.md) (`docs/design/`) is the authoritative contract f
 
 ## Roadmap
 
-The active milestone is the Phase 4 view layer. Each step lands its components with tests, a demo, and a scenario, and the [developer tools](architecture/developer-tooling.md) grow alongside them:
+The active milestone is the Phase 4 view layer, built as a kind library: one view for each kind of the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). Each milestone ends in a demo page, lands its kinds with their states, goldens, and scenarios, and grows the [developer tools](architecture/developer-tooling.md) alongside them:
 
 1. Core view graph, reconciliation, and `Text` — **done**.
 2. Layout, stacks, static `SplitView`, and `ScrollView` — **done**.
 3. Flex sizing and final `SplitView` negotiation — **done**.
-4. Component designs revised against a reference TUI — _in progress_.
-5. The demo harness, scenarios, checks, and the `tessera` CLI — _planned_.
-6. Styling and decoration — _planned_.
-7. Focus, key routing, and `KeyLegend` — _planned_.
-8. Mouse, hit testing, and hover — _planned_.
-9. Interactive `ScrollView` — _planned_.
-10. Flow layout and `ViewThatFits` — _planned_.
-11. Controls — _planned_.
-12. Collections — _planned_.
-13. Interactive `SplitView` — _planned_.
-14. The remaining 1.0 views — _planned_.
-15. Live inspection — _planned_.
-16. The intro demo app — _planned_.
+4. The demo harness, scenarios, checks, and the `tessera` CLI — **done**.
+5. Every kind on screen: the description, the event path, the emitter, and the elements app — _in progress_.
+6. A status page: styles and tones, wrapping, borders, and fitting by priority — _planned_.
+7. A dashboard you drive: focus, key routing, mouse, and column sizing — _planned_.
+8. A settings form: text editing and a layer above the page — _planned_.
+9. A live log: interactive scrolling, the split's divider, and the clock — _planned_.
+10. A conversation: documents, images, and the work kinds — _planned_.
+11. The intro app on both surfaces, with live inspection — _planned_.
 
 After the view layer (spec Phase 5, "Runtime + polish") the work turns to:
 

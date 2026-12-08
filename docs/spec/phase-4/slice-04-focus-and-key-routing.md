@@ -9,7 +9,7 @@ description: 'Slice 4: Focus and key routing (the responder system)'
 
 Input routing is explicit and inspectable: there is a focus list you can print, a documented routing order, and nothing else.
 
-Plan 032 Phase 10 delivers this slice: focus identity, traversal, and responder routing (step 10.1), focus appearance and focus scopes (10.2), and `KeyLegend` from declared key bindings (10.3). The keyboard paths of components are this slice's contract too, but land with the components: ScrollView in Phase 12, the controls in Phase 13, and SplitView in Phase 15.
+This slice delivers focus identity, traversal, and responder routing; focus appearance and focus scopes; and `KeyLegend` from declared key bindings. The keyboard paths of components are this slice's contract too, but land with the components.
 
 ## Focus model
 
@@ -77,7 +77,7 @@ public struct ResponderContext: ~Copyable {
 
 Focus appearance is delegated: a focus-appearance host, such as a bordered container or a control that paints its own focus cue, applies the Slice 3 focus border while focus is on it or within it. A focus scope traps traversal inside an overlay: `focusAdvance` cycles within the scope while it is presented, and dismissing the overlay restores focus to where it was ([docs/design/inbox.md](../../design/inbox.md)).
 
-Responders declare the keys they handle, each with a short description. A declaration describes a handler that exists; it installs no behavior and remaps no key, so the graph still routes without interpreting. [`KeyLegend`](../../design/widgets/key-legend.md) renders the focused responder chain's declared bindings, `plain` by default with `keycaps` as an option, and drops whole entries by priority when narrow. Plan 032 step 10.3 settles the Swift spellings.
+Responders declare the keys they handle, each with a short description. A declaration describes a handler that exists; it installs no behavior and remaps no key, so the graph still routes without interpreting. [`KeyLegend`](../../design/widgets/key-legend.md) renders the focused responder chain's declared bindings, `plain` by default with `keycaps` as an option, and drops whole entries by priority when narrow. This slice settles the Swift spellings.
 
 ## Terminal requirements aggregation
 
@@ -96,11 +96,11 @@ Recomputed during reconciliation as the union over live nodes (an `.onTap` anywh
 
 ## Controls and focused viewport interaction
 
-[`Button`](../../design/widgets/button.md), `Toggle`, `Picker`, `MultiPicker`, and `Stepper` are controlled responders (plan 032 Phase 13): their catalog-owned contracts receive current values through `Binding` and report a user action by writing that binding or invoking their documented action. The graph supplies focus and routing only; it never manufactures a model value or interprets an unhandled key.
+[`Button`](../../design/widgets/button.md), `Toggle`, and `Picker` are controlled responders: their catalog-owned contracts receive current values through `Binding` and report a user action by writing that binding or invoking their documented action. The graph supplies focus and routing only; it never manufactures a model value or interprets an unhandled key.
 
-[`TextField`](../../design/widgets/text-field.md) lands whole in plan 032 step 13.4, on a shared text editing core (grapheme-safe cursor, selection, and reveal). It participates in document-order focus, receives focused key and paste routing, and requests redraw through `ResponderContext`; its controlled editing contract is in Slice 7. This preserves the rule that `NodeState` contains only ephemeral UI state.
+[`TextField`](../../design/widgets/text-field.md) lands whole on a shared text editing core (grapheme-safe cursor, selection, and reveal). It participates in document-order focus, receives focused key and paste routing, and requests redraw through `ResponderContext`; its controlled editing contract is in Slice 7. This preserves the rule that `NodeState` contains only ephemeral UI state.
 
-The Slice 2 [`ScrollView`](../../design/widgets/scroll-view.md) viewport gains keyboard movement in plan 032 Phase 12. Focused movement changes its controlled offset (or its ephemeral offset where the catalog permits one) and clamps it to content bounds; the viewport takes focus only while it can scroll, and moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/widgets/split-view.md) divider gains focused keyboard resize in plan 032 Phase 15, writing its controlled pane state through Phase 2.5's final negotiation.
+The Slice 2 [`ScrollView`](../../design/widgets/scroll-view.md) viewport gains keyboard movement. Focused movement changes its controlled offset (or its ephemeral offset where the catalog permits one) and clamps it to content bounds; the viewport takes focus only while it can scroll, and moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/widgets/split-view.md) divider gains focused keyboard resize, writing its controlled pane state through Phase 2.5's final negotiation.
 
 ## Tests
 

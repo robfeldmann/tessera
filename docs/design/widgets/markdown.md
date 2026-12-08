@@ -480,7 +480,7 @@ Further roles, each defined in tokens.md:
 
 ## Primitive dependencies
 
-- [Text](../primitives/text.md): inline runs, as [styled runs](../primitives/text.md#styled-runs) (`Text + Text`, key I1). Plan 032 step 9.1 lands them before Markdown ([landing map](../../spec/phase-4/architecture.md#phase-4-implementation-order-and-component-landing-map)).
+- [Text](../primitives/text.md): inline runs, as [styled runs](../primitives/text.md#styled-runs) (`Text + Text`, key I1). Plan 032 step 9.1 lands them before Markdown ([implementation order](../../spec/phase-4/architecture.md#implementation-order)).
 - [Readable width](../primitives/readable-width.md): the prose blocks' maximum width.
 - [Leading rail](../primitives/leading-rail.md): block quote rails, one per level.
 - [Table](table.md): pipe tables, `grid` style.

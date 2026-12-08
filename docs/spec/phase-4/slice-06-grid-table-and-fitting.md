@@ -5,7 +5,7 @@ description: 'Slice 6: Grid, Table, and fitting'
 
 # Slice 6: `Grid`, `Table`, and fitting
 
-Slice 6 consumes the Phase 2.5 Flex solver and final SplitView geometry; it does not reopen either allocator. Plan 032 Phase 14 delivers it: `Flow` and `ViewThatFits` in step 14.1, and `Grid` and `Table` in step 14.4.
+Slice 6 consumes the Phase 2.5 Flex solver and final SplitView geometry; it does not reopen either allocator. It delivers `Flow`, `ViewThatFits`, `Grid`, and `Table`.
 
 ```swift
 public struct Grid<Content: View>: View {
