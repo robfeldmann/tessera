@@ -8,12 +8,14 @@ import TesseraTerminalCore
 /// - Each child takes the size it would take alone along the axis; a child whose `frame`
 ///   bound is a fraction takes it of the stack's length. When there is room to spare, a
 ///   child with `grow` takes its share of it, by its `grow` against its siblings'. When
-///   the children do not fit, those whose `shrink` is not 0 give up room, the largest
-///   first down to one common size, none below the size it takes when offered none; the
-///   others keep theirs. The stack takes at most the length it is offered, and what still
-///   does not fit is cut at each child's edge. `basis` applies to a wrapping row alone.
-/// - A child that shows nothing when offered nothing and does not grow, such as an empty
-///   `Row {}`, justified or not, takes no room and no gap.
+///   the children do not fit, those whose `shrink` is not 0 and whose `basis` is not
+///   `content` give up room, the largest first down to one common size, none below the
+///   size it takes when offered none; the others keep theirs. The stack takes at most the
+///   length it is offered, and what still does not fit is cut at each child's edge. A
+///   fractional `basis` applies to a wrapping row alone.
+/// - A child that shows nothing when offered nothing, or the stack's length when its
+///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
+///   justified or not, takes no room and no gap.
 /// - The gap between children is `spacing`'s cells along the axis, none when `nil`. A
 ///   wrapped line's gap is `spacing`'s cells across it.
 /// - `alignment` places a child across the axis. A row's `nil` is the center, a column's
@@ -49,7 +51,6 @@ package struct KindStack<Content: View>: View {
       stack(given: environment)
         .environment(\.kindStackContext, context)
     }
-    .layoutValue(key: KindDrawnByFallbackBox.self, value: false)
   }
 
   /// What the stack tells the children it holds of how it lays them out.
@@ -163,8 +164,8 @@ extension EnvironmentValues {
   }
 }
 
-/// How a child of a row or a column shares its space, as its `grow` and `shrink` props
-/// set it.
+/// How a child of a row or a column shares its space, as its `grow`, `shrink` and `basis`
+/// props set it.
 struct KindFlex: Equatable, LayoutValueKey {
   static let defaultValue = Self()
 
@@ -172,10 +173,13 @@ struct KindFlex: Equatable, LayoutValueKey {
   var grow: Double = 0
   /// The shares of the missing space the child gives up: none when this is 0.
   var shrink: Double = 1
+  /// The size the child starts from; `content` keeps it from shrinking.
+  var basis: Basis?
 
-  /// Whether the child gives up room when the children do not fit.
+  /// Whether the child gives up room when the children do not fit: not when its shrink is
+  /// 0 or its basis is its content.
   var shrinks: Bool {
-    shrink > 0
+    shrink > 0 && basis != .content
   }
 }
 
@@ -212,8 +216,8 @@ private struct _LineLayout: Equatable, Layout {
     /// Whether each child shows anything; one that does not takes no room and no gap.
     var shown: [Bool]
     var allocations: [Int]
-    /// What each child is offered along the axis: its allocation, or the stack's length
-    /// when its fraction bound took its size from that length.
+    /// What each child is offered along the axis: its allocation, or a length its fraction
+    /// bound resolves against (see `offer(_:ideal:fraction:offered:)`).
     var proposals: [Int?]
     /// The children's extents and the gaps between them.
     var used: Int
@@ -287,10 +291,11 @@ private struct _LineLayout: Equatable, Layout {
     let cross = crossOf(proposal)
     let flexes = subviews.map { $0[KindFlex.self] }
     // A fraction bound is of the stack's length, so a child with one is measured at it.
-    let fractional = subviews.map { subview in
-      let fractions = subview[KindFrameFractions.self]
-      return axis == .horizontal ? fractions.width : fractions.height
+    let fractions = subviews.map { subview in
+      let bounds = subview[KindFrameFractions.self]
+      return axis == .horizontal ? bounds.width : bounds.height
     }
+    let fractional = fractions.map(\.isFraction)
     let ideals = subviews.indices.map { index in
       mainOf(
         subviews[index].sizeThatFits(
@@ -298,7 +303,9 @@ private struct _LineLayout: Equatable, Layout {
     }
     let empty = TerminalSize(columns: 0, rows: 0)
     let shown = subviews.indices.map { index in
-      flexes[index].grow > 0 || subviews[index].sizeThatFits(.unspecified) != empty
+      flexes[index].grow > 0
+        || subviews[index].sizeThatFits(
+          sized(main: fractional[index] ? offered : nil, cross: nil)) != empty
     }
     let shownIndices = subviews.indices.filter { shown[$0] }
     let gaps = gap * max(shownIndices.count - 1, 0)
@@ -346,8 +353,12 @@ private struct _LineLayout: Equatable, Layout {
       extent = min(extent, offered)
     }
     let proposals = subviews.indices.map { index -> Int? in
-      fractional[index] && allocations[index] == ideals[index]
-        ? offered : allocations[index]
+      offer(
+        allocations[index],
+        ideal: ideals[index],
+        fraction: fractions[index],
+        offered: offered
+      )
     }
     return Plan(
       shown: shown,
@@ -356,6 +367,33 @@ private struct _LineLayout: Equatable, Layout {
       used: total,
       extent: extent
     )
+  }
+
+  /// What a child is offered along the axis for its `allocation`, `nil` for none.
+  ///
+  /// A child whose `frame` bound is a fraction resolves it against what it is offered, so
+  /// one that takes its `ideal` is offered the stack's length, `offered`. One cut below its
+  /// ideal is offered the length whose greatest fraction comes to its allocation: the
+  /// frame then offers the view its allocation, which cuts it with an ellipsis, and fills
+  /// it, as its ideal is at most the fraction of the stack, so the cap cannot bind. An
+  /// offer is the only length a layout passes down, and a measurement is kept by its
+  /// offer, so the stack's length cannot reach the frame beside it.
+  private func offer(
+    _ allocation: Int,
+    ideal: Int,
+    fraction: KindFrameFractions.Axis,
+    offered: Int?
+  ) -> Int? {
+    guard fraction.isFraction else {
+      return allocation
+    }
+    if allocation == ideal {
+      return offered
+    }
+    guard allocation < ideal, let greatest = fraction.greatest else {
+      return allocation
+    }
+    return Extent.fraction(greatest).length(comingTo: allocation)
   }
 
   /// Cuts the children of `allocations` that are `shrinking` to one common extent, each

@@ -66,6 +66,15 @@ struct `Layout kinds sizing` {
   }
 
   @Test
+  func `a child whose basis is its content keeps its width when the row lacks room`() {
+    let row = Row(spacing: .none) {
+      Text("aaaaaa").lineLimit(1).basis(.content)
+      Text("bbbbbb").lineLimit(1)
+    }
+    #expect(drawnText(row, columns: 8, rows: 1) == "aaaaaab…")
+  }
+
+  @Test
   func `a stretching row gives each column its height`() {
     let row = Row(alignment: .stretch, spacing: .sm) {
       Col {
@@ -184,6 +193,30 @@ struct `Layout kinds sizing` {
   }
 
   @Test
+  func `a fraction bound in a row fills the share it is cut to`() {
+    let half = Extent.fraction(0.5)
+    let row = Row(spacing: .none) {
+      Text(String(repeating: "a", count: 20)).lineLimit(1).frame(maxWidth: half)
+      Text(String(repeating: "b", count: 20)).lineLimit(1).frame(maxWidth: half)
+      Text(String(repeating: "c", count: 30)).lineLimit(1)
+      Text("|").shrink(0)
+    }
+    let drawn = drawnText(row, columns: 11, rows: 1)
+    #expect(drawn.count == 11)
+    #expect(!drawn.contains(" "))
+  }
+
+  @Test
+  func `an empty child sized by a fraction takes its share of the row`() {
+    let row = Row(spacing: .none) {
+      Text("a")
+      Row {}.frame(minWidth: .fraction(0.5))
+      Text("b")
+    }
+    #expect(drawnText(row, columns: 20, rows: 1) == "a          b")
+  }
+
+  @Test
   func `a frame clips its view to its greatest size wherever it is placed`() {
     let text = Text("abcdefghijkl").frame(maxWidth: .characters(4))
     #expect(drawnText(text, columns: 20, rows: 3) == "abcd\n\n")
@@ -215,6 +248,48 @@ struct `Layout kinds sizing` {
 
       """
     }
+  }
+
+  @Test
+  func `a frame's greatest bounds cap a view around a kind a fallback box draws`() {
+    let stacked = VStack {
+      Card("c") {
+        Text("1")
+        Text("2")
+        Text("3")
+      }
+    }
+    .frame(maxHeight: .lines(3))
+    #expect(drawnRows(stacked, columns: 12, rows: 6) == 3)
+    let padded = Card("c") {
+      Text("1")
+      Text("2")
+      Text("3")
+    }
+    .padding(0)
+    .frame(maxHeight: .lines(3))
+    #expect(drawnRows(padded, columns: 12, rows: 6) == 3)
+  }
+
+  @Test
+  func `a frame's least bounds lay out on a kind a fallback box draws`() {
+    let column = Col {
+      Card("c") {
+        Text("1")
+      }
+      .frame(minHeight: .lines(5))
+      Text("|")
+    }
+    let lines = drawnText(column, columns: 12, rows: 8).split(
+      separator: "\n", omittingEmptySubsequences: false)
+    #expect(lines[5] == "|")
+  }
+
+  /// The rows of `view` drawn in `columns` by `rows` that show anything.
+  private func drawnRows(_ view: some View, columns: Int, rows: Int) -> Int {
+    drawnText(view, columns: columns, rows: rows)
+      .split(separator: "\n", omittingEmptySubsequences: false)
+      .count { !$0.allSatisfy(\.isWhitespace) }
   }
 
   @Test
