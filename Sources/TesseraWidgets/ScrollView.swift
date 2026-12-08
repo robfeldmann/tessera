@@ -7,7 +7,9 @@ public struct ScrollView<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
   private let axes: Axis.Set
-  private let offset: Binding<TerminalPosition>?
+  /// The offset the binding held when this view was built. Reconciliation compares it and
+  /// layout reads it, so a view lays out exactly the offset it was compared on.
+  private let offset: TerminalPosition?
   private let content: Content
 
   public init(
@@ -16,8 +18,15 @@ public struct ScrollView<Content: View>: View, _LayoutView {
     @ViewBuilder content: () -> Content
   ) {
     self.axes = axes
-    self.offset = offset
+    self.offset = offset?.wrappedValue
     self.content = content()
+  }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return axes == other.axes && offset == other.offset
   }
 
   package func _visitChildren(
@@ -88,7 +97,7 @@ public struct ScrollView<Content: View>: View, _LayoutView {
     contentSize: TerminalSize,
     viewportSize: TerminalSize
   ) -> TerminalPosition {
-    let requestedOffset = offset?.wrappedValue ?? TerminalPosition(column: 0, row: 0)
+    let requestedOffset = offset ?? TerminalPosition(column: 0, row: 0)
     return TerminalPosition(
       column: effectiveComponent(
         requestedOffset.column,

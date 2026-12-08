@@ -65,8 +65,10 @@ public struct SplitViewPane: Identifiable, Hashable {
 public struct SplitView<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
-  private let axis: Binding<Axis>
-  private let panes: Binding<[SplitViewPane]>
+  /// The axis and panes the bindings held when this view was built. Reconciliation compares
+  /// them and layout reads them, so a view lays out exactly what it was compared on.
+  private let axis: Axis
+  private let panes: [SplitViewPane]
   private let content: Content
 
   /// Creates a controlled split view.
@@ -75,9 +77,16 @@ public struct SplitView<Content: View>: View, _LayoutView {
     panes: Binding<[SplitViewPane]>,
     @ViewBuilder content: () -> Content
   ) {
-    self.axis = axis
-    self.panes = panes
+    self.axis = axis.wrappedValue
+    self.panes = panes.wrappedValue
     self.content = content()
+  }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return axis == other.axis && panes == other.panes
   }
 
   package func _visitChildren(
@@ -99,7 +108,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
       return
     }
 
-    let splitAxis = axis.wrappedValue
+    let splitAxis = axis
     var childEnvironment: EnvironmentValues
 
     for (index, child) in contentChildren.enumerated() {
@@ -169,7 +178,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
   }
 
   private func validatedConfiguration(contentCount: Int) -> [SplitViewPane] {
-    let configuration = panes.wrappedValue
+    let configuration = panes
     guard configuration.count == contentCount else {
       return []
     }
@@ -197,7 +206,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
   }
 
   private func layout(for subviewCount: Int) -> _SplitViewLayout? {
-    let configuration = panes.wrappedValue
+    let configuration = panes
     var ids = Set<AnyHashable>()
     guard configuration.allSatisfy({ ids.insert($0.id).inserted }) else {
       return nil
@@ -208,7 +217,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
     guard expectedSubviewCount == subviewCount else {
       return nil
     }
-    return _SplitViewLayout(axis: axis.wrappedValue, panes: configuration)
+    return _SplitViewLayout(axis: axis, panes: configuration)
   }
 }
 
@@ -218,6 +227,13 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
   let content: Content
   let axis: Axis
   let requestedIdeal: Int
+
+  func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return axis == other.axis && requestedIdeal == other.requestedIdeal
+  }
 
   package func _visitChildren(
     in environment: EnvironmentValues,
