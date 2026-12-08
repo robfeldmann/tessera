@@ -1,0 +1,1090 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+// The Data page's states, with the sample data of the reference's `data` elements module and
+// the Data previews of its preview catalogue. The sample pictures are named by the blob ids
+// `photo`, `chart`, `face`, and `thumbnail`; no state ships their bytes.
+
+extension DataPage {
+  /// The states of the Data page's kinds.
+  public static var states: [KindState] {
+    [
+      KindState("kv", "default") { kv() },
+
+      KindState("stats", "default") { stats() },
+      KindState("stats", "preview") { statsPreview() },
+
+      KindState("table", "pods") { tablePods() },
+      KindState("table", "text") { tableText() },
+      KindState("table", "pick") { tablePick() },
+      KindState("table", "empty") { tableEmpty() },
+      KindState("table", "bulk") { tableBulk() },
+      KindState("table", "bar") { tableBar() },
+      KindState("table", "preview-selectable") { tableSelectablePreview() },
+      KindState("table", "preview-multi") { tableMultiPreview() },
+      KindState("table", "preview-hotkeys") { tableHotkeysPreview() },
+
+      KindState("tree", "default") { tree() },
+      KindState("tree", "preview") { treePreview() },
+
+      KindState("json", "default") { json() },
+
+      KindState("badge", "default") { badge() },
+
+      KindState("kbd", "default") { kbd() },
+
+      KindState("icon", "glyphs") { iconGlyphs() },
+
+      KindState("avatar", "sizes") { avatarSizes() },
+      KindState("avatar", "status") { avatarStatus() },
+      KindState("avatar", "preview") { avatarPreview() },
+
+      KindState("avatars", "default") { avatars() },
+
+      KindState("image", "default") { image() },
+
+      KindState("carousel", "default") { carousel() },
+      KindState("carousel", "preview") { carouselPreview() },
+
+      KindState("media", "default") { media() },
+
+      KindState("attachment", "chips") { attachmentChips() },
+      KindState("attachment", "tiles") { attachmentTiles() },
+      KindState("attachment", "pills") { attachmentPills() },
+      KindState("attachment", "preview") { attachmentPreview() },
+    ]
+  }
+
+  /// The Data states the kinds cannot show yet.
+  public static var gaps: [KindGap] {
+    [
+      KindGap(
+        "icon", "extras",
+        lacks: "the icon names `icon.folder`, `success`, `error`, `warning`, `pending`, "
+          + "`git`, `omp`, and `path`: `IconName` lists glyphs, `.app`, `.material`, and "
+          + "`.provider` only"
+      ),
+      KindGap(
+        "icon", "preview-badges-and-elapsed",
+        lacks: "the icon name `status.error`: `IconName` has no status glyphs"
+      ),
+      KindGap(
+        "avatar", "sources",
+        lacks:
+          "an icon name outside the listed ones (`not-an-icon`): `Avatar(icon:)` takes "
+          + "an `IconName`, which cannot hold an unknown name"
+      ),
+    ]
+  }
+}
+
+// MARK: - Kv
+
+extension DataPage {
+  /// The section `kv`: a grid with styled keys and values, and an inline list.
+  @ViewBuilder
+  private static func kv() -> some View {
+    KV([
+      KVItem("context", [span("prod", .error, .strong)]),
+      KVItem("namespace", "default"),
+      KVItem("pods", [span("9 running", .success)]),
+      KVItem([span("region", .muted)], [span("eu-west-1", .mono)]),
+    ])
+    KV(
+      [
+        KVItem("branch", "main"),
+        KVItem("ahead", "2"),
+        KVItem("dirty", "yes"),
+      ],
+      layout: .inline
+    )
+  }
+}
+
+// MARK: - Stats
+
+extension DataPage {
+  /// The section `stats`: an overview of four tiles, and two alert tiles.
+  @ViewBuilder
+  private static func stats() -> some View {
+    Stats([
+      StatsItem("Services", value: "24", sub: "2 lagging"),
+      StatsItem(
+        "Failure rate", value: "0.42%", sub: "last quarter hour", tone: .warning,
+        help: "Errors over 15 minutes"
+      ),
+      StatsItem("Response time", value: [span("182", .mono), TextSpan(" ms")]),
+      StatsItem(
+        [span("Deploys this week", .muted)], value: "7",
+        sub: [span("1 reverted", .error)]
+      ),
+    ])
+    Stats([
+      StatsItem("Open alerts", value: "3", sub: "1 paging", tone: .error),
+      StatsItem("Queue", value: "0", tone: .success),
+    ])
+  }
+
+  /// The preview of `stats`: four tiles with a tone and sub lines.
+  @ViewBuilder
+  private static func statsPreview() -> some View {
+    Stats([
+      StatsItem("Services", value: "24", sub: "2 degraded"),
+      StatsItem("Error rate", value: "0.42%", sub: "last 15 min", tone: .warning),
+      StatsItem("p95 latency", value: "182 ms"),
+      StatsItem("Deploys today", value: "7", sub: "1 rolled back"),
+    ])
+  }
+}
+
+// MARK: - Table
+
+extension DataPage {
+  private static let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
+
+  /// The section `table pods`: a sorted table with a meter per row, one row with a tooltip.
+  @ViewBuilder
+  private static func tablePods() -> some View {
+    Table(
+      columns: [
+        TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
+        TableColumn(
+          "cpu", head: "CPU", alignment: .end, priority: 1, monospaced: true,
+          sortable: true
+        ),
+        TableColumn("mem", head: "Memory", priority: 2, grow: 1),
+      ],
+      rows: [
+        TableRow(
+          "api-7d9f8c6b5-x2kqp",
+          cells: [
+            "name": "api-7d9f8c6b5-x2kqp",
+            "cpu": "120m",
+            "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
+          ]
+        ),
+        TableRow(
+          "worker-5c8d7f9b4-m7lzt",
+          cells: [
+            "name": "worker-5c8d7f9b4-m7lzt",
+            "cpu": "860m",
+            "mem": .meter(0.76, thresholds: usageThresholds),
+          ],
+          help: "The worker pod"
+        ),
+        TableRow(
+          "scheduler-6b9c4d8f7-qq8rn",
+          cells: [
+            "name": "scheduler-6b9c4d8f7-qq8rn",
+            "cpu": "35m",
+            "mem": .meter(0.93, thresholds: usageThresholds),
+          ]
+        ),
+      ]
+    )
+    .sort(TableSort("cpu", .ascending))
+  }
+
+  /// The section `table text`: every kind of cell, a disabled row and a row with a menu.
+  @ViewBuilder
+  private static func tableText() -> some View {
+    Table(
+      columns: [
+        TableColumn("name", head: "Service", truncation: .start, priority: 9, grow: 1),
+        TableColumn("state", head: "State", alignment: .center, priority: 6),
+        TableColumn("act", head: "Action", alignment: .end, priority: 8),
+        TableColumn("trend", head: "Latency", priority: 1),
+        TableColumn("usage", head: "Usage", priority: 2),
+      ],
+      rows: [
+        TableRow(
+          "api",
+          cells: [
+            "name": .text("api", dot: .success, help: "Live"),
+            "state": .badge("live", tone: .success, help: "Serving traffic"),
+            "act": .button(
+              TableButton("Restart", act: "restart", icon: .repeat)
+                .keyboardShortcut("r")
+                .variant(.primary)
+            ),
+            "trend": .spark(
+              [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
+            ),
+            "usage": .meter(
+              parts: [
+                MeterPart(0.5, token: "toolDiffAdded", label: "used"),
+                MeterPart(0.2, token: .error, label: "cache", hatch: true),
+              ],
+              tone: .info,
+              thresholds: usageThresholds,
+              help: "used 50% and cache 20%"
+            ),
+          ]
+        ),
+        TableRow(
+          "worker",
+          cells: [
+            "name": .text("worker", icon: .cpu, tone: .warning),
+            "state": .badge("degraded", tone: .warning),
+            "act": .button(
+              TableButton("Promote", act: "promote").variant(.quiet).disabled()
+            ),
+            "trend": .spark([9, 7, 8, 6, 7]),
+            "usage": .meter(0.8, tone: .warning),
+          ]
+        )
+        .disabled(),
+        TableRow(
+          "scheduler",
+          cells: [
+            "name": [span("scheduler", .strong)],
+            "state": .badge("down", tone: .error),
+            "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+            "trend": "flat",
+            "usage": .meter(),
+          ],
+          menu: ["logs", "restart"]
+        ),
+      ]
+    )
+  }
+
+  /// The section `table pick`: a selectable table with a selected row, menus, a disabled
+  /// row with its reason, and an empty text.
+  @ViewBuilder
+  private static func tablePick() -> some View {
+    Table(
+      columns: [
+        TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+        TableColumn("state", head: "State", priority: 6),
+        TableColumn("version", head: "Version", priority: 2, monospaced: true),
+        TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+        TableColumn("trend", head: "Latency", priority: 1),
+        TableColumn("act", alignment: .end, priority: 8),
+      ],
+      rows: [
+        TableRow(
+          "api-gateway",
+          cells: [
+            "name": .text("api-gateway", dot: .success),
+            "state": .badge("live", tone: .success),
+            "version": "1.4.2",
+            "p95": "182 ms",
+            "trend": .spark([3, 4, 4, 5, 4], min: 0),
+            "act": "",
+          ],
+          menu: ["logs", "restart"]
+        ),
+        TableRow(
+          "billing",
+          cells: [
+            "name": .text("billing", dot: .pending),
+            "state": .badge("waiting", tone: .pending),
+            "version": "2.0.0",
+            "p95": "96 ms",
+            "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
+            "act": .button(
+              TableButton("Promote", act: "promote").variant(.primary).keyboardShortcut(
+                "p")
+            ),
+          ],
+          help: "Owned by the billing team",
+          menu: ["logs", "restart"]
+        ),
+        TableRow(
+          "legacy",
+          cells: [
+            "name": .text("legacy", dot: .muted, icon: .box),
+            "state": .badge("waiting", tone: .pending),
+            "version": "0.9.8",
+            "p95": "340 ms",
+            "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
+            "act": .button(TableButton("Promote", act: "promote")),
+          ],
+          menu: ["logs"]
+        ),
+        TableRow(
+          "worker",
+          cells: [
+            "name": .text("worker", dot: .error),
+            "state": .badge("down", tone: .error),
+            "version": "1.4.2",
+            "p95": "-",
+            "trend": .spark([0, 0, 0, 0, 0], tone: .error),
+            "act": "",
+          ]
+        )
+        .disabled(reason: "Restarting"),
+      ]
+    )
+    .selectable()
+    .selected("billing")
+    .empty("No hosts yet")
+  }
+
+  /// The section `table empty`: no rows, so the empty text shows.
+  @ViewBuilder
+  private static func tableEmpty() -> some View {
+    Table(
+      columns: [TableColumn("name", head: "Service", grow: 1)],
+      rows: []
+    )
+    .empty("No services match this filter")
+  }
+
+  /// The section `table bulk`: rows to pick with check boxes, a sort, a selection bar and a
+  /// hint.
+  @ViewBuilder
+  private static func tableBulk() -> some View {
+    Table(
+      columns: [
+        TableColumn(
+          "name", head: "Service", priority: 9, grow: 1, monospaced: true, sortable: true
+        ),
+        TableColumn("status", head: "Status", priority: 5, sortable: true),
+        TableColumn(
+          "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+          sortable: true
+        ),
+      ],
+      rows: [
+        TableRow(
+          "billing",
+          cells: [
+            "name": "billing",
+            "status": .text("live", dot: .success),
+            "age": "4m 12s",
+          ]
+        ),
+        TableRow(
+          "web",
+          cells: [
+            "name": "web",
+            "status": .text("degraded", dot: .warning),
+            "age": "18m",
+          ]
+        ),
+        TableRow(
+          "api",
+          cells: [
+            "name": "api",
+            "status": .text("live", dot: .success),
+            "age": "1h 2m",
+          ]
+        ),
+        TableRow(
+          "worker",
+          cells: [
+            "name": "worker",
+            "status": .text("down", dot: .error),
+            "age": "3d",
+          ]
+        )
+        .disabled(reason: "locked by a rollout"),
+      ]
+    )
+    .multi()
+    .variant(.check)
+    .picked(["billing", "web"])
+    .sort(TableSort("name", .descending))
+    .bar([
+      TableButton("Restart", act: "restart", icon: .repeat),
+      TableButton("Delete", act: "delete").variant(.danger)
+        .help("Delete the picked services"),
+      TableButton("Hold", act: "hold").variant(.quiet).disabled(),
+    ])
+    .hint([
+      span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
+    ])
+  }
+
+  /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
+  /// selection bar with a key and a tooltip.
+  @ViewBuilder
+  private static func tableBar() -> some View {
+    Table(
+      columns: [
+        TableColumn(
+          "branch", head: "Branch", truncation: .start, priority: 9, grow: 1,
+          monospaced: true
+        ),
+        TableColumn("status", head: "Status", priority: 5),
+        TableColumn(
+          "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+          sortable: true
+        ),
+      ],
+      rows: [
+        TableRow(
+          "main",
+          cells: [
+            "branch": "main",
+            "status": .text("protected", icon: .lock, tone: .muted),
+            "age": "2d",
+          ]
+        )
+        .disabled(),
+        TableRow(
+          "feature-cache-warmup-for-large-monorepos",
+          cells: [
+            "branch": "feature/cache-warmup-for-large-monorepos",
+            "status": .text("ahead 3", dot: .info),
+            "age": "12m",
+          ]
+        ),
+        TableRow(
+          "fix-login-redirect",
+          cells: [
+            "branch": "fix/login-redirect",
+            "status": .text("merged", dot: .success),
+            "age": "1h",
+          ]
+        ),
+        TableRow(
+          "chore-bump-deps",
+          cells: [
+            "branch": "chore/bump-deps",
+            "status": .text("behind 1", dot: .warning),
+            "age": "3h",
+          ]
+        ),
+      ]
+    )
+    .multi()
+    .variant(.bar)
+    .picked(["chore-bump-deps"])
+    .sort(TableSort("age", .descending))
+    .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
+    .bar([
+      TableButton("Merge", act: "merge", icon: .merge),
+      TableButton("Delete", act: "delete").variant(.danger).keyboardShortcut("delete"),
+      TableButton("Rebase", act: "rebase").variant(.quiet).disabled()
+        .help("Nothing to rebase"),
+    ])
+  }
+
+  /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
+  @ViewBuilder
+  private static func tableSelectablePreview() -> some View {
+    Table(
+      columns: [
+        TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+        TableColumn("state", head: "State", priority: 6),
+        TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+        TableColumn("trend", head: "Latency", priority: 1),
+        TableColumn("act", alignment: .end, priority: 8),
+      ],
+      rows: [
+        TableRow(
+          "api-gateway",
+          cells: [
+            "name": .text("api-gateway", dot: .success),
+            "state": .badge("live", tone: .success),
+            "p95": "182 ms",
+            "trend": .spark([4, 5, 3, 6, 4], tone: .success),
+          ],
+          menu: ["logs", "restart"]
+        ),
+        TableRow(
+          "billing",
+          cells: [
+            "name": .text("billing", dot: .pending),
+            "state": .badge("waiting", tone: .pending),
+            "p95": "96 ms",
+            "trend": .spark([2, 3, 4, 7]),
+            "act": .button(TableButton("Promote", act: "promote").keyboardShortcut("p")),
+          ]
+        ),
+        TableRow(
+          "worker",
+          cells: [
+            "name": .text("worker", dot: .error),
+            "state": .badge("down", tone: .error),
+          ]
+        )
+        .disabled(reason: "Restarting"),
+      ]
+    )
+    .selectable()
+    .selected("billing")
+    .empty("No hosts yet")
+  }
+
+  /// The preview of `table` to pick several rows of: sorted by name descending, two picked,
+  /// with the selection bar's buttons.
+  @ViewBuilder
+  private static func tableMultiPreview() -> some View {
+    Table(
+      columns: [
+        TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
+        TableColumn("status", head: "Status", sortable: true),
+        TableColumn(
+          "age", head: "Updated", alignment: .end, monospaced: true, sortable: true
+        ),
+      ],
+      rows: [
+        TableRow(
+          "web",
+          cells: [
+            "name": "web", "status": .text("degraded", dot: .warning), "age": "18m",
+          ]
+        ),
+        TableRow(
+          "billing",
+          cells: ["name": "billing", "status": .text("live", dot: .success), "age": "4m"]
+        ),
+        TableRow(
+          "api",
+          cells: ["name": "api", "status": .text("live", dot: .success), "age": "1h"]
+        ),
+      ]
+    )
+    .multi()
+    .picked(["billing", "web"])
+    .sort(TableSort("name", .descending))
+    .bar([
+      TableButton("Restart", act: "restart", icon: .repeat),
+      TableButton("Delete", act: "delete").variant(.danger),
+    ])
+    .hint([span("Space", .key), TextSpan(" picks")])
+  }
+
+  /// The preview of omp's hotkeys table: keys as styled spans, and the action in a growing
+  /// column.
+  @ViewBuilder
+  private static func tableHotkeysPreview() -> some View {
+    Table(
+      columns: [
+        TableColumn("keys", head: "Key"),
+        TableColumn("action", head: "Action", grow: 1),
+      ],
+      rows: [
+        TableRow(
+          "0",
+          cells: [
+            "keys": [span("alt+left", .key), span(" ", .dim), span("alt+right", .key)],
+            "action": "Move by word",
+          ]
+        ),
+        TableRow(
+          "1",
+          cells: [
+            "keys": [span("enter", .key)],
+            "action": "Send message",
+          ]
+        ),
+      ]
+    )
+    .role("omp.hotkeys.table")
+  }
+}
+
+// MARK: - Tree
+
+extension DataPage {
+  /// The section `tree`: an open folder with a styled leaf and a closed folder, an open
+  /// empty folder, and a leaf.
+  @ViewBuilder
+  private static func tree() -> some View {
+    Tree([
+      TreeNode(
+        "src", id: "src", icon: .folder,
+        children: [
+          TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
+          TreeNode([span("lib.rs", .muted)], id: "src/lib.rs", icon: .fileCode),
+          TreeNode(
+            "kinds", id: "src/kinds", icon: .folder,
+            children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+          )
+          .open(false),
+        ]
+      )
+      .open(),
+      TreeNode("docs", id: "docs", icon: .folder, children: []).open(),
+      TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+    ])
+  }
+
+  /// The preview of `tree`: an open folder, a closed one, and a leaf.
+  @ViewBuilder
+  private static func treePreview() -> some View {
+    Tree([
+      TreeNode(
+        "src", id: "src", icon: .folder,
+        children: [
+          TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
+          TreeNode(
+            "kinds", id: "src/kinds", icon: .folder,
+            children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+          )
+          .open(false),
+        ]
+      )
+      .open(),
+      TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+    ])
+  }
+}
+
+// MARK: - Json
+
+extension DataPage {
+  /// The section `json`: an object open one level, an array closed, a nested object open
+  /// two levels, and a scalar.
+  @ViewBuilder
+  private static func json() -> some View {
+    JSON(
+      ["name": "highlight_batch", "ts": 62_213.5, "args": ["stream": 0, "lines": 70]],
+      open: 1
+    )
+    JSON([[3, "vt"], 98, ["ok": true, "note": .null]], open: 0)
+    JSON(
+      [
+        "lines": "first\nsecond", "tags": ["a", "b"],
+        "nested": ["deep": ["deeper": 1]],
+      ],
+      open: 2
+    )
+    JSON("ready")
+  }
+}
+
+// MARK: - Badge and kbd
+
+extension DataPage {
+  /// The section `badge`: one badge untoned and one in each tone.
+  @ViewBuilder
+  private static func badge() -> some View {
+    Row(spacing: .sm) {
+      Badge("untoned")
+      Badge("neutral").tone(.neutral)
+      Badge("accent").tone(.accent)
+      Badge("info").tone(.info)
+      Badge("passed").tone(.success)
+      Badge("warning").tone(.warning)
+      Badge("failed").tone(.error)
+      Badge("pending").tone(.pending)
+      Badge("muted").tone(.muted)
+      Badge("user").tone(.user)
+    }
+    .wrap()
+  }
+
+  /// The section `kbd`: a combination with its label, then the modifier, named, and letter
+  /// keys, and a combination with an accessible name.
+  @ViewBuilder
+  private static func kbd() -> some View {
+    Row(alignment: .center, spacing: .sm) {
+      Kbd("cmd", "shift", "p")
+      TesseraWidgets.Text(span("quick switcher", .muted))
+    }
+    Kbd([
+      "ctrl", "control", "alt", "option", "opt", "shift",
+      "cmd", "command", "meta", "super", "win",
+    ])
+    Kbd([
+      "enter", "return", "esc", "escape", "tab", "backspace", "delete", "del", "space",
+      "up", "down", "left", "right", "pageup", "pagedown", "home", "end",
+    ])
+    Kbd(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
+    Kbd("ctrl", "o").accessibilityLabel("Control O")
+  }
+}
+
+// MARK: - Icon
+
+extension DataPage {
+  private static let glyphs: [IconName] = [
+    .app(.btop), .app(.bun), .app(.claude), .app(.codex), .app(.deno), .app(.docker),
+    .app(.go), .app(.hammer), .app(.helix), .app(.hermes), .app(.htop), .app(.java),
+    .app(.node), .app(.omp), .app(.python), .app(.ruby), .app(.rust), .app(.vim),
+    .logo, .tern, .piMark, .arrowUp, .arrowDown, .arrowLeft, .arrowRight, .back,
+    .forward, .chev, .chevR, .chevUp, .cornerDownRight, .expand, .shrink, .minimize,
+    .fit, .zoomIn, .zoomOut, .more, .grip, .compass, .check, .x, .xCircle, .warn,
+    .info, .help, .bell, .shield, .shieldAlert, .slash, .slashCircle, .lock, .key,
+    .keyRound, .plus, .minus, .clock, .timer, .doc, .file, .fileCode, .fileImage,
+    .filePdf, .filePlus, .files, .folder, .folderGo, .folderMinus, .folderOpen,
+    .folderPlus, .markdown, .note, .clipboard, .save, .inbox, .image, .newspaper,
+    .trash, .branch, .commit, .merge, .rebase, .pull, .push, .fetch, .stash, .cherry,
+    .diff, .unified, .split, .splitDown, .revert, .history, .play, .pause, .stop,
+    .rewind, .fastForward, .frameNext, .framePrev, .repeat, .redo, .undo, .run, .reel,
+    .mic, .wave, .vibrate, .power, .send, .share, .open, .download, .copy, .scissors,
+    .bold, .italic, .underline, .type, .alignLeft, .alignCenter, .alignRight,
+    .alignJustify, .pen, .eraser, .wand, .cursor, .selection, .pathInsert, .prompt,
+    .vector, .blur, .ink, .palette, .columns, .grid, .sidebar, .tabsH, .tabsV, .dockUp,
+    .dockDown, .dockLeft, .dockRight, .pip, .pipTl, .pipTr, .pipBl, .pipExit, .layers,
+    .stack, .kanban, .canvas, .diagram, .flow, .peek, .tree, .box, .eye, .eyeOff,
+    .terminal, .code, .braces, .binary, .bug, .cpu, .database, .server, .laptop,
+    .monitor, .gauge, .activity, .chart, .plug, .puzzle, .wrench, .gear, .sliders,
+    .stethoscope, .hash, .tag, .link, .globe, .broadcast, .search, .funnel, .funnelX,
+    .sortX, .swap, .list, .listChecks, .pin, .keyboard, .user, .users, .message,
+    .brain, .sparkle, .lightbulb, .bolt, .flame, .rocket, .moon, .sun, .cart,
+    .footprints, .scale, .logIn, .logOut,
+  ]
+
+  /// The section `icon glyphs`: every listed glyph, the apps' icons and the brand marks
+  /// among them.
+  @ViewBuilder
+  private static func iconGlyphs() -> some View {
+    Row(spacing: .sm) {
+      ForEach(glyphs, id: \.self) { Icon($0) }
+    }
+    .wrap()
+  }
+}
+
+// MARK: - Avatar and avatars
+
+extension DataPage {
+  /// The section `avatar sizes`: circles and squares at each size.
+  @ViewBuilder
+  private static func avatarSizes() -> some View {
+    Row(alignment: .center, spacing: .sm) {
+      Avatar("Ada", seed: "ada@example.com").size(.xs)
+      Avatar("Ada", seed: "ada@example.com").size(.sm)
+      Avatar("Ada", seed: "ada@example.com").size(.md)
+      Avatar("Ada", seed: "ada@example.com").size(.lg)
+    }
+    Row(alignment: .center, spacing: .sm) {
+      square("ci", seed: "acme/ci", size: .xs)
+      square("ci", seed: "acme/ci", size: .sm)
+      square("ci", seed: "acme/ci", size: .md)
+      square("ci", seed: "acme/ci", size: .lg)
+    }
+  }
+
+  private static func square(_ text: String, seed: String, size: AvatarSize) -> some View
+  {
+    Avatar(text, seed: seed).variant(.square).size(size).help(seed)
+  }
+
+  /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
+  @ViewBuilder
+  private static func avatarStatus() -> some View {
+    Row(alignment: .center, spacing: .sm) {
+      Avatar("Grace", seed: "grace").status(.neutral)
+      Avatar("Grace", seed: "grace").status(.accent)
+      Avatar("Grace", seed: "grace").status(.info)
+      Avatar("Grace", seed: "grace").status(.success)
+      Avatar("Grace", seed: "grace").status(.warning)
+      Avatar("Grace", seed: "grace").status(.error)
+      Avatar("Grace", seed: "grace").status(.pending)
+      Avatar("Grace", seed: "grace").status(.muted)
+      Avatar("Grace", seed: "grace").status(.user)
+    }
+    Row(alignment: .center, spacing: .sm) {
+      Avatar("ci", seed: "acme/ci").variant(.square).status(.success).help("CI bot")
+      Avatar("k8", seed: "acme/k8").variant(.square).status(.error).size(.lg)
+    }
+  }
+
+  /// The preview of `avatar`: circles at each size, squares, status dots, a blank avatar, a
+  /// provider's logo, and a stack with an overflow chip and a label.
+  @ViewBuilder
+  private static func avatarPreview() -> some View {
+    Row(alignment: .center, spacing: .md) {
+      Avatar("Ada Lim", seed: "ada@example.com").size(.xs)
+      Avatar("Ada Lim", seed: "ada@example.com").size(.sm)
+      Avatar("Ada Lim", seed: "ada@example.com").size(.md)
+      Avatar("Ada Lim", seed: "ada@example.com").size(.lg)
+    }
+    Row(alignment: .center, spacing: .md) {
+      Avatar("ci", seed: "acme/ci").variant(.square).status(.success)
+      Avatar("k8", seed: "acme/k8").variant(.square).size(.lg)
+      Avatar("main", icon: .branch).variant(.square)
+    }
+    Row(alignment: .center, spacing: .md) {
+      Avatar("Grace", seed: "grace").status(.success)
+      Avatar("Grace", seed: "grace").status(.warning)
+      Avatar("Grace", seed: "grace").status(.error)
+      Avatar("Grace", seed: "grace").status(.pending)
+      Avatar("Grace", seed: "grace").status(.info)
+      Avatar("Grace", seed: "grace").status(.muted)
+    }
+    Row(alignment: .center, spacing: .md) {
+      Avatar()
+      Avatar(icon: .provider("anthropic")).size(.lg).help("Anthropic")
+    }
+    Avatars(
+      [
+        AvatarsItem("Ada", seed: "ada@example.com"),
+        AvatarsItem("Grace"),
+        AvatarsItem("Linus"),
+        AvatarsItem("Eve"),
+        AvatarsItem("Ben"),
+        AvatarsItem("Cara"),
+        AvatarsItem("Dan"),
+      ],
+      max: 4,
+      label: "7 reviewers"
+    )
+  }
+
+  /// The section `avatars`: stacks of people with an overflow chip, of providers' logos, of
+  /// squares, and of pictures.
+  @ViewBuilder
+  private static func avatars() -> some View {
+    Avatars(
+      [
+        AvatarsItem("Ada", seed: "ada@example.com", status: .success),
+        AvatarsItem("Grace", seed: "grace@example.com"),
+        AvatarsItem("Linus"),
+        AvatarsItem("Eve"),
+        AvatarsItem("Ben"),
+      ],
+      max: 4,
+      size: .md,
+      label: "5 reviewers"
+    )
+    Avatars(
+      [
+        AvatarsItem(icon: .provider("anthropic"), help: "Anthropic"),
+        AvatarsItem(icon: .provider("openai"), help: "OpenAI"),
+        AvatarsItem(icon: .provider("llama.cpp"), help: "llama.cpp"),
+      ],
+      size: .lg
+    )
+    Avatars(
+      [
+        AvatarsItem("infra", seed: "acme/infra", variant: .square, help: "acme/infra"),
+        AvatarsItem("web", seed: "acme/web", variant: .square, help: "acme/web"),
+        AvatarsItem("api", seed: "acme/api", variant: .square, help: "acme/api"),
+        AvatarsItem("ops", seed: "acme/ops", variant: .square, help: "acme/ops"),
+        AvatarsItem("ml", seed: "acme/ml", variant: .square, help: "acme/ml"),
+      ],
+      max: 3,
+      size: .sm,
+      label: "acme/infra - 5 repos"
+    )
+    Avatars(
+      [
+        AvatarsItem("Ada", blob: "face"),
+        AvatarsItem("Eve"),
+        AvatarsItem("Ben"),
+        AvatarsItem("Cara"),
+      ],
+      max: 2,
+      size: .xs,
+      label: "9 watching"
+    )
+  }
+}
+
+// MARK: - Image
+
+extension DataPage {
+  /// The section `image`: a photo bounded in height, a chart bounded in width, a built-in
+  /// mark, a picture the surface never received, a linked one, and a picture with content
+  /// drawn over it.
+  @ViewBuilder
+  private static func image() -> some View {
+    Image(blob: "photo", alt: "Mountain at dawn")
+      .naturalSize(width: 480, height: 240)
+      .help("Mountain at dawn")
+      .frame(maxHeight: .lines(10))
+    Image(blob: "chart", alt: "Test trend chart")
+      .frame(maxWidth: .characters(40))
+    Image(builtin: .omp, alt: "omp mark")
+      .naturalSize(width: 96, height: 96)
+    Image(blob: "not-sent", alt: "Pipeline graph")
+    Image(blob: "photo", alt: "Release shot")
+      .path("shots/home.png")
+      .help("shots/home.png")
+      .link("https://example.com/shot")
+      .frame(maxHeight: .lines(6))
+    Image(blob: "photo", alt: "Meadow") {
+      Col {}.grow()
+      Row {
+        Image(builtin: .omp, alt: "Sprite")
+          .naturalSize(width: 96, height: 96)
+          .role("sprite")
+      }
+      .justify(.end)
+    }
+    .naturalSize(width: 480, height: 240)
+    .role("meadow")
+  }
+}
+
+// MARK: - Carousel
+
+extension DataPage {
+  /// The section `carousel`: a peeking one over pictures and text, a looping one with
+  /// arrows, and a strip.
+  @ViewBuilder
+  private static func carousel() -> some View {
+    Carousel(index: 1) {
+      Image(blob: "photo", alt: "Mountain").help("screenshot-1.png")
+      Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
+      Md("## Release notes\n\n- faster sync")
+    }
+    .variant(.peek)
+    .slideHeight(.pixels(200))
+    .help("Screenshots")
+    Carousel(index: 2) {
+      Image(blob: "photo", alt: "Mountain").help("frame-1.png")
+      Image(blob: "chart", alt: "Chart").help("frame-2.png")
+      Md("## Release notes\n\n- faster sync")
+    }
+    .variant(.arrows)
+    .loop()
+    .slideHeight(.lines(10))
+    Carousel {
+      Image(blob: "photo", alt: "Mountain").help("frame-1.png")
+      Md("## Release notes\n\n- faster sync")
+    }
+    .variant(.strip)
+    .loop(false)
+    .slideHeight(.characters(40))
+  }
+
+  /// The preview of `carousel`: three slides of text in each look.
+  @ViewBuilder
+  private static func carouselPreview() -> some View {
+    ForEach(Array([CarouselVariant.peek, .arrows, .strip].enumerated()), id: \.offset) {
+      Carousel(index: 1) {
+        ForEach(Array(1...3), id: \.self) { number in
+          Md("**Slide \(number)**\n\nSome release notes.")
+        }
+      }
+      .variant($0.element)
+      .slideHeight(.pixels(120))
+    }
+  }
+}
+
+// MARK: - Media
+
+extension DataPage {
+  /// The section `media`: a screenshot bounded in height, a before and after pair that pan
+  /// together, and a document bounded in both.
+  @ViewBuilder
+  private static func media() -> some View {
+    Media("shots/home.png")
+      .frame(maxHeight: .lines(10))
+    Row(spacing: .sm) {
+      Media("assets/logo.png", rev: "HEAD", compare: "logo")
+      Media("assets/logo.png", compare: "logo")
+    }
+    Media("/home/dev/acme/docs/spec.pdf")
+      .frame(maxWidth: .characters(60), maxHeight: .lines(8))
+  }
+}
+
+// MARK: - Attachment
+
+extension DataPage {
+  /// The section `attachment chips`: a chip at rest with an action, with a thumbnail, and in
+  /// each state.
+  @ViewBuilder
+  private static func attachmentChips() -> some View {
+    Attachment("homepage-feedback.pdf", size: 2_400_000)
+      .variant(.chip)
+      .path("/tmp/homepage-feedback.pdf")
+      .actions([IconAct("download", icon: .download, help: "Download")])
+    Attachment("shot-1.png", size: 183_000, mime: "image/png")
+      .blob("photo")
+      .meta("PNG - 183 KB")
+    Attachment("runs-2026-10.csv", size: 4_200)
+      .state(.uploading)
+      .progress(0.62)
+      .removable()
+    Attachment("export", size: 88_000)
+      .fileExtension("json")
+      .state(.processing)
+    Attachment("export.parquet")
+      .state(.error)
+      .error("Upload failed - network lost")
+      .removable()
+      .actions([IconAct("open", icon: .open, help: "Open")])
+    Attachment("notes.md", size: 1_500, mime: "text/markdown")
+      .state(.done)
+      .link("https://example.com/notes")
+    Attachment("clip", size: 3_100_000, mime: "audio/mpeg")
+      .fileExtension("mp3")
+      .state(.idle)
+  }
+
+  /// The section `attachment tiles`: a tray of tiles at rest and in each state.
+  @ViewBuilder
+  private static func attachmentTiles() -> some View {
+    Row(spacing: .sm) {
+      Attachment("shot-1.png").variant(.tile).blob("photo").removable()
+      Attachment("runs.csv", size: 4_200).variant(.tile)
+      Attachment("Keynote-presentation-final-v3.key", size: 9_800_000).variant(.tile)
+      Attachment("upload.zip").variant(.tile).state(.uploading).progress(0.4)
+      Attachment("frame.png").variant(.tile).blob("chart").state(.processing)
+      Attachment("spec.pdf").variant(.tile).state(.error).error("Too large").removable()
+      Attachment("main.rs").variant(.tile).state(.done)
+    }
+    .wrap()
+  }
+
+  /// The section `attachment pills`: a tray of pills at rest, with a long path, and in each
+  /// state.
+  @ViewBuilder
+  private static func attachmentPills() -> some View {
+    Row(spacing: .sm) {
+      Attachment("report.pdf").variant(.pill).removable()
+      Attachment("shot.png", mime: "image/png").variant(.pill)
+      Attachment("app/server/src/routes/users-controller-handlers.ts")
+        .variant(.pill)
+        .path("app/server/src/routes/users-controller-handlers.ts")
+      Attachment("video.mov").variant(.pill).state(.uploading).progress(0.3)
+      Attachment("big.zip").variant(.pill).state(.error).error("Too large").removable()
+    }
+    .wrap()
+  }
+
+  /// The preview of `attachment`: chips at rest, with a thumbnail, a meta line and actions,
+  /// uploading with and without a progress, processing, done and failed; tiles and pills at
+  /// rest and in each state.
+  @ViewBuilder
+  private static func attachmentPreview() -> some View {
+    Attachment("homepage-feedback.pdf", size: 2_400_000)
+      .actions([IconAct("download", icon: .download, help: "Download")])
+    Attachment("screenshot.png", size: 183_000, mime: "image/png")
+      .blob("thumbnail")
+      .removable()
+    Attachment("contract.pdf", size: 88_000).meta("Signed · 3 pages")
+    Attachment("notes.txt", size: 1_200)
+      .removable()
+      .actions([IconAct("open", icon: .open, help: "Open"), IconAct("copy", icon: .copy)])
+    Attachment("runs-2026-10.csv").state(.uploading).progress(0.62).removable()
+    Attachment("backup-2026-10.zip").state(.uploading).removable()
+    Attachment("events.json").state(.processing).progress(0.35)
+    Attachment("release-notes.md", size: 9_400).state(.done)
+    Attachment("export.parquet")
+      .state(.error)
+      .error("Upload failed - network lost")
+      .removable()
+    Row(spacing: .md) {
+      Attachment("runs.csv", size: 4_200).variant(.tile)
+      Attachment("Keynote-presentation-final-v3.key").variant(.tile)
+      Attachment("spec.pdf").variant(.tile).state(.error).removable()
+    }
+    .wrap()
+    Row(spacing: .md) {
+      Attachment("shot-1.png", mime: "image/png").variant(.tile).blob("thumbnail")
+        .removable()
+      Attachment("upload.zip").variant(.tile).state(.uploading).progress(0.4)
+      Attachment("backup.zip").variant(.tile).state(.uploading)
+      Attachment("frame.png", mime: "image/png").variant(.tile).blob("thumbnail")
+        .state(.processing)
+      Attachment("main.rs").variant(.tile).state(.done)
+    }
+    .wrap()
+    Row(spacing: .sm) {
+      Attachment("report.pdf").variant(.pill).removable()
+      Attachment("app/server/src/routes/users-controller-handlers.ts").variant(.pill)
+      Attachment("video.mov").variant(.pill).state(.uploading)
+    }
+    .wrap()
+    Row(spacing: .sm) {
+      Attachment("video.mov").variant(.pill).state(.uploading).progress(0.7).removable()
+      Attachment("clip.mp4").variant(.pill).state(.processing)
+      Attachment("big.zip").variant(.pill).state(.error).removable()
+    }
+    .wrap()
+  }
+}

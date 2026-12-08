@@ -1,0 +1,8 @@
+── chars ──
+┌╌ stats ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ stats ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

@@ -1,0 +1,28 @@
+# The elements app opens on the Data page, steps through its states, and pages away and back.
+app elements/data
+size desktop
+
+expect text 0 "elements · Data · page 3 of 9"
+expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work El"
+expect text 3 "kv/default"
+check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
+shot data
+
+key j
+expect text 3 "stats/default"
+key ArrowDown
+expect text 3 "stats/preview"
+key k
+expect text 3 "stats/default"
+shot data-second-state
+
+key ]
+expect text 0 "elements · Lists · page 4 of 9"
+expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work El"
+key [
+expect text 0 "elements · Data · page 3 of 9"
+expect text 3 "kv/default"
+key j
+key Home
+expect text 3 "kv/default"
+key q
