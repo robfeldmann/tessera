@@ -218,6 +218,9 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   }
 
   /// Creates a terminal application configuration from an exact mode set.
+  ///
+  /// The session decides for itself whether to turn on grapheme clustering, from what the
+  /// terminal reports, so `ModeLifecycle.Mode.graphemeClustering` in `modes` is ignored.
   public init(
     activeProbeTimeout: Duration = .seconds(1),
     modes: Set<ModeLifecycle.Mode>,
@@ -263,10 +266,10 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   ) -> Set<ModeLifecycle.Mode> {
     var normalizedModes = modes.filter { mode in
       switch mode {
-      case .mouseTracking, .cursorStyle:
+      case .mouseTracking, .cursorStyle, .graphemeClustering:
         return false
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .focusEvents,
-        .graphemeClustering, .kittyKeyboard, .rawMode:
+        .kittyKeyboard, .rawMode:
         return true
       }
     }

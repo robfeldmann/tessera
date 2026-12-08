@@ -619,6 +619,16 @@ func `only active detection requests color scheme notifications`() {
 }
 
 @Test
+func `an application does not list grapheme clustering among its modes`() {
+  let configuration = TerminalApplicationConfiguration(
+    modes: [.graphemeClustering, .rawMode]
+  )
+
+  expectNoDifference(configuration.modes, [.rawMode])
+  #expect(!configuration.resolve(environment: [:]).modes.contains(.graphemeClustering))
+}
+
+@Test
 func `every color input starts unknown and nerd font coverage is not detectable`() {
   for detection in [CapabilityDetectionMode.active, .passive, .disabled] {
     let capabilities = TerminalApplicationConfiguration(capabilityDetection: detection)

@@ -120,7 +120,7 @@ public actor TerminalSession {
 
   nonisolated private static let graphemeClusteringMode = 2_027
 
-  nonisolated private static let privateModeProbeModes = [
+  nonisolated package static let privateModeProbeModes = [
     2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027,
   ]
 
@@ -302,9 +302,9 @@ public actor TerminalSession {
     switch capabilities.privateModeStates[Self.graphemeClusteringMode] {
     case .permanentlySet, .set:
       true
-    case .reset, nil:
+    case .reset:
       enabledProtocolModes.contains(.graphemeClustering)
-    case .notRecognized, .permanentlyReset:
+    case .notRecognized, .permanentlyReset, nil:
       false
     }
   }

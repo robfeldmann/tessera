@@ -13,7 +13,7 @@ func `probe coordinator runs graphics after unsupported keyboard evidence`() asy
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
   let imageID = KittyImageID(rawValue: 41)
-  let modes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027]
+  let modes = TerminalSession.privateModeProbeModes
 
   let evidence = try await coordinator.reconcile(
     privateModes: modes,
@@ -722,6 +722,71 @@ func `a terminal reporting grapheme clustering off has it enabled and restored`(
   #expect(enable < disable)
 }
 
+@Test(.timeLimit(.minutes(1)), arguments: [(1, false), (3, false), (2, true)])
+func
+  `grapheme clustering is in the exit bytes and the installed teardown only when enabled`(
+    reply: Int,
+    restores: Bool
+  ) async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: reply)
+  let registry = RecordingCleanupRegistry()
+  let io = PlatformIO(
+    terminalDevice: await device.terminalDevice,
+    cleanupRegistry: registry.client
+  )
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { _ in }
+
+  let flushes = await device.flushes
+  let teardowns = await registry.teardowns
+  #expect(!teardowns.isEmpty)
+  #expect(flushes.contains(graphemeClusteringDisableBytes) == restores)
+  #expect(
+    teardowns.contains { $0.containsSubsequence(graphemeClusteringDisableBytes) }
+      == restores
+  )
+}
+
+@Test(.timeLimit(.minutes(1)))
+func `a terminal that did not answer the clustering query gets frames repaired`()
+  async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: nil)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .milliseconds(200),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { session in
+    try await session.draw { frame in
+      frame.write("\u{1F469}\u{200D}\u{1F4BB}X", at: TerminalPosition(column: 0, row: 0))
+    }
+  }
+
+  let frame = try #require(
+    await device.flushes.first { $0.containsSubsequence(Array("\u{200D}".utf8)) }
+  )
+  #expect(frame.containsSubsequence(Array("\u{1B}[1;3H".utf8)))
+}
+
 @Test(.timeLimit(.minutes(1)), arguments: [1, 3, 0, 4, nil])
 func `a terminal that clusters on its own or never has grapheme clustering left alone`(
   reply: Int?
@@ -1181,6 +1246,23 @@ private actor ResponsiveProbeTerminalDevice {
   }
 }
 
+/// Records the teardown bytes of every registration installed through it.
+private actor RecordingCleanupRegistry {
+  private(set) var teardowns: [[UInt8]] = []
+
+  nonisolated var client: CleanupRegistryClient {
+    CleanupRegistryClient(
+      installHandlers: {},
+      install: { registration in await self.record(registration.teardownBytes) },
+      clear: {}
+    )
+  }
+
+  private func record(_ bytes: [UInt8]) {
+    teardowns.append(bytes)
+  }
+}
+
 private actor PartialCursorTerminalDevice {
   private var writeAttempt = 0
 
@@ -1212,9 +1294,7 @@ private func makeProbeSession(_ device: InMemoryTerminalDevice) async -> Termina
   return session
 }
 
-private let activePrivateModeProbeModes = [
-  2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027,
-]
+private let activePrivateModeProbeModes = TerminalSession.privateModeProbeModes
 private let kittyKeyboardProbeBytes = Array("\u{1B}[?u\u{1B}[c".utf8)
 
 /// One color round, spelled out: `OSC 10 ; ? ST`, `OSC 11 ; ? ST`, `OSC 4 ; n ; ? ST` for

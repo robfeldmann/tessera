@@ -9,7 +9,7 @@ import Testing
 
 @testable import TesseraTerminalIO
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter records raw mode and alternate screen as active`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -23,7 +23,7 @@ func `enter records raw mode and alternate screen as active`() async throws {
   expectNoDifference(events, [.enableRawMode, .enableAltScreen])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter allows bracketed paste and enables it after alternate screen`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -43,7 +43,7 @@ func `enter allows bracketed paste and enables it after alternate screen`() asyn
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables cursor style after alt screen before bracketed paste`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -73,7 +73,7 @@ func `enter enables cursor style after alt screen before bracketed paste`() asyn
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit resets cursor style before leaving alt screen and raw mode`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -106,7 +106,7 @@ func `exit resets cursor style before leaving alt screen and raw mode`() async t
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `shape-only cursor style emits shape bytes without color bytes`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -124,7 +124,7 @@ func `shape-only cursor style emits shape bytes without color bytes`() async thr
   #expect(!flushes.contains { $0 == cursorColorResetBytes })
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `color-only cursor style emits color bytes without shape bytes`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -142,7 +142,7 @@ func `color-only cursor style emits color bytes without shape bytes`() async thr
   #expect(!flushes.contains { $0 == cursorShapeResetBytes })
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables focus tracking after bracketed paste`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -163,7 +163,7 @@ func `enter enables focus tracking after bracketed paste`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables grapheme clustering after focus tracking`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -185,7 +185,7 @@ func `enter enables grapheme clustering after focus tracking`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit disables grapheme clustering after mouse tracking and before focus`()
   async throws
 {
@@ -212,7 +212,7 @@ func `exit disables grapheme clustering after mouse tracking and before focus`()
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply enables and disables grapheme clustering without touching other modes`()
   async throws
 {
@@ -232,7 +232,7 @@ func `apply enables and disables grapheme clustering without touching other mode
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables color scheme notifications after the alternate screen`() async throws
 {
   let device = LifecycleTestDevice()
@@ -260,7 +260,7 @@ func `enter enables color scheme notifications after the alternate screen`() asy
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit disables color scheme notifications before leaving the alternate screen`()
   async throws
 {
@@ -288,7 +288,7 @@ func `exit disables color scheme notifications before leaving the alternate scre
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables button-event mouse tracking after focus tracking`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -319,7 +319,7 @@ func `enter enables button-event mouse tracking after focus tracking`() async th
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables any-event mouse tracking after focus tracking`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -350,7 +350,7 @@ func `enter enables any-event mouse tracking after focus tracking`() async throw
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter normalizes mouse granularities to any-event once`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -382,7 +382,7 @@ func `enter normalizes mouse granularities to any-event once`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter rejects overlapping active modes`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -400,7 +400,7 @@ func `enter rejects overlapping active modes`() async throws {
   expectNoDifference(events, [.enableRawMode])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter retains successful state when alternate screen fails`() async throws {
   let device = LifecycleTestDevice(failure: .enableAltScreen)
   let lifecycle = await makeLifecycle(device)
@@ -418,7 +418,7 @@ func `enter retains successful state when alternate screen fails`() async throws
   expectNoDifference(events, [.enableRawMode, .enableAltScreen])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit deletes kitty graphics before alternate screen and raw mode`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -442,7 +442,7 @@ func `exit deletes kitty graphics before alternate screen and raw mode`() async 
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `graphics cleanup flush failure does not block mode teardown`() async throws {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(1))
   let lifecycle = await makeLifecycle(device)
@@ -466,7 +466,7 @@ func `graphics cleanup flush failure does not block mode teardown`() async throw
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit disables bracketed paste before other cleanup`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -491,7 +491,7 @@ func `exit disables bracketed paste before other cleanup`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit disables focus tracking before bracketed paste`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -518,7 +518,7 @@ func `exit disables focus tracking before bracketed paste`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter enables kitty keyboard after mouse tracking`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -554,7 +554,7 @@ func `enter enables kitty keyboard after mouse tracking`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter pushes configured Kitty keyboard flags`() async throws {
   let device = LifecycleTestDevice()
   let flags: KittyKeyboardFlags = [
@@ -572,7 +572,7 @@ func `enter pushes configured Kitty keyboard flags`() async throws {
   expectNoDifference(flushes, [Array("\u{1B}[>31u".utf8)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit pops kitty keyboard before mouse focus and paste`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -610,7 +610,7 @@ func `exit pops kitty keyboard before mouse focus and paste`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply enables and disables application modes in deterministic order`() async throws
 {
   let device = LifecycleTestDevice()
@@ -645,7 +645,7 @@ func `apply enables and disables application modes in deterministic order`() asy
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply switches mouse tracking granularity`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -663,7 +663,7 @@ func `apply switches mouse tracking granularity`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply switches cursor style and applying same style is no-op`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -695,7 +695,7 @@ func `apply switches cursor style and applying same style is no-op`() async thro
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply rejects session fixed modes`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -707,7 +707,7 @@ func `apply rejects session fixed modes`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply rejects color scheme notifications as a session fixed mode`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -720,7 +720,7 @@ func `apply rejects color scheme notifications as a session fixed mode`() async 
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply failure leaves exit safe for succeeded operations`() async throws {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(2))
   let lifecycle = await makeLifecycle(device)
@@ -747,7 +747,7 @@ func `apply failure leaves exit safe for succeeded operations`() async throws {
   }
 }
 
-@Test(arguments: [MouseTracking.buttonEvents, .anyEvent])
+@Test(.timeLimit(.minutes(1)), arguments: [MouseTracking.buttonEvents, .anyEvent])
 func `exit disables mouse before focus`(_ granularity: MouseTracking) async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -780,7 +780,7 @@ func `exit disables mouse before focus`(_ granularity: MouseTracking) async thro
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit retains failed teardown state while continuing cleanup`() async throws {
   let device = LifecycleTestDevice(failure: .disableAltScreen)
   let lifecycle = await makeLifecycle(device)
@@ -809,7 +809,7 @@ func `exit retains failed teardown state while continuing cleanup`() async throw
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `focus enable failure retains successful and possible modes`() async throws {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(2))
   let lifecycle = await makeLifecycle(device)
@@ -834,7 +834,7 @@ func `focus enable failure retains successful and possible modes`() async throws
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cursor enable failure retains successful and possible fixed modes`() async throws {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(1))
   let lifecycle = await makeLifecycle(device)
@@ -866,7 +866,7 @@ func `cursor enable failure retains successful and possible fixed modes`() async
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cursor styling request succeeds without capability responses`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -879,7 +879,7 @@ func `cursor styling request succeeds without capability responses`() async thro
   expectNoDifference(activeModes, [.rawMode, .altScreen, .cursorStyle(cursorStyle)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `mouse enable failure retains successful and possible protocol modes`() async throws
 {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(3))
@@ -912,7 +912,7 @@ func `mouse enable failure retains successful and possible protocol modes`() asy
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `apply discards stale partial enable suffix before exit recovery`() async throws {
   let device = LifecycleTestDevice(failure: .partialWriteThenFailOnAttempt(1, 4))
   let lifecycle = await makeLifecycle(device)
@@ -932,7 +932,7 @@ func `apply discards stale partial enable suffix before exit recovery`() async t
   #expect(bytes.containsSubsequence(focusDisableBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed Kitty push remains possible and exits with pop`() async throws {
   let device = LifecycleTestDevice(failure: .writeOnAttempt(1))
   let lifecycle = await makeLifecycle(device)
@@ -953,7 +953,7 @@ func `failed Kitty push remains possible and exits with pop`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed exit keeps cleanup belief until a successful retry`() async throws {
   let device = LifecycleTestDevice(failure: .disableAltScreenOnce)
   let lifecycle = await makeLifecycle(device)
@@ -975,7 +975,7 @@ func `failed exit keeps cleanup belief until a successful retry`() async throws 
   expectNoDifference(possiblyActiveModesAfterRetry, [])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `concurrent apply transitions serialize`() async throws {
   let device = LifecycleTestDevice(suspendWriteOnAttempt: 1)
   let lifecycle = await makeLifecycle(device)
@@ -1007,7 +1007,7 @@ func `concurrent apply transitions serialize`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cancelled queued transition does not mutate lifecycle state`() async throws {
   let device = LifecycleTestDevice(suspendWriteOnAttempt: 1)
   let lifecycle = await makeLifecycle(device)
@@ -1036,7 +1036,7 @@ func `cancelled queued transition does not mutate lifecycle state`() async throw
   expectNoDifference(activeModes, [.rawMode, .altScreen, .focusEvents])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `exit is idempotent after focus cleanup`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -1063,7 +1063,7 @@ func `exit is idempotent after focus cleanup`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enter and apply after a successful exit throw without writing`() async throws {
   let device = LifecycleTestDevice()
   let lifecycle = await makeLifecycle(device)
@@ -1086,6 +1086,7 @@ func `enter and apply after a successful exit throw without writing`() async thr
 }
 
 @Test(
+  .timeLimit(.minutes(1)),
   .disabled(
     if: VirtualTerminal.isGhosttyUnavailable,
     "Ghostty virtual terminal support is unavailable in this build."
@@ -1108,7 +1109,7 @@ func `alternate screen bytes round trip through virtual terminal`() async throws
 
 @Suite
 struct ModeLifecycleEmergencyCleanupTests {
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `cleanup bytes disable focus before bracketed paste`() async throws {
     let registry = TestCleanupRegistry()
     let lifecycle = await makeLifecycle(
@@ -1128,7 +1129,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     }
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `cleanup bytes disable color scheme notifications before leaving alt screen`()
     async throws
   {
@@ -1153,7 +1154,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `cleanup bytes disable grapheme clustering between mouse and focus`() async throws
   {
     let registry = TestCleanupRegistry()
@@ -1180,7 +1181,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
-  @Test(arguments: [MouseTracking.buttonEvents, .anyEvent])
+  @Test(.timeLimit(.minutes(1)), arguments: [MouseTracking.buttonEvents, .anyEvent])
   func `cleanup bytes defensively disable mouse tracking for either granularity`(
     _ granularity: MouseTracking
   ) async throws {
@@ -1210,7 +1211,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `cleanup bytes pop kitty keyboard before mouse focus and paste`() async throws {
     let registry = TestCleanupRegistry()
     let lifecycle = await makeLifecycle(
@@ -1240,7 +1241,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `failed cursor enable installs cleanup before output`() async throws {
     let registry = TestCleanupRegistry()
     let lifecycle = await makeLifecycle(
@@ -1270,7 +1271,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     )
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `failed exit retains emergency cleanup until retry succeeds`() async throws {
     let registry = TestCleanupRegistry()
     let lifecycle = await makeLifecycle(
@@ -1298,7 +1299,7 @@ struct ModeLifecycleEmergencyCleanupTests {
     #expect(await registry.hasRegistration == false)
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `cleanup bytes reset only requested cursor style facets`() async throws {
     let shapeRegistry = TestCleanupRegistry()
     let shapeLifecycle = await makeLifecycle(

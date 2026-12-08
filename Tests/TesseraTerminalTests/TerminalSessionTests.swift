@@ -9,7 +9,7 @@ import Testing
 @testable import TesseraTerminal
 @testable import TesseraTerminalIO
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application terminal returns body result and cleans up modes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -41,7 +41,7 @@ func `application terminal returns body result and cleans up modes`() async thro
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application terminal exposes cursor styling and default style`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -68,7 +68,7 @@ func `application terminal exposes cursor styling and default style`() async thr
   #expect(events.contains { $0.flushBytes == cursorShapeSteadyBlockBytes })
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `set cursor style overrides then restores the default`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -114,7 +114,7 @@ func `set cursor style overrides then restores the default`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application threads configured Kitty flags into lifecycle and session state`()
   async throws
 {
@@ -146,7 +146,7 @@ func `application threads configured Kitty flags into lifecycle and session stat
   #expect(flushes.contains(Array("\u{1B}[>31u".utf8)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `set cursor style preserves configured application mode requests`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -186,7 +186,7 @@ func `set cursor style preserves configured application mode requests`() async t
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `runtime application mode setters preserve policy and lifecycle state`()
   async throws
 {
@@ -276,7 +276,7 @@ func `runtime application mode setters preserve policy and lifecycle state`()
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `equal runtime application mode assignments emit no bytes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -295,7 +295,7 @@ func `equal runtime application mode assignments emit no bytes`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `disabling focus preserves an event parsed before the transition`() async throws {
   let device = InMemoryTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2),
@@ -314,7 +314,7 @@ func `disabling focus preserves an event parsed before the transition`() async t
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `conditional keyboard setter ignores passive supported metadata`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -338,7 +338,7 @@ func `conditional keyboard setter ignores passive supported metadata`() async th
   try await lifecycle.exit()
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `conditional keyboard setter consumes cached supported probe evidence`()
   async throws
 {
@@ -369,7 +369,7 @@ func `conditional keyboard setter consumes cached supported probe evidence`()
   try await lifecycle.exit()
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `queued runtime mode setters preserve unrelated requests`() async throws {
   let device = RuntimeModeTerminalDevice()
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -406,7 +406,7 @@ func `queued runtime mode setters preserve unrelated requests`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cancelled queued runtime setter does not mutate requested policy`() async throws {
   let device = RuntimeModeTerminalDevice()
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -443,7 +443,7 @@ func `cancelled queued runtime setter does not mutate requested policy`() async 
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed runtime mode transition publishes ambiguity and retries`() async throws {
   let device = RuntimeModeTerminalDevice()
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -471,7 +471,7 @@ func `failed runtime mode transition publishes ambiguity and retries`() async th
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session exposes nil cell pixel size`() async {
   let device = InMemoryTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2),
@@ -484,7 +484,7 @@ func `session exposes nil cell pixel size`() async {
   expectNoDifference(pixelSize, nil)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session exposes terminal device cell pixel size`() async {
   let device = InMemoryTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2),
@@ -497,7 +497,7 @@ func `session exposes terminal device cell pixel size`() async {
   expectNoDifference(pixelSize, CellPixelSize(height: 18, width: 9))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `transmit image writes exact kitty graphics bytes and flushes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let session = await makeSession(device)
@@ -515,7 +515,7 @@ func `transmit image writes exact kitty graphics bytes and flushes`() async thro
   expectNoDifference(events, [.flush(kittyGraphicsTransmitBytes)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `delete images writes exact kitty graphics bytes and flushes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let session = await makeSession(device)
@@ -529,7 +529,7 @@ func `delete images writes exact kitty graphics bytes and flushes`() async throw
   expectNoDifference(events, [.flush(kittyGraphicsDeletePlacementBytes)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `graphics query runs one serialized active probe generation`() async throws {
   let device = KeyboardProbeResponseTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2))
@@ -543,7 +543,7 @@ func `graphics query runs one serialized active probe generation`() async throws
   expectNoDifference(events, serializedActiveProbeEvents)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `keyboard query runs one serialized active probe generation`() async throws {
   let device = KeyboardProbeResponseTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2))
@@ -557,7 +557,7 @@ func `keyboard query runs one serialized active probe generation`() async throws
   expectNoDifference(events, serializedActiveProbeEvents)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `private mode query runs one serialized active probe generation`() async throws {
   let device = KeyboardProbeResponseTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2))
@@ -571,7 +571,7 @@ func `private mode query runs one serialized active probe generation`() async th
   expectNoDifference(events, serializedActiveProbeEvents)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `active capability query serializes rounds and caches the generation`() async throws
 {
   let device = KeyboardProbeResponseTerminalDevice(
@@ -588,7 +588,7 @@ func `active capability query serializes rounds and caches the generation`() asy
   expectNoDifference(events, serializedActiveProbeEvents)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `default configuration denies clipboard writes without flushing`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let resolution = TerminalApplicationConfiguration.default.resolve(environment: [:])
@@ -611,7 +611,7 @@ func `default configuration denies clipboard writes without flushing`() async th
   #expect(!hasFlush)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `enabled user-initiated clipboard write emits OSC 52 bytes once`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let write = ClipboardWrite(selection: .clipboard, text: "Layer 2")
@@ -633,7 +633,7 @@ func `enabled user-initiated clipboard write emits OSC 52 bytes once`() async th
   expectNoDifference(events, [.flush(expectedBytes)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `package clipboard seam denies writes without explicit user intent`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let write = ClipboardWrite(text: "requires intent")
@@ -652,7 +652,7 @@ func `package clipboard seam denies writes without explicit user intent`() async
   #expect(!hasFlush)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `clipboard policy rejects disallowed primary selection`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let policy = ClipboardWritePolicy(allowedTargets: [.clipboard])
@@ -675,7 +675,7 @@ func `clipboard policy rejects disallowed primary selection`() async throws {
   #expect(!hasFlush)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `clipboard payload at limit sends and one byte over limit is denied`() async throws {
   let allowedDevice = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let deniedDevice = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
@@ -714,7 +714,7 @@ func `clipboard payload at limit sends and one byte over limit is denied`() asyn
   #expect(!deniedHasFlush)
 }
 
-@Test(arguments: clipboardNestedTerminalCases)
+@Test(.timeLimit(.minutes(1)), arguments: clipboardNestedTerminalCases)
 private func `nested clipboard writes require explicit passthrough`(
   _ testCase: ClipboardNestedTerminalCase
 ) async throws {
@@ -763,7 +763,7 @@ private func `nested clipboard writes require explicit passthrough`(
   #expect(allowedEvents.filter { $0.flushBytes == expectedBytes }.count == 1)
 }
 
-@Test(arguments: clipboardNestedCapabilityCases)
+@Test(.timeLimit(.minutes(1)), arguments: clipboardNestedCapabilityCases)
 private func `nested clipboard capability hints require explicit passthrough`(
   _ testCase: ClipboardNestedCapabilityCase
 ) async throws {
@@ -806,7 +806,7 @@ private func `nested clipboard capability hints require explicit passthrough`(
   expectNoDifference(allowedEvents, [.flush(expectedBytes)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `SSH-only environment allows clipboard writes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -833,7 +833,7 @@ func `SSH-only environment allows clipboard writes`() async throws {
   #expect(events.filter { $0.flushBytes == expectedBytes }.count == 1)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `clipboard write does not invalidate rendered frame cache`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let write = ClipboardWrite(text: "copy")
@@ -862,7 +862,7 @@ func `clipboard write does not invalidate rendered frame cache`() async throws {
   #expect(secondDrawFlush == Array("\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application configuration stores synchronized output policy`() {
   let configuration = TerminalApplicationConfiguration(
     modes: [.rawMode],
@@ -873,7 +873,7 @@ func `application configuration stores synchronized output policy`() {
   expectNoDifference(configuration.synchronizedOutput, .disabled)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal enables kitty keyboard when requested`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -907,7 +907,7 @@ func `app terminal enables kitty keyboard when requested`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application terminal rethrows body error after cleanup`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -939,7 +939,7 @@ func `application terminal rethrows body error after cleanup`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `probe failure exits before application body`() async throws {
   let device = LifecycleFailureTerminalDevice(failures: [.probe])
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -971,7 +971,7 @@ func `probe failure exits before application body`() async throws {
   #expect(!events.contains(.flush(bracketedPasteEnableBytes)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `initial application mode failure exits before application body`() async throws {
   let device = LifecycleFailureTerminalDevice(failures: [.applicationMode])
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -998,7 +998,7 @@ func `initial application mode failure exits before application body`() async th
   #expect(events.contains(.exitRawMode))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `body error remains primary when cursor restoration and exit fail`() async throws {
   let device = LifecycleFailureTerminalDevice(failures: [.cursorRestore, .exitRawMode])
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1019,7 +1019,7 @@ func `body error remains primary when cursor restoration and exit fail`() async 
   #expect(events.contains(.exitRawMode))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cursor restoration error remains primary after exit failure`() async throws {
   let device = LifecycleFailureTerminalDevice(failures: [.cursorRestore, .exitRawMode])
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1037,7 +1037,7 @@ func `cursor restoration error remains primary after exit failure`() async throw
   #expect(events.contains(.exitRawMode))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cancelled body still exits raw mode and the alternate screen`() async throws {
   let device = LifecycleFailureTerminalDevice(failures: [])
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1066,7 +1066,7 @@ func `cancelled body still exits raw mode and the alternate screen`() async thro
   #expect(events.contains(.exitRawMode))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `body that returns after its task is cancelled still exits terminal modes`()
   async throws
 {
@@ -1092,7 +1092,7 @@ func `body that returns after its task is cancelled still exits terminal modes`(
   #expect(events.contains(.exitRawMode))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session calls after the scoped teardown throw without writing`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1148,7 +1148,7 @@ func `session calls after the scoped teardown throw without writing`() async thr
   expectNoDifference(events, eventsAfterTeardown)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal keeps Kitty off for passive Ghostty`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1195,7 +1195,7 @@ func `app terminal keeps Kitty off for passive Ghostty`() async throws {
   expectNoDifference(observed.1, applicationModes())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal accepts dumb hints without kitty keyboard`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1236,7 +1236,7 @@ func `app terminal accepts dumb hints without kitty keyboard`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `active app terminal probes without enabling Kitty keyboard`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1307,7 +1307,7 @@ func `active app terminal probes without enabling Kitty keyboard`() async throws
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal resolves intent any-event mouse and enables tracking`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1348,7 +1348,7 @@ func `app terminal resolves intent any-event mouse and enables tracking`() async
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal enables button-event mouse when requested`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1380,7 +1380,7 @@ func `app terminal enables button-event mouse when requested`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal enables any-event mouse when requested`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1412,7 +1412,7 @@ func `app terminal enables any-event mouse when requested`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `app terminal normalizes mouse granularities to any-event`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1446,7 +1446,7 @@ func `app terminal normalizes mouse granularities to any-event`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw writes rendered frame and flushes once`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let session = await makeSession(device)
@@ -1464,7 +1464,7 @@ func `draw writes rendered frame and flushes once`() async throws {
   expectNoDifference(events.filter(\.isFlush).count, 1)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `overlapping draws diff against the frame the terminal received`() async throws {
   let size = TerminalSize(columns: 2, rows: 1)
   let device = SuspendingWriteTerminalDevice(size: size)
@@ -1507,7 +1507,7 @@ func `overlapping draws diff against the frame the terminal received`() async th
   expectNoDifference(output, expectedOutput)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw uses session no-color capability for rendered output`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1532,7 +1532,7 @@ func `draw uses session no-color capability for rendered output`() async throws 
   #expect(bytes == expected)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session threads explicit baseline underline rendering to drawing`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 1))
   let session = TerminalSession(
@@ -1575,7 +1575,7 @@ func `session threads explicit baseline underline rendering to drawing`() async 
   #expect(bytes == expected)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session defaults to extended underline rendering and exact bytes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1603,7 +1603,7 @@ func `session defaults to extended underline rendering and exact bytes`() async 
   #expect(bytes == expected)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `application terminal threads custom underline rendering to session`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let underlineRendering = UnderlineRenderingPolicy(style: .singleOnly, color: .emit)
@@ -1621,7 +1621,7 @@ func `application terminal threads custom underline rendering to session`() asyn
   expectNoDifference(observed, underlineRendering)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `runtime underline change repaints unchanged frame exactly`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1659,7 +1659,7 @@ func `runtime underline change repaints unchanged frame exactly`() async throws 
   expectNoDifference(flushes, [extended, baseline])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `runtime underline axes emit exact mixed bytes`() async throws {
   let styleDevice = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let colorDevice = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
@@ -1710,7 +1710,7 @@ func `runtime underline axes emit exact mixed bytes`() async throws {
   expectNoDifference(colorFlushes, [expectedColorOnly])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `equal runtime underline policy does not repaint`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1744,7 +1744,7 @@ func `equal runtime underline policy does not repaint`() async throws {
   expectNoDifference(flushes, [initialFrame, unchangedFrame])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `NO_COLOR pins output without overwriting color evidence`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -1783,7 +1783,7 @@ func `NO_COLOR pins output without overwriting color evidence`() async throws {
   #expect(containsBytes(truecolorPrefix, in: bytes) == false)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `runtime color changes repaint unchanged frames but equal policies do not`()
   async throws
 {
@@ -1829,7 +1829,7 @@ func `runtime color changes repaint unchanged frames but equal policies do not`(
   expectNoDifference(flushes[2], Array("\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `color policy pinned by NO_COLOR does not repaint unchanged frames`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1864,7 +1864,7 @@ func `color policy pinned by NO_COLOR does not repaint unchanged frames`() async
   expectNoDifference(flushes[1], Array("\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func
   `runtime hyperlink rendering repaints unchanged cells and equal assignment does not`()
   async throws
@@ -1901,7 +1901,7 @@ func
   expectNoDifference(flushes[2], Array("\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw commits runtime policies after delayed size resolution`() async throws {
   let device = DelayedSizeTerminalDevice()
   let session = TerminalSession(
@@ -1938,7 +1938,7 @@ func `draw commits runtime policies after delayed size resolution`() async throw
   #expect(bytes.starts(with: Array("\u{1B}[?2026h".utf8)) == false)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed frame replays hyperlink close and synchronized exit first`() async throws {
   let device = PartialFailureTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -1967,7 +1967,7 @@ func `failed frame replays hyperlink close and synchronized exit first`() async 
   #expect(syncExitRange.lowerBound < yIndex)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `every partial hyperlink frame offset replays close and synchronized exit first`()
   async throws
 {
@@ -2018,7 +2018,7 @@ func `every partial hyperlink frame offset replays close and synchronized exit f
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `next event returns first parsed input event`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: [0x61])
   let session = await makeSession(device)
@@ -2028,7 +2028,7 @@ func `next event returns first parsed input event`() async throws {
   #expect(event == .key(Key(code: .character("a"))))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `next event can be called repeatedly on one input stream`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: [0x61, 0x62])
   let session = await makeSession(device)
@@ -2040,7 +2040,7 @@ func `next event can be called repeatedly on one input stream`() async throws {
   #expect(second == .key(Key(code: .character("b"))))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `events stream exposes parsed input events`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: Array("\u{1B}[A".utf8))
   let session = await makeSession(device)
@@ -2051,7 +2051,7 @@ func `events stream exposes parsed input events`() async throws {
   #expect(event == .key(Key(code: .up)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `events stream and next event share one input queue`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: [0x61, 0x62])
   let session = await makeSession(device)
@@ -2064,7 +2064,7 @@ func `events stream and next event share one input queue`() async throws {
   expectNoDifference(next, .key(Key(code: .character("b"))))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `next event returns resize events from semantic stream`() async throws {
   let size = TerminalSize(columns: 80, rows: 24)
   let session = TerminalSession(
@@ -2089,7 +2089,7 @@ func `next event returns resize events from semantic stream`() async throws {
   #expect(event == .resize(size))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `running input pump does not keep a released session alive`() async {
   let (bytes, continuation) = AsyncStream.makeStream(of: [UInt8].self)
   weak var releasedSession: TerminalSession?
@@ -2111,7 +2111,7 @@ func `running input pump does not keep a released session alive`() async {
   continuation.finish()
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `pending event read cancellation preserves the next input`() async throws {
   let (bytes, continuation) = AsyncStream.makeStream(of: [UInt8].self)
   let session = TerminalSession(
@@ -2144,7 +2144,7 @@ func `pending event read cancellation preserves the next input`() async throws {
   #expect(event == .key(Key(code: .character("a"))))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer cancellation preserves later values`() async throws {
   let buffer = AsyncEventBuffer<Int>()
   let pendingValue = Task {
@@ -2166,7 +2166,7 @@ func `event buffer cancellation preserves later values`() async throws {
   expectNoDifference(value, 42)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer delivers buffered values before waiting`() async throws {
   let buffer = AsyncEventBuffer<Int>()
 
@@ -2180,7 +2180,7 @@ func `event buffer delivers buffered values before waiting`() async throws {
   expectNoDifference(second, 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer delivers values fifo to multiple waiters`() async throws {
   let buffer = AsyncEventBuffer<Int>()
   let first = Task { try await buffer.next() }
@@ -2202,7 +2202,7 @@ func `event buffer delivers values fifo to multiple waiters`() async throws {
   expectNoDifference(secondValue, 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer finish wakes waiters and is idempotent`() async throws {
   let buffer = AsyncEventBuffer<Int>()
   let pending = Task { try await buffer.next() }
@@ -2221,7 +2221,7 @@ func `event buffer finish wakes waiters and is idempotent`() async throws {
   expectNoDifference(nextValue, nil)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer ignores yielded values after finish`() async throws {
   let buffer = AsyncEventBuffer<Int>()
 
@@ -2233,7 +2233,7 @@ func `event buffer ignores yielded values after finish`() async throws {
   expectNoDifference(value, nil)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer cancellation before waiter append throws cancellation`() async throws {
   let buffer = AsyncEventBuffer<Int>()
   let pending = Task {
@@ -2249,7 +2249,7 @@ func `event buffer cancellation before waiter append throws cancellation`() asyn
   expectNoDifference(waiterCount, 0)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer ignores a late cancel for a waiter that already received a value`()
   async throws
 {
@@ -2271,7 +2271,7 @@ func `event buffer ignores a late cancel for a waiter that already received a va
   expectNoDifference(cancelledWaiters, 0)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `input event buffer coalesces buffered moves to the latest position`() async throws {
   let buffer = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
   let first = mouseInputEvent(.move, column: 1, row: 1)
@@ -2290,7 +2290,7 @@ func `input event buffer coalesces buffered moves to the latest position`() asyn
   expectNoDifference(end, nil)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer keeps press between buffered moves`() async throws {
   let buffer = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
   let firstMove = mouseInputEvent(.move, column: 1, row: 1)
@@ -2310,7 +2310,7 @@ func `event buffer keeps press between buffered moves`() async throws {
   expectNoDifference(third, secondMove)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer coalesces same-button drags only`() async throws {
   let buffer = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
   let firstLeft = mouseInputEvent(.drag(.left), column: 1, row: 1)
@@ -2328,7 +2328,7 @@ func `event buffer coalesces same-button drags only`() async throws {
   expectNoDifference(second, right)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `input event buffer preserves moves whose modifiers differ`() async throws {
   let buffer = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
   let unmodified = mouseInputEvent(.move, column: 1, row: 1)
@@ -2344,7 +2344,7 @@ func `input event buffer preserves moves whose modifiers differ`() async throws 
   expectNoDifference(second, shifted)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `event buffer delivers waiting consumers every mouse move`() async throws {
   let buffer = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
   let firstMove = mouseInputEvent(.move, column: 1, row: 1)
@@ -2368,7 +2368,7 @@ func `event buffer delivers waiting consumers every mouse move`() async throws {
   expectNoDifference(second, secondMove)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `next event throws input closed when input finishes without event`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: [])
   let session = await makeSession(device)
@@ -2378,7 +2378,7 @@ func `next event throws input closed when input finishes without event`() async 
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `next event returns control key events`() async throws {
   let device = InMemoryTerminalDevice(inputBytes: [0x01, 0x02])
   let session = await makeSession(device)
@@ -2390,7 +2390,7 @@ func `next event returns control key events`() async throws {
   expectNoDifference(second, .key(Key(code: .character("B"), modifiers: .control)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw owns complete synchronized output wrapper around renderer and cursor bytes`()
   async throws
 {
@@ -2419,10 +2419,12 @@ func `draw owns complete synchronized output wrapper around renderer and cursor 
 }
 
 @Test(
+  .timeLimit(.minutes(1)),
   arguments: [
     (PrivateModeState?.none, true),
     (.notRecognized, true),
     (.permanentlyReset, true),
+    (.reset, true),
     (.set, false),
     (.permanentlySet, false),
   ]
@@ -2453,7 +2455,7 @@ func
   #expect(rest.hasPrefix("\u{1B}[1;3H") == repositions)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `runtime synchronized output changes frame boundaries without repainting cells`()
   async throws
 {
@@ -2483,7 +2485,7 @@ func `runtime synchronized output changes frame boundaries without repainting ce
   expectNoDifference(flushes[2], unchangedFrame)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw hides cursor when frame does not request a cursor position`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = await makeSession(device, synchronizedOutput: .disabled)
@@ -2494,7 +2496,7 @@ func `draw hides cursor when frame does not request a cursor position`() async t
   #expect(bytes.suffix(6) == Array("\u{1B}[?25l".utf8)[...])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw shows and moves cursor when frame requests a cursor position`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 3, rows: 2))
   let session = await makeSession(device, synchronizedOutput: .disabled)
@@ -2507,7 +2509,7 @@ func `draw shows and moves cursor when frame requests a cursor position`() async
   expectNoDifference(bytes.suffix(12), Array("\u{1B}[?25h\u{1B}[2;3H".utf8)[...])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw second frame emits only damage bytes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 3, rows: 1))
   let session = await makeSession(device, synchronizedOutput: .disabled)
@@ -2525,7 +2527,7 @@ func `draw second frame emits only damage bytes`() async throws {
   #expect(flushes[1] == Array("\u{1B}[1;2Hx\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw does not write when body throws`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = await makeSession(device)
@@ -2540,7 +2542,7 @@ func `draw does not write when body throws`() async throws {
   #expect(events.isEmpty)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `invalidate renderer causes next draw to repaint`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = await makeSession(device, synchronizedOutput: .disabled)
@@ -2559,7 +2561,7 @@ func `invalidate renderer causes next draw to repaint`() async throws {
   #expect(flushes[1] == Array("\u{1B}[2J\u{1B}[1;1H\u{1B}[0mx\u{1B}[0m\u{1B}[?25l".utf8))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw invalidates renderer after flush failure`() async throws {
   let device = FailOnceTerminalDevice(size: TerminalSize(columns: 1, rows: 1))
   let session = TerminalSession(
@@ -2582,7 +2584,7 @@ func `draw invalidates renderer after flush failure`() async throws {
   #expect(containsBytes(eraseDisplayAll, in: bytesAfterFirstErase))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw propagates size errors`() async throws {
   let session = TerminalSession(
     io: PlatformIO(
@@ -2598,7 +2600,7 @@ func `draw propagates size errors`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `draw propagates flush errors`() async throws {
   let session = TerminalSession(
     io: PlatformIO(
@@ -2616,7 +2618,7 @@ func `draw propagates flush errors`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `last drawn frame holds the buffer, cursor, and count of each flushed frame`()
   async throws
 {
@@ -2651,7 +2653,7 @@ func `last drawn frame holds the buffer, cursor, and count of each flushed frame
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed flush leaves the last drawn frame unchanged`() async throws {
   let size = TerminalSize(columns: 1, rows: 1)
   let device = FailOnceTerminalDevice(size: size)
@@ -2675,7 +2677,7 @@ func `a failed flush leaves the last drawn frame unchanged`() async throws {
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `bytes drawn adds the byte count of each flushed frame`() async throws {
   let size = TerminalSize(columns: 3, rows: 1)
   let device = InMemoryTerminalDevice(size: size)
@@ -2696,7 +2698,7 @@ func `bytes drawn adds the byte count of each flushed frame`() async throws {
   #expect(await session.bytesDrawn == (await device.bytes).count)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed flush does not count its bytes as drawn`() async throws {
   let size = TerminalSize(columns: 1, rows: 1)
   let device = FailOnceTerminalDevice(size: size)
@@ -2716,7 +2718,7 @@ func `a failed flush does not count its bytes as drawn`() async throws {
   #expect(await session.bytesDrawn > 0)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `output tap receives each draw's bytes until it is cleared`() async throws {
   let session = InMemoryTerminalSession(size: TerminalSize(columns: 3, rows: 1))
   let (tapped, tap) = AsyncStream.makeStream(of: [UInt8].self)
@@ -2747,7 +2749,7 @@ func `output tap receives each draw's bytes until it is cleared`() async throws 
   expectNoDifference(tappedBytes, flushedWhileTapped)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `session size reads the terminal's current size`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let session = await makeSession(device)
@@ -2758,7 +2760,7 @@ func `session size reads the terminal's current size`() async throws {
   #expect(try await session.size == TerminalSize(columns: 6, rows: 3))
 }
 
-@Test @MainActor
+@Test(.timeLimit(.minutes(1))) @MainActor
 func `a main-actor caller draws with a body that stays on the main actor`() async throws {
   let size = TerminalSize(columns: 3, rows: 1)
   let device = InMemoryTerminalDevice(size: size)
@@ -2796,7 +2798,7 @@ private final class MainActorFrameHost {
   }
 }
 
-@Test @MainActor
+@Test(.timeLimit(.minutes(1))) @MainActor
 func `a draw in flight across the scope's close throws closed and writes no frame`()
   async throws
 {
@@ -2832,7 +2834,7 @@ func `a draw in flight across the scope's close throws closed and writes no fram
   #expect(await device.bytes == teardownBytes)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a body isolated to the session draws in the session's own isolation`() async throws
 {
   let size = TerminalSize(columns: 3, rows: 1)
@@ -2856,7 +2858,7 @@ func `a body isolated to the session draws in the session's own isolation`() asy
   #expect(lastDrawn == DrawnFrame(buffer: expectedBuffer, cursor: nil, sequence: 1))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `resize delivered mid-session produces a second draw at the new size`() async throws
 {
   let initialSize = TerminalSize(columns: 4, rows: 2)
@@ -2898,7 +2900,7 @@ func `resize delivered mid-session produces a second draw at the new size`() asy
   #expect(await device.events.filter(\.isFlush).count >= 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `closed input ends the event stream of an open device`() async throws {
   let device = InMemoryTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2),
@@ -2916,7 +2918,7 @@ func `closed input ends the event stream of an open device`() async throws {
   }
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `an open device keeps its input bytes ahead of later input and resizes`()
   async throws
 {
@@ -2940,7 +2942,7 @@ func `an open device keeps its input bytes ahead of later input and resizes`()
   #expect(events == [.key(Key(code: .character("x"))), .resize(resizedSize)])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `injected probe image ID reaches the active Kitty graphics query`() async throws {
   let device = KeyboardProbeResponseTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2))
@@ -2960,7 +2962,7 @@ func `injected probe image ID reaches the active Kitty graphics query`() async t
   #expect(flushes.contains(query))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `injected probe sleep stands in for the probe timeout`() async throws {
   let device = InMemoryTerminalDevice(
     size: TerminalSize(columns: 4, rows: 2),
@@ -3233,7 +3235,7 @@ private let kittyGraphicsTransmitBytes =
   Array("\u{1B}_Ga=t,i=7,f=100,t=d,q=1,m=0;SGk=\u{1B}\\".utf8)
 private let kittyGraphicsQueryProbeBytes =
   Array("\u{1B}_Gi=17,s=1,v=1,a=q,t=d,f=24;AAAA\u{1B}\\\u{1B}[c".utf8)
-private let privateModeProbeModes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027]
+private let privateModeProbeModes = TerminalSession.privateModeProbeModes
 private let privateModeStatusProbeBytes =
   privateModeProbeModes.flatMap { mode in
     Array("\u{1B}[?\(mode)$p".utf8)

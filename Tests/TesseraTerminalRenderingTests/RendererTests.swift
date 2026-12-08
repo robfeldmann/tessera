@@ -204,7 +204,7 @@ func `damage render advances cursor by wide cell width`() {
 }
 
 @Test(arguments: ["\u{1F469}\u{200D}\u{1F4BB}", "\u{1F1EB}\u{1F1F7}", "\u{2764}\u{FE0F}"])
-func `a terminal that may not cluster gets a position after a multi-code-point grapheme`(
+func `a terminal that may not cluster gets blanks under and a position after a grapheme`(
   grapheme: String
 ) {
   let previous = Buffer(size: TerminalSize(columns: 4, rows: 1))
@@ -224,8 +224,8 @@ func `a terminal that may not cluster gets a position after a multi-code-point g
 
   #expect(
     bytes
-      == escape("[1;1H") + escape("[0m") + utf8(grapheme) + escape("[1;3H") + utf8("xy")
-      + escape("[0m")
+      == escape("[1;1H") + escape("[0m") + utf8("  ") + escape("[1;1H") + utf8(grapheme)
+      + escape("[1;3H") + utf8("xy") + escape("[0m")
   )
 }
 
