@@ -7,7 +7,7 @@ page: Layout
 group: panes
 milestone: 4
 cells: fallback
-described: false
+described: true
 ---
 
 # Split

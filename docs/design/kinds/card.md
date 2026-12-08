@@ -7,7 +7,7 @@ page: Layout
 group: layout
 milestone: 1
 cells: fallback
-described: false
+described: true
 ---
 
 # Card
