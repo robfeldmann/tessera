@@ -1,0 +1,12 @@
+── chars ──
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎The overlay size changes in turn.╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ overlay · Full ╌╌╌╌╌╌╌╌╌╌╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+╎╎a panel covering the layer╎╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

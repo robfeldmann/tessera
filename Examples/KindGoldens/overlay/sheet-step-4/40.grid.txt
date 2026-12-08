@@ -1,0 +1,24 @@
+── chars ──
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Deployments: api-gateway, billing, se…╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ overlay · Restart acme-api? ╌╌╌╌╌╌╌╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐               ╎
+╎╎Running requests end.╎               ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘               ╎
+╎foot:                                 ╎
+╎                   ┌╌ but…╌┐  ┌╌ bu…╌┐╎
+╎                   └╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+
+
+
+
+
+
+.AAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,16 @@
+── chars ──
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Anchors place the card in turn.╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ button ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ overlay · Below ╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌┐ ╎
+╎╎below the target╎ ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

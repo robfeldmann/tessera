@@ -1,0 +1,6 @@
+── chars ──
+┌╌ toast ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
