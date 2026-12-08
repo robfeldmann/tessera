@@ -22,7 +22,7 @@ extension LayoutPage {
       KindState("section", "default") { section() },
       KindState("section", "preview") { sectionPreview() },
 
-      KindState("split", "default", rows: 60) { split() },
+      KindState("split", "default") { split() },
       KindState("split", "drag") { splitDrag(sizes: [0.36, 0.64], active: nil) },
       KindState("split", "drag-step-1") { splitDrag(sizes: [0.3, 0.7], active: 0) },
       KindState("split", "preview") { splitPreview() },

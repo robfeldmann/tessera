@@ -58,15 +58,6 @@ struct GoldenTests {
     try #require(Catalogue.states.first { $0.appName == name })
   }
 
-  /// Whether `violation` is an error other than the fallback box's own overlap: the box
-  /// lays its dashed frame over its heading and its content by design, so its parts are
-  /// siblings that share cells.
-  private static func isError(_ violation: Violation) -> Bool {
-    violation.severity == CheckRule.Severity.error.rawValue
-      && !(violation.rule == CheckRule.siblingsDisjoint.rawValue
-        && violation.detail.hasSuffix("under _FallbackLayout"))
-  }
-
   @Test(arguments: Catalogue.states.map(\.appName))
   func `a state matches its goldens at each width`(name: String) async throws {
     let state = try Self.state(named: name)
@@ -93,8 +84,9 @@ struct GoldenTests {
     for width in Self.widths {
       let size = try Self.size(of: state, width: width)
       try await registry.withHeadlessHost(name, at: .custom(size)) { host in
-        let errors = Checker.run(CheckRule.allCases, on: host.projection).filter(
-          Self.isError)
+        let errors = Checker.run(CheckRule.allCases, on: host.projection).filter {
+          $0.severity == CheckRule.Severity.error.rawValue
+        }
         #expect(errors.isEmpty, "\(name) at \(width) columns: \(errors.map(\.text))")
       }
     }

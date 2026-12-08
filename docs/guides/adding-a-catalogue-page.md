@@ -79,7 +79,7 @@ mise run dev:shot kinds/rule/default 80x33   # rows: the line count of 80.txt
 
 `mise run dev:launch elements` opens the app on the Layout page; `elements/<page>` opens it on another page. `[` and `]` switch pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the top, `Home` returns to the page's first state, and `q` quits.
 
-The page's scenario, `Examples/Scenarios/elements-<page>.scn`, opens `elements/<page>`, checks the head row names the page, steps through a few states with `j`, and takes a `shot`. Leave `siblings-disjoint` out of its `check` while the page's kinds draw fallback boxes, which lay their frame over their content. Record its goldens with `mise run dev:run Examples/Scenarios/elements-<page>.scn --record`, then run it again without `--record`.
+The page's scenario, `Examples/Scenarios/elements-<page>.scn`, opens `elements/<page>`, checks the head row names the page, steps through a few states with `j`, and takes a `shot`. Its `check` names the rules that must hold, `siblings-disjoint` among them. Record its goldens with `mise run dev:run Examples/Scenarios/elements-<page>.scn --record`, then run it again without `--record`.
 
 ## Checks
 
@@ -93,4 +93,4 @@ swift test --only-use-versions-from-resolved-file --filter ScenarioCorpusTests
 mise exec -- hk check <the files you added>
 ```
 
-`CoverageTests` reads the kind table from the kind pages' frontmatter in `docs/design/kinds/` and fails, for every page with states, when one of its kinds has no state, when a state names a kind that is not on its page, when two states of a kind share a name, when a state or a gap is not lowercase words joined by hyphens, or when a state is also a gap. A page with no states is not checked, so an unfilled page shows as empty. `GoldenTests` compares every state's goldens and runs every invariant rule of `tessera check` on it at each width; it does not count the fallback box's own overlap as an error, since the box draws its frame over its content by design.
+`CoverageTests` reads the kind table from the kind pages' frontmatter in `docs/design/kinds/` and fails, for every page with states, when one of its kinds has no state, when a state names a kind that is not on its page, when two states of a kind share a name, when a state or a gap is not lowercase words joined by hyphens, or when a state is also a gap. A page with no states is not checked, so an unfilled page shows as empty. `GoldenTests` compares every state's goldens and runs every invariant rule of `tessera check` on it at each width, and fails on any error.
