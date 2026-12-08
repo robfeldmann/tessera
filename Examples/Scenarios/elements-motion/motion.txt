@@ -1,0 +1,24 @@
+elements · Motion · page 5 of 9
+Layout Text Data Lists [Motion] Input Chrome Work El
+────────────────────────────────────────────────────────────────────────────────
+spinner/looks
+┌╌ spinner · braille ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner · starburst ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner · dots ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner · orbit ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner · Syncing 3 repos ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spinner · Fetching ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+spinner/tones
+┌╌ spinner · neutral ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
