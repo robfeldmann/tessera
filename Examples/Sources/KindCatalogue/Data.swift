@@ -3,7 +3,9 @@ import Tessera
 
 // The Data page's states, with the sample data of the reference's `data` elements module and
 // the Data previews of its preview catalogue. The sample pictures are named by the blob ids
-// `photo`, `chart`, `face`, and `thumbnail`; no state ships their bytes.
+// `photo`, `chart`, `face`, and `thumbnail`; no state ships their bytes, so `image/default`'s
+// never-received picture (`not-sent`) differs from the others only once images are drawn
+// from bytes.
 
 extension DataPage {
   /// The states of the Data page's kinds.
@@ -30,6 +32,7 @@ extension DataPage {
       KindState("json", "default") { json() },
 
       KindState("badge", "default") { badge() },
+      KindState("badge", "preview-badges-and-elapsed") { badgesPreview() },
 
       KindState("kbd", "default") { kbd() },
 
@@ -60,13 +63,16 @@ extension DataPage {
     [
       KindGap(
         "icon", "extras",
-        lacks: "the icon names `icon.folder`, `success`, `error`, `warning`, `pending`, "
-          + "`git`, `omp`, and `path`: `IconName` lists glyphs, `.app`, `.material`, and "
-          + "`.provider` only"
+        lacks:
+          "the role-prefixed name `icon.folder`, the alias names `success`, `error`, "
+          + "`warning`, `pending`, `git`, `omp` and `path`, and the unknown name "
+          + "`provider-anthropic`: `IconName` holds only its listed icons, `.app`, "
+          + "`.material` and `.provider`"
       ),
       KindGap(
         "icon", "preview-badges-and-elapsed",
-        lacks: "the icon name `status.error`: `IconName` has no status glyphs"
+        lacks: "the role-prefixed icon name `status.error` (the reference draws it as "
+          + "`error`, the `x` icon): `IconName` cannot carry a prefix"
       ),
       KindGap(
         "avatar", "sources",
@@ -668,6 +674,16 @@ extension DataPage {
       Badge("user").tone(.user)
     }
     .wrap()
+  }
+
+  /// The preview `badges-and-elapsed`, the badges of its row: one in the success tone and one
+  /// untoned.
+  @ViewBuilder
+  private static func badgesPreview() -> some View {
+    Row(spacing: .sm) {
+      Badge("passed").tone(.success)
+      Badge("untoned")
+    }
   }
 
   /// The section `kbd`: a combination with its label, then the modifier, named, and letter
