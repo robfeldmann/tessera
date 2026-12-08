@@ -576,43 +576,41 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column justified between and to the end uses the height it is offered`()
+  func `a column justified between or to the end takes only its content's height`()
     async throws
   {
-    let between = Col {
-      Text("one")
-      Text("two")
-      Text("three")
-    }.justify(.between)
-    let end = Col {
-      Text("one")
-      Text("two")
-      Text("three")
-    }.justify(.end)
-    assertInlineSnapshot(
-      of: [drawnText(between, columns: 8, rows: 6), drawnText(end, columns: 8, rows: 6)]
-        .joined(separator: "\n--\n"),
-      as: .lines
-    ) {
-      """
-      one
-
-      two
-
-
-      three
-      --
-
-
-
-      one
-      two
-      three
-      """
-    }
-    for column in [between, end] {
+    var pictures: [String] = []
+    for justification in [Justification.between, .end] {
+      let column = Col {
+        Col {
+          Text("one")
+          Text("two")
+          Text("three")
+        }
+        .justify(justification)
+        Text("below")
+      }
+      pictures.append("\(justification):\n" + drawnText(column, columns: 8, rows: 6))
       let found = try await violations(of: { column }, columns: 40, rows: 8)
       #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
+      """
+      between:
+      one
+      two
+      three
+      below
+
+
+      end:
+      one
+      two
+      three
+      below
+
+
+      """
     }
   }
 
@@ -669,6 +667,32 @@ struct `Layout kinds` {
   }
 
   @Test
+  func `a column short of rows squeezes a wrapping row no sooner than its siblings`()
+    async throws
+  {
+    let column = Col {
+      Row(spacing: .sm) {
+        Text("alpha")
+        Text("beta")
+        Text("gamma")
+        Text("delta")
+      }
+      .wrap()
+      TesseraWidgets.Text("box")
+    }
+    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 4), as: .lines) {
+      """
+      alpha  beta
+
+      gamma  delta
+      …
+      """
+    }
+    let found = try await violations(of: { column }, columns: 12, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
   func `a column ignores wrap and keeps its children in one column`() async throws {
     let wrapped = Col {
       Text("alpha")
@@ -684,13 +708,12 @@ struct `Layout kinds` {
       Text("delta")
     }
     #expect(
-      drawnText(wrapped, columns: 20, rows: 4) == drawnText(plain, columns: 20, rows: 4))
-    assertInlineSnapshot(of: drawnText(wrapped, columns: 20, rows: 4), as: .lines) {
+      drawnText(wrapped, columns: 20, rows: 3) == drawnText(plain, columns: 20, rows: 3))
+    assertInlineSnapshot(of: drawnText(wrapped, columns: 20, rows: 3), as: .lines) {
       """
       alpha
       beta
       gamma
-      delta
       """
     }
     let found = try await violations(of: { wrapped }, columns: 20, rows: 4)
@@ -718,32 +741,19 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column justified to the end draws children that fit whole against its end`()
+  func `a justified row beside a shrinkable label keeps the room its children need`()
     async throws
   {
-    let column = Col {
-      TesseraWidgets.Text("one")
-      TesseraWidgets.Text("two")
-      TesseraWidgets.Text("three")
+    let row = Row {
+      Text("shrinking label").lineLimit(1)
+      Row(spacing: .sm) {
+        Text("left")
+        Text("right")
+      }
+      .justify(.between)
     }
-    .justify(.end)
-    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 12), as: .lines) {
-      """
-
-
-
-      ┌╌ text ╌┐
-      ╎one     ╎
-      └╌╌╌╌╌╌╌╌┘
-      ┌╌ text ╌┐
-      ╎two     ╎
-      └╌╌╌╌╌╌╌╌┘
-      ┌╌ text ╌┐
-      ╎three   ╎
-      └╌╌╌╌╌╌╌╌┘
-      """
-    }
-    let found = try await violations(of: { column }, columns: 40, rows: 12)
+    #expect(drawnText(row, columns: 14, rows: 1) == "sh…left  right")
+    let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 
