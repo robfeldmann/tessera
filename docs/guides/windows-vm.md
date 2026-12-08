@@ -195,6 +195,10 @@ Tessera's earlier Windows workflow kept disk images under `~/.local/state/tesser
 
 UTM answers Apple Events only after it has been activated once since it launched. A launch nobody activated (the Apple Event from `utmctl` itself, `open -g`, `open -gj`, the `utm://` URL scheme) never is, so every `utmctl start` and `stop` afterwards hangs. `vm.py` activates UTM itself with `open -a UTM` and then returns focus to the previous app; do not launch UTM with `open -g` before the tasks. When it happens anyway, run `mise run vm:windows-stop --quit` and retry.
 
+### A task stops with `UTM.app did not answer utmctl list within 30 s`
+
+Two things keep UTM from answering. On a Mac where UTM was installed and never opened, macOS shows "UTM.app is an app downloaded from the Internet. Are you sure you want to open it?" the first time the tasks launch it, and `utmctl` gets no answer until someone clicks Open at the Mac; that happens once per installation. From an SSH session, macOS denies Apple Events, so `utmctl` fails with `OSStatus -1743`: run `mise run vm:windows-start` from a terminal in the Mac's desktop session (at the Mac, or a tab of a terminal session that runs there, such as Rex), then carry on over SSH. Once the guest runs, `vm:windows-push`, `vm:windows-test`, and `vm:windows-ssh` work over SSH, because they read the guest's state from its QEMU process and its address from the DHCP lease.
+
 ### `utmctl --hide` prints `OSStatus -10004` twice
 
 It is harmless noise (UTM issue 5509), and the tasks never pass `--hide`.
