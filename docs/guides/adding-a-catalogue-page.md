@@ -29,8 +29,8 @@ import Tessera
 extension LayoutPage {
   public static var states: [KindState] {
     [
-      KindState("rule", "default") { rule },
-      KindState("split", "default", rows: 60) { split },
+      KindState("rule", "default") { rule() },
+      KindState("split", "default", rows: 60) { split() },
     ]
   }
 
