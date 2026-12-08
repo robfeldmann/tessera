@@ -14,18 +14,25 @@ import TesseraTerminalCore
 /// ```
 ///
 /// The box is as wide and as tall as its content or its heading, and no larger than its
-/// proposal, though never under two rows; a heading that does not fit ends in `…`. Its
-/// content stacks from the top, one row per view, and is cut at the box's edges: content
-/// too tall for the box gives its last row inside to a `…`, so the bottom edge always
-/// shows. A box offered or given a single row draws a `…` in place of itself.
+/// proposal; a heading that does not fit ends in `…`. Its content stacks from the top, one
+/// row per view, and is cut at the box's edges: content too tall for the box gives its last
+/// row inside to a `…`, so the bottom edge always shows. A box offered or given a single
+/// row draws a `…` in place of itself.
+///
+/// The frame is not one view under the rest but separate runs of cells (the left and right
+/// edges, the top edge's dashes, the bottom edge) beside the heading and the content, so
+/// no two views of the box overlap.
 package struct FallbackBox<Content: View>: View {
   private let heading: String
   private let content: Content
 
   package var body: some View {
     _FallbackLayout {
-      _DashedFrame()
-      TesseraCore.Text(" \(heading) ").lineLimit(1)
+      _FrameRun.leadingEdge
+      _FrameRun.trailingEdge
+      TesseraCore.Text("╌ \(heading) ").lineLimit(1)
+      _FrameRun.dashes
+      _FrameRun.dashes
       _InnerFrame {
         VStack(alignment: .leading, spacing: 0) {
           content
@@ -82,60 +89,107 @@ package struct LabeledSlot<Content: View>: View {
   }
 }
 
-/// Places a fallback box's four parts: the frame over the whole box, the heading in the top
-/// edge two columns in, the content inside the frame, and, when the content is taller than
-/// the inside, the mark of the cut on the inside's last row. Offered or given a single row,
-/// it shows the mark of the cut alone in place of the box.
+/// Places a fallback box's parts, none of which overlaps another: the left and right
+/// edges, the top edge's heading two columns in with its dashes around it, the bottom edge,
+/// the content inside, and, when the content is taller than the inside, the mark of the cut
+/// on the inside's last row. Offered or given a single row, it shows the mark of the cut
+/// alone in place of the box.
+///
+/// The content is measured and placed at the height it needs, never at a smaller one: a
+/// view proposed less than it needs may measure more than it was proposed, so the cut is
+/// made by clipping the content to the inside.
 private struct _FallbackLayout: Equatable, Layout {
+  private enum Part {
+    static let leadingEdge = 0
+    static let trailingEdge = 1
+    static let heading = 2
+    static let topDashes = 3
+    static let bottomEdge = 4
+    static let content = 5
+    static let cut = 6
+  }
+
+  /// The columns a heading needs at most: the heading and the dash before it.
+  private static let narrowestHeadingBox = 5
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let inner = ProposedSize(
-      width: proposal.width.map { max($0 - 2, 0) },
-      height: proposal.height.map { max($0 - 2, 0) }
-    )
-    let content = subviews[2].sizeThatFits(inner)
-    let heading = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1))
-    let columns = max(content.columns + 2, heading.columns + 4)
+    let inner = ProposedSize(width: proposal.width.map { max($0 - 2, 0) }, height: nil)
+    let content = subviews[Part.content].sizeThatFits(inner)
+    let heading = subviews[Part.heading].sizeThatFits(ProposedSize(width: nil, height: 1))
+    let columns = max(content.columns + 2, heading.columns + 3)
     let rows = content.rows + 2
     return TerminalSize(
       columns: proposal.width.map { min(columns, $0) } ?? columns,
-      rows: proposal.height.map { max(min(rows, $0), 2) } ?? rows
+      rows: proposal.height.map { min(rows, $0) } ?? rows
     )
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let origin = bounds.origin
-    let size = bounds.size
-    guard size.rows > 1, (proposal.height ?? 2) > 1 else {
-      for index in 0..<3 {
-        subviews[index].place(at: origin, proposal: ProposedSize(width: 0, height: 0))
-      }
-      subviews[3].place(
-        at: origin,
-        proposal: ProposedSize(width: size.columns, height: min(size.rows, 1))
-      )
+    let columns = bounds.size.columns
+    let rows = bounds.size.rows
+    guard columns > 0, rows > 0 else {
       return
     }
-    let columns = max(size.columns - 2, 0)
-    let rows = max(size.rows - 2, 0)
-    subviews[0].place(
-      at: origin,
-      proposal: ProposedSize(width: size.columns, height: size.rows)
+    guard rows > 1 else {
+      subviews[Part.cut].place(
+        at: origin, proposal: ProposedSize(width: columns, height: 1))
+      return
+    }
+
+    subviews[Part.leadingEdge].place(
+      at: origin, proposal: ProposedSize(width: 1, height: rows))
+    if columns > 1 {
+      subviews[Part.trailingEdge].place(
+        at: TerminalPosition(column: origin.column + columns - 1, row: origin.row),
+        proposal: ProposedSize(width: 1, height: rows)
+      )
+    }
+
+    let innerColumns = max(columns - 2, 0)
+    guard innerColumns > 0 else {
+      return
+    }
+    let dashes = innerColumns
+    var headingColumns = 0
+    if columns >= Self.narrowestHeadingBox {
+      let offered = ProposedSize(width: columns - 3, height: 1)
+      headingColumns = subviews[Part.heading].sizeThatFits(offered).columns
+      subviews[Part.heading].place(
+        at: TerminalPosition(column: origin.column + 1, row: origin.row),
+        proposal: offered
+      )
+    }
+    if dashes - headingColumns > 0 {
+      subviews[Part.topDashes].place(
+        at: TerminalPosition(
+          column: origin.column + 1 + headingColumns, row: origin.row),
+        proposal: ProposedSize(width: dashes - headingColumns, height: 1)
+      )
+    }
+    subviews[Part.bottomEdge].place(
+      at: TerminalPosition(column: origin.column + 1, row: origin.row + rows - 1),
+      proposal: ProposedSize(width: innerColumns, height: 1)
     )
-    subviews[1].place(
-      at: TerminalPosition(column: origin.column + 2, row: origin.row),
-      proposal: ProposedSize(width: max(size.columns - 4, 0), height: min(size.rows, 1))
-    )
-    let content = subviews[2].sizeThatFits(ProposedSize(width: columns, height: nil))
-    let isCut = content.rows > rows && rows > 0
-    let shown = isCut ? rows - 1 : rows
-    subviews[2].place(
-      at: TerminalPosition(column: origin.column + 1, row: origin.row + 1),
-      proposal: ProposedSize(width: columns, height: shown)
-    )
+
+    let inside = rows - 2
+    guard inside > 0 else {
+      return
+    }
+    let content = subviews[Part.content].sizeThatFits(
+      ProposedSize(width: innerColumns, height: nil))
+    let isCut = content.rows > inside
+    let shown = isCut ? inside - 1 : inside
+    if shown > 0 {
+      subviews[Part.content].place(
+        at: TerminalPosition(column: origin.column + 1, row: origin.row + 1),
+        proposal: ProposedSize(width: innerColumns, height: shown)
+      )
+    }
     if isCut {
-      subviews[3].place(
+      subviews[Part.cut].place(
         at: TerminalPosition(column: origin.column + 1, row: origin.row + 1 + shown),
-        proposal: ProposedSize(width: columns, height: 1)
+        proposal: ProposedSize(width: innerColumns, height: 1)
       )
     }
   }
@@ -143,12 +197,14 @@ private struct _FallbackLayout: Equatable, Layout {
 
 /// The inside of a fallback box: its content, cut to the size the box gives it.
 ///
-/// Its frame is never larger than its proposal, so the content, whose frame may be, is
-/// clipped to the inside of the box.
+/// The content is measured at its own height whatever the inside's, and its frame may be
+/// larger than the inside's, so the inside clips it. The inside's own size is never larger
+/// than its proposal.
 private struct _InnerFrame: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let content =
-      subviews.first?.sizeThatFits(proposal) ?? TerminalSize(columns: 0, rows: 0)
+      subviews.first?.sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+      ?? TerminalSize(columns: 0, rows: 0)
     return TerminalSize(
       columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
       rows: proposal.height.map { min(content.rows, $0) } ?? content.rows
@@ -158,21 +214,51 @@ private struct _InnerFrame: Equatable, Layout {
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     subviews.first?.place(
       at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
+      proposal: ProposedSize(width: bounds.size.columns, height: nil)
     )
   }
 }
 
-/// The dashed edge of a fallback box, filling the size it is proposed.
-private struct _DashedFrame: Equatable, LeafView {
+/// A run of cells of a fallback box's frame, filling the size it is proposed along its
+/// axis: `start` in its first cell, `end` in its last, and `fill` in the cells between.
+private struct _FrameRun: Equatable, LeafView {
   typealias Body = Never
+
+  /// Which way the run goes.
+  enum Axis {
+    case across
+    case down
+  }
+
+  /// A run of dashes across a row.
+  static var dashes: Self {
+    Self(axis: .across, start: "╌", fill: "╌", end: "╌")
+  }
+
+  /// The left edge of the box, corners included.
+  static var leadingEdge: Self {
+    Self(axis: .down, start: "┌", fill: "╎", end: "└")
+  }
+
+  /// The right edge of the box, corners included.
+  static var trailingEdge: Self {
+    Self(axis: .down, start: "┐", fill: "╎", end: "┘")
+  }
+
+  let axis: Axis
+  let start: String
+  let fill: String
+  let end: String
 
   func sizeThatFits(
     _ proposal: ProposedSize,
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+    switch axis {
+    case .across: TerminalSize(columns: proposal.width ?? 0, rows: 1)
+    case .down: TerminalSize(columns: 1, rows: proposal.height ?? 0)
+    }
   }
 
   func render(
@@ -180,31 +266,22 @@ private struct _DashedFrame: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) {
-    let columns = region.bounds.size.columns
-    let rows = region.bounds.size.rows
-    guard columns > 0, rows > 0 else {
-      return
-    }
-    region.write(
-      edge("┌", "┐", columns: columns), at: TerminalPosition(column: 0, row: 0))
-    if rows > 1 {
-      region.write(
-        edge("└", "┘", columns: columns),
-        at: TerminalPosition(column: 0, row: rows - 1)
-      )
-    }
-    for row in 1..<max(rows - 1, 1) {
-      region.write("╎", at: TerminalPosition(column: 0, row: row))
-      if columns > 1 {
-        region.write("╎", at: TerminalPosition(column: columns - 1, row: row))
+    switch axis {
+    case .across:
+      let columns = region.bounds.size.columns
+      guard columns > 0 else {
+        return
+      }
+      let line =
+        columns == 1
+        ? start : start + String(repeating: fill, count: columns - 2) + end
+      region.write(line, at: TerminalPosition(column: 0, row: 0))
+    case .down:
+      let rows = region.bounds.size.rows
+      for row in 0..<rows {
+        let glyph = row == 0 ? start : (row == rows - 1 ? end : fill)
+        region.write(glyph, at: TerminalPosition(column: 0, row: row))
       }
     }
-  }
-
-  private func edge(_ leading: String, _ trailing: String, columns: Int) -> String {
-    guard columns > 1 else {
-      return leading
-    }
-    return leading + String(repeating: "╌", count: columns - 2) + trailing
   }
 }

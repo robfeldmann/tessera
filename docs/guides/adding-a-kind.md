@@ -92,7 +92,7 @@ A kind never chooses its label, which is also the box's title. `KindView` takes 
 
 - A heading too wide for the box ends in `…`.
 - Content too tall for the box gives its last row inside to a `…`, so the bottom edge always shows.
-- The box never answers a height under two rows; offered or given one row, it draws a single `…`.
+- A box offered or given one row draws a single `…`; offered or given none, nothing.
 - A named slot that holds content starts with a dim `<label>:` line, so it never reads as part of the body; an empty slot draws nothing.
 
 ## The test table

@@ -635,9 +635,12 @@ package.targets.append(contentsOf: [
     dependencies: [
       InlineSnapshotTesting,
       TesseraCore,
+      TesseraHarness,
       TesseraLayout,
+      TesseraRuntime,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
+      TesseraTerminalInput,
       TesseraTestSupport,
       TesseraWidgets,
     ]

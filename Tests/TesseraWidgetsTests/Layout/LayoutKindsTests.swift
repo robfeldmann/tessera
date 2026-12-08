@@ -1,8 +1,12 @@
 import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The core text view, which the Text page's kind of the same name would hide.
@@ -228,6 +232,44 @@ private var wideLine: some View {
   Text(String(repeating: "0123456789", count: 6)).frame(width: 60)
 }
 
+/// An application whose root view is `root`, to check a view as the harness does.
+@MainActor
+private final class ViewApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The violations a check found, handed out of a host's closure.
+@MainActor
+private final class Found {
+  var violations: [Violation] = []
+}
+
+/// The violations of every invariant rule when `root` is shown at `columns` by `rows`.
+@MainActor
+private func violations<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int
+) async throws -> [Violation] {
+  var registry = ApplicationRegistry()
+  registry.register("box", viewports: [.desktop]) { ViewApp(root) }
+  let found = Found()
+  try await registry.withHeadlessHost(
+    "box", at: .custom(TerminalSize(columns: columns, rows: rows))
+  ) { host in
+    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
+  }
+  return found.violations
+}
+
 @MainActor
 @Suite
 struct `Layout kinds` {
@@ -287,6 +329,128 @@ struct `Layout kinds` {
       …
       """
     }
+  }
+
+  @Test
+  func `a fallback box with content and a named slot keeps every invariant rule`()
+    async throws
+  {
+    for columns in [40, 80] {
+      let found = try await violations(of: { deploys }, columns: columns, rows: 8)
+      #expect(found.isEmpty, "at \(columns) columns: \(found.map(\.text))")
+    }
+  }
+
+  @Test
+  func `a fallback box nested in another keeps every invariant rule`() async throws {
+    let found = try await violations(
+      of: { Col(spacing: .md) { Card("Outer") { Rule("Inner") } } },
+      columns: 40,
+      rows: 12
+    )
+    #expect(found.isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `a fallback box given fewer rows than its content needs is measured within them`()
+    async throws
+  {
+    let lines = Card("Long") {
+      ForEach(1...12, id: \.self) { Text("line \($0)") }
+    }
+    for rows in 1...8 {
+      let found = try await violations(of: { lines }, columns: 30, rows: rows)
+      #expect(
+        !found.contains { $0.severity == CheckRule.Severity.error.rawValue },
+        "at \(rows) rows: \(found.map(\.text))"
+      )
+      #expect(
+        !found.contains { $0.rule == CheckRule.measuredWithinProposal.rawValue },
+        "at \(rows) rows: \(found.map(\.text))"
+      )
+    }
+  }
+
+  @Test
+  func `a fallback box cut to its content's first rows marks the cut on the last`() {
+    let lines = Card("Long") {
+      ForEach(1...12, id: \.self) { Text("line \($0)") }
+    }
+    assertInlineSnapshot(of: drawnText(lines, columns: 20, rows: 5), as: .lines) {
+      """
+      ┌╌ card · Long ╌┐
+      ╎line 1         ╎
+      ╎line 2         ╎
+      ╎…              ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      """
+    }
+  }
+
+  @Test
+  func `a fallback box in a few columns keeps its corners and as much heading as fits`() {
+    let boxes = (1...6).map { drawnText(Rule("Save"), columns: $0, rows: 2) }
+    assertInlineSnapshot(of: boxes.joined(separator: "\n--\n"), as: .lines) {
+      """
+      ┌
+      └
+      --
+      ┌┐
+      └┘
+      --
+      ┌╌┐
+      └╌┘
+      --
+      ┌╌╌┐
+      └╌╌┘
+      --
+      ┌╌…╌┐
+      └╌╌╌┘
+      --
+      ┌╌ …╌┐
+      └╌╌╌╌┘
+      """
+    }
+  }
+
+  @Test
+  func `the text kind's content is drawn inside its box`() {
+    assertInlineSnapshot(
+      of: drawnText(TesseraWidgets.Text("today"), columns: 20, rows: 3), as: .lines
+    ) {
+      """
+      ┌╌ text ╌┐
+      ╎today   ╎
+      └╌╌╌╌╌╌╌╌┘
+      """
+    }
+    assertInlineSnapshot(
+      of: drawnText(
+        TesseraWidgets.Text(TextSpan("by "), TextSpan("word")), columns: 20, rows: 3),
+      as: .lines
+    ) {
+      """
+      ┌╌ text ╌┐
+      ╎by word ╎
+      └╌╌╌╌╌╌╌╌┘
+      """
+    }
+  }
+
+  @Test
+  func `the text kind's line wider than its box ends in a mark and keeps every rule`()
+    async throws
+  {
+    let long = TesseraWidgets.Text("a line of text too long for the box it is in")
+    assertInlineSnapshot(of: drawnText(long, columns: 16, rows: 3), as: .lines) {
+      """
+      ┌╌ text ╌╌╌╌╌╌╌┐
+      ╎a line of tex…╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      """
+    }
+    let found = try await violations(of: { long }, columns: 16, rows: 3)
+    #expect(found.isEmpty, "\(found.map(\.text))")
   }
 
   @Test

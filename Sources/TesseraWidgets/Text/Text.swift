@@ -36,8 +36,12 @@ import TesseraCore
   /// Whether the numbered list of cited sources is drawn under the text.
   public var showsSources: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
+  /// The text on one line, ending in `…` where it does not fit: the fallback box cannot
+  /// wrap it, and a line wider than its box would measure more than the box offered.
   public var body: some View {
-    FallbackBox(Self.role) {}
+    FallbackBox(Self.role) {
+      TesseraCore.Text(text.plainText).lineLimit(1)
+    }
   }
 
   /// Text of `spans`, in order.
