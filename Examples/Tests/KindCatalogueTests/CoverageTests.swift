@@ -3,8 +3,8 @@ import Foundation
 import KindCatalogue
 import Testing
 
-/// The catalogue against the kind table: every kind of a page with states has a state, a
-/// kind's states have distinct names, and a state left out as a gap is not also shown.
+/// The catalogue against the kind table: every kind has a state, a kind's states have
+/// distinct names, and a state left out as a gap is not also shown.
 struct CoverageTests {
   /// Each kind page in `docs/design/kinds/`, as its reference page and wire name.
   static let kindTable: [(page: String, wire: String)] = {
@@ -41,11 +41,9 @@ struct CoverageTests {
   }
 
   @Test
-  func
-    `every kind of a filled page has a state and every state names a kind of its page`()
-  {
+  func `every kind has a state and every state names a kind of its page`() {
     var problems: [String] = []
-    for page in Catalogue.pages where !page.states.isEmpty {
+    for page in Catalogue.pages {
       let kinds = Set(Self.kindTable.filter { $0.page == page.title }.map(\.wire))
       let shown = Set(page.states.map(\.kind))
       for kind in kinds.subtracting(shown).sorted() {

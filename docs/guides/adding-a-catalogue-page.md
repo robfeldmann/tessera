@@ -93,4 +93,4 @@ swift test --only-use-versions-from-resolved-file --filter ScenarioCorpusTests
 mise exec -- hk check <the files you added>
 ```
 
-`CoverageTests` reads the kind table from the kind pages' frontmatter in `docs/design/kinds/` and fails, for every page with states, when one of its kinds has no state, when a state names a kind that is not on its page, when two states of a kind share a name, when a state or a gap is not lowercase words joined by hyphens, or when a state is also a gap. A page with no states is not checked, so an unfilled page shows as empty. `GoldenTests` compares every state's goldens and runs every invariant rule of `tessera check` on it at each width, and fails on any error.
+`CoverageTests` reads the kind table from the kind pages' frontmatter in `docs/design/kinds/` and fails when a kind has no state, when a state names a kind that is not on its page, when two states of a kind share a name, when a state or a gap is not lowercase words joined by hyphens, or when a state is also a gap. `GoldenTests` compares every state's goldens and runs every invariant rule of `tessera check` on it at each width, and fails on any error.
