@@ -28,7 +28,7 @@ public struct KindState: Sendable {
   /// The state `name` of `kind`, showing `content`.
   ///
   /// - Parameter rows: The rows to draw the state in, for a view that fills any height.
-  public init<Content: View>(
+  public init<Content: View & SendableMetatype>(
     _ kind: String,
     _ name: String,
     rows: Int? = nil,

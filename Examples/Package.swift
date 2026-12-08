@@ -155,27 +155,6 @@ package.targets.append(
   .target(name: "ExampleSupport")
 )
 
-// MARK: KindCatalogue
-
-package.targets.append(contentsOf: [
-  .target(
-    name: "KindCatalogue",
-    dependencies: [
-      Tessera
-    ]
-  ),
-  .testTarget(
-    name: "KindCatalogueTests",
-    dependencies: [
-      CustomDump,
-      DemoSupport,
-      KindCatalogue,
-      Tessera,
-      TesseraHarness,
-    ]
-  ),
-])
-
 // MARK: HelloTessera
 
 package.products.append(.executable(name: "HelloTessera", targets: ["HelloTessera"]))
@@ -203,6 +182,27 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: KindCatalogue
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "KindCatalogue",
+    dependencies: [
+      Tessera
+    ]
+  ),
+  .testTarget(
+    name: "KindCatalogueTests",
+    dependencies: [
+      CustomDump,
+      DemoSupport,
+      KindCatalogue,
+      Tessera,
+      TesseraHarness,
+    ]
+  ),
+])
 
 // MARK: LifecycleModesDemo
 
