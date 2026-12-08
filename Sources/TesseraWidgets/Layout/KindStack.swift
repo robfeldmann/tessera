@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalCore
 
 /// The layout `Row` and `Col` share: `content` along `axis` as the reference's flex row or
-/// column lays it out, or `Flex` when a row wraps.
+/// column lays it out, on one line or, when a row wraps, on as many as it takes.
 ///
 /// - Each child takes the size it would take alone along the axis; a child whose `frame`
 ///   bound is a fraction takes it of the stack's length. When there is room to spare, a
@@ -31,13 +31,21 @@ import TesseraTerminalCore
 ///   height, its growing children share what its children leave, and the rest is spread
 ///   by its justification. A column given no height has no room to spare, so its
 ///   children do not grow.
-/// - `wraps` flows a row's children onto more lines, each as long as the space allows. A
-///   wrapping row packs each line at its start whatever its justification, as `Flex` has
-///   no free space to share out, and its children's `grow`, `shrink` and `basis` do not
-///   lay out. A column ignores `wraps`: the reference styles it on rows only.
+/// - `wraps` flows a row's children onto more lines, as the reference's wrapping row does.
+///   Each child starts from the width it would take alone, or from its `basis` when that
+///   is a fraction of the row, and a child that does not fit what is left of a line starts
+///   the next one; a child wider than the row is cut to it, alone on its line. Within each
+///   line the growing children share the room it leaves, and `justification` and
+///   `alignment` place the children as they place a row's that does not wrap, `stretch`
+///   offering each child its line's height. The children's `shrink` does not lay out, as
+///   a line holds what fits. Offered fewer rows than its lines take, the row takes the
+///   rows it is offered and the lines that do not fit are cut at its edge. Offered none,
+///   it answers with its lines when each is as short as its children can be, so a column
+///   short of space squeezes it no sooner than it would a stack of those lines. A column
+///   ignores `wraps`: the reference styles it on rows only.
 ///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
-/// kind's own, whichever of these lays them out.
+/// kind's own.
 package struct KindStack<Content: View>: View {
   private let axis: Axis
   private let alignment: Alignment?
@@ -92,30 +100,17 @@ package struct KindStack<Content: View>: View {
     self.content = content
   }
 
-  @ViewBuilder
   private func stack(given environment: EnvironmentValues) -> some View {
-    if wraps && axis == .horizontal {
-      _Contained {
-        Flex(
-          axis,
-          spacing: gap(along: axis),
-          alignment: crossAlignment,
-          wrap: .wrap(lineSpacing: gap(along: crossAxis))
-        ) {
-          content
-        }
-      }
-    } else {
-      _LineLayout(
-        axis: axis,
-        gap: gap(along: axis),
-        alignment: crossAlignment,
-        stretches: alignment == .stretch,
-        justification: justification,
-        fill: fill(given: environment)
-      ) {
-        content
-      }
+    _LineLayout(
+      axis: axis,
+      gap: gap(along: axis),
+      lineGap: wraps && axis == .horizontal ? gap(along: crossAxis) : nil,
+      alignment: crossAlignment,
+      stretches: alignment == .stretch,
+      justification: justification,
+      fill: fill(given: environment)
+    ) {
+      content
     }
   }
 
@@ -199,7 +194,8 @@ private func shares(of spare: Int, by weights: [Double]) -> [Int] {
   return shares
 }
 
-/// Lays children out along one axis as a flex row or column does; ``KindStack`` says how.
+/// Lays children out along one axis as a flex row or column does, on one line or wrapped
+/// onto as many as it takes; ``KindStack`` says how.
 private struct _LineLayout: Equatable, Layout {
   /// The extent the stack takes along its axis.
   enum Fill: Equatable {
@@ -211,22 +207,41 @@ private struct _LineLayout: Equatable, Layout {
     case least(Extent)
   }
 
+  /// What the children are before the stack shares out its length.
+  private struct Children {
+    var flexes: [KindFlex]
+    /// The length each child takes alone.
+    var ideals: [Int]
+    /// Whether each child shows anything; one that does not takes no room and no gap.
+    var shown: [Bool]
+  }
+
+  /// One line of children.
+  private struct Line {
+    var indices: Range<Int>
+    /// The extent of the line's children and the gaps between them along the axis.
+    var used: Int
+    /// The line's extent across the axis, its tallest child's; 0 on an unwrapped line,
+    /// which takes the stack's.
+    var cross = 0
+  }
+
   /// The children's extents along the axis and the stack's.
   private struct Plan {
-    /// Whether each child shows anything; one that does not takes no room and no gap.
     var shown: [Bool]
     var allocations: [Int]
     /// What each child is offered along the axis: its allocation, or a length its fraction
     /// bound resolves against (see `offer(_:ideal:fraction:offered:)`).
     var proposals: [Int?]
-    /// The children's extents and the gaps between them.
-    var used: Int
+    var lines: [Line]
     /// The stack's extent along the axis.
     var extent: Int
   }
 
   let axis: Axis
   let gap: Int
+  /// The gap between wrapped lines; `nil` keeps the children on one line.
+  let lineGap: Int?
   let alignment: FlexAlignment
   let stretches: Bool
   let justification: Justification?
@@ -234,6 +249,12 @@ private struct _LineLayout: Equatable, Layout {
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let plan = plan(proposal, subviews: subviews)
+    if let lineGap {
+      return sized(
+        main: plan.extent,
+        cross: wrappedCross(plan, lineGap: lineGap, offered: crossOf(proposal), subviews)
+      )
+    }
     // A stretching row is as tall as its children are offered no height, so a child that
     // fills what it is offered takes the row's height, not the space around. A column is
     // always offered a width and measures its children at it.
@@ -253,13 +274,51 @@ private struct _LineLayout: Equatable, Layout {
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let plan = plan(proposal, subviews: subviews)
-    let count = plan.shown.count { $0 }
-    let spare = max(mainOf(bounds.size) - plan.used, 0)
+    guard let lineGap else {
+      for line in plan.lines {
+        place(
+          line,
+          of: plan,
+          in: bounds,
+          crossProposal: stretches ? crossOf(bounds.size) : crossOf(proposal),
+          subviews
+        )
+      }
+      return
+    }
+    // Lines past the stack's edge are placed there and cut by it.
+    var crossStart = 0
+    for line in plan.lines {
+      let lineBounds = Rect(
+        origin: position(main: 0, cross: crossStart, in: bounds),
+        size: sized(main: mainOf(bounds.size), cross: line.cross)
+      )
+      place(
+        line,
+        of: plan,
+        in: lineBounds,
+        crossProposal: stretches ? line.cross : nil,
+        subviews
+      )
+      crossStart += line.cross + lineGap
+    }
+  }
+
+  /// Places the children of `line` in `bounds`, spread along the axis by the
+  /// justification and each offered `crossProposal` across it.
+  private func place(
+    _ line: Line,
+    of plan: Plan,
+    in bounds: Rect,
+    crossProposal: Int?,
+    _ subviews: Subviews
+  ) {
+    let count = line.indices.count { plan.shown[$0] }
+    let spare = max(mainOf(bounds.size) - line.used, 0)
     let crossExtent = crossOf(bounds.size)
-    let crossProposal = stretches ? crossExtent : crossOf(proposal)
     var main = 0
     var placed = 0
-    for index in subviews.indices {
+    for index in line.indices {
       let allocation = plan.allocations[index]
       let extra =
         switch justification {
@@ -286,9 +345,52 @@ private struct _LineLayout: Equatable, Layout {
     }
   }
 
+  /// The extent of a wrapped stack's lines across the axis and the gaps between them, at
+  /// most the cross extent it is offered, as a stack's extent is at most its length.
+  /// Offered none, it answers with its lines when each child is offered none, as a stack
+  /// answers with its children's least lengths.
+  private func wrappedCross(
+    _ plan: Plan,
+    lineGap: Int,
+    offered: Int?,
+    _ subviews: Subviews
+  ) -> Int {
+    let gaps = lineGap * max(plan.lines.count - 1, 0)
+    let natural = plan.lines.reduce(gaps) { $0 + $1.cross }
+    guard let offered, natural > offered else {
+      return natural
+    }
+    guard offered == 0 else {
+      return offered
+    }
+    let least = plan.lines.reduce(gaps) { total, line in
+      total + tallest(line.indices, of: plan, cross: 0, subviews)
+    }
+    return min(natural, least)
+  }
+
+  /// The greatest cross extent of the shown children among `indices`, each offered its
+  /// proposal along the axis and `cross` across it.
+  private func tallest(
+    _ indices: Range<Int>,
+    of plan: Plan,
+    cross: Int?,
+    _ subviews: Subviews
+  ) -> Int {
+    indices.reduce(0) { tallest, index in
+      guard plan.shown[index] else {
+        return tallest
+      }
+      let size = subviews[index].sizeThatFits(
+        sized(main: plan.proposals[index], cross: cross))
+      return max(tallest, crossOf(size))
+    }
+  }
+
   private func plan(_ proposal: ProposedSize, subviews: Subviews) -> Plan {
     let offered = mainOf(proposal)
-    let cross = crossOf(proposal)
+    // A wrapped line's children take the line's cross extent, not the stack's.
+    let cross = lineGap == nil ? crossOf(proposal) : nil
     let flexes = subviews.map { $0[KindFlex.self] }
     // A fraction bound is of the stack's length, so a child with one is measured at it.
     let fractions = subviews.map { subview in
@@ -307,48 +409,14 @@ private struct _LineLayout: Equatable, Layout {
         || subviews[index].sizeThatFits(
           sized(main: fractional[index] ? offered : nil, cross: nil)) != empty
     }
-    let shownIndices = subviews.indices.filter { shown[$0] }
-    let gaps = gap * max(shownIndices.count - 1, 0)
-    var allocations = subviews.indices.map { shown[$0] ? ideals[$0] : 0 }
-    // A row grows its children into the width it is offered; a column, only into a
-    // height it is given, as a flex column of content height has no free space.
-    let room: Int? =
-      switch fill {
-      case .content: axis == .horizontal ? offered : nil
-      case .offered: offered
-      case .least(let least): least.cells(of: offered)
-      }
-    let used = allocations.reduce(0, +)
-    if let room, used <= max(room - gaps, 0) {
-      let grown = shares(of: room - gaps - used, by: flexes.map { max($0.grow, 0) })
-      for index in shownIndices {
-        allocations[index] += grown[index]
-      }
-    } else if let offered, used > max(offered - gaps, 0) {
-      let minimums = subviews.map {
-        mainOf($0.sizeThatFits(sized(main: 0, cross: cross)))
-      }
-      shrink(
-        &allocations,
-        to: max(offered - gaps, 0),
-        shrinking: subviews.indices.map { shown[$0] && flexes[$0].shrinks },
-        minimums: minimums
-      )
-    }
-    let total = allocations.reduce(0, +) + gaps
-    let grows = shownIndices.contains { flexes[$0].grow > 0 }
-    var extent = total
-    switch fill {
-    case .content where axis == .horizontal && (justification != nil || grows),
-      .offered:
-      extent = max(total, offered ?? total)
-    case .least(let least):
-      extent = max(total, least.cells(of: offered) ?? total)
-    case .content:
-      break
-    }
+    let children = Children(flexes: flexes, ideals: ideals, shown: shown)
+    let (allocations, lines, length) =
+      lineGap == nil
+      ? line(children, offered: offered, cross: cross, subviews)
+      : wrappedLines(children, offered: offered, subviews)
     // Offered no length, the stack answers with its children's least lengths, so a stack
     // around it gives way before it does, as the reference's row does.
+    var extent = length
     if let offered, offered > 0 {
       extent = min(extent, offered)
     }
@@ -360,13 +428,159 @@ private struct _LineLayout: Equatable, Layout {
         offered: offered
       )
     }
-    return Plan(
+    var plan = Plan(
       shown: shown,
       allocations: allocations,
       proposals: proposals,
-      used: total,
+      lines: lines,
       extent: extent
     )
+    if lineGap != nil {
+      for index in plan.lines.indices {
+        plan.lines[index].cross = tallest(
+          plan.lines[index].indices, of: plan, cross: nil, subviews)
+      }
+    }
+    return plan
+  }
+
+  /// The children's allocations on one line `offered` long, the line, and the stack's
+  /// extent: the children grow into the room the fill gives them, or shrink to the length
+  /// offered.
+  private func line(
+    _ children: Children,
+    offered: Int?,
+    cross: Int?,
+    _ subviews: Subviews
+  ) -> (allocations: [Int], lines: [Line], extent: Int) {
+    let shown = children.shown
+    let shownCount = shown.count { $0 }
+    let gaps = gap * max(shownCount - 1, 0)
+    var allocations = subviews.indices.map { shown[$0] ? children.ideals[$0] : 0 }
+    // A row grows its children into the width it is offered; a column, only into a
+    // height it is given, as a flex column of content height has no free space.
+    let room: Int? =
+      switch fill {
+      case .content: axis == .horizontal ? offered : nil
+      case .offered: offered
+      case .least(let least): least.cells(of: offered)
+      }
+    let used = allocations.reduce(0, +)
+    if let room, used <= max(room - gaps, 0) {
+      grow(&allocations, in: subviews.indices, by: room - gaps - used, children.flexes)
+    } else if let offered, used > max(offered - gaps, 0) {
+      let minimums = subviews.map {
+        mainOf($0.sizeThatFits(sized(main: 0, cross: cross)))
+      }
+      shrink(
+        &allocations,
+        to: max(offered - gaps, 0),
+        shrinking: subviews.indices.map { shown[$0] && children.flexes[$0].shrinks },
+        minimums: minimums
+      )
+    }
+    let total = allocations.reduce(0, +) + gaps
+    let grows = subviews.indices.contains { shown[$0] && children.flexes[$0].grow > 0 }
+    var extent = total
+    switch fill {
+    case .content where axis == .horizontal && (justification != nil || grows),
+      .offered:
+      extent = max(total, offered ?? total)
+    case .least(let least):
+      extent = max(total, least.cells(of: offered) ?? total)
+    case .content:
+      break
+    }
+    return (allocations, [Line(indices: subviews.indices, used: total)], extent)
+  }
+
+  /// The children's allocations wrapped onto lines `offered` long, the lines, and the
+  /// stack's extent, as the reference's wrapping row lays them out.
+  ///
+  /// Each child starts from its ideal, or from its `basis` fraction of the length offered,
+  /// and at most the length offered; a line takes children while they fit, and its growing
+  /// children share the room it leaves. Offered no length, the lines are as long as the
+  /// longest least length among the children, so a stack around it gives way before it
+  /// does; offered none, the children stay on one line.
+  private func wrappedLines(
+    _ children: Children,
+    offered: Int?,
+    _ subviews: Subviews
+  ) -> (allocations: [Int], lines: [Line], extent: Int) {
+    let shown = children.shown
+    let capacity =
+      offered == 0
+      ? subviews.indices.reduce(0) { longest, index in
+        guard shown[index] else {
+          return longest
+        }
+        let least = subviews[index].sizeThatFits(sized(main: 0, cross: nil))
+        return max(longest, mainOf(least))
+      }
+      : offered
+    var fractionalBasis = false
+    var allocations = subviews.indices.map { index -> Int in
+      guard shown[index] else {
+        return 0
+      }
+      guard let capacity else {
+        return children.ideals[index]
+      }
+      if offered != 0, case .fraction(let fraction) = children.flexes[index].basis {
+        fractionalBasis = true
+        return Int((min(max(fraction, 0), 1) * Double(capacity)).rounded(.down))
+      }
+      return min(children.ideals[index], capacity)
+    }
+    var lines: [Line] = []
+    func close(_ indices: Range<Int>, used: Int) {
+      var used = used
+      if let capacity, used < capacity {
+        used += grow(&allocations, in: indices, by: capacity - used, children.flexes)
+      }
+      lines.append(Line(indices: indices, used: used))
+    }
+    var start = subviews.startIndex
+    var used = 0
+    var holds = false
+    for index in subviews.indices where shown[index] {
+      if holds, let capacity, used + gap + allocations[index] > capacity {
+        close(start..<index, used: used)
+        start = index
+        used = allocations[index]
+      } else {
+        used += (holds ? gap : 0) + allocations[index]
+        holds = true
+      }
+    }
+    if start < subviews.endIndex {
+      close(start..<subviews.endIndex, used: used)
+    }
+    let grows = subviews.indices.contains { shown[$0] && children.flexes[$0].grow > 0 }
+    let longest = lines.map(\.used).max() ?? 0
+    // A fraction of the row is a length only once the row has its own.
+    let fills = justification != nil || grows || fractionalBasis
+    guard let offered, offered > 0, fills else {
+      return (allocations, lines, longest)
+    }
+    return (allocations, lines, max(longest, offered))
+  }
+
+  /// Adds to the allocations of the growing children among `indices` their shares of
+  /// `spare` cells, by their `grow`, every cell handed out once; returns the cells added,
+  /// none when no child grows.
+  @discardableResult
+  private func grow(
+    _ allocations: inout [Int],
+    in indices: Range<Int>,
+    by spare: Int,
+    _ flexes: [KindFlex]
+  ) -> Int {
+    let grown = shares(of: spare, by: indices.map { max(flexes[$0].grow, 0) })
+    for (index, share) in zip(indices, grown) {
+      allocations[index] += share
+    }
+    return grown.reduce(0, +)
   }
 
   /// What a child is offered along the axis for its `allocation`, `nil` for none.
@@ -475,34 +689,5 @@ private struct _LineLayout: Equatable, Layout {
         column: bounds.origin.column + main, row: bounds.origin.row + cross)
       : TerminalPosition(
         column: bounds.origin.column + cross, row: bounds.origin.row + main)
-  }
-}
-
-/// Lays out a wrapping `Flex` at the width it is offered and the height of all its lines,
-/// and reports at most the height it is offered, so the lines that do not fit are cut at
-/// its edge. It stands in for a defect in `Flex`'s wrap measurement: a wrapping `Flex`
-/// reports every line whatever height it is offered, more than it was offered, where a
-/// stack compresses its children to the height. Its least height is its lines' when
-/// offered zero rows, each line as short as its children can be, so a column short of
-/// space squeezes it no sooner than it would a stack of those lines.
-private struct _Contained: Equatable, Layout {
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard let subview = subviews.first else {
-      return TerminalSize(columns: 0, rows: 0)
-    }
-    let width = proposal.width
-    let size = subview.sizeThatFits(ProposedSize(width: width, height: nil))
-    guard let height = proposal.height, size.rows > height else {
-      return size
-    }
-    let least = subview.sizeThatFits(ProposedSize(width: width, height: 0)).rows
-    return TerminalSize(columns: size.columns, rows: max(height, least))
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    subviews.first?.place(
-      at: bounds.origin,
-      proposal: ProposedSize(width: proposal.width, height: nil)
-    )
   }
 }
