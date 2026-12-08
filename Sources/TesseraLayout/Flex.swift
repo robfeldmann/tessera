@@ -28,6 +28,19 @@ public enum FlexConstraint: Equatable, LayoutValueKey, Sendable {
       precondition(denominator > 0, "Flex ratio denominator must be positive.")
     }
   }
+
+  /// The cells a `percentage` or `ratio` takes of `available`; nil for the other
+  /// constraints, whose extent does not depend on the proposal.
+  fileprivate func relativeExtent(of available: Int) -> Int? {
+    switch self {
+    case .percentage(let percentage):
+      _saturatingMultiplyDivide(available, percentage, 100)
+    case .ratio(let numerator, let denominator):
+      _saturatingMultiplyDivide(available, numerator, denominator)
+    case .fill, .length, .max, .min:
+      nil
+    }
+  }
 }
 
 extension View {
@@ -35,6 +48,55 @@ extension View {
   public func flex(_ constraint: FlexConstraint) -> some View {
     constraint.validate()
     return layoutValue(key: FlexConstraint.self, value: constraint)
+  }
+}
+
+/// Where a ``Flex`` places a child smaller than its line's cross extent, relative to the
+/// axis.
+///
+/// For a horizontal `Flex` the cross axis is vertical, so `.start` is the top edge; for a
+/// vertical `Flex` it is the leading edge.
+public enum FlexAlignment: Equatable, Sendable {
+  /// Half the slack before the child, rounded down.
+  case center
+  /// The cross axis's trailing or bottom edge.
+  case end
+  /// The cross axis's leading or top edge.
+  case start
+
+  fileprivate func offset(slack: Int) -> Int {
+    switch self {
+    case .start:
+      0
+    case .center:
+      slack / 2
+    case .end:
+      slack
+    }
+  }
+}
+
+/// Whether a ``Flex`` keeps its children on one line or continues them on more lines.
+public enum FlexWrap: Equatable, Sendable {
+  /// One line: children that do not fit are compressed, and what still does not fit is
+  /// clipped.
+  case noWrap
+  /// A child that would pass the end of the main axis starts a new line, and each line is
+  /// resolved on its own; `lineSpacing` cells separate adjacent lines on the cross axis.
+  /// A child without a ``FlexConstraint`` keeps its ideal extent rather than taking
+  /// surplus.
+  case wrap(lineSpacing: Int)
+
+  /// Wraps with no cells between lines.
+  public static let wrap = Self.wrap(lineSpacing: 0)
+
+  fileprivate var lineSpacing: Int {
+    switch self {
+    case .noWrap:
+      0
+    case .wrap(let lineSpacing):
+      lineSpacing
+    }
   }
 }
 
@@ -77,17 +139,8 @@ package struct _FlexResolverItem {
     switch constraint {
     case .length(let extent):
       return fixed(extent, priority: priority)
-    case .percentage(let percentage):
-      let resolved =
-        available.map {
-          _saturatingMultiplyDivide($0, percentage, 100)
-        } ?? ideal
-      return fixed(resolved, priority: priority)
-    case .ratio(let numerator, let denominator):
-      let resolved =
-        available.map {
-          _saturatingMultiplyDivide($0, numerator, denominator)
-        } ?? ideal
+    case .percentage, .ratio:
+      let resolved = available.flatMap { constraint.relativeExtent(of: $0) } ?? ideal
       return fixed(resolved, priority: priority)
     case .max(let extent):
       return fixed(Swift.min(ideal, extent), priority: priority)
@@ -142,6 +195,19 @@ package struct _FlexResolverItem {
       floor: minimum,
       growthCap: maximum,
       growthWeight: 1,
+      priority: priority
+    )
+  }
+
+  /// The same item with no extent past `extent`, so a child alone on a wrapped line is
+  /// proposed at most the line's width.
+  fileprivate func clamped(to extent: Int) -> Self {
+    Self(
+      allocation: Swift.min(allocation, extent),
+      compression: compression,
+      floor: Swift.min(floor, extent),
+      growthCap: growthCap.map { Swift.min($0, extent) },
+      growthWeight: growthWeight,
       priority: priority
     )
   }
@@ -271,12 +337,65 @@ package enum _FlexResolver {
           && items[$0].priority == priority
           && allocations[$0] > items[$0].floor
       }
-      shrink(
-        indices: tier,
-        items: items,
-        allocations: &allocations,
-        deficit: &deficit
-      )
+      switch phase {
+      case .fill:
+        shareByWeight(
+          indices: tier,
+          items: items,
+          allocations: &allocations,
+          deficit: &deficit
+        )
+      case .fixed, .minimum:
+        shrink(
+          indices: tier,
+          items: items,
+          allocations: &allocations,
+          deficit: &deficit
+        )
+      }
+    }
+  }
+
+  /// Shrinks one tier of `fill` items by handing the cells they keep back out by weight,
+  /// so a heavier fill never ends with fewer cells than a lighter one unless its own
+  /// ideal caps it. An item whose share would reach its current allocation keeps that
+  /// allocation and leaves the rest to the others; leftover single cells go to the
+  /// earliest items. A fill item's floor is zero, so shares count from zero.
+  private static func shareByWeight(
+    indices: [Int],
+    items: [_FlexResolverItem],
+    allocations: inout [Int],
+    deficit: inout Int
+  ) {
+    let held = _saturatingSum(indices.map { allocations[$0] })
+    let decrease = Swift.min(deficit, held)
+    guard decrease > 0 else {
+      return
+    }
+    deficit -= decrease
+    var budget = held - decrease
+    var open = indices
+    while true {
+      let totalWeight = _saturatingSum(open.map { items[$0].growthWeight })
+      let capped = open.filter { index in
+        _saturatingMultiplyDivide(budget, items[index].growthWeight, totalWeight)
+          >= allocations[index]
+      }
+      guard capped.isEmpty == false else {
+        break
+      }
+      budget -= _saturatingSum(capped.map { allocations[$0] })
+      open.removeAll { capped.contains($0) }
+    }
+
+    let totalWeight = _saturatingSum(open.map { items[$0].growthWeight })
+    let shares = open.map { index in
+      _saturatingMultiplyDivide(budget, items[index].growthWeight, totalWeight)
+    }
+    var leftover = budget - _saturatingSum(shares)
+    for (index, share) in zip(open, shares) {
+      allocations[index] = share + (leftover > 0 ? 1 : 0)
+      leftover -= 1
     }
   }
 
@@ -327,15 +446,25 @@ package enum _FlexResolver {
   }
 }
 
-private struct _FlexDistribution {
+/// One line of a ``Flex``: the children on it, the cells each was given, and the line's
+/// cross extent, which is its deepest child's.
+private struct _FlexLine {
   let allocations: [Int]
+  let cross: Int
+  let indices: Range<Int>
+}
+
+private struct _FlexDistribution {
   let crossSizes: [Int]
+  let lines: [_FlexLine]
   let size: TerminalSize
 }
 
 private struct _FlexLayout: Layout {
+  let alignment: FlexAlignment
   let axis: Axis
   let spacing: Int
+  let wrap: FlexWrap
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     distribution(proposal, subviews: subviews).size
@@ -347,30 +476,30 @@ private struct _FlexLayout: Layout {
     subviews: Subviews
   ) {
     let result = distribution(proposal, subviews: subviews)
-    var mainOrigin = main(of: bounds.origin)
-    let crossOrigin = cross(of: bounds.origin)
-    let availableCross = cross(of: bounds.size)
+    var lineOrigin = cross(of: bounds.origin)
 
-    for index in subviews.indices {
-      let childCross = result.crossSizes[index]
-      let childCrossOrigin = _saturatingOffset(
-        crossOrigin,
-        alignmentOffset(slack: Swift.max(availableCross - childCross, 0))
-      )
-      let origin = position(main: mainOrigin, cross: childCrossOrigin)
-      let childProposal = proposedSize(
-        main: result.allocations[index],
-        cross: proposalCross(proposal)
-      )
-      let segment = Rect(
-        origin: position(main: mainOrigin, cross: crossOrigin),
-        size: size(main: result.allocations[index], cross: availableCross)
-      )
-      subviews[index].place(at: origin, proposal: childProposal, clip: segment)
-      mainOrigin = _saturatingOffset(mainOrigin, result.allocations[index])
-      if index != subviews.index(before: subviews.endIndex) {
+    for line in result.lines {
+      // One unwrapped line spans the bounds; a wrapped line is as deep as its deepest
+      // child.
+      let lineCross = wrap == .noWrap ? cross(of: bounds.size) : line.cross
+      var mainOrigin = main(of: bounds.origin)
+      for (index, allocation) in zip(line.indices, line.allocations) {
+        let slack = Swift.max(lineCross - result.crossSizes[index], 0)
+        let origin = position(
+          main: mainOrigin,
+          cross: _saturatingOffset(lineOrigin, alignment.offset(slack: slack))
+        )
+        let childProposal = proposedSize(main: allocation, cross: proposalCross(proposal))
+        let segment = Rect(
+          origin: position(main: mainOrigin, cross: lineOrigin),
+          size: size(main: allocation, cross: lineCross)
+        )
+        subviews[index].place(at: origin, proposal: childProposal, clip: segment)
+        mainOrigin = _saturatingOffset(mainOrigin, allocation)
         mainOrigin = _saturatingOffset(mainOrigin, spacing)
       }
+      lineOrigin = _saturatingOffset(lineOrigin, line.cross)
+      lineOrigin = _saturatingOffset(lineOrigin, wrap.lineSpacing)
     }
   }
 
@@ -380,8 +509,8 @@ private struct _FlexLayout: Layout {
   ) -> _FlexDistribution {
     guard subviews.isEmpty == false else {
       return _FlexDistribution(
-        allocations: [],
         crossSizes: [],
+        lines: [],
         size: TerminalSize(columns: 0, rows: 0)
       )
     }
@@ -389,39 +518,137 @@ private struct _FlexLayout: Layout {
     let crossProposal = proposalCross(proposal)
     let idealProposal = proposedSize(main: nil, cross: crossProposal)
     let minimumProposal = proposedSize(main: 0, cross: crossProposal)
-    let ideals = subviews.map { measurement($0.sizeThatFits(idealProposal)) }
-    let minimums = subviews.map { measurement($0.sizeThatFits(minimumProposal)) }
-    let spacingTotal = _saturatingMultiply(spacing, subviews.count - 1)
-    let available = proposalMain(proposal).map {
-      Swift.max($0 - Swift.min($0, spacingTotal), 0)
-    }
-    let items = subviews.indices.map { index in
-      _FlexResolverItem.constraint(
-        subviews[index][FlexConstraint.self],
+    let ideals = subviews.map { measurement($0.sizeThatFits(idealProposal)).main }
+    let minimums = subviews.map { measurement($0.sizeThatFits(minimumProposal)).main }
+    let width = proposalMain(proposal)
+
+    func item(_ index: Int, _ constraint: FlexConstraint?, available: Int?)
+      -> _FlexResolverItem
+    {
+      // A wrapped line takes surplus only for children that ask for it: an unannotated
+      // child keeps its ideal, as a word in running text does.
+      if constraint == nil, wrap != .noWrap {
+        return .fixed(Swift.max(ideals[index], minimums[index]))
+      }
+      return .constraint(
+        constraint,
         available: available,
-        measuredIdeal: ideals[index].main,
-        measuredMinimum: minimums[index].main,
+        measuredIdeal: ideals[index],
+        measuredMinimum: minimums[index],
         priority: subviews[index].priority
       )
     }
-    let resolution = _FlexResolver.resolve(
-      available: available,
-      spacing: spacing,
-      items: items
-    )
-    let crossSizes = subviews.indices.map { index in
-      measurement(
-        subviews[index].sizeThatFits(
-          proposedSize(main: resolution.allocations[index], cross: crossProposal)
-        )
-      ).cross
+
+    var crossSizes: [Int] = []
+    crossSizes.reserveCapacity(subviews.count)
+    var lines: [_FlexLine] = []
+    var mainExtent = 0
+
+    func solve(_ indices: Range<Int>, items: [_FlexResolverItem], available: Int?) {
+      let resolution = _FlexResolver.resolve(
+        available: available,
+        spacing: spacing,
+        items: items
+      )
+      var lineCross = 0
+      for (index, allocation) in zip(indices, resolution.allocations) {
+        let cross = measurement(
+          subviews[index].sizeThatFits(
+            proposedSize(main: allocation, cross: crossProposal)
+          )
+        ).cross
+        crossSizes.append(cross)
+        lineCross = Swift.max(lineCross, cross)
+      }
+      lines.append(
+        _FlexLine(allocations: resolution.allocations, cross: lineCross, indices: indices)
+      )
+      mainExtent = Swift.max(mainExtent, resolution.total)
     }
-    let crossSize = crossSizes.max() ?? 0
-    return _FlexDistribution(
-      allocations: resolution.allocations,
-      crossSizes: crossSizes,
-      size: size(main: resolution.total, cross: crossSize)
+
+    if wrap != .noWrap, let width {
+      let limit = Swift.max(width, 0)
+      let constraints = (0..<subviews.count).map { subviews[$0][FlexConstraint.self] }
+      let items = constraints.indices.map { index in
+        item(index, constraints[index], available: limit)
+      }
+      for indices in lineRanges(limit: limit, constraints: constraints, items: items) {
+        let available = lineExtent(of: limit, count: indices.count)
+        let lineItems = indices.map { index in
+          let lineItem =
+            constraints[index]?.relativeExtent(of: available) == nil
+            ? items[index] : item(index, constraints[index], available: available)
+          return lineItem.clamped(to: available)
+        }
+        solve(indices, items: lineItems, available: available)
+      }
+    } else {
+      let available = width.map { lineExtent(of: $0, count: subviews.count) }
+      let items = (0..<subviews.count).map { index in
+        item(index, subviews[index][FlexConstraint.self], available: available)
+      }
+      solve(0..<subviews.count, items: items, available: available)
+    }
+
+    let crossExtent = _saturatingAdd(
+      _saturatingSum(lines.map(\.cross)),
+      _saturatingMultiply(wrap.lineSpacing, lines.count - 1)
     )
+    return _FlexDistribution(
+      crossSizes: crossSizes,
+      lines: lines,
+      size: size(main: mainExtent, cross: crossExtent)
+    )
+  }
+
+  /// The cells a line of `count` children has for them once the spacing between them is
+  /// taken out of `extent`.
+  private func lineExtent(of extent: Int, count: Int) -> Int {
+    Swift.max(extent - Swift.min(extent, _saturatingMultiply(spacing, count - 1)), 0)
+  }
+
+  /// The children of each wrapped line under a finite width. A child joins the current
+  /// line when the line's initial allocations, its own included, fit the width less the
+  /// line's spacing; otherwise it opens a new line, and a line always takes its first
+  /// child. A `percentage` or `ratio` child is resolved against the extent the line would
+  /// have with it, which is the extent the line is then solved against.
+  private func lineRanges(
+    limit: Int,
+    constraints: [FlexConstraint?],
+    items: [_FlexResolverItem]
+  ) -> [Range<Int>] {
+    var ranges: [Range<Int>] = []
+    var start = 0
+    var fixedTotal = 0
+    var relatives: [Int] = []
+    for index in items.indices {
+      if index > start {
+        let count = index - start + 1
+        let available = lineExtent(of: limit, count: count)
+        var total = _saturatingAdd(
+          fixedTotal,
+          constraints[index]?.relativeExtent(of: available) ?? items[index].allocation
+        )
+        for relative in relatives {
+          let extent = constraints[relative]?.relativeExtent(of: available)
+          total = _saturatingAdd(total, extent ?? 0)
+        }
+        let fits = _saturatingMultiply(spacing, count - 1) <= limit && total <= available
+        if fits == false {
+          ranges.append(start..<index)
+          start = index
+          fixedTotal = 0
+          relatives.removeAll(keepingCapacity: true)
+        }
+      }
+      if constraints[index]?.relativeExtent(of: 0) == nil {
+        fixedTotal = _saturatingAdd(fixedTotal, items[index].allocation)
+      } else {
+        relatives.append(index)
+      }
+    }
+    ranges.append(start..<items.count)
+    return ranges
   }
 
   private func proposalMain(_ proposal: ProposedSize) -> Int? {
@@ -504,34 +731,45 @@ private struct _FlexLayout: Layout {
       TerminalSize(columns: cross, rows: main)
     }
   }
-
-  private func alignmentOffset(slack: Int) -> Int {
-    switch axis {
-    case .horizontal:
-      _alignmentOffset(slack: slack, alignment: VerticalAlignment.top)
-    case .vertical:
-      _alignmentOffset(slack: slack, alignment: HorizontalAlignment.leading)
-    }
-  }
 }
 
 /// Arranges children on one axis using explicit integer-cell constraints.
 public struct Flex<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
+  private let alignment: FlexAlignment
   private let axis: Axis
   private let content: Content
   private let spacing: Int
+  private let wrap: FlexWrap
 
+  private var layout: _FlexLayout {
+    _FlexLayout(alignment: alignment, axis: axis, spacing: spacing, wrap: wrap)
+  }
+
+  /// Creates a layout whose children take explicit integer-cell constraints on `axis`.
+  ///
+  /// - Parameters:
+  ///   - axis: The main axis the children are laid out on.
+  ///   - spacing: Cells between adjacent children on one line.
+  ///   - alignment: Where a child smaller than its line's cross extent sits on the cross
+  ///     axis.
+  ///   - wrap: Whether children that do not fit the main axis continue on a next line.
+  ///   - content: The children, in source order.
   public init(
     _ axis: Axis,
     spacing: Int = 0,
+    alignment: FlexAlignment = .start,
+    wrap: FlexWrap = .noWrap,
     @ViewBuilder content: () -> Content
   ) {
     precondition(spacing >= 0, "Flex spacing must be nonnegative.")
+    precondition(wrap.lineSpacing >= 0, "Flex line spacing must be nonnegative.")
+    self.alignment = alignment
     self.axis = axis
     self.content = content()
     self.spacing = spacing
+    self.wrap = wrap
   }
 
   package func _visitChildren(
@@ -553,8 +791,7 @@ public struct Flex<Content: View>: View, _LayoutView {
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
-    _FlexLayout(axis: axis, spacing: spacing)
-      .sizeThatFits(proposal, subviews: Subviews(subviews))
+    layout.sizeThatFits(proposal, subviews: Subviews(subviews))
   }
 
   package func _placeSubviews(
@@ -562,8 +799,7 @@ public struct Flex<Content: View>: View, _LayoutView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    _FlexLayout(axis: axis, spacing: spacing)
-      .placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+    layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 }
 
