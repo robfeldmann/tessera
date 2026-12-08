@@ -643,21 +643,108 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a wrapping column starts a new column when its height runs out`() {
-    let column = Col {
+  func
+    `a wrapping row offered fewer rows than its lines need cuts the lines that do not fit`()
+    async throws
+  {
+    let row = Row(spacing: .sm) {
+      TesseraWidgets.Text("alpha")
+      TesseraWidgets.Text("beta")
+      TesseraWidgets.Text("gamma")
+      TesseraWidgets.Text("delta")
+    }
+    .wrap()
+    assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 4), as: .lines) {
+      """
+      ┌╌ text ╌┐  ┌╌ text ╌┐
+      ╎alpha   ╎  ╎beta    ╎
+      └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+
+      """
+    }
+    for rows in [1, 2, 4] {
+      let found = try await violations(of: { row }, columns: 24, rows: rows)
+      #expect(errors(in: found).isEmpty, "at \(rows) rows: \(found.map(\.text))")
+    }
+  }
+
+  @Test
+  func `a column ignores wrap and keeps its children in one column`() async throws {
+    let wrapped = Col {
       Text("alpha")
       Text("beta")
       Text("gamma")
       Text("delta")
     }
     .wrap()
-    assertInlineSnapshot(of: drawnText(column, columns: 20, rows: 3), as: .lines) {
+    let plain = Col {
+      Text("alpha")
+      Text("beta")
+      Text("gamma")
+      Text("delta")
+    }
+    #expect(
+      drawnText(wrapped, columns: 20, rows: 4) == drawnText(plain, columns: 20, rows: 4))
+    assertInlineSnapshot(of: drawnText(wrapped, columns: 20, rows: 4), as: .lines) {
       """
-      alphadelta
+      alpha
       beta
       gamma
+      delta
       """
     }
+    let found = try await violations(of: { wrapped }, columns: 20, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `a row justified to the end draws children that fit whole against its end`()
+    async throws
+  {
+    let row = Row(spacing: .sm) {
+      TesseraWidgets.Text("justify end: left")
+      TesseraWidgets.Text("right")
+    }
+    .justify(.end)
+    assertInlineSnapshot(of: drawnText(row, columns: 40, rows: 3), as: .lines) {
+      """
+               ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐  ┌╌ text ╌┐
+               ╎justify end: left╎  ╎right   ╎
+               └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+      """
+    }
+    let found = try await violations(of: { row }, columns: 40, rows: 4)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
+  }
+
+  @Test
+  func `a column justified to the end draws children that fit whole against its end`()
+    async throws
+  {
+    let column = Col {
+      TesseraWidgets.Text("one")
+      TesseraWidgets.Text("two")
+      TesseraWidgets.Text("three")
+    }
+    .justify(.end)
+    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 12), as: .lines) {
+      """
+
+
+
+      ┌╌ text ╌┐
+      ╎one     ╎
+      └╌╌╌╌╌╌╌╌┘
+      ┌╌ text ╌┐
+      ╎two     ╎
+      └╌╌╌╌╌╌╌╌┘
+      ┌╌ text ╌┐
+      ╎three   ╎
+      └╌╌╌╌╌╌╌╌┘
+      """
+    }
+    let found = try await violations(of: { column }, columns: 40, rows: 12)
+    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 
   @Test

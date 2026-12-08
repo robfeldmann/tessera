@@ -116,8 +116,8 @@ import TesseraLayout
 }
 
 extension Spacing {
-  /// The cells this named space is along `axis`, for every kind that lays children out
-  /// with a gap: `row`, `col`, `scroll`, and the fixed `spacer`.
+  /// The cells this named space is along `axis`, the gap `Row` and `Col` put between
+  /// their children.
   ///
   /// A terminal cell is about twice as tall as it is wide, so a space that looks the same
   /// takes half as many rows as columns:
@@ -130,9 +130,10 @@ extension Spacing {
   /// |`md`|3|2|
   /// |`lg`|4|2|
   ///
-  /// Five sizes stay five distinct gaps along a row, which a conversion from the
+  /// Along a row the five sizes are five distinct gaps, which a conversion from the
   /// reference's pixels (0, 2, 6, 10 and 16 over a cell 8 wide) would not give: it would
-  /// round `xs` to nothing.
+  /// round `xs` to nothing. Along a column `xs` and `sm`, and `md` and `lg`, share a
+  /// gap.
   package func cells(along axis: Axis) -> Int {
     let columns =
       switch self {
