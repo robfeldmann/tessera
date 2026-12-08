@@ -15,8 +15,8 @@ private func parse(_ source: String) throws -> Scenario {
 
 extension ProjectionFixtures {
   static let names = [
-    "overlap", "overflow", "layers", "styled", "wide", "steady", "growing", "list-layers",
-    "list-overlap", "shadowed-list",
+    "dropped", "overlap", "overflow", "layers", "styled", "wide", "steady", "growing",
+    "list-layers", "list-overlap", "shadowed-list",
   ]
 }
 

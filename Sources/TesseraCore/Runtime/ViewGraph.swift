@@ -595,8 +595,7 @@ extension ViewGraph {
     clip: Rect
   ) -> Rect? {
     guard let placement = collector.placements[ObjectIdentifier(child)] else {
-      let hidden = Rect(origin: bounds.origin, size: TerminalSize(columns: 0, rows: 0))
-      place(child, in: hidden, clip: clip)
+      placeHidden(child, at: bounds.origin, clip: clip)
       return nil
     }
 
@@ -615,6 +614,16 @@ extension ViewGraph {
     }
     place(child, in: childFrame, clip: childClip)
     return childFrame
+  }
+
+  /// Gives `node` and every descendant a zero-size frame at `origin`, so nothing below a
+  /// subview the layout did not place keeps its measured size.
+  private func placeHidden(_ node: RuntimeNode, at origin: TerminalPosition, clip: Rect) {
+    let frame = Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
+    setListFrame(node, frame, clip: clip)
+    for child in node.children {
+      placeHidden(child, at: origin, clip: node.clip)
+    }
   }
 
   /// Gives a list that holds no placed subview, and each of its descendant lists, a

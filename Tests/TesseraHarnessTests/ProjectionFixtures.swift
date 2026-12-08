@@ -181,11 +181,41 @@ final class ListOverlapApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A layout that places its first child and drops every other one: it measures them all, as
+/// a stack that runs out of room does, and places none.
+private struct KeepsFirst: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let sizes = subviews.map { $0.sizeThatFits(proposal) }
+    return sizes.first ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(at: bounds.origin, proposal: proposal)
+  }
+}
+
+/// Two dropped children, a column of text and a padded text, beside the one that is kept.
+final class DroppedApp: Application {
+  var body: some View {
+    KeepsFirst {
+      Text("kept")
+      VStack(alignment: .leading, spacing: 0) {
+        Text("dropped column")
+        Text("with two rows")
+      }
+      Text("dropped").padding(1)
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 enum ProjectionFixtures {
   /// The apps the projection, check, and trace tests run, each at one registered name.
   @MainActor
   static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
+    registry.register("dropped", viewports: [.desktop]) { DroppedApp() }
     registry.register("overlap", viewports: [.desktop]) { OverlapApp() }
     registry.register("overflow", viewports: [.desktop]) { OverflowApp() }
     registry.register("layers", viewports: [.desktop]) { LayersApp() }

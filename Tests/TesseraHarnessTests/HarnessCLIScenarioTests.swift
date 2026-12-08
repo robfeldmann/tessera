@@ -672,6 +672,24 @@ struct HarnessCLIScenarioTests {
     }
   }
 
+  @Test(.timeLimit(.minutes(1)))
+  func `check reports nothing under children the layout dropped`() async {
+    let output = await projectionRun("check", "dropped")
+
+    assertInlineSnapshot(of: output, as: .customDump) {
+      #"""
+      CommandOutput(
+        exitCode: 0,
+        stdout: """
+          {"app":"dropped","command":"check","exitCode":0,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate"],"size":"80x24","violations":[]}
+          
+          """,
+        stderr: ""
+      )
+      """#
+    }
+  }
+
   @Test
   func `check exits 1 when a rule that is an error is violated and lists it`()
     async throws
