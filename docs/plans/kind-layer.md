@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: planned
+stage: active
 created: 2026-12-05
 order: 40
 description: Make `TesseraWidgets` a library of the 74 kinds of Tern's inventory, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
@@ -18,10 +18,10 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 0.1 Text that truncates and takes styled spans
   - [ ] 0.2 Stacks share space fairly
   - [ ] 0.3 `Flex` wraps, aligns, and keeps its weights
-  - [ ] 0.4 Zero frames under a hidden child
+  - [x] 0.4 Zero frames under a hidden child — `1183c9c`; the gate passed on it alone (1031 tests, `quality:lint`), and its critic said ship once the tests pinned the origin and every descendant
   - [ ] 0.5 Reconciliation and rule fixes carried from plan 036
   - [ ] 0.6 Multi-code-point graphemes keep their row
-  - [ ] 0.7 The kind layer in the spec
+  - [x] 0.7 The kind layer in the spec — `863c0e6`; the gate passed (1027 tests, `quality:lint`), two critic rounds; the owner's read of the new page is still due before 0.9 merges
   - [ ] 0.8 Kind pages, their schema, and the design guide
   - [ ] 0.9 The description, its slots, and the walk
   - [ ] 0.10 One event path
@@ -71,7 +71,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: 0.1 through 0.8 start together when the owner says he is ready (he approved the plan on 2026-12-07 and asked to hold the start while he maintains his Mac), and 0.9 follows once 0.7 has landed. One call under Decisions is still open inside milestone 0: the SDK tag, to be asked again before 0.11 starts.
+Next: 0.1, 0.2, 0.3, 0.5, and 0.8 are with their critics and 0.6 is being built; each lands once its critic says ship and the gate passes, 0.8 after a rebase onto 0.7's spec pages. 0.9 starts now that 0.7 has landed. The owner reads `docs/spec/phase-4/the-kind-layer.md` before 0.9 merges. One call under Decisions is still open inside milestone 0: the SDK tag, to be asked again before 0.11 starts.
 
 ## Approach
 
@@ -403,6 +403,9 @@ This plan's own.
 - 2026-12-07 The widget pages the kinds supersede: (a), each moves into its kind's page with its wireframes, at status `wireframed`, as input to the milestone's sheet, which may still replace any of them. The alternative was (b), deleting them and drawing every kind fresh. (owner)
 - 2026-12-05 Delivery is one branch and one pull request per milestone, merged on the owner's approval of that milestone's review, which is plan 036's delivery decision of the same day applied to seven milestones. (owner to weigh)
 - 2026-12-07 swift-tsp's recordings and its elements modules' sample data: (a), copy both into `Examples/` with the MIT notices. swift-tsp has no remote and Tessera's repository is public; the recordings come from throwaway sessions or omp's sample data, and a scan of all 193 found no host name, private path, or address but `@example.com`. The alternative was (b), copying only the sample data and reading recordings from a local path CI does not have. (owner)
+- 2026-12-07 Slices are built on the owner's laptop, each in its own copy-on-write checkout of `kind-layer/m0`, and the whole gate runs once per slice on a second Mac before the slice lands; nothing unfinished goes to GitHub. This replaces the worktree clause under Unattended execution for attended work. (owner)
+- 2026-12-07 0.4: a child its layout did not place is not laid out at all, and neither are its descendants; each gets a zero frame and an empty clip at the layout's origin. The alternative was to keep running the hidden subtree's layout and zero the result, which keeps the old measurement counts and does needless work. (owner to weigh)
+- 2026-12-07 0.7's wording calls: the description's second emitter is "another protocol" and Rex is not named; the page names `receive`, `TextSpan`, and `SurfaceRegions.childID` and leaves final Swift spellings to DocC; how the walk sends a `ZStack`, a `Flex`, or a fixed `frame` is left unspecified for 0.9; a stand-in is a cell drawing and does not count as a fallback; a kind cut from 1.0 records its reason on its kind page, where Acceptance says the Outcome; the emitter delivers a wire event to the node that held that id in the last frame it sent, which Contract 5 implies and does not say. What happens to a wire event whose node is gone is left to 0.10. (owner to weigh)
 
 ## Discoveries
 
@@ -414,6 +417,9 @@ This plan's own.
 - swift-tern-sdk's `Kind.reference` lists the same 74 kinds as the reference index, in nine pages: layout 9, text 7, data 14, lists 9, motion 9, input 11, chrome 4, work 10, el 1. Several builders (`kv`, `stats`, `seg`, `input`, `select`, `switch`) were not yet written on its `main` at `77065c5`. — `Sources/TernWire/Node.swift`; Contract 12
 - swift-tsp's fixtures hold 38 top-level recordings (24 of omp, 14 of the TypeScript SDK) and 57 more under `gallery/`. — `Tests/TSPWireTests/Fixtures/`; slices 0.14 and 5.5
 - omp sends 43 of the 74 kinds and never sends 31, 12 of them input kinds, so no existing program proves the whole inventory as an interactive cell UI. For the roughly 45 kinds with no Tessera design page nothing says what a right cell drawing is, which is why each milestone opens with a drawing sheet. — [the report](../research/view-layer-approaches.md), parts 3 and 7
+- `HarnessCLITests`' completion tests fail intermittently, with extra blank lines on stdout, while several builds run on the same Mac; they passed in both gate runs on a quiet machine. — reports of 0.4 and 0.5; a race between parallel tests is suspected and not shown
+- Over SSH the login keychain is locked, so SwiftPM cannot download the `GhosttyVTLibrary` binary artifact (status -25308) and `core:test` stops before compiling; `swift package resolve --disable-keychain` fetches it. — the first gate run of 0.4
+- A language server rooted in a checkout rewrites its `Package.resolved`, dropping the `swift-issue-reporting` pin, as a plain SwiftPM command does. — the main checkout and three slice checkouts, 2026-12-07
 
 ## Outcome
 
