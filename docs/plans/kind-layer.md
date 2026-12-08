@@ -71,7 +71,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: 0.6 is on the branch with its critic's ship, its gate, and the Linux guest suite passed; it waits on the Windows guest suite, which needs the guest started at the work Mac (the owner is asked where it runs). 0.11's pattern (the Layout page's kinds and `Shared/`) is on the branch, written from swift-tern-sdk's `main` at `3c9a712`; the other eight pages and the props every kind takes are being built and join in one review. Before 0.13, the kinds are checked against the SDK's tag, and the owner settles whether `Row`, `Col` and `Spacer` stay beside `HStack`, `VStack` and the layout `Spacer`, which describe the same roles with different props.
+Next: 0.6 is on the branch with its critic's ship, its gate, and the Linux guest suite passed; it waits on the Windows guest suite, which waits on the owner answering UTM's first-launch dialog on the work Mac. 0.11's nine pages and the props every kind takes are joined in one tree and are in review and a normalizing pass before they land, written from swift-tern-sdk's `main` at `3c9a712`. Before 0.13, the kinds are checked against the SDK's tag, and the owner settles whether `Row`, `Col` and `Spacer` stay beside `HStack`, `VStack` and the layout `Spacer`, which describe the same roles with different props.
 
 ## Approach
 
@@ -440,7 +440,7 @@ This plan's own.
 - A `RuntimeNode` is 328 bytes with and without the flag that marks a node the layout did not place. — 0.9's report, review round 2
 - swift-tern-sdk's kind list is `Kind.reference` in `Sources/TernWire/Node.swift`, its kinds by reference page are in `Tests/TernSDKTests/BuilderCoverageTests.swift`, and each kind's props and slots are in `Sources/TernSDK/Kinds/<Page>*.swift`; where they and the reference disagree, the reference wins. — the SDK session, 2026-12-07
 - swift-argument-parser keeps the shell a completion script was last generated for in one process-wide value, so candidate lists gain a blank line once a zsh script has been generated in the same process; two `HarnessCLITests` failed about one whole-target run in three until the suite was serialized and asked as bash. — 0.10's critic, round 2, confirmed by a probe
-- `utmctl` hangs without limit from an SSH session, where macOS denies Apple Events to UTM: a Windows guest run on the work Mac sat on `utmctl list` for fifty minutes, because `vm.py` calls `utmctl` with no time limit. The guest has to be started at the Mac; once it runs, the tasks work over SSH. — the lead, 2026-12-07
+- `utmctl` hangs without limit while UTM waits at macOS's first-launch dialog ("an app downloaded from the Internet"), which a Mac where UTM was installed and never opened shows on the first `open -a UTM`: a Windows guest run on the work Mac sat on `utmctl list` for fifty minutes, because `vm.py` calls `utmctl` with no time limit, and the same call hung from a Rex tab in the desktop session, so SSH was not the cause. A screenshot taken from a Rex tab showed the dialog; `screencapture` works there. — the lead, 2026-12-07
 
 ## Outcome
 
