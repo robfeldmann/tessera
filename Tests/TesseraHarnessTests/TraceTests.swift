@@ -55,7 +55,10 @@ struct TraceTests {
             kind: nil,
             text: nil,
             size: "40x12",
-            detail: nil
+            detail: nil,
+            node: nil,
+            name: nil,
+            value: nil
           ),
           drew: true,
           reasons: [
@@ -144,7 +147,10 @@ struct TraceTests {
             kind: nil,
             text: nil,
             size: "40x12",
-            detail: nil
+            detail: nil,
+            node: nil,
+            name: nil,
+            value: nil
           ),
           [
             [0]: "renderRequested",
@@ -158,7 +164,10 @@ struct TraceTests {
             kind: nil,
             text: nil,
             size: "30x10",
-            detail: nil
+            detail: nil,
+            node: nil,
+            name: nil,
+            value: nil
           ),
           [
             [0]: "layoutViewportChanged",
@@ -174,7 +183,10 @@ struct TraceTests {
             kind: nil,
             text: nil,
             size: nil,
-            detail: nil
+            detail: nil,
+            node: nil,
+            name: nil,
+            value: nil
           ),
           [
             [0]: "updateRequested"

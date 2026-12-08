@@ -204,6 +204,41 @@ extension ViewGraph {
   package func describedNodes() -> [DescribedNode] {
     DescriptionWalk.tree(in: rootNode)
   }
+
+  /// Hands `event` to the described node `identity` names, as the walk reports it, and
+  /// answers what the node's view did with it.
+  ///
+  /// The node is found by building the described tree as of the last update, so an event
+  /// for a node that tree does not hold is an error that names the node, and never reaches
+  /// a view: a node no longer in the graph, a node drawn as cells, or an identity that
+  /// several nodes of the tree share. A view that takes the event changes the app's state
+  /// through the closures it holds; the graph does not change until the next ``update()``,
+  /// which a host runs after every delivery as it does after every input event, so the
+  /// change invalidates, lays out, and draws as any other does. A node's identity follows
+  /// its place and its key, not its position among its siblings, so an event for a
+  /// `ForEach` row reaches the same row after the rows move.
+  @discardableResult
+  package func deliver(
+    _ event: DescribedEvent,
+    to identity: NodeIdentity
+  ) throws(EventDeliveryError) -> EventDisposition {
+    let reach = DescriptionWalk.Reach(target: identity)
+    _ = DescriptionWalk.tree(in: rootNode, reach: reach)
+    switch reach.views.count {
+    case 0:
+      guard let reason = DescriptionWalk.whyNotDescribed(identity, under: rootNode) else {
+        throw .nodeGone(identity)
+      }
+      throw .notDescribed(identity, reason)
+    case 1:
+      guard let view = reach.views[0] else {
+        throw .notDescribed(identity, .cells)
+      }
+      return view.receive(event)
+    default:
+      throw .sharedIdentity(identity, count: reach.views.count)
+    }
+  }
 }
 
 extension ViewGraph {

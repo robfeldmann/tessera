@@ -49,11 +49,13 @@ package struct StepCost: Codable, Equatable, Sendable {
 ///
 /// A key, a paste, and a resize are the grammar's own words. A focus change of the terminal
 /// window has no scenario statement, but a live session receives it, so it is recorded as
-/// `focusGained` or `focusLost` and replays like the others. An event neither the grammar nor
-/// replay can deliver (a mouse event, a terminal reply) is
+/// `focusGained` or `focusLost` and replays like the others. A described event, which a
+/// scenario's `event` statement sends to one node, is recorded as `event` with the node that
+/// received it; it is not input, so `replay` refuses it by name. An event neither the grammar
+/// nor replay can deliver (a mouse event, a terminal reply) is
 /// recorded as `other`, so the trace stays complete and `replay` can refuse it by name.
 package struct TraceEvent: Codable, Equatable, Sendable {
-  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, or `other`.
+  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `event`, or `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
@@ -70,6 +72,16 @@ package struct TraceEvent: Codable, Equatable, Sendable {
 
   /// For `other`, what the event was.
   package var detail: String?
+
+  /// For an `event`, the identity path of the node that received it.
+  package var node: String?
+
+  /// For an `event`, its name.
+  package var name: String?
+
+  /// For an `event` that carries a value, the value as a projection writes a prop: `"b"`,
+  /// `2`, `name(top)`.
+  package var value: String?
 
   /// The event to deliver again, or `nil` for `other` and for a record that does not parse.
   package var inputEvent: InputEvent? {
@@ -108,8 +120,18 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case "resize": "resize \(size ?? "?")"
     case "focusGained": "focus gained"
     case "focusLost": "focus lost"
+    case "event":
+      "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
     default: "\(detail ?? "other") (not replayable)"
     }
+  }
+
+  /// The record of described event `event` delivered to the node at `node`.
+  package init(_ event: DescribedEvent, node: NodeIdentity) {
+    type = "event"
+    self.node = node.description
+    name = event.name
+    value = event.value.map(DescriptionText.text)
   }
 
   package init(_ event: InputEvent) {
@@ -250,7 +272,7 @@ extension TraceRecord {
   /// The record for one step, from what the driver saw before and after it.
   init(
     seq: Int,
-    event: InputEvent,
+    event: TraceEvent,
     drew: Bool,
     statistics: GraphStatistics,
     bytes: Int,
@@ -267,7 +289,7 @@ extension TraceRecord {
     }
     self.init(
       seq: seq,
-      event: TraceEvent(event),
+      event: event,
       drew: drew,
       reasons: statistics.invalidationReasons.values.map(\.rawValue),
       nodes: nodes,

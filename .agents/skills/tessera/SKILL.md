@@ -183,6 +183,7 @@ key q
 | `type "text"` | One key press per character. |
 | `paste "text"` | One paste event holding the whole text. |
 | `bytes "\x1b[A"` | Raw terminal input, parsed as a terminal's input would be. |
+| `event SEL NAME [VALUE]` | A described event delivered to the one described node `SEL` selects, as `event role=list select b`. `VALUE` is one word: `true` and `false` are booleans, `-?[0-9]+` that fits an `Int` an integer, `-?[0-9]+.[0-9]+` a number, and anything else (`0x10`, `1e3`, `+4`) or any quoted word a string. Only described nodes are candidates. The step fails when `SEL` matches no described node, when it matches only nodes drawn as cells (a kind under a `ZStack` or an app's own `Layout`, or inside another kind's own body, is one), when several nodes share the identity, or when the node does not take the event; the trace names the node it reached. |
 | `expect text [ROW] "text"` | With a ROW (from 0), that row without its trailing spaces is exactly the text. Without one, some row contains it. |
 | `expect screen <<WORD` | The screen is the lines that follow, up to a line holding only WORD. Trailing spaces and trailing empty rows are not compared. |
 | `expect node SEL frame X,Y,WxH` | The one node `SEL` selects has this frame, in screen cells. |

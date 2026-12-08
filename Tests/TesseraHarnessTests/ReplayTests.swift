@@ -3,6 +3,7 @@ import Foundation
 import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
+import TesseraCore
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -297,6 +298,30 @@ struct ReplayTests {
       )
       """
     }
+  }
+
+  @Test
+  func `a trace with a described event is refused by name before anything runs`()
+    async throws
+  {
+    var records = try await record("steady", [key("+")])
+    records[1] = TraceRecord(
+      seq: 1,
+      event: TraceEvent(
+        DescribedEvent(name: "select", value: .string("b")),
+        node: NodeIdentity(components: ["root", "index(0)", "index(1)"])),
+      drew: false, reasons: [], nodes: .init(added: [], changed: [], removed: []),
+      rows: [],
+      cost: StepCost(bodies: 0, bytes: 0, measures: 0, placements: 0, renders: 0))
+
+    let report = await replay(records, app: "steady")
+
+    #expect(
+      report.failures.map(\.message) == [
+        "step 1 holds an event replay cannot deliver: "
+          + #"event select on root/index(0)/index(1) "b" (not replayable); "#
+          + "replay delivers keys, pastes, resizes, and focus changes"
+      ])
   }
 
   @Test

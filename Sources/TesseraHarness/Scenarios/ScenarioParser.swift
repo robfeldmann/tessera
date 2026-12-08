@@ -1,4 +1,5 @@
 import Foundation
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -93,6 +94,43 @@ private struct Parse {
     rawLines = lines
   }
 
+  private static func value(of word: Tokenizer.Word) -> DescriptionValue {
+    if !word.isQuoted {
+      if word.text == "true" {
+        return .bool(true)
+      }
+      if word.text == "false" {
+        return .bool(false)
+      }
+      if let integer = wholeNumber(word.text) {
+        return .integer(integer)
+      }
+      if let number = decimal(word.text) {
+        return .number(number)
+      }
+    }
+    return .string(word.text)
+  }
+
+  /// A run of digits with an optional leading minus that fits an `Int`.
+  private static func wholeNumber(_ text: String) -> Int? {
+    digits(text.hasPrefix("-") ? text.dropFirst() : text[...]) ? Int(text) : nil
+  }
+
+  /// Digits, a point, and digits, with an optional leading minus.
+  private static func decimal(_ text: String) -> Double? {
+    let unsigned = text.hasPrefix("-") ? text.dropFirst() : text[...]
+    let parts = unsigned.split(separator: ".", omittingEmptySubsequences: false)
+    guard parts.count == 2, digits(parts[0]), digits(parts[1]) else {
+      return nil
+    }
+    return Double(text)
+  }
+
+  private static func digits(_ text: Substring) -> Bool {
+    !text.isEmpty && text.allSatisfy { $0.isASCII && $0.isNumber }
+  }
+
   mutating func run() throws -> Scenario {
     var offset = 0
     while offset < rawLines.count {
@@ -121,16 +159,16 @@ private struct Parse {
       ScenarioParseError(file: file, line: number, source: text, message: message)
     }
 
-    let tokens: [String]
+    let words: [Tokenizer.Word]
     do {
-      tokens = try Tokenizer.tokens(in: raw)
+      words = try Tokenizer.words(in: raw)
     } catch let error as Tokenizer.Failure {
       throw fail(error.message)
     }
-    guard let verb = tokens.first else {
+    guard let verb = words.first?.text else {
       return 1
     }
-    let arguments = Array(tokens.dropFirst())
+    let arguments = words.dropFirst().map(\.text)
     let source = SourceLine(number: number, text: text)
 
     switch verb {
@@ -138,6 +176,9 @@ private struct Parse {
       try parseHeader(verb, arguments, source: source, fail: fail)
     case "expect" where arguments.first == "screen":
       return try parseExpectScreen(arguments, at: offset, fail: fail)
+    case "event":
+      let statement = try parseEvent(Array(words.dropFirst()), fail: fail)
+      body.append(ScenarioLine(number: number, source: text, statement: statement))
     default:
       let statement = try parseBody(verb, arguments, line: number, fail: fail)
       body.append(ScenarioLine(number: number, source: text, statement: statement))
@@ -230,6 +271,38 @@ private struct Parse {
       }
     }
     return profile
+  }
+
+  /// `event SEL NAME [VALUE]`: the locator terms, which all hold a `=`, then the event's name,
+  /// then at most one value.
+  ///
+  /// An unquoted value is a flag for `true` and `false`, a whole number for digits with an
+  /// optional minus that fit an `Int`, a number for digits, a point, and digits with an
+  /// optional minus, and a string for anything else (`0x10`, `1e3`, `+4`, a whole number too
+  /// large for an `Int`); a quoted value is always a string, so `"3"` is text and `3` is a
+  /// number.
+  private func parseEvent(
+    _ words: [Tokenizer.Word],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage = "usage: event SEL NAME [VALUE] (e.g. event role=list select b)"
+    let selectorWords = words.prefix { $0.text.contains("=") }
+    let rest = words.dropFirst(selectorWords.count)
+    guard !selectorWords.isEmpty else {
+      throw fail("event needs a locator (\(Locator.accepted)); \(usage)")
+    }
+    guard let name = rest.first, !name.isQuoted, !name.text.isEmpty, rest.count <= 2
+    else {
+      throw fail(usage)
+    }
+    let locator: Locator
+    do {
+      locator = try Locator.parse(selectorWords.map(\.text))
+    } catch let error as Locator.Failure {
+      throw fail(error.message)
+    }
+    let value = rest.dropFirst().first.map(Self.value(of:))
+    return .event(locator, name: name.text, value: value)
   }
 
   // MARK: Body

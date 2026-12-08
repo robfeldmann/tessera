@@ -101,8 +101,16 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
   /// - `text` is a substring of the text the node's own cells show, so a container has none and
   ///   text that another node paints over does not match: `text="atus"` finds `status` under
   ///   `OK`, whose own cells show only `atus`, and `text="OKatus"` finds nothing.
-  func resolve(in projection: Projection) -> Resolution {
+  ///
+  /// With `isCandidate`, only the nodes it accepts are matched, so `nth` counts among them.
+  func resolve(
+    in projection: Projection,
+    where isCandidate: (Projection.Node) -> Bool = { _ in true }
+  ) -> Resolution {
     let matches = projection.nodes.filter { node in
+      if !isCandidate(node) {
+        return false
+      }
       if let type, node.type != type {
         return false
       }

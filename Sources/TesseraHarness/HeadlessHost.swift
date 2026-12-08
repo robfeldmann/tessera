@@ -55,6 +55,15 @@ package protocol ScenarioHost: AnyObject {
 
   /// Delivers one event and returns once the resulting frame is committed.
   func send(_ event: InputEvent) async throws
+
+  /// Delivers a described event to the node `identity` names and returns once the resulting
+  /// frame is committed, with whether the node's view took the event.
+  ///
+  /// - Throws: ``EventDeliveryError`` when the graph holds no such described node; no step
+  ///   is taken then.
+  @discardableResult
+  func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
+    -> EventDisposition
 }
 
 extension ScreenSnapshot {
@@ -187,5 +196,11 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       try terminal.resize(newSize)
     }
     try await driver.step(event)
+  }
+
+  func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
+    -> EventDisposition
+  {
+    try await driver.deliver(event, to: identity)
   }
 }

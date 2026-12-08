@@ -60,4 +60,21 @@ package enum DescriptionValue: Equatable, Sendable {
 package protocol DescribedView: View {
   /// What this view is.
   var viewDescription: ViewDescription { get }
+
+  /// Takes a described event the view's node was sent, and says whether it did.
+  ///
+  /// This is the one place a kind changes the app's state: it writes through the app's
+  /// ``Binding`` or calls the app's closure, as the kind's controlled contract says, and
+  /// answers ``EventDisposition/handled``. A kind's key and pointer handlers in cells only
+  /// translate input into described events and pass them here, so a surface that sends
+  /// events itself reaches the same code. An event the kind does not take, by name or by
+  /// value, is answered ``EventDisposition/ignored`` and changes nothing.
+  func receive(_ event: DescribedEvent) -> EventDisposition
+}
+
+extension DescribedView {
+  /// A view that takes no event, such as a stack.
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
 }

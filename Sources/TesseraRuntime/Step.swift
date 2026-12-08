@@ -52,4 +52,34 @@ package enum Step {
     graph.update()
     return disposition
   }
+
+  /// Delivers one described event to a node of the graph, then updates the graph.
+  ///
+  /// This is the step for an event that is not raw input: one a surface or a scenario
+  /// addresses to a described node by identity. The node's view takes it through its
+  /// `receive`, which changes the app's state, and the graph updates so the next render
+  /// reflects the change; a change that alters nothing leaves the graph clean. The
+  /// application's ``Application/apply(_:)`` is not called, because it is the place for
+  /// raw input that no kind took, and this event is addressed to a kind.
+  ///
+  /// An event for a node the graph no longer holds throws before anything changes, and the
+  /// graph is not updated.
+  ///
+  /// - Parameters:
+  ///   - event: The described event to deliver.
+  ///   - identity: The node, as the graph's described tree reports it.
+  ///   - graph: The view graph that lowers the application's body, owned by the host.
+  ///   - isolation: The host's isolation; the host passes its own.
+  /// - Returns: Whether the node's view took the event.
+  @discardableResult
+  package static func deliver(
+    _ event: DescribedEvent,
+    to identity: NodeIdentity,
+    graph: ViewGraph,
+    isolation: isolated any Actor
+  ) throws(EventDeliveryError) -> EventDisposition {
+    let disposition = try graph.deliver(event, to: identity)
+    graph.update()
+    return disposition
+  }
 }

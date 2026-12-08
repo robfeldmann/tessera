@@ -1,4 +1,5 @@
 import Tessera
+import TesseraCore
 import Testing
 
 /// A nonisolated application that reports what the graph looked like when it applied an event.
@@ -43,6 +44,28 @@ private actor ActorHost {
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 4))
     Step.run(app, graph: graph, event: plus, isolation: self)
     return app.count
+  }
+}
+
+/// A kind that takes `bump` by telling its closure, and shows how often it was told.
+private struct Bumper: DescribedView {
+  let count: Int
+  let bump: () -> Void
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "bumper")
+  }
+
+  var body: some View {
+    Text("n\(count)")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "bump" else {
+      return .ignored
+    }
+    bump()
+    return .handled
   }
 }
 
@@ -117,4 +140,40 @@ func `a nonisolated app steps on an actor through the same step`() async {
   let count = await host.stepPlus()
 
   #expect(count == 10)
+}
+
+@Test @MainActor
+func `a described event reaches its kind and the step updates the graph`() throws {
+  var count = 9
+  let graph = ViewGraph(
+    root: { Bumper(count: count) { count += 1 } },
+    size: TerminalSize(columns: 40, rows: 4))
+  #expect(rootColumns(of: graph) == 2)
+  let node = try #require(graph.describedNodes().first)
+
+  let disposition = try Step.deliver(
+    DescribedEvent(name: "bump"), to: node.identity, graph: graph,
+    isolation: MainActor.shared)
+
+  #expect(disposition == .handled)
+  #expect(count == 10)
+  #expect(rootColumns(of: graph) == 3)
+}
+
+@Test @MainActor
+func `a described event for a node the graph does not hold throws and updates nothing`() {
+  var count = 9
+  let graph = ViewGraph(
+    root: { Bumper(count: count) { count += 1 } },
+    size: TerminalSize(columns: 40, rows: 4))
+  graph.layoutIfNeeded()
+  let missing = NodeIdentity.root.appending("index(7)")
+
+  #expect(throws: EventDeliveryError.nodeGone(missing)) {
+    try Step.deliver(
+      DescribedEvent(name: "bump"), to: missing, graph: graph, isolation: MainActor.shared
+    )
+  }
+  #expect(count == 9)
+  #expect(graph.needsLayout == false)
 }

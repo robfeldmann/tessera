@@ -46,6 +46,7 @@ private final class IdleModel {
   var hStackSpacing = 0
   var padding = 1
   var priority = 1
+  var selection = ""
   var staggerStep = 1
   var vStackAlignment = HorizontalAlignment.leading
   var vStackSpacing = 0
@@ -176,6 +177,48 @@ func `values that are not equatable in the base environment keep an idle update 
 
   graph.update()
 
+  #expect(graph.statistics.invalidationReasons.values == [.updateRequested])
+  #expect(!graph.needsLayout)
+}
+
+/// A described view whose `select` event sets the model's selection.
+private struct SelectableOption: DescribedView {
+  let model: IdleModel
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "option", label: name)
+  }
+
+  var body: some View {
+    Text(name)
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "select" else {
+      return .ignored
+    }
+    model.selection = name
+    return .handled
+  }
+}
+
+@Test
+func `an update after a delivered event that changed nothing leaves the graph clean`()
+  throws
+{
+  let model = IdleModel()
+  model.selection = "a"
+  let graph = ViewGraph(
+    root: { SelectableOption(model: model, name: "a") },
+    size: TerminalSize(columns: 12, rows: 4))
+  graph.layoutIfNeeded()
+  let option = try #require(graph.describedNodes().first)
+
+  try graph.deliver(DescribedEvent(name: "select"), to: option.identity)
+  graph.update()
+
+  #expect(model.selection == "a")
   #expect(graph.statistics.invalidationReasons.values == [.updateRequested])
   #expect(!graph.needsLayout)
 }
