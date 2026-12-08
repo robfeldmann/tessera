@@ -139,7 +139,7 @@ private struct _LinearStackLayout: Layout {
       while space > 0, filled.isEmpty == false {
         var filledLeft = filled.count
         var stillFilled: [Int] = []
-        for index in filled {
+        for index in filled where space > 0 {
           let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
           let grown = max(allocation(of: index, offered: offer), allocations[index])
           if grown >= offer {
