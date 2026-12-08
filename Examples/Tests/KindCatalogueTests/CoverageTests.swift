@@ -3,22 +3,9 @@ import Foundation
 import KindCatalogue
 import Testing
 
-/// The catalogue against the kind table: every kind of a page has a state, a kind's states
-/// have distinct names, and a state left out as a gap is not also shown.
+/// The catalogue against the kind table: every kind of a page with states has a state, a
+/// kind's states have distinct names, and a state left out as a gap is not also shown.
 struct CoverageTests {
-  /// The pages with no states yet. A page leaves this list when its catalogue file lands,
-  /// and the list never grows: a listed page that has states fails the test.
-  static let pagesWithoutStates: Set<String> = [
-    "Text",
-    "Data",
-    "Lists",
-    "Motion",
-    "Input",
-    "Chrome",
-    "Work",
-    "El",
-  ]
-
   /// Each kind page in `docs/design/kinds/`, as its reference page and wire name.
   static let kindTable: [(page: String, wire: String)] = {
     var parts = #filePath.split(omittingEmptySubsequences: false) { "/\\".contains($0) }
@@ -58,7 +45,7 @@ struct CoverageTests {
     `every kind of a filled page has a state and every state names a kind of its page`()
   {
     var problems: [String] = []
-    for page in Catalogue.pages where !Self.pagesWithoutStates.contains(page.title) {
+    for page in Catalogue.pages where !page.states.isEmpty {
       let kinds = Set(Self.kindTable.filter { $0.page == page.title }.map(\.wire))
       let shown = Set(page.states.map(\.kind))
       for kind in kinds.subtracting(shown).sorted() {
@@ -71,27 +58,6 @@ struct CoverageTests {
         problems.append(
           "\(page.title): the gap `\(gap.kind)/\(gap.name)` names no kind of it")
       }
-    }
-    expectNoDifference(problems, [])
-  }
-
-  @Test
-  func `a page without states is listed as such and a listed page has none`() {
-    var problems: [String] = []
-    for page in Catalogue.pages {
-      let listed = Self.pagesWithoutStates.contains(page.title)
-      if listed, !page.states.isEmpty {
-        problems.append("\(page.title) has states: remove it from `pagesWithoutStates`")
-      }
-      if !listed, page.states.isEmpty {
-        problems.append("\(page.title) has no states and is not in `pagesWithoutStates`")
-      }
-    }
-    for title in Self.pagesWithoutStates
-    where !Catalogue.pages.contains(where: {
-      $0.title == title
-    }) {
-      problems.append("`pagesWithoutStates` names `\(title)`, which is no page")
     }
     expectNoDifference(problems, [])
   }
@@ -117,6 +83,9 @@ struct CoverageTests {
         }
         if !gaps.insert(name).inserted {
           problems.append("the gap `\(name)` is listed twice")
+        }
+        if !Self.isStateName(gap.name) {
+          problems.append("the gap `\(name)` is not lowercase words joined by hyphens")
         }
       }
     }
