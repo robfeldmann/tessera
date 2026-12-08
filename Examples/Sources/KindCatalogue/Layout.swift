@@ -8,7 +8,7 @@ extension LayoutPage {
   /// The states of the Layout page's kinds.
   public static var states: [KindState] {
     [
-      KindState("col", "default") { colAndRow() },
+      KindState("col", "default", rows: 160) { colAndRow() },
 
       KindState("row", "preview") { rowPreview() },
 
