@@ -1201,6 +1201,7 @@ private actor ResponsiveProbeTerminalDevice {
     let inputStream = inputStream
     return TerminalDevice(
       bytes: { inputStream },
+      cleanupState: recordableCleanupState(),
       size: { TerminalSize(columns: 4, rows: 2) },
       write: { try await self.write($0) }
     )
