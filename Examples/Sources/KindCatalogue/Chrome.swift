@@ -47,14 +47,20 @@ extension ChromePage {
       KindState("overlay", "sheet-step-2") { overlaySheetBottom() },
       KindState("overlay", "sheet-step-3") { overlaySheetInset() },
       KindState("overlay", "sheet-step-4") { overlaySheetDrawer() },
-      KindState("overlay", "preview-dialog") { overlayPreviewDialog() },
       KindState("overlay", "preview-sheet") { overlayPreviewSheet() },
-      KindState("overlay", "preview-in-place") { overlayPreviewDialog() },
+      KindState("overlay", "preview-in-place") { overlayPreviewInPlace() },
     ]
   }
 
   /// The Chrome states the kinds cannot show yet.
-  public static var gaps: [KindGap] { [] }
+  public static var gaps: [KindGap] {
+    [
+      KindGap(
+        "overlay", "preview-dialog",
+        lacks: "a layer to place the dialog in: a state draws every node in place"
+      )
+    ]
+  }
 }
 
 // MARK: - Status and seg
@@ -144,12 +150,12 @@ extension ChromePage {
   @ViewBuilder
   private static func anchorMain() -> some View {
     Text("Anchors place the card in turn.")
-    Button("Target").variant(.quiet)
+    Button("Target").variant(.quiet).id("target")
   }
 
   /// The dock of the section `overlay anchor`: an editor holding the start of a command.
   private static func anchorDock() -> some View {
-    Editor("/re")
+    Editor("/re").id("draft")
   }
 
   /// The section `overlay center`: a modal confirmation dialog with an end control and a
@@ -335,10 +341,10 @@ extension ChromePage {
     .modal()
   }
 
-  /// The previews `overlay/dialog` and `overlay/in-place`: a centered confirmation dialog
-  /// with an end control and a footer of buttons.
+  /// The preview `overlay/in-place`: a centered confirmation dialog with an end control and
+  /// a footer of buttons, drawn in place.
   @ViewBuilder
-  private static func overlayPreviewDialog() -> some View {
+  private static func overlayPreviewInPlace() -> some View {
     Overlay(
       "Remove 3 notes?",
       icon: .trash,
