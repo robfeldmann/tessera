@@ -1,0 +1,13 @@
+── chars ──
+┌╌ picker · Providers ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎preview:                              ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+╎╎Anthropic: 3 models, key kept in th…╎╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+.AAAAAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,10 @@
+── chars ──
+┌╌ pager ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ pager ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ pager ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default
