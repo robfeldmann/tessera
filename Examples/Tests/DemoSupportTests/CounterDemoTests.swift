@@ -125,7 +125,7 @@ struct CounterDemoTests {
       names,
       [
         "counter", "counter-high", "flex", "foreach", "frame-padding", "stacks", "text",
-        "workspace", "zstack",
+        "text-truncation", "workspace", "zstack",
       ]
     )
   }

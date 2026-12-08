@@ -16,6 +16,7 @@ public enum Demos {
     register(FramePaddingDemo.self, into: &registry)
     register(StacksDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)
+    register(TextTruncationDemo.self, into: &registry)
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     return registry

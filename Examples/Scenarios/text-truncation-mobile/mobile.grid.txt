@@ -1,0 +1,20 @@
+── chars ──
+Text truncation
+────────────────────────────────────────
+spans    Deploy prod to eu-west-…
+path     crates/tui/src/componen…
+status   Long status text that w…
+wide     東京 中文 한글 日本語の…
+marks    Tiếng Việt — cảm ơn rất…
+lines    release…
+────────────────────────────────────────
+width 24   mode tail
+- narrower   + wider   m mode   q quit
+── style ──
+
+
+................AAAA....BBBBBBBB
+── legend ──
+.  default
+A  bold
+B  italic
