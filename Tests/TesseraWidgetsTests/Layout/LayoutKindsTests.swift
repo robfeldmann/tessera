@@ -17,7 +17,7 @@ private typealias Alignment = TesseraWidgets.Alignment
 
 /// The Layout page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let layoutTable: [KindTableRow] = [
   KindTableRow(
     "col",
     Col<EmptyView>.self,
@@ -306,7 +306,7 @@ struct `Layout kinds` {
   func `every Layout kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, page: .layout, samples: samples)
+    try checkTable(layoutTable, page: .layout, samples: samples)
   }
 
   @Test

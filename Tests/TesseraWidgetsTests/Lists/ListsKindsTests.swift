@@ -10,7 +10,7 @@ private typealias Text = TesseraCore.Text
 
 /// The Lists page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let listsTable: [KindTableRow] = [
   KindTableRow(
     "list",
     List<EmptyView>.self,
@@ -401,7 +401,7 @@ struct `Lists kinds` {
   func `every Lists kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, page: .lists, samples: samples)
+    try checkTable(listsTable, page: .lists, samples: samples)
   }
 
   @Test

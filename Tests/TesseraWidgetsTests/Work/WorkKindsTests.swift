@@ -10,7 +10,7 @@ private typealias Text = TesseraCore.Text
 
 /// The Work page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let workTable: [KindTableRow] = [
   KindTableRow(
     "tool",
     Tool<EmptyView>.self,
@@ -463,7 +463,7 @@ struct `Work kinds` {
   func `every Work kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, page: .work, samples: samples)
+    try checkTable(workTable, page: .work, samples: samples)
   }
 
   @Test

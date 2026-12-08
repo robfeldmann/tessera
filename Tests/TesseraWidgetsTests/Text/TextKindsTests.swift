@@ -6,7 +6,7 @@ import Testing
 
 /// The Text page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let textTable: [KindTableRow] = [
   KindTableRow(
     "text",
     TesseraWidgets.Text.self,
@@ -146,7 +146,7 @@ private var longPath: Code {
 struct `Text kinds` {
   @Test
   func `every Text kind states and describes the props its page lists`() throws {
-    try checkTable(table, page: .text, samples: samples)
+    try checkTable(textTable, page: .text, samples: samples)
   }
 
   @Test

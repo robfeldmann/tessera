@@ -6,7 +6,7 @@ import Testing
 
 /// The Motion page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let motionTable: [KindTableRow] = [
   KindTableRow(
     "spinner",
     Spinner.self,
@@ -218,7 +218,7 @@ private var latency: Chart {
 struct `Motion kinds` {
   @Test
   func `every Motion kind states and describes the props its page lists`() throws {
-    try checkTable(table, page: .motion, samples: samples)
+    try checkTable(motionTable, page: .motion, samples: samples)
   }
 
   @Test

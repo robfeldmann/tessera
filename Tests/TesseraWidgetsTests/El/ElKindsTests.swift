@@ -9,7 +9,7 @@ private typealias Text = TesseraCore.Text
 
 /// The El page's kind as the reference lists it, each prop under its reference name beside
 /// the kind's.
-private let table: [KindTableRow] = [
+let elTable: [KindTableRow] = [
   KindTableRow(
     "el",
     El<EmptyView>.self,
@@ -61,7 +61,7 @@ private var notify: some View {
 struct `El kinds` {
   @Test
   func `the El kind states and describes the props the reference lists`() throws {
-    try checkTable(table, page: .el, samples: samples)
+    try checkTable(elTable, page: .el, samples: samples)
   }
 
   @Test

@@ -14,7 +14,7 @@ private typealias Text = TesseraCore.Text
 /// The reference lists a segment's plain `text` and its styled `spans` apart; one prop
 /// holds both. A segment's `min` and `actions`, a toast's and a segment's `tone`, and a
 /// status strip's and an overlay's `aria` are props every kind takes.
-private let table: [KindTableRow] = [
+let chromeTable: [KindTableRow] = [
   KindTableRow(
     "status",
     Status<EmptyView>.self,
@@ -151,7 +151,7 @@ struct `Chrome kinds` {
   func `every Chrome kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, page: .chrome, samples: samples)
+    try checkTable(chromeTable, page: .chrome, samples: samples)
   }
 
   @Test

@@ -20,7 +20,7 @@ The reference decides what a kind is: its props, their meaning, and its slots. s
 | `Tests/TesseraWidgetsTests/<Page>/<Page>KindsTests.swift` | the page's test table, samples, and fallback snapshots                    |
 | `docs/design/kinds/<wire>.md`                             | the kind's design page; its frontmatter feeds [Kinds](../design/kinds.md) |
 
-`<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`, `El`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current.
+`<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`, `El`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`, `props`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current.
 
 ## Access
 
@@ -99,11 +99,13 @@ A kind never chooses its label, which is also the box's title. `KindView` takes 
 
 Each page's test file holds:
 
-1. `table`: one `KindTableRow("<reference name>", <Kind>.self, props: [...], slots: [...], common: [...])` per kind, in the reference's order. Each prop is `TableProp("<reference name>", "<Swift label>", <kinds>, names: [...], fields: [...])`, or `TableProp(["min", "max"], "bounds", …)` when one Swift prop stands for several reference props; `names` and `fields` map reference spellings to Swift ones, and `keyed: true` marks data keyed by its own keys. `common` lists the reference props the kind's table repeats that every kind takes. This table is the one place reference spellings meet Swift ones; the emitter's lowering is built from it.
+1. `<page>Table` (`layoutTable`, `textTable`), shared with the other tests of the kinds: one `KindTableRow("<reference name>", <Kind>.self, props: [...], slots: [...], common: [...])` per kind, in the reference's order. Each prop is `TableProp("<reference name>", "<Swift label>", <kinds>, names: [...], fields: [...])`, or `TableProp(["min", "max"], "bounds", …)` when one Swift prop stands for several reference props; `names` and `fields` map reference spellings to Swift ones, and `keyed: true` marks data keyed by its own keys. `common` lists the reference props the kind's table repeats that every kind takes. This table is the one place reference spellings meet Swift ones; the emitter's lowering is built from it.
 2. `samples`: views that together set every prop and fill every named slot.
 3. Fallback snapshots, one kind of the page at 80 and 40 columns.
 
-`checkTable(table, page:, samples:)` checks that the page index lists the table's kinds in order, that each role follows the naming rule, that each design page's frontmatter (`wire`, `swift`, `cells`, `described`) matches, that each kind states exactly the table's props, value kinds, names and fields, that no prop every kind takes is stated, and that the samples describe every prop and slot with Swift names only.
+`checkTable(<page>Table, page:, samples:)` checks that the page index lists the table's kinds in order, that each role follows the naming rule, that each design page's frontmatter (`wire`, `swift`, `cells`, `described`) matches, that each kind states exactly the table's props, value kinds, names and fields, that no prop every kind takes is stated, and that the samples describe every prop and slot with Swift names only.
+
+The `Prop coverage` suite checks the tables against the design pages: each prop in a page's `props:` frontmatter must be named by a row of the kind's table (among a `TableProp`'s reference names) or be a common prop `CommonProps` holds, and otherwise the kind lacks it and the suite's `leftOut` lists it, by kind, with the reason. The suite fails, naming the kind and the prop, when a listed prop has neither, and when a prop in `leftOut` gains a row or is not in its page's `props:`. A new prop of a kind gets its row in the table and, when the page does not list it, its name in the page's `props:`, sorted; `scripts/kinds.py` refuses a `props:` that is malformed or unsorted.
 
 ## Names the core also uses
 

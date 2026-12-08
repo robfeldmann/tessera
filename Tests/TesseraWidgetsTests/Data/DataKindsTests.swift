@@ -9,7 +9,7 @@ private typealias Text = TesseraCore.Text
 
 /// The Data page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let dataTable: [KindTableRow] = [
   KindTableRow(
     "kv",
     KV.self,
@@ -364,7 +364,7 @@ struct `Data kinds` {
   func `every Data kind states and describes the props and slots its page lists`()
     throws
   {
-    try checkTable(table, page: .data, samples: samples)
+    try checkTable(dataTable, page: .data, samples: samples)
   }
 
   @Test

@@ -9,7 +9,7 @@ private typealias Text = TesseraCore.Text
 
 /// The Input page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
-private let table: [KindTableRow] = [
+let inputTable: [KindTableRow] = [
   KindTableRow(
     "editor",
     Editor.self,
@@ -458,7 +458,7 @@ private var signIn: some View {
 struct `Input kinds` {
   @Test
   func `every Input kind states and describes the props its page lists`() throws {
-    try checkTable(table, page: .input, samples: samples)
+    try checkTable(inputTable, page: .input, samples: samples)
   }
 
   @Test
