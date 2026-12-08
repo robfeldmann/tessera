@@ -628,14 +628,22 @@ extension ViewGraph {
     statistics.placements += 1
 
     guard let layout = node.view as? any _LayoutView else {
+      let proposal =
+        node.proposal
+        ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
       for child in node.children {
+        // A cached measurement restores only the node it was taken of, so each child is
+        // measured again under this node's proposal before it is placed.
+        let childSize = measure(
+          child,
+          proposal: forwardsCompleteProposal(to: child)
+            ? proposal
+            : ProposedSize(width: proposal.width, height: nil)
+        )
         let childFrame =
           child.view is any _LayoutView
           ? frame
-          : Rect(
-            origin: frame.origin,
-            size: child.measuredSize ?? TerminalSize(columns: 0, rows: 0)
-          )
+          : Rect(origin: frame.origin, size: childSize)
         place(child, in: childFrame, clip: node.clip)
       }
       return
