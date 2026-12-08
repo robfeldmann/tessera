@@ -8,6 +8,7 @@ description: Contributor how-tos for the local environments and recurring mainte
 
 How-tos for contributors. The [contributing guide](../CONTRIBUTING.md) covers the workflow and the gates; these pages cover one environment or recurring task each.
 
+- [Adding a catalogue page](guides/adding-a-catalogue-page.md): How a reference page gets its states in the kind catalogue: the page file, state names, gaps, goldens, the elements app, its scenario, and the checks.
 - [Adding a kind](guides/adding-a-kind.md): How a kind of the Tern element reference becomes a Tessera view: its file, names, props, values, slots, fallback box, page index, and test table.
 - [Local development state](guides/local-development-state.md): Where the Ghostty VT cache, Lima VM, UTM Windows guest, and other local state live, and how to diagnose them.
 - [Tessera VMs](guides/vms.md): The macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, building a macOS base with Xcode, and the `vm:` tasks.
