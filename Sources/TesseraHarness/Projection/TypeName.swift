@@ -19,6 +19,17 @@ enum TypeName {
     lastComponent(of: genericFree(reflected))
   }
 
+  /// The module that declares the type: `TesseraLayout` for `TesseraLayout.VStack<…>`, and
+  /// `App` for a type `App` nests in an extension of another module's type, which reflects
+  /// as `(extension in App):Lib.Outer.ZStack`.
+  static func module(_ reflected: String) -> String {
+    let extensionPrefix = "(extension in "
+    if reflected.hasPrefix(extensionPrefix) {
+      return String(reflected.dropFirst(extensionPrefix.count).prefix { $0 != ")" })
+    }
+    return String(genericFree(reflected).prefix { $0 != "." })
+  }
+
   /// Whether the reflected type is one of the library's view lists, which layout looks through.
   ///
   /// The module-qualified name decides, before it is shortened: a view of an app's own that

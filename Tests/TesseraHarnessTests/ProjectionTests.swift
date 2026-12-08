@@ -760,7 +760,7 @@ struct ProjectionTests {
     let statistics = try #require(rest.range(of: #""statistics":{"#))
     #expect(screen.lowerBound < statistics.lowerBound)
     #expect(json.hasSuffix(#""version":1}"#))
-    #expect(!json.contains("TesseraCore"))
+    #expect(!json.contains("TesseraCore."))
     #expect(!json.contains("unknown context"))
   }
 
@@ -775,7 +775,7 @@ struct ProjectionTests {
 
     assertInlineSnapshot(of: json, as: .lines) {
       #"""
-      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
+      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
       """#
     }
   }

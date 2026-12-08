@@ -16,7 +16,7 @@ private func parse(_ source: String) throws -> Scenario {
 extension ProjectionFixtures {
   static let names = [
     "dropped", "overlap", "overflow", "layers", "styled", "wide", "steady", "growing",
-    "list-layers", "list-overlap", "shadowed-list",
+    "list-layers", "list-overlap", "shadowed-list", "shadowed-zstack",
   ]
 }
 
@@ -296,6 +296,17 @@ struct NewStatementPlayerTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `an app's own view named ZStack is held to disjoint children`() async throws {
+    let report = try await play(
+      """
+      app shadowed-zstack
+      check siblings-disjoint
+      """)
+
+    #expect(report.failures.map(\.rule) == ["siblings-disjoint"])
   }
 
   @Test

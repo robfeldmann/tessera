@@ -223,6 +223,7 @@ enum ProjectionFixtures {
     registry.register("wide", viewports: [.desktop]) { WideApp() }
     registry.register("steady", viewports: [.desktop]) { SteadyApp() }
     registry.register("growing", viewports: [.desktop]) { GrowingApp() }
+    registry.register("shadowed-zstack", viewports: [.desktop]) { ShadowedZStackApp() }
     registry.register("list-layers", viewports: [.desktop]) { ListLayersApp() }
     registry.register("list-overlap", viewports: [.desktop]) { ListOverlapApp() }
     registry.register("shadowed-list", viewports: [.desktop]) { ShadowedListApp() }

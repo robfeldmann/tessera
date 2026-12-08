@@ -227,9 +227,9 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 | Rule | Severity | Catches |
 | --- | --- | --- |
 | `no-dirty-after-pass` | error | a node still marked for layout or rendering after the pass that drew the screen |
-| `frame-inside-clip` | warning | a leaf whose frame reaches past its clip, so some of its content is not drawn (leaves under a `ScrollView` are skipped) |
+| `frame-inside-clip` | warning | a leaf whose frame reaches past its clip, so some of its content is not drawn (leaves under the library's `ScrollView` are skipped; an app's own type of that name is not one) |
 | `measured-within-proposal` | error | a node that measured more than the size it was offered on a constrained axis |
-| `siblings-disjoint` | error | two children of one container that show a cell in common, such as every `ForEach` item on one frame; a `ZStack` is exempt, and so are the layers a `ForEach`, an `if`, or a group of views builds under one |
+| `siblings-disjoint` | error | two children of one container that show a cell in common, such as every `ForEach` item on one frame; the library's `ZStack` is exempt (an app's own type or `Layout` named `ZStack` is not), and so are the layers a `ForEach`, an `if`, or a group of views builds under one |
 | `requirements-aggregate` | error | a terminal requirement that a node asks for and the graph does not request, or one the graph requests that no node asks for |
 
 An error fails the statement (exit 1) and names the rule and the node. A warning is listed and does not fail a bare `check`, because the content it flags can be clipped on purpose; naming a rule asks for it to hold, so `check frame-inside-clip` fails on a warning. A rule can fire by contract: a fixed `frame(width:)` wider than the width its parent offered and a `Flex` child wider than its segment both measure more than they were offered. A scenario that shows such a thing on purpose names the rules that must hold (`check no-dirty-after-pass siblings-disjoint requirements-aggregate`). A body of several views with no container around them is placed on one frame, so `siblings-disjoint` reports it, and that is a true positive: put the views in a stack. A failing rule is a finding about your app, or about Tessera when the node it names is a Tessera view: in that case report a Tessera bug.

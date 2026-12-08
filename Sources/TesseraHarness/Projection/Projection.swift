@@ -74,6 +74,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// The module-free, generic-free type name: `Text`, `VStack`, `_LayoutContainer`.
     var type: String
 
+    /// The module that declares the type, such as `TesseraLayout` or an app's own module, so
+    /// a rule that exempts one of the library's containers does not exempt an app's own type
+    /// of the same name.
+    var module: String
+
     /// For a `_LayoutContainer` (`frame`, `padding`, an app's own `Layout`), the short name of
     /// its algorithm; absent for every other node.
     var layout: String?
@@ -253,6 +258,7 @@ extension Projection.Node {
     self.depth = depth
     self.paintOrder = paintOrder
     type = TypeName.short(node.viewType)
+    module = TypeName.module(node.viewType)
     layout = TypeName.layout(of: node.viewType)
     isList = TypeName.isViewList(node.viewType)
     proposal = node.proposal.map {
