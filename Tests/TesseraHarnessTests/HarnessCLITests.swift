@@ -64,8 +64,8 @@ struct HarnessCLITests {
   private func complete(
     _ request: [String], registry: ApplicationRegistry? = nil
   ) async -> CommandOutput {
-    setenv("SAP_SHELL", "bash", 1)
-    defer { unsetenv("SAP_SHELL") }
+    setEnvironmentVariable("SAP_SHELL", to: "bash")
+    defer { setEnvironmentVariable("SAP_SHELL", to: nil) }
     return await run(arguments: ["---completion"] + request, registry: registry)
   }
 
