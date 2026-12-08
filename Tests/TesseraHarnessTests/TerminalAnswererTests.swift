@@ -50,6 +50,23 @@ struct TerminalAnswererTests {
       reply == "\u{1B}]10;rgb:1e1e/1e1e/1e1e\u{1B}\\\u{1B}]11;rgb:ffff/ffff/ffff\u{1B}\\")
   }
 
+  @Test(arguments: [TerminalTheme.dark, nil])
+  func `a grapheme clustering mode query is answered as set whatever the theme`(
+    theme: TerminalTheme?
+  ) {
+    let reply = text(
+      TerminalAnswerer(theme: theme).replies(to: bytes("\u{1B}[?2027$p\u{1B}[c")))
+
+    #expect(reply == "\u{1B}[?2027;1$y\u{1B}[?62;22c")
+  }
+
+  @Test
+  func `a query for another mode is not answered`() {
+    let reply = text(TerminalAnswerer(theme: .dark).replies(to: bytes("\u{1B}[?2004$p")))
+
+    #expect(reply.isEmpty)
+  }
+
   @Test
   func `unknown colours answer DA1 alone, so the round ends at once`() {
     let reply = text(TerminalAnswerer(theme: nil).replies(to: bytes(colourRound)))

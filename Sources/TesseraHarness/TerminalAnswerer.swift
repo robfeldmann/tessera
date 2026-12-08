@@ -4,9 +4,12 @@
 /// A session asks for the terminal's colours with OSC 10 (foreground), OSC 11 (background),
 /// and OSC 4 (palette slots), ending the round with one DA1. The answerer replies to each
 /// colour query with the profile's fixed colours, echoing the query's terminator, and to
-/// DA1 last, so a round ends at once instead of at its timeout. With no theme it answers DA1
-/// only, as a terminal that cannot report colours does. Every other byte, a frame's among
-/// them, is ignored.
+/// DA1 last, so a round ends at once instead of at its timeout. With no theme it answers
+/// the colour queries with nothing, as a terminal that cannot report colours does. It also
+/// reports DEC mode 2027 (grapheme clustering) as set, because the virtual terminal the
+/// frames are drawn on clusters graphemes from the start, so a session does not reposition
+/// the cursor after a multi-code-point grapheme. It does not know any other mode, and
+/// every other byte, a frame's among them, is ignored.
 ///
 /// A query is recognised when it is whole within one write, which is how a session emits it.
 struct TerminalAnswerer: Sendable {
@@ -46,10 +49,14 @@ struct TerminalAnswerer: Sendable {
         guard let final = csiFinal(in: written, from: index + 2) else {
           return replies
         }
-        if written[final] == UInt8(ascii: "c"),
-          isPrimaryDeviceAttributesQuery(written[(index + 2)..<final])
+        let parameters = written[(index + 2)..<final]
+        if written[final] == UInt8(ascii: "c"), isPrimaryDeviceAttributesQuery(parameters)
         {
           replies += Array("\u{1B}[?62;22c".utf8)
+        } else if written[final] == UInt8(ascii: "p"),
+          parameters.elementsEqual(Array("?2027$".utf8))
+        {
+          replies += Array("\u{1B}[?2027;1$y".utf8)
         }
         index = final + 1
       default:
