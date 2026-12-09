@@ -49,6 +49,7 @@ extension WireValue {
 ///
 /// A conformance is the one place the reference's spelling of the value meets the Swift
 /// type, so a kind's decoder names a prop and a key path and nothing else.
+@MainActor
 protocol WireDecodable {
   /// The value `wire` spells, or a fault saying why it spells none.
   init(wire: WireValue) throws(WireFault)
@@ -143,6 +144,7 @@ extension WireCases {
 ///
 /// A conformance reads the fields it takes and ends with ``finish()``, which is where a
 /// field the record does not take is reported by name.
+@MainActor
 struct Fields {
   private let object: [String: WireValue]
   private var taken: Set<String> = []

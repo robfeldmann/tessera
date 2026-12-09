@@ -6,11 +6,10 @@ import Tessera
 /// A value's reader that meets a part its type cannot hold, a span's effect for one, notes
 /// it here instead of dropping it; the reader of the prop that held the value reports every
 /// note as a finding.
+@MainActor
 enum WireLoss {
   /// The notes of the value being read, in the order they were made.
-  ///
-  /// Everything decodes on the main actor, one value at a time, so the list has one writer.
-  nonisolated(unsafe) private(set) static var notes: [String] = []
+  private(set) static var notes: [String] = []
 
   /// Records that the value being read has `part`, which its type has no place for.
   static func note(_ part: String) {
@@ -69,6 +68,7 @@ extension Spans: WireDecodable {
   /// One run, in the nearest terminal style of its tokens: `strong` bold, `em` italic,
   /// `muted` and `dim` dim, and any other token plain. An effect, a link and a citation
   /// have no place in a terminal run and are noted as lost.
+  @MainActor
   private static func run(wire: WireValue) throws(WireFault) -> TextSpan {
     if case .string(let text) = wire {
       return TextSpan(text)
