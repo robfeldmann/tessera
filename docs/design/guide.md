@@ -57,6 +57,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | A status word                                     | A [`Badge`](kinds/badge.md) with a tone, or the word in its tone's colour         | A colour of your own                              |
 | A key hint                                        | The key on the [`Button`](kinds/button.md); the page's others in the legend       | `[r] refresh` typed into text                     |
 | Prose, logs, code                                 | [`Md`](kinds/md.md), [`Ansi`](kinds/ansi.md), [`Code`](kinds/code.md)             | Text wrapped by hand                              |
+| A document to read, edit and comment on           | [`Doc`](kinds/doc.md)                                                             | An `Md` and an `Editor` side by side              |
 | Work in progress                                  | [`Spinner`](kinds/spinner.md) naming the work                                     | "Loading…"                                        |
 | A view whose data is on its way                   | [`Skeleton`](kinds/skeleton.md) in the view's place                               | A bare spinner in an empty pane                   |
 | A view with nothing in it yet                     | [`Empty`](kinds/empty.md): what is missing, why, and the one button that fixes it | An empty frame, a lone "No data"                  |
