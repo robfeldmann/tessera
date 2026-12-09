@@ -100,7 +100,11 @@ struct RecordingFolderTests {
       while rows.last?.allSatisfy({ $0 == " " }) == true {
         rows.removeLast()
       }
-      result = (rows, violations.filter { $0.rule == "frame-inside-clip" }.map(\.text))
+      var clipped: [String] = []
+      for violation in violations where violation.rule == "frame-inside-clip" {
+        clipped.append(violation.text)
+      }
+      result = (rows, clipped)
     }
     return result
   }
