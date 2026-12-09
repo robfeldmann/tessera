@@ -53,11 +53,21 @@ private func unlowered(_ nodes: [DescribedNode], by lowering: Lowering) -> Set<S
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
 struct CatalogueTests {
+  /// Described views no catalogue state uses, with every prop they describe.
+  static let uncatalogued = [
+    KindState("flex", "wrapping") {
+      Flex(.horizontal, spacing: 1, wrap: .wrap(lineSpacing: 1)) {
+        Text("alpha")
+        Text("beta")
+      }
+    }
+  ]
+
   @Test
   func `every role, prop, and slot of the catalogue is lowered or dropped`() {
     let lowering = Lowering()
     var missing: [String: Set<String>] = [:]
-    for state in Catalogue.states {
+    for state in Catalogue.states + Self.uncatalogued {
       for name in unlowered(describedTree(of: state), by: lowering) {
         missing[name, default: []].insert(state.appName)
       }
