@@ -13,8 +13,6 @@ public struct Finding: Hashable, Sendable, CustomStringConvertible {
     case badValue(String)
     /// The prop's value holds a part the kind's type has no place for; the text names it.
     case partNotTaken(String)
-    /// The node is not shaped as the kind needs; the text says how.
-    case badNode(String)
     /// The kind draws no child of this node's: the child's wire id is the finding's node.
     case childNotRead
   }
@@ -37,7 +35,6 @@ public struct Finding: Hashable, Sendable, CustomStringConvertible {
     case .badValue(let detail): return "\(place): \(detail)\(at)"
     case .partNotTaken(let part):
       return "\(place) has \(part), which is not taken\(at)"
-    case .badNode(let detail): return "\(place): \(detail)\(at)"
     case .childNotRead: return "\(place) does not draw its child\(at)"
     }
   }

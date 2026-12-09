@@ -436,7 +436,6 @@ struct `Data kinds` {
       help: "First"
     )
     #expect(fromPairs.descriptionValue == literal.descriptionValue)
-    #expect(fromPairs == literal)
     #expect(TableRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
   }
 

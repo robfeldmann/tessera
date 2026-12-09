@@ -112,7 +112,7 @@ extension TableRow: WireDecodable {
     let id: String = try f.required("id")
     let cells: [String: TableCell] = try f.optional("cells") ?? [:]
     var v = Self(
-      id, cellPairs: cells.sorted { $0.key < $1.key }.map { ($0.key, $0.value) },
+      id, cellPairs: cells.map { ($0.key, $0.value) },
       help: try f.optional("title"),
       menu: try f.optional("menu") ?? [])
     if let disabled: Disabling = try f.optional("disabled") {
