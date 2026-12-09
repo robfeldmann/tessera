@@ -1,4 +1,3 @@
-import CustomDump
 import Foundation
 import ReplayBench
 import Tessera
@@ -39,48 +38,273 @@ struct RecordingFolderTests {
       .map { String($0.dropLast(".jsonl".count)) }
   }()
 
-  /// The kind and prop of every finding about a prop or value that swift-tsp's recordings
-  /// raise, as `kind prop`, sorted. A recording that sends one that is not here fails its
-  /// test, and so does a line here that no recording sends.
-  static let notTaken: [String] = [
-    "agent hovercard",
-    "avatar icon",
-    "button actions",
-    "card actions",
-    "code folds",
-    "col actions",
-    "col at",
-    "col hub",
-    "editor actions",
-    "effort actions",
-    "el actions",
-    "el hovercard",
-    "empty icon",
-    "icon actions",
-    "icon name",
-    "image actions",
-    "input keys",
-    "input typeahead",
-    "item actions",
-    "item icon",
-    "kbd actions",
-    "list actions",
-    "menubar menus",
-    "meter actions",
-    "meter marks",
-    "nav items",
-    "picker density",
-    "picker icon",
-    "picker items",
-    "prefs pages",
-    "row actions",
-    "seg actions",
-    "seg icon",
-    "seg spans",
-    "text actions",
-    "text spans",
-    "tool at",
-    "tool preview",
+  /// The kind and prop of every finding about a prop or value that a recording raises, as
+  /// `kind prop`, sorted, by the recording's name; a recording with none is not here. A
+  /// recording that sends one that is not on its line fails its test, and so does a line
+  /// that the recording does not send.
+  static let notTaken: [String: [String]] = [
+    "omp-19.0.1-first-run": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.0.1-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.0.1-resume": [
+      "card actions",
+      "effort actions",
+      "icon actions",
+      "icon name",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "seg actions",
+      "text actions",
+      "text spans",
+    ],
+    "omp-19.0.1-tools-turn": [
+      "card actions",
+      "col actions",
+      "icon actions",
+      "icon name",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "seg actions",
+      "text actions",
+    ],
+    "omp-19.1.0-first-run": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.1.0-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.1.1-first-run": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.1.1-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.2.1-first-run": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.2.1-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.3.0-first-run": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.3.0-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.4.1-bash-running": [
+      "col at",
+      "col hub",
+      "kbd actions",
+      "tool at",
+    ],
+    "omp-19.4.1-composer-edits": [
+      "button actions",
+      "col actions",
+      "col hub",
+      "icon name",
+      "item icon",
+      "kbd actions",
+      "meter actions",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.4.1-first-run": [
+      "button actions",
+      "col actions",
+      "col hub",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.4.1-first-run-chunked": [
+      "button actions",
+      "col actions",
+      "col hub",
+      "effort actions",
+      "kbd actions",
+      "meter actions",
+      "meter marks",
+      "row actions",
+      "text actions",
+    ],
+    "omp-19.4.1-gallery": [
+      "agent hovercard",
+      "col actions",
+      "text spans",
+      "tool at",
+      "tool preview",
+    ],
+    "omp-19.4.1-screen-hotkeys": [
+      "button actions",
+      "col hub",
+      "kbd actions",
+    ],
+    "omp-19.4.1-screen-plan-review": [
+      "button actions",
+      "col hub",
+      "kbd actions",
+      "list actions",
+    ],
+    "omp-19.4.1-screen-session-tree": [
+      "col hub",
+      "kbd actions",
+      "picker icon",
+    ],
+    "omp-19.4.1-screen-sessions": [
+      "col hub",
+      "kbd actions",
+      "picker density",
+    ],
+    "omp-19.4.1-screen-settings": [
+      "col hub",
+      "kbd actions",
+      "prefs pages",
+      "seg actions",
+      "seg icon",
+      "seg spans",
+    ],
+    "omp-19.4.1-screen-usage": [
+      "button actions",
+      "col hub",
+      "kbd actions",
+    ],
+    "small": [
+      "badge wobble"
+    ],
+    "tern-sdk-0.2.0-elements-chrome": [
+      "button actions",
+      "seg actions",
+    ],
+    "tern-sdk-0.2.0-elements-data": [
+      "avatar icon",
+      "icon name",
+      "image actions",
+    ],
+    "tern-sdk-0.2.0-elements-el": [
+      "el actions",
+      "el hovercard",
+    ],
+    "tern-sdk-0.2.0-elements-input": [
+      "button actions",
+      "editor actions",
+      "input keys",
+      "input typeahead",
+    ],
+    "tern-sdk-0.2.0-elements-layout": [
+      "button actions",
+      "empty icon",
+    ],
+    "tern-sdk-0.2.0-elements-lists": [
+      "item actions",
+      "item icon",
+      "menubar menus",
+      "nav items",
+      "picker icon",
+      "picker items",
+    ],
+    "tern-sdk-0.2.0-elements-text": [
+      "code folds",
+      "text actions",
+      "text spans",
+    ],
+    "tern-sdk-0.2.0-elements-work": [
+      "agent hovercard"
+    ],
+    "tern-sdk-0.2.0-example-ask": [
+      "button actions"
+    ],
+    "tern-sdk-0.2.0-example-dashboard": [
+      "button actions"
+    ],
+    "tern-sdk-swift-9f5c838-example-tty-chunked": [
+      "button actions"
+    ],
+    "tern-sdk-swift-f7ed924-example-ask": [
+      "button actions"
+    ],
+    "tern-sdk-swift-f7ed924-example-dashboard": [
+      "button actions"
+    ],
   ]
 
   private func recording(named name: String) throws -> Recording {
@@ -117,39 +341,35 @@ struct RecordingFolderTests {
     }
   }
 
-  /// The kind and prop of each finding about a prop or value, as `kind prop`, once each and
-  /// sorted; a finding about a node's child names the kind alone.
-  private func propsReported(in findings: Findings) -> [String] {
-    var props: Set<String> = []
-    for finding in findings.distinct where finding.problem != .unknownKind {
-      props.insert(
-        [finding.kind, finding.prop].compactMap(\.self).joined(separator: " "))
+  /// The first finding of each pair of kind and prop about a prop or value, by the pair as
+  /// `kind prop`, sorted; a finding about a node's child names the kind alone.
+  private func propFindings(in findings: Findings) -> [(pair: String, finding: Finding)] {
+    var first: [String: Finding] = [:]
+    for finding in findings.all where finding.problem != .unknownKind {
+      let pair = [finding.kind, finding.prop].compactMap(\.self).joined(separator: " ")
+      if first[pair] == nil {
+        first[pair] = finding
+      }
     }
-    return props.sorted()
+    return first.sorted { $0.key < $1.key }.map { (pair: $0.key, finding: $0.value) }
   }
 
   @Test(arguments: names)
-  func `every prop and value a kind does not take in a recording is reported by name`(
+  func `every prop and value a kind does not take in a recording is the pinned ones`(
     name: String
   ) throws {
-    let reported = propsReported(in: Replay.findings(of: try recording(named: name)))
+    let pinned = Self.notTaken[name] ?? []
+    let reported = propFindings(in: Replay.findings(of: try recording(named: name)))
 
-    for prop in reported where !Self.notTaken.contains(prop) {
+    for (pair, finding) in reported where !pinned.contains(pair) {
+      let sends = "recording `\(name)` sends `\(pair)`, which its pinned list lacks"
+      Issue.record("\(sends): \(finding)")
+    }
+    let sent = Set(reported.map(\.pair))
+    for pair in pinned where !sent.contains(pair) {
       Issue.record(
-        "recording `\(name)`: `\(prop)` is a prop or value the kind does not take")
+        "recording `\(name)` pins `\(pair)`, which it no longer sends")
     }
-  }
-
-  @Test
-  func
-    `the props and values the folder's recordings send that no kind takes are the listed ones`()
-  {
-    var reported: Set<String> = []
-    for recording in recordings {
-      reported.formUnion(propsReported(in: Replay.findings(of: recording)))
-    }
-
-    expectNoDifference(reported.sorted(), Self.notTaken)
   }
 
   /// What a recording draws at `viewport`, without the empty rows that end it, and the
