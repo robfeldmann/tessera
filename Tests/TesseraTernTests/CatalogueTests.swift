@@ -50,9 +50,9 @@ private func unlowered(_ nodes: [DescribedNode], by lowering: Lowering) -> Set<S
   return missing
 }
 
-/// The kinds a catalogue state may send: the reference's element vocabulary, and `doc`,
-/// which the SDK builds outside the reference's pages and lists apart from it.
-private let vocabulary = Set(Kind.reference + [.doc])
+/// The kinds a catalogue state may send: the reference's element vocabulary, and `doc` and
+/// `shell`, which the SDK builds outside the reference's pages and lists apart from it.
+private let vocabulary = Set(Kind.reference + [.doc, "shell"])
 
 @MainActor
 @Suite(.timeLimit(.minutes(5)))

@@ -1,5 +1,6 @@
 extension KindLowering {
-  /// The kinds of the reference's `work` page, by role.
+  /// The kinds of the reference's `work` page, by role, and `shell`, which the SDK builds
+  /// outside the reference's pages.
   package static let workPage: [String: Self] = [
     "agent": Self(
       kind: "agent",
@@ -80,6 +81,21 @@ extension KindLowering {
         "step": .prop("step"),
         "submit": .prop("submit"),
         "variant": .prop("variant"),
+      ]
+    ),
+    "shell": Self(
+      kind: "shell",
+      props: [
+        "cwd": .prop("cwd"),
+        "focus": .prop("focus"),
+        "inspector": .prop("inspector"),
+        "lang": .prop("lang"),
+        "liveOrigin": .prop("liveOrigin"),
+        "presentation": .prop("presentation"),
+        "preview": .prop("preview"),
+        "replayEpoch": .prop("replayEpoch"),
+        "steps": .prop("steps"),
+        "stream": .prop("stream"),
       ]
     ),
     "stacktrace": Self(
