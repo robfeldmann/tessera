@@ -117,11 +117,14 @@ struct CounterDemoTests {
     }
   }
 
-  /// The catalogue's states, `kinds/<kind>/<state>`, are left out: the catalogue's own
-  /// tests hold their names.
+  /// The catalogue's states, `kinds/<kind>/<state>`, and the recordings a folder names,
+  /// `replay/<recording>`, are left out: the catalogue's own tests and the folder's hold
+  /// their names.
   @Test
   func `the demo registry has no duplicate names`() throws {
-    let names = try Demos.registry().names().filter { !$0.hasPrefix("kinds/") }
+    let names = try Demos.registry().names().filter {
+      !$0.hasPrefix("kinds/") && !$0.hasPrefix("replay/")
+    }
 
     expectNoDifference(
       names,
