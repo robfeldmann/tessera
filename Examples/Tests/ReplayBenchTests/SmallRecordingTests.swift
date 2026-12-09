@@ -51,6 +51,20 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `a recording that lists no hello reply has the width of the stand-in terminal`()
+    throws
+  {
+    let recording = try Recording(
+      name: "no-reply",
+      lines: [
+        #"{"t":0.0,"verb":"q","body":{"q":"hello","v":[1],"app":"x"}}"#,
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+      ])
+
+    #expect(recording.columns == 45)
+  }
+
+  @Test
   func `an operation the document cannot apply is rejected with where it was`() throws {
     let recording = try smallRecording()
 

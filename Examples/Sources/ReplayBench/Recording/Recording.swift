@@ -32,8 +32,9 @@ public struct Step: Sendable {
 /// change a surface (`o`, `f` and `x`) as steps, and the width of the terminal that answered
 /// the program's `hello`.
 public struct Recording: Sendable {
-  /// The width a terminal answered with when a recording does not say.
-  public static let defaultColumns = 80
+  /// The width of the stand-in terminal that recorded a session, whose `hello` reply a
+  /// recording does not list: 45 columns.
+  public static let defaultColumns = 45
 
   /// The recording's name: its file's name without the extension.
   public let name: String
