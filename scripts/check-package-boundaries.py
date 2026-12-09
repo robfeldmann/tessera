@@ -43,13 +43,31 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTerminalInMemory"] = frozenset(
 ALLOWED_DIRECT_DEPENDENCIES["TesseraTestSupport"] = frozenset(
     {"TesseraCore", "TesseraTerminalTestSupport"}
 )
+# The emitter speaks TSP for a graph: the SDK's `TernCore` and `TernWire`, and the
+# renderer's style encoding for the ANSI rows of its cells nodes. Nothing imports it.
+ALLOWED_DIRECT_DEPENDENCIES["TesseraTern"] = frozenset(
+    {
+        "TesseraCore",
+        "TesseraRuntime",
+        "TesseraTerminalANSI",
+        "TesseraTerminalBuffer",
+        "TesseraTerminalCore",
+        "TesseraTerminalInput",
+        "TesseraTerminalRendering",
+    }
+)
 ALLOWED_EXTERNAL_PRODUCTS: dict[str, frozenset[str]] = {
     "TesseraHarness": frozenset({"ArgumentParser"}),
+    "TesseraTern": frozenset({"TernCore", "TernWire"}),
     "TesseraTestSupport": frozenset({"SnapshotTesting", "SnapshotTestingCustomDump"}),
 }
 ALLOWED_PRODUCT_DEPENDENCIES: dict[str, frozenset[str]] = {
     target: ALLOWED_EXTERNAL_PRODUCTS.get(target, frozenset())
     for target in ALLOWED_DIRECT_DEPENDENCIES
+}
+# Targets nothing else imports, each beside the targets that may: its own tests.
+LEAF_IMPORTERS: dict[str, frozenset[str]] = {
+    "TesseraTern": frozenset({"TesseraTernTests"}),
 }
 
 
@@ -123,6 +141,14 @@ def check_package_boundaries(package: Mapping[str, Any]) -> list[str]:
         allowed_products = ALLOWED_PRODUCT_DEPENDENCIES[target]
         for dependency in sorted(actual_products - allowed_products):
             violations.append(f"{target} -> product {dependency}")
+
+    # Allowlisted targets are checked above; this catches every other target.
+    for target in sorted(target_dependencies):
+        if target in ALLOWED_DIRECT_DEPENDENCIES:
+            continue
+        for leaf in sorted(target_dependencies[target] & LEAF_IMPORTERS.keys()):
+            if target not in LEAF_IMPORTERS[leaf]:
+                violations.append(f"{target} -> {leaf}")
 
     return violations
 

@@ -56,6 +56,16 @@ class PackageBoundaryTests(unittest.TestCase):
                     "TesseraTerminalCore",
                     "TesseraTerminalIO",
                 ],
+                "TesseraTern": [
+                    "TesseraCore",
+                    "TesseraRuntime",
+                    "TesseraTerminalANSI",
+                    "TesseraTerminalBuffer",
+                    "TesseraTerminalCore",
+                    "TesseraTerminalInput",
+                    "TesseraTerminalRendering",
+                ],
+                "TesseraTernTests": ["TesseraTern", "TesseraWidgets"],
                 "TesseraTestSupport": [
                     "TesseraCore",
                     "TesseraTerminalTestSupport",
@@ -173,6 +183,32 @@ class PackageBoundaryTests(unittest.TestCase):
             ["TesseraRuntime -> product ArgumentParser"],
         )
 
+    def test_the_emitter_takes_the_sdk_and_only_its_tests_import_it(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        by_name = {target["name"]: target for target in targets}
+        by_name["TesseraTern"]["product_dependencies"] = ["TernCore", "TernWire"]
+        self.assertEqual(checker.check_package_boundaries(package), [])
+
+        by_name["TesseraTern"]["target_dependencies"].append("TesseraWidgets")
+        by_name["TesseraHarness"]["target_dependencies"].append("TesseraTern")
+        by_name["TesseraRuntime"]["product_dependencies"] = ["TernWire"]
+        by_name["TesseraWidgetsTests"] = {
+            "name": "TesseraWidgetsTests",
+            "target_dependencies": ["TesseraTern"],
+        }
+        targets.append(by_name["TesseraWidgetsTests"])
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            [
+                "TesseraRuntime -> product TernWire",
+                "TesseraHarness -> TesseraTern",
+                "TesseraTern -> TesseraWidgets",
+                "TesseraWidgetsTests -> TesseraTern",
+            ],
+        )
+
     def test_requires_all_view_layer_targets(self) -> None:
         package = self.valid_package()
         targets = package["targets"]
@@ -226,7 +262,8 @@ class PackageBoundaryTests(unittest.TestCase):
             "Missing required view-layer target: Tessera\n"
             "Missing required view-layer target: TesseraHarness\n"
             "Missing required view-layer target: TesseraTerminalInMemory\n"
-            "Missing required view-layer target: TesseraTestSupport\n",
+            "Missing required view-layer target: TesseraTestSupport\n"
+            "Missing required view-layer target: TesseraTern\n",
         )
 
 

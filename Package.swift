@@ -125,6 +125,27 @@ let SystemPackage: Target.Dependency = .product(
   package: "swift-system"
 )
 
+// MARK: Tern
+
+// swift-tern-sdk at one tag: a recording and the emitter read one `TernWire`, so the pin
+// moves by hand.
+package.dependencies.append(
+  .package(
+    url: "https://github.com/robfeldmann/swift-tern-sdk",
+    exact: "0.5.0"
+  )
+)
+
+let TernCore: Target.Dependency = .product(
+  name: "TernCore",
+  package: "swift-tern-sdk"
+)
+
+let TernWire: Target.Dependency = .product(
+  name: "TernWire",
+  package: "swift-tern-sdk"
+)
+
 // MARK: - 🚛 Forward Module Declarations
 
 let CGhosttyVT: Target.Dependency = .byName(name: "CGhosttyVT")
@@ -154,6 +175,7 @@ let TesseraTerminalSnapshotSupport: Target.Dependency = .byName(
 let TesseraTerminalTestSupport: Target.Dependency = .byName(
   name: "TesseraTerminalTestSupport"
 )
+let TesseraTern: Target.Dependency = .byName(name: "TesseraTern")
 let TesseraTestSupport: Target.Dependency = .byName(name: "TesseraTestSupport")
 let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 
@@ -173,6 +195,7 @@ let AllTesseraTargetNames: Set<String> = [
   "TesseraTerminalRendering",
   "TesseraTerminalSnapshotSupport",
   "TesseraTerminalTestSupport",
+  "TesseraTern",
   "TesseraTestSupport",
   "TesseraWidgets",
 ]
@@ -599,6 +622,40 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: TesseraTern
+
+package.products.append(.library(name: "TesseraTern", targets: ["TesseraTern"]))
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "TesseraTern",
+    dependencies: [
+      TernCore,
+      TernWire,
+      TesseraCore,
+      TesseraRuntime,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
+      TesseraTerminalRendering,
+    ]
+  ),
+  .testTarget(
+    name: "TesseraTernTests",
+    dependencies: [
+      CustomDump,
+      TernCore,
+      TernWire,
+      Tessera,
+      TesseraCore,
+      TesseraRuntime,
+      TesseraTern,
+      TesseraWidgets,
+    ]
+  ),
+])
 
 // MARK: TesseraTestSupport
 package.products.append(
