@@ -10,6 +10,14 @@ import TesseraHarness
 /// one message on and back, `Home` and `End` go to the first and the last, and `q` quits.
 @MainActor
 final class ReplayApp: @MainActor Application {
+  /// A recording with the viewport it is checked at.
+  private typealias Replayed = (recording: Recording, viewport: Viewport)
+
+  /// The recordings of each folder read so far, with their viewports: a folder's
+  /// recordings do not change while the process runs, and measuring them is the slow part
+  /// of building a registry that every test and command builds.
+  private static var replayed: [URL: [Replayed]] = [:]
+
   /// The recording the app replays.
   let recording: Recording
   private let steps: [Int]
@@ -41,10 +49,15 @@ final class ReplayApp: @MainActor Application {
   static func register(
     _ recordings: [Recording], into registry: inout ApplicationRegistry
   ) {
-    for recording in recordings where !recording.steps.isEmpty {
-      registry.register(
-        "replay/\(recording.name)", viewports: [viewport(for: recording)]
-      ) {
+    register(
+      recordings.map { ($0, viewport(for: $0)) }, into: &registry)
+  }
+
+  private static func register(
+    _ replayed: [Replayed], into registry: inout ApplicationRegistry
+  ) {
+    for (recording, viewport) in replayed where !recording.steps.isEmpty {
+      registry.register("replay/\(recording.name)", viewports: [viewport]) {
         ReplayApp(recording)
       }
     }
@@ -59,8 +72,14 @@ final class ReplayApp: @MainActor Application {
     guard let folder = Replay.folder(in: environment) else {
       return
     }
+    if let replayed = replayed[folder] {
+      register(replayed, into: &registry)
+      return
+    }
     do {
-      register(try Replay.recordings(in: folder), into: &registry)
+      let replayed = try Replay.recordings(in: folder).map { ($0, viewport(for: $0)) }
+      self.replayed[folder] = replayed
+      register(replayed, into: &registry)
     } catch {
       FileHandle.standardError.write(
         Data("\(Replay.environmentVariable): \(folder.path): \(error)\n".utf8))
