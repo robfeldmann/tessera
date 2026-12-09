@@ -61,7 +61,7 @@ The scenario language's `event SEL NAME [VALUE]` delivers a described event to t
 
 ## The fallback
 
-A kind with no cell drawing draws as a dashed box holding the kind's name, its title, and its slots' content, so a page built from it still lays out and still shows what it holds. A test holds the count of fallback kinds per reference page, and the number may only fall. A kind whose content cannot be cells at all draws a recorded stand-in instead, which its page describes; a stand-in is a cell drawing, not a fallback.
+A kind with no cell drawing draws as a dashed box holding the kind's name, its title, and its slots' content, so a page built from it still lays out and still shows what it holds. A test holds the count of fallback kinds per reference page and in all, each equal to the kinds that do not draw, so the number falls when a kind gains a drawing. A kind whose content cannot be cells at all draws a recorded stand-in instead, which its page describes; a stand-in is a cell drawing, not a fallback.
 
 ## The emitter
 
