@@ -78,7 +78,7 @@ private struct ScriptedTerminal<App: Application>: ~Copyable {
 /// columns with two credits, acknowledges every frame, is resized to 60 columns and then to
 /// 100, and closes the surface.
 @MainActor
-private func record(_ page: Catalogue.Page) throws -> TernRecording {
+func record(_ page: Catalogue.Page) throws -> TernRecording {
   var terminal = ScriptedTerminal(
     host: TernHost(
       app: CataloguePageApp(title: page.title, states: page.states),

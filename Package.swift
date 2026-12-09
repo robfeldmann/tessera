@@ -181,6 +181,7 @@ let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 
 let AllTesseraTargetNames: Set<String> = [
   "KindCatalogueStates",
+  "ReplayBenchDecoding",
   "Tessera",
   "TesseraCore",
   "TesseraHarness",
@@ -654,11 +655,22 @@ package.targets.append(contentsOf: [
     ],
     path: "Examples/Sources/KindCatalogue"
   ),
+  // The replay bench's reader and decoder, compiled from the examples' sources so the
+  // emitter's tests read what the emitter records through them.
+  .target(
+    name: "ReplayBenchDecoding",
+    dependencies: [
+      TernWire,
+      Tessera,
+    ],
+    path: "Examples/Sources/ReplayBench"
+  ),
   .testTarget(
     name: "TesseraTernTests",
     dependencies: [
       CustomDump,
       .byName(name: "KindCatalogueStates"),
+      .byName(name: "ReplayBenchDecoding"),
       TernCore,
       TernWire,
       Tessera,
