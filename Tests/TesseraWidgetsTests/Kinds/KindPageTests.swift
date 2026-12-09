@@ -2,9 +2,9 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The most kinds that may draw the fallback box: every kind but the two that draw. A kind
-/// that gains a drawing of its own lowers it.
-private let fallbackCeiling = 73
+/// The kinds that draw the fallback box: every kind but the two that draw, `row` and `col`.
+/// A kind that gains a drawing of its own lowers it, and the page counts with it.
+private let fallbackKindCount = 73
 
 @Suite
 struct `Kind pages` {
@@ -30,7 +30,7 @@ struct `Kind pages` {
   }
 
   @Test
-  func `the fallback count across pages is at most its ceiling`() {
+  func `the fallback count across pages is the kinds that do not draw`() {
     let total = KindPage.allCases.reduce(0) { total, page in
       if let index = page.index {
         return total + fallbackCount(index.kinds)
@@ -38,6 +38,6 @@ struct `Kind pages` {
       return total + documentedKinds(of: page).count
     }
     #expect(documentedKinds.count == 75)
-    #expect(total <= fallbackCeiling)
+    #expect(total == fallbackKindCount)
   }
 }

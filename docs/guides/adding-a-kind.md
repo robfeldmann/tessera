@@ -20,7 +20,7 @@ The reference decides what a kind is: its props, their meaning, and its slots. s
 | `Tests/TesseraWidgetsTests/<Page>/<Page>KindsTests.swift` | the page's test table, samples, and fallback snapshots                    |
 | `docs/design/kinds/<wire>.md`                             | the kind's design page; its frontmatter feeds [Kinds](../design/kinds.md) |
 
-`<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`, `El`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`, `props`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current.
+`<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`, `El`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`, `props`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current, and that the pages list every prop the SDK at its pin writes and a page for every kind the SDK builds.
 
 ## Access
 
@@ -102,6 +102,7 @@ Each page's test file holds:
 1. `<page>Table` (`layoutTable`, `textTable`), shared with the other tests of the kinds: one `KindTableRow("<reference name>", <Kind>.self, props: [...], slots: [...], common: [...])` per kind, in the reference's order. Each prop is `TableProp("<reference name>", "<Swift label>", <kinds>, names: [...], fields: [...])`, or `TableProp(["min", "max"], "bounds", …)` when one Swift prop stands for several reference props; `names` and `fields` map reference spellings to Swift ones, and `keyed: true` marks data keyed by its own keys. `common` lists the reference props the kind's table repeats that every kind takes. This table is the one place reference spellings meet Swift ones; the emitter's lowering is built from it.
 2. `samples`: views that together set every prop and fill every named slot.
 3. Fallback snapshots, one kind of the page at 80 and 40 columns.
+4. The count test, `fallbackCount(<Page>Kinds.kinds) == n`, where `n` is the page's kinds that do not draw yet. It is an equality, so a kind that gains a drawing, or joins the page, fails it until `n` moves with it, as does `fallbackKindCount` in `Tests/TesseraWidgetsTests/Kinds/KindPageTests.swift`, which holds the total.
 
 `checkTable(<page>Table, page:, samples:)` checks that the page index lists the table's kinds in order, that each role follows the naming rule, that each design page's frontmatter (`wire`, `swift`, `cells`, `described`) matches, that each kind states exactly the table's props, value kinds, names and fields, that no prop every kind takes is stated, and that the samples describe every prop and slot with Swift names only.
 

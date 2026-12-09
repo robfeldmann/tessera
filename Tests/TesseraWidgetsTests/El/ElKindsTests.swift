@@ -65,8 +65,8 @@ struct `El kinds` {
   }
 
   @Test
-  func `the El page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(ElKinds.kinds) <= 1)
+  func `the El page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(ElKinds.kinds) == 1)
   }
 
   @Test

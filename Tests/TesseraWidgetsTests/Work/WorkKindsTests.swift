@@ -467,8 +467,8 @@ struct `Work kinds` {
   }
 
   @Test
-  func `the Work page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(WorkKinds.kinds) <= 10)
+  func `the Work page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(WorkKinds.kinds) == 10)
   }
 
   @Test

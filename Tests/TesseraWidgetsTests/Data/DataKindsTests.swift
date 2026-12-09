@@ -368,8 +368,8 @@ struct `Data kinds` {
   }
 
   @Test
-  func `the Data page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(DataKinds.kinds) <= 14)
+  func `the Data page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(DataKinds.kinds) == 14)
   }
 
   @Test

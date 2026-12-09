@@ -462,8 +462,8 @@ struct `Input kinds` {
   }
 
   @Test
-  func `the Input page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(InputKinds.kinds) <= 11)
+  func `the Input page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(InputKinds.kinds) == 11)
   }
 
   @Test

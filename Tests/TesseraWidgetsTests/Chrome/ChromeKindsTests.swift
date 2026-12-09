@@ -155,8 +155,8 @@ struct `Chrome kinds` {
   }
 
   @Test
-  func `the Chrome page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(ChromeKinds.kinds) <= 4)
+  func `the Chrome page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(ChromeKinds.kinds) == 4)
   }
 
   @Test

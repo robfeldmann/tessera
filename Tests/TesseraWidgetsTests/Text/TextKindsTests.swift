@@ -170,8 +170,8 @@ struct `Text kinds` {
   }
 
   @Test
-  func `the Text page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(TextKinds.kinds) <= 8)
+  func `the Text page's fallback count is the kinds that do not draw`() {
+    #expect(fallbackCount(TextKinds.kinds) == 8)
   }
 
   @Test
