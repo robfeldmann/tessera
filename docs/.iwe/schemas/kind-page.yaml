@@ -25,8 +25,8 @@ frontmatter:
     page:
       enum: [Layout, Text, Data, Lists, Motion, Input, Chrome, Work, El]
       description:
-        The page of the TSP reference's element index that lists the kind; for `doc`,
-        which the index does not list, the page of its sibling kinds.
+        The page of the TSP reference's element index that lists the kind; for `doc` and
+        `shell`, which the index does not list, the page of their sibling kinds.
     group:
       type: string
       pattern: "^[a-z]+(-[a-z]+)*$"

@@ -4,11 +4,11 @@ kind: reference
 
 # Kinds
 
-Every view kind of the reference, and `doc`, which the swift-tern-sdk builds outside the reference's pages, has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with the SDK at its pin, as `mise run quality:kinds` runs it. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference (for `doc`, its name in the SDK), and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
+Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sdk builds outside the reference's pages, has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with the SDK at its pin, as `mise run quality:kinds` runs it. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference (for `doc`, its name in the SDK), and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
 
 ## Counts
 
-75 kinds.
+76 kinds.
 
 ### By milestone
 
@@ -18,13 +18,13 @@ Every view kind of the reference, and `doc`, which the swift-tern-sdk builds out
 | 2         | 11    |
 | 3         | 13    |
 | 4         | 10    |
-| 5         | 22    |
+| 5         | 23    |
 
 ### By cells
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 73    |
+| fallback | 74    |
 | stand-in | 0     |
 | drawn    | 2     |
 
@@ -102,6 +102,7 @@ Every view kind of the reference, and `doc`, which the swift-tern-sdk builds out
 | [`message`](kinds/message.md)         | `Message`      | Work   | work                 | 5         | fallback | yes       | sketch     |
 | [`prefs`](kinds/prefs.md)             | `Prefs`        | Work   | work                 | 5         | fallback | yes       | sketch     |
 | [`questions`](kinds/questions.md)     | `Questions`    | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`shell`](kinds/shell.md)             | `Shell`        | Work   | work                 | 5         | fallback | yes       | sketch     |
 | [`stacktrace`](kinds/stacktrace.md)   | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | sketch     |
 | [`suggestions`](kinds/suggestions.md) | `Suggestions`  | Work   | work                 | 5         | fallback | yes       | sketch     |
 | [`tool`](kinds/tool.md)               | `Tool`         | Work   | work                 | 5         | fallback | yes       | sketch     |
