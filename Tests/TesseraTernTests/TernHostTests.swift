@@ -91,6 +91,43 @@ struct TernHostTests {
     #expect(output.writes.isEmpty)
     #expect(app.selection.item == nil)
   }
+
+  @Test
+  func `a terminal error reaches the owner whether or not it names a node`() throws {
+    let app = ChoicesApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    let output = try host.read(
+      Wire.event(#"{"ev":"error","sf":"s1","id":"main.0","msg":"bad prop"}"#)
+        + Wire.event(#"{"ev":"error","msg":"bad frame"}"#))
+
+    expectNoDifference(
+      output.errors,
+      [
+        ErrorEvent(surface: "s1", id: "main.0", message: "bad prop"),
+        ErrorEvent(message: "bad frame"),
+      ])
+    #expect(output.rejected.isEmpty)
+    #expect(output.writes.isEmpty)
+  }
+
+  @Test
+  func `a gone reaches the owner and stops the surface it names`() throws {
+    let app = ChoicesApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    let output = try host.read(Wire.event(#"{"ev":"gone","ids":["s1"]}"#))
+    let after = try host.read(
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#))
+
+    expectNoDifference(output.gone, [GoneEvent(ids: ["s1"])])
+    #expect(app.selection.item == nil)
+    #expect(after.writes.isEmpty)
+  }
 }
 
 /// The terminal's side of a scripted session, and what a host's output holds.

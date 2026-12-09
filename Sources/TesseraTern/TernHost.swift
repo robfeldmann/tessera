@@ -14,6 +14,14 @@ package struct TernHostOutput: Equatable {
   /// node's view could not take, each with why.
   package var rejected: [WireEventError] = []
 
+  /// The `error` events the terminal sent: a message or an operation it refused, with the
+  /// surface and the node it names, when it names them.
+  package var errors: [ErrorEvent] = []
+
+  /// The `gone` events the terminal sent: surfaces it no longer holds. The host stops
+  /// drawing its own surface when one names it.
+  package var gone: [GoneEvent] = []
+
   /// The waits the session asks its owner to start, each with how long.
   package var waits: [ProgramSessionWait] = []
 
@@ -174,9 +182,20 @@ package final class TernHost<App: Application> {
     return output
   }
 
-  /// Takes one routed event: a `resize` of the surface sets its width, and an event for a
-  /// node is delivered to the view that sent it. Answers whether the surface needs drawing.
+  /// Takes one routed event: an `error` or a `gone` goes to the host's owner, a `resize` of
+  /// the surface sets its width, and an event for a node is delivered to the view that
+  /// sent it. Answers whether the surface needs drawing.
   private func take(_ routed: RoutedEvent, into output: inout TernHostOutput) -> Bool {
+    switch routed.event {
+    case .error(let error):
+      output.errors.append(error)
+      return false
+    case .gone(let gone):
+      output.gone.append(gone)
+      return false
+    default:
+      break
+    }
     guard let surface, routed.surface == nil || routed.surface == surface else {
       return false
     }
