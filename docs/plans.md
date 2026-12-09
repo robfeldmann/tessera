@@ -9,7 +9,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 
 ## Active
 
-- [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of the 74 kinds of Tern's inventory, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+- [Build the kind layer](plans/kind-layer.md): Make `TesseraWidgets` a library of the 75 kinds of Tern's inventory, the reference's 74 and `doc`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 
 ## Next
 

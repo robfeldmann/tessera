@@ -3,12 +3,12 @@ type: plan
 stage: active
 created: 2026-12-05
 order: 40
-description: Make `TesseraWidgets` a library of the 74 kinds of Tern's inventory, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+description: Make `TesseraWidgets` a library of the 75 kinds of Tern's inventory, the reference's 74 and `doc`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 ---
 
 # Build the kind layer
 
-Goal: Tessera's 1.0 view layer is a library of the 74 kinds of Tern's inventory, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 74, is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
+Goal: Tessera's 1.0 view layer is a library of the 75 kinds of Tern's inventory, the reference's 74 and `doc`, which the SDK builds outside the reference's pages, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 75, is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
 
 This plan carries out approach C of [the view-layer report](../research/view-layer-approaches.md) of 2026-12-05 ("A kind library on Tessera's primitives") as [its spike, "One page, two surfaces"](../research/spike-one-page-two-surfaces.md), qualified it. It replaces Slices 7 through 21 of [plan 036](phase-4-view-layer-and-developer-tooling.md), which ends at Slice 6.5 and keeps those slices' text as what was not done.
 
@@ -117,7 +117,7 @@ What runs in parallel. Inside milestone 0, slices 0.1 through 0.8 are independen
 
 ### 0 Every kind on screen
 
-The demo: the elements app, nine pages, one per reference page. In swift-tsp's offscreen render it looks finished, because the viewer draws the kinds; in a terminal every kind is a labelled box. The count of boxes, 74, is the number each later milestone lowers. The first six slices are Tessera's own repairs and hold whatever the view layer becomes.
+The demo: the elements app, nine pages, one per reference page. In swift-tsp's offscreen render it looks finished, because the viewer draws the kinds; in a terminal every kind is a labelled box. The count of boxes, 75, is the number each later milestone lowers. The first six slices are Tessera's own repairs and hold whatever the view layer becomes.
 
 #### 0.1 Text that truncates and takes styled spans
 
