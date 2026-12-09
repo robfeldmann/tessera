@@ -16,7 +16,7 @@ extension KindLowering {
       props: [
         "folds": .prop("folds"),
         "language": .prop("lang"),
-        "marks": .prop("marks"),
+        "marks": .prop("marks", fields: ["lowerBound": "[<lowerBound>, <upperBound>]"]),
         "numbers": .prop("numbers"),
         "nums": .prop("nums"),
         "overview": .prop("overview"),

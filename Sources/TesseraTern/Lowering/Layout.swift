@@ -81,7 +81,10 @@ extension KindLowering {
         "bar": .prop("bar"),
         "noun": .prop(
           "noun",
-          fields: ["irregular": "[<singular>, <plural>]", "regular": "<singular>"]),
+          fields: [
+            "irregular": "<irregular>", "regular": "<regular>",
+            "singular": "[<singular>, <plural>]",
+          ]),
         "pinned": .prop("pinned"),
         "spacing": .prop("gap"),
         "stick": .prop("stick"),
@@ -110,7 +113,10 @@ extension KindLowering {
         "direction": .prop("dir"),
         "height": .prop(
           "h", fields: ["characters": "<n>ch", "fraction": "<0…1>", "lines": "<n>lines"]),
-        "minimum": .prop("min", fields: ["every": "<extent>"]),
+        "minimum": .prop(
+          "min", names: ["none": "null"],
+          fields: .merged(
+            KindLowering.extentFields, ["each": "<each>", "every": "<every>"])),
         "sizes": .prop("sizes"),
         "variant": .prop("variant"),
       ]

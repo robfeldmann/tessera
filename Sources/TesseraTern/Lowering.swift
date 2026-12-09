@@ -47,10 +47,8 @@ package enum PropLowering: Equatable, Sendable {
   /// `series`, or a heatmap's `cells`.
   case chartData
   /// Sent as the wire prop `name`. A name value is spelled as `names` maps it, `true`,
-  /// `false`, and `null` becoming JSON's; a record's fields are renamed as `fields` maps
-  /// them, and a record of one field whose wire name is a pattern such as `<n>ch` is that
-  /// pattern with the field's value in it. A name such as `min.w` is the field `w` of the
-  /// wire prop `min`.
+  /// `false`, and `null` becoming JSON's; a record's fields are written as `fields` says
+  /// (see ``Shape``). A name such as `min.w` is the field `w` of the wire prop `min`.
   case prop(String, names: [String: String] = [:], fields: [String: String] = [:])
   /// A space in cells sent as the wire prop `name` on TSP's named scale: the smallest
   /// named space that is at least as many cells along the axis it lies on, as
@@ -130,48 +128,14 @@ package struct Lowering: Sendable {
 }
 
 extension Lowering {
-  /// `value` as JSON, its names spelled as `names` maps them and its records' fields
-  /// renamed as `fields` maps them.
+  /// `value` as JSON, its names spelled as `names` maps them and its records written as
+  /// `fields` says: see ``Shape``.
   package static func json(
     _ value: DescriptionValue,
     names: [String: String] = [:],
     fields: [String: String] = [:]
   ) -> JSONValue {
-    switch value {
-    case .bool(let flag):
-      return .bool(flag)
-    case .cells(let count), .integer(let count):
-      return .integer(count)
-    case .list(let items):
-      return .array(items.map { json($0, names: names, fields: fields) })
-    case .name(let name):
-      switch names[name] ?? name {
-      case "true": return .bool(true)
-      case "false": return .bool(false)
-      case "null": return .null
-      case let spelled: return .string(spelled)
-      }
-    case .number(let number):
-      return .number(number)
-    case .record(let record):
-      if record.count == 1, let (field, fieldValue) = record.first,
-        let pattern = fields[field], pattern.contains("<")
-      {
-        return patterned(pattern, json(fieldValue, names: names, fields: fields))
-      }
-      var object: [String: JSONValue] = [:]
-      for (field, fieldValue) in record {
-        object[fields[field] ?? field] = json(fieldValue, names: names, fields: fields)
-      }
-      return .object(object)
-    case .spans(let spans):
-      if spans.count == 1, isPlain(spans[0]) {
-        return .string(spans[0].content)
-      }
-      return .array(spans.map(json))
-    case .string(let text):
-      return .string(text)
-    }
+    Shape(names: names, fields: fields).json(value)
   }
 
   /// The wire form of a fixed frame: its width and height as both the node's minimum and
@@ -209,7 +173,7 @@ extension Lowering {
       // `lines` and `areas` are a line and an area chart of several series.
       let kind = name.hasSuffix("s") && name != "bars" ? String(name.dropLast()) : name
       props["kind"] = .string(kind)
-      props[kind == "heatmap" ? "cells" : "series"] = json(data)
+      props[kind == "heatmap" ? "cells" : "series"] = json(data, names: ["none": "null"])
     case .prop(let name, let names, let fields):
       let json = json(value, names: names, fields: fields)
       let path = name.split(separator: ".", maxSplits: 1).map(String.init)
@@ -240,37 +204,6 @@ extension Lowering {
     }
   }
 
-  /// `value` written into `pattern`: the value itself for a pattern that is one
-  /// placeholder (`<0…1>`), an array for a bracketed one (`[<from>, <to>]`), and otherwise
-  /// the pattern's text with the value in place of its placeholder (`<n>ch`).
-  private static func patterned(_ pattern: String, _ value: JSONValue) -> JSONValue {
-    if pattern.hasPrefix("[") {
-      switch value {
-      case .array: return value
-      case .object(let object):
-        return .array(object.keys.sorted().compactMap { object[$0] })
-      default: return .array([value])
-      }
-    }
-    guard let open = pattern.firstIndex(of: "<"),
-      let close = pattern[open...].firstIndex(of: ">")
-    else {
-      return value
-    }
-    if open == pattern.startIndex, pattern.index(after: close) == pattern.endIndex {
-      return value
-    }
-    let inner: String
-    switch value {
-    case .integer(let count): inner = String(count)
-    case .number(let number): inner = String(number)
-    case .string(let text): inner = text
-    default: return value
-    }
-    return .string(
-      String(pattern[..<open]) + inner + String(pattern[pattern.index(after: close)...]))
-  }
-
   private static func text(of value: DescriptionValue) -> String {
     switch value {
     case .spans(let spans): spans.map(\.content).joined()
@@ -279,14 +212,14 @@ extension Lowering {
     }
   }
 
-  private static func isPlain(_ span: TextSpan?) -> Bool {
+  package static func isPlain(_ span: TextSpan?) -> Bool {
     span.map { $0.style == Style() } ?? true
   }
 
   /// A styled span as TSP's run: its text (`t`) and its style tokens (`s`), from the
   /// span's bold, italic, dim and struck-through attributes. Colors and underlines have
   /// no token.
-  private static func json(_ span: TextSpan) -> JSONValue {
+  package static func json(_ span: TextSpan) -> JSONValue {
     let attributes = span.style.attributes
     let tokens = [
       (TextAttributes.bold, "strong"), (.italic, "em"), (.dim, "dim"),

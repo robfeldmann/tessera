@@ -44,7 +44,9 @@ extension KindLowering {
     "message": Self(
       kind: "message",
       props: [
-        "actions": .prop("actions", fields: ["help": "title"]),
+        "actions": .prop(
+          "actions", names: KindLowering.iconNames,
+          fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "author": .prop("author"),
         "continued": .prop("continued"),
         "pending": .prop("pending"),
@@ -67,7 +69,7 @@ extension KindLowering {
         "page": .prop("page"),
         "pages": .prop("pages"),
         "query": .prop("query"),
-        "sections": .prop("sections"),
+        "sections": .prop("sections", fields: prefsControlFields),
         "title": .prop("title"),
       ]
     ),
@@ -75,7 +77,11 @@ extension KindLowering {
       kind: "questions",
       props: [
         "answers": .prop(
-          "answers", fields: ["answer": "<answer>", "question": "<question id>"]),
+          "answers",
+          fields: [
+            "answer": "{<question>: <answer>}", "many": "<many>", "one": "<one>",
+            "question": "{<question>: <answer>}",
+          ]),
         "hint": .prop("hint"),
         "items": .prop("items"),
         "step": .prop("step"),
@@ -120,7 +126,7 @@ extension KindLowering {
       props: [
         "age": .prop("age"),
         "approved": .prop("approved"),
-        "ask": .prop("ask"),
+        "ask": .prop("ask", fields: ["hidesAlways": "always=false"]),
         "badges": .prop("badges", fields: ["help": "title"]),
         "collapsed": .prop("collapsed"),
         "collapsible": .prop("collapsible"),
@@ -162,4 +168,23 @@ extension KindLowering {
       ]
     ),
   ]
+}
+
+extension KindLowering {
+  /// How a prefs control is written: its form is its `k`, its form's fields are its own, and
+  /// `mono`, `secret` and `ordered` are as they are; a stepper's labels are the one object
+  /// of its numbers' labels.
+  private static let prefsControlFields: [String: String] = {
+    let forms = ["action", "choice", "multi", "number", "switch", "text"]
+    var fields = [
+      "labels.label": "{<value>: <label>}", "labels.value": "{<value>: <label>}",
+    ]
+    for form in forms {
+      fields["control.\(form)"] =
+        "{k: \(form), ...<\(form)>, mono: <mono>, ordered: <ordered>, secret: <secret>}"
+    }
+    fields["control.keys"] =
+      "{k: keys, keys: <keys>, mono: <mono>, ordered: <ordered>, secret: <secret>}"
+    return fields
+  }()
 }

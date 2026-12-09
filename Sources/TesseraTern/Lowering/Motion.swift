@@ -8,7 +8,7 @@ extension KindLowering {
         "cols": .prop("cols"),
         "data": .chartData,
         "labels": .prop("labels"),
-        "last": .prop("last", fields: ["text": "<spans>"]),
+        "last": .prop("last", fields: ["show": "<show>", "text": "<spans>"]),
         "marks": .prop("marks"),
         "max": .prop("max"),
         "min": .prop("min"),

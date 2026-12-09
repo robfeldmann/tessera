@@ -4,7 +4,7 @@ extension KindLowering {
     "overlay": Self(
       kind: "overlay",
       props: [
-        "anchor": .prop("anchor"),
+        "anchor": .prop("anchor", fields: ["node": "<node>", "node.id": "node"]),
         "head": .prop("head"),
         "icon": .prop(
           "icon", names: KindLowering.iconNames,

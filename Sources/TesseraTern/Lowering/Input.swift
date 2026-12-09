@@ -39,7 +39,8 @@ extension KindLowering {
         "preset": .prop("preset"),
         "presets": .prop("presets"),
         "range": .prop("range"),
-        "selection": .prop("value", fields: ["day": "<day>", "range": "[<from>, <to>]"]),
+        "selection": .prop(
+          "value", fields: ["day": "<day>", "from": "[<from>, <to>]", "range": "<range>"]),
         "today": .prop("today"),
         "variant": .prop("variant"),
         "weekStart": .prop("weekStart"),
@@ -57,7 +58,8 @@ extension KindLowering {
         "open": .prop("open"),
         "placeholder": .prop("placeholder"),
         "range": .prop("range"),
-        "selection": .prop("value", fields: ["day": "<day>", "range": "[<from>, <to>]"]),
+        "selection": .prop(
+          "value", fields: ["day": "<day>", "from": "[<from>, <to>]", "range": "<range>"]),
         "today": .prop("today"),
         "weekStart": .prop("weekStart"),
       ]
@@ -66,9 +68,14 @@ extension KindLowering {
       kind: "editor",
       props: [
         "anchor": .prop("anchor"),
-        "buttons": .prop("buttons", fields: ["help": "title"]),
+        "buttons": .prop(
+          "buttons", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          fields: .merged(
+            KindLowering.iconFields, KindLowering.disabledFields, ["help": "title"])),
         "cursor": .prop("cursor"),
-        "decor": .prop("decor", fields: ["effect": "fx", "style": "s"]),
+        "decor": .prop(
+          "decor",
+          fields: ["style": "{from: <from>, to: <to>, s: <style|join>, fx: <effect>}"]),
         "followCursor": .prop("followCursor"),
         "ghost": .prop("ghost"),
         "gutter": .prop("gutter"),
@@ -107,10 +114,15 @@ extension KindLowering {
       kind: "input",
       props: [
         "anchor": .prop("anchor"),
-        "buttons": .prop("buttons", fields: ["help": "title"]),
+        "buttons": .prop(
+          "buttons", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          fields: .merged(
+            KindLowering.iconFields, KindLowering.disabledFields, ["help": "title"])),
         "clear": .prop("clear"),
         "cursor": .prop("cursor"),
-        "decor": .prop("decor", fields: ["effect": "fx", "style": "s"]),
+        "decor": .prop(
+          "decor",
+          fields: ["style": "{from: <from>, to: <to>, s: <style|join>, fx: <effect>}"]),
         "ghost": .prop("ghost"),
         "icon": .prop(
           "icon", names: KindLowering.iconNames,
@@ -163,7 +175,9 @@ extension KindLowering {
         "emptyText": .prop("empty"),
         "label": .prop("label"),
         "open": .prop("open"),
-        "options": .prop("options"),
+        "options": .prop(
+          "options", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          fields: KindLowering.iconFields),
         "placeholder": .prop("placeholder"),
         "query": .prop("query"),
         "search": .prop("search"),
@@ -183,9 +197,14 @@ extension KindLowering {
         "step": .prop("step"),
         "ticks": .prop(
           "ticks", names: ["everyStep": "true", "hidden": "false"],
-          fields: ["divisions": "<n>"]),
+          fields: ["at": "<at>", "divisions": "<n>"]),
         "unit": .prop("unit"),
-        "value": .prop("value", fields: ["single": "<n>"]),
+        "value": .prop(
+          "value",
+          fields: [
+            "lowerBound": "[<lowerBound>, <upperBound>]", "range": "<range>",
+            "single": "<n>",
+          ]),
         "variant": .prop("variant"),
       ]
     ),
@@ -197,7 +216,7 @@ extension KindLowering {
         "hint": .prop("hint"),
         "isOn": .prop("on"),
         "label": .prop("label"),
-        "labels": .prop("labels", fields: ["off": "<off>", "on": "<on>"]),
+        "labels": .prop("labels", fields: ["off": "[<off>, <on>]"]),
         "variant": .prop("variant"),
       ]
     ),

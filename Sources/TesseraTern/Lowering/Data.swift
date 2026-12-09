@@ -38,7 +38,9 @@ extension KindLowering {
     "avatars": Self(
       kind: "avatars",
       props: [
-        "items": .prop("items", fields: ["help": "title"]),
+        "items": .prop(
+          "items", names: KindLowering.iconNames,
+          fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "label": .prop("label"),
         "max": .prop("max"),
         "size": .prop("size"),
@@ -126,17 +128,26 @@ extension KindLowering {
         "hint": .prop("hint"),
         "multi": .prop("multi"),
         "picked": .prop("picked"),
-        "rows": .prop("rows", fields: ["help": "title"]),
+        "rows": .prop(
+          "rows", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          fields: .merged(
+            KindLowering.iconFields, KindLowering.disabledFields,
+            [
+              "cells.*.plain": "<plain>", "cells.*.text": "<text>", "help": "title",
+            ])),
         "selectable": .prop("selectable"),
         "selected": .prop("selected"),
-        "sort": .prop("sort", fields: ["column": "col", "direction": "dir"]),
+        "sort": .prop(
+          "sort", names: ["ascending": "asc", "descending": "desc"],
+          fields: ["column": "col", "direction": "dir"]),
         "variant": .prop("variant"),
       ]
     ),
     "tree": Self(
       kind: "tree",
       props: [
-        "nodes": .prop("nodes")
+        "nodes": .prop(
+          "nodes", names: KindLowering.iconNames, fields: KindLowering.iconFields)
       ]
     ),
   ]

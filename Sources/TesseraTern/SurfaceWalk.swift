@@ -100,6 +100,12 @@ package struct SurfaceWalk {
         continue
       }
       let wireName = lowered.slots[name] ?? name
+      // The wire's `children` are a node's own children, not a slot of a prop of its own.
+      if wireName == "children" {
+        content += children(
+          slotted, under: id, along: contentAxis, startingAt: content.count, into: &view)
+        continue
+      }
       let key = JSONValue.string(wireName)
       let slotID = SurfaceRegions.childID(parent: id, key: key, index: content.count)
       var slotNode: Node
@@ -121,11 +127,12 @@ package struct SurfaceWalk {
     _ nodes: [DescribedNode],
     under parent: String,
     along axis: Axis,
+    startingAt offset: Int = 0,
     into view: inout SurfaceView
   ) -> [Node] {
     nodes.enumerated().map { index, child in
       let key = child.key.map(JSONValue.string)
-      let id = SurfaceRegions.childID(parent: parent, key: key, index: index)
+      let id = SurfaceRegions.childID(parent: parent, key: key, index: offset + index)
       var lowered = node(child, id: id, along: axis, into: &view)
       if let key {
         lowered.props["key"] = key
