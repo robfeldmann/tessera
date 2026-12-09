@@ -1,0 +1,250 @@
+import Foundation
+import InlineSnapshotTesting
+import ReplayBench
+import SnapshotTesting
+import SnapshotTestingCustomDump
+import TernWire
+import Tessera
+import Testing
+
+@testable import DemoSupport
+@testable import TesseraHarness
+
+/// The recording checked in beside these tests, which needs no folder of recordings.
+private func smallRecording() throws -> Recording {
+  let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .appendingPathComponent("Recordings/small.jsonl")
+  return try Recording(contentsOf: url)
+}
+
+/// The nodes of `regions` as lines of `id kind`, each child indented under its parent.
+private func outline(_ regions: [Node], depth: Int = 0) -> [String] {
+  regions.flatMap { node in
+    ["\(String(repeating: "  ", count: depth))\(node.id) \(node.kind.rawValue)"]
+      + outline(node.children, depth: depth + 1)
+  }
+}
+
+extension [String] {
+  /// The rows as lines, without the empty ones that end them.
+  fileprivate var withoutTrailingEmptyRows: String {
+    var rows = self
+    while rows.last?.allSatisfy({ $0 == " " }) == true {
+      rows.removeLast()
+    }
+    return rows.joined(separator: "\n")
+  }
+}
+
+@MainActor
+struct SmallRecordingTests {
+  @Test
+  func
+    `a recording keeps the width its terminal answered with and a step for each surface message`()
+    throws
+  {
+    let recording = try smallRecording()
+
+    #expect(recording.name == "small")
+    #expect(recording.columns == 60)
+    #expect(recording.steps.count == 5)
+  }
+
+  @Test
+  func `an operation the document cannot apply is rejected with where it was`() throws {
+    let recording = try smallRecording()
+
+    assertInlineSnapshot(of: recording.rejections, as: .customDump) {
+      """
+      [
+        [0]: "line 6, operation 2: no node `nope`"
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `the frame operations build the document step by step`() throws {
+    let recording = try smallRecording()
+    let outlines = recording.steps.map { step in
+      outline(step.shown?.document.regions ?? [])
+    }
+
+    assertInlineSnapshot(of: outlines, as: .customDump) {
+      """
+      [
+        [0]: [],
+        [1]: [
+          [0]: "main col",
+          [1]: "  main/title text",
+          [2]: "  main/badge badge",
+          [3]: "  main/card card",
+          [4]: "    main/card/body text",
+          [5]: "dock col",
+          [6]: "  dock/hint text"
+        ],
+        [2]: [
+          [0]: "main col",
+          [1]: "  main/title text",
+          [2]: "  main/note text",
+          [3]: "  main/card card",
+          [4]: "    main/card/body text",
+          [5]: "  main/badge badge",
+          [6]: "dock col"
+        ],
+        [3]: [
+          [0]: "main col",
+          [1]: "  main/title text",
+          [2]: "  main/note text",
+          [3]: "  main/card card",
+          [4]: "    main/card/body text",
+          [5]: "  main/badge badge",
+          [6]: "  main/mystery hologram",
+          [7]: "dock col"
+        ],
+        [4]: [
+          [0]: "main col",
+          [1]: "  main/title text",
+          [2]: "  main/note text",
+          [3]: "  main/card card",
+          [4]: "    main/card/body text",
+          [5]: "  main/badge badge",
+          [6]: "  main/mystery hologram"
+        ]
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `text operations append to and splice a node's text`() throws {
+    let recording = try smallRecording()
+    let texts = recording.steps.compactMap { step in
+      step.shown?.document.regions.first?.children.first?.props["text"]
+    }
+
+    assertInlineSnapshot(of: texts, as: .customDump) {
+      """
+      [
+        [0]: .string("Hello"),
+        [1]: .string("Jello, world"),
+        [2]: .string("Jello, world"),
+        [3]: .string("Jello, world")
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `a closed surface that is kept is shown without its dock`() throws {
+    let recording = try smallRecording()
+    let last = try #require(recording.steps.last?.shown)
+
+    #expect(!last.isOpen)
+    #expect(last.document.regions.map(\.id) == ["main"])
+  }
+
+  @Test
+  func `the decoder reports each prop and kind the kind layer does not hold`() throws {
+    let findings = Replay.findings(of: try smallRecording())
+
+    assertInlineSnapshot(of: findings.distinct.map(\.description), as: .customDump) {
+      """
+      [
+        [0]: "kind `badge`, prop `wobble` is not taken",
+        [1]: "unknown kind `hologram`"
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `the last step draws as the kind views of its nodes`() async throws {
+    let recording = try smallRecording()
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/small", at: ReplayApp.viewport(for: recording)
+    ) { host in
+      assertInlineSnapshot(of: host.screenRows.withoutTrailingEmptyRows, as: .lines) {
+        """
+        ┌╌ text ╌╌╌╌╌┐
+        ╎Jello, world╎
+        └╌╌╌╌╌╌╌╌╌╌╌╌┘
+        ┌╌ text ╌┐
+        ╎note    ╎
+        └╌╌╌╌╌╌╌╌┘
+        ┌╌ card · Card ╌┐
+        ╎┌╌ text ╌┐     ╎
+        ╎╎inside  ╎     ╎
+        ╎└╌╌╌╌╌╌╌╌┘     ╎
+        └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+        ┌╌ badge ╌┐
+        └╌╌╌╌╌╌╌╌╌┘
+        ╌ hologram · unknown kind ╌
+        """
+      }
+    }
+  }
+
+  @Test
+  func `left steps back through the messages and end returns to the last`() async throws {
+    let recording = try smallRecording()
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+
+    try await registry.withHeadlessHost(
+      "replay/small", at: ReplayApp.viewport(for: recording)
+    ) { host in
+      let last = host.screenRows
+      try await host.send(.key(Key(code: .left)))
+      try await host.send(.key(Key(code: .left)))
+      assertInlineSnapshot(of: host.screenRows.withoutTrailingEmptyRows, as: .lines) {
+        """
+        ┌╌ text ╌╌╌╌╌┐
+        ╎Jello, world╎
+        └╌╌╌╌╌╌╌╌╌╌╌╌┘
+        ┌╌ text ╌┐
+        ╎note    ╎
+        └╌╌╌╌╌╌╌╌┘
+        ┌╌ card · Card ╌┐
+        ╎┌╌ text ╌┐     ╎
+        ╎╎inside  ╎     ╎
+        ╎└╌╌╌╌╌╌╌╌┘     ╎
+        └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+        ┌╌ badge ╌┐
+        └╌╌╌╌╌╌╌╌╌┘
+        """
+      }
+      try await host.send(.key(Key(code: .end)))
+      #expect(host.screenRows == last)
+    }
+  }
+
+  @Test
+  func `with no folder named nothing is registered`() throws {
+    var registry = ApplicationRegistry()
+
+    ReplayApp.registerFromEnvironment([:], into: &registry)
+    ReplayApp.registerFromEnvironment([Replay.environmentVariable: ""], into: &registry)
+
+    #expect(try registry.names().isEmpty)
+  }
+
+  @Test
+  func `a folder of recordings registers each as replay slash its name`() throws {
+    let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Recordings").path
+    var registry = ApplicationRegistry()
+
+    ReplayApp.registerFromEnvironment(
+      [Replay.environmentVariable: folder], into: &registry)
+
+    #expect(try registry.names() == ["replay/small"])
+    #expect(
+      try registry.entry(named: "replay/small").viewports == [
+        .custom(TerminalSize(columns: 60, rows: 150))
+      ])
+  }
+}

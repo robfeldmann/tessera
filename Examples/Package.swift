@@ -299,7 +299,22 @@ package.targets.append(contentsOf: [
       TernWire,
       TesseraHarness,
     ]
-  )
+  ),
+  .testTarget(
+    name: "ReplayBenchTests",
+    dependencies: [
+      CustomDump,
+      DemoSupport,
+      InlineSnapshotTesting,
+      ReplayBench,
+      SnapshotTesting,
+      SnapshotTestingCustomDump,
+      TernWire,
+      Tessera,
+      TesseraHarness,
+    ],
+    exclude: ["Recordings"]
+  ),
 ])
 
 // MARK: TesseraDev
