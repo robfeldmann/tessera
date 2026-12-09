@@ -35,8 +35,8 @@ struct CoverageTests {
   }
 
   @Test
-  func `the kind table names 74 kinds on the catalogue's nine pages`() {
-    #expect(Self.kindTable.count == 74)
+  func `the kind table names 75 kinds on the catalogue's nine pages`() {
+    #expect(Self.kindTable.count == 75)
     #expect(Set(Self.kindTable.map(\.page)) == Set(Catalogue.pages.map(\.title)))
   }
 

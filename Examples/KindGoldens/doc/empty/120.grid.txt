@@ -1,0 +1,6 @@
+── chars ──
+┌╌ doc ╌┐
+└╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

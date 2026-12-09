@@ -2,7 +2,8 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // The Text page's states, with the sample data of the reference's `text` elements module and
-// the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, `rows`, and `math`.
+// the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, `rows`, `math`, and `doc`,
+// whose states come from the kind's page and the recording of omp's plan review.
 
 extension TextPage {
   /// The states of the Text page's kinds.
@@ -48,6 +49,12 @@ extension TextPage {
 
       KindState("math", "default") { math() },
       KindState("math", "preview") { mathPreview() },
+
+      KindState("doc", "default") { doc() },
+      KindState("doc", "read-only") { docReadOnly() },
+      KindState("doc", "comments") { docComments() },
+      KindState("doc", "jump") { docJump() },
+      KindState("doc", "empty") { docEmpty() },
     ]
   }
 
@@ -71,6 +78,15 @@ extension TextPage {
         "md", "preview-fleet-marks",
         lacks: "the span props `href` and `status`: a mark carries a style and no link"),
       KindGap("code", "scored", lacks: "the field `hovercard` of a fold (`CodeFold`)"),
+      KindGap(
+        "doc", "selection",
+        lacks:
+          "a way to set the selection and its Comment bubble: the document keeps them "
+          + "as its own state, set by the pointer"),
+      KindGap(
+        "doc", "editing",
+        lacks: "a way to enter editing in place: the document keeps it as its own state, "
+          + "entered by a double click"),
     ]
   }
 }
@@ -624,5 +640,53 @@ extension TextPage {
     Math("\\sum_{k=1}^n \\unknown k")
     Math("α ≤ β → ∞, x ∈ ℝ, −1, x \\in V, a_1 \\ldots a_n")
     Math("\\text{中文}")
+  }
+}
+
+// MARK: - Doc
+
+extension TextPage {
+  /// The plan omp 19.4.1's plan review sends as the `text` of its `doc`.
+  private static let plan =
+    "\n## Add greet\n\nWrite `greet(name)` in greet.py.\n\n## Test it\n\nAdd test_greet.py.\n"
+
+  /// The section `doc`: the plan of omp's plan review, editable and open to comments.
+  @ViewBuilder
+  private static func doc() -> some View {
+    Doc(plan).edit().comment()
+  }
+
+  /// The section `doc read-only`: the plan without `edit` or `comment`, which only reads and
+  /// scrolls.
+  @ViewBuilder
+  private static func docReadOnly() -> some View {
+    Doc(plan)
+  }
+
+  /// The section `doc comments`: the plan with a comment on each of two quotes, one placed
+  /// by its offset and one left to its first occurrence.
+  @ViewBuilder
+  private static func docComments() -> some View {
+    Doc(plan)
+      .edit()
+      .comment()
+      .comments([
+        DocMarginComment(
+          id: "c1", quote: "greet(name)", at: 22,
+          note: "Rename it hello(name); the spec says hello."),
+        DocMarginComment(id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
+      ])
+  }
+
+  /// The section `doc jump`: the plan scrolled so its second heading sits at the top.
+  @ViewBuilder
+  private static func docJump() -> some View {
+    Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
+  }
+
+  /// The section `doc empty`: a document with no source, editable.
+  @ViewBuilder
+  private static func docEmpty() -> some View {
+    Doc().edit()
   }
 }
