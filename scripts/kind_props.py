@@ -13,9 +13,11 @@ Types building one kind merge their props. Calls on a value record's `fields` an
 kind props.
 
 For each kind it prints the props the SDK writes that the page's `props:` lacks, and the
-props the page lists that the SDK does not write and the `leftOut` table of the
-`Prop coverage` test does not name: those are the props that come from the reference's
-sample data, which stay by hand. With `--check` it exits 1 when it printed anything.
+props the page lists that the SDK does not write: those are the props that come from the
+reference's sample data, which stay by hand. A listed prop is not printed when the
+`leftOut` table of the `Prop coverage` test names it, or when it is a common prop the
+samples set on every kind that `CommonProps` holds. With `--check` it exits 1 when it
+printed anything.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kinds  # noqa: E402
 
 LEFT_OUT = kinds.ROOT / "Tests/TesseraWidgetsTests/Kinds/PropCoverageTests.swift"
+SUPPORT = kinds.ROOT / "Tests/TesseraWidgetsTests/Kinds/KindTestSupport.swift"
 
 DECL_RE = re.compile(
     r"^(?:public |private |internal |fileprivate )*"
@@ -40,6 +43,8 @@ ASSIGN_RE = re.compile(r'\bprops\["(\w+)"\]\s*=(?!=)')
 
 KIND_RE = re.compile(r'AnyElement\(\s*kind:\s*(?:"(\w+)"|\.(\w+))')
 KEY_RE = re.compile(r'"(\w+)":\s*(?:"|\w)')
+TAKES_RE = re.compile(r"everyKindTakes: Set<String> = Set\(\[(.*?)\]\)", re.DOTALL)
+TABLE_PROP_RE = re.compile(r'TableProp\(\s*"([\w.]+)"')
 
 
 def kind_files(sdk: Path) -> list[Path]:
@@ -91,17 +96,33 @@ def left_out(path: Path) -> dict[str, set[str]]:
     return named
 
 
+def held_common(coverage: Path, support: Path) -> set[str]:
+    """The common props the samples set on every kind that `CommonProps` holds.
+
+    They are the names of the test's `everyKindTakes` that `commonPropsTable` has a row
+    for; a page lists them with no builder writing them and no `leftOut` entry.
+    """
+    takes = TAKES_RE.search(coverage.read_text(encoding="utf-8"))
+    text = support.read_text(encoding="utf-8")
+    if not takes or "let commonPropsTable" not in text:
+        return set()
+    start = text.index("let commonPropsTable")
+    table = text[start : text.index("\n]\n", start)]
+    return set(re.findall(r'"(\w+)"', takes.group(1))) & set(TABLE_PROP_RE.findall(table))
+
+
 def differences(
     pages: dict[str, list[str]],
     written: dict[str, set[str]],
     named: dict[str, set[str]],
+    held: set[str],
 ) -> list[str]:
     """One line for each kind with a prop the SDK writes and its page lacks, or the reverse."""
     lines: list[str] = []
     for wire, listed in sorted(pages.items()):
         sdk = written.get(wire, set())
         lacking = sorted(sdk - set(listed))
-        unwritten = sorted(set(listed) - sdk - named.get(wire, set()))
+        unwritten = sorted(set(listed) - sdk - named.get(wire, set()) - held)
         if lacking:
             lines.append(f"{wire}: the SDK writes {', '.join(lacking)}; the page does not list it")
         if unwritten:
@@ -133,7 +154,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     found = differences(
-        load_pages(kinds.KINDS), sdk_props(arguments.sdk), left_out(LEFT_OUT)
+        load_pages(kinds.KINDS),
+        sdk_props(arguments.sdk),
+        left_out(LEFT_OUT),
+        held_common(LEFT_OUT, SUPPORT),
     )
     for line in found:
         print(line)

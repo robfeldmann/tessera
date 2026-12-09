@@ -57,6 +57,31 @@ LEFT_OUT = textwrap.dedent(
     """
 )
 
+COMMON = textwrap.dedent(
+    """\
+    let commonPropsTable: [TableProp] = [
+      TableProp("role", "role", .string),
+      TableProp(
+        "hidden", "hidden", .bool),
+      TableProp("min.w", "minWidth", .record),
+    ]
+
+    let commonPropsElsewhere: [String: String] = [
+      "hovercard": "left out",
+    ]
+    """
+)
+
+TAKES = textwrap.dedent(
+    """\
+      private static let everyKindTakes: Set<String> = Set(["actions", "hidden", "hovercard"])
+        .intersection(commonPropsTable.flatMap(\\.references))
+
+    private let leftOut: [String: [String: String]] = [
+    ]
+    """
+)
+
 
 def page(wire: str, swift: str, props: list[str]) -> str:
     items = "".join(f"- {prop}\n" for prop in props) or "props: []\n"
@@ -77,11 +102,14 @@ class KindPropsTests(unittest.TestCase):
         self.pages.mkdir()
         self.left_out = root / "PropCoverageTests.swift"
         self.left_out.write_text(LEFT_OUT, encoding="utf-8")
+        self.support = root / "KindTestSupport.swift"
+        self.support.write_text(COMMON, encoding="utf-8")
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
         self.write("spacer", "SpacerView", ["edge", "note", "size"])
         for patcher in (
             mock.patch.object(kind_props.kinds, "KINDS", self.pages),
             mock.patch.object(kind_props, "LEFT_OUT", self.left_out),
+            mock.patch.object(kind_props, "SUPPORT", self.support),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -127,6 +155,16 @@ class KindPropsTests(unittest.TestCase):
         code, out = self.run_main("--check")
         self.assertEqual(code, 1)
         self.assertIn("col: the page lists hidden; the SDK does not write it", out)
+
+    def test_a_common_prop_every_kind_takes_passes_only_when_common_props_holds_it(
+        self,
+    ) -> None:
+        self.left_out.write_text(TAKES, encoding="utf-8")
+        self.write("col", "Col", ["attrs", "gap", "hidden", "hovercard", "wrap"])
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("col: the page lists hovercard; the SDK does not write it", out)
+        self.assertNotIn("hidden", out)
 
     def test_a_leftout_entry_names_its_prop_whatever_its_value(self) -> None:
         named = kind_props.left_out(self.left_out)
