@@ -5,8 +5,7 @@ Each page in docs/design/kinds/ is one view kind. Its frontmatter is the record:
 kind's name in the TSP reference, which is also the file name), `swift` (the Swift type),
 `page` (the reference page, or for `doc` the page of its siblings), `group`, `milestone`, `cells`
 (fallback, stand-in, or drawn), `described`, and the catalog's `status`. The page lists every kind
-in reference-page order and
-counts them by milestone and by `cells`, so "which kinds are still boxes" has one answer.
+in reference-page order and counts them by milestone and by `cells`, so "which kinds are still boxes" has one answer.
 Editing the page by hand is pointless because the quality gate compares it with this
 rendering. The rendering is run through `iwe normalize -k design/kinds` (in a scratch copy of
 `docs/`) so the page is already in the form the docs workspace keeps; `iwe` comes from PATH,
