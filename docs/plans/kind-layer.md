@@ -22,9 +22,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
 
 ## Progress
 
-Milestones 0 to 6 are tracked as the issues in this plan's frontmatter, on the Ompanion Universe project board.
-
-- [ ] 0 Every kind on screen
+- [ ] 0 Every kind on screen (robfeldmann/tessera#94)
   - [ ] 0.1 Text that truncates and takes styled spans
   - [ ] 0.2 Stacks share space fairly
   - [ ] 0.3 `Flex` wraps, aligns, and keeps its weights
@@ -40,7 +38,7 @@ Milestones 0 to 6 are tracked as the issues in this plan's frontmatter, on the O
   - [ ] 0.13 The emitter
   - [ ] 0.14 The wire decoder and the replay bench
   - [ ] 0.15 Review of milestone 0
-- [ ] 1 A status page
+- [ ] 1 A status page (robfeldmann/tessera#95)
   - [ ] 1.1 Drawing sheet for the status page
   - [ ] 1.2 Styles, tones, and roles
   - [ ] 1.3 Wrapping
@@ -49,34 +47,34 @@ Milestones 0 to 6 are tracked as the issues in this plan's frontmatter, on the O
   - [ ] 1.6 Pictures, `conform`, and the gallery
   - [ ] 1.7 The 19 kinds of the status page
   - [ ] 1.8 The status page demo and its review
-- [ ] 2 A dashboard you drive
+- [ ] 2 A dashboard you drive (robfeldmann/tessera#96)
   - [ ] 2.1 Drawing sheet for the dashboard
   - [ ] 2.2 Focus and key routing
   - [ ] 2.3 Mouse and hit testing
   - [ ] 2.4 Column sizing
   - [ ] 2.5 The 11 kinds of the dashboard
   - [ ] 2.6 The dashboard demo and its review
-- [ ] 3 A settings form
+- [ ] 3 A settings form (robfeldmann/tessera#97)
   - [ ] 3.1 Drawing sheet for the form
   - [ ] 3.2 The text editing model
   - [ ] 3.3 A layer above the page
   - [ ] 3.4 The 13 kinds of the form
   - [ ] 3.5 The settings form demo and its review
-- [ ] 4 A live log
+- [ ] 4 A live log (robfeldmann/tessera#98)
   - [ ] 4.1 Drawing sheet for the log
   - [ ] 4.2 Interactive scrolling
   - [ ] 4.3 The split's divider
   - [ ] 4.4 The clock and the tick requirement
   - [ ] 4.5 The 10 kinds of the log
   - [ ] 4.6 The live log demo and its review
-- [ ] 5 A conversation
+- [ ] 5 A conversation (robfeldmann/tessera#99)
   - [ ] 5.1 Drawing sheet for the conversation
   - [ ] 5.2 Documents
   - [ ] 5.3 Images and the stand-ins
   - [ ] 5.4 The work kinds
   - [ ] 5.5 The omp bench
   - [ ] 5.6 The conversation demo and its review
-- [ ] 6 The intro app, twice
+- [ ] 6 The intro app, twice (robfeldmann/tessera#100)
   - [ ] 6.1 Live inspection
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
