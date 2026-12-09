@@ -118,28 +118,29 @@ extension KindDecoders {
 
 extension KindDecoders {
   /// The data of a `chart`, which the wire spells as its `kind` and the `series` or `cells`
-  /// that kind draws.
+  /// that kind draws; the other is left unread, so a recording that sends both is
+  /// reported for it.
   @MainActor
   fileprivate static func chartData(_ r: NodeReader) -> ChartData? {
     let kind: String? = r.take("kind")
-    let series = r.raw("series")
-    let cells = r.raw("cells")
     guard let kind else {
       r.report(prop: "kind", .badValue("a chart has no `kind`"))
       return nil
     }
+    let dataProp = kind == "heatmap" ? "cells" : "series"
+    let data = r.raw(dataProp)
     do {
       switch kind {
       case "heatmap":
-        return .heatmap(try [[Double?]](wire: cells ?? .array([])))
+        return .heatmap(try [[Double?]](wire: data ?? .array([])))
       case "bars":
-        return .bars(try [ChartBar](wire: series ?? .array([])))
+        return .bars(try [ChartBar](wire: data ?? .array([])))
       case "spark":
-        return .spark(try [ChartBar](wire: series ?? .array([])))
+        return .spark(try [ChartBar](wire: data ?? .array([])))
       case "donut":
-        return .donut(try [ChartSegment](wire: series ?? .array([])))
+        return .donut(try [ChartSegment](wire: data ?? .array([])))
       case "line", "area":
-        let wire = series ?? .array([])
+        let wire = data ?? .array([])
         var several = false
         if case .array(let items) = wire, case .object(let fields)? = items.first {
           several = fields["values"] != nil
@@ -158,7 +159,7 @@ extension KindDecoders {
         return nil
       }
     } catch {
-      r.report(prop: series == nil ? "cells" : "series", .badValue(error.detail))
+      r.report(prop: dataProp, .badValue(error.detail))
       return nil
     }
   }

@@ -217,6 +217,33 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `a chart reads the prop its kind draws and reports the other`() throws {
+    let recording = try Recording(
+      name: "charts",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,"#
+          + #"{"id":"main","k":"col","c":["#
+          + #"{"id":"main/heat","k":"chart","p":{"kind":"heatmap","cells":[[1,2],[3,null]],"#
+          + #""series":[{"label":"a","value":1}]}},"#
+          + #"{"id":"main/bad","k":"chart","p":{"kind":"heatmap","cells":"none","#
+          + #""series":[1]}}]}]]}}"#,
+      ])
+
+    assertInlineSnapshot(
+      of: Replay.findings(of: recording).all.map(\.description), as: .customDump
+    ) {
+      """
+      [
+        [0]: "kind `chart`, prop `series` is not taken (node `main/heat`)",
+        [1]: #"kind `chart`, prop `cells`: expected a list, got "none" (node `main/bad`)"#,
+        [2]: "kind `chart`, prop `series` is not taken (node `main/bad`)"
+      ]
+      """
+    }
+  }
+
+  @Test
   func `only an unknown kind the list names is reported rather than failed`()
     throws
   {
