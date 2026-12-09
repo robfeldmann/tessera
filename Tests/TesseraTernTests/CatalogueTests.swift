@@ -289,9 +289,9 @@ struct LoweringRuleTests {
     }
   }
 
-  /// A table several props share counts as used for all of them when any one of them uses a
-  /// rule, so that a prop that cannot take a spelling does not fail the test; a spelling one
-  /// of those props lacks goes unnoticed.
+  /// A rule counts as used when any prop uses an identical one, so that a prop that cannot
+  /// take a spelling of a table it shares does not fail the test; a rule identical to
+  /// another's that its own prop cannot reach goes unnoticed.
   @Test
   func `every rule of every lowering table is used by some state`() {
     let usage = ShapeUsage()
