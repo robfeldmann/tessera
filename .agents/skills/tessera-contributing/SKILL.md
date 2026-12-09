@@ -21,6 +21,7 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | `mise run dev:check NAME [SIZE]` | `tessera check NAME [SIZE]` | Run every invariant rule over one demo at a size, with no input. |
 | `mise run dev:replay FILE --app NAME` | `tessera replay FILE --app NAME` | Run a recorded trace again against a demo and report what differs. |
 | `mise run dev:help [COMMAND]` | `tessera help [COMMAND]` | Print the commands, or one command's usage. |
+| `mise run tern:record [DIR]` | none (a `swift test` run of `TernRecordingTests`) | Record each catalogue page over a scripted Tern session: `NAME.raw` beside `NAME.jsonl` in `DIR`, `.build/tern-recordings` when omitted. |
 
 `mise run dev:*` builds the `tessera` executable once, quietly (`swift build --quiet --package-path Examples --product tessera`), and runs the binary it built, so a build that succeeds prints nothing and one that fails still prints its errors; the binary keeps the task's terminal, and `--json` and `--pretty` go through to it. It is the product of `Examples/Sources/TesseraDev`, whose registry is `Demos.registry()` from `Examples/Sources/DemoSupport`, so the apps it lists are Tessera's demos.
 
@@ -33,6 +34,10 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 ## Run a demo
 
 `mise run dev:launch counter` opens the counter in your terminal. Each demo quits on `q`, matched by `isQuitKey` in `Examples/Sources/DemoSupport`. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
+
+## Replay a recording
+
+The replay bench shows what a program said to a terminal as the kind views of Tessera. `TESSERA_RECORDINGS=DIR` names a folder of `.jsonl` recordings, and `Demos.registry()` registers each one that has a step as the app `replay/NAME`, at the width of the terminal it was recorded against and the height its last shown surface measures to at that width. Every `dev:*` task that takes an app name then takes it: `TESSERA_RECORDINGS=.build/tern-recordings mise run dev:shot replay/tessera-kinds-text`, `dev:tree`, `dev:check`, and `dev:apps` to list them. A folder or recording that cannot be read is named on standard error and nothing is registered; with the variable unset the registry holds the demos alone. `mise run tern:record` writes the folder to start from. The code is `Examples/Sources/ReplayBench` (reading a recording, decoding its nodes) and `Examples/Sources/DemoSupport/ReplayApp.swift`; it is not the trace `dev:replay` runs again, which is a `tessera` trace of a session. [Developer tooling](../../../docs/architecture/developer-tooling.md) lists it among the tools.
 
 ## The scenario corpus
 
