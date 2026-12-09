@@ -99,14 +99,15 @@ Add test_greet.py.                            ▎ Cover an empty name.
 Callouts (72x7, 0-based):
 1. r0 c0-c8, r4 c0-c6  Heading level 2 -- Text, `accent` bold; content, wraps
 2. r2 c6-c16           Commented quote "greet(name)" -- Text, `warning` on `surface` as inline code, underlined; content, wraps
-3. r2-r3 c46-c69       Margin comment, the first -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
-4. r6 c46-c67          Margin comment, the second -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
-5. r0-r6 c46-c71       Margin -- 26 cells at the trailing edge, held only while the document has comments; chrome
-6. r0-r6 c0-c45        Body text -- Text blocks, `primary`, leading-aligned; content, wraps at 46 cells
-7. r1, r3, r5          Block spacing -- one blank row between blocks
+3. r6 c4-c16           Commented quote "test_greet.py" -- Text, `primary`, underlined; content, wraps
+4. r2-r3 c46-c69       Margin comment, the first -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
+5. r6 c46-c67          Margin comment, the second -- rail and note, Text, rail `accent`, note `secondary`; content, wraps at 24 cells
+6. r0-r6 c46-c71       Margin -- 26 cells at the trailing edge, held only while the document has comments; chrome
+7. r0-r6 c0-c45        Body text -- Text blocks, `primary`, leading-aligned; content, wraps at 46 cells
+8. r1, r3, r5          Block spacing -- one blank row between blocks
 ```
 
-Styled grid for the same document. The commented quote keeps the inline code roles; the quote's underline is the only mark the margin adds to the body.
+Styled grid for the same document. A commented quote keeps the roles it has, and its underline is the only mark the margin adds to the body: the first quote keeps the inline code roles, the second is plain text.
 
 ```text
 ── chars ──
@@ -124,7 +125,7 @@ BBBBBBCCCCCCCCCCCBBBBBBBBBBBBB................D.EEEEEEEEEEEEEEEEEEEEEE
 ..............................................D.EEEEEEEEEEEEEEEEEEEE
 AAAAAAA
 
-BBBBBBBBBBBBBBBBBB............................D.EEEEEEEEEEEEEEEEEEEE
+BBBBFFFFFFFFFFFFFB............................D.EEEEEEEEEEEEEEEEEEEE
 ── legend ──
 .  default
 A  fg=accent bold
@@ -132,6 +133,7 @@ B  fg=primary
 C  fg=warning bg=surface underline
 D  fg=accent
 E  fg=secondary
+F  fg=primary underline
 ```
 
 ## States
@@ -157,9 +159,10 @@ Add test_greet.py.
 Callouts (40x10, 0-based):
 1. r0 c0-c8, r6 c0-c6   Heading level 2 -- Text, `accent` bold; content, wraps
 2. r2 c6-c16            Commented quote "greet(name)" -- Text, `warning` on `surface`, underlined; content, wraps
-3. r3-r4 c0-c37         Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
-4. r9 c0-c21            Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
-5. r2, r8               Body text -- Text, `primary`; content, wraps at 40 cells
+3. r8 c4-c16            Commented quote "test_greet.py" -- Text, `primary`, underlined; content, wraps
+4. r3-r4 c0-c37         Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
+5. r9 c0-c21            Margin comment, folded under its block -- rail and note, Text, rail `accent`, note `secondary`; content, wraps
+6. r2, r8               Body text -- Text, `primary`; content, wraps at 40 cells
 ```
 
 ### Minimum
@@ -245,7 +248,7 @@ Add test_greet.py.
 
 ```text
 Callouts (72x7, 0-based):
-1. r0-r6    Source rows -- Text, `primary`, the Markdown markers in `secondary`; content, wraps at the readable width
+1. r0-r6    Source rows -- Text, `primary` throughout, the Markdown markers (`##` and the backticks) in `secondary`; headings and inline code take no role of their own while editing; content, wraps at the readable width
 2. r6 c18   Caret -- one cell, reverse video
 ```
 
@@ -259,16 +262,15 @@ Write `greet(name)` in greet.py.
 
 Add test_greet.py.
 ── style ──
-II.AAAAAAAAA
+II.BBBBBBBBB
 
 BBBBBBIBBBBBBBBBBBIBBBBBBBBBBBBB
 
-II.AAAAAAA
+II.BBBBBBB
 
 BBBBBBBBBBBBBBBBBBK
 ── legend ──
 .  default
-A  fg=accent bold
 B  fg=primary
 I  fg=secondary
 K  reverse
@@ -282,22 +284,23 @@ A document with no source is empty. Without `edit` it measures no rows and draws
 
 Schema: [README](../../design.md#state-model-table).
 
-| State           | Owner     | Type                  | Reset or clamp rule                                                                                                                             |
-| --------------- | --------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| source          | Binding   | `String?`             | app-owned display data; a source equal to the current one changes nothing, any other replaces it and ends the edit in flight                    |
-| edit            | Binding   | `Bool`                | app-owned; turning it off while editing is set ends editing                                                                                     |
-| comment         | Binding   | `Bool`                | app-owned; turning it off closes the bubble and any note that is open                                                                           |
-| comments        | Binding   | `[DocMarginComment]`  | app-owned; a comment whose quote is nowhere in the source is not drawn, and the document never invents a comment                                |
-| jump            | Binding   | `DocHeadingJump?`     | app-owned; a new `n` scrolls to the heading, the `n` already handled does not; a heading number outside the document scrolls nothing            |
-| editing         | NodeState | `Bool`                | set by a double click when `edit` is set, cleared by Esc, a press outside or `edit` off; losing it loses no data, the app has the last `change` |
-| draft source    | NodeState | `String`              | the source as edited; starts as source and is sent as `change`; losing it loses at most the typing since the last `change`                      |
-| selection       | NodeState | `Range<Int>` (UTF-16) | clamps to the source's length on every update; emptied by a new source                                                                          |
-| note            | NodeState | `String?`             | the note being written for a quote or an existing comment; closed when `comment` turns off or the source changes                                |
-| scroll offset   | NodeState | `Int`                 | clamps to content bounds on every update                                                                                                        |
-| last jump       | NodeState | `Int?`                | the `n` of the last `jump` scrolled to; not reset by an update                                                                                  |
-| comment bubble  | derived   | visible or hidden     | visible while `comment` is set, editing is clear, and the selection is non-empty and has held still; recomputed each pass                       |
-| margin          | derived   | 26 or 0 cells         | 26 while `comments` holds a comment the source quotes and the proposal is 64 cells or more or nil; recomputed each layout pass                  |
-| rendered layout | derived   | blocks, rows, offsets | recomputed each layout pass from the source and the width; never stored                                                                         |
+| State           | Owner     | Type                  | Reset or clamp rule                                                                                                                               |
+| --------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| source          | Binding   | `String?`             | app-owned display data; a source equal to the current one changes nothing, any other replaces it and ends the edit in flight                      |
+| edit            | Binding   | `Bool`                | app-owned; turning it off while editing is set ends editing                                                                                       |
+| comment         | Binding   | `Bool`                | app-owned; turning it off closes the bubble and any note that is open                                                                             |
+| comments        | Binding   | `[DocMarginComment]`  | app-owned; a comment whose quote is nowhere in the source is not drawn, and the document never invents a comment                                  |
+| jump            | Binding   | `DocHeadingJump?`     | app-owned; a new `n` scrolls to the heading, the `n` already handled does not; a heading number outside the document scrolls nothing              |
+| editing         | NodeState | `Bool`                | set by a double click when `edit` is set, cleared by Esc, a press outside or `edit` off; losing it loses no data, the app has the last `change`   |
+| caret           | NodeState | `Int` (UTF-16)        | an offset into the draft source, clamped to its length on every update; reset when editing starts                                                 |
+| draft source    | NodeState | `String`              | the source as edited; starts as source and is sent as `change`; losing it loses at most the typing since the last `change`                        |
+| selection       | NodeState | `Range<Int>` (UTF-16) | clamps to the source's length on every update; emptied by a new source                                                                            |
+| note            | NodeState | `String?`             | the note being written for a quote or an existing comment; closed when `comment` turns off or the source changes                                  |
+| scroll offset   | NodeState | `Int`                 | clamps to content bounds on every update                                                                                                          |
+| last jump       | NodeState | `Int?`                | the `n` of the last `jump` scrolled to; not reset by an update                                                                                    |
+| comment bubble  | derived   | visible or hidden     | visible while `comment` is set, editing is clear, and the selection is non-empty and has held still; recomputed each pass                         |
+| margin          | derived   | 26 or 0 cells         | 26 while `comments` holds a comment the source quotes, the proposal is 64 cells or more or nil, and editing is clear; recomputed each layout pass |
+| rendered layout | derived   | blocks, rows, offsets | recomputed each layout pass from the source and the width; never stored                                                                           |
 
 ## Events
 
@@ -314,20 +317,20 @@ A document answers four events, each with the handler its modifier sets; the lat
 
 Schema: [README](../../design.md#key-table). A document takes no keys until it is being edited or a note is open; it scrolls by wheel alone.
 
-| Key                  | Precondition                        | Effect                                                                               | Consumed |
-| -------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| Esc                  | editing and note is closed          | clears editing via NodeState; sends `change` with the draft source and `editing` off | yes      |
-| printable characters | editing and note is closed          | inserts into the draft source at the caret; `change` follows once typing pauses      | yes      |
-| Enter                | editing and note is closed          | inserts a line break into the draft source                                           | yes      |
-| Backspace            | editing and note is closed          | deletes the character before the caret from the draft source                         | yes      |
-| Delete               | editing and note is closed          | deletes the character after the caret from the draft source                          | yes      |
-| Left, Right          | editing and note is closed          | moves the caret one character                                                        | yes      |
-| Up, Down             | editing and note is closed          | moves the caret one row                                                              | yes      |
-| Home, End            | editing and note is closed          | moves the caret to the start or end of its row                                       | yes      |
-| printable characters | note is open                        | inserts into the note                                                                | yes      |
-| Enter                | note is open                        | sends `comment` with the note and closes the note via NodeState                      | yes      |
-| Esc                  | note is open                        | closes the note via NodeState without sending                                        | yes      |
-| any other key        | editing is clear and note is closed | none                                                                                 | no       |
+| Key                  | Precondition                        | Effect                                                                                                                     | Consumed |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Esc                  | editing and note is closed          | clears editing via NodeState; sends `change` with the draft source and `editing` off                                       | yes      |
+| printable characters | editing and note is closed          | inserts into the draft source at the caret and moves the caret after it via NodeState; `change` follows once typing pauses | yes      |
+| Enter                | editing and note is closed          | inserts a line break into the draft source at the caret and moves the caret past it via NodeState                          | yes      |
+| Backspace            | editing and note is closed          | deletes the character before the caret from the draft source and moves the caret back one via NodeState                    | yes      |
+| Delete               | editing and note is closed          | deletes the character after the caret from the draft source via NodeState; the caret stays                                 | yes      |
+| Left, Right          | editing and note is closed          | moves the caret one character via NodeState                                                                                | yes      |
+| Up, Down             | editing and note is closed          | moves the caret one row via NodeState                                                                                      | yes      |
+| Home, End            | editing and note is closed          | moves the caret to the start or end of its row via NodeState                                                               | yes      |
+| printable characters | note is open                        | inserts into the note                                                                                                      | yes      |
+| Enter                | note is open                        | sends `comment` with the note and closes the note via NodeState                                                            | yes      |
+| Esc                  | note is open                        | closes the note via NodeState without sending                                                                              | yes      |
+| any other key        | editing is clear and note is closed | none                                                                                                                       | no       |
 
 ## Mouse table
 
@@ -339,7 +342,7 @@ Schema: [README](../../design.md#mouse-table). Regions are named in the callouts
 | drag         | body text      | editing is clear                              | sets selection via NodeState                                                         | yes      |
 | click        | comment bubble | `comment` is set and selection is non-empty   | opens a note for the selection via NodeState                                         | yes      |
 | click        | margin comment | `comment` is set                              | opens that comment's note via NodeState                                              | yes      |
-| click        | source rows    | editing                                       | moves the caret via NodeState                                                        | yes      |
+| click        | source rows    | editing                                       | sets caret via NodeState                                                             | yes      |
 | drag         | source rows    | editing                                       | sets selection via NodeState                                                         | yes      |
 | click        | anywhere       | editing and the press is outside the document | clears editing via NodeState; sends `change` with the draft source and `editing` off | no       |
 | wheel-up     | body text      | scroll offset above 0                         | decrements scroll offset                                                             | yes      |
@@ -349,16 +352,16 @@ Schema: [README](../../design.md#mouse-table). Regions are named in the callouts
 
 Schema: [README](../../design.md#sizing-table). Prose blocks sit under the `.readableWidth()` maximum of [Md](md.md#sizing), 72 cells by default, and the margin sits beside the body, outside the cap. The body is the proposal less the 26-cell margin, when there is one. A document is a scrolling viewport: a fixed height shows that many rows and scrolls the rest, and a nil height proposes every row.
 
-| Proposal                           | Result | Rule                                                                                                       |
-| ---------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| nil x nil                          | 30x7   | A nil width does not wrap: the widest row, 30, and every row; this document has no comments, so no margin  |
-| nil x nil (comments)               | 56x7   | The widest row, 30, plus the 26-cell margin                                                                |
-| 30 x 7 (tight)                     | 30x7   | Nothing wraps and nothing scrolls                                                                          |
-| 72 x nil (comments)                | 72x7   | The body is 46 cells and the margin 26 (Anatomy)                                                           |
-| 100 x nil (over-maximum, comments) | 98x7   | The body is capped at the 72-cell readable width and does not fill the proposal; the margin is added to it |
-| 40 x nil (comments, Mobile)        | 40x10  | Below 64 columns no margin is held; each comment adds the rows its note wraps to under its block           |
-| 12 x nil (under-minimum)           | 12x11  | Width is the proposal; the paragraphs re-wrap and the last word breaks between graphemes (Minimum)         |
-| 72 x 3 (fixed height)              | 72x3   | Three rows are shown and the rest scroll; the height is the proposal                                       |
+| Proposal                           | Result | Rule                                                                                                                                                          |
+| ---------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nil x nil                          | 30x7   | A nil width proposes the 72-cell readable width to prose, as Md does: nothing wraps, the widest row is 30 and the height every row; no comments, so no margin |
+| nil x nil (comments)               | 56x7   | The widest row, 30, plus the 26-cell margin                                                                                                                   |
+| 30 x 7 (tight)                     | 30x7   | Nothing wraps and nothing scrolls                                                                                                                             |
+| 72 x nil (comments)                | 72x7   | The body is 46 cells and the margin 26 (Anatomy)                                                                                                              |
+| 100 x nil (over-maximum, comments) | 98x7   | The body is capped at the 72-cell readable width and does not fill the proposal; the margin is added to it                                                    |
+| 40 x nil (comments, Mobile)        | 40x10  | Below 64 columns no margin is held; each comment adds the rows its note wraps to under its block                                                              |
+| 12 x nil (under-minimum)           | 12x11  | Width is the proposal; the paragraphs re-wrap and the last word breaks between graphemes (Minimum)                                                            |
+| 72 x 3 (fixed height)              | 72x3   | Three rows are shown and the rest scroll; the height is the proposal                                                                                          |
 
 ## Environment
 
@@ -388,7 +391,7 @@ Schema: [README](../../design.md#requirements-list). The plain list holds the re
 
 - `doc draws its source as md draws it, with the margin at the trailing edge` (Anatomy callouts 1, 2, 6)
 - `doc draws each margin comment as a rail and a note starting on the row of its quote` (Anatomy callouts 3, 4)
-- `doc holds a margin of 26 cells only while it has a comment its source quotes` (state model: margin)
+- `doc holds a margin of 26 cells only while it has a comment its source quotes and editing is clear` (state model: margin)
 - `doc folds its margin comments under their blocks below 64 columns` (Mobile; sizing 40 x nil)
 - `doc breaks a word wider than its width between grapheme clusters` (Minimum; sizing 12 x nil)
 - `doc reports the widest row and every row for a nil proposal` (sizing nil x nil)
