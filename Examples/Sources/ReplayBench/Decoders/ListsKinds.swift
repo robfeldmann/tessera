@@ -130,7 +130,11 @@ extension KindDecoders {
         r.set(&v, "order", \.order)
         r.set(&v, "selected", \.selection)
         r.set(&v, "current", \.current)
-        r.set(&v, "hits", \.hits)
+        r.set(&v, "hits", as: [String: [PickerHit]].self, \.hits) { rows in
+          rows.sorted { $0.key < $1.key }.map {
+            PickerRowHits(id: $0.key, hits: $0.value)
+          }
+        }
         r.set(&v, "columns", \.columns)
         r.set(&v, "confirm", \.confirm)
         r.set(&v, "scopes", \.scopes)

@@ -379,7 +379,13 @@ extension ToolAsk: WireDecodable {
     try f.set(&v, "text", \.text)
     try f.set(&v, "allow", \.allow)
     try f.set(&v, "deny", \.deny)
-    try f.set(&v, "always", \.always)
+    if let always: WireValue = try f.optional("always") {
+      if case .bool(false) = always {
+        v.hidesAlways = true
+      } else {
+        v.always = try String(wire: always)
+      }
+    }
     try f.set(&v, "scopes", \.scopes)
     try f.set(&v, "scope", \.scope)
     try f.finish()

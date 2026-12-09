@@ -147,6 +147,7 @@ package.targets.append(contentsOf: [
     name: "DemoSupport",
     dependencies: [
       KindCatalogue,
+      ReplayBench,
       Tessera,
       TesseraHarness,
     ]

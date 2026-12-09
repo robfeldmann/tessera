@@ -1,3 +1,4 @@
+import Foundation
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -21,6 +22,8 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    ReplayApp.registerFromEnvironment(
+      ProcessInfo.processInfo.environment, into: &registry)
     return registry
   }
 

@@ -28,13 +28,14 @@ public struct Finding: Hashable, Sendable, CustomStringConvertible {
 
   public var description: String {
     let place = prop.map { "kind `\(kind)`, prop `\($0)`" } ?? "kind `\(kind)`"
+    let at = node.isEmpty ? "" : " (node `\(node)`)"
     switch problem {
-    case .unknownKind: return "unknown \(place) (node `\(node)`)"
-    case .propNotTaken: return "\(place) is not taken (node `\(node)`)"
-    case .badValue(let detail): return "\(place): \(detail) (node `\(node)`)"
+    case .unknownKind: return "unknown \(place)\(at)"
+    case .propNotTaken: return "\(place) is not taken\(at)"
+    case .badValue(let detail): return "\(place): \(detail)\(at)"
     case .partNotTaken(let part):
-      return "\(place) has \(part), which is not taken (node `\(node)`)"
-    case .badNode(let detail): return "\(place): \(detail) (node `\(node)`)"
+      return "\(place) has \(part), which is not taken\(at)"
+    case .badNode(let detail): return "\(place): \(detail)\(at)"
     }
   }
 

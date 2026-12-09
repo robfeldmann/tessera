@@ -137,7 +137,10 @@ extension KindDecoders {
       var v = Questions { content }
       r.set(&v, "items", \.items)
       r.set(&v, "step", \.step)
-      r.set(&v, "answers", \.answers)
+      r.set(&v, "answers", as: [String: QuestionAnswer].self, \.answers) { answers in
+        answers.sorted { $0.key < $1.key }
+          .map { QuestionResponse(question: $0.key, answer: $0.value) }
+      }
       r.set(&v, "variant", \.variant)
       r.set(&v, "hint", \.hint)
       r.set(&v, "submit", \.submit)

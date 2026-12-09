@@ -221,14 +221,6 @@ extension PickerOrder: WireDecodable {
   }
 }
 
-extension PickerRowHits: WireDecodable {
-  init(wire: WireValue) throws(WireFault) {
-    var f = try Fields(wire)
-    self.init(id: try f.required("id"), hits: try f.required("hits"))
-    try f.finish()
-  }
-}
-
 extension PickerScope: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
