@@ -34,11 +34,6 @@ public struct WireDecoder {
     Set(KindDecoders.all.map(\.wire))
   }
 
-  /// The wire names of the kinds a program sends that Tessera has no kind for, so the
-  /// registry does not hold them and a recording that sends one is reported rather than
-  /// failed. Tessera has a kind for every one the SDK builds, so the list is empty. Sorted.
-  public static let kindsWithoutTesseraKind: [String] = []
-
   /// What the decoder could not place, as it decodes.
   public let findings: Findings
 

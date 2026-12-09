@@ -325,7 +325,7 @@ struct RecordingFolderTests {
   }
 
   @Test(arguments: names)
-  func `every kind a recording sends is a kind the registry holds or the list names`(
+  func `every kind a recording sends is a kind the registry holds`(
     name: String
   ) throws {
     let findings = Replay.findings(of: try recording(named: name))
@@ -333,11 +333,6 @@ struct RecordingFolderTests {
     for kind in findings.kindsMissing {
       Issue.record(
         "recording `\(name)` sends the kind `\(kind)`, which the registry lacks")
-    }
-    for kind in findings.unknownKindsWithoutTesseraKind {
-      Issue.record(
-        "recording `\(name)` sends the kind `\(kind)`, which Tessera has no kind for",
-        severity: .warning)
     }
   }
 

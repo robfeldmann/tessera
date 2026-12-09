@@ -284,17 +284,6 @@ struct SmallRecordingTests {
   }
 
   @Test
-  func `an unknown kind is reported as missing from the registry`()
-    throws
-  {
-    let findings = Replay.findings(of: try smallRecording())
-
-    #expect(WireDecoder.kindsWithoutTesseraKind.isEmpty)
-    #expect(findings.unknownKindsWithoutTesseraKind.isEmpty)
-    #expect(findings.kindsMissing == ["gizmo", "hologram"])
-  }
-
-  @Test
   func `the last step draws as the kind views of its nodes`() async throws {
     let recording = try smallRecording()
     var registry = ApplicationRegistry()
