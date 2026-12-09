@@ -3,12 +3,12 @@ type: plan
 stage: active
 created: 2026-12-05
 order: 40
-description: Make `TesseraWidgets` a library of the 75 kinds of Tern's inventory, the reference's 74 and `doc`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+description: Make `TesseraWidgets` a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
 ---
 
 # Build the kind layer
 
-Goal: Tessera's 1.0 view layer is a library of the 75 kinds of Tern's inventory, the reference's 74 and `doc`, which the SDK builds outside the reference's pages, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 73 (the 75 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
+Goal: Tessera's 1.0 view layer is a library of the 76 kinds of Tern's inventory, the reference's 74, `doc` and `shell`, which the SDK builds outside the reference's pages, built on Tessera's own primitives. Each kind is one view with two outputs: a cell drawing composed from stacks, `Flex`, and text, and a neutral description (a role and its props) that an optional product sends as Tern Surface Protocol (TSP). When this is done, one app source runs in a plain terminal and in Tern or swift-tsp's viewer, every kind is drawn in cells or is a recorded stand-in, and the count of labelled fallback boxes, which starts at 74 (the 76 kinds less `row` and `col`, which draw), is 0. The owner sees the work as seven demo apps, one per milestone, each judged in one sitting.
 
 This plan carries out approach C of [the view-layer report](../research/view-layer-approaches.md) of 2026-12-05 ("A kind library on Tessera's primitives") as [its spike, "One page, two surfaces"](../research/spike-one-page-two-surfaces.md), qualified it. It replaces Slices 7 through 21 of [plan 036](phase-4-view-layer-and-developer-tooling.md), which ends at Slice 6.5 and keeps those slices' text as what was not done.
 
@@ -117,7 +117,7 @@ What runs in parallel. Inside milestone 0, slices 0.1 through 0.8 are independen
 
 ### 0 Every kind on screen
 
-The demo: the elements app, nine pages, one per reference page. In swift-tsp's offscreen render it looks finished, because the viewer draws the kinds; in a terminal every kind is a labelled box. The count of boxes, 73 of the 75 kinds (`row` and `col` draw), is the number each later milestone lowers. The first six slices are Tessera's own repairs and hold whatever the view layer becomes.
+The demo: the elements app, nine pages, one per reference page. In swift-tsp's offscreen render it looks finished, because the viewer draws the kinds; in a terminal every kind is a labelled box. The count of boxes, 74 of the 76 kinds (`row` and `col` draw), is the number each later milestone lowers. The first six slices are Tessera's own repairs and hold whatever the view layer becomes.
 
 #### 0.1 Text that truncates and takes styled spans
 
@@ -149,7 +149,7 @@ Delivers: a new page, `docs/spec/phase-4/the-kind-layer.md`, stating Contract 1 
 
 #### 0.8 Kind pages, their schema, and the design guide
 
-Delivers: Contract 10. A schema for `docs/design/kinds/**`, 75 pages with their frontmatter, `scripts/kinds.py` rendering `docs/design/kinds.md` (the kind table, and counts by milestone and by `cells`) with `--check` in `mise run quality:lint` and tests beside `scripts/test_plans.py`, and the `iwe find` queries that answer "which kinds are still boxes" in the `design-catalog` skill. Each widget page whose component is now a kind is moved with `git mv` to its kind's page, keeping its wireframes and requirement tables where they still apply; a moved page's status drops to `wireframed`, because the kind's props are the reference's and not the widget's, and its milestone's sheet makes it `ready` again. The primitive pages stay as they are, and the pages for `Stepper`, `MultiPicker`, and `NavigationSplitView` stay and say they are after 1.0. `docs/design/guide.md` is Tessera's design guide: the TSP guide's rules less "open in sans" and the two densities, in Tessera's own words (a page, not a pile of cards; colour carries meaning only; one primary action; four states for every view; keys are the app's and visible). `docs/design/tokens.md` maps the tones onto its roles (`muted` is secondary; `pending` and `user` are new). Verify: `iwe schema validate`; `python3 scripts/kinds.py --check`; the 74 `wire` names equal the reference index's; `mise run quality:wireframes`. Depends on: nothing; 0.11's test later ties the pages to the code. (engineer, with page stubs as task work)
+Delivers: Contract 10. A schema for `docs/design/kinds/**`, 76 pages with their frontmatter, `scripts/kinds.py` rendering `docs/design/kinds.md` (the kind table, and counts by milestone and by `cells`) with `--check` in `mise run quality:lint` and tests beside `scripts/test_plans.py`, and the `iwe find` queries that answer "which kinds are still boxes" in the `design-catalog` skill. Each widget page whose component is now a kind is moved with `git mv` to its kind's page, keeping its wireframes and requirement tables where they still apply; a moved page's status drops to `wireframed`, because the kind's props are the reference's and not the widget's, and its milestone's sheet makes it `ready` again. The primitive pages stay as they are, and the pages for `Stepper`, `MultiPicker`, and `NavigationSplitView` stay and say they are after 1.0. `docs/design/guide.md` is Tessera's design guide: the TSP guide's rules less "open in sans" and the two densities, in Tessera's own words (a page, not a pile of cards; colour carries meaning only; one primary action; four states for every view; keys are the app's and visible). `docs/design/tokens.md` maps the tones onto its roles (`muted` is secondary; `pending` and `user` are new). Verify: `iwe schema validate`; `python3 scripts/kinds.py --check`; the 74 `wire` names equal the reference index's; `mise run quality:wireframes`. Depends on: nothing; 0.11's test later ties the pages to the code. (engineer, with page stubs as task work)
 
 #### 0.9 The description, its slots, and the walk
 
@@ -161,7 +161,7 @@ Delivers: Contract 5 as far as it can exist before focus: the described event ty
 
 #### 0.11 Kind shells, the fallback box, and the counts
 
-Delivers: Contract 6, 7, and 12. All 75 kinds as views with their props and slots, each describing itself and drawing the fallback box; the fallback count test per page; and the test that holds each kind page's `cells` and `described` equal to the code. The contract agent writes the `Layout` page's kinds as the pattern, then the other eight pages fan out, one agent per page. Whether the shells are generated from a table is the lead's call. Verify: the count test reads 73, every kind but `row` and `col`; every kind's description lists the props its reference page lists, checked by a per-page table test. Depends on: 0.8, 0.9. (senior for the pattern, engineer per page)
+Delivers: Contract 6, 7, and 12. All 76 kinds as views with their props and slots, each describing itself and drawing the fallback box; the fallback count test per page; and the test that holds each kind page's `cells` and `described` equal to the code. The contract agent writes the `Layout` page's kinds as the pattern, then the other eight pages fan out, one agent per page. Whether the shells are generated from a table is the lead's call. Verify: the count test reads 74, every kind but `row` and `col`; every kind's description lists the props its reference page lists, checked by a per-page table test. Depends on: 0.8, 0.9. (senior for the pattern, engineer per page)
 
 #### 0.12 The catalogue of states, the golden matrix, and the elements app
 
@@ -177,7 +177,7 @@ Delivers: tooling in `Examples/`, not public API: a wire node becomes the matchi
 
 #### 0.15 Review of milestone 0
 
-The bundle, with the fallback count at 73 of the 75 kinds, the list of new `public` names, and the kind table rendered from the pages. An agent cannot prove that the page "The kind layer" says what the owner means, or that the elements app looks finished in the live viewer.
+The bundle, with the fallback count at 74 of the 76 kinds, the list of new `public` names, and the kind table rendered from the pages. An agent cannot prove that the page "The kind layer" says what the owner means, or that the elements app looks finished in the live viewer.
 
 ### 1 A status page
 

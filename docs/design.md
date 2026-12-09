@@ -6,7 +6,7 @@ description: 'The design catalog: tokens, the design guide, one page per view ki
 
 # Tessera design catalog
 
-This directory is the design catalog for Tessera's view-layer components: the view kinds of the reference and `doc` (Card, Table, Tabs, ...), the low-level primitives (Text, Divider, Border, ...), and the widgets (Callout, Form, ...) that Phase 4 of [the spec](spec.md) builds. The spec stays the constitution — architecture, the controlled-widget rule, `NodeState` discipline, the layout protocol — while this catalog owns per-component detail: appearance, interaction tables, state models, and requirements. Never restate a spec rule here; link to it, for example [Slice 7](spec/phase-4/slice-07-catalog-integration.md).
+This directory is the design catalog for Tessera's view-layer components: the view kinds of the reference, `doc` and `shell` (Card, Table, Tabs, ...), the low-level primitives (Text, Divider, Border, ...), and the widgets (Callout, Form, ...) that Phase 4 of [the spec](spec.md) builds. The spec stays the constitution — architecture, the controlled-widget rule, `NodeState` discipline, the layout protocol — while this catalog owns per-component detail: appearance, interaction tables, state models, and requirements. Never restate a spec rule here; link to it, for example [Slice 7](spec/phase-4/slice-07-catalog-integration.md).
 
 The catalog's core trick: a terminal UI's medium is a character grid, so a wireframe drawn at exact dimensions is simultaneously the full-fidelity design and a candidate golden fixture for the [snapshot harness](spec/phase-2/slice-01-the-snapshot-harness.md). Everything below exists to keep wireframes fixture-grade and behavior tables test-grade.
 
@@ -20,7 +20,7 @@ design/
   tokens.md         shared visual vocabulary: viewports, borders, selection, ...
   translation-key.md  frozen record of how plan 032 mapped omp2 concepts onto Tessera
   inbox.md          append-only inspiration capture
-  kinds/            one page per view kind of the reference, and `doc`
+  kinds/            one page per view kind of the reference, `doc` and `shell`
   templates/        starting points for new docs
     primitive.md
     widget.md
