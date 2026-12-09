@@ -2,13 +2,26 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension KindDecoders {
+  /// Sets the justification of a row or a column; `start`, where the children begin, is what
+  /// the kinds do when none is set.
+  @MainActor
+  private static func justify<V>(
+    _ r: NodeReader, _ view: inout V, _ keyPath: WritableKeyPath<V, Justification?>
+  ) {
+    if case .string("start")? = r.node.props["justify"] {
+      _ = r.raw("justify")
+    } else {
+      r.set(&view, "justify", keyPath)
+    }
+  }
+
   static func col() -> KindDecoder {
     KindDecoder("col") { r in
       let content = r.content
       var v = Col { content }
       r.set(&v, "gap", \.spacing)
       r.set(&v, "align", \.alignment)
-      r.set(&v, "justify", \.justification)
+      justify(r, &v, \.justification)
       r.set(&v, "wrap", \.wraps)
       return AnyView(v)
     }
@@ -20,7 +33,7 @@ extension KindDecoders {
       var v = Row { content }
       r.set(&v, "gap", \.spacing)
       r.set(&v, "align", \.alignment)
-      r.set(&v, "justify", \.justification)
+      justify(r, &v, \.justification)
       r.set(&v, "wrap", \.wraps)
       return AnyView(v)
     }
@@ -93,7 +106,14 @@ extension KindDecoders {
       r.set(&v, "variant", \.variant)
       r.set(&v, "dir", \.direction)
       r.set(&v, "sizes", \.sizes)
-      r.set(&v, "min", \.minimum)
+      // A record is the common `{w, h}` bound, which the reader lays over every kind.
+      var minIsRecord = false
+      if case .object? = r.node.props["min"] {
+        minIsRecord = true
+      }
+      if !minIsRecord {
+        r.set(&v, "min", \.minimum)
+      }
       r.set(&v, "h", \.height)
       r.set(&v, "active", \.activeHandle)
       return AnyView(v)

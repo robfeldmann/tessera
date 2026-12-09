@@ -200,6 +200,23 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func
+    `a split's min record is the common bound and a row justified at its start is plain`()
+    throws
+  {
+    let recording = try Recording(
+      name: "bounds",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,"#
+          + #"{"id":"main","k":"split","p":{"min":{"w":"30ch"}},"c":["#
+          + #"{"id":"main/row","k":"row","p":{"justify":"start"}}]}]]}}"#,
+      ])
+
+    #expect(Replay.findings(of: recording).all.isEmpty)
+  }
+
+  @Test
   func `only an unknown kind the list names is reported rather than failed`()
     throws
   {
