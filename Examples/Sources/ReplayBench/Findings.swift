@@ -60,6 +60,23 @@ public final class Findings {
     }
   }
 
+  /// The kinds the decoder met that the registry lacks and that Tessera has no kind for
+  /// (``WireDecoder/kindsWithoutTesseraKind``), sorted.
+  public var unknownKindsWithoutTesseraKind: [String] {
+    unknownKinds.filter { WireDecoder.kindsWithoutTesseraKind.contains($0) }
+  }
+
+  /// The kinds the decoder met that the registry lacks and that the list of kinds Tessera
+  /// has no kind for does not name, sorted: a kind the registry should hold, or a list that
+  /// is out of date.
+  public var kindsMissing: [String] {
+    unknownKinds.filter { !WireDecoder.kindsWithoutTesseraKind.contains($0) }
+  }
+
+  private var unknownKinds: [String] {
+    Set(all.filter { $0.problem == .unknownKind }.map(\.kind)).sorted()
+  }
+
   /// An empty collection.
   public init() {}
 

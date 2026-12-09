@@ -57,7 +57,7 @@ struct SmallRecordingTests {
     assertInlineSnapshot(of: recording.rejections, as: .customDump) {
       """
       [
-        [0]: "line 6, operation 2: no node `nope`"
+        [0]: "line 6, operation 3: no node `nope`"
       ]
       """
     }
@@ -99,8 +99,10 @@ struct SmallRecordingTests {
           [3]: "  main/card card",
           [4]: "    main/card/body text",
           [5]: "  main/badge badge",
-          [6]: "  main/mystery hologram",
-          [7]: "dock col"
+          [6]: "  main/run shell",
+          [7]: "    main/run/out text",
+          [8]: "  main/mystery hologram",
+          [9]: "dock col"
         ],
         [4]: [
           [0]: "main col",
@@ -109,7 +111,9 @@ struct SmallRecordingTests {
           [3]: "  main/card card",
           [4]: "    main/card/body text",
           [5]: "  main/badge badge",
-          [6]: "  main/mystery hologram"
+          [6]: "  main/run shell",
+          [7]: "    main/run/out text",
+          [8]: "  main/mystery hologram"
         ]
       ]
       """
@@ -152,10 +156,22 @@ struct SmallRecordingTests {
       """
       [
         [0]: "kind `badge`, prop `wobble` is not taken",
-        [1]: "unknown kind `hologram`"
+        [1]: "unknown kind `hologram`",
+        [2]: "unknown kind `shell`"
       ]
       """
     }
+  }
+
+  @Test
+  func `only an unknown kind the list names is reported rather than failed`()
+    throws
+  {
+    let findings = Replay.findings(of: try smallRecording())
+
+    #expect(WireDecoder.kindsWithoutTesseraKind == ["doc", "shell"])
+    #expect(findings.unknownKindsWithoutTesseraKind == ["shell"])
+    #expect(findings.kindsMissing == ["hologram"])
   }
 
   @Test
@@ -182,7 +198,13 @@ struct SmallRecordingTests {
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         ┌╌ badge ╌┐
         └╌╌╌╌╌╌╌╌╌┘
-        ╌ hologram · unknown kind ╌
+        ┌╌ shell ╌╌╌╌┐
+        ╎┌╌ text ╌┐  ╎
+        ╎╎ok      ╎  ╎
+        ╎└╌╌╌╌╌╌╌╌┘  ╎
+        └╌╌╌╌╌╌╌╌╌╌╌╌┘
+        ┌╌ hologram ╌╌╌╌┐
+        └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         """
       }
     }
