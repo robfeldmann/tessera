@@ -34,6 +34,9 @@ HUB_KEY = "design/kinds"
 PAGES = ("Layout", "Text", "Data", "Lists", "Motion", "Input", "Chrome", "Work", "El")
 CELLS = ("fallback", "stand-in", "drawn")
 STATUSES = ("sketch", "wireframed", "specified", "ready", "implemented")
+# A page whose `cells` is `drawn` has status `implemented`, except these two: they are drawn
+# from the reference's behaviour and not from a design on their pages, which stay sketches.
+DRAWN_WITHOUT_DESIGN = ("row", "col")
 MILESTONES = (1, 2, 3, 4, 5)
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 TITLE_RE = re.compile(r"^# (.+?)\s*$", re.MULTILINE)
@@ -150,6 +153,8 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
         status = scalar(fields, "status")
         if status not in STATUSES:
             problems.append(f"status must be one of {', '.join(STATUSES)}")
+        elif cells == "drawn" and status != "implemented" and wire not in DRAWN_WITHOUT_DESIGN:
+            problems.append("a kind whose cells are drawn must have status implemented")
         if problems:
             errors.extend(f"{name}: {problem}" for problem in problems)
             continue

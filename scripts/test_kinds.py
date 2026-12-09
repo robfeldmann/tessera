@@ -149,6 +149,41 @@ class KindsPageTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("milestone must be one of", err)
 
+    def test_a_drawn_kind_that_is_not_implemented_is_refused(self) -> None:
+        (self.pages / "badge.md").write_text(
+            PAGE.replace("wire: col", "wire: badge")
+            .replace("swift: Col", "swift: Badge")
+            .replace("cells: fallback", "cells: drawn"),
+            encoding="utf-8",
+        )
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("badge.md: a kind whose cells are drawn must have status implemented", err)
+
+    def test_a_drawn_kind_that_is_implemented_is_accepted(self) -> None:
+        (self.pages / "badge.md").write_text(
+            PAGE.replace("wire: col", "wire: badge")
+            .replace("swift: Col", "swift: Badge")
+            .replace("cells: fallback", "cells: drawn")
+            .replace("status: sketch", "status: implemented"),
+            encoding="utf-8",
+        )
+        self.run_main()
+        code, _, _ = self.run_main("--check")
+        self.assertEqual(code, 0)
+
+    def test_row_and_col_are_drawn_without_being_implemented(self) -> None:
+        self.edit_page("cells: fallback", "cells: drawn")
+        (self.pages / "row.md").write_text(
+            PAGE.replace("wire: col", "wire: row")
+            .replace("swift: Col", "swift: Row")
+            .replace("cells: fallback", "cells: drawn"),
+            encoding="utf-8",
+        )
+        self.run_main()
+        code, _, err = self.run_main("--check")
+        self.assertEqual((code, err), (0, ""))
+
     def test_an_unknown_cells_value_is_refused(self) -> None:
         self.edit_page("cells: fallback", "cells: box")
         code, _, err = self.run_main("--check")
