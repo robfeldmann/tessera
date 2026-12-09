@@ -71,7 +71,8 @@ extension KindLowering {
   /// How a picker's items are written: facts are their text or their number, a hit is a
   /// pair of offsets, and the help is the title.
   package static let pickerItemFields = [
-    "facts.*.number": "<number>", "facts.*.text": "<text>", "from": "[<from>, <to>]",
+    "facts.*.number": "<number|whole>", "facts.*.text": "<text>",
+    "from": "[<from>, <to>]",
     "help": "title",
   ]
 

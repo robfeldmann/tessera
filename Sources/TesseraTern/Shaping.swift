@@ -1,3 +1,4 @@
+import Synchronization
 import TernWire
 import TesseraCore
 
@@ -23,13 +24,27 @@ import TesseraCore
 /// the name. An array has `null` for a field the record lacks, and an object has no entry
 /// for it. An object of a single entry whose key is a `<name>` is an entry of the one
 /// object a list of such records is written as.
+///
+/// A whole number is written as an integer where its rule is `wire|whole` or its template's
+/// name is `<name|whole>`, as the SDK writes the numbers of a stepper and of a picker's
+/// facts; elsewhere a number is a fraction. A flag written as `wire=false` wins over a field
+/// of the same wire name.
 package struct Shape: Sendable {
   var names: [String: String]
   var fields: [String: String]
+  var owner: String?
+  var usage: ShapeUsage?
 
-  package init(names: [String: String] = [:], fields: [String: String] = [:]) {
+  /// A shape of `names` and `fields`. When `usage` is given, each rule this shape uses is
+  /// noted there under `owner`.
+  package init(
+    names: [String: String] = [:], fields: [String: String] = [:], owner: String? = nil,
+    usage: ShapeUsage? = nil
+  ) {
     self.names = names
     self.fields = fields
+    self.owner = owner
+    self.usage = usage
   }
 
   package func json(_ value: DescriptionValue) -> JSONValue {
@@ -38,6 +53,8 @@ package struct Shape: Sendable {
 }
 
 extension Shape {
+  private static let wholeSuffix = "|whole"
+
   /// The wire field and literal of a rule `always=false`, which writes a flag that is set
   /// as that literal in that field.
   private static func flag(_ rule: String) -> (String, JSONValue)? {
@@ -61,7 +78,11 @@ extension Shape {
     case .list(let items):
       return list(items, at: path)
     case .name(let name):
-      switch names[name] ?? name {
+      let spelled = names[name]
+      if let spelled {
+        note(.names, key: name, value: spelled)
+      }
+      switch spelled ?? name {
       case "true": return .bool(true)
       case "false": return .bool(false)
       case "null": return .null
@@ -87,12 +108,13 @@ extension Shape {
     var entries: [String: JSONValue] = [:]
     for item in items {
       guard case .record(let record) = item,
-        let template = template(for: record, at: path),
+        let (template, source) = template(for: record, at: path),
         template.isEntry,
         case .object(let entry)? = apply(template, to: record, at: path)
       else {
         return .array(items.map { json($0, at: path) })
       }
+      noteTemplate(source, of: record, at: path)
       entries.merge(entry) { _, new in new }
     }
     return items.isEmpty ? .array([]) : .object(entries)
@@ -101,55 +123,94 @@ extension Shape {
   private func record(_ record: [String: DescriptionValue], at path: [String])
     -> JSONValue
   {
-    if let template = template(for: record, at: path),
+    if let (template, source) = template(for: record, at: path),
       let shaped = apply(template, to: record, at: path)
     {
+      noteTemplate(source, of: record, at: path)
       return shaped
     }
     var object: [String: JSONValue] = [:]
+    var flags: [String: JSONValue] = [:]
     for (field, value) in record {
       let step = path + [field]
-      let name = rule(at: step).flatMap { $0.contains("<") ? nil : $0 } ?? field
+      var name = field
+      var whole = false
+      if let (key, rule) = rule(at: step), !rule.contains("<") {
+        note(.fields, key: key, value: rule)
+        name = rule
+        if name.hasSuffix(Self.wholeSuffix) {
+          name.removeLast(Self.wholeSuffix.count)
+          whole = true
+        }
+      }
       if case .bool(true) = value, let (wire, literal) = Self.flag(name) {
-        object[wire] = literal
+        flags[wire] = literal
         continue
       }
-      object[name] = json(value, at: step)
+      let shaped = json(value, at: step)
+      object[name] = whole ? shaped.whole : shaped
     }
-    return .object(object)
+    // A set flag wins over a field it is written as.
+    return .object(object.merging(flags) { _, flag in flag })
   }
 
-  /// The longest rule of `fields` that names the field at `path`.
-  private func rule(at path: [String]) -> String? {
-    var best: (length: Int, rule: String)?
+  /// The longest rule of `fields` that names the field at `path`, with its key. Of rules
+  /// as long, the one of the key that sorts first.
+  private func rule(at path: [String]) -> (key: String, rule: String)? {
+    var best: (length: Int, key: String, rule: String)?
     for (key, rule) in fields {
       let steps = key.split(separator: ".", omittingEmptySubsequences: false)
-      guard steps.count <= path.count, steps.count > (best?.length ?? 0) else {
+      if let best,
+        steps.count < best.length || (steps.count == best.length && key > best.key)
+      {
+        continue
+      }
+      guard steps.count <= path.count else {
         continue
       }
       let tail = path.suffix(steps.count)
       if zip(steps, tail).allSatisfy({ $0 == "*" || $0 == $1 }) {
-        best = (steps.count, rule)
+        best = (steps.count, key, rule)
       }
     }
-    return best?.rule
+    return best.map { ($0.key, $0.rule) }
   }
 
   /// The template of the first field of `record`, in name order, that has one the record
-  /// can fill.
+  /// can fill, with the text of its rule.
   private func template(for record: [String: DescriptionValue], at path: [String])
-    -> Template?
+    -> (Template, String)?
   {
     for field in record.keys.sorted() {
-      guard let rule = rule(at: path + [field]), rule.contains("<") else {
+      guard let (_, rule) = rule(at: path + [field]), rule.contains("<") else {
         continue
       }
       let template = Template(rule)
       if record.count == 1 || record.keys.allSatisfy(template.fields.contains) {
-        return template
+        return (template, rule)
       }
     }
     return nil
+  }
+
+  private func note(_ side: ShapeUsage.Side, key: String, value: String) {
+    if let usage, let owner {
+      usage.note(ShapeUsage.Rule(owner: owner, side: side, key: key, value: value))
+    }
+  }
+
+  /// Notes every rule of `fields` that is the template `source` for a field of `record`.
+  private func noteTemplate(
+    _ source: String, of record: [String: DescriptionValue], at path: [String]
+  ) {
+    guard usage != nil else {
+      return
+    }
+    for field in record.keys {
+      if let (key, rule) = rule(at: path + [field]), rule == source {
+        note(.fields, key: key, value: rule)
+      }
+    }
   }
 
   /// The wire form of `record` as `template` says, or nil when the template has no value.
@@ -167,15 +228,19 @@ extension Shape {
     switch template {
     case .literal(let text):
       return .string(text)
-    case .reference(let name, let joined):
+    case .reference(let name, let modifier):
       guard let (field, value) = binding(name, in: record, sole: sole) else {
         return nil
       }
       let shaped = json(value, at: path + [field])
-      guard joined, case .array(let items) = shaped else {
+      switch (modifier, shaped) {
+      case (.join, .array(let items)):
+        return .string(items.compactMap(\.stringValue).joined(separator: " "))
+      case (.whole, _):
+        return shaped.whole
+      default:
         return shaped
       }
-      return .string(items.compactMap(\.stringValue).joined(separator: " "))
     case .text(let pieces):
       var text = ""
       for piece in pieces {
@@ -236,12 +301,20 @@ private indirect enum Template {
   case array([Self])
   case literal(String)
   case object([(key: Key, value: Self)])
-  case reference(String, joined: Bool)
+  case reference(String, modifier: Modifier?)
   case text([Piece])
+
+  /// What is done to the value a reference reads.
+  enum Modifier: Substring {
+    /// A list of strings is one text of them, a space apart.
+    case join
+    /// A whole number is an integer.
+    case whole
+  }
 
   enum Piece {
     case literal(String)
-    case reference(String, joined: Bool)
+    case reference(String, modifier: Modifier?)
   }
 
   enum Key {
@@ -313,7 +386,8 @@ private indirect enum Template {
       case 1:
         switch pieces[0] {
         case .literal(let literal): self = .literal(literal)
-        case .reference(let name, let joined): self = .reference(name, joined: joined)
+        case .reference(let name, let modifier):
+          self = .reference(name, modifier: modifier)
         }
       default:
         self = .text(pieces)
@@ -364,10 +438,12 @@ private indirect enum Template {
         pieces.append(.literal(String(rest[..<open])))
       }
       let inner = rest[rest.index(after: open)..<close]
-      if inner.hasSuffix("|join") {
-        pieces.append(.reference(String(inner.dropLast(5)), joined: true))
+      if let bar = inner.lastIndex(of: "|"),
+        let modifier = Modifier(rawValue: inner[inner.index(after: bar)...])
+      {
+        pieces.append(.reference(String(inner[..<bar]), modifier: modifier))
       } else {
-        pieces.append(.reference(String(inner), joined: false))
+        pieces.append(.reference(String(inner), modifier: nil))
       }
       rest = rest[rest.index(after: close)...]
     }
@@ -388,6 +464,19 @@ extension Substring {
 }
 
 extension JSONValue {
+  /// The least number that is not an integer JSON carries exactly.
+  private static let integerLimit = 9_007_199_254_740_992.0
+
+  /// This value, as an integer when it is a whole number the SDK writes as one.
+  fileprivate var whole: JSONValue {
+    guard case .number(let number) = self, number.rounded() == number,
+      abs(number) < Self.integerLimit
+    else {
+      return self
+    }
+    return .integer(Int(number))
+  }
+
   fileprivate var stringValue: String? {
     guard case .string(let text) = self else {
       return nil
@@ -402,12 +491,50 @@ extension JSONValue {
     case .string(let text): text
     case .integer(let count): String(count)
     case .number(let number):
-      if number.rounded() == number, abs(number) < 9_007_199_254_740_992 {
+      if number.rounded() == number, abs(number) < Self.integerLimit {
         String(Int(number))
       } else {
         String(number)
       }
     default: nil
     }
+  }
+}
+
+/// The rules of the shapes that were used: what a test asks of a lowering to find a rule that
+/// nothing reaches. A rule is noted once however often it is used.
+package final class ShapeUsage: Sendable {
+  /// Which table of a shape a rule is in.
+  package enum Side: Hashable, Sendable {
+    case fields
+    case names
+  }
+
+  /// A rule of the table `side` of the shape of `owner`, the kind and prop it shapes.
+  package struct Rule: Hashable, Sendable {
+    package var owner: String
+    package var side: Side
+    package var key: String
+    package var value: String
+
+    package init(owner: String, side: Side, key: String, value: String) {
+      self.owner = owner
+      self.side = side
+      self.key = key
+      self.value = value
+    }
+  }
+
+  private let rules = Mutex<Set<Rule>>([])
+
+  /// Every rule used so far.
+  package var used: Set<Rule> {
+    rules.withLock { $0 }
+  }
+
+  package init() {}
+
+  fileprivate func note(_ rule: Rule) {
+    rules.withLock { _ = $0.insert(rule) }
   }
 }

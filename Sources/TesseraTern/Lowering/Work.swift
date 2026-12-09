@@ -178,6 +178,8 @@ extension KindLowering {
     let forms = ["action", "choice", "multi", "number", "switch", "text"]
     var fields = [
       "labels.label": "{<value>: <label>}", "labels.value": "{<value>: <label>}",
+      "number.max": "max|whole", "number.min": "min|whole", "number.step": "step|whole",
+      "number.value": "value|whole",
     ]
     for form in forms {
       fields["control.\(form)"] =

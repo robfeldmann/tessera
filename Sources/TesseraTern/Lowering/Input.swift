@@ -177,7 +177,7 @@ extension KindLowering {
         "open": .prop("open"),
         "options": .prop(
           "options", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
-          fields: KindLowering.iconFields),
+          fields: .merged(KindLowering.iconFields, ["value": "<value>"])),
         "placeholder": .prop("placeholder"),
         "query": .prop("query"),
         "search": .prop("search"),

@@ -7,6 +7,16 @@ import TesseraCore
 import TesseraTern
 import Testing
 
+@_spi(Kinds) import struct TesseraWidgets.Icon
+@_spi(Kinds) import struct TesseraWidgets.MenuItem
+@_spi(Kinds) import struct TesseraWidgets.Menubar
+@_spi(Kinds) import struct TesseraWidgets.MenubarMenu
+@_spi(Kinds) import struct TesseraWidgets.Otp
+@_spi(Kinds) import struct TesseraWidgets.ToolAsk
+
+/// The wire's JSON, which the view layer has a value of the same name for.
+private typealias JSONValue = TernWire.JSONValue
+
 /// The described tree of `state`, laid out at 80 columns.
 @MainActor
 private func describedTree(of state: KindState) -> [DescribedNode] {
@@ -124,5 +134,187 @@ struct CatalogueTests {
     }
 
     expectNoDifference(failures, [:])
+  }
+}
+
+/// Every node of the catalogue state `state` as the walk sends it.
+@MainActor
+private func nodes(of state: KindState, lowering: Lowering = Lowering()) -> [Node] {
+  let view = SurfaceWalk(lowering: lowering).view(of: describedTree(of: state))
+  return [view.regions.main, view.regions.dock, view.regions.layer].compactMap(\.self)
+    .flatMap(descendants(of:))
+}
+
+private func descendants(of node: Node) -> [Node] {
+  [node] + node.children.flatMap(descendants(of:))
+}
+
+/// The values below `value` of the object field `name`, at any depth.
+private func values(named name: String, in value: JSONValue?) -> [JSONValue] {
+  switch value {
+  case .array(let items)?:
+    items.flatMap { values(named: name, in: $0) }
+  case .object(let fields)?:
+    fields.flatMap { key, field in
+      (key == name ? [field] : []) + values(named: name, in: field)
+    }
+  default:
+    []
+  }
+}
+
+/// The numbers below `value`.
+private func numbers(in value: JSONValue?) -> [JSONValue] {
+  switch value {
+  case .array(let items)?:
+    items.flatMap { numbers(in: $0) }
+  case .object(let fields)?:
+    fields.values.flatMap { numbers(in: $0) }
+  case .integer?, .number?:
+    [value].compactMap(\.self)
+  default:
+    []
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(5)))
+struct LoweringRuleTests {
+  /// A menubar with a row disabled without a reason, which no catalogue state has.
+  static let disabledMenubar = KindState("menubar", "disabled row") {
+    Menubar([
+      MenubarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
+    ])
+  }
+
+  /// States for the spellings no catalogue state writes, each named for what it sets.
+  static let spellings = [
+    KindState("icon", "material") { Icon(.material("folder-src")) },
+    KindState("otp", "mask none") { Otp("12", length: 4).mask(.none) },
+    KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
+    KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
+    KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
+  ]
+
+  /// The rules of every lowering table, each as the kind and prop that holds it.
+  private static func rules(of lowering: Lowering) -> Set<ShapeUsage.Rule> {
+    var rules: Set<ShapeUsage.Rule> = []
+    func add(_ owner: String, _ lowering: PropLowering) {
+      guard case .prop(_, let names, let fields) = lowering else {
+        return
+      }
+      for (key, value) in names {
+        rules.insert(ShapeUsage.Rule(owner: owner, side: .names, key: key, value: value))
+      }
+      for (key, value) in fields {
+        rules.insert(ShapeUsage.Rule(owner: owner, side: .fields, key: key, value: value))
+      }
+    }
+    for (role, kind) in lowering.kinds {
+      for (name, prop) in kind.props { add("\(role) \(name)", prop) }
+    }
+    for (name, prop) in lowering.nodeProps { add("node \(name)", prop) }
+    return rules
+  }
+
+  @Test(arguments: [("menu", "items"), ("menubar", "menus")])
+  func `a menu entry disabled without a reason is sent as true`(
+    kind: String, prop: String
+  ) {
+    var disabled: [JSONValue] = []
+    for state in Catalogue.states + [Self.disabledMenubar] where state.kind == kind {
+      for node in nodes(of: state) where node.kind.rawValue == kind {
+        disabled += values(named: "disabled", in: node.props[prop])
+      }
+    }
+
+    #expect(disabled.contains(.bool(true)))
+    #expect(!disabled.contains(.string("yes")))
+  }
+
+  @Test
+  func
+    `a picker's whole facts and a stepper's whole numbers are integers, a slider's are not`()
+  {
+    var facts: [JSONValue] = []
+    var steppers: [JSONValue] = []
+    var sliders: [JSONValue] = []
+    for state in Catalogue.states {
+      for node in nodes(of: state) {
+        switch node.kind.rawValue {
+        case "picker":
+          facts += numbers(in: .array(values(named: "facts", in: node.props["items"])))
+        case "prefs":
+          let controls = values(named: "control", in: node.props["sections"])
+          for name in ["value", "min", "max", "step"] {
+            steppers += controls.flatMap { control in
+              guard case .object(let fields) = control, fields["k"] == .string("number")
+              else {
+                return [JSONValue]()
+              }
+              return fields[name].map { [$0] } ?? []
+            }
+          }
+        case "slider":
+          sliders += node.props["value"].map { [$0] } ?? []
+        default:
+          break
+        }
+      }
+    }
+
+    func isWholeFraction(_ value: JSONValue) -> Bool {
+      if case .number(let number) = value { number.rounded() == number } else { false }
+    }
+    #expect(facts.contains { if case .integer = $0 { true } else { false } })
+    #expect(!facts.contains(where: isWholeFraction))
+    #expect(steppers.contains { if case .integer = $0 { true } else { false } })
+    #expect(!steppers.contains(where: isWholeFraction))
+    #expect(sliders.contains(where: isWholeFraction))
+  }
+
+  @Test
+  func `an ask with its always button hidden never sends a label for it`() throws {
+    var ask = ToolAsk("Open it?").withoutAlways()
+    ask.always = "Forever"
+    guard case .prop(_, let names, let fields)? = Lowering().kinds["tool"]?.props["ask"]
+    else {
+      Issue.record("the tool kind has no ask prop")
+      return
+    }
+
+    for _ in 0..<20 {
+      let json = Lowering.json(ask.descriptionValue, names: names, fields: fields)
+      #expect(values(named: "always", in: json) == [.bool(false)])
+    }
+  }
+
+  /// A table several props share counts as used for all of them when any one of them uses a
+  /// rule, so that a prop that cannot take a spelling does not fail the test; a spelling one
+  /// of those props lacks goes unnoticed.
+  @Test
+  func `every rule of every lowering table is used by some state`() {
+    let usage = ShapeUsage()
+    let lowering = Lowering(usage: usage)
+    for state in Catalogue.states + CatalogueTests.uncatalogued + Self.spellings
+      + [Self.disabledMenubar]
+    {
+      _ = SurfaceWalk(lowering: lowering).view(of: describedTree(of: state))
+    }
+
+    struct Spelling: Hashable {
+      var side: ShapeUsage.Side
+      var key: String
+      var value: String
+    }
+    let used = Set(
+      usage.used.map { Spelling(side: $0.side, key: $0.key, value: $0.value) })
+    var unused: [String: String] = [:]
+    for rule in Self.rules(of: lowering)
+    where !used.contains(Spelling(side: rule.side, key: rule.key, value: rule.value)) {
+      unused["\(rule.owner) \(rule.side) \(rule.key)"] = rule.value
+    }
+
+    expectNoDifference(unused, [:])
   }
 }

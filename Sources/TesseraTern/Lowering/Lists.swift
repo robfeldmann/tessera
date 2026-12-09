@@ -54,7 +54,9 @@ extension KindLowering {
             "app": "app-<program>", "material": "mi-<id>", "provider": "provider:<id>",
           ]),
         "items": .prop(
-          "items", names: .merged(KindLowering.menuNames, KindLowering.iconNames),
+          "items",
+          names: .merged(
+            KindLowering.menuNames, KindLowering.iconNames, KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, KindLowering.menuFields)
         ),
@@ -74,7 +76,9 @@ extension KindLowering {
             "app": "app-<program>", "material": "mi-<id>", "provider": "provider:<id>",
           ]),
         "menus": .prop(
-          "menus", names: .merged(KindLowering.menuNames, KindLowering.iconNames),
+          "menus",
+          names: .merged(
+            KindLowering.menuNames, KindLowering.iconNames, KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, KindLowering.menuFields)
         ),

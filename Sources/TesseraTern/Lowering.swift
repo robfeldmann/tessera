@@ -77,12 +77,18 @@ package struct Lowering: Sendable {
   /// The props every node takes, by their Swift names.
   package var nodeProps: [String: PropLowering]
 
+  /// Where the rules of the tables that shape a prop are noted as they are used, when
+  /// something asks; nothing is noted when it is nil.
+  package var usage: ShapeUsage?
+
   package init(
     kinds: [String: KindLowering] = KindLowering.all,
-    nodeProps: [String: PropLowering] = KindLowering.nodeProps
+    nodeProps: [String: PropLowering] = KindLowering.nodeProps,
+    usage: ShapeUsage? = nil
   ) {
     self.kinds = kinds
     self.nodeProps = nodeProps
+    self.usage = usage
   }
 
   /// The axis a node of wire kind `kind` lays its children out along: a row's is
@@ -107,7 +113,8 @@ package struct Lowering: Sendable {
     var props = nodeProps(of: node, along: axis)
     for (name, value) in description.props where lowering?.dropped[name] == nil {
       Self.lower(
-        value, as: lowering?.props[name] ?? .prop(name), along: ownAxis, into: &props)
+        value, as: lowering?.props[name] ?? .prop(name), along: ownAxis, into: &props,
+        owner: usage.map { _ in "\(description.role) \(name)" }, usage: usage)
     }
     return LoweredView(kind: kind, props: props, slots: lowering?.slots ?? [:])
   }
@@ -118,7 +125,9 @@ package struct Lowering: Sendable {
   {
     var props: [String: JSONValue] = [:]
     for (name, value) in node.nodeProps {
-      Self.lower(value, as: nodeProps[name] ?? .prop(name), along: axis, into: &props)
+      Self.lower(
+        value, as: nodeProps[name] ?? .prop(name), along: axis, into: &props,
+        owner: usage.map { _ in "node \(name)" }, usage: usage)
     }
     if let layout = node.layout {
       Self.lower(layout, into: &props)
@@ -133,9 +142,11 @@ extension Lowering {
   package static func json(
     _ value: DescriptionValue,
     names: [String: String] = [:],
-    fields: [String: String] = [:]
+    fields: [String: String] = [:],
+    owner: String? = nil,
+    usage: ShapeUsage? = nil
   ) -> JSONValue {
-    Shape(names: names, fields: fields).json(value)
+    Shape(names: names, fields: fields, owner: owner, usage: usage).json(value)
   }
 
   /// The wire form of a fixed frame: its width and height as both the node's minimum and
@@ -163,7 +174,9 @@ extension Lowering {
     _ value: DescriptionValue,
     as lowering: PropLowering,
     along axis: Axis,
-    into props: inout [String: JSONValue]
+    into props: inout [String: JSONValue],
+    owner: String?,
+    usage: ShapeUsage?
   ) {
     switch lowering {
     case .chartData:
@@ -175,7 +188,7 @@ extension Lowering {
       props["kind"] = .string(kind)
       props[kind == "heatmap" ? "cells" : "series"] = json(data, names: ["none": "null"])
     case .prop(let name, let names, let fields):
-      let json = json(value, names: names, fields: fields)
+      let json = json(value, names: names, fields: fields, owner: owner, usage: usage)
       let path = name.split(separator: ".", maxSplits: 1).map(String.init)
       if path.count == 2 {
         props[path[0], default: .object([:])].merge([path[1]: json])
