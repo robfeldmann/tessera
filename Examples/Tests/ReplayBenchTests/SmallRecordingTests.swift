@@ -244,6 +244,46 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `a rejection names the line of the file it was on, counting the empty ones`()
+    throws
+  {
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent("\(UUID().uuidString).jsonl")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let text = [
+      #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+      "",
+      #"{"t":0.0,"verb":"f","body":{"sf":"s:2","s":1,"ops":[]}}"#,
+    ].joined(separator: "\n")
+    try text.write(to: url, atomically: true, encoding: .utf8)
+
+    let recording = try Recording(contentsOf: url)
+
+    #expect(recording.rejections == ["line 3: `f` is for `s:2`, which is not open"])
+  }
+
+  @Test
+  func `an o that adopts reopens the surface a close kept with its document`() throws {
+    let recording = try Recording(
+      name: "adopt",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,"#
+          + #"{"id":"main","k":"text","p":{"text":"kept"}}]]}}"#,
+        #"{"t":0.0,"verb":"x","body":{"id":"s:1","keep":true}}"#,
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","adopt":true}}"#,
+        #"{"t":0.0,"verb":"o","body":{"id":"s:2","mode":"inline","adopt":true}}"#,
+      ])
+
+    let reopened = try #require(recording.steps[3].surfaces.first)
+    #expect(reopened.isOpen)
+    #expect(reopened.document.regions.map(\.id) == ["main"])
+    let fresh = try #require(recording.steps[4].surfaces.last)
+    #expect(fresh.id == "s:2")
+    #expect(fresh.document.regions.isEmpty)
+  }
+
+  @Test
   func `only an unknown kind the list names is reported rather than failed`()
     throws
   {

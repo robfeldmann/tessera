@@ -64,11 +64,19 @@ public struct Recording: Sendable {
         }
       case "o":
         let open = try Open(json: body)
+        // An `o` that adopts reopens a surface closed with `keep`, which goes on from the
+        // document it left; one the terminal does not hold starts empty, as any other.
+        var document = Document(root: open.id)
+        if open.adopt == true,
+          let kept = current.surfaces.first(where: { $0.id == open.id && !$0.isOpen })
+        {
+          document = kept.document
+        }
         current.surfaces.removeAll { $0.id == open.id }
         current.surfaces.append(
           Surface(
             id: open.id, title: open.title, role: open.role, isOpen: true,
-            document: Document(root: open.id)))
+            document: document))
         steps.append(current)
       case "x":
         let close = try Close(json: body)
@@ -115,7 +123,8 @@ public struct Recording: Sendable {
     let text = try String(contentsOf: url, encoding: .utf8)
     try self.init(
       name: url.deletingPathExtension().lastPathComponent,
-      lines: text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+      lines: text.split(separator: "\n", omittingEmptySubsequences: false).map(
+        String.init)
     )
   }
 }
