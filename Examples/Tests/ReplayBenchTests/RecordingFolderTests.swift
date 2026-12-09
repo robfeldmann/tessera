@@ -1,3 +1,4 @@
+import CustomDump
 import Foundation
 import ReplayBench
 import Tessera
@@ -38,6 +39,50 @@ struct RecordingFolderTests {
       .map { String($0.dropLast(".jsonl".count)) }
   }()
 
+  /// The kind and prop of every finding about a prop or value that swift-tsp's recordings
+  /// raise, as `kind prop`, sorted. A recording that sends one that is not here fails its
+  /// test, and so does a line here that no recording sends.
+  static let notTaken: [String] = [
+    "agent hovercard",
+    "avatar icon",
+    "button actions",
+    "card actions",
+    "code folds",
+    "col actions",
+    "col at",
+    "col hub",
+    "editor actions",
+    "effort actions",
+    "el actions",
+    "el hovercard",
+    "empty icon",
+    "icon actions",
+    "icon name",
+    "image actions",
+    "input keys",
+    "input typeahead",
+    "item actions",
+    "item icon",
+    "kbd actions",
+    "list actions",
+    "menubar menus",
+    "meter actions",
+    "meter marks",
+    "nav items",
+    "picker density",
+    "picker icon",
+    "picker items",
+    "prefs pages",
+    "row actions",
+    "seg actions",
+    "seg icon",
+    "seg spans",
+    "text actions",
+    "text spans",
+    "tool at",
+    "tool preview",
+  ]
+
   private func recording(named name: String) throws -> Recording {
     try #require(recordings.first { $0.name == name })
   }
@@ -72,15 +117,39 @@ struct RecordingFolderTests {
     }
   }
 
+  /// The kind and prop of each finding about a prop or value, as `kind prop`, once each and
+  /// sorted; a finding about a node's child names the kind alone.
+  private func propsReported(in findings: Findings) -> [String] {
+    var props: Set<String> = []
+    for finding in findings.distinct where finding.problem != .unknownKind {
+      props.insert(
+        [finding.kind, finding.prop].compactMap(\.self).joined(separator: " "))
+    }
+    return props.sorted()
+  }
+
   @Test(arguments: names)
   func `every prop and value a kind does not take in a recording is reported by name`(
     name: String
   ) throws {
-    let findings = Replay.findings(of: try recording(named: name))
+    let reported = propsReported(in: Replay.findings(of: try recording(named: name)))
 
-    for finding in findings.distinct where finding.problem != .unknownKind {
-      Issue.record("recording `\(name)`: \(finding)", severity: .warning)
+    for prop in reported where !Self.notTaken.contains(prop) {
+      Issue.record(
+        "recording `\(name)`: `\(prop)` is a prop or value the kind does not take")
     }
+  }
+
+  @Test
+  func
+    `the props and values the folder's recordings send that no kind takes are the listed ones`()
+  {
+    var reported: Set<String> = []
+    for recording in recordings {
+      reported.formUnion(propsReported(in: Replay.findings(of: recording)))
+    }
+
+    expectNoDifference(reported.sorted(), Self.notTaken)
   }
 
   /// What a recording draws at `viewport`, without the empty rows that end it, and the
