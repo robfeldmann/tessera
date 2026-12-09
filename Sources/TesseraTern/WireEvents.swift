@@ -11,24 +11,54 @@ package enum WireEventError: Error, Equatable {
 }
 
 extension DescribedEvent {
-  /// The described event a wire event stands for: its name is the event's (`ev`), and its
-  /// value the record of its other fields, without the surface (`sf`) and the node (`id`) that
-  /// route it, or none when it has no other field.
+  /// The described event a wire event stands for, the one a scenario's `event` statement
+  /// sends for the same input. An event with a main field carries that field as its
+  /// value: `select` and `activate` their item, `change` its value (or, for a check, its
+  /// `checked`; with neither, the record below), `send` its text. An `action` is named by
+  /// its action (`act`), so a button's click is `click`, and carries its data, its item, its
+  /// `checked`, or the record of its form's values, the first it has. Any other event
+  /// carries the record of its fields, without its name (`ev`) and the surface (`sf`) and
+  /// the node (`id`) that route it, or no value when it has no other field.
   package init(wire event: Event) {
+    switch event {
+    case .action(let action):
+      self.init(
+        name: action.act,
+        value: action.value.map(DescriptionValue.init(json:))
+          ?? action.item.map(DescriptionValue.string)
+          ?? action.checked.map(DescriptionValue.bool)
+          ?? (action.values.isEmpty
+            ? nil : DescriptionValue(json: .object(action.values))))
+    case .activate(let item):
+      self.init(name: "activate", value: DescriptionValue(json: item.item))
+    case .change(let change):
+      self.init(
+        name: "change",
+        value: change.value.map(DescriptionValue.init(json:))
+          ?? change.checked.map(DescriptionValue.bool) ?? Self.record(of: event))
+    case .select(let item):
+      self.init(name: "select", value: DescriptionValue(json: item.item))
+    case .send(let send):
+      self.init(name: "send", value: .string(send.text))
+    default:
+      var name = ""
+      if case .object(let fields) = event.json, case .string(let ev)? = fields["ev"] {
+        name = ev
+      }
+      self.init(name: name, value: Self.record(of: event))
+    }
+  }
+
+  /// The record of `event`'s fields other than its name and the surface and node that
+  /// route it, or `nil` when it has no other field.
+  private static func record(of event: Event) -> DescriptionValue? {
     guard case .object(var fields) = event.json else {
-      self.init(name: "")
-      return
+      return nil
     }
-    let name: String
-    if case .string(let ev)? = fields.removeValue(forKey: "ev") {
-      name = ev
-    } else {
-      name = ""
+    for routing in ["ev", "sf", "id"] {
+      fields[routing] = nil
     }
-    fields["sf"] = nil
-    fields["id"] = nil
-    self.init(
-      name: name, value: fields.isEmpty ? nil : DescriptionValue(json: .object(fields)))
+    return fields.isEmpty ? nil : DescriptionValue(json: .object(fields))
   }
 }
 
