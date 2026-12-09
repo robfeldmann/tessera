@@ -50,6 +50,10 @@ private func unlowered(_ nodes: [DescribedNode], by lowering: Lowering) -> Set<S
   return missing
 }
 
+/// The kinds a catalogue state may send: the reference's element vocabulary, and `doc`,
+/// which the SDK builds outside the reference's pages and lists apart from it.
+private let vocabulary = Set(Kind.reference + [.doc])
+
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
 struct CatalogueTests {
@@ -102,10 +106,10 @@ struct CatalogueTests {
       let view = SurfaceWalk().view(of: describedTree(of: state))
       let unknown = [view.regions.main, view.regions.dock, view.regions.layer]
         .compactMap(\.self).flatMap(kinds(of:))
-        .filter { !Kind.reference.contains($0) }
+        .filter { !vocabulary.contains($0) }
       if !unknown.isEmpty {
         failures[state.appName] =
-          "kinds outside the reference: \(unknown.map(\.rawValue).sorted())"
+          "kinds outside the vocabulary: \(unknown.map(\.rawValue).sorted())"
         continue
       }
       do {

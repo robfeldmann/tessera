@@ -1,5 +1,6 @@
 extension KindLowering {
-  /// The kinds of the reference's `text` page, by role.
+  /// The kinds of the reference's `text` page, by role, and `doc`, which the SDK builds
+  /// outside the reference's pages.
   package static let textPage: [String: Self] = [
     "ansi": Self(
       kind: "ansi",
@@ -33,6 +34,16 @@ extension KindLowering {
         "language": .prop("lang"),
         "mode": .prop("mode"),
         "path": .prop("path"),
+        "text": .prop("text"),
+      ]
+    ),
+    "doc": Self(
+      kind: "doc",
+      props: [
+        "comment": .prop("comment"),
+        "comments": .prop("comments"),
+        "edit": .prop("edit"),
+        "jump": .prop("jump"),
         "text": .prop("text"),
       ]
     ),
