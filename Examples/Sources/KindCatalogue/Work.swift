@@ -2,7 +2,8 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // The Work page's states, with the sample data of the reference's `work` elements module and
-// the Work previews of its preview catalogue.
+// the Work previews of its preview catalogue, and for `shell`, which the reference does not
+// list, the states of omp's recordings of a bash tool.
 
 extension WorkPage {
   /// The states of the Work page's kinds.
@@ -63,6 +64,11 @@ extension WorkPage {
       KindState("prefs", "editing") { prefsEditing() },
       KindState("prefs", "editing-step-1") { prefsEditingStep() },
       KindState("prefs", "preview") { prefsPreview() },
+
+      KindState("shell", "default") { shell() },
+      KindState("shell", "running") { shellRunning() },
+      KindState("shell", "inspector") { shellInspector() },
+      KindState("shell", "zsh-in-folder") { shellZsh() },
     ]
   }
 
@@ -1780,5 +1786,136 @@ extension WorkPage {
       ],
       focus: "env"
     )
+  }
+}
+
+// MARK: - Shell
+
+extension WorkPage {
+  /// The segments of one statement of a command: a command word and its arguments, each in
+  /// the style the producer's analysis gives it, over the statement's source range.
+  private static func shellSegments(_ command: String, node: String) -> JSONValue {
+    let words = command.split(separator: " ").map(String.init)
+    var segments: [JSONValue] = []
+    var offset = 0
+    for (index, word) in words.enumerated() {
+      if index > 0 {
+        segments.append(
+          [
+            "text": " ", "node": .string(node),
+            "range": [0, .integer(command.utf16.count)],
+          ])
+        offset += 1
+      }
+      segments.append([
+        "text": .string(word),
+        "style": index == 0 ? "cmd" : "arg",
+        "node": .string(node),
+        "range": [.integer(offset), .integer(offset + word.utf16.count)],
+      ])
+      offset += word.utf16.count
+    }
+    return .array(segments)
+  }
+
+  /// The presentation omp sends for `command`: one row for each of `statements`, the
+  /// first of them running when `active` names it, and the replay `timeline`.
+  private static func shellPresentation(
+    statements: [String],
+    active: Int? = nil,
+    executing: Bool = true,
+    split: Bool = false,
+    timeline: JSONValue = ["length": 0, "cursor": 0, "elapsedNs": 0, "durationNs": 0]
+  ) -> JSONValue {
+    let rows: [JSONValue] = statements.enumerated().map { index, statement in
+      [
+        "id": .string("row-4294967295:1:\(index + 2)-\(index)"),
+        "depth": 0,
+        "node": .string("4294967295:1:\(index + 2)"),
+        "range": [0, .integer(statement.utf16.count)],
+        "active": .bool(index == active),
+        "role": "stmt",
+        "segments": shellSegments(statement, node: "4294967295:1:\(index + 2)"),
+        "effects": [],
+        "detail": .string(statement),
+      ]
+    }
+    return [
+      "preferences": [
+        "view": "pseudo",
+        "layers": [
+          "color": true, "inline": true, "idioms": true, "effects": true, "unwrap": true,
+        ],
+        "split": .bool(split),
+        "playing": false,
+        "speed": 1,
+        "expandedNodes": [],
+      ],
+      "rows": .array(rows),
+      "original": split ? .array(rows) : [],
+      "output": "",
+      "running": .bool(active != nil),
+      "executing": .bool(executing),
+      "watches": [],
+      "timeline": timeline,
+    ]
+  }
+
+  /// The section `shell default`: the command `bun run dev` of omp's service recording, as
+  /// it is sent while its text streams in, clamped to six lines.
+  @ViewBuilder
+  private static func shell() -> some View {
+    Shell(shellPresentation(statements: ["bun run dev"]))
+      .language("bash")
+      .replayEpoch(0)
+      .stream()
+      .preview(lines: 6)
+      .steps()
+  }
+
+  /// The section `shell running`: a command of two statements once it executes, the first
+  /// of them running, which the producer marks as seen live and no longer streaming.
+  @ViewBuilder
+  private static func shellRunning() -> some View {
+    Shell(
+      shellPresentation(
+        statements: ["sleep 0.3", "echo ok"],
+        active: 0,
+        timeline: ["length": 4, "cursor": 1, "elapsedNs": 300_000_000, "durationNs": 0]
+      )
+    )
+    .language("bash")
+    .replayEpoch(0)
+    .liveOrigin()
+    .preview(lines: 6)
+    .steps()
+  }
+
+  /// The section `shell inspector`: the same command in the focused inspector, split into
+  /// its original and its pseudo rows, with the first step named as the one whose output
+  /// shows.
+  @ViewBuilder
+  private static func shellInspector() -> some View {
+    Shell(
+      shellPresentation(
+        statements: ["sleep 0.3", "echo ok"],
+        split: true,
+        timeline: ["length": 4, "cursor": 2, "elapsedNs": 600_000_000, "durationNs": 0]
+      )
+    )
+    .inspector()
+    .replayEpoch(1)
+    .liveOrigin()
+    .steps()
+    .focus(["4294967295:1:2"])
+  }
+
+  /// The section `shell zsh-in-folder`: a command of the zsh language that ran in another
+  /// folder than the project's.
+  @ViewBuilder
+  private static func shellZsh() -> some View {
+    Shell(shellPresentation(statements: ["print $PWD"], executing: false))
+      .language("zsh")
+      .cwd("~/src/app")
   }
 }
