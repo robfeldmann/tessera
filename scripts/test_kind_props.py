@@ -128,6 +128,13 @@ class KindPropsTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("list every prop", out)
 
+    def test_a_kind_the_sdk_builds_without_a_page_is_reported_by_name(self) -> None:
+        (self.pages / "spacer.md").unlink()
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("spacer: the SDK builds the kind; it has no kind page", out)
+        self.assertNotIn("col:", out)
+
     def test_a_prop_the_sdk_writes_and_the_page_lacks_is_reported(self) -> None:
         self.write("col", "Col", ["attrs", "hidden", "wrap"])
         code, out = self.run_main("--check")

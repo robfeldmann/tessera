@@ -12,11 +12,12 @@ it, calls `set("x", …)`,
 Types building one kind merge their props. Calls on a value record's `fields` and the common modifiers outside `Kinds/` are not
 kind props.
 
-For each kind it prints the props the SDK writes that the page's `props:` lacks, and the
-props the page lists that the SDK does not write: those are the props that come from the
-reference's sample data, which stay by hand. A listed prop is not printed when the
-`leftOut` table of the `Prop coverage` test names it, or when it is a common prop the
-samples set on every kind that `CommonProps` holds. With `--check` it exits 1 when it
+It prints each kind the SDK builds that has no page, such as one the reference does not
+list. For each kind with a page it prints the props the SDK writes that the page's `props:`
+lacks, and the props the page lists that the SDK does not write: those are the props that
+come from the reference's sample data, which stay by hand. A listed prop is not printed
+when the `leftOut` table of the `Prop coverage` test names it, or when it is a common prop
+the samples set on every kind that `CommonProps` holds. With `--check` it exits 1 when it
 printed anything.
 """
 
@@ -117,8 +118,12 @@ def differences(
     named: dict[str, set[str]],
     held: set[str],
 ) -> list[str]:
-    """One line for each kind with a prop the SDK writes and its page lacks, or the reverse."""
-    lines: list[str] = []
+    """One line for each SDK kind with no page, and for each kind with a prop the SDK writes
+    and its page lacks, or the reverse."""
+    lines = [
+        f"{wire}: the SDK builds the kind; it has no kind page"
+        for wire in sorted(set(written) - set(pages))
+    ]
     for wire, listed in sorted(pages.items()):
         sdk = written.get(wire, set())
         lacking = sorted(sdk - set(listed))
