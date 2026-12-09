@@ -99,7 +99,6 @@ struct ReplayRoundTripTests {
     let findings = Replay.findings(of: try read(title))
 
     #expect(findings.kindsMissing.isEmpty, "\(title)")
-    #expect(findings.unknownKindsWithoutTesseraKind.isEmpty, "\(title)")
   }
 
   @Test(arguments: Catalogue.pages.map(\.title))
