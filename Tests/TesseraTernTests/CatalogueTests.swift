@@ -16,6 +16,11 @@ private func describedTree(of state: KindState) -> [DescribedNode] {
   return graph.describedNodes()
 }
 
+/// The kind of `node` and of every node below it.
+private func kinds(of node: Node) -> [Kind] {
+  [node.kind] + node.children.flatMap(kinds(of:))
+}
+
 /// Each role, prop, and named slot below `nodes` that `lowering` neither lowers nor lists
 /// as dropped, as `role`, `role.prop`, `role[slot]`, or `.prop` for a prop every node
 /// takes.
@@ -79,6 +84,14 @@ struct CatalogueTests {
     var failures: [String: String] = [:]
     for state in Catalogue.states {
       let view = SurfaceWalk().view(of: describedTree(of: state))
+      let unknown = [view.regions.main, view.regions.dock, view.regions.layer]
+        .compactMap(\.self).flatMap(kinds(of:))
+        .filter { !Kind.reference.contains($0) }
+      if !unknown.isEmpty {
+        failures[state.appName] =
+          "kinds outside the reference: \(unknown.map(\.rawValue).sorted())"
+        continue
+      }
       do {
         let document = try ReconciledDocument(view.regions)
         if outline(document.regions.main) != outline(view.regions.main) {
