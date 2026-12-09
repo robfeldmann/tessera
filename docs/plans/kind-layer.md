@@ -4,6 +4,14 @@ stage: planned
 created: 2026-12-05
 order: 40
 description: Make `TesseraWidgets` a library of the 74 kinds of Tern's inventory, each a Tessera view with a cell drawing and a neutral description that an optional product sends as TSP, in seven milestones that are demo apps.
+issues:
+- robfeldmann/tessera#94
+- robfeldmann/tessera#95
+- robfeldmann/tessera#96
+- robfeldmann/tessera#97
+- robfeldmann/tessera#98
+- robfeldmann/tessera#99
+- robfeldmann/tessera#100
 ---
 
 # Build the kind layer
@@ -13,6 +21,8 @@ Goal: Tessera's 1.0 view layer is a library of the 74 kinds of Tern's inventory,
 This plan carries out approach C of [the view-layer report](../research/view-layer-approaches.md) of 2026-12-05 ("A kind library on Tessera's primitives") as [its spike, "One page, two surfaces"](../research/spike-one-page-two-surfaces.md), qualified it. It replaces Slices 7 through 21 of [plan 036](phase-4-view-layer-and-developer-tooling.md), which ends at Slice 6.5 and keeps those slices' text as what was not done.
 
 ## Progress
+
+Milestones 0 to 6 are tracked as the issues in this plan's frontmatter, on the Ompanion Universe project board.
 
 - [ ] 0 Every kind on screen
   - [ ] 0.1 Text that truncates and takes styled spans

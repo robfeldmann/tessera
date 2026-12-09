@@ -24,3 +24,10 @@ frontmatter:
     description:
       type: string
       description: One line shown beside the plan in docs/plans.md.
+    issues:
+      type: array
+      items:
+        type: string
+        pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+#[0-9]+$"
+      description:
+        The plan's milestone issues on GitHub, in order; see the plan-workflow skill.

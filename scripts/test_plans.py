@@ -101,6 +101,35 @@ class PlansHubTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(before, after)
 
+    def write_plan_with_issues(self, issues: str) -> None:
+        text = PLAN.replace("created: 2026-01-01\n", f"created: 2026-01-01\nissues:\n{issues}")
+        (self.docs / "plans" / "first.md").write_text(text, encoding="utf-8")
+
+    def test_a_plan_may_list_its_milestone_issues(self) -> None:
+        self.write_plan_with_issues("  - robfeldmann/tessera#94\n  - robfeldmann/swift-tern-sdk#7\n")
+        self.assertEqual(plans.load_plans()[1], [])
+        fields = plans.parse_frontmatter((self.docs / "plans" / "first.md").read_text(encoding="utf-8"))
+        self.assertEqual(fields["issues"], ["robfeldmann/tessera#94", "robfeldmann/swift-tern-sdk#7"])
+        self.assertEqual(fields["created"], "2026-01-01")
+
+    def test_issues_flush_with_the_key_parse_the_same(self) -> None:
+        self.write_plan_with_issues("- robfeldmann/tessera#94\n- robfeldmann/tessera#95\n")
+        fields = plans.parse_frontmatter((self.docs / "plans" / "first.md").read_text(encoding="utf-8"))
+        self.assertEqual(fields["issues"], ["robfeldmann/tessera#94", "robfeldmann/tessera#95"])
+        self.assertEqual(plans.load_plans()[1], [])
+
+    def test_a_malformed_issue_names_its_plan(self) -> None:
+        self.write_plan_with_issues("  - robfeldmann/tessera#94\n  - tessera#95\n")
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("docs/plans/first.md", err)
+        self.assertIn("tessera#95", err)
+
+    def test_issues_must_be_a_block_list(self) -> None:
+        text = PLAN.replace("created: 2026-01-01\n", "created: 2026-01-01\nissues: robfeldmann/tessera#94\n")
+        (self.docs / "plans" / "first.md").write_text(text, encoding="utf-8")
+        self.assertIn("block list", plans.load_plans()[1][0])
+
     def test_a_failing_iwe_stops_the_run(self) -> None:
         with mock.patch.object(plans, "iwe_command", return_value=[sys.executable, "-c", "raise SystemExit(3)"]):
             with self.assertRaises(SystemExit) as raised:
