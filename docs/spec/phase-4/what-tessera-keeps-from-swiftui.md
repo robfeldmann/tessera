@@ -22,7 +22,7 @@ Design note from SwiftUI's actual machinery: Tessera copies the useful mental mo
 
 ## How kinds are named
 
-A kind of the [kind layer](the-kind-layer.md) takes the name swift-tern-sdk gives its builder at the pinned tag: the reference name capitalised (`Button`, `Tabs`), with the SDK's own exceptions (`CalendarView`, `DateView`, `ProgressView`, `SpacerView`). A styled run of text is a `TextSpan`. A kind whose builder is not in the pinned tag stays `package` until it is. Where a kind shares a name with a SwiftUI view, it shares the role and not the parameters: a kind's parameters are the reference's props. Handlers stay Tessera's own `Binding` and closures ([state model](state-model.md)), so an app reads alike in Tessera and swift-tern-sdk, names and props included, without being source-compatible between them.
+A kind of the [kind layer](the-kind-layer.md) takes the name swift-tern-sdk gives its builder at the pinned tag: the reference name capitalised (`Button`, `Tabs`), with the SDK's own exceptions (`CalendarView`, `DateView`, `ProgressView`) and one of Tessera's own, `SpacerView`, since `TesseraLayout` already has a `Spacer`. A styled run of text is a `TextSpan`. A kind whose builder is not in the pinned tag stays `package` until it is. Where a kind shares a name with a SwiftUI view, it shares the role and not the parameters: a kind's parameters are the reference's props. Handlers stay Tessera's own `Binding` and closures ([state model](state-model.md)), so an app reads alike in Tessera and swift-tern-sdk, names and props included, without being source-compatible between them.
 
 ## What Tessera takes from Tern's design guide
 

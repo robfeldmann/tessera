@@ -32,7 +32,7 @@ Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds th
 
 ## Names
 
-- **Kind**: the SDK builder's name, which is the reference name capitalised except `CalendarView`, `DateView`, `ProgressView` and `SpacerView`; a styled run of text is `TextSpan`.
+- **Kind**: the SDK builder's name, which is the reference name capitalised except `CalendarView`, `DateView` and `ProgressView`, and `SpacerView`, which is Tessera's own because `TesseraLayout` already has a `Spacer`; a styled run of text is `TextSpan`.
 - **Role**: the Swift name with its leading capitals lowercased (`card`, `kv`, `json`, `progressView`, `spacerView`). It differs from the reference name only for those five.
 - **Prop**: the label a caller writes to set it, as the SDK writes it: an initializer's argument label, a positional parameter's name, or a modifier's name. `Row(alignment:spacing:)` gives `alignment` and `spacing` (reference `align` and `gap`); `.height(_:)` gives `height` (reference `h`). Two modifiers that set one reference prop share one stored property and one prop. One Swift prop may stand for several reference props: `Slider`'s `bounds` for `min` and `max`, a text's `text` for `text` and `spans`.
 - **Slot**: the label of the `@ViewBuilder` argument (`header`, `end`); the default slot is unnamed.
