@@ -94,7 +94,7 @@ struct SurfaceWalkTests {
       outline(view.regions.main),
       [
         "main col",
-        "  main.0 row align=start gap=sm",
+        "  main.0 row align=start gap=xs",
         "    main.0.0 mark",
       ]
     )

@@ -58,12 +58,14 @@ class PackageBoundaryTests(unittest.TestCase):
                 ],
                 "TesseraTern": [
                     "TesseraCore",
+                    "TesseraLayout",
                     "TesseraRuntime",
                     "TesseraTerminalANSI",
                     "TesseraTerminalBuffer",
                     "TesseraTerminalCore",
                     "TesseraTerminalInput",
                     "TesseraTerminalRendering",
+                    "TesseraWidgets",
                 ],
                 "TesseraTernTests": ["TesseraTern", "TesseraWidgets"],
                 "TesseraTestSupport": [
@@ -191,7 +193,7 @@ class PackageBoundaryTests(unittest.TestCase):
         by_name["TesseraTern"]["product_dependencies"] = ["TernCore", "TernWire"]
         self.assertEqual(checker.check_package_boundaries(package), [])
 
-        by_name["TesseraTern"]["target_dependencies"].append("TesseraWidgets")
+        by_name["TesseraTern"]["target_dependencies"].append("TesseraHarness")
         by_name["TesseraHarness"]["target_dependencies"].append("TesseraTern")
         by_name["TesseraRuntime"]["product_dependencies"] = ["TernWire"]
         by_name["TesseraWidgetsTests"] = {
@@ -204,7 +206,7 @@ class PackageBoundaryTests(unittest.TestCase):
             [
                 "TesseraRuntime -> product TernWire",
                 "TesseraHarness -> TesseraTern",
-                "TesseraTern -> TesseraWidgets",
+                "TesseraTern -> TesseraHarness",
                 "TesseraWidgetsTests -> TesseraTern",
             ],
         )

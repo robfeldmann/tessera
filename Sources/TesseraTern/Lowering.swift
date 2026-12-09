@@ -2,6 +2,9 @@ import TernWire
 import TesseraCore
 import TesseraTerminalBuffer
 
+import enum TesseraLayout.Axis
+@_spi(Kinds) import enum TesseraWidgets.Spacing
+
 /// The wire form of a described view: the kind it is sent as, its props, and the wire name
 /// of each named slot.
 package struct LoweredView: Equatable {
@@ -49,8 +52,10 @@ package enum PropLowering: Equatable, Sendable {
   /// pattern with the field's value in it. A name such as `min.w` is the field `w` of the
   /// wire prop `min`.
   case prop(String, names: [String: String] = [:], fields: [String: String] = [:])
-  /// A space in cells sent as the wire prop `name` on TSP's named scale: none, `sm` for
-  /// one cell, `md` for two, and `lg` for more. A named space is sent as it is.
+  /// A space in cells sent as the wire prop `name` on TSP's named scale: the smallest
+  /// named space that is at least as many cells along the axis it lies on, as
+  /// `Spacing.cells(along:)` reads it back, and `lg` past the largest. A named space is
+  /// sent as it is.
   case spacing(String)
   /// A record whose fields are each a wire prop of their own, by the field's Swift name.
   case spread([String: String])
@@ -82,28 +87,40 @@ package struct Lowering: Sendable {
     self.nodeProps = nodeProps
   }
 
-  /// The wire form of `description`, the description of `node`, with the node's common
-  /// props.
-  package func lower(_ description: ViewDescription, of node: DescribedNode)
-    -> LoweredView
-  {
-    var props = nodeProps(of: node)
-    let lowering = kinds[description.role]
-    for (name, value) in description.props where lowering?.dropped[name] == nil {
-      Self.lower(value, as: lowering?.props[name] ?? .prop(name), into: &props)
+  /// The axis a node of wire kind `kind` lays its children out along: a row's is
+  /// horizontal and a column's vertical.
+  package static func axis(of kind: Kind) -> Axis? {
+    switch kind {
+    case "row": .horizontal
+    case .col: .vertical
+    default: nil
     }
-    return LoweredView(
-      kind: Kind(rawValue: lowering?.kind ?? description.role),
-      props: props,
-      slots: lowering?.slots ?? [:]
-    )
   }
 
-  /// The wire props of the common props and the fixed frame `node` carries.
-  package func nodeProps(of node: DescribedNode) -> [String: JSONValue] {
+  /// The wire form of `description`, the description of `node`, with the node's common
+  /// props. `axis` is the axis of the stack that holds the node, which a space the node
+  /// describes lies along unless the node is itself a row or a column.
+  package func lower(
+    _ description: ViewDescription, of node: DescribedNode, along axis: Axis
+  ) -> LoweredView {
+    let lowering = kinds[description.role]
+    let kind = Kind(rawValue: lowering?.kind ?? description.role)
+    let ownAxis = Self.axis(of: kind) ?? axis
+    var props = nodeProps(of: node, along: axis)
+    for (name, value) in description.props where lowering?.dropped[name] == nil {
+      Self.lower(
+        value, as: lowering?.props[name] ?? .prop(name), along: ownAxis, into: &props)
+    }
+    return LoweredView(kind: kind, props: props, slots: lowering?.slots ?? [:])
+  }
+
+  /// The wire props of the common props and the fixed frame `node` carries, in a stack
+  /// along `axis`.
+  package func nodeProps(of node: DescribedNode, along axis: Axis) -> [String: JSONValue]
+  {
     var props: [String: JSONValue] = [:]
     for (name, value) in node.nodeProps {
-      Self.lower(value, as: nodeProps[name] ?? .prop(name), into: &props)
+      Self.lower(value, as: nodeProps[name] ?? .prop(name), along: axis, into: &props)
     }
     if let layout = node.layout {
       Self.lower(layout, into: &props)
@@ -181,6 +198,7 @@ extension Lowering {
   private static func lower(
     _ value: DescriptionValue,
     as lowering: PropLowering,
+    along axis: Axis,
     into props: inout [String: JSONValue]
   ) {
     switch lowering {
@@ -205,8 +223,7 @@ extension Lowering {
         props[name] = json(value)
         return
       }
-      props[name] = .string(
-        count <= 0 ? "none" : count == 1 ? "sm" : count == 2 ? "md" : "lg")
+      props[name] = .string(String(describing: Spacing.covering(count, along: axis)))
     case .spread(let fields):
       guard case .record(let record) = value else {
         return
@@ -295,5 +312,18 @@ extension JSONValue {
     }
     object.merge(fields) { _, new in new }
     self = .object(object)
+  }
+}
+
+extension Spacing {
+  /// The smallest named space at least `count` cells along `axis`, the inverse of
+  /// ``cells(along:)``: of two spaces that are as many cells along `axis`, the narrower one
+  /// along a row, and `lg` when no space is that wide.
+  fileprivate static func covering(_ count: Int, along axis: Axis) -> Self {
+    let widths = { (space: Self) in
+      (space.cells(along: axis), space.cells(along: .horizontal))
+    }
+    return allCases.filter { $0.cells(along: axis) >= count }
+      .min { widths($0) < widths($1) } ?? .lg
   }
 }

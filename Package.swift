@@ -635,12 +635,14 @@ package.targets.append(contentsOf: [
       TernCore,
       TernWire,
       TesseraCore,
+      TesseraLayout,
       TesseraRuntime,
       TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInput,
       TesseraTerminalRendering,
+      TesseraWidgets,
     ]
   ),
   // The catalogue's states, compiled from the examples' sources so the emitter's tests

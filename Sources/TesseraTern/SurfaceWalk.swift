@@ -2,6 +2,8 @@ import TernCore
 import TernWire
 import TesseraCore
 
+import enum TesseraLayout.Axis
+
 /// What one walk of a described tree sends: the regions, and for each wire id the graph
 /// node it stands for.
 package struct SurfaceView: Equatable {
@@ -68,27 +70,31 @@ package struct SurfaceWalk {
     }
     let id = "main"
     if tree.count == 1, tree[0].viewDescription?.role == "col" {
-      view.regions.main = node(tree[0], id: id, into: &view)
+      view.regions.main = node(tree[0], id: id, along: .vertical, into: &view)
     } else {
       view.regions.main = Node(
-        id: id, kind: .col, children: children(tree, under: id, into: &view))
+        id: id, kind: .col,
+        children: children(tree, under: id, along: .vertical, into: &view))
     }
     return view
   }
 
-  private func node(_ described: DescribedNode, id: String, into view: inout SurfaceView)
-    -> Node
-  {
+  /// The wire node of `described`, which a stack along `axis` holds.
+  private func node(
+    _ described: DescribedNode, id: String, along axis: Axis, into view: inout SurfaceView
+  ) -> Node {
     view.identities[id] = described.identity
     guard let description = described.viewDescription else {
       view.cells.append(CellsNode(id: id, identity: described.identity))
-      var props = lowering.nodeProps(of: described)
+      var props = lowering.nodeProps(of: described, along: axis)
       props.merge(cellsProps(described.identity)) { _, rows in rows }
       return Node(id: id, kind: Lowering.cellsKind, props: props)
     }
-    let lowered = lowering.lower(description, of: described)
+    let lowered = lowering.lower(description, of: described, along: axis)
+    // A kind that is not a stack holds its content in a column.
+    let contentAxis = Lowering.axis(of: lowered.kind) ?? .vertical
     var props = lowered.props
-    var content = children(described.children, under: id, into: &view)
+    var content = children(described.children, under: id, along: contentAxis, into: &view)
     for (name, slotted) in described.slots.sorted(by: { $0.key < $1.key }) {
       guard !slotted.isEmpty else {
         continue
@@ -98,11 +104,11 @@ package struct SurfaceWalk {
       let slotID = SurfaceRegions.childID(parent: id, key: key, index: content.count)
       var slotNode: Node
       if slotted.count == 1 {
-        slotNode = node(slotted[0], id: slotID, into: &view)
+        slotNode = node(slotted[0], id: slotID, along: contentAxis, into: &view)
       } else {
         slotNode = Node(
-          id: slotID, kind: "row", children: children(slotted, under: slotID, into: &view)
-        )
+          id: slotID, kind: "row",
+          children: children(slotted, under: slotID, along: .horizontal, into: &view))
       }
       slotNode.props["key"] = key
       props[wireName] = .string(slotID)
@@ -112,12 +118,15 @@ package struct SurfaceWalk {
   }
 
   private func children(
-    _ nodes: [DescribedNode], under parent: String, into view: inout SurfaceView
+    _ nodes: [DescribedNode],
+    under parent: String,
+    along axis: Axis,
+    into view: inout SurfaceView
   ) -> [Node] {
     nodes.enumerated().map { index, child in
       let key = child.key.map(JSONValue.string)
       let id = SurfaceRegions.childID(parent: parent, key: key, index: index)
-      var lowered = node(child, id: id, into: &view)
+      var lowered = node(child, id: id, along: axis, into: &view)
       if let key {
         lowered.props["key"] = key
       }

@@ -43,17 +43,20 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTerminalInMemory"] = frozenset(
 ALLOWED_DIRECT_DEPENDENCIES["TesseraTestSupport"] = frozenset(
     {"TesseraCore", "TesseraTerminalTestSupport"}
 )
-# The emitter speaks TSP for a graph: the SDK's `TernCore` and `TernWire`, and the
-# renderer's style encoding for the ANSI rows of its cells nodes. Nothing imports it.
+# The emitter speaks TSP for a graph: the SDK's `TernCore` and `TernWire`, the renderer's
+# style encoding for the ANSI rows of its cells nodes, and the kinds' own spacing table
+# for the gaps it names. Nothing imports it.
 ALLOWED_DIRECT_DEPENDENCIES["TesseraTern"] = frozenset(
     {
         "TesseraCore",
+        "TesseraLayout",
         "TesseraRuntime",
         "TesseraTerminalANSI",
         "TesseraTerminalBuffer",
         "TesseraTerminalCore",
         "TesseraTerminalInput",
         "TesseraTerminalRendering",
+        "TesseraWidgets",
     }
 )
 ALLOWED_EXTERNAL_PRODUCTS: dict[str, frozenset[str]] = {
