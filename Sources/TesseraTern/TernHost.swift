@@ -11,7 +11,8 @@ package struct TernHostOutput: Equatable {
   package var writes: [ProgramSessionWrite] = []
 
   /// The wire events that named a node the surface's last frame did not hold, or that the
-  /// node's view could not take, each with why.
+  /// graph could not deliver to the node's view, each with why. An event the view received
+  /// and ignored is not here: the view answered it.
   package var rejected: [WireEventError] = []
 
   /// The `error` events the terminal sent: a message or an operation it refused, with the
