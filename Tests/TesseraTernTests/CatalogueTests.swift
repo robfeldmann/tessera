@@ -55,12 +55,18 @@ private func unlowered(_ nodes: [DescribedNode], by lowering: Lowering) -> Set<S
 struct CatalogueTests {
   /// Described views no catalogue state uses, with every prop they describe.
   static let uncatalogued = [
-    KindState("flex", "wrapping") {
+    KindState("flex", "wrapping row") {
       Flex(.horizontal, spacing: 1, wrap: .wrap(lineSpacing: 1)) {
         Text("alpha")
         Text("beta")
       }
-    }
+    },
+    KindState("flex", "wrapping column") {
+      Flex(.vertical, spacing: 1, wrap: .wrap(lineSpacing: 1)) {
+        Text("alpha")
+        Text("beta")
+      }
+    },
   ]
 
   @Test
