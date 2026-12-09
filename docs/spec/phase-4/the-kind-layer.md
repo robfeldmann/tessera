@@ -13,7 +13,7 @@ This page calls a terminal that Tessera draws into a **cells surface** and a sur
 
 A description is a value in `TesseraCore`: a role name, props, named slots, and children. Props carry the kind's own parameter names and typed values: a width is a count of cells, a tone is a tone, and text is a list of `TextSpan` runs. A description never holds a wire encoding (`"44ch"`, `"sm"`, a wire id), so the same value can serve a second emitter for another protocol.
 
-A view gives its description through a hook in `TesseraCore`. A view without the hook is undescribed. No type, prop name, or id rule of TSP appears in any target but `TesseraTern`, the emitter: not in the view targets, and not in `TesseraRuntime` or `TesseraHarness` either. The package boundary check holds the import half of that rule: no other target may import swift-tern-sdk, but the emitter's tests and the replay bench's reader, which they compile and no product exposes. The emitter's lowering test holds the spelling half, since a role or prop gets its wire form only in the lowering table.
+A view gives its description through a hook in `TesseraCore`. A view without the hook is undescribed. No type, prop name, or id rule of TSP appears in any target a product holds but `TesseraTern`, the emitter: not in the view targets, and not in `TesseraRuntime` or `TesseraHarness` either. Outside the products, the emitter's tests hold them, and so does the replay bench's reader, which those tests compile. The package boundary check holds the import half of that rule: no target but those three may import swift-tern-sdk. The emitter's lowering test holds the spelling half, since a role or prop gets its wire form only in the lowering table.
 
 ## Slots
 
