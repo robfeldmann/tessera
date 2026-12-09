@@ -157,6 +157,62 @@ import TesseraCore
   case unified
 }
 
+/// A heading a document scrolls to its top.
+@_spi(Kinds) public struct DocHeadingJump: Hashable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["heading", "n"] }
+
+  /// The heading's number: counted from 0, in document order, every level counted.
+  public let heading: Int
+  /// The request's number: each new one scrolls again.
+  public let n: Int
+
+  package var descriptionValue: DescriptionValue {
+    .record(["heading": .integer(heading), "n": .integer(n)])
+  }
+
+  /// A jump to the heading numbered `heading`, asked for as request `n`.
+  public init(heading: Int, n: Int) {
+    self.heading = heading
+    self.n = n
+  }
+}
+
+/// A comment drawn in a document's margin, anchored to a quote of its source.
+@_spi(Kinds) public struct DocMarginComment: Hashable, PropValue, Sendable {
+  package static var propKinds: PropKinds { .record }
+
+  package static var fields: Set<String> { ["at", "id", "note", "quote"] }
+
+  /// The program's name for the comment.
+  public let id: String
+  /// The commented source text.
+  public let quote: String
+  /// The UTF-16 offset of the quote's first character in the source, when known.
+  public let at: Int?
+  /// The comment's note.
+  public let note: String
+
+  package var descriptionValue: DescriptionValue {
+    var described: [String: DescriptionValue] = [
+      "id": .string(id), "quote": .string(quote), "note": .string(note),
+    ]
+    described["at"] = at.map(DescriptionValue.integer)
+    return .record(described)
+  }
+
+  /// The comment `id` with `note` on `quote`. `at` is the UTF-16 offset of the quote's
+  /// first character in the source; where it is `nil` or the quote is not there, the
+  /// comment is on the quote's first occurrence.
+  public init(id: String, quote: String, at: Int? = nil, note: String) {
+    self.id = id
+    self.quote = quote
+    self.at = at
+    self.note = note
+  }
+}
+
 /// How the spans of a text that cite a source look.
 @_spi(Kinds) public enum TextCite: NamedOption {
   /// A small numbered chip after the run, one per source: the default.

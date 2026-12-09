@@ -4,8 +4,8 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The Text page's kinds as the reference lists them, in its order, each prop under its
-/// reference name beside the kind's.
+/// The Text page's kinds as the reference lists them, in its order, then `doc`, which the
+/// reference does not list, each prop under its wire name beside the kind's.
 let textTable: [KindTableRow] = [
   KindTableRow(
     "text",
@@ -95,6 +95,18 @@ let textTable: [KindTableRow] = [
       TableProp("display", "display", .bool),
     ]
   ),
+  KindTableRow(
+    "doc",
+    Doc.self,
+    props: [
+      TableProp("text", "text", .string),
+      TableProp("edit", "edit", .bool),
+      TableProp("comment", "comment", .bool),
+      TableProp(
+        "comments", "comments", .list, fields: spelled("at", "id", "note", "quote")),
+      TableProp("jump", "jump", .record, fields: spelled("heading", "n")),
+    ]
+  ),
 ]
 
 /// Views that together set every prop of the page's kinds.
@@ -133,6 +145,14 @@ private var samples: [any View] {
     Ansi("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
     Rows(["one", "two"]).cols(40),
     Math("x^2").display(),
+    Doc("# Plan")
+      .edit()
+      .comment()
+      .comments([
+        DocMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
+        DocMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
+      ])
+      .jump(DocHeadingJump(heading: 0, n: 1)),
   ]
 }
 
@@ -151,7 +171,7 @@ struct `Text kinds` {
 
   @Test
   func `the Text page's fallback count is at most its ceiling`() {
-    #expect(fallbackCount(TextKinds.kinds) <= 7)
+    #expect(fallbackCount(TextKinds.kinds) <= 8)
   }
 
   @Test

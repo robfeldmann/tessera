@@ -2,9 +2,9 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The most kinds that may draw the fallback box: every kind of the reference. A kind that
-/// gains a drawing of its own lowers it.
-private let fallbackCeiling = 72
+/// The most kinds that may draw the fallback box: every kind but the two that draw. A kind
+/// that gains a drawing of its own lowers it.
+private let fallbackCeiling = 73
 
 @Suite
 struct `Kind pages` {
@@ -37,7 +37,7 @@ struct `Kind pages` {
       }
       return total + documentedKinds(of: page).count
     }
-    #expect(documentedKinds.count == 74)
+    #expect(documentedKinds.count == 75)
     #expect(total <= fallbackCeiling)
   }
 }
