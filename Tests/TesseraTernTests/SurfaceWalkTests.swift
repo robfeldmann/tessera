@@ -3,9 +3,8 @@ import TernCore
 import TernWire
 import Tessera
 import TesseraCore
+import TesseraTern
 import Testing
-
-@testable import TesseraTern
 
 /// A kind with a named slot `aside` beside its children.
 private struct Aside<Content: View, Side: View>: DescribedView {

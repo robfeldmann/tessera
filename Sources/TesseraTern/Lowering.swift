@@ -11,7 +11,7 @@ package struct LoweredView: Equatable {
 }
 
 /// How one kind's description becomes a wire node: the kind's wire name, and for each of
-/// its props and named slots, under their Swift names, the wire form.
+/// its props and named slots, under their Swift names, the wire form or why it has none.
 package struct KindLowering: Equatable, Sendable {
   /// The kind's wire name.
   package var kind: String
@@ -22,14 +22,19 @@ package struct KindLowering: Equatable, Sendable {
   /// Each named slot's wire name, by its Swift name.
   package var slots: [String: String]
 
+  /// The props that are not sent, each with why the wire has no form for it.
+  package var dropped: [String: String]
+
   package init(
     kind: String,
     props: [String: PropLowering] = [:],
-    slots: [String: String] = [:]
+    slots: [String: String] = [:],
+    dropped: [String: String] = [:]
   ) {
     self.kind = kind
     self.props = props
     self.slots = slots
+    self.dropped = dropped
   }
 }
 
@@ -84,7 +89,7 @@ package struct Lowering: Sendable {
   {
     var props = nodeProps(of: node)
     let lowering = kinds[description.role]
-    for (name, value) in description.props {
+    for (name, value) in description.props where lowering?.dropped[name] == nil {
       Self.lower(value, as: lowering?.props[name] ?? .prop(name), into: &props)
     }
     return LoweredView(

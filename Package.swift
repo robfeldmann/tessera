@@ -180,6 +180,7 @@ let TesseraTestSupport: Target.Dependency = .byName(name: "TesseraTestSupport")
 let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 
 let AllTesseraTargetNames: Set<String> = [
+  "KindCatalogueStates",
   "Tessera",
   "TesseraCore",
   "TesseraHarness",
@@ -642,10 +643,20 @@ package.targets.append(contentsOf: [
       TesseraTerminalRendering,
     ]
   ),
+  // The catalogue's states, compiled from the examples' sources so the emitter's tests
+  // read every state without `Sources/` importing `Examples/`.
+  .target(
+    name: "KindCatalogueStates",
+    dependencies: [
+      Tessera
+    ],
+    path: "Examples/Sources/KindCatalogue"
+  ),
   .testTarget(
     name: "TesseraTernTests",
     dependencies: [
       CustomDump,
+      .byName(name: "KindCatalogueStates"),
       TernCore,
       TernWire,
       Tessera,
