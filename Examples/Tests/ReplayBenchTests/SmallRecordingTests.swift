@@ -178,6 +178,28 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `the decoder reports a child its kind never draws`() throws {
+    let recording = try Recording(
+      name: "stray",
+      lines: [
+        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,"#
+          + #"{"id":"main","k":"col","c":[{"id":"main/badge","k":"badge","p":{"text":"new"},"#
+          + #""c":[{"id":"main/badge/stray","k":"text","p":{"text":"x"}}]}]}]]}}"#,
+      ])
+
+    let findings = Replay.findings(of: recording)
+
+    assertInlineSnapshot(of: findings.all.map(\.description), as: .customDump) {
+      """
+      [
+        [0]: "kind `badge` does not draw its child (node `main/badge/stray`)"
+      ]
+      """
+    }
+  }
+
+  @Test
   func `only an unknown kind the list names is reported rather than failed`()
     throws
   {

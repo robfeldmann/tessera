@@ -34,9 +34,12 @@ final class NodeReader {
   private var slotNodes: [String: WireNode] = [:]
   private var slotIDs: Set<String> = []
   private var slotProps: Set<String> = []
+  private var contentRead = false
+  private var slotsRead: Set<String> = []
 
   /// The children that are not a slot's, as the content of the kind's body.
   var content: WireContent {
+    contentRead = true
     let nodes = node.children.filter { !slotIDs.contains($0.id) }
     return decoder.content(of: nodes)
   }
@@ -121,7 +124,8 @@ final class NodeReader {
 
   /// The view of the node a slot holds, or `nil` when the node's slot is empty.
   func slot(_ name: String) -> AnyView? {
-    slotNodes[name].map { decoder.view(for: $0) }
+    slotsRead.insert(name)
+    return slotNodes[name].map { decoder.view(for: $0) }
   }
 
   /// The common prop `name` as a `T`, unless the kind has read it as a prop of its own.
@@ -135,8 +139,24 @@ final class NodeReader {
       Finding(kind: node.kind.rawValue, prop: prop, node: node.id, problem: problem))
   }
 
-  /// `view` with the props every kind takes laid over it; every prop still unread is a
-  /// finding.
+  /// Reports each child of the node that no `content` or `slot` call turned into a view.
+  private func reportUnreadChildren() {
+    var slotted: [String: String] = [:]
+    for (name, child) in slotNodes {
+      slotted[child.id] = name
+    }
+    for child in node.children {
+      let read = slotted[child.id].map(slotsRead.contains) ?? contentRead
+      if !read {
+        decoder.findings.add(
+          Finding(
+            kind: node.kind.rawValue, prop: nil, node: child.id, problem: .childNotRead))
+      }
+    }
+  }
+
+  /// `view` with the props every kind takes laid over it; every prop still unread and every
+  /// child neither `content` nor a slot has drawn is a finding.
   func finished(_ view: AnyView) -> AnyView {
     var view = view
     if let role: String = common("role") { view = AnyView(view.role(role)) }
@@ -174,6 +194,7 @@ final class NodeReader {
     where !taken.contains(name) && !slotProps.contains(name) {
       report(prop: name, .propNotTaken)
     }
+    reportUnreadChildren()
     return view
   }
 }

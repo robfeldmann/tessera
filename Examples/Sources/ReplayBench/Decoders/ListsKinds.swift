@@ -106,7 +106,7 @@ extension KindDecoders {
   }
 
   static func picker() -> KindDecoder {
-    KindDecoder("picker", slots: ["children"]) { r in
+    KindDecoder("picker") { r in
       let content = r.content
       @MainActor func fill<P: View>(_ v: inout Picker<P>) {
         r.set(&v, "size", \.size)

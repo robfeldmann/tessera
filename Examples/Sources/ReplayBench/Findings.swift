@@ -15,6 +15,8 @@ public struct Finding: Hashable, Sendable, CustomStringConvertible {
     case partNotTaken(String)
     /// The node is not shaped as the kind needs; the text says how.
     case badNode(String)
+    /// The kind draws no child of this node's: the child's wire id is the finding's node.
+    case childNotRead
   }
 
   /// The kind's wire name.
@@ -36,6 +38,7 @@ public struct Finding: Hashable, Sendable, CustomStringConvertible {
     case .partNotTaken(let part):
       return "\(place) has \(part), which is not taken\(at)"
     case .badNode(let detail): return "\(place): \(detail)\(at)"
+    case .childNotRead: return "\(place) does not draw its child\(at)"
     }
   }
 
