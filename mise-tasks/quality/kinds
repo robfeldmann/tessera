@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
-#MISE description="Verify that docs/design/kinds.md matches the kind page frontmatter it is rendered from, in normalized form"
+#MISE description="Verify the kind pages: docs/design/kinds.md is current, and every prop the SDK at the pin writes is on a page"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 python3 -m unittest scripts/test_kinds.py scripts/test_kind_props.py
 python3 scripts/kinds.py --check
+# The SDK's sources are the checkout SwiftPM keeps at the pin in Package.resolved. The check
+# must run, so a missing checkout is resolved, never skipped.
+sdk=.build/checkouts/swift-tern-sdk
+if [[ ! -d $sdk ]]; then
+  swift package resolve --only-use-versions-from-resolved-file
+fi
+if [[ ! -d $sdk ]]; then
+  echo "quality:kinds: no swift-tern-sdk checkout at $sdk after 'swift package resolve --only-use-versions-from-resolved-file'" >&2
+  exit 1
+fi
+python3 scripts/kind_props.py --sdk "$sdk" --check

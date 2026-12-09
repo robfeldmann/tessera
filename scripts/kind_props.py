@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Compare the kind pages' `props:` with the props the swift-tern-sdk's builders write.
 
-Run it by hand when the SDK pin moves, against a checkout of the SDK:
+`mise run quality:kinds` runs it against the checkout SwiftPM keeps at the SDK's pin
+(`.build/checkouts/swift-tern-sdk`), which `mise run quality:lint` and CI reach. By hand, against
+any checkout of the SDK:
 
     python3 scripts/kind_props.py --sdk ../swift-tern-sdk [--check]
 
