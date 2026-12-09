@@ -249,7 +249,7 @@ Add test_greet.py.
 ```text
 Callouts (72x7, 0-based):
 1. r0-r6    Source rows -- Text, `primary` throughout, the Markdown markers (`##` and the backticks) in `secondary`; headings and inline code take no role of their own while editing; content, wraps at the readable width
-2. r6 c18   Caret -- one cell, reverse video
+2. r6 c18   Caret -- one cell, reverse video, at the end of the draft source, where editing starts
 ```
 
 ```text
@@ -292,7 +292,7 @@ Schema: [README](../../design.md#state-model-table).
 | comments        | Binding   | `[DocMarginComment]`  | app-owned; a comment whose quote is nowhere in the source is not drawn, and the document never invents a comment                                  |
 | jump            | Binding   | `DocHeadingJump?`     | app-owned; a new `n` scrolls to the heading, the `n` already handled does not; a heading number outside the document scrolls nothing              |
 | editing         | NodeState | `Bool`                | set by a double click when `edit` is set, cleared by Esc, a press outside or `edit` off; losing it loses no data, the app has the last `change`   |
-| caret           | NodeState | `Int` (UTF-16)        | an offset into the draft source, clamped to its length on every update; reset when editing starts                                                 |
+| caret           | NodeState | `Int` (UTF-16)        | an offset into the draft source, clamped to its length on every update; set to the end of the draft source when editing starts                    |
 | draft source    | NodeState | `String`              | the source as edited; starts as source and is sent as `change`; losing it loses at most the typing since the last `change`                        |
 | selection       | NodeState | `Range<Int>` (UTF-16) | clamps to the source's length on every update; emptied by a new source                                                                            |
 | note            | NodeState | `String?`             | the note being written for a quote or an existing comment; closed when `comment` turns off or the source changes                                  |
@@ -336,17 +336,17 @@ Schema: [README](../../design.md#key-table). A document takes no keys until it i
 
 Schema: [README](../../design.md#mouse-table). Regions are named in the callouts of Anatomy and States.
 
-| Event        | Region         | Precondition                                  | Effect                                                                               | Consumed |
-| ------------ | -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| double-click | body text      | `edit` is set and editing is clear            | sets editing via NodeState; sends `editing` on                                       | yes      |
-| drag         | body text      | editing is clear                              | sets selection via NodeState                                                         | yes      |
-| click        | comment bubble | `comment` is set and selection is non-empty   | opens a note for the selection via NodeState                                         | yes      |
-| click        | margin comment | `comment` is set                              | opens that comment's note via NodeState                                              | yes      |
-| click        | source rows    | editing                                       | sets caret via NodeState                                                             | yes      |
-| drag         | source rows    | editing                                       | sets selection via NodeState                                                         | yes      |
-| click        | anywhere       | editing and the press is outside the document | clears editing via NodeState; sends `change` with the draft source and `editing` off | no       |
-| wheel-up     | body text      | scroll offset above 0                         | decrements scroll offset                                                             | yes      |
-| wheel-down   | body text      | scroll offset below max                       | increments scroll offset                                                             | yes      |
+| Event        | Region         | Precondition                                  | Effect                                                                                 | Consumed |
+| ------------ | -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- | -------- |
+| double-click | body text      | `edit` is set and editing is clear            | sets editing and caret (the end of the draft source) via NodeState; sends `editing` on | yes      |
+| drag         | body text      | editing is clear                              | sets selection via NodeState                                                           | yes      |
+| click        | comment bubble | `comment` is set and selection is non-empty   | opens a note for the selection via NodeState                                           | yes      |
+| click        | margin comment | `comment` is set                              | opens that comment's note via NodeState                                                | yes      |
+| click        | source rows    | editing                                       | sets caret via NodeState                                                               | yes      |
+| drag         | source rows    | editing                                       | sets selection via NodeState                                                           | yes      |
+| click        | anywhere       | editing and the press is outside the document | clears editing via NodeState; sends `change` with the draft source and `editing` off   | no       |
+| wheel-up     | body text      | scroll offset above 0                         | decrements scroll offset                                                               | yes      |
+| wheel-down   | body text      | scroll offset below max                       | increments scroll offset                                                               | yes      |
 
 ## Sizing
 
@@ -389,8 +389,8 @@ Tokens consumed, each defined in [tokens.md](../tokens.md):
 
 Schema: [README](../../design.md#requirements-list). The plain list holds the requirements no capability owns.
 
-- `doc draws its source as md draws it, with the margin at the trailing edge` (Anatomy callouts 1, 2, 6)
-- `doc draws each margin comment as a rail and a note starting on the row of its quote` (Anatomy callouts 3, 4)
+- `doc draws its source as md draws it, with the margin at the trailing edge` (Anatomy callouts 1, 2, 3, 6, 7)
+- `doc draws each margin comment as a rail and a note starting on the row of its quote` (Anatomy callouts 4, 5)
 - `doc holds a margin of 26 cells only while it has a comment its source quotes and editing is clear` (state model: margin)
 - `doc folds its margin comments under their blocks below 64 columns` (Mobile; sizing 40 x nil)
 - `doc breaks a word wider than its width between grapheme clusters` (Minimum; sizing 12 x nil)
