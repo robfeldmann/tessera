@@ -3,7 +3,9 @@
 
 Each plan's frontmatter is the record: `stage` (active, proposed, planned, done,
 cancelled), `order` (position in the plan sequence; the old plan number for migrated
-plans), `description` (one line for the hub), `created`, and `completed` for done plans.
+plans), `description` (one line for the hub), `created`, `completed` for done plans, and
+optionally `issues`, the plan's milestone issues in order as a block list of
+`<owner>/<repo>#<n>`.
 The hub groups plans as Active, Next (pending in order), Done (by completion date), and
 Cancelled, and keeps a one-time table from each old plan number to its slug, so "plan 032"
 in commit messages and older notes still resolves. Editing the hub by hand is pointless
@@ -36,6 +38,7 @@ STAGES = ("active", *PENDING, "done", "cancelled")
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 TITLE_RE = re.compile(r"^# (.+?)\s*$", re.MULTILINE)
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ISSUE_RE = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+#[0-9]+")
 
 # Plans that existed before the docs workspace carried a number in their filename and were
 # cited as "plan NNN". The number is their `order`; the hub keeps the table.
@@ -73,22 +76,44 @@ class Plan:
         return f"[{self.title}](plans/{self.path.name})"
 
 
-def parse_frontmatter(text: str) -> dict[str, str]:
+def parse_frontmatter(text: str) -> dict[str, str | list[str]]:
     match = FRONTMATTER_RE.match(text)
     if not match:
         return {}
-    fields: dict[str, str] = {}
+    fields: dict[str, str | list[str]] = {}
     key = ""
     for line in match.group(1).splitlines():
-        if line.startswith((" ", "\t")) and key:
+        item = line.strip()
+        current = fields.get(key)
+        if item.startswith("- ") and (current == "" or isinstance(current, list)):
+            # A block list, indented or flush as `iwe normalize` leaves it: the key's value is
+            # the items in order.
+            items = current if isinstance(current, list) else []
+            items.append(item[2:].strip().strip("'\""))
+            fields[key] = items
+        elif line.startswith((" ", "\t")) and key:
             # A plain scalar folded over several indented lines.
-            fields[key] = f"{fields[key]} {line.strip()}".strip()
-            continue
-        key, separator, value = line.partition(":")
-        key = key.strip()
-        if separator:
-            fields[key] = value.strip()
-    return {key: value.strip("'\"") for key, value in fields.items()}
+            fields[key] = f"{current} {item}".strip()
+        else:
+            key, separator, value = line.partition(":")
+            key = key.strip()
+            if separator:
+                fields[key] = value.strip()
+    return {
+        key: value if isinstance(value, list) else value.strip("'\"")
+        for key, value in fields.items()
+    }
+
+
+def check_issues(name: Path, issues: str | list[str]) -> list[str]:
+    """Errors for a plan's optional `issues`: a block list of `<owner>/<repo>#<n>` references."""
+    if not isinstance(issues, list):
+        return [f"{name}: issues must be a block list of <owner>/<repo>#<n>"]
+    return [
+        f"{name}: issues entry {issue!r} must look like <owner>/<repo>#<n>"
+        for issue in issues
+        if not ISSUE_RE.fullmatch(issue)
+    ]
 
 
 def load_plans() -> tuple[list[Plan], list[str]]:
@@ -119,6 +144,8 @@ def load_plans() -> tuple[list[Plan], list[str]]:
             errors.append(f"{name}: a done plan needs an ISO `completed` date")
         if stage != "done" and completed:
             errors.append(f"{name}: only done plans carry `completed`")
+        if "issues" in fields:
+            errors.extend(check_issues(name, fields["issues"]))
         plans.append(
             Plan(
                 path,
