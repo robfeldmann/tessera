@@ -62,7 +62,7 @@ let SnapshotTestingCustomDump: Target.Dependency = .product(
 package.dependencies.append(
   .package(
     url: "https://github.com/robfeldmann/swift-tern-sdk",
-    exact: "0.5.0"
+    exact: "0.5.1"
   )
 )
 
