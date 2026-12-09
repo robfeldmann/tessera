@@ -13,6 +13,9 @@ func `view layer sources do not import forbidden modules`() throws {
     "AppKit",
     "CTesseraTerminalPlatform",
     "SwiftUI",
+    "TernCore",
+    "TernSDK",
+    "TernWire",
     "TesseraTerminalIO",
     "UIKit",
   ]
@@ -30,6 +33,16 @@ func `view layer sources do not import forbidden modules`() throws {
     ImportBoundary(
       name: "TesseraWidgets",
       sourcePath: "Sources/TesseraWidgets",
+      forbiddenModules: forbiddenModules
+    ),
+    ImportBoundary(
+      name: "TesseraRuntime",
+      sourcePath: "Sources/TesseraRuntime",
+      forbiddenModules: forbiddenModules
+    ),
+    ImportBoundary(
+      name: "TesseraHarness",
+      sourcePath: "Sources/TesseraHarness",
       forbiddenModules: forbiddenModules
     ),
     ImportBoundary(

@@ -70,8 +70,13 @@ ALLOWED_PRODUCT_DEPENDENCIES: dict[str, frozenset[str]] = {
 }
 # Targets nothing else imports, each beside the targets that may: its own tests.
 LEAF_IMPORTERS: dict[str, frozenset[str]] = {
+    "ReplayBenchDecoding": frozenset({"TesseraTernTests"}),
     "TesseraTern": frozenset({"TesseraTernTests"}),
 }
+# The SDK's products, which a target outside the allowlist takes only when it belongs to the
+# emitter: its tests, and the replay bench's reader they compile.
+SDK_PRODUCTS = frozenset({"TernCore", "TernSDK", "TernWire"})
+SDK_PRODUCT_IMPORTERS = frozenset({"ReplayBenchDecoding", "TesseraTernTests"})
 
 
 
@@ -152,6 +157,9 @@ def check_package_boundaries(package: Mapping[str, Any]) -> list[str]:
         for leaf in sorted(target_dependencies[target] & LEAF_IMPORTERS.keys()):
             if target not in LEAF_IMPORTERS[leaf]:
                 violations.append(f"{target} -> {leaf}")
+        if target not in SDK_PRODUCT_IMPORTERS:
+            for product in sorted(product_dependencies[target] & SDK_PRODUCTS):
+                violations.append(f"{target} -> product {product}")
 
     return violations
 

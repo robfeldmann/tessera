@@ -211,6 +211,60 @@ class PackageBoundaryTests(unittest.TestCase):
             ],
         )
 
+    def test_a_terminal_leaf_or_the_catalogue_takes_no_sdk_product(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.extend(
+            [
+                {
+                    "name": "TesseraTerminalANSI",
+                    "target_dependencies": ["TesseraTerminalCore"],
+                    "product_dependencies": ["TernWire"],
+                },
+                {
+                    "name": "KindCatalogueStates",
+                    "target_dependencies": ["Tessera"],
+                    "product_dependencies": ["TernCore", "TernSDK"],
+                },
+                {
+                    "name": "ReplayBenchDecoding",
+                    "target_dependencies": ["Tessera"],
+                    "product_dependencies": ["TernWire"],
+                },
+                {
+                    "name": "TesseraTernTests",
+                    "target_dependencies": ["TesseraTern", "ReplayBenchDecoding"],
+                    "product_dependencies": ["TernCore", "TernWire"],
+                },
+            ]
+        )
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            [
+                "KindCatalogueStates -> product TernCore",
+                "KindCatalogueStates -> product TernSDK",
+                "TesseraTerminalANSI -> product TernWire",
+            ],
+        )
+
+    def test_only_the_emitter_tests_import_the_replay_bench_reader(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.append(
+            {
+                "name": "TesseraWidgetsTests",
+                "target_dependencies": ["ReplayBenchDecoding"],
+            }
+        )
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["TesseraWidgetsTests -> ReplayBenchDecoding"],
+        )
+
     def test_requires_all_view_layer_targets(self) -> None:
         package = self.valid_package()
         targets = package["targets"]
