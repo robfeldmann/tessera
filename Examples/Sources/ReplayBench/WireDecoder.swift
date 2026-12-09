@@ -36,9 +36,8 @@ public struct WireDecoder {
 
   /// The wire names of the kinds a program sends that Tessera has no kind for, so the
   /// registry does not hold them and a recording that sends one is reported rather than
-  /// failed. `doc` is a kind of the SDK that Tessera has not taken up; `shell` has no
-  /// builder in the SDK. Sorted.
-  public static let kindsWithoutTesseraKind: [String] = ["doc", "shell"]
+  /// failed. `shell` has no builder in the SDK. Sorted.
+  public static let kindsWithoutTesseraKind: [String] = ["shell"]
 
   /// What the decoder could not place, as it decodes.
   public let findings: Findings

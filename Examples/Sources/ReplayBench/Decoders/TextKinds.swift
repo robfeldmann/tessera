@@ -86,7 +86,19 @@ extension KindDecoders {
     }
   }
 
+  static func doc() -> KindDecoder {
+    KindDecoder("doc") { r in
+      var v = Doc()
+      r.set(&v, "text", \.text)
+      r.set(&v, "edit", \.isEditable)
+      r.set(&v, "comment", \.isCommentable)
+      r.set(&v, "comments", \.comments)
+      r.set(&v, "jump", \.jump)
+      return AnyView(v)
+    }
+  }
+
   static func textDecoders() -> [KindDecoder] {
-    [text(), md(), code(), diff(), ansi(), rows(), math()]
+    [text(), md(), code(), diff(), ansi(), rows(), math(), doc()]
   }
 }

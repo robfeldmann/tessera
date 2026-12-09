@@ -67,6 +67,7 @@ struct DecodedPropsTests {
     let result = try await describedProps([
       #"{"id":"main/text","k":"text","p":{"text":"Hello","wrap":"char","truncate":"end","lines":3,"measure":"prose","cite":"pill","sources":true}}"#,
       #"{"id":"main/code","k":"code","p":{"text":"let x = 1","lang":"swift","path":"a.swift","numbers":true,"start":10,"wrap":true,"overview":true}}"#,
+      #"{"id":"main/doc","k":"doc","p":{"text":"Write greet","edit":true,"comment":true,"comments":[{"id":"c1","quote":"greet","at":3,"note":"Rename it."},{"id":"c2","quote":"greet","note":"Say why."}],"jump":{"heading":0,"n":2}}}"#,
     ])
 
     #expect(result.findings.isEmpty, "\(result.findings)")
@@ -74,7 +75,8 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(end), wrap: name(char)}"#,
-        [1]: #"code {language: "swift", numbers: true, overview: true, path: "a.swift", start: 10, text: "let x = 1", wrap: true}"#
+        [1]: #"code {language: "swift", numbers: true, overview: true, path: "a.swift", start: 10, text: "let x = 1", wrap: true}"#,
+        [2]: #"doc {comment: true, comments: [{at: 3, id: "c1", note: "Rename it.", quote: "greet"}, {id: "c2", note: "Say why.", quote: "greet"}], edit: true, jump: {heading: 0, n: 2}, text: "Write greet"}"#
       ]
       """
     }

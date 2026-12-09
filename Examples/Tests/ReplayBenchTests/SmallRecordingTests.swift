@@ -289,7 +289,7 @@ struct SmallRecordingTests {
   {
     let findings = Replay.findings(of: try smallRecording())
 
-    #expect(WireDecoder.kindsWithoutTesseraKind == ["doc", "shell"])
+    #expect(WireDecoder.kindsWithoutTesseraKind == ["shell"])
     #expect(findings.unknownKindsWithoutTesseraKind == ["shell"])
     #expect(findings.kindsMissing == ["hologram"])
   }
