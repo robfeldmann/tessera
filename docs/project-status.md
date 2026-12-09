@@ -8,11 +8,11 @@ This document is the canonical status, roadmap, and documentation-boundary refer
 
 Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The baseline toolchain is Swift 6.3.3 (`.swift-version`; Xcode 26.6 on macOS), which every lane must pass; Swift 6.4 (Xcode 27) is a second supported lane. Current continuous testing covers only these environments:
 
-| Platform | Tested configuration                                                                     | Toolchains                     | Architecture       |
-| -------- | ---------------------------------------------------------------------------------------- | ------------------------------ | ------------------ |
-| macOS    | 26.6 (CI and project macOS VM); 27.2 (project macOS VM), 27 (CI)                         | Xcode 26.6; Xcode 27.2         | Apple silicon      |
-| Linux    | Ubuntu 24.04 (CI and project Linux VM)                                                   | Swift 6.3.3; Swift 6.4.1       | x86_64 (CI), ARM64 |
-| Windows  | Windows 11 25H2 (CI); Windows 11 ARM64 UTM guest (local, 651 tests passed on 2026-10-22) | Swift 6.3.3 (`.swift-version`) | x86_64 (CI), ARM64 |
+| Platform | Tested configuration                                                                      | Toolchains                     | Architecture       |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------------------ | ------------------ |
+| macOS    | 26.6 (CI and project macOS VM); 27.2 (project macOS VM), 27 (CI)                          | Xcode 26.6; Xcode 27.2         | Apple silicon      |
+| Linux    | Ubuntu 24.04 (CI and project Linux VM)                                                    | Swift 6.3.3; Swift 6.4.1       | x86_64 (CI), ARM64 |
+| Windows  | Windows 11 25H2 (CI); Windows 11 ARM64 UTM guest (local, 1322 tests passed on 2026-12-08) | Swift 6.3.3 (`.swift-version`) | x86_64 (CI), ARM64 |
 
 Continuous integration runs the full test suite on all three platforms with Ghostty-backed output snapshot coverage (via `libghostty-vt`), including Windows. `libghostty-vt` comes from a prebuilt artifact bundle that Tessera publishes per Ghostty pin, so neither Tessera's builds nor an app that depends on Tessera by version need Zig; a CI job checks that by-version path on all three platforms. The Xcode 27 leg runs on GitHub's `xcode-27` preview image and is not yet a required check.
 
@@ -45,11 +45,11 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
-- Controls: `Button`, `Toggle`, `Picker`, `Stepper`, and `TextField`.
-- Collections and layout: `List`, `Section`, `Outline`, `Grid`, `Table`, flow layout, `ViewThatFits`, and interactive `SplitView`.
-- Status and content: `ProgressView`, `Callout`, `LabeledContent`, `Label`, `Badge`, `TabView`, `Form`, Markdown, a code view, `Image`, and `ContentUnavailableView`, with a small animation path for spinners and elapsed time.
+- Controls: the kinds `Button`, `Switch`, `Picker`, `Select`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
+- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping, `Grid`, and `ViewThatFits` layouts that kinds use and no kind of their own.
+- Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
-The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
+`Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
 
 ## Roadmap
 

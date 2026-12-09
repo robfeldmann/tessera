@@ -5,4 +5,10 @@
     @PageImage(purpose: card, source: "widgets-card", alt: "Module card.")
 }
 
-Reusable controls and view primitives built on Tessera's core and layout systems.
+The kind library: one Tessera view for each kind of the Tern Surface Protocol (TSP) reference, under `@_spi(Kinds)`, with the scroll and split views.
+
+## Overview
+
+A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``ScrollView`` and ``SplitView`` are public views.
+
+A kind takes the names swift-tern-sdk gives its builder, and its props and slots from the reference.
