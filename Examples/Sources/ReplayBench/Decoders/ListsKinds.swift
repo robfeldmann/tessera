@@ -1,0 +1,157 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension KindDecoders {
+  static func list() -> KindDecoder {
+    KindDecoder("list") { r in
+      let content = r.content
+      var v = List { content }
+      r.set(&v, "selected", \.selection)
+      r.set(&v, "filter", \.filter)
+      r.set(&v, "empty", \.empty)
+      r.set(&v, "max", \.max)
+      r.set(&v, "virtual", \.isVirtual)
+      return AnyView(v)
+    }
+  }
+
+  static func item() -> KindDecoder {
+    KindDecoder("item") { r in
+      var v = Item("")
+      r.set(&v, "label", \.label)
+      r.set(&v, "detail", \.detail)
+      r.set(&v, "value", \.value)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "hint", \.hint)
+      r.set(&v, "disabled", \.isDisabled)
+      return AnyView(v)
+    }
+  }
+
+  static func menu() -> KindDecoder {
+    KindDecoder("menu") { r in
+      var v = Menu(items: [])
+      r.set(&v, "items", \.items)
+      r.set(&v, "text", \.text)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "trigger", \.trigger)
+      r.set(&v, "caret", \.hasCaret)
+      r.set(&v, "size", \.controlSize)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "open", \.isOpen)
+      r.set(&v, "active", \.active)
+      r.set(&v, "align", \.align)
+      r.set(&v, "disabled", \.disabled)
+      return AnyView(v)
+    }
+  }
+
+  static func menubar() -> KindDecoder {
+    KindDecoder("menubar") { r in
+      var v = Menubar([])
+      r.set(&v, "menus", \.menus)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "open", \.open)
+      r.set(&v, "active", \.active)
+      return AnyView(v)
+    }
+  }
+
+  static func tabs() -> KindDecoder {
+    KindDecoder("tabs") { r in
+      var v = Tabs([], selection: nil)
+      r.set(&v, "items", \.items)
+      r.set(&v, "active", \.selection)
+      r.set(&v, "variant", \.variant)
+      return AnyView(v)
+    }
+  }
+
+  static func nav() -> KindDecoder {
+    KindDecoder("nav") { r in
+      var v = Nav([])
+      r.set(&v, "items", \.items)
+      r.set(&v, "active", \.active)
+      r.set(&v, "open", \.open)
+      r.set(&v, "variant", \.variant)
+      return AnyView(v)
+    }
+  }
+
+  static func breadcrumb() -> KindDecoder {
+    KindDecoder("breadcrumb") { r in
+      var v = Breadcrumb([])
+      r.set(&v, "items", \.items)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "max", \.max)
+      r.set(&v, "open", \.isOpen)
+      r.set(&v, "active", \.active)
+      return AnyView(v)
+    }
+  }
+
+  static func pager() -> KindDecoder {
+    KindDecoder("pager") { r in
+      var v = Pager()
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "page", \.page)
+      r.set(&v, "pages", \.pages)
+      r.set(&v, "total", \.total)
+      r.set(&v, "size", \.size)
+      r.set(&v, "loading", \.isLoading)
+      r.set(&v, "label", \.label)
+      return AnyView(v)
+    }
+  }
+
+  static func picker() -> KindDecoder {
+    KindDecoder("picker", slots: ["children"]) { r in
+      let content = r.content
+      @MainActor func fill<P: View>(_ v: inout Picker<P>) {
+        r.set(&v, "size", \.size)
+        r.set(&v, "layout", \.layout)
+        r.set(&v, "preview", \.previewPlacement)
+        r.set(&v, "title", \.title)
+        r.set(&v, "subtitle", \.subtitle)
+        r.set(&v, "icon", \.icon)
+        r.set(&v, "query", \.query)
+        r.set(&v, "cursor", \.cursor)
+        r.set(&v, "placeholder", \.placeholder)
+        r.set(&v, "noun", \.noun)
+        r.set(&v, "focus", \.focus)
+        r.set(&v, "state", \.state)
+        r.set(&v, "message", \.message)
+        r.set(&v, "empty", \.empty)
+        r.set(&v, "total", \.total)
+        r.set(&v, "items", \.items)
+        r.set(&v, "itemsAdd", \.itemsAdd)
+        r.set(&v, "itemsDel", \.itemsDel)
+        r.set(&v, "order", \.order)
+        r.set(&v, "selected", \.selection)
+        r.set(&v, "current", \.current)
+        r.set(&v, "hits", \.hits)
+        r.set(&v, "columns", \.columns)
+        r.set(&v, "confirm", \.confirm)
+        r.set(&v, "scopes", \.scopes)
+        r.set(&v, "scope", \.scope)
+        r.set(&v, "tabs", \.tabs)
+        r.set(&v, "tab", \.tab)
+        r.set(&v, "strip", \.strip)
+        r.set(&v, "actions", \.actions)
+      }
+      if r.node.children.isEmpty {
+        var v = Picker(selection: nil)
+        fill(&v)
+        return AnyView(v)
+      }
+      var v = Picker(selection: nil) { content }
+      fill(&v)
+      return AnyView(v)
+    }
+  }
+
+  static func listsDecoders() -> [KindDecoder] {
+    [list(), item(), menu(), menubar(), tabs(), nav(), breadcrumb(), pager(), picker()]
+  }
+}

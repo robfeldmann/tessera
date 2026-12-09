@@ -1,0 +1,170 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension CalendarValue: WireDecodable {
+  /// A day, or `[from, to]` with a `null` `to` while the range is open.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string(let day):
+      self = .day(day)
+    case .array(let ends) where ends.count == 2:
+      self = .range(try String(wire: ends[0]), try String?(wire: ends[1]))
+    default:
+      throw .expected("a day or a pair of days", got: wire)
+    }
+  }
+}
+
+extension EditorDecor: WireDecodable {
+  /// `{from, to, s, fx}`, `s` holding the style's tokens, space-joined.
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    let from: Int = try f.required("from")
+    let to: Int = try f.required("to")
+    let tokens = (try f.optional("s") as String? ?? "").split(separator: " ").map {
+      SpanToken(String($0))
+    }
+    let effect: SpanEffect? = try f.optional("fx")
+    try f.finish()
+    // The initializer takes its tokens as a variadic list, which only a call can fill.
+    switch tokens.count {
+    case 0: self.init(from: from, to: to, effect: effect)
+    case 1: self.init(from: from, to: to, tokens[0], effect: effect)
+    case 2: self.init(from: from, to: to, tokens[0], tokens[1], effect: effect)
+    case 3: self.init(from: from, to: to, tokens[0], tokens[1], tokens[2], effect: effect)
+    case 4:
+      self.init(
+        from: from, to: to, tokens[0], tokens[1], tokens[2], tokens[3], effect: effect)
+    default:
+      throw WireFault(
+        "field `s`: a decoration of \(tokens.count) tokens, at most 4 are read")
+    }
+  }
+}
+
+extension FieldNote: WireDecodable {
+  /// `true` for the state alone, or the note as spans.
+  init(wire: WireValue) throws(WireFault) {
+    if case .bool(true) = wire {
+      self = .flag
+    } else {
+      self = .message(try Spans(wire: wire))
+    }
+  }
+}
+
+extension OtpCursor: WireDecodable {
+  /// The cell as a number, or `false` for none.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .bool(false): self = .absent
+    case .integer(let cell): self = .cell(cell)
+    default: throw .expected("a cell or `false`", got: wire)
+    }
+  }
+}
+
+extension SelectOption: WireDecodable {
+  /// A bare value, or `{value, label, detail, icon, group, disabled}`.
+  init(wire: WireValue) throws(WireFault) {
+    if case .string(let value) = wire {
+      self.init(stringLiteral: value)
+      return
+    }
+    var f = try Fields(wire)
+    var v = Self(try f.required("value"))
+    try f.set(&v, "label", \.label)
+    try f.set(&v, "detail", \.detail)
+    try f.set(&v, "icon", \.icon)
+    try f.set(&v, "group", \.group)
+    try f.set(&v, "disabled", \.isDisabled)
+    try f.finish()
+    self = v
+  }
+}
+
+extension SliderValue: WireDecodable {
+  /// A number, or `[low, high]`.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .integer, .number:
+      self = .single(try Double(wire: wire))
+    default:
+      let ends = try [Double](wire: wire)
+      guard ends.count == 2, ends[0] <= ends[1] else {
+        throw .expected("a number or an ordered pair", got: wire)
+      }
+      self = .range(ends[0]...ends[1])
+    }
+  }
+}
+
+extension SwitchLabels: WireDecodable {
+  /// `[off, on]`.
+  init(wire: WireValue) throws(WireFault) {
+    let words = try [String](wire: wire)
+    guard words.count == 2 else { throw .expected("`[off, on]`", got: wire) }
+    self.init(off: words[0], on: words[1])
+  }
+}
+
+extension CalendarMark: WireDecodable {
+  /// A day, or `{date, tone}`.
+  init(wire: WireValue) throws(WireFault) {
+    if case .string(let day) = wire {
+      self.init(stringLiteral: day)
+      return
+    }
+    var f = try Fields(wire)
+    self.init(try f.required("date"), tone: try f.optional("tone"))
+    try f.finish()
+  }
+}
+
+extension EditorButton: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(
+      try f.required("act"), text: try f.optional("text"), icon: try f.optional("icon"))
+    try f.set(&v, "variant", \.variant)
+    try f.set(&v, "keys", \.keys)
+    try f.set(&v, "title", \.help)
+    try f.set(&v, "disabled", \.disabled)
+    try f.set(&v, "busy", \.isBusy)
+    try f.finish()
+    self = v
+  }
+}
+
+extension OtpMask: WireDecodable {
+  /// `true` for dots, `false` for none, or the character to show.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .bool(true): self = .dot
+    case .bool(false): self = .none
+    case .string(let character): self = .character(character)
+    default: throw .expected("`true`, `false` or a character", got: wire)
+    }
+  }
+}
+
+extension SliderTicks: WireDecodable {
+  /// A list of values, a count of divisions, `true` for every step, or `false` for none.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .array: self = .at(try [Double](wire: wire))
+    case .integer(let count): self = .divisions(count)
+    case .bool(true): self = .everyStep
+    case .bool(false): self = .hidden
+    default: throw .expected("values, a count, or a flag", got: wire)
+    }
+  }
+}
+
+extension CalendarPreset: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(try f.required("id"), label: try f.optional("label"))
+    try f.finish()
+  }
+}

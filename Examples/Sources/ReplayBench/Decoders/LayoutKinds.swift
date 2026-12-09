@@ -1,0 +1,165 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension KindDecoders {
+  static func col() -> KindDecoder {
+    KindDecoder("col") { r in
+      let content = r.content
+      var v = Col { content }
+      r.set(&v, "gap", \.spacing)
+      r.set(&v, "align", \.alignment)
+      r.set(&v, "justify", \.justification)
+      r.set(&v, "wrap", \.wraps)
+      return AnyView(v)
+    }
+  }
+
+  static func row() -> KindDecoder {
+    KindDecoder("row") { r in
+      let content = r.content
+      var v = Row { content }
+      r.set(&v, "gap", \.spacing)
+      r.set(&v, "align", \.alignment)
+      r.set(&v, "justify", \.justification)
+      r.set(&v, "wrap", \.wraps)
+      return AnyView(v)
+    }
+  }
+
+  static func card() -> KindDecoder {
+    KindDecoder("card", slots: ["head", "end"]) { r in
+      let content = r.content
+      let head = r.slot("head")
+      let end = r.slot("end")
+      @MainActor func fill<C: View, H: View, E: View>(_ v: inout Card<C, H, E>) {
+        r.set(&v, "head", \.title)
+        r.set(&v, "icon", \.icon)
+        r.set(&v, "meta", \.meta)
+        r.set(&v, "status", \.status)
+        r.set(&v, "collapsible", \.isCollapsible)
+        r.set(&v, "collapsed", \.isCollapsed)
+        r.set(&v, "preview", \.preview)
+        r.set(&v, "selected", \.isSelected)
+        r.set(&v, "inset", \.isInset)
+        r.set(&v, "variant", \.variant)
+      }
+      switch (head, end) {
+      case (let head?, let end?):
+        var v = Card(content: { content }, header: { head }, end: { end })
+        fill(&v)
+        return AnyView(v)
+      case (let head?, nil):
+        var v = Card(content: { content }, header: { head })
+        fill(&v)
+        return AnyView(v)
+      case (nil, let end?):
+        var v = Card("", content: { content }, end: { end })
+        fill(&v)
+        return AnyView(v)
+      case (nil, nil):
+        var v = Card("") { content }
+        fill(&v)
+        return AnyView(v)
+      }
+    }
+  }
+
+  static func section() -> KindDecoder {
+    KindDecoder("section", slots: ["head"]) { r in
+      let content = r.content
+      let head = r.slot("head")
+      @MainActor func fill<C: View, H: View>(_ v: inout Section<C, H>) {
+        r.set(&v, "head", \.head)
+        r.set(&v, "collapsible", \.isCollapsible)
+        r.set(&v, "collapsed", \.isCollapsed)
+      }
+      switch head {
+      case let head?:
+        var v = Section(content: { content }, header: { head })
+        fill(&v)
+        return AnyView(v)
+      case nil:
+        var v = Section("") { content }
+        fill(&v)
+        return AnyView(v)
+      }
+    }
+  }
+
+  static func split() -> KindDecoder {
+    KindDecoder("split") { r in
+      let content = r.content
+      var v = Split { content }
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "dir", \.direction)
+      r.set(&v, "sizes", \.sizes)
+      r.set(&v, "min", \.minimum)
+      r.set(&v, "h", \.height)
+      r.set(&v, "active", \.activeHandle)
+      return AnyView(v)
+    }
+  }
+
+  static func scroll() -> KindDecoder {
+    KindDecoder("scroll") { r in
+      let content = r.content
+      var v = Scroll { content }
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "stick", \.stick)
+      r.set(&v, "pinned", \.isPinned)
+      r.set(&v, "bar", \.bar)
+      r.set(&v, "gap", \.spacing)
+      r.set(&v, "noun", \.noun)
+      return AnyView(v)
+    }
+  }
+
+  static func empty() -> KindDecoder {
+    KindDecoder("empty") { r in
+      let content = r.content
+      var v = Empty { content }
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "title", \.title)
+      r.set(&v, "text", \.text)
+      r.set(&v, "frame", \.isFramed)
+      r.set(&v, "over", \.isOver)
+      return AnyView(v)
+    }
+  }
+
+  static func rule() -> KindDecoder {
+    KindDecoder("rule", slots: ["end"]) { r in
+
+      let end = r.slot("end")
+      @MainActor func fill<E: View>(_ v: inout Rule<E>) {
+        r.set(&v, "variant", \.variant)
+        r.set(&v, "label", \.label)
+        r.set(&v, "icon", \.icon)
+        r.set(&v, "time", \.time)
+      }
+      switch end {
+      case let end?:
+        var v = Rule { end }
+        fill(&v)
+        return AnyView(v)
+      case nil:
+        var v = Rule()
+        fill(&v)
+        return AnyView(v)
+      }
+    }
+  }
+
+  static func spacer() -> KindDecoder {
+    KindDecoder("spacer") { r in
+      var v = SpacerView()
+      r.set(&v, "size", \.size)
+      return AnyView(v)
+    }
+  }
+
+  static func layoutDecoders() -> [KindDecoder] {
+    [col(), row(), card(), section(), split(), scroll(), empty(), rule(), spacer()]
+  }
+}

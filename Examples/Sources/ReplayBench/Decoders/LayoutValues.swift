@@ -1,0 +1,41 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension CardPreview: WireDecodable {
+  /// `"auto"`, or `{lines: n}`.
+  init(wire: WireValue) throws(WireFault) {
+    if case .string("auto") = wire {
+      self = .auto
+      return
+    }
+    var f = try Fields(wire)
+    self = .lines(try f.required("lines"))
+    try f.finish()
+  }
+}
+
+extension ScrollNoun: WireDecodable {
+  /// The singular, or `[singular, plural]`.
+  init(wire: WireValue) throws(WireFault) {
+    if case .string(let singular) = wire {
+      self = .regular(singular)
+      return
+    }
+    let words = try [String](wire: wire)
+    guard words.count == 2 else {
+      throw .expected("a noun or `[singular, plural]`", got: wire)
+    }
+    self = .irregular(singular: words[0], plural: words[1])
+  }
+}
+
+extension SplitMinimum: WireDecodable {
+  /// One extent for every pane, or a list with one for each pane, `null` for none.
+  init(wire: WireValue) throws(WireFault) {
+    if case .array = wire {
+      self = .each(try [Extent?](wire: wire))
+    } else {
+      self = .every(try Extent(wire: wire))
+    }
+  }
+}

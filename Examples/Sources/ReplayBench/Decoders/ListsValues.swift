@@ -1,0 +1,295 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension BreadcrumbID: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string(let id): self = .string(id)
+    case .integer(let id): self = .number(id)
+    default: throw .expected("a string or an integer", got: wire)
+    }
+  }
+}
+
+extension TextOrNumber: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string(let text): self = .text(text)
+    case .integer(let number): self = .number(number)
+    default: throw .expected("a string or an integer", got: wire)
+    }
+  }
+}
+
+extension BreadcrumbItem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      try f.optional("label"), id: try f.required("id"), icon: try f.optional("icon"),
+      href: try f.optional("href"))
+    try f.finish()
+  }
+}
+
+extension ListMax: WireDecodable {
+  /// A fraction as a number, or `{lines: n}`.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .integer, .number:
+      self = .fraction(try Double(wire: wire))
+    default:
+      var f = try Fields(wire)
+      self = .lines(try f.required("lines"))
+      try f.finish()
+    }
+  }
+}
+
+extension MenuItem: WireDecodable {
+  /// `"-"` for a separator, an act's name, `{header}`, or `{id, label, icon, keys, detail,
+  /// checked, radio, disabled, danger, items}`.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string(let name):
+      self.init(stringLiteral: name)
+    case .object(let fields) where fields["header"] != nil:
+      var f = try Fields(wire)
+      self = .header(try f.required("header"))
+      try f.finish()
+    default:
+      var f = try Fields(wire)
+      var v = Self(
+        try f.required("id"), label: try f.optional("label"), icon: try f.optional("icon")
+      )
+      if let keys: WireValue = try f.optional("keys") {
+        if case .string(let key) = keys {
+          v = v.keyboardShortcut(key)
+        } else {
+          v = v.keyboardShortcut(try [String](wire: keys))
+        }
+      }
+      if let detail: String = try f.optional("detail") { v = v.detail(detail) }
+      if let checked: Bool = try f.optional("checked") { v = v.checked(checked) }
+      if let radio: String = try f.optional("radio") { v = v.radio(radio) }
+      if let disabled: Disabling = try f.optional("disabled") {
+        switch disabled {
+        case .yes: v = v.disabled()
+        case .reason(let reason): v = v.disabled(reason: reason)
+        }
+      }
+      if let danger: Bool = try f.optional("danger") { v = v.danger(danger) }
+      if let items: [MenuItem] = try f.optional("items") { v = v.submenu(items) }
+      try f.finish()
+      self = v
+    }
+  }
+}
+
+extension MenubarMenu: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      try f.optional("label"), id: try f.required("id"), items: try f.required("items"))
+    try f.finish()
+  }
+}
+
+extension NavItem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.optional("label"), id: try f.required("id"))
+    try f.set(&v, "icon", \.icon)
+    try f.set(&v, "count", \.count)
+    try f.set(&v, "items", \.items)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerAction: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.optional("label"), id: try f.required("id"))
+    try f.set(&v, "keys", \.keys)
+    try f.set(&v, "primary", \.isPrimary)
+    try f.set(&v, "end", \.isEnd)
+    try f.set(&v, "danger", \.isDanger)
+    try f.set(&v, "on", \.isOn)
+    try f.set(&v, "disabled", \.disabled)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerColumn: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(id: try f.required("id"))
+    try f.set(&v, "head", \.head)
+    try f.set(&v, "format", \.format)
+    try f.set(&v, "priority", \.priority)
+    try f.set(&v, "min", \.min)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerConfirm: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      try f.required("text"), act: try f.optional("act"), label: try f.optional("label"))
+    try f.finish()
+  }
+}
+
+extension PickerMark: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      try f.required("text"), seed: try f.optional("seed"), icon: try f.optional("icon"))
+    try f.finish()
+  }
+}
+
+extension PickerHit: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    let bounds = try [Int](wire: wire)
+    guard bounds.count == 2 else { throw .expected("a pair of offsets", got: wire) }
+    self.init(bounds[0], bounds[1])
+  }
+}
+
+extension PickerFact: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .integer, .number: self = .number(try Double(wire: wire))
+    default: self = .text(try Spans(wire: wire))
+    }
+  }
+}
+
+extension PickerChip: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.required("text"))
+    try f.set(&v, "dot", \.dot)
+    try f.set(&v, "on", \.isOn)
+    try f.set(&v, "auto", \.isAuto)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerItem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.required("label") as Spans, id: try f.required("id"))
+    try f.set(&v, "detail", \.detail)
+    try f.set(&v, "icon", \.icon)
+    try f.set(&v, "role", \.role)
+    try f.set(&v, "mark", \.mark)
+    try f.set(&v, "dot", \.dot)
+    try f.set(&v, "mono", \.isMono)
+    try f.set(&v, "facts", \.facts)
+    try f.set(&v, "badges", \.badges)
+    try f.set(&v, "chips", \.chips)
+    try f.set(&v, "tone", \.tone)
+    try f.set(&v, "disabled", \.disabled)
+    try f.set(&v, "hits", \.hits)
+    try f.set(&v, "node", \.node)
+    try f.set(&v, "depth", \.depth)
+    try f.set(&v, "open", \.isOpen)
+    try f.set(&v, "title", \.help)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerOrder: WireDecodable {
+  /// An item's id, or `{group, label, count}`.
+  init(wire: WireValue) throws(WireFault) {
+    if case .string(let id) = wire {
+      self = .item(id)
+      return
+    }
+    var f = try Fields(wire)
+    self = .group(
+      try f.required("group"), label: try f.required("label"),
+      count: try f.optional("count"))
+    try f.finish()
+  }
+}
+
+extension PickerRowHits: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(id: try f.required("id"), hits: try f.required("hits"))
+    try f.finish()
+  }
+}
+
+extension PickerScope: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.required("label") as Spans, id: try f.required("id"))
+    try f.set(&v, "group", \.group)
+    try f.set(&v, "mark", \.mark)
+    try f.set(&v, "icon", \.icon)
+    try f.set(&v, "dot", \.dot)
+    try f.set(&v, "count", \.count)
+    try f.set(&v, "disabled", \.disabled)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerStripItem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.required("label") as Spans, id: try f.required("id"))
+    try f.set(&v, "on", \.isOn)
+    try f.set(&v, "dot", \.dot)
+    try f.finish()
+    self = v
+  }
+}
+
+extension PickerStrip: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      label: try f.optional("label"), items: try f.required("items"),
+      selection: try f.optional("selected"))
+    try f.finish()
+  }
+}
+
+extension PickerTab: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(
+      try f.required("label") as Spans, id: try f.required("id"),
+      count: try f.optional("count"))
+    try f.finish()
+  }
+}
+
+extension TabsItem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(try f.required("label") as Spans, id: try f.required("id"))
+    try f.finish()
+  }
+}
+
+extension NavSubitem: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(try f.optional("label"), id: try f.required("id"))
+    try f.set(&v, "detail", \.detail)
+    try f.set(&v, "icon", \.icon)
+    try f.finish()
+    self = v
+  }
+}

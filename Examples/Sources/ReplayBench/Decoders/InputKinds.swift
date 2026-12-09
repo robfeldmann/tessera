@@ -1,0 +1,222 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension KindDecoders {
+  static func editor() -> KindDecoder {
+    KindDecoder("editor") { r in
+      var v = Editor()
+      r.set(&v, "text", \.text)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "anchor", \.anchor)
+      r.set(&v, "decor", \.decorations)
+      r.set(&v, "ghost", \.ghost)
+      r.set(&v, "placeholder", \.placeholder)
+      r.set(&v, "prompt", \.prompt)
+      r.set(&v, "mode", \.mode)
+      r.set(&v, "lang", \.language)
+      r.set(&v, "highlight", \.isHighlighted)
+      r.set(&v, "readonly", \.isReadonly)
+      r.set(&v, "sendable", \.isSendable)
+      r.set(&v, "typeahead", \.hasTypeahead)
+      r.set(&v, "maxLines", \.maxLines)
+      r.set(&v, "nowrap", \.isNowrap)
+      r.set(&v, "topline", \.topline)
+      r.set(&v, "followCursor", \.followsCursor)
+      r.set(&v, "gutter", \.gutter)
+      r.set(&v, "virt", \.virtualText)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "buttons", \.buttons)
+      return AnyView(v)
+    }
+  }
+
+  static func input() -> KindDecoder {
+    KindDecoder("input") { r in
+      var v = Input()
+      r.set(&v, "text", \.text)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "anchor", \.anchor)
+      r.set(&v, "decor", \.decorations)
+      r.set(&v, "ghost", \.ghost)
+      r.set(&v, "placeholder", \.placeholder)
+      r.set(&v, "prompt", \.prompt)
+      r.set(&v, "mode", \.mode)
+      r.set(&v, "lang", \.language)
+      r.set(&v, "readonly", \.isReadonly)
+      r.set(&v, "sendable", \.isSendable)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "keys", \.keys)
+      r.set(&v, "mono", \.isMono)
+      r.set(&v, "clear", \.isClearable)
+      r.set(&v, "prefix", \.prefix)
+      r.set(&v, "suffix", \.suffix)
+      r.set(&v, "unit", \.unit)
+      r.set(&v, "stepper", \.hasStepper)
+      r.set(&v, "secret", \.isSecret)
+      r.set(&v, "reveal", \.isRevealed)
+      r.set(&v, "buttons", \.buttons)
+      return AnyView(v)
+    }
+  }
+
+  static func otp() -> KindDecoder {
+    KindDecoder("otp") { r in
+      var v = Otp()
+      r.set(&v, "text", \.text)
+      r.set(&v, "length", \.length)
+      r.set(&v, "group", \.group)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "mask", \.mask)
+      r.set(&v, "state", \.state)
+      r.set(&v, "hint", \.hint)
+      r.set(&v, "disabled", \.disabled)
+      return AnyView(v)
+    }
+  }
+
+  static func select() -> KindDecoder {
+    KindDecoder("select") { r in
+      var v = Select([])
+      r.set(&v, "value", \.selection)
+      r.set(&v, "options", \.options)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "label", \.label)
+      r.set(&v, "placeholder", \.placeholder)
+      r.set(&v, "size", \.controlSize)
+      r.set(&v, "disabled", \.disabled)
+      r.set(&v, "open", \.isOpen)
+      r.set(&v, "active", \.active)
+      r.set(&v, "search", \.isSearchable)
+      r.set(&v, "query", \.query)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "total", \.total)
+      r.set(&v, "empty", \.emptyText)
+      return AnyView(v)
+    }
+  }
+
+  static func calendar() -> KindDecoder {
+    KindDecoder("calendar") { r in
+      var v = CalendarView()
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "value", \.selection)
+      r.set(&v, "range", \.isRange)
+      r.set(&v, "month", \.month)
+      r.set(&v, "today", \.today)
+      r.set(&v, "min", \.earliest)
+      r.set(&v, "max", \.latest)
+      r.set(&v, "weekStart", \.weekStart)
+      r.set(&v, "marks", \.marks)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "presets", \.presets)
+      r.set(&v, "preset", \.preset)
+      r.set(&v, "note", \.note)
+      return AnyView(v)
+    }
+  }
+
+  static func date() -> KindDecoder {
+    KindDecoder("date") { r in
+      var v = DateView()
+      r.set(&v, "value", \.selection)
+      r.set(&v, "range", \.isRange)
+      r.set(&v, "open", \.isOpen)
+      r.set(&v, "placeholder", \.placeholder)
+      r.set(&v, "month", \.month)
+      r.set(&v, "today", \.today)
+      r.set(&v, "min", \.earliest)
+      r.set(&v, "max", \.latest)
+      r.set(&v, "weekStart", \.weekStart)
+      r.set(&v, "marks", \.marks)
+      r.set(&v, "cursor", \.cursor)
+      r.set(&v, "note", \.note)
+      return AnyView(v)
+    }
+  }
+
+  static func slider() -> KindDecoder {
+    KindDecoder("slider") { r in
+      var v = Slider(value: 0)
+      r.set(&v, "value", \.value)
+      let lower: Double? = r.take("min")
+      let upper: Double? = r.take("max")
+      if let lower, let upper {
+        v.bounds = SliderBounds(lower...upper)
+      } else if lower != nil || upper != nil {
+        r.report(
+          prop: lower == nil ? "min" : "max", .badValue("a slider's bounds need both"))
+      }
+      r.set(&v, "step", \.step)
+      r.set(&v, "label", \.label)
+      r.set(&v, "unit", \.unit)
+      r.set(&v, "format", \.format)
+      r.set(&v, "ticks", \.ticks)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "disabled", \.disabled)
+      return AnyView(v)
+    }
+  }
+
+  static func switchKind() -> KindDecoder {
+    KindDecoder("switch") { r in
+      var v = Switch(isOn: false)
+      r.set(&v, "on", \.isOn)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "label", \.label)
+      r.set(&v, "hint", \.hint)
+      r.set(&v, "labels", \.labels)
+      r.set(&v, "disabled", \.disabled)
+      return AnyView(v)
+    }
+  }
+
+  static func button() -> KindDecoder {
+    KindDecoder("button") { r in
+      var v = Button("")
+      r.set(&v, "text", \.title)
+      r.set(&v, "icon", \.icon)
+      r.set(&v, "keys", \.keys)
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "size", \.controlSize)
+      r.set(&v, "on", \.isPressed)
+      r.set(&v, "disabled", \.disabled)
+      r.set(&v, "busy", \.isBusy)
+      return AnyView(v)
+    }
+  }
+
+  static func buttons() -> KindDecoder {
+    KindDecoder("buttons") { r in
+      let content = r.content
+      var v = Buttons { content }
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "size", \.controlSize)
+      r.set(&v, "label", \.label)
+      return AnyView(v)
+    }
+  }
+
+  static func field() -> KindDecoder {
+    KindDecoder("field") { r in
+      let content = r.content
+      var v = Field { content }
+      r.set(&v, "label", \.label)
+      r.set(&v, "hint", \.hint)
+      r.set(&v, "error", \.errorNote)
+      r.set(&v, "warning", \.warningNote)
+      r.set(&v, "required", \.isRequired)
+      r.set(&v, "labelWidth", \.labelWidth)
+      r.set(&v, "variant", \.variant)
+      return AnyView(v)
+    }
+  }
+
+  static func inputDecoders() -> [KindDecoder] {
+    [
+      editor(), input(), otp(), select(), calendar(), date(), slider(), switchKind(),
+      button(), buttons(), field(),
+    ]
+  }
+}

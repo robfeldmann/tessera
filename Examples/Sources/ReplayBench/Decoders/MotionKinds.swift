@@ -1,0 +1,165 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension KindDecoders {
+  static func spinner() -> KindDecoder {
+    KindDecoder("spinner") { r in
+      var v = Spinner()
+      r.set(&v, "style", \.style)
+      r.set(&v, "label", \.label)
+      return AnyView(v)
+    }
+  }
+
+  static func shimmer() -> KindDecoder {
+    KindDecoder("shimmer") { r in
+      var v = Shimmer("")
+      r.set(&v, "text", \.text)
+      r.set(&v, "spans", \.text)
+      r.set(&v, "mode", \.mode)
+      r.set(&v, "palette", \.palette)
+      return AnyView(v)
+    }
+  }
+
+  static func skeleton() -> KindDecoder {
+    KindDecoder("skeleton") { r in
+      var v = Skeleton()
+      r.set(&v, "variant", \.variant)
+      r.set(&v, "shape", \.shape)
+      r.set(&v, "lines", \.lines)
+      r.set(&v, "rows", \.rows)
+      r.set(&v, "tiles", \.tiles)
+      return AnyView(v)
+    }
+  }
+
+  static func elapsed() -> KindDecoder {
+    KindDecoder("elapsed") { r in
+      var v = Elapsed()
+      r.set(&v, "age", \.age)
+      r.set(&v, "stopped", \.stopped)
+      r.set(&v, "format", \.format)
+      return AnyView(v)
+    }
+  }
+
+  static func rate() -> KindDecoder {
+    KindDecoder("rate") { r in
+      var v = Rate()
+      r.set(&v, "value", \.value)
+      r.set(&v, "unit", \.unit)
+      return AnyView(v)
+    }
+  }
+
+  static func progress() -> KindDecoder {
+    KindDecoder("progress") { r in
+      var v = ProgressView()
+      r.set(&v, "value", \.value)
+      r.set(&v, "label", \.label)
+      return AnyView(v)
+    }
+  }
+
+  static func meter() -> KindDecoder {
+    KindDecoder("meter") { r in
+      var v = Meter()
+      r.set(&v, "value", \.value)
+      r.set(&v, "parts", \.parts)
+      r.set(&v, "thresholds", \.thresholds)
+      r.set(&v, "style", \.style)
+      r.set(&v, "size", \.size)
+      r.set(&v, "steps", \.steps)
+      r.set(&v, "marks", \.marks)
+      r.set(&v, "label", \.label)
+      r.set(&v, "total", \.total)
+      return AnyView(v)
+    }
+  }
+
+  static func chart() -> KindDecoder {
+    KindDecoder("chart") { r in
+      var v = Chart(bars: [])
+      if let data = Self.chartData(r) { v.data = data }
+      r.set(&v, "size", \.size)
+      r.set(&v, "token", \.token)
+      r.set(&v, "summary", \.summary)
+      r.set(&v, "labels", \.labels)
+      r.set(&v, "unit", \.unit)
+      r.set(&v, "last", \.last)
+      r.set(&v, "min", \.min)
+      r.set(&v, "max", \.max)
+      r.set(&v, "marks", \.marks)
+      r.set(&v, "total", \.total)
+      r.set(&v, "caption", \.caption)
+      r.set(&v, "tips", \.tips)
+      r.set(&v, "rows", \.rows)
+      r.set(&v, "cols", \.cols)
+      return AnyView(v)
+    }
+  }
+
+  static func effort() -> KindDecoder {
+    KindDecoder("effort") { r in
+      var v = Effort()
+      r.set(&v, "level", \.level)
+      return AnyView(v)
+    }
+  }
+
+  static func motionDecoders() -> [KindDecoder] {
+    [
+      spinner(), shimmer(), skeleton(), elapsed(), rate(), progress(), meter(), chart(),
+      effort(),
+    ]
+  }
+}
+
+extension KindDecoders {
+  /// The data of a `chart`, which the wire spells as its `kind` and the `series` or `cells`
+  /// that kind draws.
+  @MainActor
+  fileprivate static func chartData(_ r: NodeReader) -> ChartData? {
+    let kind: String? = r.take("kind")
+    let series = r.raw("series")
+    let cells = r.raw("cells")
+    guard let kind else {
+      r.report(prop: "kind", .badValue("a chart has no `kind`"))
+      return nil
+    }
+    do {
+      switch kind {
+      case "heatmap":
+        return .heatmap(try [[Double?]](wire: cells ?? .array([])))
+      case "bars":
+        return .bars(try [ChartBar](wire: series ?? .array([])))
+      case "spark":
+        return .spark(try [ChartBar](wire: series ?? .array([])))
+      case "donut":
+        return .donut(try [ChartSegment](wire: series ?? .array([])))
+      case "line", "area":
+        let wire = series ?? .array([])
+        var several = false
+        if case .array(let items) = wire, case .object(let fields)? = items.first {
+          several = fields["values"] != nil
+        }
+        if several {
+          let lines = try [ChartSeries](wire: wire)
+          return kind == "line" ? .lines(lines) : .areas(lines)
+        }
+        let points = try [ChartValue](wire: wire)
+        return kind == "line" ? .line(points) : .area(points)
+      default:
+        r.report(
+          prop: "kind",
+          .badValue(
+            "`\(kind)` is none of `area`, `bars`, `donut`, `heatmap`, `line`, `spark`"))
+        return nil
+      }
+    } catch {
+      r.report(prop: series == nil ? "cells" : "series", .badValue(error.detail))
+      return nil
+    }
+  }
+}

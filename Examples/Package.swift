@@ -57,6 +57,20 @@ let SnapshotTestingCustomDump: Target.Dependency = .product(
   package: "swift-snapshot-testing"
 )
 
+// MARK: TernSDK
+
+package.dependencies.append(
+  .package(
+    url: "https://github.com/robfeldmann/swift-tern-sdk",
+    exact: "0.5.0"
+  )
+)
+
+let TernWire: Target.Dependency = .product(
+  name: "TernWire",
+  package: "swift-tern-sdk"
+)
+
 // MARK: Tessera
 
 package.dependencies.append(
@@ -92,6 +106,7 @@ let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
   name: "Phase3ProtocolsDemoSupport"
 )
 let RendererDemo: Target.Dependency = .byName(name: "RendererDemo")
+let ReplayBench: Target.Dependency = .byName(name: "ReplayBench")
 let TesseraDev: Target.Dependency = .byName(name: "TesseraDev")
 
 let AllTesseraExampleTargetNames: Set<String> = [
@@ -105,6 +120,7 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
   "RendererDemo",
+  "ReplayBench",
   "TesseraDev",
 ]
 
@@ -271,6 +287,19 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: ReplayBench
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "ReplayBench",
+    dependencies: [
+      Tessera,
+      TernWire,
+      TesseraHarness,
+    ]
+  )
+])
 
 // MARK: TesseraDev
 

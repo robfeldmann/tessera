@@ -1,0 +1,56 @@
+import Tessera
+@_spi(Kinds) import TesseraWidgets
+
+extension CodeMark: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(line: try f.required("line"))
+    try f.set(&v, "tone", \.tone)
+    try f.set(&v, "heat", \.heat)
+    try f.set(&v, "wash", \.wash)
+    if let pairs: [[Int]] = try f.optional("ranges") {
+      v.ranges = try pairs.map { pair throws(WireFault) in
+        guard pair.count == 2, pair[0] <= pair[1] else {
+          throw WireFault("a range is `[from, to]`")
+        }
+        return pair[0]..<pair[1]
+      }
+    }
+    try f.finish()
+    self = v
+  }
+}
+
+extension DiffHunk: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(lines: try f.required("lines"))
+    try f.set(&v, "oldStart", \.oldStart)
+    try f.set(&v, "newStart", \.newStart)
+    try f.finish()
+    self = v
+  }
+}
+
+extension TextPreview: WireDecodable {
+  /// `{lines: n}`.
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    self.init(lines: try f.required("lines"))
+    try f.finish()
+  }
+}
+
+extension CodeFold: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    var f = try Fields(wire)
+    var v = Self(
+      from: try f.required("from"), to: try f.required("to"),
+      label: try f.optional("label"),
+      tone: try f.optional("tone"))
+    try f.set(&v, "note", \.note)
+    try f.set(&v, "open", \.isOpen)
+    try f.finish()
+    self = v
+  }
+}
