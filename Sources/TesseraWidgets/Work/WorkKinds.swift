@@ -1,6 +1,6 @@
 import TesseraCore
 
-/// The kinds of the reference's Work page.
+/// The kinds of the reference's Work page, and `shell`, which the reference does not list.
 package enum WorkKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
@@ -14,6 +14,7 @@ package enum WorkKinds: KindPageIndex {
       Questions<EmptyView>.self,
       Block<EmptyView>.self,
       Prefs<EmptyView>.self,
+      Shell.self,
     ]
   }
 }

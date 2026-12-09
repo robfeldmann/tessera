@@ -8,8 +8,8 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
-/// The Work page's kinds as the reference lists them, in its order, each prop under its
-/// reference name beside the kind's.
+/// The Work page's kinds as the reference lists them, in its order, then `shell`, which the
+/// reference does not list, each prop under its wire name beside the kind's.
 let workTable: [KindTableRow] = [
   KindTableRow(
     "tool",
@@ -247,6 +247,28 @@ let workTable: [KindTableRow] = [
       ),
     ]
   ),
+  KindTableRow(
+    "shell",
+    Shell.self,
+    props: [
+      TableProp(
+        "presentation",
+        "presentation",
+        [.bool, .integer, .list, .name, .number, .record, .string],
+        names: spelled("null"),
+        keyed: true
+      ),
+      TableProp("inspector", "inspector", .bool),
+      TableProp("replayEpoch", "replayEpoch", .integer),
+      TableProp("liveOrigin", "liveOrigin", .bool),
+      TableProp("stream", "stream", .bool),
+      TableProp("cwd", "cwd", .string),
+      TableProp("lang", "lang", .string),
+      TableProp("preview", "preview", .record, fields: spelled("lines")),
+      TableProp("steps", "steps", .bool),
+      TableProp("focus", "focus", .list),
+    ]
+  ),
 ]
 
 /// An icon prop, as every kind that takes one lists it.
@@ -441,6 +463,16 @@ private var samples: [any View] {
       focus: "theme",
       editing: PrefsEditing(row: "theme", option: "dark", draft: "d", cursor: 1)
     ),
+    Shell(["rows": [["detail": "bun run dev", "depth": 0]], "executing": true])
+      .inspector()
+      .replayEpoch(2)
+      .liveOrigin()
+      .stream()
+      .cwd("~/src")
+      .language("zsh")
+      .preview(lines: 6)
+      .steps()
+      .focus(["4294967295:1:2"]),
   ]
 }
 
@@ -468,7 +500,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 10)
+    #expect(fallbackCount(WorkKinds.kinds) == 11)
   }
 
   @Test
