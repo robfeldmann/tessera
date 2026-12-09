@@ -1,0 +1,220 @@
+import TernCore
+import TernWire
+import TesseraCore
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+
+/// What one call into a ``TernHost`` gives back.
+package struct TernHostOutput: Equatable {
+  /// What to write to the terminal, in order, one write each.
+  package var writes: [ProgramSessionWrite] = []
+
+  /// The wire events that named a node the surface's last frame did not hold, or that the
+  /// node's view could not take, each with why.
+  package var rejected: [WireEventError] = []
+
+  /// The waits the session asks its owner to start, each with how long.
+  package var waits: [ProgramSessionWait] = []
+
+  /// Every byte of ``writes``, in order.
+  package var bytes: [UInt8] { writes.flatMap(\.bytes) }
+}
+
+/// Runs one application on one described surface of a Tern Surface Protocol session.
+///
+/// The host keeps the application, its view graph, and the session's state, and does no I/O
+/// and keeps no clock: its owner writes each output's ``TernHostOutput/writes`` to the
+/// terminal, hands every byte it reads from the terminal to ``read(_:)``, and calls
+/// ``timeOut(_:)`` when a wait it was given runs out.
+///
+/// Once the terminal answers `hello`, the host opens its surface at the width the reply
+/// reports and renders the application's first frame. After that, every wire event for a
+/// node goes through ``Step/deliver(_:to:graph:isolation:)`` to the view that sent the node,
+/// and every byte the protocol does not own is parsed as input and goes through
+/// ``Step/run(_:graph:event:isolation:)``. A `resize` sets the surface's width. After each
+/// read the host renders the surface again, and the session sends only what changed since
+/// the last frame.
+@MainActor
+package final class TernHost<App: Application> {
+  /// The width a surface is drawn at when the terminal's `hello` reply names none.
+  package static var defaultColumns: Int { 80 }
+
+  private let app: App
+  private let graph: ViewGraph
+  private let options: ProgramSession.SurfaceOptions
+  private var session: ProgramSession?
+  private var parser = InputParser()
+  private var surface: ProgramSession.SurfaceID?
+  /// The surface as the last frame drew it.
+  package private(set) var frame = SurfaceView()
+
+  /// The width the surface is drawn at.
+  package private(set) var columns = TernHost.defaultColumns
+
+  /// Whether the application has finished, the session ended without Tern, or the host
+  /// closed it.
+  package var isFinished: Bool { app.isFinished || hasEnded }
+
+  private var hasEnded = false
+
+  /// A host for `app` whose session says `hello` and opens a surface as `options` say.
+  package init(
+    app: App,
+    hello: HelloQuery,
+    surface options: ProgramSession.SurfaceOptions = ProgramSession.SurfaceOptions()
+  ) {
+    self.app = app
+    self.options = options
+    graph = ViewGraph(
+      root: { app.body },
+      size: TerminalSize(columns: Self.defaultColumns, rows: 1))
+    session = ProgramSession(ProgramSession.Configuration(hello: hello))
+  }
+
+  /// Sends the `hello` query.
+  package func start() throws(ProgramSessionError) -> TernHostOutput {
+    try handle(withSession { session in session.start() })
+  }
+
+  /// Reads bytes the terminal wrote: its replies, its events, and its other input.
+  package func read(_ bytes: [UInt8]) throws(ProgramSessionError) -> TernHostOutput {
+    try handle(withSession { session in session.read(bytes) })
+  }
+
+  /// The wait for `reason` ran out.
+  package func timeOut(
+    _ reason: ProgramSessionWait.Reason
+  ) throws(ProgramSessionError) -> TernHostOutput {
+    var output = try handle(withSession { session in session.timeOut(reason) })
+    if reason == .undecidedInput {
+      let events = parser.flushPendingEscape()
+      for event in events {
+        Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      }
+      if !events.isEmpty {
+        try render(into: &output)
+      }
+    }
+    return output
+  }
+
+  /// Ends the session: closes the surface, keeping it as its options say. Every later call
+  /// throws ``ProgramSessionError/notRunning(_:)``.
+  package func close() -> TernHostOutput {
+    hasEnded = true
+    guard let session = session.take() else {
+      return TernHostOutput()
+    }
+    let response = session.close()
+    return TernHostOutput(writes: response.writes, waits: response.waits)
+  }
+
+  /// Runs `body` on the session, which is there until ``close()``.
+  private func withSession<Result>(
+    _ body: (inout ProgramSession) throws(ProgramSessionError) -> Result
+  ) throws(ProgramSessionError) -> Result {
+    guard var running = session.take() else {
+      throw .notRunning(.unstarted)
+    }
+    let result: Result
+    do {
+      result = try body(&running)
+    } catch {
+      session = consume running
+      throw error
+    }
+    session = consume running
+    return result
+  }
+
+  private func handle(
+    _ response: ProgramSessionResponse
+  ) throws(ProgramSessionError) -> TernHostOutput {
+    var output = TernHostOutput(writes: response.writes, waits: response.waits)
+    var changed = false
+    for input in response.inputs {
+      switch input {
+      case .handshake(.answered), .handshake(.assumed):
+        guard surface == nil else {
+          continue
+        }
+        columns =
+          try withSession { session in session.capabilities?.columns }
+          ?? Self.defaultColumns
+        let options = options
+        let (opened, opening) = try withSession { session throws(ProgramSessionError) in
+          try session.openSurface(options)
+        }
+        surface = opened
+        output.append(opening)
+        changed = true
+      case .handshake(.notTern):
+        hasEnded = true
+      case .handshake:
+        continue
+      case .event(let routed):
+        changed = take(routed, into: &output) || changed
+      case .bytes(let bytes):
+        for event in parser.feed(contentsOf: bytes) {
+          Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+          changed = true
+        }
+      case .surfaceGone(let gone):
+        if gone == surface {
+          surface = nil
+        }
+      case .blobs, .capabilities, .deviceAttributes, .failure:
+        continue
+      }
+    }
+    if changed {
+      try render(into: &output)
+    }
+    return output
+  }
+
+  /// Takes one routed event: a `resize` of the surface sets its width, and an event for a
+  /// node is delivered to the view that sent it. Answers whether the surface needs drawing.
+  private func take(_ routed: RoutedEvent, into output: inout TernHostOutput) -> Bool {
+    guard let surface, routed.surface == nil || routed.surface == surface else {
+      return false
+    }
+    if case .resize(let resize) = routed.event {
+      guard resize.columns != columns else {
+        return false
+      }
+      columns = resize.columns
+      return true
+    }
+    guard let node = routed.node else {
+      return false
+    }
+    do {
+      try frame.deliver(routed.event, to: node, graph: graph, isolation: MainActor.shared)
+      return true
+    } catch {
+      output.rejected.append(error)
+      return false
+    }
+  }
+
+  private func render(into output: inout TernHostOutput) throws(ProgramSessionError) {
+    guard let surface else {
+      return
+    }
+    frame = SurfaceRenderer(columns: columns).frame(of: graph)
+    let regions = frame.regions
+    output.append(
+      try withSession { session throws(ProgramSessionError) in
+        try session.render(regions, on: surface)
+      })
+  }
+}
+
+extension TernHostOutput {
+  fileprivate mutating func append(_ response: ProgramSessionResponse) {
+    writes += response.writes
+    waits += response.waits
+  }
+}

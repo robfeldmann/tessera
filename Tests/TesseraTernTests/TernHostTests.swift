@@ -1,0 +1,144 @@
+import CustomDump
+import TernCore
+import TernWire
+import Tessera
+import TesseraCore
+import TesseraTern
+import Testing
+
+/// An application whose one view is the fixture list.
+final class ChoicesApp: Application {
+  let selection = Selection()
+
+  var body: some View {
+    Choices(items: ["a", "b"], selection: selection)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An application whose one view has no wire form.
+final class BannerApp: Application {
+  var body: some View {
+    Text("alpha beta gamma")
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TernHostTests {
+  @Test
+  func `the first frame opens the surface at the width the hello reply names`() throws {
+    let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
+
+    let hello = try host.start()
+    let opened = try host.read(Wire.reply(columns: 12))
+
+    #expect(hello.writes.map(\.message.verb) == ["q"])
+    #expect(opened.writes.map(\.message.verb) == ["o", "f"])
+    #expect(host.columns == 12)
+    expectNoDifference(Wire.lines(in: opened), [["alpha beta g"]])
+  }
+
+  @Test
+  func `a select on the wire changes the selection and sends the minimal diff`() throws {
+    let app = ChoicesApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+    var reconciler = Reconciler(surface: "s1")
+    _ = try reconciler.reconcile(host.frame.regions)
+
+    let selected = try host.read(
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.0","item":"b"}"#))
+
+    #expect(app.selection.item == "b")
+    #expect(selected.rejected.isEmpty)
+    let operations = try reconciler.reconcile(host.frame.regions)
+    expectNoDifference(Wire.operations(in: selected), operations)
+    expectNoDifference(operations, [.set(id: "main.0", props: ["selected": "b"])])
+  }
+
+  @Test
+  func `a cells node is sent again at the new width after a resize`() throws {
+    let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 40))
+
+    let resized = try host.read(Wire.event(#"{"ev":"resize","sf":"s1","cols":10}"#))
+
+    #expect(host.columns == 10)
+    expectNoDifference(
+      Wire.operations(in: resized),
+      [.set(id: "main.0", props: ["cols": 10, "lines": ["alpha beta"]])])
+  }
+
+  @Test
+  func `an event for a node the last frame did not hold is rejected and changes nothing`()
+    throws
+  {
+    let app = ChoicesApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    let output = try host.read(
+      Wire.event(#"{"ev":"select","sf":"s1","id":"main.7","item":"b"}"#))
+
+    #expect(output.rejected == [.unknownNode("main.7")])
+    #expect(output.writes.isEmpty)
+    #expect(app.selection.item == nil)
+  }
+}
+
+/// The terminal's side of a scripted session, and what a host's output holds.
+enum Wire {
+  /// A `hello` reply naming `columns`, with credits for every frame a test sends.
+  static func reply(columns: Int) -> [UInt8] {
+    message("r", #"{"r":"hello","v":1,"term":"test","cols":\#(columns),"credits":8}"#)
+  }
+
+  /// An event the terminal sends, its body as JSON.
+  static func event(_ body: String) -> [UInt8] {
+    message("e", body)
+  }
+
+  private static func message(_ verb: String, _ body: String) -> [UInt8] {
+    // The bodies are literal JSON a test writes, so reading them cannot fail.
+    // swiftlint:disable:next force_try
+    try! TerminalMessage(verb: verb, body: Array(body.utf8)).encoded()
+  }
+
+  /// The operations of every frame `output` sends.
+  static func operations(in output: TernHostOutput) -> [FrameOperation] {
+    output.writes.flatMap { write -> [FrameOperation] in
+      guard case .frame(let frame) = write.message else {
+        return []
+      }
+      return frame.operations
+    }
+  }
+
+  /// The lines of every cells node `output` adds, at any depth.
+  static func lines(in output: TernHostOutput) -> [[String]] {
+    var found: [[String]] = []
+    func visit(_ node: Node) {
+      if case .array(let lines)? = node.props["lines"] {
+        found.append(
+          lines.compactMap { line in
+            guard case .string(let text) = line else {
+              return nil
+            }
+            return text
+          })
+      }
+      node.children.forEach(visit)
+    }
+    for case .add(_, _, _, let node) in operations(in: output) {
+      visit(node)
+    }
+    return found
+  }
+}
