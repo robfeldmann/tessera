@@ -1,5 +1,5 @@
 {
-  "originHash" : "757fff6763fecc4a669d918aed383c050f967bc06e01b10cf21d23b100f137be",
+  "originHash" : "2cbbf4d3211a37f9df67803011fad1c991301d59b7a6b8e584a06d996f7fc42a",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -62,6 +62,15 @@
       "state" : {
         "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
         "version" : "1.9.0"
+      }
+    },
+    {
+      "identity" : "swift-tern-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/robfeldmann/swift-tern-sdk",
+      "state" : {
+        "revision" : "0332348d97f11931e7b954cc49d6d46afbb1d1fb",
+        "version" : "0.5.0"
       }
     },
     {
