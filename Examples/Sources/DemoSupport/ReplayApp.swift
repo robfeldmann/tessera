@@ -67,10 +67,22 @@ final class ReplayApp: @MainActor Application {
     }
   }
 
-  /// The viewport a recording is checked at: its terminal's width, and room for what the
-  /// recorded sessions draw.
+  /// The viewport a recording is checked at: its terminal's width, and the height its
+  /// shown surface measures to at that width, so no row of what it draws is cut off.
+  ///
+  /// A surface taller than a screen is not squeezed into one: a column offered less than it
+  /// needs gives its last children no rows, and the checks cannot see a view that was given
+  /// none. It is offered 10,000 rows, more than any recording draws, to measure it.
   static func viewport(for recording: Recording) -> Viewport {
-    .custom(TerminalSize(columns: recording.columns, rows: 150))
+    let app = ReplayApp(recording)
+    let graph = ViewGraph(
+      root: { app.body },
+      size: TerminalSize(columns: recording.columns, rows: 10_000)
+    )
+    graph.update()
+    graph.layoutIfNeeded()
+    let rows = graph.diagnostics.nodes.first?.measuredSize?.rows ?? 1
+    return .custom(TerminalSize(columns: recording.columns, rows: max(rows, 1)))
   }
 
   func apply(_ event: InputEvent) {

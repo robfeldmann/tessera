@@ -1,5 +1,6 @@
 import Foundation
 import ReplayBench
+import Tessera
 import Testing
 
 @testable import DemoSupport
@@ -82,6 +83,28 @@ struct RecordingFolderTests {
     }
   }
 
+  /// What a recording draws at `viewport`, without the empty rows that end it, and the
+  /// frames the checks say are clipped; the checks' errors fail the test.
+  private func drawn(
+    _ name: String, at viewport: Viewport, in registry: ApplicationRegistry
+  )
+    async throws -> (rows: [String], clipped: [String])
+  {
+    var result: (rows: [String], clipped: [String]) = ([], [])
+    try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
+      let violations = Checker.run(CheckRule.allCases, on: host.projection)
+      #expect(
+        !violations.contains { $0.severity == "error" },
+        "\(name): \(violations.map(\.text))")
+      var rows = host.screenRows
+      while rows.last?.allSatisfy({ $0 == " " }) == true {
+        rows.removeLast()
+      }
+      result = (rows, violations.filter { $0.rule == "frame-inside-clip" }.map(\.text))
+    }
+    return result
+  }
+
   @Test(arguments: names)
   func `a recording is registered and passes the checks at its viewport`(name: String)
     async throws
@@ -92,11 +115,21 @@ struct RecordingFolderTests {
 
     #expect(try registry.names() == ["replay/\(name)"])
     let viewport = ReplayApp.viewport(for: recording)
-    try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
-      let violations = Checker.run(CheckRule.allCases, on: host.projection)
-      #expect(
-        !violations.contains { $0.severity == "error" },
-        "\(name): \(violations.map(\.text))")
+    guard case .custom(let size) = viewport else {
+      Issue.record("\(name): the viewport is not a size")
+      return
     }
+    let taller = Viewport.custom(
+      TerminalSize(columns: size.columns, rows: size.rows + 200))
+    let atViewport = try await drawn(name, at: viewport, in: registry)
+    let atTaller = try await drawn(name, at: taller, in: registry)
+
+    #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")
+    #expect(
+      atViewport.rows == atTaller.rows,
+      "\(name): the viewport of \(size.rows) rows cuts the replay off")
+    #expect(
+      atViewport.clipped == atTaller.clipped,
+      "\(name): the viewport of \(size.rows) rows clips frames the replay does not")
   }
 }

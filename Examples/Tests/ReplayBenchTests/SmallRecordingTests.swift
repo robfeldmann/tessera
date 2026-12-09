@@ -211,6 +211,21 @@ struct SmallRecordingTests {
   }
 
   @Test
+  func `the viewport is as tall as the surface it shows and as wide as the terminal`()
+    async throws
+  {
+    let recording = try smallRecording()
+    var registry = ApplicationRegistry()
+    ReplayApp.register([recording], into: &registry)
+    let viewport = ReplayApp.viewport(for: recording)
+
+    try await registry.withHeadlessHost("replay/small", at: viewport) { host in
+      #expect(viewport == .custom(TerminalSize(columns: 60, rows: 20)))
+      #expect(host.screenRows.last?.contains { $0 != " " } == true)
+    }
+  }
+
+  @Test
   func `left steps back through the messages and end returns to the last`() async throws {
     let recording = try smallRecording()
     var registry = ApplicationRegistry()
@@ -266,7 +281,7 @@ struct SmallRecordingTests {
     #expect(try registry.names() == ["replay/small"])
     #expect(
       try registry.entry(named: "replay/small").viewports == [
-        .custom(TerminalSize(columns: 60, rows: 150))
+        .custom(TerminalSize(columns: 60, rows: 20))
       ])
   }
 }
