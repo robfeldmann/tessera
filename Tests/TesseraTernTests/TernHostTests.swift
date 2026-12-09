@@ -93,6 +93,34 @@ struct TernHostTests {
   }
 
   @Test
+  func `an event for a surface that is not open reaches no view`() throws {
+    let app = ChoicesApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+
+    let selected = try host.read(
+      Wire.event(#"{"ev":"select","sf":"s9","id":"main.0","item":"b"}"#))
+    let resized = try host.read(Wire.event(#"{"ev":"resize","sf":"s9","cols":10}"#))
+
+    #expect(app.selection.item == nil)
+    #expect(selected.writes.isEmpty)
+    #expect(resized.writes.isEmpty)
+    #expect(host.columns == 20)
+  }
+
+  @Test
+  func `a resize without a surface sets the surface's width`() throws {
+    let host = TernHost(app: BannerApp(), hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 40))
+
+    _ = try host.read(Wire.event(#"{"ev":"resize","cols":10}"#))
+
+    #expect(host.columns == 10)
+  }
+
+  @Test
   func `a terminal error reaches the owner whether or not it names a node`() throws {
     let app = ChoicesApp()
     let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))

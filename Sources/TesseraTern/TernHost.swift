@@ -196,17 +196,20 @@ package final class TernHost<App: Application> {
     default:
       break
     }
-    guard let surface, routed.surface == nil || routed.surface == surface else {
+    guard let surface else {
       return false
     }
     if case .resize(let resize) = routed.event {
-      guard resize.columns != columns else {
+      // A resize without `sf` is the terminal's; one with it must name this surface.
+      guard resize.surface == nil || routed.surface == surface,
+        resize.columns != columns
+      else {
         return false
       }
       columns = resize.columns
       return true
     }
-    guard let node = routed.node else {
+    guard routed.surface == surface, let node = routed.node else {
       return false
     }
     do {
