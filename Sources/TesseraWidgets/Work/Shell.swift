@@ -44,7 +44,9 @@ import TesseraCore
   public var language: String?
   /// How many lines the command is clamped to while its disclosure is folded.
   public var preview: TextPreview?
-  /// Whether the producer sends the command's steps.
+  /// Whether the shell is in step mode: every segment with an execution node is a click
+  /// target that sends `select:<executionNode>`, and hovering one highlights every segment
+  /// of its step. The shell has no details panel and no gutter Inspect button then.
   public var steps = false
   /// The execution nodes of the steps whose output the program shows now.
   public var focus: [String] = []
@@ -95,7 +97,11 @@ import TesseraCore
     setting(\.preview, TextPreview(lines: lines))
   }
 
-  /// This shell, or not, sent with the command's steps.
+  /// This shell, or not, in step mode: each segment with an execution node is a click
+  /// target (pointer, Enter or Space) that sends the `shell-viz` action
+  /// `select:<executionNode>`, and hovering a segment highlights every segment of that
+  /// step. A chip with `expanded` still sends `expand:<node>` alone, and the shell has no
+  /// details panel and no gutter Inspect button.
   public func steps(_ steps: Bool = true) -> Self {
     setting(\.steps, steps)
   }
