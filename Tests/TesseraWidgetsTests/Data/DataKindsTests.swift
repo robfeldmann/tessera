@@ -425,6 +425,22 @@ struct `Data kinds` {
   }
 
   @Test
+  func `a table row built from an array of pairs describes as its literal form does`() {
+    let pairs: [(key: String, value: TableCell)] = [
+      ("name", "alpha"), ("state", .badge("live", tone: .success)),
+    ]
+    let fromPairs = TableRow("a", cellPairs: pairs, help: "First")
+    let literal = TableRow(
+      "a",
+      cells: ["name": "alpha", "state": .badge("live", tone: .success)],
+      help: "First"
+    )
+    #expect(fromPairs.descriptionValue == literal.descriptionValue)
+    #expect(fromPairs == literal)
+    #expect(TableRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
+  }
+
+  @Test
   func `a table cell describes as a record of the shape it holds`() {
     #expect(TableCell("alpha").descriptionValue == .record(["plain": .spans(["alpha"])]))
     #expect(

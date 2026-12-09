@@ -676,8 +676,20 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     help: String? = nil,
     menu: [Act] = []
   ) {
+    self.init(id, cellPairs: cells.map { ($0.key, $0.value) }, help: help, menu: menu)
+  }
+
+  /// A row as `init(_:cells:help:menu:)` builds it, with its cells as an array of pairs,
+  /// for a caller whose number of cells is known only when it runs. A key given twice keeps
+  /// its last cell.
+  @_spi(Kinds) public init(
+    _ id: String,
+    cellPairs: [(key: String, value: TableCell)],
+    help: String? = nil,
+    menu: [Act] = []
+  ) {
     self.id = id
-    self.cells = Dictionary(cells.map { ($0.key, $0.value) }) { _, last in last }
+    self.cells = Dictionary(cellPairs.map { ($0.key, $0.value) }) { _, last in last }
     self.help = help
     self.menu = menu
   }

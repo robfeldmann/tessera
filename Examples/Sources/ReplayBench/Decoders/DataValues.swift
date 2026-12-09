@@ -112,7 +112,8 @@ extension TableRow: WireDecodable {
     let id: String = try f.required("id")
     let cells: [String: TableCell] = try f.optional("cells") ?? [:]
     var v = Self(
-      id, cells: .pairs(cells), help: try f.optional("title"),
+      id, cellPairs: cells.sorted { $0.key < $1.key }.map { ($0.key, $0.value) },
+      help: try f.optional("title"),
       menu: try f.optional("menu") ?? [])
     if let disabled: Disabling = try f.optional("disabled") {
       switch disabled {
@@ -179,18 +180,5 @@ extension CarouselHeight: WireDecodable {
     default:
       throw .expected("`<n>ch`, `<n>lines` or pixels", got: wire)
     }
-  }
-}
-
-extension KeyValuePairs {
-  /// The pairs of `dictionary`, in key order.
-  ///
-  /// A `KeyValuePairs` can only be written as a literal, whose length is fixed when it is
-  /// compiled, and a recording's rows have as many cells as their table has columns. The
-  /// type is one array of pairs, so the same pairs are reinterpreted as one.
-  static func pairs(_ dictionary: [Key: Value]) -> Self where Key: Comparable {
-    precondition(MemoryLayout<Self>.size == MemoryLayout<[(Key, Value)]>.size)
-    let pairs = dictionary.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
-    return unsafeBitCast(pairs, to: Self.self)
   }
 }
