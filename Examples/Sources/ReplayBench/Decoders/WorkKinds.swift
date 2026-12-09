@@ -181,10 +181,27 @@ extension KindDecoders {
     }
   }
 
+  static func shell() -> KindDecoder {
+    KindDecoder("shell") { r in
+      var v = Shell(.null)
+      r.set(&v, "presentation", \.presentation)
+      r.set(&v, "inspector", \.isInspector)
+      r.set(&v, "replayEpoch", \.replayEpoch)
+      r.set(&v, "liveOrigin", \.isLiveOrigin)
+      r.set(&v, "stream", \.isStreaming)
+      r.set(&v, "cwd", \.cwd)
+      r.set(&v, "lang", \.language)
+      r.set(&v, "preview", \.preview)
+      r.set(&v, "steps", \.steps)
+      r.set(&v, "focus", \.focus)
+      return AnyView(v)
+    }
+  }
+
   static func workDecoders() -> [KindDecoder] {
     [
       tool(), agent(), trace(), stacktrace(), checklist(), message(), suggestions(),
-      questions(), block(), prefs(),
+      questions(), block(), prefs(), shell(),
     ]
   }
 }

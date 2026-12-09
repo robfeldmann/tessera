@@ -113,7 +113,7 @@ struct SmallRecordingTests {
           [3]: "  main/card card",
           [4]: "    main/card/body text",
           [5]: "  main/badge badge",
-          [6]: "  main/run shell",
+          [6]: "  main/run gizmo",
           [7]: "    main/run/out text",
           [8]: "  main/mystery hologram",
           [9]: "dock col"
@@ -125,7 +125,7 @@ struct SmallRecordingTests {
           [3]: "  main/card card",
           [4]: "    main/card/body text",
           [5]: "  main/badge badge",
-          [6]: "  main/run shell",
+          [6]: "  main/run gizmo",
           [7]: "    main/run/out text",
           [8]: "  main/mystery hologram"
         ]
@@ -170,8 +170,8 @@ struct SmallRecordingTests {
       """
       [
         [0]: "kind `badge`, prop `wobble` is not taken",
-        [1]: "unknown kind `hologram`",
-        [2]: "unknown kind `shell`"
+        [1]: "unknown kind `gizmo`",
+        [2]: "unknown kind `hologram`"
       ]
       """
     }
@@ -284,14 +284,14 @@ struct SmallRecordingTests {
   }
 
   @Test
-  func `only an unknown kind the list names is reported rather than failed`()
+  func `an unknown kind is reported as missing from the registry`()
     throws
   {
     let findings = Replay.findings(of: try smallRecording())
 
-    #expect(WireDecoder.kindsWithoutTesseraKind == ["shell"])
-    #expect(findings.unknownKindsWithoutTesseraKind == ["shell"])
-    #expect(findings.kindsMissing == ["hologram"])
+    #expect(WireDecoder.kindsWithoutTesseraKind.isEmpty)
+    #expect(findings.unknownKindsWithoutTesseraKind.isEmpty)
+    #expect(findings.kindsMissing == ["gizmo", "hologram"])
   }
 
   @Test
@@ -318,7 +318,7 @@ struct SmallRecordingTests {
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         ┌╌ badge ╌┐
         └╌╌╌╌╌╌╌╌╌┘
-        ┌╌ shell ╌╌╌╌┐
+        ┌╌ gizmo ╌╌╌╌┐
         ╎┌╌ text ╌┐  ╎
         ╎╎ok      ╎  ╎
         ╎└╌╌╌╌╌╌╌╌┘  ╎

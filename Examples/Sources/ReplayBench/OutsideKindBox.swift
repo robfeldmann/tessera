@@ -4,7 +4,7 @@ import Tessera
 /// the kind's wire name in its top edge and the node's children stacked inside.
 ///
 /// ```
-/// ┌╌ shell ╌╌╌╌╌╌╌╌┐
+/// ┌╌ gizmo ╌╌╌╌╌╌╌╌┐
 /// ╎ls              ╎
 /// └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 /// ```
