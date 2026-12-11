@@ -12,8 +12,8 @@ expect node type=_LayoutValueModifier nth=4 frame 10,5,29x1
 expect node type=_LayoutValueModifier nth=6 frame 14,7,26x1
 expect node type=_LayoutValueModifier nth=8 frame 21,9,1x1
 expect node type=_LayoutValueModifier nth=10 frame 39,11,1x1
-expect node type=_LayoutValueModifier nth=12 frame 0,14,1x12
-expect node type=_LayoutValueModifier nth=13 frame 0,18,1x12
+expect node type=_LayoutValueModifier nth=12 frame 0,14,1x3
+expect node type=_LayoutValueModifier nth=13 frame 0,18,1x1
 check no-dirty-after-pass siblings-disjoint requirements-aggregate
 shot mobile
 
@@ -22,7 +22,7 @@ type "ss"
 expect text 20 "spacing 0"
 expect node type=_LayoutValueModifier nth=1 frame 4,3,32x1
 expect node type=_LayoutValueModifier nth=2 frame 36,3,4x1
-expect node type=_LayoutValueModifier nth=13 frame 0,18,1x12
+expect node type=_LayoutValueModifier nth=13 frame 0,18,1x1
 shot spacing-0
 
 # The second page at 40 columns: three equal fills split the 35 cells left after their own

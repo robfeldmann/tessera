@@ -211,8 +211,9 @@ final class FlexDemo: Demo {
       .truncationMode(.clip)
   }
 
-  /// A column of `letter` taller than the vertical sample's frame.
-  private func column(_ letter: String) -> Text {
+  /// A column of `letter` taller than the vertical sample's frame, clipped without a mark.
+  private func column(_ letter: String) -> some View {
     Text(Array(repeating: letter, count: 12).joined(separator: "\n"))
+      .truncationMode(.clip)
   }
 }
