@@ -49,6 +49,86 @@ An absent `isExpanded` binding means always expanded and renders no disclosure g
 
 Grouped rows follow [List](list.md): they are content, so they wrap by default and `.lineLimit(1)` restores single-line rows (owner decision, 2026-10-18). The header is the one exception, see [Anatomy](#anatomy).
 
+## Catalogue states
+
+The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. These replace the widget drawings under [Anatomy](#anatomy) and [States](#states) wherever the two disagree: the kind stands on its own, not inside a List, so it draws the reference's look.
+
+A section is a head row over a body set in past a rule. A collapsible section leads its head with the disclosure, `▾` open and `▸` collapsed (`-` and `+` in ASCII), in the secondary role. The body sits two columns in, with a `│` rule in the border role at column 0, so the body lines up under the head text. A plain section has no disclosure; its body keeps the rule. Drawn from an `HStack` of a one-column rule and the body's `VStack`, under a `Text` head. Nothing here rests on colour.
+
+### default
+
+Open with a styled head, collapsed, a head given as a view, and one with no fold, `md` apart.
+
+```wireframe 80x11 id=default-80
+▾ Environment 2
+│ PATH /usr/bin
+│ HOME /Users/dev
+
+▸ Collapsed section
+
+▾ Head as a node
+│ the head child is a node
+
+Plain section
+│ a section with no fold
+```
+
+```text
+Callouts (80x11, 0-based):
+1. r0                Styled head -- `Environment` strong, ` 2` muted, after `▾`
+2. r1-r2             Body -- two lines past the rule
+3. r4                Collapsed -- the head only; the body draws nothing
+4. r6-r7             Head as a node -- the view sits where the head text would; collapsible, so `▾`
+5. r9-r10            Plain -- no disclosure; the head starts at c0 and the body still sits past the rule
+```
+
+```wireframe 40x11 id=default-40
+▾ Environment 2
+│ PATH /usr/bin
+│ HOME /Users/dev
+
+▸ Collapsed section
+
+▾ Head as a node
+│ the head child is a node
+
+Plain section
+│ a section with no fold
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r0-r10            The same at 40 columns: every line fits
+```
+
+### preview
+
+One open section with a text head, and a folded one whose head is a muted view, as omp's thinking is; no gap between them.
+
+```wireframe 80x3 id=preview-80
+Notes
+│ A section's body is set in past a rule.
+▸ Thinking…
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r0-r1             Notes -- a plain section
+2. r2                Thinking -- `▸ Thinking…` muted, folded; its body is hidden
+```
+
+```wireframe 40x4 id=preview-40
+Notes
+│ A section's body is set in past a
+│ rule.
+▸ Thinking…
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r1-r2             The body wraps past the rule
+```
+
 ## Prior art
 
 - omp2 has no Section. Its counterparts are Hr's labelled rule ([`hr.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L63-L69)), Boxed's promoted title child ([`boxed.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L27)), and ToolCard's foldable card ([`tool_card.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L28-L44)). Copy ToolCard's disclosure glyph before the title ([L351-L358](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L351-L358)), which is `disclosure.*` (key K3), and its fold that hides the body. Boxed's title child is the model for the `header:` slot (key A7). Reject ToolCard's internal `folded` flag ([L159-L174](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L159-L174)): expansion is the app's binding (keys C9 and D1). Reject its header spinner ([L364-L369](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L364-L369)): a header that needs one holds a ProgressView, which owns the clock and its frames (keys K11, L1 and L2), and Section reads no clock. Reject the rule and the body rail: a labelled rule is Divider's label (key B5), and grouped rows indent two columns instead of hanging off a rail (key K7).

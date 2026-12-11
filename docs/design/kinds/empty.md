@@ -23,6 +23,251 @@ props:
 
 `ContentUnavailableView` tells the user that a region has nothing to show. It draws an icon, a bold title, a description, and optional actions, centred in the space it is given. It fills its proposal and centres its content column in it as before; the column's width is capped by [`.readableWidth()`](../primitives/readable-width.md), 72 cells by default, not the old 40-column design width. The modifier is a maximum only: it does not fill or centre anything itself (owner decisions, 2026-10-18). It covers three states: empty, search with no results, and error. Loading is not a case: a loading region is a centred [ProgressView](progress.md), as in SwiftUI (owner decision, omp2 review, 2026-10). The app owns every string, icon, and action; the view stores nothing and is controlled. See [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md).
 
+## Catalogue states
+
+The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. These follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones) and replace the drawings under [Anatomy](#anatomy) and [States](#states) wherever the two disagree. Icons are drawn as `◇`, except `warn` as `⚠`, here: the glyph is the icon kind's to choose, and this page only places it. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
+
+- `center` centres a column: the icon, a blank row, the title bold, the text secondary, a blank row, the actions. It is a `VStack` centred in its width.
+- `inline` is one row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. `framed` puts it in a rounded [Border](../primitives/border.md).
+- `drop` is `center` in a dashed border (`╌` across, `╎` down, dashes at the corners too) with one blank row inside top and bottom; the text and the action share a row when they fit. `over` makes the border heavy dashed (`╍╍╍ ╏`) as well as accent, so a held file shows with colour off.
+- A tone colours the icon and the title; with colour off the icon carries it (`⚠` for warn).
+
+The dashed border is the one thing here beyond stacks, text and borders: [Border](../primitives/border.md) needs a light dashed and a heavy dashed style.
+
+### default
+
+Centred with an action, inline and framed, inline in the error tone, and with no icon in the warning tone, `md` apart.
+
+```wireframe 80x15 id=default-80
+                                       ◇
+
+                                No releases yet
+                         Push to main or run make ship.
+
+                                ▐◇ New release▌
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ◇  Nothing matches “acme”                                          Clear esc │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+⚠ Offline  Could not reach acme-api                                    ▐◇ Retry▌
+
+                                Nothing indexed
+                             Run the indexer first.
+```
+
+```text
+Callouts (80x15, 0-based):
+1. r0-r5             Centre -- icon, `No releases yet` bold, the text, and the primary `New release`
+2. r7-r9             Inline, framed -- icon and text, and the quiet `Clear` with its key `esc` at the right
+3. r11               Inline, error -- `⚠ Offline` bold in error, the text, and the default `Retry` at the right
+4. r13-r14           No icon, warning -- the title in warning; with colour off it reads as a plain empty state
+```
+
+```wireframe 40x16 id=default-40
+                   ◇
+
+            No releases yet
+     Push to main or run make ship.
+
+            ▐◇ New release▌
+
+╭──────────────────────────────────────╮
+│ ◇  Nothing matches “acme”  Clear esc │
+╰──────────────────────────────────────╯
+
+⚠ Offline  Could not reach acme-api
+                               ▐◇ Retry▌
+
+            Nothing indexed
+         Run the indexer first.
+```
+
+```text
+Callouts (40x16, 0-based):
+1. r11-r12           Inline, error -- 41 cells do not fit 40, so `Retry` drops to its own row at the right edge
+```
+
+### drop
+
+A drop target before a file is held over it.
+
+```wireframe 80x8 id=drop-80
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                                                              ╎
+╎                                      ◇                                       ╎
+╎                                                                              ╎
+╎                                No config yet                                 ╎
+╎                    Drop a .toml file here, or ▐Create  n▌                    ╎
+╎                                                                              ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r0-r7             Dashed border, in the border role
+2. r4                Title -- `No config yet` bold
+3. r5                Text and action -- the sentence ends on `or`, so the primary `Create` (key `n`) follows it on the row
+```
+
+```wireframe 40x9 id=drop-40
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                      ╎
+╎                  ◇                   ╎
+╎                                      ╎
+╎            No config yet             ╎
+╎      Drop a .toml file here, or      ╎
+╎             ▐Create  n▌              ╎
+╎                                      ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r5-r6             The text and the action do not fit 36 columns together; the action goes under it
+```
+
+### drop-step-1
+
+The same target while a file is held over it.
+
+```wireframe 80x8 id=drop-step-1-80
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+╏                                                                              ╏
+╏                                      ◇                                       ╏
+╏                                                                              ╏
+╏                                No config yet                                 ╏
+╏                         Let go to import ▐Create  n▌                         ╏
+╏                                                                              ╏
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r0-r7             Heavy dashed border, in the accent; the heavy weight marks `over` with colour off
+2. r5                The text the app gives for the held state, and the action
+```
+
+```wireframe 40x8 id=drop-step-1-40
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+╏                                      ╏
+╏                  ◇                   ╏
+╏                                      ╏
+╏            No config yet             ╏
+╏     Let go to import ▐Create  n▌     ╏
+╏                                      ╏
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r5                Text and action still share a row at 40 columns
+```
+
+### blank-pane
+
+An error pane that takes the height it is offered (`grow 1`), drawn here 12 rows tall, the centred column in its middle.
+
+```wireframe 80x12 id=blank-pane-80
+
+
+
+                                       ⚠
+
+                            Could not load releases
+                      The API said 503 Service Unavailable
+
+                             ▐Try again▌  Open logs
+
+
+
+```
+
+```text
+Callouts (80x12, 0-based):
+1. r3                `⚠` in error
+2. r5-r6             Title bold in error, the text secondary
+3. r8                The primary `Try again`, then the quiet `Open logs`, `sm` apart
+```
+
+```wireframe 40x12 id=blank-pane-40
+
+
+
+                   ⚠
+
+        Could not load releases
+  The API said 503 Service Unavailable
+
+         ▐Try again▌  Open logs
+
+
+
+```
+
+```text
+Callouts (40x12, 0-based):
+1. r3-r8             The same column at 40 columns: every line fits
+```
+
+### preview
+
+The three looks of an empty state and the error pane, stacked with no gap: centre, inline framed, drop, and centre in the error tone.
+
+```wireframe 80x17 id=preview-80
+                               No deployments yet
+                        Push to main or run tern deploy.
+
+                               ▐◇ New deployment▌
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ◇  Nothing matches “zzz”                                               Clear │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                                                              ╎
+╎                              No environment yet                              ╎
+╎                      Drop a .env file here, or ▐Create▌                      ╎
+╎                                                                              ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+                           Could not load deployments
+                      The API said 503 Service Unavailable
+
+                                  ▐Try again▌
+```
+
+```text
+Callouts (80x17, 0-based):
+1. r0-r3             Centre, no icon
+2. r4-r6             Inline, framed -- quiet `Clear` at the right
+3. r7-r12            Drop -- no icon, so the title is the first row in the zone
+4. r13-r16           Error -- the title in error; with no icon, colour off leaves a plain empty state
+```
+
+```wireframe 40x17 id=preview-40
+           No deployments yet
+    Push to main or run tern deploy.
+
+           ▐◇ New deployment▌
+╭──────────────────────────────────────╮
+│ ◇  Nothing matches “zzz”       Clear │
+╰──────────────────────────────────────╯
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                      ╎
+╎          No environment yet          ╎
+╎  Drop a .env file here, or ▐Create▌  ╎
+╎                                      ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+       Could not load deployments
+  The API said 503 Service Unavailable
+
+              ▐Try again▌
+```
+
+```text
+Callouts (40x17, 0-based):
+1. r7-r12            Drop -- the text and `Create` still share a row
+2. r13-r16           Error -- the text fits 40 columns
+```
+
 ## Prior art
 
 Cite concrete sources with paths or links, and say what to copy and what to reject.
