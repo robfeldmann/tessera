@@ -3,9 +3,10 @@ import Foundation
 /// Writes the pictures of screens as files: `run --svg` and `shot --svg`.
 enum SVGFiles {
   /// The file `run --svg` writes a shot to: the scenario's path without its extension,
-  /// mirrored under `directory`, then the shot's name with `.svg` added. Parent and current
-  /// directory components and a drive's colon are dropped, so the file always lands inside
-  /// `directory`.
+  /// mirrored under `directory`, then the shot's name with `.svg` added. A parent directory
+  /// component is spelled `__up__` and a current directory component is dropped, so the file
+  /// always lands inside `directory` and `a/x.scn` and `../a/x.scn` get different files; a
+  /// drive's colon is replaced.
   static func path(forShot name: String, ofScenario path: String, in directory: String)
     -> String
   {
@@ -15,7 +16,8 @@ enum SVGFiles {
     }
     let components = scenario.split { $0 == "/" || $0 == "\\" }
       .map { $0.replacingOccurrences(of: ":", with: "_") }
-      .filter { $0 != "." && $0 != ".." && !$0.isEmpty }
+      .filter { $0 != "." && !$0.isEmpty }
+      .map { $0 == ".." ? "__up__" : $0 }
     return ([directory] + components + [name + ".svg"]).joined(separator: "/")
   }
 

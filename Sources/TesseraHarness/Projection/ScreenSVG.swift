@@ -5,7 +5,10 @@ import TesseraTerminalSnapshotSupport
 /// The picture holds nothing the host supplies: a cell is 10 by 20 units, each run of cells
 /// that share a style is one `<text>` element whose `textLength` fixes its width, the font is
 /// the generic `monospace`, there are no timestamps or ids, and attributes come in a fixed
-/// order. Colours are the terminal's own: the indexed colours of the xterm palette, the
+/// order. A glyph lands in its own column whatever the font's metrics: a run of single-unit
+/// glyphs that are not all ASCII lists the column of each, and a wide glyph, an astral one,
+/// or a grapheme of several scalars is a run of its own, placed by its column. Only the
+/// glyph shapes depend on the host's font. Colours are the terminal's own: the indexed colours of the xterm palette, the
 /// theme's default foreground and background, and RGB as it is. Under `theme=probe` that is
 /// the colour each role resolved to, so a person can tell the roles apart in the picture.
 enum ScreenSVG {
@@ -15,6 +18,10 @@ enum ScreenSVG {
     var columns: Int
     var text: String
     var cell: RenderedCell
+    /// The column of each glyph, for a run whose glyphs the font could misplace.
+    var glyphColumns: [Int]
+    /// Whether the run is one glyph that is wide or is not a single UTF-16 unit.
+    var isSingleGlyph: Bool
   }
 
   /// The width of a cell, in SVG units.
@@ -53,14 +60,20 @@ enum ScreenSVG {
     return lines.joined(separator: "\n") + "\n"
   }
 
-  /// The row's runs, breaking at a change of style.
+  /// The row's runs, breaking at a change of style and around each glyph that is wide or
+  /// is not one UTF-16 unit.
   private static func runs(of cells: [ScreenGrid.GridCell]) -> [Run] {
     var runs: [Run] = []
     for (column, gridCell) in cells.enumerated() {
-      if var last = runs.last, sameStyle(last.cell, gridCell.cell) {
+      let isWide = column + 1 < cells.count && cells[column + 1].isContinuation
+      let isSingleGlyph = isWide || gridCell.cell.character.utf16.count != 1
+      if var last = runs.last, sameStyle(last.cell, gridCell.cell),
+        gridCell.isContinuation || (!last.isSingleGlyph && !isSingleGlyph)
+      {
         last.columns += 1
         if !gridCell.isContinuation {
           last.text.append(gridCell.cell.character)
+          last.glyphColumns.append(column)
         }
         runs[runs.count - 1] = last
       } else {
@@ -68,7 +81,8 @@ enum ScreenSVG {
           Run(
             column: column, columns: 1,
             text: gridCell.isContinuation ? "" : String(gridCell.cell.character),
-            cell: gridCell.cell))
+            cell: gridCell.cell, glyphColumns: gridCell.isContinuation ? [] : [column],
+            isSingleGlyph: isSingleGlyph))
       }
     }
     return runs
@@ -119,8 +133,11 @@ enum ScreenSVG {
     style: (foreground: TerminalTheme.RGB, background: TerminalTheme.RGB),
     x: Int, y: Int
   ) -> String {
+    let positions =
+      run.isSingleGlyph || run.text.allSatisfy(\.isASCII)
+      ? "\(x)" : run.glyphColumns.map { String($0 * cellWidth) }.joined(separator: " ")
     var element =
-      "<text x=\"\(x)\" y=\"\(y)\" textLength=\"\(run.columns * cellWidth)\" "
+      "<text x=\"\(positions)\" y=\"\(y)\" textLength=\"\(run.columns * cellWidth)\" "
       + "lengthAdjust=\"spacing\" xml:space=\"preserve\" fill=\"\(hex(style.foreground))\""
     if run.cell.bold {
       element += " font-weight=\"bold\""
