@@ -219,7 +219,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame clips its view to its greatest size wherever it is placed`() {
     let text = Text("abcdefghijkl").frame(maxWidth: .characters(4))
-    #expect(drawnText(text, columns: 20, rows: 3) == "abcd\n\n")
+    #expect(drawnText(text, columns: 20, rows: 3) == "abcd\nefgh\nijkl")
     let column = Col {
       Text("1")
       Text("2")

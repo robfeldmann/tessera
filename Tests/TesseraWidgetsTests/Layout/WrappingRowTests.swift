@@ -49,11 +49,11 @@ struct `Wrapping row` {
     #expect(
       measured(row, ProposedSize(width: 8, height: nil))
         == TerminalSize(columns: 8, rows: 3))
-    // Offered no width, the row is as long as the widest of its children's least widths,
-    // and each child is cut to it.
+    // Offered no width, the row is as long as the widest of its children's least widths.
+    // Text's is zero, so the three children share one empty line.
     #expect(
       measured(row, ProposedSize(width: 0, height: nil))
-        == TerminalSize(columns: 1, rows: 3))
+        == TerminalSize(columns: 0, rows: 1))
   }
 
   @Test

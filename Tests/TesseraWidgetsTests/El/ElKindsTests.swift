@@ -127,16 +127,16 @@ struct `El kinds` {
   }
 
   @Test
-  func `an element's fallback box cuts its heading and its lines at 40 columns`() {
+  func `an element's fallback box cuts its heading and wraps its lines at 40 columns`() {
     assertInlineSnapshot(of: drawnText(notify, columns: 40, rows: 7), as: .lines) {
       """
-      ┌╌ el · section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-      ╎Staging is picked                     ╎
-      ╎┌╌ el · label ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-      ╎╎Notify the channel when the staging ╎╎
-      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
+      ┌╌ el · section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎Staging is picked                    ╎
+      ╎┌╌ el · label ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+      ╎╎Notify the channel when the staging╎╎
+      ╎╎environment is picked              ╎╎
+      ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }

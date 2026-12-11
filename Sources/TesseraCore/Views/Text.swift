@@ -1,15 +1,23 @@
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A text leaf: one or more styled spans, measured and drawn as one string.
+/// A text leaf: one or more styled spans, measured, wrapped, and drawn as one string.
 ///
-/// `Text` measures in terminal cells at grapheme boundaries and keeps each source line as one
-/// row; it does not wrap. Without a line limit it reports its natural size and its region
-/// clips it. Under ``View/lineLimit(_:)`` it shows at most that many rows and shrinks below
-/// its natural width: a row that does not fit is cut at a grapheme boundary and marked with
-/// `…` where ``View/truncationMode(_:)`` says, and the last shown row ends in the mark when
-/// a hidden source line holds a drawable grapheme. Hidden lines that are all empty, such as
-/// the row after a trailing newline, earn no mark.
+/// `Text` measures in terminal cells at grapheme boundaries. Under a nil width proposal each
+/// source line is one row. At any finite width each source line wraps at spaces: a word moves
+/// to the next row when it fits there whole, and a word wider than the row breaks between
+/// graphemes, never inside one. The spaces at a break are dropped, so a wrapped row neither
+/// ends nor starts with them; a source line's leading spaces stay while its first word fits
+/// after them. A grapheme wider than the whole width draws as `…` on a row of its own, and a
+/// zero width draws nothing on one row per source line. Text reports its widest row.
+///
+/// The rows Text shows are bounded by a finite height and by ``View/lineLimit(_:)``, the
+/// smaller of the two. When rows are hidden, the last shown row holds the rest of its source
+/// line unwrapped and is cut at a grapheme boundary and marked with `…` where
+/// ``View/truncationMode(_:)`` says; when only later source lines are hidden, the row ends in
+/// the mark. Hidden lines that are all empty, such as the row after a trailing newline, earn
+/// no mark. Text lays out again at the size it is given, so a smaller final rectangle than
+/// the one it measured gets a marked cut, not a silent clip.
 public struct Text: Equatable, LeafView {
   public typealias Body = Never
 
@@ -64,6 +72,109 @@ public struct Text: Equatable, LeafView {
     lhs.spans == rhs.spans
   }
 
+  /// The most rows Text shows under `height` and the environment's line limit, `Int.max`
+  /// when neither bounds it. Like a stack offered no room, Text answers with at least one
+  /// row under a zero height, and its parent clips it.
+  private static func rowBudget(height: Int?, environment: EnvironmentValues) -> Int {
+    min(environment.lineLimit ?? .max, max(height ?? .max, 1))
+  }
+
+  /// Breaks one source line of `width` cells into rows of at most `available` cells.
+  ///
+  /// A line that fits, or a zero width, is one row. Otherwise rows break at spaces: a word
+  /// that does not fit after the row's content starts the next row, and the spaces before
+  /// it are dropped. A word wider than `available` starts a row of its own and breaks between
+  /// graphemes; a grapheme wider than `available` takes a row of its own. Spaces that end the
+  /// line stay on its last row when they fit there. Every line yields at least one row.
+  private static func wrap(
+    _ glyphs: [Glyph],
+    width: Int,
+    in available: Int,
+    into rows: inout [WrappedRow]
+  ) {
+    guard width > available, available > 0 else {
+      rows.append(WrappedRow(range: glyphs.indices, width: width))
+      return
+    }
+
+    // The row in progress is `start..<end`, `used` cells; `gap` cells of spaces follow it.
+    var start = 0
+    var end = 0
+    var used = 0
+    var gap = 0
+    var index = 0
+    while index < glyphs.count {
+      if glyphs[index].isSpace {
+        gap += glyphs[index].width
+        index += 1
+        continue
+      }
+      var next = index
+      var cells = 0
+      while next < glyphs.count, !glyphs[next].isSpace {
+        cells += glyphs[next].width
+        next += 1
+      }
+      defer { index = next }
+      if used + gap + cells <= available {
+        end = next
+        used += gap + cells
+        gap = 0
+        continue
+      }
+
+      if end > start {
+        rows.append(WrappedRow(range: start..<end, width: used))
+      }
+      start = index
+      end = index
+      used = 0
+      gap = 0
+      if cells <= available {
+        end = next
+        used = cells
+        continue
+      }
+
+      for position in index..<next {
+        let glyphWidth = glyphs[position].width
+        if glyphWidth > available {
+          if end > start {
+            rows.append(WrappedRow(range: start..<end, width: used))
+          }
+          rows.append(WrappedRow(range: position..<(position + 1), width: glyphWidth))
+          start = position + 1
+          end = start
+          used = 0
+          continue
+        }
+        if used + glyphWidth > available {
+          rows.append(WrappedRow(range: start..<end, width: used))
+          start = position
+          used = 0
+        }
+        used += glyphWidth
+        end = position + 1
+      }
+    }
+
+    if gap > 0, used + gap <= available {
+      end = glyphs.count
+      used += gap
+    }
+    if end > start || rows.isEmpty {
+      rows.append(WrappedRow(range: start..<end, width: used))
+    }
+  }
+
+  /// Whether a row may break at `character`: a space other than the no-break spaces.
+  private static func isBreakingSpace(_ character: Character) -> Bool {
+    character.isWhitespace
+      && !character.unicodeScalars.contains { scalar in
+        scalar == "\u{A0}" || scalar == "\u{2007}" || scalar == "\u{202F}"
+      }
+  }
+
   public func sizeThatFits(
     _ proposal: ProposedSize,
     state: inout Void,
@@ -71,24 +182,13 @@ public struct Text: Equatable, LeafView {
   ) -> TerminalSize {
     var widest = 0
     var rows = 0
-
-    guard let limit = environment.lineLimit else {
-      forEachLineWidth { width, _ in
-        widest = max(widest, width)
-        rows += 1
-        return true
-      }
-      return TerminalSize(columns: widest, rows: rows)
-    }
-
-    forEachLineWidth { width, rest in
-      let marksHiddenLines = rows == limit - 1 && hidesContent(after: rest)
-      widest = max(widest, marksHiddenLines ? width + 1 : width)
+    layOut(
+      width: proposal.width,
+      rowBudget: Self.rowBudget(height: proposal.height, environment: environment),
+      mode: environment.truncationMode
+    ) { _, _, cut in
+      widest = max(widest, cut.extent)
       rows += 1
-      return rows < limit
-    }
-    if let proposed = proposal.width {
-      widest = min(widest, max(proposed, 0))
     }
     return TerminalSize(columns: widest, rows: rows)
   }
@@ -100,30 +200,21 @@ public struct Text: Equatable, LeafView {
   ) {
     var row = 0
     let inherited = environment.defaultStyle
-
-    guard let limit = environment.lineLimit else {
-      forEachLine { glyphs, _, _ in
-        draw(glyphs[...], column: 0, row: row, inheriting: inherited, in: &region)
-        row += 1
-        return true
-      }
-      return
-    }
-
-    let available = region.bounds.size.columns
-    let mode = environment.truncationMode
-    forEachLine { glyphs, width, rest in
-      let cut = TruncatedRow(
-        glyphs,
-        width: width,
-        available: available,
-        mode: mode,
-        marksHiddenLines: row == limit - 1 && hidesContent(after: rest)
+    let size = region.bounds.size
+    layOut(
+      width: size.columns,
+      rowBudget: Self.rowBudget(height: size.rows, environment: environment),
+      mode: environment.truncationMode
+    ) { glyphs, range, cut in
+      draw(
+        glyphs[range.lowerBound..<(range.lowerBound + cut.leading)],
+        column: 0,
+        row: row,
+        inheriting: inherited,
+        in: &region
       )
       draw(
-        glyphs[..<cut.leading], column: 0, row: row, inheriting: inherited, in: &region)
-      draw(
-        glyphs[(glyphs.count - cut.trailing)...],
+        glyphs[(range.upperBound - cut.trailing)..<range.upperBound],
         column: cut.trailingColumn,
         row: row,
         inheriting: inherited,
@@ -137,7 +228,67 @@ public struct Text: Equatable, LeafView {
         )
       }
       row += 1
-      return row < limit
+    }
+  }
+
+  /// Lays the text out in `width` cells, or one row per source line when `width` is `nil`,
+  /// and visits each shown row in order, at most `rowBudget` of them.
+  ///
+  /// `body` receives the row's source line, the range of its glyphs the row draws from, and
+  /// where in those glyphs the row is cut. Every row but the last shown one fits whole, or is
+  /// a single grapheme wider than the width that draws as the mark. When rows are hidden,
+  /// the last shown row's range runs to the end of its source line, so the truncation mode
+  /// cuts the line's remainder.
+  private func layOut(
+    width: Int?,
+    rowBudget: Int,
+    mode: TruncationMode,
+    _ body: (_ glyphs: [Glyph], _ range: Range<Int>, _ cut: TruncatedRow) -> Void
+  ) {
+    let available = width.map { max($0, 0) } ?? .max
+    var shown = 0
+    var wrapped: [WrappedRow] = []
+    forEachLine { glyphs, lineWidth, rest in
+      wrapped.removeAll(keepingCapacity: true)
+      Self.wrap(glyphs, width: lineWidth, in: available, into: &wrapped)
+      for (index, row) in wrapped.enumerated() {
+        shown += 1
+        let oversized = row.width > available
+        guard shown == rowBudget else {
+          body(
+            glyphs,
+            row.range,
+            TruncatedRow(
+              glyphs[row.range], width: row.width, available: available, mode: .tail,
+              marksHiddenLines: false)
+          )
+          continue
+        }
+        guard index == wrapped.count - 1 else {
+          var end = glyphs.count
+          while end > row.range.lowerBound, glyphs[end - 1].isSpace {
+            end -= 1
+          }
+          let remainder = row.range.lowerBound..<end
+          body(
+            glyphs,
+            remainder,
+            TruncatedRow(
+              glyphs[remainder], width: glyphs[remainder].reduce(0) { $0 + $1.width },
+              available: available, mode: mode, marksHiddenLines: true)
+          )
+          return false
+        }
+        body(
+          glyphs,
+          row.range,
+          TruncatedRow(
+            glyphs[row.range], width: row.width, available: available,
+            mode: oversized ? .tail : mode, marksHiddenLines: hidesContent(after: rest))
+        )
+        return false
+      }
+      return true
     }
   }
 
@@ -187,28 +338,6 @@ public struct Text: Equatable, LeafView {
     return content[rest...].contains(where: isBufferStored)
   }
 
-  /// Visits each source line's width in cells until `body` returns `false`, without
-  /// collecting its graphemes.
-  ///
-  /// `body` receives the index where the next source line starts, or `nil` for the last line.
-  private func forEachLineWidth(_ body: (_ width: Int, _ rest: String.Index?) -> Bool) {
-    var width = 0
-    var index = content.startIndex
-    while index < content.endIndex {
-      let character = content[index]
-      index = content.index(after: index)
-      if character == "\n" || character == "\r\n" {
-        guard body(width, index) else {
-          return
-        }
-        width = 0
-      } else if isBufferStored(character) {
-        width += Cell(character: character).width
-      }
-    }
-    _ = body(width, nil)
-  }
-
   /// Visits each source line's drawable graphemes until `body` returns `false`.
   ///
   /// A CRLF pair is one newline. Empty source lines, including the row after a trailing
@@ -248,7 +377,10 @@ public struct Text: Equatable, LeafView {
         continue
       }
       let glyphWidth = Cell(character: character).width
-      glyphs.append(Glyph(range: index..<next, width: glyphWidth, span: span))
+      glyphs.append(
+        Glyph(
+          range: index..<next, width: glyphWidth, span: span,
+          isSpace: Self.isBreakingSpace(character)))
       width += glyphWidth
     }
 
@@ -271,46 +403,65 @@ public struct Text: Equatable, LeafView {
 }
 
 /// One drawable grapheme of a source line: where it is in the content, its width in cells,
-/// and the span that holds its first scalar.
+/// the span that holds its first scalar, and whether a row may break at it.
 private struct Glyph {
   var range: Range<String.Index>
   var width: Int
   var span: Int
+  var isSpace: Bool
 }
 
-/// Where one row of a ``Text`` under a line limit draws in `available` cells.
+/// One row of a wrapped source line: the range of the line's glyphs it holds and its width
+/// in cells.
+private struct WrappedRow {
+  var range: Range<Int>
+  var width: Int
+}
+
+/// Where one row of a ``Text`` draws in `available` cells.
 ///
 /// The row draws its first `leading` glyphs from column 0, its last `trailing` glyphs from
-/// `trailingColumn`, and the mark at `markColumn` when there is one. A row whose own content
-/// fits but that has no cell left for the hidden-lines mark is cut as the tail mode cuts, in
-/// every mode, so the mark ends the row. A cut never splits a grapheme: a wide grapheme that
-/// would straddle it moves to the mark's side. In the middle mode a cell the leading side
-/// cannot use goes to the trailing side; any other freed cell stays blank.
+/// `trailingColumn`, and the mark at `markColumn` when there is one; `extent` is the cells it
+/// spans. A row whose own content fits but that has no cell left for the hidden-lines mark
+/// is cut as the tail mode cuts, in every mode but clip, so the mark ends the row. A cut
+/// never splits a grapheme: a wide grapheme that would straddle it moves to the mark's
+/// side. In the middle mode a cell the leading side cannot use goes to the trailing side;
+/// any other freed cell stays blank. The clip mode keeps the leading glyphs that fit and
+/// draws no mark.
 private struct TruncatedRow {
   var leading: Int
   var trailing = 0
   var trailingColumn = 0
   var markColumn: Int?
+  var extent: Int
 
   init(
-    _ glyphs: [Glyph],
+    _ glyphs: ArraySlice<Glyph>,
     width: Int,
     available: Int,
     mode: TruncationMode,
     marksHiddenLines: Bool
   ) {
-    if width + (marksHiddenLines ? 1 : 0) <= available {
+    let marks = marksHiddenLines && mode != .clip
+    if width + (marks ? 1 : 0) <= available {
       leading = glyphs.count
-      markColumn = marksHiddenLines ? width : nil
+      markColumn = marks ? width : nil
+      extent = width + (marks ? 1 : 0)
       return
     }
     guard available > 0 else {
       leading = 0
+      extent = 0
       return
     }
 
     let budget = available - 1
+    extent = available
     switch width <= available ? .tail : mode {
+    case .clip:
+      let prefix = Self.prefix(of: glyphs, fitting: available)
+      leading = prefix.count
+      extent = prefix.cells
     case .tail:
       leading = Self.prefix(of: glyphs, fitting: budget).count
       markColumn = budget
@@ -329,7 +480,7 @@ private struct TruncatedRow {
   }
 
   private static func prefix(
-    of glyphs: [Glyph],
+    of glyphs: ArraySlice<Glyph>,
     fitting cells: Int
   ) -> (count: Int, cells: Int) {
     var used = 0
@@ -347,7 +498,7 @@ private struct TruncatedRow {
   /// The number of trailing glyphs that fit in `cells`, and the column they start at when
   /// they end the row's `available` cells.
   private static func trailing(
-    of glyphs: [Glyph],
+    of glyphs: ArraySlice<Glyph>,
     fitting cells: Int,
     in available: Int
   ) -> (count: Int, column: Int) {

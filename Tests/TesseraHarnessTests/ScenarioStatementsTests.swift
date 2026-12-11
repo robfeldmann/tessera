@@ -375,7 +375,7 @@ struct NewStatementPlayerTests {
             name: nil,
             lines: [
               [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate",
-              [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
+              [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil
           )
@@ -399,8 +399,10 @@ struct NewStatementPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "renderRequested",
-              [1]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -408,7 +410,8 @@ struct NewStatementPlayerTests {
                 [1]: "root/index(0)",
                 [2]: "root/index(0)/index(0)",
                 [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(1)"
+                [4]: "root/index(0)/index(0)/index(0)/index(0)",
+                [5]: "root/index(0)/index(1)"
               ],
               changed: [],
               removed: []
@@ -420,8 +423,8 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 11,
-              placements: 5,
+              measures: 12,
+              placements: 6,
               renders: 2
             )
           )
@@ -438,7 +441,7 @@ struct NewStatementPlayerTests {
             line: 2,
             statement: "check frame-inside-clip",
             verb: "check",
-            message: "frame-inside-clip at root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)",
+            message: "frame-inside-clip at root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)",
             expected: nil,
             actual: nil,
             screen: [
@@ -446,7 +449,7 @@ struct NewStatementPlayerTests {
               [1]: "ok"
             ],
             rule: "frame-inside-clip",
-            node: "root/index(0)/index(0)/index(0)"
+            node: "root/index(0)/index(0)/index(0)/index(0)"
           )
         ],
         observations: [
@@ -479,8 +482,10 @@ struct NewStatementPlayerTests {
             ),
             drew: true,
             reasons: [
-              [0]: "renderRequested",
-              [1]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -488,7 +493,8 @@ struct NewStatementPlayerTests {
                 [1]: "root/index(0)",
                 [2]: "root/index(0)/index(0)",
                 [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(1)"
+                [4]: "root/index(0)/index(0)/index(0)/index(0)",
+                [5]: "root/index(0)/index(1)"
               ],
               changed: [],
               removed: []
@@ -500,8 +506,8 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 11,
-              placements: 5,
+              measures: 12,
+              placements: 6,
               renders: 2
             )
           )

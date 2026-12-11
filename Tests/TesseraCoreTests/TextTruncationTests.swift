@@ -37,58 +37,21 @@ struct TextTruncationTests {
     natural: Int,
     environment: EnvironmentValues
   ) -> String {
-    var rows: [String] = []
-    for width in 0...(natural + 1) {
-      var state: Void = ()
-      let size = text.sizeThatFits(
-        ProposedSize(width: width, height: nil), state: &state, environment: environment)
-      let canvas = TerminalSize(columns: natural + 2, rows: size.rows)
-      let buffer = withTestFrame(size: canvas) { frame in
-        frame.withRenderRegion(
-          in: Rect(origin: TerminalPosition(column: 0, row: 0), size: size)
-        ) { region in
-          text.render(in: &region, state: &state, environment: environment)
-        }
-      }.buffer
-
-      for row in 0..<size.rows {
-        var characters = ""
-        var styles = ""
-        for column in 0..<width {
-          let cell = buffer[row, column]
-          switch cell.content {
-          case .blank:
-            characters += "·"
-          case .continuation:
-            break
-          case .grapheme(let grapheme):
-            characters += grapheme
-          case .raw:
-            characters += "?"
-          }
-          styles += cell.style == Style() ? "." : cell.style == Self.bold ? "B" : "?"
-        }
-        let label =
-          row == 0
-          ? "\(width < 10 ? " " : "")\(width) \(size.columns)x\(size.rows)" : "      "
-        rows.append("\(label)  |\(characters)|  |\(styles)|")
-      }
-    }
-    return rows.joined(separator: "\n")
+    textTable(text, widths: 0...(natural + 1), environment: environment)
   }
 
-  /// Requirement: text measures natural width in terminal display cells.
+  /// Requirement: text does not wrap under a nil width proposal.
   @Test
-  func `without a line limit text measures its natural size at every proposal`() {
+  func `without a width text keeps its natural size whatever the height`() {
     var state: Void = ()
-    let sizes = (0...9).map { width in
+    let sizes = [nil, 1, 2, 9].map { height in
       Self.mixed.sizeThatFits(
-        ProposedSize(width: width, height: 1), state: &state,
+        ProposedSize(width: nil, height: height), state: &state,
         environment: EnvironmentValues()
       )
     }
 
-    #expect(sizes == Array(repeating: TerminalSize(columns: 8, rows: 1), count: 10))
+    #expect(sizes == Array(repeating: TerminalSize(columns: 8, rows: 1), count: 4))
   }
 
   @Test
@@ -255,7 +218,7 @@ struct TextTruncationTests {
   }
 
   @Test
-  func `a line limit above one truncates each visible row`() {
+  func `a line limit above one wraps the rows before the last one`() {
     let text = Text("release\nnotes\nlater")
 
     assertInlineSnapshot(
@@ -264,18 +227,18 @@ struct TextTruncationTests {
       """
        0 0x2  ||  ||
               ||  ||
-       1 1x2  |…|  |.|
+       1 1x2  |r|  |.|
               |…|  |.|
-       2 2x2  |r…|  |..|
-              |n…|  |..|
-       3 3x2  |re…|  |...|
-              |no…|  |...|
-       4 4x2  |rel…|  |....|
-              |not…|  |....|
-       5 5x2  |rele…|  |.....|
-              |note…|  |.....|
-       6 6x2  |relea…|  |......|
-              |notes…|  |......|
+       2 2x2  |re|  |..|
+              |l…|  |..|
+       3 3x2  |rel|  |...|
+              |ea…|  |...|
+       4 4x2  |rele|  |....|
+              |ase…|  |....|
+       5 5x2  |relea|  |.....|
+              |se…··|  |.....|
+       6 6x2  |release|  |......|
+              |e…····|  |......|
        7 7x2  |release|  |.......|
               |notes…·|  |.......|
        8 7x2  |release·|  |........|

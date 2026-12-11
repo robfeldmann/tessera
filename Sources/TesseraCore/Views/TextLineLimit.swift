@@ -1,6 +1,9 @@
-/// Where a ``Text`` under a line limit cuts a row that does not fit, and so where it draws the
-/// truncation mark.
+/// Where a ``Text`` cuts the last row it shows when its rows do not all fit, and so where it
+/// draws the truncation mark.
 public enum TruncationMode: Equatable, Sendable {
+  /// Keeps the leading cells that fit and draws no mark.
+  case clip
+
   /// Draws the mark in the first cell and keeps the trailing cells.
   case head
 
@@ -22,11 +25,11 @@ private enum TruncationModeKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// The most rows a ``Text`` shows, or `nil` for every source line.
+  /// The most rows a ``Text`` shows, or `nil` for every row it needs.
   ///
-  /// Under a limit, `Text` shrinks below its natural width: every visible row that does not
-  /// fit is truncated at a grapheme boundary with the truncation mark. Without one it keeps
-  /// its natural size and its region clips it.
+  /// A finite height bounds the rows too; the smaller bound wins. When the wrapped rows
+  /// exceed it, the last row shown holds the rest of its source line, cut at a grapheme
+  /// boundary with the truncation mark.
   ///
   /// - Precondition: The limit is `nil` or at least 1.
   public var lineLimit: Int? {
@@ -39,7 +42,8 @@ extension EnvironmentValues {
     }
   }
 
-  /// Where a ``Text`` under a line limit truncates. The default is ``TruncationMode/tail``.
+  /// Where a ``Text`` cuts the last row it shows when rows are hidden. The default is
+  /// ``TruncationMode/tail``.
   public var truncationMode: TruncationMode {
     get { self[TruncationModeKey.self] }
     set { self[TruncationModeKey.self] = newValue }
@@ -54,7 +58,7 @@ extension View {
     environment(\.lineLimit, limit)
   }
 
-  /// Sets where every ``Text`` in this view truncates under a line limit.
+  /// Sets where every ``Text`` in this view cuts the last row it shows when rows are hidden.
   public func truncationMode(_ mode: TruncationMode) -> some View {
     environment(\.truncationMode, mode)
   }

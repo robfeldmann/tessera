@@ -63,7 +63,7 @@ Callouts (8x2, 0-based):
 
 ### Wrapping
 
-At any finite width Text wraps each source line at Unicode word boundaries, whatever the height (owner decision, 2026-10-18). A word moves to the next row when it fits there intact:
+At any finite width Text wraps each source line at its spaces, whatever the height (owner decision, 2026-10-18). A space is any Unicode whitespace grapheme but the no-break spaces (U+00A0, U+2007, U+202F); a hard newline always ends a row, and each source line wraps on its own. A word moves to the next row when it fits there intact:
 
 ```wireframe 8x2
 Ship one
@@ -77,7 +77,7 @@ Callouts (8x2, 0-based):
    word that fits intact.
 ```
 
-A word wider than the whole width breaks between extended grapheme clusters; it is never clipped. The same text at four cells:
+A word wider than the whole width starts a row of its own and breaks between extended grapheme clusters; it is never clipped. Wide graphemes, combining sequences, and multi-code-point clusters such as `👩🏽‍💻` never split. The same text at four cells:
 
 ```wireframe 4x4
 Ship
@@ -95,9 +95,11 @@ Callouts (4x4, 0-based):
 
 A grapheme wider than the whole width (a two-cell `東` at width one) cannot be drawn; Text draws `truncation.mark` in its place, on its own row. Wrapped Text reports the width of its widest row, which can be narrower than the proposal.
 
+The spaces at a break belong to neither row: a wrapped row never ends or starts with them. A source line's leading spaces stay on its first row while its first word fits after them, and its trailing spaces stay on its last row when they fit there. A zero width holds no grapheme and no mark: Text measures one empty row per source line and paints nothing.
+
 ### Row budget
 
-Text gets every row it needs when its height is unbounded: a nil height proposal, or ScrollView content. A finite height proposal is a row budget, and so is `lineLimit(n)`; when both are present the smaller wins. When the wrapped rows exceed the budget, Text fills the budget and only the last visible row ends in the mark (owner decision, 2026-10-18):
+Text gets every row it needs when its height is unbounded: a nil height proposal, or ScrollView content. A finite height proposal is a row budget, and so is `lineLimit(n)`; when both are present the smaller wins. A zero height counts as a budget of one row: Text, like a stack offered no room, answers with its least size and leaves the cut to its parent. When the wrapped rows exceed the budget, Text fills the budget and only the last visible row ends in the mark (owner decision, 2026-10-18):
 
 ```wireframe 8x1
 Ship on…
@@ -139,7 +141,7 @@ Callouts (8x1, 0-based):
 
 ### Truncation
 
-Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMode(_:)` takes a `TruncationMode` and defaults to `.tail`; `.head` and `.middle` are additional modes. Truncation applies only to the last visible row, and only when content is hidden: the wrapped rows exceed the row budget, or a grapheme is wider than the whole width. Until Text wraps, each source line is one row, so under a line limit every visible row wider than the width is cut by the mode, and without a limit none is.
+Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMode(_:)` takes a `TruncationMode` and defaults to `.tail`; `.head` and `.middle` are additional modes. Truncation applies only to the last visible row, and only when content is hidden: the wrapped rows exceed the row budget, or a grapheme is wider than the whole width. Every other row fits the width, so no other row is cut. The remainder the last row holds drops its trailing spaces, so `.head` never keeps blank cells behind the mark.
 
 - `.tail` keeps the leading cells of the remainder and draws the mark after them.
 - `.head` draws the mark in the first cell and keeps the trailing cells of the remainder.
@@ -358,7 +360,7 @@ Text installs no responder. These explicit no-op rows make the routing contract 
 - `the last visible row holds its remainder cut by the truncation mode` (row budget: Last visible row, 24x2).
 - `hidden source lines end the last visible row in the mark in every mode` (row budget: Hidden source line mark; sizing: `Text("release\nnotes").lineLimit(1)`, nil x nil, and `Text("deploys\nnotes").lineLimit(1)` in `.head`, 7xnil).
 - `hidden lines that are all empty earn no mark` (row budget: Hidden source line mark; sizing: `Text("notes\n").lineLimit(1)`, nil x nil).
-- `a line limit above one truncates each visible row` (Truncation section; variants: `.lineLimit(n)`).
+- `a line limit above one wraps the rows before the last one` (Truncation section; variants: `.lineLimit(n)`).
 - `a row budget larger than the content adds no blank rows` (sizing: `Text("Ship one thing")`, 8x5).
 - `invalid line limit traps before layout` (variants: `.lineLimit(n)`).
 - `line limit and truncation mode inherit from the nearest ancestor` (environment: line limit and truncation mode).
@@ -427,4 +429,4 @@ Each is deferred to the plan step that lands it:
 
 ## Inspiration
 
-The Text demo renders ordinary, wide, emoji, combining, half-width, and multiline Text fixtures at both viewports before it introduces focusable controls. The Text truncation demo shows one Text of three styled spans and each truncation mode under `.lineLimit(1)`, at a width its keys change. Wrapped and budget-truncated fixtures join them when wrapping lands. Text has no demo-only behavior; the demos prove the public leaf through a real `ViewGraph` and `Frame`.
+The Text demo renders ordinary, wide, emoji, combining, half-width, and multiline Text fixtures at both viewports before it introduces focusable controls. The Text truncation demo shows one Text of three styled spans and each truncation mode under `.lineLimit(1)`, at a width its keys change. Neither demo has a wrapped or budget-truncated fixture of its own yet; the wrap tables in the TesseraCore tests cover them. Text has no demo-only behavior; the demos prove the public leaf through a real `ViewGraph` and `Frame`.

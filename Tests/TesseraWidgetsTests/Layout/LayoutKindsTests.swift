@@ -741,7 +741,7 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a justified row beside a shrinkable label keeps the room its children need`()
+  func `a justified row beside a shrinkable label shares the row's room with it`()
     async throws
   {
     let row = Row {
@@ -752,7 +752,7 @@ struct `Layout kinds` {
       }
       .justify(.between)
     }
-    #expect(drawnText(row, columns: 14, rows: 1) == "sh…left  right")
+    #expect(drawnText(row, columns: 14, rows: 1) == "shrink…le…  r…")
     let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
@@ -992,8 +992,8 @@ struct `Layout kinds` {
     assertInlineSnapshot(of: drawnText(two, columns: 16, rows: 4), as: .lines) {
       """
       ┌╌ text ╌╌╌╌╌╌╌┐
-      ╎first line of…╎
-      ╎second        ╎
+      ╎first line of ╎
+      ╎text too long…╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }

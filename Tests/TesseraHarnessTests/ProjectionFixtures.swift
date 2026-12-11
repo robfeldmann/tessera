@@ -39,12 +39,24 @@ final class OverlapApp: Application {
 final class OverflowApp: Application {
   var body: some View {
     VStack(spacing: 0) {
-      Text("wide content").frame(width: 4)
+      UnwrappedLine { Text("wide content") }.frame(width: 4)
       Text("ok")
     }
   }
 
   func apply(_ event: InputEvent) {}
+}
+
+/// Offers its only child an unbounded width, so the child keeps its natural width whatever
+/// this layout is offered.
+private struct UnwrappedLine: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews.first?.sizeThatFits(.unspecified) ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(at: bounds.origin, proposal: .unspecified)
+  }
 }
 
 /// `OK` over `status`, and the frame and padding modifiers, as the catalog draws them.

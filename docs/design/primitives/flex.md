@@ -228,7 +228,7 @@ Each line is solved on its own. Children `fill(1)` ideal 10, `length(12)`, `fill
 | 80    | (0, 18) (19, 12) (32, 25) (58, 6) (65, 15) | Slots 10, 12, 10, 6, and 8 fit one line; its 30 spare cells go 1:2:1 to the fills and the `min` child, the odd cell to the first.                             |
 | 40    | (0, 12) (13, 12) (26, 14) / (0, 6) (7, 33) | The `max(6)` child would make line 1 41 cells, so it opens line 2. Line 1 shares 6 spare cells 1:2 between the fills; on line 2 the `min` child takes all 25. |
 
-A wide grapheme never straddles the end of a line. Every child measures itself in display cells, so a two-cell cluster (CJK, emoji presentation) counts two, as in [Text](text.md#sizing), and Flex breaks only between children: a child whose allocation would pass the line moves whole to the next line. A child wider than the line sits alone on it at its own width and is clipped to the Flex's bounds; Text reports its source size whatever the proposal, so it never breaks inside the child. Under three columns each name below takes its own line at 4 cells, and the Flex reports 3x3; at eight columns it reports 4x3.
+A wide grapheme never straddles the end of a line. Every child measures itself in display cells, so a two-cell cluster (CJK, emoji presentation) counts two, as in [Text](text.md#sizing), and Flex breaks only between children: a child whose allocation would pass the line moves whole to the next line. A child wider than the line sits alone on it and is offered the line's width; Text wraps there between grapheme clusters, so a wide grapheme never splits. At eight columns each name below takes its own line at 4 cells, and the Flex reports 4x3; under three columns each name wraps to two rows of one grapheme, and the Flex reports 3x6.
 
 ```swift
 Flex(.horizontal, spacing: 1, wrap: .wrap) { Text("東京"); Text("大阪"); Text("札幌") }
@@ -286,7 +286,7 @@ The wrapped tags fixture from [Anatomy](#anatomy), Text children of 5, 8, 3, and
 | 16 x nil  | 14x2   | `tui` would make the first line 18, so it starts line 2; Flex reports its widest line, 14.                        |
 | 10 x nil  | 10x3   | `swift`, `terminal`, then `tui layout` at exactly 10.                                                             |
 | 8 x nil   | 8x4    | The widest child, `terminal`, stays whole; every child takes its own line.                                        |
-| 6 x nil   | 6x4    | Under the widest child every child takes its own line; `terminal` keeps its 8 cells and its last 2 are clipped.   |
+| 6 x nil   | 6x5    | Under the widest child every child takes its own line; `terminal`, offered 6 cells, wraps to `termin` and `al`.   |
 | 0 x nil   | 0x4    | Each child takes its own line at width zero; the line is reported at the width proposed, so all four are clipped. |
 | 80x24     | 25x1   | One line fits; no child asks for the spare width, and the height proposal adds no rows.                           |
 | 16x1      | 14x2   | A finite height never changes where lines break: Flex reports both lines, and its parent clips the second.        |

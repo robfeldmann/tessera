@@ -1,0 +1,744 @@
+import InlineSnapshotTesting
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTestSupport
+import Testing
+
+@testable import TesseraCore
+
+/// `Text` at a finite width: how it wraps, and how a row budget truncates the wrapped rows,
+/// at every width from 1 to one past the natural width.
+///
+/// Each table row is the proposed width, the measured size, the cells drawn inside the
+/// proposed width (`·` is a blank cell, a wide grapheme shows once over its two cells), and
+/// each cell's style (`.` unstyled, `B` bold, `I` italic).
+struct TextWrappingTests {
+  private func environment(
+    lineLimit: Int? = nil,
+    mode: TruncationMode = .tail
+  ) -> EnvironmentValues {
+    var environment = EnvironmentValues()
+    environment.lineLimit = lineLimit
+    environment.truncationMode = mode
+    return environment
+  }
+
+  /// Requirement: text word-wraps at any finite width by default.
+  @Test
+  func `text wraps at spaces and moves a word that fits to the next row`() {
+    assertInlineSnapshot(
+      of: textTable(Text("Ship one thing"), widths: 1...15), as: .lines
+    ) {
+      """
+       1 1x12  |S|  |.|
+              |h|  |.|
+              |i|  |.|
+              |p|  |.|
+              |o|  |.|
+              |n|  |.|
+              |e|  |.|
+              |t|  |.|
+              |h|  |.|
+              |i|  |.|
+              |n|  |.|
+              |g|  |.|
+       2 2x7  |Sh|  |..|
+              |ip|  |..|
+              |on|  |..|
+              |e·|  |..|
+              |th|  |..|
+              |in|  |..|
+              |g·|  |..|
+       3 3x5  |Shi|  |...|
+              |p··|  |...|
+              |one|  |...|
+              |thi|  |...|
+              |ng·|  |...|
+       4 4x4  |Ship|  |....|
+              |one·|  |....|
+              |thin|  |....|
+              |g···|  |....|
+       5 5x3  |Ship·|  |.....|
+              |one··|  |.....|
+              |thing|  |.....|
+       6 5x3  |Ship··|  |......|
+              |one···|  |......|
+              |thing·|  |......|
+       7 5x3  |Ship···|  |.......|
+              |one····|  |.......|
+              |thing··|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing···|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing····|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing·····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing······|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing·······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing········|  |.............|
+      14 14x1  |Ship one thing|  |..............|
+      15 14x1  |Ship one thing·|  |...............|
+      """
+    }
+  }
+
+  /// Requirement: a word wider than the width breaks between grapheme clusters.
+  @Test
+  func `a word wider than the row starts a row and breaks between graphemes`() {
+    assertInlineSnapshot(
+      of: textTable(Text("go deploying now"), widths: 1...17), as: .lines
+    ) {
+      """
+       1 1x14  |g|  |.|
+              |o|  |.|
+              |d|  |.|
+              |e|  |.|
+              |p|  |.|
+              |l|  |.|
+              |o|  |.|
+              |y|  |.|
+              |i|  |.|
+              |n|  |.|
+              |g|  |.|
+              |n|  |.|
+              |o|  |.|
+              |w|  |.|
+       2 2x8  |go|  |..|
+              |de|  |..|
+              |pl|  |..|
+              |oy|  |..|
+              |in|  |..|
+              |g·|  |..|
+              |no|  |..|
+              |w·|  |..|
+       3 3x5  |go·|  |...|
+              |dep|  |...|
+              |loy|  |...|
+              |ing|  |...|
+              |now|  |...|
+       4 4x5  |go··|  |....|
+              |depl|  |....|
+              |oyin|  |....|
+              |g···|  |....|
+              |now·|  |....|
+       5 5x4  |go···|  |.....|
+              |deplo|  |.....|
+              |ying·|  |.....|
+              |now··|  |.....|
+       6 6x4  |go····|  |......|
+              |deploy|  |......|
+              |ing···|  |......|
+              |now···|  |......|
+       7 7x3  |go·····|  |.......|
+              |deployi|  |.......|
+              |ng now·|  |.......|
+       8 8x3  |go······|  |........|
+              |deployin|  |........|
+              |g now···|  |........|
+       9 9x3  |go·······|  |.........|
+              |deploying|  |.........|
+              |now······|  |.........|
+      10 9x3  |go········|  |..........|
+              |deploying·|  |..........|
+              |now·······|  |..........|
+      11 9x3  |go·········|  |...........|
+              |deploying··|  |...........|
+              |now········|  |...........|
+      12 12x2  |go deploying|  |............|
+              |now·········|  |............|
+      13 12x2  |go deploying·|  |.............|
+              |now··········|  |.............|
+      14 12x2  |go deploying··|  |..............|
+              |now···········|  |..............|
+      15 12x2  |go deploying···|  |...............|
+              |now············|  |...............|
+      16 16x1  |go deploying now|  |................|
+      17 16x1  |go deploying now·|  |.................|
+      """
+    }
+  }
+
+  @Test
+  func `spaces at a break are dropped and leading spaces stay while the word fits`() {
+    assertInlineSnapshot(
+      of: textTable(Text("  ab   cd  "), widths: 1...12), as: .lines
+    ) {
+      """
+       1 1x4  |a|  |.|
+              |b|  |.|
+              |c|  |.|
+              |d|  |.|
+       2 2x2  |ab|  |..|
+              |cd|  |..|
+       3 2x2  |ab·|  |...|
+              |cd·|  |...|
+       4 4x2  |  ab|  |....|
+              |cd  |  |....|
+       5 4x2  |  ab·|  |.....|
+              |cd  ·|  |.....|
+       6 4x2  |  ab··|  |......|
+              |cd  ··|  |......|
+       7 4x2  |  ab···|  |.......|
+              |cd  ···|  |.......|
+       8 4x2  |  ab····|  |........|
+              |cd  ····|  |........|
+       9 9x1  |  ab   cd|  |.........|
+      10 9x1  |  ab   cd·|  |..........|
+      11 11x1  |  ab   cd  |  |...........|
+      12 11x1  |  ab   cd  ·|  |............|
+      """
+    }
+  }
+
+  /// Requirement: a grapheme wider than the whole width is drawn as the mark.
+  @Test
+  func `wide graphemes never split and one wider than the row draws as the mark`() {
+    assertInlineSnapshot(
+      of: textTable(Text("東京 👩🏽‍💻 大"), widths: 1...11), as: .lines
+    ) {
+      """
+       1 1x4  |…|  |.|
+              |…|  |.|
+              |…|  |.|
+              |…|  |.|
+       2 2x4  |東|  |..|
+              |京|  |..|
+              |👩🏽‍💻|  |..|
+              |大|  |..|
+       3 2x4  |東·|  |...|
+              |京·|  |...|
+              |👩🏽‍💻·|  |...|
+              |大·|  |...|
+       4 4x3  |東京|  |....|
+              |👩🏽‍💻··|  |....|
+              |大··|  |....|
+       5 5x2  |東京·|  |.....|
+              |👩🏽‍💻 大|  |.....|
+       6 5x2  |東京··|  |......|
+              |👩🏽‍💻 大·|  |......|
+       7 7x2  |東京 👩🏽‍💻|  |.......|
+              |大·····|  |.......|
+       8 7x2  |東京 👩🏽‍💻·|  |........|
+              |大······|  |........|
+       9 7x2  |東京 👩🏽‍💻··|  |.........|
+              |大·······|  |.........|
+      10 10x1  |東京 👩🏽‍💻 大|  |..........|
+      11 10x1  |東京 👩🏽‍💻 大·|  |...........|
+      """
+    }
+  }
+
+  @Test
+  func `a combining mark stays with its base across every break`() {
+    assertInlineSnapshot(
+      of: textTable(Text("re\u{301}sume\u{301} cafe\u{301}"), widths: 1...12), as: .lines
+    ) {
+      """
+       1 1x10  |r|  |.|
+              |é|  |.|
+              |s|  |.|
+              |u|  |.|
+              |m|  |.|
+              |é|  |.|
+              |c|  |.|
+              |a|  |.|
+              |f|  |.|
+              |é|  |.|
+       2 2x5  |ré|  |..|
+              |su|  |..|
+              |mé|  |..|
+              |ca|  |..|
+              |fé|  |..|
+       3 3x4  |rés|  |...|
+              |umé|  |...|
+              |calf|  |...|
+              |é··|  |...|
+       4 4x3  |résu|  |....|
+              |mé··|  |....|
+              |café|  |....|
+       5 5x3  |résum|  |.....|
+              |é····|  |.....|
+              |café·|  |.....|
+       6 6x2  |résumé|  |......|
+              |café··|  |......|
+       7 6x2  |résumé·|  |.......|
+              |café···|  |.......|
+       8 6x2  |résumé··|  |........|
+              |café····|  |........|
+       9 6x2  |résumé···|  |.........|
+              |café·····|  |.........|
+      10 6x2  |résumé····|  |..........|
+              |café······|  |..........|
+      11 11x1  |résumé café|  |...........|
+      12 11x1  |résumé café·|  |............|
+      """
+    }
+  }
+
+  /// Requirement: a wrapped span keeps its attributes on every row it reaches.
+  @Test
+  func `styled spans keep their styles across a break at and inside a span boundary`() {
+    let text = Text(
+      TextSpan("run "), TextSpan("just warm", style: textTableBold), TextSpan(" un"),
+      TextSpan("do", style: textTableItalic))
+    assertInlineSnapshot(of: textTable(text, widths: 1...19), as: .lines) {
+      """
+       1 1x15  |r|  |.|
+              |u|  |.|
+              |n|  |.|
+              |j|  |B|
+              |u|  |B|
+              |s|  |B|
+              |t|  |B|
+              |w|  |B|
+              |a|  |B|
+              |r|  |B|
+              |m|  |B|
+              |u|  |.|
+              |n|  |.|
+              |d|  |I|
+              |o|  |I|
+       2 2x8  |ru|  |..|
+              |n·|  |..|
+              |ju|  |BB|
+              |st|  |BB|
+              |wa|  |BB|
+              |rm|  |BB|
+              |un|  |..|
+              |do|  |II|
+       3 3x7  |run|  |...|
+              |just|  |BBB|
+              |t··|  |B..|
+              |war|  |BBB|
+              |m··|  |B..|
+              |und|  |..I|
+              |o··|  |I..|
+       4 4x4  |run·|  |....|
+              |just|  |BBBB|
+              |warm|  |BBBB|
+              |undo|  |..II|
+       5 4x4  |run··|  |.....|
+              |just·|  |BBBB.|
+              |warm·|  |BBBB.|
+              |undo·|  |..II.|
+       6 4x4  |run···|  |......|
+              |just··|  |BBBB..|
+              |warm··|  |BBBB..|
+              |undo··|  |..II..|
+       7 4x4  |run····|  |.......|
+              |just···|  |BBBB...|
+              |warm···|  |BBBB...|
+              |undo···|  |..II...|
+       8 8x3  |run just|  |....BBBB|
+              |warm····|  |BBBB....|
+              |undo····|  |..II....|
+       9 9x2  |run just·|  |....BBBB.|
+              |warm undo|  |BBBB...II|
+      10 9x2  |run just··|  |....BBBB..|
+              |warm undo·|  |BBBB...II.|
+      11 9x2  |run just···|  |....BBBB...|
+              |warm undo··|  |BBBB...II..|
+      12 9x2  |run just····|  |....BBBB....|
+              |warm undo···|  |BBBB...II...|
+      13 13x2  |run just warm|  |....BBBBBBBBB|
+              |undo·········|  |..II.........|
+      14 13x2  |run just warm·|  |....BBBBBBBBB.|
+              |undo··········|  |..II..........|
+      15 13x2  |run just warm··|  |....BBBBBBBBB..|
+              |undo···········|  |..II...........|
+      16 13x2  |run just warm···|  |....BBBBBBBBB...|
+              |undo············|  |..II............|
+      17 13x2  |run just warm····|  |....BBBBBBBBB....|
+              |undo·············|  |..II.............|
+      18 18x1  |run just warm undo|  |....BBBBBBBBB...II|
+      19 18x1  |run just warm undo·|  |....BBBBBBBBB...II.|
+      """
+    }
+  }
+
+  /// Requirement: text preserves normalized source newline rows.
+  @Test
+  func `hard newlines end a row and each source line wraps on its own`() {
+    assertInlineSnapshot(
+      of: textTable(Text("ship it now\n\nok\r\n"), widths: 1...12), as: .lines
+    ) {
+      """
+       1 1x13  |s|  |.|
+              |h|  |.|
+              |i|  |.|
+              |p|  |.|
+              |i|  |.|
+              |t|  |.|
+              |n|  |.|
+              |o|  |.|
+              |w|  |.|
+              |·|  |.|
+              |o|  |.|
+              |k|  |.|
+              |·|  |.|
+       2 2x8  |sh|  |..|
+              |ip|  |..|
+              |it|  |..|
+              |no|  |..|
+              |w·|  |..|
+              |··|  |..|
+              |ok|  |..|
+              |··|  |..|
+       3 3x7  |shi|  |...|
+              |p··|  |...|
+              |it·|  |...|
+              |now|  |...|
+              |···|  |...|
+              |ok·|  |...|
+              |···|  |...|
+       4 4x6  |ship|  |....|
+              |it··|  |....|
+              |now·|  |....|
+              |····|  |....|
+              |ok··|  |....|
+              |····|  |....|
+       5 4x6  |ship·|  |.....|
+              |it···|  |.....|
+              |now··|  |.....|
+              |·····|  |.....|
+              |ok···|  |.....|
+              |·····|  |.....|
+       6 6x5  |ship··|  |......|
+              |it now|  |......|
+              |······|  |......|
+              |ok····|  |......|
+              |······|  |......|
+       7 7x5  |ship it|  |.......|
+              |now····|  |.......|
+              |·······|  |.......|
+              |ok·····|  |.......|
+              |·······|  |.......|
+       8 7x5  |ship it·|  |........|
+              |now·····|  |........|
+              |········|  |........|
+              |ok······|  |........|
+              |········|  |........|
+       9 7x5  |ship it··|  |.........|
+              |now······|  |.........|
+              |·········|  |.........|
+              |ok·······|  |.........|
+              |·········|  |.........|
+      10 7x5  |ship it···|  |..........|
+              |now·······|  |..........|
+              |··········|  |..........|
+              |ok········|  |..........|
+              |··········|  |..........|
+      11 11x4  |ship it now|  |...........|
+              |···········|  |...........|
+              |ok·········|  |...........|
+              |···········|  |...........|
+      12 11x4  |ship it now·|  |............|
+              |············|  |............|
+              |ok··········|  |............|
+              |············|  |............|
+      """
+    }
+  }
+
+  /// Requirement: line limit sets a row budget; the last visible row holds its remainder.
+  @Test
+  func `a line limit of one cuts the remainder of the first row`() {
+    assertInlineSnapshot(
+      of: textTable(
+        Text("Ship one thing"), widths: 1...15, environment: environment(lineLimit: 1)),
+      as: .lines
+    ) {
+      """
+       1 1x1  |…|  |.|
+       2 2x1  |S…|  |..|
+       3 3x1  |Sh…|  |...|
+       4 4x1  |Shi…|  |....|
+       5 5x1  |Ship…|  |.....|
+       6 6x1  |Ship …|  |......|
+       7 7x1  |Ship o…|  |.......|
+       8 8x1  |Ship on…|  |........|
+       9 9x1  |Ship one…|  |.........|
+      10 10x1  |Ship one …|  |..........|
+      11 11x1  |Ship one t…|  |...........|
+      12 12x1  |Ship one th…|  |............|
+      13 13x1  |Ship one thi…|  |.............|
+      14 14x1  |Ship one thing|  |..............|
+      15 14x1  |Ship one thing·|  |...............|
+      """
+    }
+  }
+
+  @Test
+  func `a line limit of two wraps the first row and cuts the rest of its source line`() {
+    assertInlineSnapshot(
+      of: textTable(
+        Text("Ship one thing\nlater"), widths: 1...15,
+        environment: environment(lineLimit: 2)
+      ),
+      as: .lines
+    ) {
+      """
+       1 1x2  |S|  |.|
+              |…|  |.|
+       2 2x2  |Sh|  |..|
+              |i…|  |..|
+       3 3x2  |Shi|  |...|
+              |p …|  |...|
+       4 4x2  |Ship|  |....|
+              |one…|  |....|
+       5 5x2  |Ship·|  |.....|
+              |one …|  |.....|
+       6 6x2  |Ship··|  |......|
+              |one t…|  |......|
+       7 7x2  |Ship···|  |.......|
+              |one th…|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing…··|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing…···|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing…····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing…·····|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing…······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing…·······|  |.............|
+      14 14x2  |Ship one thing|  |..............|
+              |later·········|  |..............|
+      15 14x2  |Ship one thing·|  |...............|
+              |later··········|  |...............|
+      """
+    }
+  }
+
+  /// Requirement: a finite height proposal is a row budget; the smaller budget wins.
+  @Test
+  func `a finite height is a row budget of at least one row and the smaller limit wins`()
+  {
+    let text = Text("Ship one thing")
+    let tables = [
+      textTable(text, widths: 4...9, height: 1),
+      textTable(text, widths: 4...9, height: 2, environment: environment(lineLimit: 1)),
+      textTable(text, widths: 4...9, height: 9),
+      textTable(text, widths: 4...9, height: 0),
+    ]
+    assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
+      """
+       4 4x1  |Shi…|  |....|
+       5 5x1  |Ship…|  |.....|
+       6 6x1  |Ship …|  |......|
+       7 7x1  |Ship o…|  |.......|
+       8 8x1  |Ship on…|  |........|
+       9 9x1  |Ship one…|  |.........|
+
+       4 4x1  |Shi…|  |....|
+       5 5x1  |Ship…|  |.....|
+       6 6x1  |Ship …|  |......|
+       7 7x1  |Ship o…|  |.......|
+       8 8x1  |Ship on…|  |........|
+       9 9x1  |Ship one…|  |.........|
+
+       4 4x4  |Ship|  |....|
+              |one·|  |....|
+              |thin|  |....|
+              |g···|  |....|
+       5 5x3  |Ship·|  |.....|
+              |one··|  |.....|
+              |thing|  |.....|
+       6 5x3  |Ship··|  |......|
+              |one···|  |......|
+              |thing·|  |......|
+       7 5x3  |Ship···|  |.......|
+              |one····|  |.......|
+              |thing··|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing···|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing····|  |.........|
+
+       4 4x1  |Shi…|  |....|
+       5 5x1  |Ship…|  |.....|
+       6 6x1  |Ship …|  |......|
+       7 7x1  |Ship o…|  |.......|
+       8 8x1  |Ship on…|  |........|
+       9 9x1  |Ship one…|  |.........|
+      """
+    }
+  }
+
+  /// Requirement: each truncation mode cuts the last visible row's remainder.
+  @Test
+  func `each truncation mode cuts the last row's remainder under a row budget`() {
+    let text = Text("Ship one thing\nlater")
+    let tables = [TruncationMode.tail, .head, .middle, .clip].map { mode in
+      textTable(text, widths: 1...15, environment: environment(lineLimit: 2, mode: mode))
+    }
+    assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
+      """
+       1 1x2  |S|  |.|
+              |…|  |.|
+       2 2x2  |Sh|  |..|
+              |i…|  |..|
+       3 3x2  |Shi|  |...|
+              |p …|  |...|
+       4 4x2  |Ship|  |....|
+              |one…|  |....|
+       5 5x2  |Ship·|  |.....|
+              |one …|  |.....|
+       6 6x2  |Ship··|  |......|
+              |one t…|  |......|
+       7 7x2  |Ship···|  |.......|
+              |one th…|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing…··|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing…···|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing…····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing…·····|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing…······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing…·······|  |.............|
+      14 14x2  |Ship one thing|  |..............|
+              |later·········|  |..............|
+      15 14x2  |Ship one thing·|  |...............|
+              |later··········|  |...............|
+
+       1 1x2  |S|  |.|
+              |…|  |.|
+       2 2x2  |Sh|  |..|
+              |…g|  |..|
+       3 3x2  |Shi|  |...|
+              |…ng|  |...|
+       4 4x2  |Ship|  |....|
+              |…ing|  |....|
+       5 5x2  |Ship·|  |.....|
+              |…hing|  |.....|
+       6 6x2  |Ship··|  |......|
+              |…thing|  |......|
+       7 7x2  |Ship···|  |.......|
+              |… thing|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing…··|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing…···|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing…····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing…·····|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing…······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing…·······|  |.............|
+      14 14x2  |Ship one thing|  |..............|
+              |later·········|  |..............|
+      15 14x2  |Ship one thing·|  |...............|
+              |later··········|  |...............|
+
+       1 1x2  |S|  |.|
+              |…|  |.|
+       2 2x2  |Sh|  |..|
+              |i…|  |..|
+       3 3x2  |Shi|  |...|
+              |p…g|  |...|
+       4 4x2  |Ship|  |....|
+              |on…g|  |....|
+       5 5x2  |Ship·|  |.....|
+              |on…ng|  |.....|
+       6 6x2  |Ship··|  |......|
+              |one…ng|  |......|
+       7 7x2  |Ship···|  |.......|
+              |one…ing|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing…··|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing…···|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing…····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing…·····|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing…······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing…·······|  |.............|
+      14 14x2  |Ship one thing|  |..............|
+              |later·········|  |..............|
+      15 14x2  |Ship one thing·|  |...............|
+              |later··········|  |...............|
+
+       1 1x2  |S|  |.|
+              |h|  |.|
+       2 2x2  |Sh|  |..|
+              |ip|  |..|
+       3 3x2  |Shi|  |...|
+              |p o|  |...|
+       4 4x2  |Ship|  |....|
+              |one |  |....|
+       5 5x2  |Ship·|  |.....|
+              |one t|  |.....|
+       6 6x2  |Ship··|  |......|
+              |one th|  |......|
+       7 7x2  |Ship···|  |.......|
+              |one thi|  |.......|
+       8 8x2  |Ship one|  |........|
+              |thing···|  |........|
+       9 8x2  |Ship one·|  |.........|
+              |thing····|  |.........|
+      10 8x2  |Ship one··|  |..........|
+              |thing·····|  |..........|
+      11 8x2  |Ship one···|  |...........|
+              |thing······|  |...........|
+      12 8x2  |Ship one····|  |............|
+              |thing·······|  |............|
+      13 8x2  |Ship one·····|  |.............|
+              |thing········|  |.............|
+      14 14x2  |Ship one thing|  |..............|
+              |later·········|  |..............|
+      15 14x2  |Ship one thing·|  |...............|
+              |later··········|  |...............|
+      """
+    }
+  }
+
+  /// Requirement: a zero width holds no grapheme and no mark.
+  @Test
+  func `a zero width draws nothing on one row per source line`() {
+    var state: Void = ()
+    let size = Text("Ship one\nthing").sizeThatFits(
+      ProposedSize(width: 0, height: nil), state: &state, environment: EnvironmentValues()
+    )
+
+    #expect(size == TerminalSize(columns: 0, rows: 2))
+  }
+
+  /// Requirement: text lays out again at a smaller assigned rectangle and marks the cut.
+  @Test
+  func `text drawn in fewer rows than it measured marks the last row it draws`() {
+    let text = Text("Ship one thing")
+    var state: Void = ()
+    let buffer = withTestFrame(size: TerminalSize(columns: 8, rows: 1)) { frame in
+      frame.withRenderRegion(
+        in: Rect(
+          origin: TerminalPosition(column: 0, row: 0),
+          size: TerminalSize(columns: 8, rows: 1))
+      ) { region in
+        text.render(in: &region, state: &state, environment: EnvironmentValues())
+      }
+    }.buffer
+
+    #expect(
+      (0..<8).map { column in
+        if case .grapheme(let grapheme) = buffer[0, column].content {
+          grapheme
+        } else {
+          "·"
+        }
+      }.joined() == "Ship on…")
+  }
+}
