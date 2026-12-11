@@ -109,7 +109,7 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
 | `tessera replay FILE --app NAME` | Run a recorded trace again against an app and report what differs. |
-| `tessera conform PATH... [--pins DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step or a `Wireframe.fence("PAGE", "REF")` call under DIR, the current directory by default) or held; exit 1 when a page whose `status` is `implemented` holds a fence. |
+| `tessera conform PATH... [--pins DIR] [--scenarios DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step of a scenario that parses under DIR, the current directory by default, or under `--scenarios DIR`) or held; exit 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario under DIR does not parse. |
 | `tessera help [COMMAND]` | Print the commands, or one command's usage. `tessera COMMAND --help` prints the same. |
 | `tessera --generate-completion-script SHELL` | Print a completion script for `fish`, `zsh`, or `bash`. |
 
@@ -209,7 +209,7 @@ An app that finishes ends the scenario, as it ends a live run: `key q` is the la
 
 ## Pictures
 
-`term colors=true theme=probe` gives every style role a colour of its own, so `expect cell ROW,COL fg=ROLE` (also `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`, or `default`) asserts that a cell was drawn in a role rather than in an RGB value; a cell that has the wrong role fails naming the style it has. `expect wireframe PATH REF [at SEL]` compares the screen, or the frame of the node `SEL` selects, cell for cell with a wireframe fence of a design page, and a failure names the first differing cell and shows both rows. `tessera run --svg DIR` and `tessera shot NAME --svg FILE` write the screen as an SVG picture, byte for byte the same for the same screen. Examples/Scenarios/README.md has the full forms.
+`term colors=true theme=probe` gives every style role a colour of its own, so `expect cell ROW,COL fg=ROLE` (also `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`, or `default`) asserts that a cell was drawn in a role rather than in an RGB value (text in the terminal's default foreground is `fg=primary`, and a label on a `solid` fill is `fg=contrast`); a cell that has the wrong role fails naming the style it has. `expect wireframe PATH REF [at SEL]` compares the screen, or the frame of the node `SEL` selects, cell for cell with a wireframe fence of a design page (the characters, and the styles too when the fence has a styled grid, which needs the probe theme), and a failure names the first differing cell and shows both rows. `tessera run --svg DIR` and `tessera shot NAME --svg FILE` write the screen as an SVG picture, byte for byte the same for the same screen; every glyph is placed in its own column, and only its shape depends on the viewer's font. Examples/Scenarios/README.md has the full forms.
 
 ## Goldens
 

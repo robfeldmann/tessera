@@ -20,8 +20,8 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | `mise run dev:tree NAME [SIZE]` | `tessera tree NAME [SIZE]` | Print one demo's node tree. |
 | `mise run dev:check NAME [SIZE]` | `tessera check NAME [SIZE]` | Run every invariant rule over one demo at a size, with no input. |
 | `mise run dev:replay FILE --app NAME` | `tessera replay FILE --app NAME` | Run a recorded trace again against a demo and report what differs. |
-| `mise run quality:conform` | `tessera conform docs/design/kinds docs/design/primitives --pins .` | List which wireframe fences of the design pages a scenario or test pins; fails when a page marked `implemented` holds one. Add `expect wireframe PAGE REF` to a scenario to pin a fence. |
-| `mise run dev:gallery [KIND...]` | none (`scripts/gallery.py`) | Write `.build/tessera/gallery/index.html`: each state of each kind as the wireframe, the current drawing, and the drawing at the merge base. |
+| `mise run quality:conform` | `tessera conform docs/design/kinds docs/design/primitives --pins Tests --scenarios Examples/Scenarios` | List which wireframe fences of the design pages a scenario or test pins; fails when a page marked `implemented` holds one, when a pin names a missing fence, or when a scenario does not parse. Add `expect wireframe PAGE REF` to a scenario, or call `Wireframe.fence("PAGE", "REF")` in a test (a `package` API of `TesseraHarness`), to pin a fence. |
+| `mise run dev:gallery [KIND...]` | none (`python3 -m gallery.renders`, in `DevTools/`) | Fill the gallery's Current and Previous slots under `.build/tessera/`: each state of each kind drawn from its golden in the working tree and at the merge base (the styled `.grid.txt` when there is one); `python3 scripts/gallery-serve.py` shows them beside the wireframes. |
 | `mise run dev:help [COMMAND]` | `tessera help [COMMAND]` | Print the commands, or one command's usage. |
 | `mise run tern:record [DIR]` | none (a `swift test` run of `TernRecordingTests`) | Record each catalogue page over a scripted Tern session: `NAME.raw` beside `NAME.jsonl` in `DIR`, `.build/tern-recordings` when omitted. |
 

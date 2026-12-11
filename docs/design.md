@@ -139,7 +139,7 @@ Rules, enforced by `scripts/check-wireframes.py` (it reports `file:line` for eac
 4. **Prose:** free text goes only in the description after the `--` divider (a space on each side), never in the spec. A word the grammar does not know (`tinted fill`, `fg=focus: cursor`, `fg=focus, bold`) is an error.
 5. **Letters:** every style letter used is defined in the legend, and every legend letter other than `.` is used.
 
-A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")`, with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins .` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence.
+A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not in a comment), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario does not parse.
 
 ## Linking and portability
 
@@ -319,7 +319,7 @@ mise run dev:gallery row col       # .build/tessera/gallery/index.html
 
 The gallery lists every catalog doc by slug, grouped by folder, with its status, and shows each doc's wireframes. It reads the `wireframe` fences of `kinds/*.md`, `primitives/*.md` and `widgets/*.md` directly, so there is no second copy to keep in step, and a banner offers a reload when a doc changes. Each fence is one entry, labelled with the nearest heading, its `WxH` and its [viewport](design/tokens.md#viewports) name. A styled grid that belongs to the fence colours it for the theme chosen with `?theme=` (the five review themes in `DevTools/gallery/themes.json`), and its callouts show under it. `/tokens` draws the role swatches of [tokens.md](design/tokens.md) in its three tiers beside catalog samples on every theme. The script needs only the standard library; `--port` and `--host` change where it listens.
 
-`mise run dev:gallery [KIND...]` writes a static page, `.build/tessera/gallery/index.html`, with each recorded state of each kind side by side: the wireframe fence whose `id` is `STATE-WIDTH`, the current drawing (the golden `Examples/KindGoldens/KIND/STATE/WIDTH.txt` in the working tree), and the previous drawing (the same golden at the merge base with the main branch). Without a kind name the page covers every kind that has recorded drawings.
+`mise run dev:gallery [KIND...]` fills each fence's Current and Previous slots, written as `.build/tessera/<slug>/<id-or-index>-{current,previous}.svg`: for a fence whose `id` is `STATE-WIDTH`, Current is the drawing of `Examples/KindGoldens/KIND/STATE/WIDTH` in the working tree and Previous is the same drawing at the merge base with the main branch, each from the styled `.grid.txt` golden when there is one and from `.txt` otherwise. A fence with no drawing shows its wireframe alone, and the build lists the fences without a drawing and the drawings without a fence. Without a kind name it covers every kind page.
 
 ## Index
 
