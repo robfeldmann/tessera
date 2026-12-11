@@ -38,7 +38,7 @@ public struct Subviews: RandomAccessCollection {
       self[_SpacerLayoutValueKey.self]
     }
 
-    private let proxy: _LayoutSubviewProxy
+    fileprivate let proxy: _LayoutSubviewProxy
 
     package init(_ proxy: _LayoutSubviewProxy) {
       self.proxy = proxy
@@ -80,6 +80,22 @@ public struct Subviews: RandomAccessCollection {
 
   package init(_ proxy: _LayoutSubviewsProxy) {
     self.proxy = proxy
+  }
+
+  /// The subviews of `subviews` in order, each placed clipped to `clip` when it is given.
+  package init(_ subviews: some Sequence<Subview>, clip: Rect? = nil) {
+    proxy = _LayoutSubviewsProxy(
+      subviews.map { subview in
+        guard let clip else {
+          return subview.proxy
+        }
+        let inner = subview.proxy
+        return _LayoutSubviewProxy(
+          measure: inner.measure,
+          place: { origin, proposal, _ in inner.placeClipped(origin, proposal, clip) },
+          value: inner.value
+        )
+      })
   }
 
   /// Accesses the child at `position`.

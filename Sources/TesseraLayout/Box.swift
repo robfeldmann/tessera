@@ -201,14 +201,14 @@ public struct Box<Title: View, Content: View>: View {
   public var body: some View {
     let layout = _BoxLayout(padding: padding)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
-    // otherwise give the layout none or several.
+    // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
       _BorderRing(style: border, isFocused: isFocused)
       _BoxGap()
-      VStack(alignment: .leading, spacing: 0) {
+      _Stacked {
         content
       }
-      VStack(alignment: .leading, spacing: 0) {
+      _Stacked {
         EnvironmentReader { environment in
           title
             .lineLimit(1)
@@ -218,7 +218,7 @@ public struct Box<Title: View, Content: View>: View {
         }
       }
       _BoxGap()
-      VStack(alignment: .leading, spacing: 0) {
+      _Stacked {
         trailingTitle
           .lineLimit(1)
           .truncationMode(.tail)

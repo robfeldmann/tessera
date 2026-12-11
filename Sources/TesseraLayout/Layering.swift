@@ -6,8 +6,8 @@ private enum _PrimaryLayerKey: LayoutValueKey {
   static let defaultValue = false
 }
 
-/// Sizes by its primary child alone and lays every other child over or under it, aligned in
-/// and clipped to the primary's final bounds.
+/// Sizes by its primary children alone, laid out by ``_StackedLayout``, and lays every other
+/// child over or under them, aligned in and clipped to the primaries' final bounds.
 ///
 /// Children paint in source order, so the layers come first for a background and last for
 /// an overlay.
@@ -15,24 +15,25 @@ private struct _LayeredLayout: Equatable, Layout {
   let alignment: Alignment
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    subviews.first { $0[_PrimaryLayerKey.self] }?.sizeThatFits(proposal)
-      ?? TerminalSize(columns: 0, rows: 0)
+    _StackedLayout().sizeThatFits(proposal, subviews: primaries(of: subviews))
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard let primary = subviews.first(where: { $0[_PrimaryLayerKey.self] }) else {
+    let primaries = primaries(of: subviews)
+    guard primaries.isEmpty == false else {
       return
     }
     let boundsProposal = ProposedSize(
       width: bounds.size.columns,
       height: bounds.size.rows
     )
-    let final = Rect(origin: bounds.origin, size: primary.sizeThatFits(boundsProposal))
-    for subview in subviews {
-      if subview[_PrimaryLayerKey.self] {
-        subview.place(at: bounds.origin, proposal: boundsProposal)
-        continue
-      }
+    let final = Rect(
+      origin: bounds.origin,
+      size: _StackedLayout().sizeThatFits(boundsProposal, subviews: primaries)
+    )
+    _StackedLayout().placeSubviews(
+      in: bounds, proposal: boundsProposal, subviews: primaries)
+    for subview in subviews where subview[_PrimaryLayerKey.self] == false {
       let finalProposal = ProposedSize(width: final.size.columns, height: final.size.rows)
       let size = subview.sizeThatFits(finalProposal)
       let horizontal = _alignmentOffset(
@@ -53,14 +54,19 @@ private struct _LayeredLayout: Equatable, Layout {
       )
     }
   }
+
+  private func primaries(of subviews: Subviews) -> Subviews {
+    Subviews(subviews.filter { $0[_PrimaryLayerKey.self] })
+  }
 }
 
 /// A view with a layer drawn beneath it.
 ///
-/// The primary child alone decides the size; several primary children stack top to bottom,
-/// flush leading, and the stack is the primary. The layer is proposed the primary's final
-/// bounds, aligned in them, clipped to them, and painted first, so the primary paints over
-/// it and cells the layer leaves unwritten stay as they were.
+/// The primary child alone decides the size: one is proposed the whole region, and several,
+/// as a `ForEach` gives, stack top to bottom, flush leading, and decide it together. The
+/// layer is proposed the primary's final bounds, aligned in them, clipped to them, and
+/// painted first, so the primary paints over it and cells the layer leaves unwritten stay
+/// as they were.
 public struct Background<Primary: View, BackgroundLayer: View>: View {
   private let alignment: Alignment
   private let background: BackgroundLayer
@@ -70,10 +76,8 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
     let layout = _LayeredLayout(alignment: alignment)
     return layout {
       background
-      VStack(alignment: .leading, spacing: 0) {
-        primary
-      }
-      .layoutValue(key: _PrimaryLayerKey.self, value: true)
+      primary
+        .layoutValue(key: _PrimaryLayerKey.self, value: true)
     }
   }
 
@@ -104,8 +108,8 @@ extension View {
   ///
   /// The layer is proposed the view's final bounds, aligned in them, and clipped to them;
   /// it paints after the view and leaves unwritten cells as the view drew them. Several
-  /// views, as a `ForEach` gives, stack top to bottom, flush leading, and the stack decides
-  /// the size, as under ``background(alignment:background:)``.
+  /// views, as a `ForEach` gives, stack top to bottom, flush leading, and decide the size
+  /// together, as under ``background(alignment:background:)``.
   public func overlay<Layer: View>(
     alignment: Alignment = .topLeading,
     @ViewBuilder _ overlay: () -> Layer
@@ -113,10 +117,7 @@ extension View {
     let layout = _LayeredLayout(alignment: alignment)
     let layer = overlay()
     return layout {
-      VStack(alignment: .leading, spacing: 0) {
-        self
-      }
-      .layoutValue(key: _PrimaryLayerKey.self, value: true)
+      layoutValue(key: _PrimaryLayerKey.self, value: true)
       layer
     }
   }

@@ -212,17 +212,17 @@ package struct _BorderRing: Equatable, LeafView {
   }
 }
 
+/// Lays the ring, its first subview, over the whole bounds and the rest, the content, in the
+/// interior by ``_StackedLayout``.
 private struct _BorderLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let child =
-      subviews.count > 1
-      ? subviews[1].sizeThatFits(
-        ProposedSize(
-          width: proposal.width.map { max($0 - 2, 0) },
-          height: proposal.height.map { max($0 - 2, 0) }
-        )
-      )
-      : TerminalSize(columns: 0, rows: 0)
+    let child = _StackedLayout().sizeThatFits(
+      ProposedSize(
+        width: proposal.width.map { max($0 - 2, 0) },
+        height: proposal.height.map { max($0 - 2, 0) }
+      ),
+      subviews: Subviews(subviews.dropFirst())
+    )
     return TerminalSize(
       columns: _ringExtent(proposal: proposal.width, ideal: child.columns + 2),
       rows: _ringExtent(proposal: proposal.height, ideal: child.rows + 2)
@@ -230,18 +230,18 @@ private struct _BorderLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count > 1 else {
+    guard let ring = subviews.first else {
       return
     }
-    subviews[0].place(
+    ring.place(
       at: bounds.origin,
       proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
     )
     let interior = _ringInterior(of: bounds)
-    subviews[1].place(
-      at: interior.origin,
+    _StackedLayout().placeSubviews(
+      in: interior,
       proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
-      clip: interior
+      subviews: Subviews(subviews.dropFirst(), clip: interior)
     )
   }
 }
@@ -270,9 +270,9 @@ extension View {
   ///
   /// With the default `lineStyle` the ring draws in the `border` role. An empty `Style()` is
   /// that default, so it cannot opt a ring out of the role. Below two cells on an axis the
-  /// interior is empty and the ring collapses to its top-leading corner. Several views, as
-  /// a `ForEach` gives, stack top to bottom, flush leading, inside one ring; around no view
-  /// the ring is drawn empty.
+  /// interior is empty and the ring collapses to its top-leading corner. One view is
+  /// proposed the whole interior; several views, as a `ForEach` gives, stack top to bottom,
+  /// flush leading, inside one ring; around no view the ring is drawn empty.
   public func border(
     _ style: BorderStyle = .single,
     _ lineStyle: Style = Style()
@@ -290,9 +290,7 @@ extension View {
     let layout = _BorderLayout()
     return layout {
       _BorderRing(style: style, lineStyle: lineStyle, isFocused: isFocused)
-      VStack(alignment: .leading, spacing: 0) {
-        self
-      }
+      self
     }
   }
 }

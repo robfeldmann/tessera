@@ -186,6 +186,60 @@ func
   }
 }
 
+/// A column with `u` at its top and `v` at its bottom, however tall it is offered.
+private func spread() -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    Text("u")
+    Spacer()
+    Text("v")
+  }
+}
+
+@Test
+@MainActor
+func
+  `one view under a border, a layer or a box slot keeps the whole region and its axis`()
+{
+  let rows = [
+    "border: " + drawn(spread().frame(width: 6).border(), rows: 5),
+    "overlay: " + drawn(spread().frame(width: 6).overlay { Text("!") }),
+    "background: " + drawn(spread().frame(width: 6).background { Text("!") }),
+    "box: " + drawn(Box { spread() }, rows: 5),
+    "border divider: "
+      + drawn(
+        HStack(spacing: 0) {
+          Text("a")
+          Divider().border()
+          Text("b")
+        }, rows: 3),
+    "overlay divider: "
+      + drawn(
+        HStack(spacing: 0) {
+          Text("a")
+          Divider().overlay { EmptyView() }
+          Text("b")
+        }, rows: 1),
+    "background divider: "
+      + drawn(
+        HStack(spacing: 0) {
+          Text("a")
+          Divider().background { EmptyView() }
+          Text("b")
+        }, rows: 1),
+  ]
+  assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+    """
+    border: ┌──────────┐/│u         │/│          │/│v         │/└──────────┘
+    overlay: !///v
+    background: u///v
+    box: ╭──────────╮/│ u        │/│          │/│ v        │/╰──────────╯
+    border divider: a┌─┐b/ │││/ └─┘
+    overlay divider: a│b
+    background divider: a│b
+    """
+  }
+}
+
 @Test
 @MainActor
 func

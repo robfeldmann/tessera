@@ -449,6 +449,87 @@ public struct VStack<Content: View>: View, _LayoutView {
   }
 }
 
+/// How a border, a layer, a pane of a split view, or a slot of a box lays out the views it
+/// holds: one view in the whole region it is given, as if nothing stood between them, and
+/// several stacked top to bottom, flush leading, without spacing.
+///
+/// It leaves the stack axis its content sees as it was, so a `Divider` under a `border` in
+/// an `HStack` draws vertical, whether it is the one view or one of several.
+package struct _StackedLayout: Equatable, Layout {
+  private var stack: _LinearStackLayout {
+    _LinearStackLayout(
+      axis: .vertical,
+      horizontalAlignment: .leading,
+      verticalAlignment: .top,
+      spacing: 0
+    )
+  }
+
+  package init() {}
+
+  package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
+  {
+    switch subviews.count {
+    case 0:
+      TerminalSize(columns: 0, rows: 0)
+    case 1:
+      subviews[0].sizeThatFits(proposal)
+    default:
+      stack.sizeThatFits(proposal, subviews: subviews)
+    }
+  }
+
+  package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
+  {
+    if subviews.count == 1 {
+      subviews[0].place(at: bounds.origin, proposal: proposal)
+    } else {
+      stack.placeSubviews(in: bounds, proposal: proposal, subviews: subviews)
+    }
+  }
+}
+
+/// A view that lays out what it holds by ``_StackedLayout``, as one subview of the layout
+/// around it whether it holds none, one, or several, as a slot of a box does.
+package struct _Stacked<Content: View>: View, _LayoutView {
+  package typealias Body = Never
+
+  private let content: Content
+
+  package init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+
+  package func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [String],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    _visitLayoutChildren(
+      content, in: environment, environmentOverrides: environmentOverrides, visit)
+  }
+
+  package func _sizeThatFits(
+    _ proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) -> TerminalSize {
+    _StackedLayout().sizeThatFits(proposal, subviews: Subviews(subviews))
+  }
+
+  package func _placeSubviews(
+    in bounds: Rect,
+    proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) {
+    _StackedLayout().placeSubviews(
+      in: bounds, proposal: proposal, subviews: Subviews(subviews))
+  }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    other is Self
+  }
+}
+
 /// Overlays children in source order inside common bounds.
 public struct ZStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
