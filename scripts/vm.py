@@ -378,13 +378,19 @@ def ssh_host(name: str, user: str, resolve: str, keys: list[Path]) -> list[str]:
     ]
 
 
+def replacing(path: Path) -> Path:
+    """A temporary file beside `path`, to fill and then `replace(path)` so a reader never
+    sees half a file; named for this process, since commands on two VMs can run at once."""
+    return path.with_suffix(f".{os.getpid()}.tmp")
+
+
 def install_resolver() -> None:
     """Copy this script to `SSH_RESOLVER`, replacing it whole so a connection that is
     resolving an address never reads half a file."""
     source = Path(__file__).resolve()
     if source == SSH_RESOLVER.resolve():
         return
-    temporary = SSH_RESOLVER.with_suffix(".tmp")
+    temporary = replacing(SSH_RESOLVER)
     shutil.copyfile(source, temporary)
     temporary.replace(SSH_RESOLVER)
 
@@ -418,7 +424,7 @@ def write_ssh_config(*extra: str) -> None:
         if WINDOWS_LEGACY_KEY.exists():
             keys.append(WINDOWS_LEGACY_KEY)
         lines += ssh_host(name, WINDOWS_USER, resolve, keys)
-    temporary = SSH_CONFIG.with_suffix(".tmp")
+    temporary = replacing(SSH_CONFIG)
     temporary.write_text("".join(lines), encoding="utf-8")
     temporary.chmod(0o600)
     temporary.replace(SSH_CONFIG)
