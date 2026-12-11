@@ -547,7 +547,7 @@ struct ScenarioParserTests {
       """
       t.scn:2: error: bad colors `blue`; expected none, 16, 256, true
       t.scn:2: error: bad theme `sepia`; expected light, dark, probe
-      t.scn:2: error: bad glyphs `braille`; expected unicode, ascii
+      t.scn:2: error: bad glyphs `braille`; expected ascii, unicode
       t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, glyphs, theme
       t.scn:2: error: duplicate `term` option `colors`
       t.scn:2: error: unknown term option `width`; accepted keys: colors, glyphs, theme

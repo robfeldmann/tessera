@@ -75,8 +75,6 @@ Each glyph row falls back from Nerd Font to Unicode to ASCII (owner decision, 20
 
 Charset and colour tier are independent axes: `NO_COLOR` never changes glyphs, and `.ascii` never changes colours.
 
-The environment value holds `.unicode`, the default, and `.ascii`. Border rings and dividers read it; the headless harness sets it with the `term glyphs=unicode|ascii` header key.
-
 ### Colour scheme
 
 `\.colorScheme` is `.light` or `.dark`, SwiftUI's name and cases (owner decision, 2026-10-19). The scheme is `light` when black text would out-contrast white text on the background:

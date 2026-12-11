@@ -29,7 +29,7 @@ package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
   case unicode
 
   /// The accepted spellings, in the order the grammar lists them.
-  package static let spellings = ["unicode", "ascii"]
+  package static var spellings: [String] { allCases.map(\.rawValue) }
 
   /// The charset the application's environment carries.
   var charset: Charset {
