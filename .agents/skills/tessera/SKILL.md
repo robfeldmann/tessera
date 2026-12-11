@@ -104,11 +104,12 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | --- | --- |
 | `tessera apps` | List the registered apps: name, minimum size, viewports. |
 | `tessera launch NAME` | Run one app in this terminal until the app quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
-| `tessera run PATH...` | Run scenario files (`.scn`) or directories of them, with `--record`, `--repeat N`, `--timing`, and `--trace DIR`. |
-| `tessera shot NAME [SIZE]` | Print one app's screen as text. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
+| `tessera run PATH...` | Run scenario files (`.scn`) or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
+| `tessera shot NAME [SIZE]` | Print one app's screen as text; `--svg FILE` also writes it as an SVG picture. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
 | `tessera replay FILE --app NAME` | Run a recorded trace again against an app and report what differs. |
+| `tessera conform PATH... [--pins DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step or a `Wireframe.fence("PAGE", "REF")` call under DIR, the current directory by default) or held; exit 1 when a page whose `status` is `implemented` holds a fence. |
 | `tessera help [COMMAND]` | Print the commands, or one command's usage. `tessera COMMAND --help` prints the same. |
 | `tessera --generate-completion-script SHELL` | Print a completion script for `fish`, `zsh`, or `bash`. |
 
@@ -205,6 +206,10 @@ Statements outside this table are parse errors (exit 2) that name what is accept
 4. The first run of a new `shot` fails for lack of goldens. Run once with `--record`, open the two files it wrote (`shot after-steps` in `Scenarios/counter.scn` writes `Scenarios/counter/after-steps.txt` and `after-steps.grid.txt`), and confirm they show what you meant.
 
 An app that finishes ends the scenario, as it ends a live run: `key q` is the last statement that runs against the counter, and the next statement fails with a message naming the line that finished the app. Assert what the app shows before the statement that quits it. Assert the numbers your design gives, not the numbers you saw. A shot name is letters, digits, `.`, `_`, and `-`, and differs from the others in its scenario by more than case.
+
+## Pictures
+
+`term colors=true theme=probe` gives every style role a colour of its own, so `expect cell ROW,COL fg=ROLE` (also `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`, or `default`) asserts that a cell was drawn in a role rather than in an RGB value; a cell that has the wrong role fails naming the style it has. `expect wireframe PATH REF [at SEL]` compares the screen, or the frame of the node `SEL` selects, cell for cell with a wireframe fence of a design page, and a failure names the first differing cell and shows both rows. `tessera run --svg DIR` and `tessera shot NAME --svg FILE` write the screen as an SVG picture, byte for byte the same for the same screen. Examples/Scenarios/README.md has the full forms.
 
 ## Goldens
 

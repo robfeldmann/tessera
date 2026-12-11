@@ -15,11 +15,13 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | `mise run dev:apps` | `tessera apps` | List the registered demos: name, minimum size, viewports. |
 | `mise run dev:launch NAME` | `tessera launch NAME` | Run one demo in this terminal until it quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
 | `mise run dev:launch`, `dev:shot`, `dev:tree`, `dev:check`, or `dev:replay` | `tessera help COMMAND`, then `tessera apps` | With no name (or, for `dev:replay`, no file), print the command's help and the demos. At a terminal that is the answer and the task exits 0; in a pipe or a script nothing ran and it exits 2, as `tessera` does. `dev:run` with no path prints its help the same way. |
-| `mise run dev:run PATH...` | `tessera run PATH...` | Run scenario files or directories of them, with `--record`, `--repeat N`, `--timing`, and `--trace DIR`. |
+| `mise run dev:run PATH...` | `tessera run PATH...` | Run scenario files or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
 | `mise run dev:shot NAME [SIZE]` | `tessera shot NAME [SIZE]` | Print one demo's screen as text. |
 | `mise run dev:tree NAME [SIZE]` | `tessera tree NAME [SIZE]` | Print one demo's node tree. |
 | `mise run dev:check NAME [SIZE]` | `tessera check NAME [SIZE]` | Run every invariant rule over one demo at a size, with no input. |
 | `mise run dev:replay FILE --app NAME` | `tessera replay FILE --app NAME` | Run a recorded trace again against a demo and report what differs. |
+| `mise run quality:conform` | `tessera conform docs/design/kinds docs/design/primitives --pins .` | List which wireframe fences of the design pages a scenario or test pins; fails when a page marked `implemented` holds one. Add `expect wireframe PAGE REF` to a scenario to pin a fence. |
+| `mise run dev:gallery [KIND...]` | none (`scripts/gallery.py`) | Write `.build/tessera/gallery/index.html`: each state of each kind as the wireframe, the current drawing, and the drawing at the merge base. |
 | `mise run dev:help [COMMAND]` | `tessera help [COMMAND]` | Print the commands, or one command's usage. |
 | `mise run tern:record [DIR]` | none (a `swift test` run of `TernRecordingTests`) | Record each catalogue page over a scripted Tern session: `NAME.raw` beside `NAME.jsonl` in `DIR`, `.build/tern-recordings` when omitted. |
 

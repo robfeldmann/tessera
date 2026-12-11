@@ -42,7 +42,7 @@ One statement per line. Blank lines are ignored.
 | --- | --- | --- |
 | Header | `app NAME` | Selects the registered app (`tessera apps` lists them). Required. |
 | Header | `size desktop\|mobile\|mobileScreen\|WxH` | The size the app starts at. `desktop` when omitted. |
-| Header | `term colors=none\|16\|256\|true theme=light\|dark` | The terminal the app runs on. Both options are optional. |
+| Header | `term colors=none\|16\|256\|true theme=light\|dark\|probe` | The terminal the app runs on. Both options are optional; see [The `term` header](#the-term-header). |
 | Input | `resize WxH` | Resizes the terminal. Both numbers are at least 1. |
 | Input | `key NAME` | One key press, such as `key Tab` or `key Shift+Tab`. |
 | Input | `type "text"` | One key press per character. |
@@ -56,6 +56,8 @@ One statement per line. Blank lines are ignored.
 | Assert | `expect screen <<WORD` | The screen is the lines that follow, up to a line holding only WORD. Trailing spaces on a row and trailing empty rows are not compared. |
 | Assert | `expect node SEL frame X,Y,WxH` | The one node `SEL` selects has this frame, in screen cells. `X,Y WxH` is also accepted. |
 | Assert | `expect cost NAME<=N…` | The last step took no more than each bound; see [Cost](#cost). |
+| Assert | `expect cell ROW,COL WORD…` | The cell at ROW,COL (both from 0) has every style word: `fg=ROLE`, `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`; `default` says it has no style. The colour words need `term colors=true theme=probe`; see [Pictures](#pictures). |
+| Assert | `expect wireframe PATH REF [at SEL]` | The screen, or the frame of the node `SEL` selects, is the wireframe fence `REF` (its `id`, or its 0-based position) of the design page `PATH`, cell for cell; see [Pictures](#pictures). |
 | Assert | `check [RULE...]` | The named invariant rules hold, or every rule when none is named; see [Checks](#checks). |
 
 ### Quoting and comments
@@ -130,9 +132,21 @@ A run can write what each step did. `tessera run --trace DIR` writes one JSON li
 | Option | Meaning |
 | --- | --- |
 | `colors=none\|16\|256\|true` | The colour level the session renders with. `none` when omitted: plain cells. |
-| `theme=light\|dark` | The colour scheme the harness reports when the session asks the terminal for its colours (OSC 10, OSC 11, and OSC 4 for slots 0 to 15). Without a `theme` the colours are unknown: the harness answers no colour query, as a terminal that cannot report colours does. |
+| `theme=light\|dark\|probe` | The colour scheme the harness reports when the session asks the terminal for its colours (OSC 10, OSC 11, and OSC 4 for slots 0 to 15). Without a `theme` the colours are unknown: the harness answers no colour query, as a terminal that cannot report colours does. `probe` needs `colors=true` and reports a palette in which every style role resolves to a colour of its own, so a cell's colour names the role that drew it; see [Pictures](#pictures). |
 
 The harness answers colour queries itself, from these fixed values and never from the virtual terminal's own defaults, so a golden does not depend on any real terminal's palette. `dark` reports foreground `#d4d4d4` and background `#1e1e1e`, `light` reports `#1e1e1e` on `#ffffff`, and both report xterm's default values for slots 0 to 15. The harness always answers the primary device attributes query, so a probe round ends at once instead of at its timeout, and ignores every other query.
+
+### Pictures
+
+A scenario can check how a screen looks, not only what it says.
+
+`expect cell ROW,COL WORD...` asserts the style of one cell. A word is `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`, `fg=ROLE`, or `bg=ROLE`; the cell must have every word named, and may have more. `default` says the cell has no style at all. `ROLE` is a role of [the design tokens](../../docs/design/tokens.md), such as `fg=success` or `bg=selection.fill`, and only `term colors=true theme=probe` tells roles apart, so a colour word under any other terminal is a parse error. A failing cell lists the style it has: `expect cell 0,0 fg=error` on a cell drawn in `success` fails with ``cell 0,0 (`+`): the cell is `fg=success`, missing `fg=error` ``, then the words expected and the style the cell has.
+
+`expect wireframe PATH REF [at SEL]` compares the screen with a wireframe fence of a design page, cell for cell. `PATH` is the page's path from the repository root, `REF` is the fence's `id` or its position among the page's `wireframe` fences (counted from 0), and `at SEL` compares the frame of the one node `SEL` selects instead of the whole screen. The failure names the first cell that differs and shows the expected and the actual row. A fence with a `── style ──` grid and a `── legend ──` under its text also compares each cell's style, and then needs `term colors=true theme=probe`. A fence that a scenario or a test pins this way is _pinned_; `tessera conform` lists which fences of a page are pinned and which are held.
+
+`tessera run --svg DIR` writes the screen of every `shot` as `DIR/PATH/NAME.svg`, and `tessera shot NAME --svg FILE` writes one app's screen. The picture is the same bytes for the same screen: a cell is 10 by 20 units, a run of cells in one style is one `<text>` element with a fixed `textLength`, the font is the generic `monospace`, and nothing carries a time or an id. Colours are the terminal's own, so a probe run draws each role in its own colour.
+
+`tessera conform PATH... [--pins DIR]` reads the design pages under each `PATH` and reports, in JSON or text, every wireframe fence as pinned (with the `FILE:LINE` of each `expect wireframe` step or `Wireframe.fence("PAGE", "REF")` call under `DIR`, the current directory by default) or held. It exits 1 when a page whose `status` is `implemented` holds a fence, or when a pin names a fence its page does not have.
 
 ## Goldens
 
@@ -190,9 +204,7 @@ These forms are part of the language's design and the harness cannot honour them
 | `focus` | focus tracking |
 | `mouse` | pointer input and hit testing |
 | `hit` | pointer input and hit testing |
-| `expect cell` | style and role assertions on cells |
 | `expect focused` | focus tracking |
-| `expect wireframe` | catalog conformance |
 | `expect node SEL visible` | the visibility rules of focus tooling |
 | `expect node SEL clipped` | the visibility rules of focus tooling |
 | `expect node SEL count N` | a later release of the locator language |
@@ -200,7 +212,6 @@ These forms are part of the language's design and the harness cannot honour them
 | `tree SEL` | a later release of the locator language |
 | `term glyphs=` | ASCII glyph fallbacks in the views |
 | `term keyboard=` | key routing that depends on the protocol |
-| `term theme=probe` | semantic roles |
 
 ## Stability
 
@@ -211,7 +222,7 @@ Within a major version these stay as they are:
 - **The grammar.** Every statement, header key, `term` option, locator key, key name, and check rule id in this file keeps its syntax and meaning. Additions are additive, and an unknown statement stays a parse error (exit 2), so a scenario that uses a newer statement fails loudly on an older harness. `type=` values are public view type names, and `layout=` values are the names of an app's own `Layout` types; framework-private names (`_LayoutContainer`, `_FrameLayout`, `_PaddingLayout`) are not covered.
 - **The exit codes**: 0 pass, 1 an expectation or check failed, 2 a usage or parse error, 3 a harness error.
 - **The JSON report's fields.** Fields are added, never removed, renamed, or retyped, and consumers ignore fields they do not know.
-- **The commands and flags**: `apps`, `launch`, `run`, `shot`, `tree`, `check`, and `help`, with `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`.
+- **The commands and flags**: `apps`, `launch`, `run`, `shot`, `tree`, `check`, `replay`, and `help`, with `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`.
 - **The golden file formats.** `NAME.txt` and `NAME.grid.txt` keep their format, so a harness upgrade alone never drifts an app's goldens.
 - **The check rule ids.** A rule added in a minor version runs when named and joins bare `check` only at the next major.
 
