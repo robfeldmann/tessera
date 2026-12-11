@@ -111,7 +111,9 @@ public struct Text: Equatable, LeafView {
       }
       var next = index
       var cells = 0
-      while next < glyphs.count, !glyphs[next].isSpace {
+      while next < glyphs.count, !glyphs[next].isSpace,
+        next == index || !glyphs[next].breaksBefore
+      {
         cells += glyphs[next].width
         next += 1
       }
@@ -343,7 +345,8 @@ public struct Text: Equatable, LeafView {
   /// A CRLF pair is one newline. Empty source lines, including the row after a trailing
   /// newline, are visited so intrinsic height remains the number of source rows. `body`
   /// receives the line's glyphs, its width in cells, and the index where the next source line
-  /// starts, or `nil` for the last line.
+  /// starts, or `nil` for the last line. A space the buffer cannot store, such as a tab,
+  /// draws nothing but still lets the row break before the glyph that follows it.
   private func forEachLine(
     _ body: (_ glyphs: [Glyph], _ width: Int, _ rest: String.Index?) -> Bool
   ) {
@@ -352,6 +355,7 @@ public struct Text: Equatable, LeafView {
     var span = 0
     var spanEnd = spans.first?.content.utf8.count ?? 0
     var offset = 0
+    var breaksBefore = false
     var index = content.startIndex
 
     while index < content.endIndex {
@@ -370,17 +374,20 @@ public struct Text: Equatable, LeafView {
         }
         glyphs.removeAll(keepingCapacity: true)
         width = 0
+        breaksBefore = false
         continue
       }
 
       guard isBufferStored(character) else {
+        breaksBefore = breaksBefore || Self.isBreakingSpace(character)
         continue
       }
       let glyphWidth = Cell(character: character).width
       glyphs.append(
         Glyph(
           range: index..<next, width: glyphWidth, span: span,
-          isSpace: Self.isBreakingSpace(character)))
+          isSpace: Self.isBreakingSpace(character), breaksBefore: breaksBefore))
+      breaksBefore = false
       width += glyphWidth
     }
 
@@ -403,12 +410,14 @@ public struct Text: Equatable, LeafView {
 }
 
 /// One drawable grapheme of a source line: where it is in the content, its width in cells,
-/// the span that holds its first scalar, and whether a row may break at it.
+/// the span that holds its first scalar, whether a row may break at it, and whether a row
+/// may break before it, where a space the buffer cannot store was skipped.
 private struct Glyph {
   var range: Range<String.Index>
   var width: Int
   var span: Int
   var isSpace: Bool
+  var breaksBefore = false
 }
 
 /// One row of a wrapped source line: the range of the line's glyphs it holds and its width
@@ -459,9 +468,14 @@ private struct TruncatedRow {
     extent = available
     switch width <= available ? .tail : mode {
     case .clip:
+      // The spaces the cut leaves at the end of the row draw nothing, so they take no width.
       let prefix = Self.prefix(of: glyphs, fitting: available)
       leading = prefix.count
       extent = prefix.cells
+      while leading > 0, glyphs[glyphs.startIndex + leading - 1].isSpace {
+        leading -= 1
+        extent -= glyphs[glyphs.startIndex + leading].width
+      }
     case .tail:
       leading = Self.prefix(of: glyphs, fitting: budget).count
       markColumn = budget

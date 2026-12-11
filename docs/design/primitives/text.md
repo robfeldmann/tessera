@@ -63,7 +63,7 @@ Callouts (8x2, 0-based):
 
 ### Wrapping
 
-At any finite width Text wraps each source line at its spaces, whatever the height (owner decision, 2026-10-18). A space is any Unicode whitespace grapheme but the no-break spaces (U+00A0, U+2007, U+202F); a hard newline always ends a row, and each source line wraps on its own. A word moves to the next row when it fits there intact:
+At any finite width Text wraps each source line at its spaces, whatever the height (owner decision, 2026-10-18). A space is any Unicode whitespace grapheme but the no-break spaces (U+00A0, U+2007, U+202F), and a space the buffer cannot store, such as a tab, draws nothing but still breaks the row; a hard newline always ends a row, and each source line wraps on its own. A word moves to the next row when it fits there intact:
 
 ```wireframe 8x2
 Ship one
@@ -146,7 +146,7 @@ Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMo
 - `.tail` keeps the leading cells of the remainder and draws the mark after them.
 - `.head` draws the mark in the first cell and keeps the trailing cells of the remainder.
 - `.middle` keeps at most `ceil((width - 1) / 2)` leading cells, draws the mark directly after them, and fills the cells after the mark with the trailing cells of the remainder. A cell the leading side cannot use, because a wide grapheme does not fit in it, goes to the trailing side.
-- `.clip` draws no mark; the row keeps the leading cells of the remainder that fit.
+- `.clip` draws no mark; the row keeps the leading cells of the remainder that fit, less the spaces the cut leaves at its end, which take no width.
 
 Cuts are measured in display cells and never split an extended grapheme cluster. A wide grapheme that would straddle the cut moves to the mark side: the kept text ends one cell early, and the freed cell stays blank unless `.middle` gives it to the trailing side. The mark uses the text's resolved Style. Text owns this cut: if a parent assigns a rectangle smaller than Text measured, Text lays out again at the assigned width and height, so the overflow ends in the mark instead of a silent clip.
 
@@ -353,6 +353,7 @@ Text installs no responder. These explicit no-op rows make the routing contract 
 - `text does not wrap under a nil width proposal` (anatomy: Source rows; sizing: `Text("release\nnotes")`, nil x nil).
 - `text word-wraps at any finite width by default` (wrapping: First wrapped row and Wrapped continuation; sizing: `Text("Ship one thing")`, 8xnil).
 - `a word wider than the width breaks between grapheme clusters` (wrapping: Broken word; sizing: `Text("Ship one thing")`, 4xnil and `Text("World")`, 3xnil).
+- `a tab breaks the row where it draws nothing and a line separator breaks as a space` (wrapping: spaces).
 - `wrapped text reports the width of its widest row` (sizing: `Text("東京")`, 3xnil).
 - `a grapheme wider than the whole width is drawn as the mark` (sizing: `Text("東京")`, 1xnil).
 - `a finite height proposal is a row budget that ends the last visible row in the mark` (row budget: Budget mark; sizing: `Text("Ship one thing")`, 8x1 and `Text("World")`, 3x1).
@@ -366,6 +367,7 @@ Text installs no responder. These explicit no-op rows make the routing contract 
 - `line limit and truncation mode inherit from the nearest ancestor` (environment: line limit and truncation mode).
 - `text lays out again at a smaller assigned rectangle and marks the cut` (Truncation section; degradation: Narrow or short allocation).
 - `clip truncation keeps the leading cells without a mark` (variants: `.truncationMode(.clip)`; sizing: `Text("World").truncationMode(.clip)`, 3x1).
+- `clipped text takes no width for the spaces its cut leaves at the end` (variants: `.truncationMode(.clip)`).
 - `tail-truncated text is the default and uses the mark at a grapheme-safe boundary` (anatomy: Tail truncation; variants: `.truncationMode(.tail)`).
 - `head-truncated text keeps trailing cells behind a leading mark` (anatomy: Head truncation; variants: `.truncationMode(.head)`).
 - `middle-truncated text keeps at most ceil((width - 1) / 2) leading cells` (anatomy: Middle truncation; variants: `.truncationMode(.middle)`).

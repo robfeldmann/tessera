@@ -218,6 +218,26 @@ struct TextTruncationTests {
   }
 
   @Test
+  func `clipped text takes no width for the spaces its cut leaves at the end`() {
+    assertInlineSnapshot(
+      of: table(Text("東京 ab"), natural: 7, environment: environment(mode: .clip)),
+      as: .lines
+    ) {
+      """
+       0 0x1  ||  ||
+       1 0x1  |·|  |.|
+       2 2x1  |東|  |..|
+       3 2x1  |東·|  |...|
+       4 4x1  |東京|  |....|
+       5 4x1  |東京·|  |.....|
+       6 6x1  |東京 a|  |......|
+       7 7x1  |東京 ab|  |.......|
+       8 7x1  |東京 ab·|  |........|
+      """
+    }
+  }
+
+  @Test
   func `a line limit above one wraps the rows before the last one`() {
     let text = Text("release\nnotes\nlater")
 
