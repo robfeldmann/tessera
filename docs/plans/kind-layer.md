@@ -34,7 +34,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
 - [ ] 1 A status page
   - [ ] 1.1 Drawing sheet for the status page — written for all 19 kinds in `2c78e8e` to `d95b4cb` with its review's fixes in `7dcfa88` to `8ad76d1` (two critic rounds; the 19 pages are `wireframed`); waits on the owner's approval, which sets the pages `ready`
   - [x] 1.2 Styles, tones, and roles — `81d5ab4` to `6b1c551` and `7169383` on `kind-layer/m1`, reviewed by a critic and its findings fixed
-  - [ ] 1.3 Wrapping
+  - [x] 1.3 Wrapping — `4d9aabd` to `74b02f8` on `kind-layer/m1`: `Text` wraps at any finite width and has a `.clip` truncation mode; a stack gives its children their natural lengths when they fit and, when they do not, offers spacers and filling children last; a wrapper that is not a layout passes its whole proposal on. Two critic rounds and a last fix read by the lead; gated at `74b02f8` (1463 tests in 66 suites, `quality:lint`, `core:examples`, `quality:kinds`, `quality:wireframes`, `docs:lint`)
   - [ ] 1.4 Borders, backgrounds, and glyph families
   - [x] 1.5 Fitting by priority, and `ViewThatFits` — `3e48a5f` to `7b3f617` and `58aa9ab` on `kind-layer/m1`; the critic's second round was a ship
   - [x] 1.6 Pictures, `conform`, and the gallery — `26c54e9` to `1100d92` on `kind-layer/m1`: `--svg` on `run` and `shot`, `theme=probe` with `fg=ROLE`, `expect wireframe`, `tessera conform` in `quality:lint`, and the one gallery's Current and Previous slots filled from the kind goldens. Two critic rounds and a last set of small fixes read by the lead; gated with 1.2 and 1.5 at `1100d92` (1436 tests in 65 suites, `quality:lint`, `core:examples`, `quality:kinds`, `quality:wireframes`, `docs:lint`). Not yet run: the comparison of an SVG's bytes between macOS and Linux
@@ -72,7 +72,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 1, on `kind-layer/m1`. The drawing sheet (1.1) is with the owner for approval. Wrapping (1.3) and borders (1.4) are built and in review; 1.4's last fix, the truncation mark following the charset, waits for 1.3 to land because both change `Text`. Then the 19 kinds (1.7) once the sheet's pages are `ready`.
+Next: milestone 1, on `kind-layer/m1`. The drawing sheet (1.1) is with the owner for approval. Borders (1.4) is built and in review, with its last fix, the truncation mark following the charset, under way. Then the 19 kinds (1.7) once the sheet's pages are `ready`.
 
 ## Approach
 
@@ -450,6 +450,7 @@ This plan's own.
 - 2026-12-11 1.5's calls (owner to weigh): in a priority row the last child standing is cut, not dropped; ties drop from the middle out, trailing first; growth reuses `.flex(.fill)` and the row reads only `.fill`; `ViewThatFits` is public and its page stays in the catalogue rather than moving to DocC. The row's public name and whether it is public in 1.0 are asked of the owner.
 - 2026-12-11 1.6's calls (owner to weigh): an SVG is written only with `--svg`, where the spec said always under `.build/tessera/`; under the probe palette a cell in the terminal's default foreground reads as `fg=primary`, and a label on a solid fill as `fg=contrast`; `expect wireframe` compares characters, and styles only when the fence has a styled grid; a pin is a scenario of the corpus or a `Wireframe.fence` call that is code, found by reading files, not by running them; `--pins` repeats and `--scenarios` is one directory; `conform` runs from the Examples package's build inside `quality:lint`, because parsing a scenario checks its `app` name against the registry (the alternatives: a small executable in the root package, or a parser mode that skips that check); a blank cell passes `fg=primary`; `zstack-desktop.scn` pins its fence by position.
 - 2026-12-11 The golden matrix gives colour and glyph axes only to kinds whose page's `cells:` is not `fallback`; the alternative was every kind, which multiplies files that say nothing. (owner to weigh)
+- 2026-12-11 1.3's calls (owner to weigh): `.clip` is a new public truncation mode; a wrapper that is not a layout passes its whole proposal to its child (the alternative: the child keeps its own measured size, placed inside); a `Text`'s least width is 0, so in an overflowing justified row the child marked to shrink is not the only one cut (the alternative: its longest word, as CSS does); a `Text` in a `Flex` with no `.flex` value has weight 1 and grows (the alternative: it stays at its natural length); where U+2028 breaks a line it is stored as a drawn space cell; a tab breaks the row and draws nothing, so `ab\tcd` reads `abcd` in four columns (the alternative: one space); the flex demo's vertical columns clip without a mark, and `flex-mobile.scn` pins the frames `Flex` allocates; two test lines that hold cut words carry `codespell:ignore` rather than widening `.codespellrc`.
 
 ## Discoveries
 
@@ -522,6 +523,7 @@ This plan's own.
 - `Table`'s column solver needs caps, minimums, and percentages that the priority solver of 1.5 does not have, and the table page says columns use `Flex`'s resolver; which solver columns use is settled before 2.4. — 1.5
 - `ViewThatFits`'s focus and hit-test requirements have no test, because there is no focus model yet. — 1.5's review
 - A `Flex` offered 3 columns reports 3 when its children are 2 wide. — 1.5's review
+- Wrapping raised the harness's pinned measure count for its fixture page from 65 to 77; the stack's overflow rule measures a child once more only when a priority tier overflows with two or more flexible children. — 1.3's review
 - `mise exec -- swift package resolve` runs Swift 6.3 and drops the swift-issue-reporting pin from `Package.resolved`; adding an enum case can leave stale SwiftPM objects, cured by deleting the `Tessera*` build directories. — milestone 1's builds
 - For the 19 kinds of the status page the gallery finds 14 wireframes no catalogue state draws (six sketches of `empty` and three of `section` without an id, the `-ascii-40` fences of `kv`, `meter`, and `progress`, and two `status` states the catalogue lacks) and 51 drawings at 120 columns, a width no wireframe is drawn at. — 1.6's review
 
