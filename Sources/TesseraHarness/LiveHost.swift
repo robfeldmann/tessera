@@ -22,28 +22,41 @@ enum LiveHost {
     // The session's scope hands this function value, not the generic driver, to the main
     // actor, so the application's conformance never crosses out of it.
     let loop: @MainActor (TerminalSession) async throws -> Void = { session in
-      // The colour round fills the session's colour report, which the style roles resolve
-      // from before the first frame.
-      try await session.queryActiveCapabilities()
-      let colorFGBG = TerminalCapabilityDetector.currentEnvironment()["COLORFGBG"]
-      let driver = Driver(
-        app: app, size: try await session.size, session: session,
-        colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
-        colorFGBG: colorFGBG
-      ) { trace?.append($0) }
-      try await driver.start()
-      guard !driver.isFinished else {
-        return
-      }
-      for await event in session.events {
-        try await driver.step(event)
-        if driver.isFinished {
-          return
-        }
-      }
+      try await drive(
+        app, in: session,
+        colorFGBG: TerminalCapabilityDetector.currentEnvironment()["COLORFGBG"],
+        trace: trace)
     }
     try await TerminalSession.withApplicationTerminal(configuration: configuration) {
       try await loop($0)
+    }
+  }
+
+  /// Steps `app` through `session`'s events until it finishes or the input ends.
+  ///
+  /// The style roles start from what the session learned when it opened: an `.active`
+  /// session has probed the terminal's colours by then, and a `.passive` or `.disabled` one
+  /// sends no query, so its roles resolve from the colour depth alone.
+  static func drive<App: Application>(
+    _ app: App,
+    in session: TerminalSession,
+    colorFGBG: String?,
+    trace: TraceWriter? = nil
+  ) async throws {
+    let driver = Driver(
+      app: app, size: try await session.size, session: session,
+      colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
+      colorFGBG: colorFGBG
+    ) { trace?.append($0) }
+    try await driver.start()
+    guard !driver.isFinished else {
+      return
+    }
+    for await event in session.events {
+      try await driver.step(event)
+      if driver.isFinished {
+        return
+      }
     }
   }
 }

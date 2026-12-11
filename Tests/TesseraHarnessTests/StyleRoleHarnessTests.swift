@@ -2,7 +2,9 @@ import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminal
 import TesseraTerminalCore
+import TesseraTerminalInMemory
 import TesseraTerminalInput
 import Testing
 
@@ -126,6 +128,65 @@ struct StyleRoleHarnessTests {
       B  dim
 
       """
+    }
+  }
+
+  @Test
+  func `a passive live run sends the terminal no query`() async throws {
+    let size = TerminalSize(columns: 16, rows: 4)
+    let device = InMemoryTerminalDevice(size: size)
+    let configuration = TerminalApplicationConfiguration(
+      modes: [], synchronizedOutput: .disabled, colorCapability: .force(.truecolor))
+
+    try await InMemoryTerminalSession(device: device).withApplicationTerminal(
+      configuration: configuration
+    ) { session in
+      try await LiveHost.drive(StatusApp(), in: session, colorFGBG: nil)
+    }
+
+    let output = try #require(String(bytes: await device.bytes, encoding: .utf8))
+    #expect(output.contains("build passed"))
+    // OSC 4, 10 and 11 ask for colours, and DA1 closes every probe round.
+    #expect(!output.contains("\u{1B}]"))
+    #expect(!output.contains("\u{1B}[c"))
+  }
+
+  @Test
+  func `a colour depth that changes mid-run redraws the roles in the new depth`()
+    async throws
+  {
+    let size = TerminalSize(columns: 16, rows: 4)
+    let device = InMemoryTerminalDevice(
+      size: size, cellPixelSize: nil, inputBytes: [], keepsInputOpen: true)
+    let configuration = TerminalApplicationConfiguration(
+      modes: [], synchronizedOutput: .disabled, colorCapability: .force(.noColor))
+    var drawn: ArraySlice<UInt8> = []
+    let scope: @MainActor (TerminalSession) async throws -> Void = { session in
+      let driver = Driver(app: StatusApp(), size: size, session: session)
+      try await driver.start()
+      let before = await device.bytes.count
+      await session.setColorCapability(.force(.ansi16))
+      try await driver.step(.key(Key(code: .character("x"))))
+      drawn = await device.bytes.dropFirst(before)
+    }
+
+    try await InMemoryTerminalSession(device: device).withApplicationTerminal(
+      configuration: configuration
+    ) { session in
+      do {
+        try await scope(session)
+      } catch {
+        await device.closeInput()
+        throw error
+      }
+      await device.closeInput()
+    }
+
+    let output = try #require(String(bytes: drawn, encoding: .utf8))
+    assertInlineSnapshot(of: output.debugDescription, as: .lines) {
+      #"""
+      "\u{1B}[2J\u{1B}[1;1H\u{1B}[0m\u{1B}[92m✓ build passed\u{1B}[0m \u{1B}[2;1H\u{1B}[91m✗ lint failed\u{1B}[0m  \u{1B}[3;1H\u{1B}[7m› deploy\u{1B}[0m        \u{1B}[4;1H\u{1B}[2m  queued\u{1B}[0m        \u{1B}[0m\u{1B}[?25l"
+      """#
     }
   }
 }
