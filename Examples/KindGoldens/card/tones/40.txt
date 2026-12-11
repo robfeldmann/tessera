@@ -1,4 +1,4 @@
-┌╌ card · untone…╌┐  ┌╌ card · neutra…╌┐
+┌╌ card · untoned╌┐  ┌╌ card · neutral╌┐
 ╎┌╌ text ╌┐       ╎  ╎┌╌ text ╌┐       ╎
 ╎╎Body    ╎       ╎  ╎╎Body    ╎       ╎
 ╎└╌╌╌╌╌╌╌╌┘       ╎  ╎└╌╌╌╌╌╌╌╌┘       ╎
@@ -10,13 +10,13 @@
 ╎└╌╌╌╌╌╌╌╌┘       ╎  ╎└╌╌╌╌╌╌╌╌┘     ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ card · succes…╌┐  ┌╌ card · warnin…╌┐
+┌╌ card · success╌┐  ┌╌ card · warning╌┐
 ╎┌╌ text ╌┐       ╎  ╎┌╌ text ╌┐       ╎
 ╎╎Body    ╎       ╎  ╎╎Body    ╎       ╎
 ╎└╌╌╌╌╌╌╌╌┘       ╎  ╎└╌╌╌╌╌╌╌╌┘       ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ card · error ╌┐   ┌╌ card · pendin…╌┐
+┌╌ card · error ╌┐   ┌╌ card · pending╌┐
 ╎┌╌ text ╌┐      ╎   ╎┌╌ text ╌┐       ╎
 ╎╎Body    ╎      ╎   ╎╎Body    ╎       ╎
 ╎└╌╌╌╌╌╌╌╌┘      ╎   ╎└╌╌╌╌╌╌╌╌┘       ╎
