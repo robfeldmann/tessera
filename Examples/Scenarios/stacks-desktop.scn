@@ -8,6 +8,7 @@ size desktop
 
 expect text 2 "A B C spacing 1"
 expect node type=HStack nth=0 frame 0,2,15x1
+expect node role=row nth=0 frame 0,2,15x1
 expect node type=Spacer nth=0 frame 24,9,0x1
 expect node type=Spacer nth=1 frame 1,13,78x0
 expect node type=Spacer nth=2 frame 1,15,39x0

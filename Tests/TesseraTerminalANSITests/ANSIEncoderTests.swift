@@ -509,6 +509,8 @@ func `mode sequences encode exact bytes`() {
   expectBytes(.enableBracketedPaste(false), esc("[?2004l"))
   expectBytes(.enableFocusTracking(true), esc("[?1004h"))
   expectBytes(.enableFocusTracking(false), esc("[?1004l"))
+  expectBytes(.enableGraphemeClustering(true), esc("[?2027h"))
+  expectBytes(.enableGraphemeClustering(false), esc("[?2027l"))
   expectBytes(.enableLineWrap(true), esc("[?7h"))
   expectBytes(.enableLineWrap(false), esc("[?7l"))
 }

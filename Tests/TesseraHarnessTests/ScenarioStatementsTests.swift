@@ -15,8 +15,8 @@ private func parse(_ source: String) throws -> Scenario {
 
 extension ProjectionFixtures {
   static let names = [
-    "overlap", "overflow", "layers", "styled", "wide", "steady", "growing", "list-layers",
-    "list-overlap", "shadowed-list",
+    "dropped", "overlap", "overflow", "layers", "styled", "wide", "steady", "growing",
+    "list-layers", "list-overlap", "shadowed-list", "shadowed-zstack",
   ]
 }
 
@@ -115,7 +115,7 @@ struct NewStatementParserTests {
   func `the unknown statement error lists the new statements`() {
     assertInlineSnapshot(of: message("blink"), as: .customDump) {
       """
-      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost"
+      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost"
       """
     }
   }
@@ -132,7 +132,7 @@ struct NewStatementParserTests {
       of: message("expect node colour=red frame 0,0,1x1"), as: .customDump
     ) {
       """
-      "unknown locator key `colour`; accepted: type, layout, id, text, nth"
+      "unknown locator key `colour`; accepted: type, layout, role, label, id, text, nth"
       """
     }
   }
@@ -299,6 +299,17 @@ struct NewStatementPlayerTests {
   }
 
   @Test
+  func `an app's own view named ZStack is held to disjoint children`() async throws {
+    let report = try await play(
+      """
+      app shadowed-zstack
+      check siblings-disjoint
+      """)
+
+    #expect(report.failures.map(\.rule) == ["siblings-disjoint"])
+  }
+
+  @Test
   func `a violated rule fails the statement with its rule and node`() async throws {
     let report = try await play("app overlap\ncheck siblings-disjoint")
 
@@ -381,16 +392,15 @@ struct NewStatementPlayerTests {
               kind: nil,
               text: nil,
               size: "80x24",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -462,16 +472,15 @@ struct NewStatementPlayerTests {
               kind: nil,
               text: nil,
               size: "80x24",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -637,6 +646,25 @@ struct NewStatementPlayerTests {
       """)
 
     expectNoDifference(report.failures, [])
+  }
+
+  @Test
+  func `a locator finds a described view by its role and a leaf by its label`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app layers
+      expect node role=col frame 0,0,80x24
+      expect node role=zStack frame 0,0,6x1
+      expect node role=text label=Go frame 1,2,2x1
+      expect node label=b frame 0,5,1x1
+      """)
+    let partial = try await play("app layers\nexpect node label=G frame 1,2,2x1")
+
+    expectNoDifference(report.failures, [])
+    expectNoDifference(
+      partial.failures.map(\.message), [#"locator `label="G"` matches no node"#])
   }
 
   @Test

@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalCore
 
 /// A one-cell rule oriented across its enclosing stack's cross axis.
-public struct Divider: LeafView {
+public struct Divider: Equatable, LeafView {
   public typealias Body = Never
 
   /// Creates a light divider whose orientation follows the nearest linear stack.
@@ -37,5 +37,12 @@ public struct Divider: LeafView {
         at: TerminalPosition(column: 0, row: 0)
       )
     }
+  }
+}
+
+extension Divider: DescribedView {
+  /// A `rule`, whose orientation the described surface takes from its stack.
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "rule")
   }
 }

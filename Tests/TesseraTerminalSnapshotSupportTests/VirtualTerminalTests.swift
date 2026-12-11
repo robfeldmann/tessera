@@ -41,6 +41,39 @@ func `characters write into visible cells`() {
   .disabled(
     if: VirtualTerminal.isGhosttyUnavailable,
     "Ghostty virtual terminal support is unavailable in this build."
+  ),
+  arguments: ["\u{1F469}\u{200D}\u{1F4BB}", "\u{1F1EB}\u{1F1F7}", "\u{2764}\u{FE0F}"]
+)
+func `a multi-code-point grapheme takes two cells and leaves the next one in place`(
+  grapheme: String
+) {
+  let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 5, rows: 1)
+
+  terminal.feed(grapheme + "x")
+
+  #expect(terminal.cell(row: 0, column: 0).character == Character(grapheme))
+  #expect(terminal.cell(row: 0, column: 2).character == "x")
+  #expect(terminal.cursor() == TerminalPosition(column: 3, row: 0))
+}
+
+@Test(
+  .disabled(
+    if: VirtualTerminal.isGhosttyUnavailable,
+    "Ghostty virtual terminal support is unavailable in this build."
+  )
+)
+func `grapheme clustering is set after a full reset`() {
+  let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 5, rows: 1)
+
+  terminal.feed("\u{1B}c\u{1F469}\u{200D}\u{1F4BB}x")
+
+  #expect(terminal.cell(row: 0, column: 2).character == "x")
+}
+
+@Test(
+  .disabled(
+    if: VirtualTerminal.isGhosttyUnavailable,
+    "Ghostty virtual terminal support is unavailable in this build."
   )
 )
 func `cursor movement writes at requested position`() {

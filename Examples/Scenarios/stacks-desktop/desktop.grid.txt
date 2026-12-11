@@ -17,7 +17,7 @@ two Spacers: earlier gets the odd cell
 L                                       M                                      R
 Spacer(minLength: 20), Spacer()
 L                                       M                                      R
-priority 1: first Spacer and neighbours
+Spacer().layoutPriority(1), Spacer()
 L                                                                             MR
 ────────────────────────────────────────────────────────────────────────────────
 s spacing   v rows apart   q quit

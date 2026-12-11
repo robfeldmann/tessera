@@ -1,0 +1,10 @@
+── chars ──
+┌╌ media · shots/home.png ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ media · assets/logo.png ╌┐  ┌╌ media · assets/logo.png ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ media · /home/dev/acme/docs/spec.pdf ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

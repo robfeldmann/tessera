@@ -1,12 +1,12 @@
 ---
 type: hub
 stage: living
-description: 'The design catalog: tokens, templates, and one page per primitive and widget.'
+description: 'The design catalog: tokens, the design guide, one page per view kind, primitive, and widget.'
 ---
 
 # Tessera design catalog
 
-This directory is the design catalog for Tessera's view-layer components: the low-level primitives (Text, Divider, Border, ...) and the widgets (TextField, List, Table, ...) that Phase 4 of [the spec](spec.md) builds. The spec stays the constitution — architecture, the controlled-widget rule, `NodeState` discipline, the layout protocol — while this catalog owns per-component detail: appearance, interaction tables, state models, and requirements. Never restate a spec rule here; link to it, for example [Slice 7](spec/phase-4/slice-07-catalog-integration.md).
+This directory is the design catalog for Tessera's view-layer components: the view kinds of the reference, `doc` and `shell` (Card, Table, Tabs, ...), the low-level primitives (Text, Divider, Border, ...), and the widgets (Callout, Form, ...) that Phase 4 of [the spec](spec.md) builds. The spec stays the constitution — architecture, the controlled-widget rule, `NodeState` discipline, the layout protocol — while this catalog owns per-component detail: appearance, interaction tables, state models, and requirements. Never restate a spec rule here; link to it, for example [Slice 7](spec/phase-4/slice-07-catalog-integration.md).
 
 The catalog's core trick: a terminal UI's medium is a character grid, so a wireframe drawn at exact dimensions is simultaneously the full-fidelity design and a candidate golden fixture for the [snapshot harness](spec/phase-2/slice-01-the-snapshot-harness.md). Everything below exists to keep wireframes fixture-grade and behavior tables test-grade.
 
@@ -15,36 +15,39 @@ The catalog's core trick: a terminal UI's medium is a character grid, so a wiref
 ```text
 design/
   README.md         this file: process, conventions, table schemas, index
+  guide.md          the design guide: how to compose kinds into a screen
+  kinds.md          the kind table, rendered from the kind pages by scripts/kinds.py
   tokens.md         shared visual vocabulary: viewports, borders, selection, ...
   translation-key.md  frozen record of how plan 032 mapped omp2 concepts onto Tessera
   inbox.md          append-only inspiration capture
+  kinds/            one page per view kind of the reference, `doc` and `shell`
   templates/        starting points for new docs
     primitive.md
     widget.md
   primitives/       render/layout vocabulary: stateless, no focus, no bindings
-  widgets/          stateful, focusable, controlled components
+  widgets/          stateful, focusable, controlled components that are not kinds
 ```
 
 ## Status ladder
 
 ```yaml
 ---
-kind: widget # widget | primitive | tokens | app
+kind: widget # widget | primitive | view | tokens | app
 status: sketch # sketch | wireframed | specified | ready | implemented
 ---
 ```
 
-`tokens` is the shared-vocabulary catalog kind. Its promotion follows the same ladder, but it has no component anatomy or interaction tables: it is `specified` when every token row defines its full and degradation behavior, and `ready` when those decisions are closed, its requirements trace to token rows, and every `ready` catalog consumer can name the row it uses. `app` is reserved for runnable integration designs.
+`tokens` is the shared-vocabulary catalog kind. Its promotion follows the same ladder, but it has no component anatomy or interaction tables: it is `specified` when every token row defines its full and degradation behavior, and `ready` when those decisions are closed, its requirements trace to token rows, and every `ready` catalog consumer can name the row it uses. `app` is reserved for runnable integration designs. `view` is the page of one view kind of the reference, in `kinds/`: it follows the same ladder, and its frontmatter also carries the fields [kinds.md](design/kinds.md) is rendered from (`wire`, `swift`, `page`, `group`, `milestone`, `cells`, `described`). A kind page starts as a `sketch`; a kind that was a widget keeps its wireframes and requirement tables and is `wireframed`, because the kind's props are the reference's and not the widget's, until the owner approves its wireframes on its milestone's drawing sheet. `reference` marks the pages that carry no component, such as [the design guide](design/guide.md) and the kind table.
 
 Promotion gates:
 
-| Status        | Gate                                                                                                                                                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sketch`      | Doc exists from the template. Overview written; at least one prior-art citation. Legal to be wrong everywhere else.                                                                                                                                   |
-| `wireframed`  | Anatomy wireframe with callouts. Widgets additionally show `mobile` and `min` states. All wireframe blocks pass `scripts/check-wireframes.py`.                                                                                                        |
-| `specified`   | Every schema table complete and schema-valid. Requirements written as test-name sentences, each traced to a table row or wireframe state. Degradation documented. Open questions explicit.                                                            |
-| `ready`       | All primitive dependencies are `ready` or `implemented`. Open questions resolved, or explicitly deferred to an exact `docs/spec.md` anchor / issue. Reviewed against the [Phase 4 theses](spec/phase-4.md). Eligible to become an `docs/plans/` plan. |
-| `implemented` | Code merged. Durable content migrated to a DocC extension file (see Graduation). Wireframes landed as snapshot fixtures. The catalog doc shrinks to a stub pointing at both.                                                                          |
+| Status        | Gate                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sketch`      | Doc exists from the template. Overview written; at least one prior-art citation. Legal to be wrong everywhere else.                                                                                                                                                                                                    |
+| `wireframed`  | Anatomy wireframe with callouts. Widgets additionally show `mobile` and `min` states. All wireframe blocks pass `scripts/check-wireframes.py`.                                                                                                                                                                         |
+| `specified`   | Every schema table complete and schema-valid. Requirements written as test-name sentences, each traced to a table row or wireframe state. Degradation documented. Open questions explicit.                                                                                                                             |
+| `ready`       | All primitive dependencies are `ready` or `implemented`. Open questions resolved, or explicitly deferred to an exact `docs/spec.md` anchor / issue. Reviewed against the [Phase 4 theses](spec/phase-4.md). Eligible to become an `docs/plans/` plan. A `view` page is `ready` when the owner approves its wireframes. |
+| `implemented` | Code merged. Durable content migrated to a DocC extension file (see Graduation). Wireframes landed as snapshot fixtures. The catalog doc shrinks to a stub pointing at both.                                                                                                                                           |
 
 Partial ideas are first-class: dropping one paragraph into a `sketch` doc, or one line into `inbox.md`, is always legal. Only promotion costs effort.
 
@@ -61,7 +64,7 @@ Tessera shows as much of the information as it can (owner decision, 2026-10-18).
 3. **Chrome** is single-line and keeps its drop and truncate rules: glyphs, key hints, badges, tab chips, segments, status strips, and Button labels. A control label is chrome only where its design fixes it to one row; otherwise it is content.
 4. **Apps can always override** with `lineLimit` and `truncationMode`. Both flow through the environment to content; chrome pins its own values.
 
-[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/widgets/scroll-view.md#rows-and-variable-height-content) the row-based scrolling that List, Picker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
+[Text](design/primitives/text.md#wrapping) owns the mechanics, [ScrollView](design/kinds/scroll.md#rows-and-variable-height-content) the row-based scrolling that List, Picker menus, and Form build on, and [Readable width](design/primitives/readable-width.md) the prose width cap. Anatomy callouts say whether each text region is `content, wraps` or `chrome, one row`. A minimum width is the smallest width at which the component's primary content still shows every word whole.
 
 A component may break rule 1 or 2 on purpose. Exceptions are not rules: each one is written in the component's own doc, beside the behavior it changes, as a blockquote that starts `Wrap exception`, names the broken rule, and gives a one-line reason:
 
@@ -311,7 +314,7 @@ These repository-local commands run the pinned wireframe check and the hk Markdo
 python3 scripts/gallery-serve.py   # http://127.0.0.1:8790/
 ```
 
-The gallery lists every catalog doc by slug, grouped by folder, with its status, and shows each doc's wireframes. It reads the `wireframe` fences of `primitives/*.md` and `widgets/*.md` directly, so there is no second copy to keep in step, and a banner offers a reload when a doc changes. Each fence is one entry, labelled with the nearest heading, its `WxH` and its [viewport](design/tokens.md#viewports) name. A styled grid that belongs to the fence colours it for the theme chosen with `?theme=` (the five review themes in `DevTools/gallery/themes.json`), and its callouts show under it. `/tokens` draws the role swatches of [tokens.md](design/tokens.md) in its three tiers beside catalog samples on every theme. The script needs only the standard library; `--port` and `--host` change where it listens.
+The gallery lists every catalog doc by slug, grouped by folder, with its status, and shows each doc's wireframes. It reads the `wireframe` fences of `kinds/*.md`, `primitives/*.md` and `widgets/*.md` directly, so there is no second copy to keep in step, and a banner offers a reload when a doc changes. Each fence is one entry, labelled with the nearest heading, its `WxH` and its [viewport](design/tokens.md#viewports) name. A styled grid that belongs to the fence colours it for the theme chosen with `?theme=` (the five review themes in `DevTools/gallery/themes.json`), and its callouts show under it. `/tokens` draws the role swatches of [tokens.md](design/tokens.md) in its three tiers beside catalog samples on every theme. The script needs only the standard library; `--port` and `--host` change where it listens.
 
 Each entry also has empty **Current** and **Previous** slots for the renders of the real widgets. Later they read `.build/tessera/<slug>/<id-or-index>-current.svg` and `<id-or-index>-previous.svg` as `tessera` writes them (plan 033, Phase C), and say "not built yet" until then; the stem is the fence's `id` when it has one, else its 0-based position among the doc's `wireframe` fences. The gallery only displays files; it never decides pass or fail. A `standalone` styled grid has no wireframe to compare, so it is drawn as its own entry after the doc's wireframes, without slots. What the gallery cannot honour (a grid that matches no wireframe, an unknown legend token, a style letter the legend does not define) shows as a warning badge on the entry; the checker above is the gate.
 
@@ -319,50 +322,34 @@ Each entry also has empty **Current** and **Previous** slots for the renders of 
 
 Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 review decisions into these docs, and the token decisions in [tokens.md](design/tokens.md) are applied. Plan 032 step 7.1 then applied the [translation key](design/translation-key.md) to every doc. Each doc's remaining owner questions are listed in its Open questions; the Blocked on column names the gate that still holds it.
 
-| Component                                                            | Kind      | Status     | Blocked on                                                      |
-| -------------------------------------------------------------------- | --------- | ---------- | --------------------------------------------------------------- |
-| [Background](design/primitives/background.md)                        | primitive | ready      | —                                                               |
-| [Badge](design/primitives/badge.md)                                  | primitive | ready      | —                                                               |
-| [Border](design/primitives/border.md)                                | primitive | ready      | —                                                               |
-| [Box](design/primitives/box.md)                                      | primitive | ready      | —                                                               |
-| [Button](design/widgets/button.md)                                   | widget    | ready      | —                                                               |
-| [Callout](design/widgets/callout.md)                                 | widget    | ready      | —                                                               |
-| [Code view](design/widgets/code-view.md)                             | widget    | ready      | —                                                               |
-| [ContentUnavailableView](design/widgets/content-unavailable-view.md) | widget    | ready      | —                                                               |
-| [Divider](design/primitives/divider.md)                              | primitive | ready      | —                                                               |
-| [Flex](design/primitives/flex.md)                                    | primitive | ready      | —                                                               |
-| [Flow](design/primitives/flow.md)                                    | primitive | ready      | —                                                               |
-| [Form](design/widgets/form.md)                                       | widget    | ready      | —                                                               |
-| [Frame](design/primitives/frame.md)                                  | primitive | ready      | —                                                               |
-| [Grid](design/primitives/grid.md)                                    | primitive | specified  | owner answers: extra and bare cells, row spacing, cell priority |
-| [Image](design/widgets/image.md)                                     | widget    | specified  | Kitty tier sizing and loader ownership (key M5, D2)             |
-| [KeyLegend](design/widgets/key-legend.md)                            | widget    | ready      | —                                                               |
-| [Label](design/primitives/label.md)                                  | primitive | ready      | —                                                               |
-| [LabeledContent](design/widgets/labeled-content.md)                  | widget    | ready      | —                                                               |
-| [Leading rail](design/primitives/leading-rail.md)                    | primitive | ready      | —                                                               |
-| [Linear stacks](design/primitives/stacks.md)                         | primitive | ready      | —                                                               |
-| [List](design/widgets/list.md)                                       | widget    | ready      | —                                                               |
-| [Markdown](design/widgets/markdown.md)                               | widget    | ready      | —                                                               |
-| [MultiPicker](design/widgets/multi-picker.md)                        | widget    | ready      | —                                                               |
-| [NavigationSplitView](design/widgets/navigation-split-view.md)       | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
-| [Outline](design/widgets/outline.md)                                 | widget    | ready      | —                                                               |
-| [Overlay](design/primitives/overlay.md)                              | primitive | ready      | —                                                               |
-| [Padding](design/primitives/padding.md)                              | primitive | ready      | —                                                               |
-| [Picker](design/widgets/picker.md)                                   | widget    | ready      | —                                                               |
-| [ProgressView](design/widgets/progress-view.md)                      | widget    | specified  | shimmer question (key L5)                                       |
-| [Readable width](design/primitives/readable-width.md)                | primitive | ready      | —                                                               |
-| [ScrollIndicator](design/primitives/scroll-indicator.md)             | primitive | ready      | —                                                               |
-| [ScrollView](design/widgets/scroll-view.md)                          | widget    | ready      | —                                                               |
-| [Section](design/widgets/section.md)                                 | widget    | ready      | —                                                               |
-| [SplitView](design/widgets/split-view.md)                            | widget    | ready      | —                                                               |
-| [Stepper](design/widgets/stepper.md)                                 | widget    | ready      | —                                                               |
-| [Style modifiers](design/primitives/style-modifiers.md)              | primitive | ready      | —                                                               |
-| [TabView](design/widgets/tab-view.md)                                | widget    | ready      | —                                                               |
-| [Table](design/widgets/table.md)                                     | widget    | ready      | —                                                               |
-| [Text](design/primitives/text.md)                                    | primitive | ready      | —                                                               |
-| [Text selection](design/primitives/text-selection.md)                | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
-| [TextField](design/widgets/text-field.md)                            | widget    | ready      | —                                                               |
-| [Tokens](design/tokens.md)                                           | tokens    | ready      | —                                                               |
-| [Toggle](design/widgets/toggle.md)                                   | widget    | ready      | —                                                               |
-| [ViewThatFits](design/primitives/view-that-fits.md)                  | primitive | ready      | —                                                               |
-| [ZStack](design/primitives/z-stack.md)                               | primitive | ready      | —                                                               |
+| Component                                                      | Kind      | Status     | Blocked on                                                      |
+| -------------------------------------------------------------- | --------- | ---------- | --------------------------------------------------------------- |
+| [Background](design/primitives/background.md)                  | primitive | ready      | —                                                               |
+| [Badge](design/primitives/badge.md)                            | primitive | ready      | —                                                               |
+| [Border](design/primitives/border.md)                          | primitive | ready      | —                                                               |
+| [Box](design/primitives/box.md)                                | primitive | ready      | —                                                               |
+| [Callout](design/widgets/callout.md)                           | widget    | ready      | —                                                               |
+| [Design guide](design/guide.md)                                | reference | —          | —                                                               |
+| [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
+| [Flex](design/primitives/flex.md)                              | primitive | ready      | —                                                               |
+| [Form](design/widgets/form.md)                                 | widget    | ready      | —                                                               |
+| [Frame](design/primitives/frame.md)                            | primitive | ready      | —                                                               |
+| [Grid](design/primitives/grid.md)                              | primitive | specified  | owner answers: extra and bare cells, row spacing, cell priority |
+| [KeyLegend](design/widgets/key-legend.md)                      | widget    | ready      | —                                                               |
+| [Kinds](design/kinds.md)                                       | reference | —          | —                                                               |
+| [Label](design/primitives/label.md)                            | primitive | ready      | —                                                               |
+| [Leading rail](design/primitives/leading-rail.md)              | primitive | ready      | —                                                               |
+| [Linear stacks](design/primitives/stacks.md)                   | primitive | ready      | —                                                               |
+| [MultiPicker](design/widgets/multi-picker.md)                  | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
+| [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
+| [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
+| [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
+| [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
+| [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |
+| [Stepper](design/widgets/stepper.md)                           | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |
+| [Style modifiers](design/primitives/style-modifiers.md)        | primitive | ready      | —                                                               |
+| [Text](design/primitives/text.md)                              | primitive | ready      | —                                                               |
+| [Text selection](design/primitives/text-selection.md)          | primitive | sketch     | Slice 5 contract (plan 032 step 11.3)                           |
+| [Tokens](design/tokens.md)                                     | tokens    | ready      | —                                                               |
+| [ViewThatFits](design/primitives/view-that-fits.md)            | primitive | ready      | —                                                               |
+| [ZStack](design/primitives/z-stack.md)                         | primitive | ready      | —                                                               |

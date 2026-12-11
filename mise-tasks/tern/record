@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Record each catalogue page over a scripted Tern session (NAME.raw beside NAME.jsonl)"
+#USAGE arg "[dir]" help="Where the recordings go; .build/tern-recordings when omitted" default=".build/tern-recordings"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+dir="${usage_dir:-.build/tern-recordings}"
+mkdir -p "$dir"
+dir="$(cd "$dir" && pwd)"
+TESSERA_TERN_RECORDINGS="$dir" swift test --only-use-versions-from-resolved-file \
+  --filter TernRecordingTests
+ls -1 "$dir"/tessera-kinds-*.jsonl

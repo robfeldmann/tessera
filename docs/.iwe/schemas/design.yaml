@@ -7,7 +7,7 @@ frontmatter:
   required: [kind]
   properties:
     kind:
-      enum: [widget, primitive, tokens, app, template, inbox, reference]
+      enum: [widget, primitive, view, tokens, app, template, inbox, reference]
     status:
       enum: [sketch, wireframed, specified, ready, implemented]
       description:

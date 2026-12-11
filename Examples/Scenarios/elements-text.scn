@@ -1,0 +1,26 @@
+# The elements app opens on the Text page, steps through its states, and pages away and back.
+app elements/text
+size desktop
+
+expect text 0 "elements · Text · page 2 of 9"
+expect text 1 "Layout [Text] Data Lists Motion Input Chrome Work El"
+expect text 3 "text/default"
+check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
+shot text
+
+key j
+expect text 3 "text/fit"
+key ArrowDown
+expect text 3 "text/tokens"
+key k
+expect text 3 "text/fit"
+shot text-second-state
+
+key ]
+expect text 0 "elements · Data · page 3 of 9"
+expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work El"
+key [
+expect text 0 "elements · Text · page 2 of 9"
+expect text 3 "text/default"
+key Home
+key q

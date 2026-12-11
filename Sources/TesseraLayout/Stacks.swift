@@ -17,7 +17,7 @@ private struct _LinearDistribution {
   let size: TerminalSize
 }
 
-private struct _LinearStackLayout: Layout {
+private struct _LinearStackLayout: Equatable, Layout {
   let axis: _LinearAxis
   let horizontalAlignment: HorizontalAlignment
   let verticalAlignment: VerticalAlignment
@@ -87,35 +87,70 @@ private struct _LinearStackLayout: Layout {
 
     var allocations = Array(repeating: 0, count: subviews.count)
     var remaining = max(proposedMain - spacingTotal, 0)
+    var lowerTierMinimum = minimums.reduce(0) { $0 + $1.main }
     let priorities = Set(subviews.map(\.priority)).sorted(by: >)
 
+    func allocation(of index: Int, offered offer: Int) -> Int {
+      let measured = measurement(
+        subviews[index].sizeThatFits(proposedSize(main: offer, cross: crossProposal))
+      )
+      return max(minimums[index].main, measured.main, 0)
+    }
+
     for priority in priorities {
-      let indices = subviews.indices.filter { subviews[$0].priority == priority }
-      let rigid = indices.filter {
-        subviews[$0]._isSpacer == false && ideals[$0].main == minimums[$0].main
-      }
-      let flexible = indices.filter { rigid.contains($0) == false }
+      let tier = subviews.indices.filter { subviews[$0].priority == priority }
+      lowerTierMinimum -= tier.reduce(0) { $0 + minimums[$1].main }
+      // The tier leaves the lower tiers their minimums.
+      var space = remaining - lowerTierMinimum
+      var flexible: [(index: Int, flexibility: Int)] = []
 
-      for index in rigid {
-        allocations[index] = ideals[index].main
-        remaining -= allocations[index]
+      for index in tier {
+        if subviews[index]._isSpacer {
+          flexible.append((index, Int.max))
+        } else if ideals[index].main == minimums[index].main {
+          allocations[index] = ideals[index].main
+          space -= allocations[index]
+          remaining -= allocations[index]
+        } else {
+          flexible.append((index, ideals[index].main - minimums[index].main))
+        }
       }
 
+      // Least flexible first, ties in child order.
+      flexible.sort { ($0.flexibility, $0.index) < ($1.flexibility, $1.index) }
+      var unmeasuredMinimum = flexible.reduce(0) { $0 + minimums[$1.index].main }
       var flexibleLeft = flexible.count
-      for index in flexible {
-        let nonnegativeRemaining = max(remaining, 0)
-        let share =
-          flexibleLeft == 0
-          ? 0
-          : (nonnegativeRemaining + flexibleLeft - 1) / flexibleLeft
-        let measured = measurement(
-          subviews[index].sizeThatFits(
-            proposedSize(main: share, cross: crossProposal)
-          )
-        )
-        allocations[index] = max(minimums[index].main, measured.main, 0)
+      var filled: [Int] = []
+      for (index, _) in flexible {
+        unmeasuredMinimum -= minimums[index].main
+        // An offer leaves the tier's unmeasured children their minimums.
+        let share = (max(space, 0) + flexibleLeft - 1) / flexibleLeft
+        let offer = max(min(share, space - unmeasuredMinimum), 0)
+        allocations[index] = allocation(of: index, offered: offer)
+        if allocations[index] >= offer {
+          filled.append(index)
+        }
+        space -= allocations[index]
         remaining -= allocations[index]
         flexibleLeft -= 1
+      }
+
+      // What a child left unused goes again to the children that took their whole offer.
+      while space > 0, filled.isEmpty == false {
+        var filledLeft = filled.count
+        var stillFilled: [Int] = []
+        for index in filled where space > 0 {
+          let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
+          let grown = max(allocation(of: index, offered: offer), allocations[index])
+          if grown >= offer {
+            stillFilled.append(index)
+          }
+          space -= grown - allocations[index]
+          remaining -= grown - allocations[index]
+          allocations[index] = grown
+          filledLeft -= 1
+        }
+        filled = stillFilled
       }
     }
 
@@ -294,6 +329,12 @@ public struct HStack<Content: View>: View, _LayoutView {
     layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return layout == other.layout
+  }
 }
 
 /// Arranges children from top to bottom in source order.
@@ -354,6 +395,12 @@ public struct VStack<Content: View>: View, _LayoutView {
     layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return layout == other.layout
+  }
 }
 
 /// Overlays children in source order inside common bounds.
@@ -426,10 +473,17 @@ public struct ZStack<Content: View>: View, _LayoutView {
       )
     }
   }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return alignment == other.alignment
+  }
 }
 
 /// Flexible empty space in the main axis of a linear stack.
-public struct Spacer: LeafView, _LayoutValueProvider {
+public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   public typealias Body = Never
 
   private let minLength: Int
@@ -465,5 +519,38 @@ public struct Spacer: LeafView, _LayoutValueProvider {
       return nil
     }
     return true
+  }
+}
+
+extension HStack: DescribedView {
+  /// A `row` with its `alignment` and its `spacing` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(
+      role: "row",
+      props: [
+        "alignment": .name(String(describing: alignment)),
+        "spacing": .cells(spacing),
+      ]
+    )
+  }
+}
+
+extension VStack: DescribedView {
+  /// A `col` with its `alignment` and its `spacing` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(
+      role: "col",
+      props: [
+        "alignment": .name(String(describing: alignment)),
+        "spacing": .cells(spacing),
+      ]
+    )
+  }
+}
+
+extension Spacer: DescribedView {
+  /// A `spacer` with its `minLength` in cells.
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
   }
 }

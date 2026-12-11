@@ -1,0 +1,15 @@
+── chars ──
+┌╌ text ╌╌╌╌╌╌╌┐
+╎Some formulas:╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ math ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ math ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ math ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ math ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

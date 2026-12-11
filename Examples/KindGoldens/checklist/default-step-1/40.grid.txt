@@ -1,0 +1,6 @@
+── chars ──
+┌╌ checklist ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

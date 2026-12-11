@@ -701,21 +701,17 @@ struct ProjectionTests {
       """
       Projection.Statistics(
         bodyEvaluations: 0,
-        equatableSkips: 0,
+        equatableSkips: 5,
         focusChanges: 0,
         invalidationReasons: [
-          [0]: "layoutEnvironmentChanged",
-          [1]: "layoutViewChanged",
-          [2]: "renderEnvironmentChanged",
-          [3]: "renderRequested",
-          [4]: "renderViewChanged",
-          [5]: "updateRequested"
+          [0]: "renderRequested",
+          [1]: "updateRequested"
         ],
-        leafUpdates: 5,
+        leafUpdates: 0,
         measurements: 29,
         nodesCreated: 0,
         nodesDestroyed: 0,
-        nodesUpdated: 13,
+        nodesUpdated: 8,
         placements: 13,
         renderedNodes: 5,
         terminalRequirementChanges: 0
@@ -760,7 +756,7 @@ struct ProjectionTests {
     let statistics = try #require(rest.range(of: #""statistics":{"#))
     #expect(screen.lowerBound < statistics.lowerBound)
     #expect(json.hasSuffix(#""version":1}"#))
-    #expect(!json.contains("TesseraCore"))
+    #expect(!json.contains("TesseraCore."))
     #expect(!json.contains("unknown context"))
   }
 
@@ -775,8 +771,56 @@ struct ProjectionTests {
 
     assertInlineSnapshot(of: json, as: .lines) {
       #"""
-      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
+      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
       """#
     }
+  }
+
+  @Test
+  func `a node has a role, a label taken only from text, and its props as text`()
+    async throws
+  {
+    let projection = try await project(of: "roles")
+
+    let lines = projection.nodes.map { node in
+      var line = String(repeating: "  ", count: node.depth) + node.type
+      if let role = node.role {
+        line += " role=\(role)"
+      }
+      if let label = node.label {
+        line += " label=\(label.debugDescription)"
+      }
+      for (name, value) in (node.props ?? [:]).sorted(by: { $0.key < $1.key }) {
+        line += " \(name)=\(value)"
+      }
+      return line
+    }
+
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
+      """
+      TupleView
+        VStack role=col alignment=name(leading) spacing=cells(0)
+          HStack role=row alignment=name(top) spacing=cells(1)
+            Text role=text label="Save"
+            Spacer role=spacer minLength=cells(2)
+          Divider role=rule
+          _LayoutContainer
+            URLBar role=urlBar
+              TupleView
+                Text role=text label="url"
+          _LayoutContainer role=overlap
+            Text role=text label="grid"
+      """
+    }
+  }
+
+  @Test
+  func `a derived role lowercases the first word, a leading acronym as one word`() {
+    #expect(Projection.Node.derivedRole(type: "Row") == "row")
+    #expect(Projection.Node.derivedRole(type: "URLBar") == "urlBar")
+    #expect(Projection.Node.derivedRole(type: "HTTP2Client") == "http2Client")
+    #expect(Projection.Node.derivedRole(type: "IDs") == "ids")
+    #expect(Projection.Node.derivedRole(type: "IDsView") == "idsView")
+    #expect(Projection.Node.derivedRole(type: "_StackLayout") == "stackLayout")
   }
 }

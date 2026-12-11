@@ -3,6 +3,7 @@ import Foundation
 import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
+import TesseraCore
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -102,9 +103,9 @@ struct ReplayTests {
           line: 1,
           statement: "step 0: resize 40x12",
           verb: "replay",
-          message: "the reasons differ from the recording",
-          expected: "layoutEnvironmentChanged, layoutViewChanged, renderEnvironmentChanged, renderRequested, renderViewChanged, updateRequested",
-          actual: "renderRequested, updateRequested",
+          message: "the changed nodes differ from the recording",
+          expected: #"{"added":["root","root/index(0)","root/index(0)/index(0)","root/index(0)/index(0)/id(a)","root/index(0)/index(0)/id(a)/index(0)"],"changed":[],"removed":[]}"#,
+          actual: #"{"added":["root","root/index(0)","root/index(0)/body","root/index(0)/body/index(0)"],"changed":[],"removed":[]}"#,
           screen: [
             [0]: "count 0"
           ],
@@ -115,9 +116,9 @@ struct ReplayTests {
           line: 2,
           statement: "step 1: key +",
           verb: "replay",
-          message: "the reasons differ from the recording",
-          expected: "layoutEnvironmentChanged, layoutViewChanged, renderEnvironmentChanged, renderRequested, renderViewChanged, updateRequested",
-          actual: "layoutViewChanged, renderRequested, renderViewChanged, updateRequested",
+          message: "the changed nodes differ from the recording",
+          expected: #"{"added":["root/index(0)/index(0)/id(b)","root/index(0)/index(0)/id(b)/index(0)"],"changed":["root","root/index(0)","root/index(0)/index(0)"],"removed":[]}"#,
+          actual: #"{"added":[],"changed":[],"removed":[]}"#,
           screen: [
             [0]: "count 1"
           ],
@@ -300,6 +301,30 @@ struct ReplayTests {
   }
 
   @Test
+  func `a trace with a described event is refused by name before anything runs`()
+    async throws
+  {
+    var records = try await record("steady", [key("+")])
+    records[1] = TraceRecord(
+      seq: 1,
+      event: TraceEvent(
+        DescribedEvent(name: "select", value: .string("b")),
+        node: NodeIdentity(components: ["root", "index(0)", "index(1)"])),
+      drew: false, reasons: [], nodes: .init(added: [], changed: [], removed: []),
+      rows: [],
+      cost: StepCost(bodies: 0, bytes: 0, measures: 0, placements: 0, renders: 0))
+
+    let report = await replay(records, app: "steady")
+
+    #expect(
+      report.failures.map(\.message) == [
+        "step 1 holds an event replay cannot deliver: "
+          + #"event select on root/index(0)/index(1) "b" (not replayable); "#
+          + "replay delivers keys, pastes, resizes, and focus changes"
+      ])
+  }
+
+  @Test
   func `a trace with the terminal's focus changes replays like any other`() async throws {
     // A live session records a focus change as it receives it, and that must not make the
     // whole trace unreplayable.
@@ -422,7 +447,7 @@ struct ReplayTests {
           line: 0,
           statement: "",
           verb: "harness",
-          message: "unknown app `ghost`; accepted: growing, layers, list-layers, list-overlap, overflow, overlap, shadowed-list, steady, styled, wide",
+          message: "unknown app `ghost`; accepted: dropped, growing, layers, list-layers, list-overlap, overflow, overlap, roles, shadowed-list, shadowed-zstack, steady, styled, wide",
           expected: nil,
           actual: nil,
           screen: nil,

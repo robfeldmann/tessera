@@ -1,0 +1,25 @@
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Above a spacer of size none╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Above a spacer of size xs╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Above a spacer of size sm╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Above a spacer of size md╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Above a spacer of size lg╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

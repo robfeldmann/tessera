@@ -16,6 +16,8 @@ The design thesis is **declarative at the edge, explicit in the core**:
 
 The load-bearing concurrency rule carries over from the provisional design: **views render into a borrowed region; views do not own terminal capabilities.** Views, nodes, and the `ViewGraph` are non-`Sendable` and live in one isolation domain (the caller's in Phase 4; the optional `@MainActor` runtime in Phase 5). Rendering is synchronous while a region is held — no suspension points inside a render pass. Do not make `View: Sendable` to silence diagnostics; non-sendability is a feature here.
 
+A view can have a second output. Besides drawing itself into cells, a node may describe itself: a kind of the view library gives a neutral description, a role and its props, which the optional `TesseraTern` product sends to a surface that draws the kinds itself. The description is read from the same graph after the same update and layout passes, so one app source runs in a plain terminal and on a described surface; [The kind layer](phase-4/the-kind-layer.md) states its rules.
+
 ## Sections
 
 - [Phase 0 frozen module and ownership contract](phase-4/frozen-module-and-ownership-contract.md)
@@ -27,6 +29,7 @@ The load-bearing concurrency rule carries over from the provisional design: **vi
 - [Geometry](phase-4/geometry.md)
 - [Identity model](phase-4/identity-model.md)
 - [State model: bring your own](phase-4/state-model.md)
+- [The kind layer](phase-4/the-kind-layer.md)
 - [Slice 1: TesseraCore — `View`, `ViewGraph`, reconciliation, `Text`](phase-4/slice-01-tesseracore.md)
 - [Slice 2: The `Layout` protocol and stack containers](phase-4/slice-02-layout-protocol-and-stacks.md)
 - [Phase 2.5: Flex and final SplitView negotiation](phase-4/slice-02-5-flex-and-splitview-negotiation.md)

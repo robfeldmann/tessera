@@ -1,0 +1,52 @@
+── chars ──
+┌╌ section · Environment 2 ╌┐
+╎┌╌ text ╌╌╌╌╌╌┐            ╎
+╎╎PATH /usr/bin╎            ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘            ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌┐          ╎
+╎╎HOME /Users/dev╎          ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ section · Collapsed section ╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐       ╎
+╎╎hidden while collapsed╎       ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎header:                   ╎
+╎┌╌ text ╌╌╌╌╌╌╌┐          ╎
+╎╎Head as a node╎          ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+╎╎the head child is a node╎╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ section · Plain section ╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐   ╎
+╎╎a section with no fold╎   ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.AAAAAAA
+── legend ──
+.  default
+A  dim

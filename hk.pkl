@@ -91,10 +91,12 @@ local iwe = new Step {
 }
 
 // Every text file: codespell skips binaries itself, and `.codespellrc` carries the
-// ignored words and the wireframe pattern. package-lock.json holds integrity hashes.
+// ignored words and the wireframe pattern. package-lock.json holds integrity hashes, and
+// the catalogue goldens are cut by machine, mid-word. `.codespellrc` skips them too, for
+// a run that walks the tree; a file named on the command line is checked whatever it says.
 local codespell = new Step {
     glob = List("**/*")
-    exclude = List("package-lock.json")
+    exclude = List("package-lock.json", "Examples/KindGoldens/**")
     check = "codespell --config .codespellrc {{files}}"
     fix = "codespell --config .codespellrc --write-changes {{files}}"
 }

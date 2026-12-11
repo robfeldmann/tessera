@@ -1,0 +1,8 @@
+── chars ──
+┌╌ field · Port ╌┐
+╎┌╌ input ╌┐     ╎
+╎└╌╌╌╌╌╌╌╌╌┘     ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

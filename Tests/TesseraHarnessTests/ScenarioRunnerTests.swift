@@ -183,16 +183,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -354,7 +355,7 @@ struct ScenarioRunnerFileTests {
               line: 3,
               statement: "blink 3",
               verb: "parse",
-              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost",
+              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost",
               expected: nil,
               actual: nil,
               screen: nil,
@@ -383,16 +384,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -437,12 +439,12 @@ struct ScenarioRunnerFileTests {
     assertInlineSnapshot(of: scratch.redacted(reports[0].description), as: .lines) {
       """
       FAIL <scratch>/a-bad.scn
-      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
       """
     }
     assertInlineSnapshot(of: scratch.redacted(reports[0].json), as: .lines) {
       """
-      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
+      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
       """
     }
   }
@@ -555,16 +557,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -610,16 +613,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -646,16 +650,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -685,16 +690,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -775,16 +781,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -830,16 +837,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -866,16 +874,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -905,16 +914,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -974,16 +984,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1029,16 +1040,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1065,16 +1077,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1104,16 +1117,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1234,16 +1248,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1289,16 +1304,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1325,16 +1341,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1364,16 +1381,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1453,16 +1471,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1508,16 +1527,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1544,16 +1564,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1583,16 +1604,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1697,16 +1719,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1752,16 +1775,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1788,16 +1812,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1827,16 +1852,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -1922,16 +1948,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -1977,16 +2004,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2013,16 +2041,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2052,16 +2081,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2206,16 +2236,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -2261,16 +2292,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2297,16 +2329,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2336,16 +2369,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2435,16 +2469,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: "40x10",
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [
@@ -2490,16 +2525,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2526,16 +2562,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],
@@ -2565,16 +2602,17 @@ struct ScenarioRunnerFileTests {
                 kind: nil,
                 text: nil,
                 size: nil,
-                detail: nil
+                detail: nil,
+                node: nil,
+                name: nil,
+                value: nil
               ),
               drew: true,
               reasons: [
-                [0]: "layoutEnvironmentChanged",
-                [1]: "layoutViewChanged",
-                [2]: "renderEnvironmentChanged",
-                [3]: "renderRequested",
-                [4]: "renderViewChanged",
-                [5]: "updateRequested"
+                [0]: "layoutViewChanged",
+                [1]: "renderRequested",
+                [2]: "renderViewChanged",
+                [3]: "updateRequested"
               ],
               nodes: TraceRecord.NodeChanges(
                 added: [],

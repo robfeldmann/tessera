@@ -1,0 +1,6 @@
+── chars ──
+┌╌ prefs · Release settings ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

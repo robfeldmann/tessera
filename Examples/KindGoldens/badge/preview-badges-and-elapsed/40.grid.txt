@@ -1,0 +1,6 @@
+── chars ──
+┌╌ badge ╌┐  ┌╌ badge ╌┐
+└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

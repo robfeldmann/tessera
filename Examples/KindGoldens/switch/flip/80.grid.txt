@@ -1,0 +1,6 @@
+── chars ──
+┌╌ switch · Wrap text ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

@@ -77,16 +77,23 @@ package struct Violation: Encodable, Equatable, Sendable {
   }
 }
 
-/// The container layouts whose children overlap by contract.
+/// The library's containers whose children overlap by contract, by module-qualified name.
 ///
-/// A container is matched by its layout algorithm when it has one and by its type otherwise.
-/// Every other container is held to disjoint children, so a new overlay, popover, or modal
-/// container must join this list or `siblings-disjoint` fails loudly on it.
-private let overlappingContainers: Set<String> = ["ZStack"]
+/// Every other container is held to disjoint children, an app's own type of the same short
+/// name and an app's own `Layout` included, so a new overlay, popover, or modal container
+/// must join this list or `siblings-disjoint` fails loudly on it.
+private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 
-/// The containers whose descendants are clipped on purpose, so a clipped leaf under one is the
-/// container doing its job.
-private let scrollingContainers: Set<String> = ["ScrollView"]
+/// The library's containers whose descendants are clipped on purpose, by module-qualified
+/// name, so a clipped leaf under one is the container doing its job.
+private let scrollingContainers: Set<String> = ["TesseraWidgets.ScrollView"]
+
+extension Projection.Node {
+  /// Whether this node is one of `containers`, by its module-qualified type.
+  fileprivate func isOne(of containers: Set<String>) -> Bool {
+    containers.contains("\(module).\(type)")
+  }
+}
 
 /// One projection, indexed for the rules.
 private struct CheckContext {
@@ -190,8 +197,7 @@ private struct CheckContext {
     var violations: [Violation] = []
     for parent in projection.nodes where parent.children.count > 1 {
       let name = parent.layout ?? parent.type
-      let container = placingContainer(of: parent)
-      guard !overlappingContainers.contains(container.layout ?? container.type) else {
+      guard !placingContainer(of: parent).isOne(of: overlappingContainers) else {
         continue
       }
       let children = parent.children.compactMap { byPath[$0] }
@@ -248,7 +254,7 @@ private struct CheckContext {
   private func isScrolled(_ node: Projection.Node) -> Bool {
     var cursor = node.parent.flatMap { byPath[$0] }
     while let ancestor = cursor {
-      if scrollingContainers.contains(ancestor.layout ?? ancestor.type) {
+      if ancestor.isOne(of: scrollingContainers) {
         return true
       }
       cursor = ancestor.parent.flatMap { byPath[$0] }

@@ -10,7 +10,7 @@ import Testing
 @MainActor
 struct PrimitiveDemoTests {
   nonisolated static let demos = [
-    "flex", "foreach", "frame-padding", "stacks", "text", "zstack",
+    "flex", "foreach", "frame-padding", "stacks", "text", "text-truncation", "zstack",
   ]
 
   /// The rules a demo keeps with no help: every rule, except for the demos that overflow or clip
@@ -75,7 +75,7 @@ struct PrimitiveDemoTests {
   {
     let keys: [String: Character] = [
       "flex": "w", "foreach": "r", "frame-padding": "a", "stacks": "s", "text": "n",
-      "zstack": "s",
+      "text-truncation": "m", "zstack": "s",
     ]
     try await Demos.registry().withHeadlessHost(demo, at: .desktop) { host in
       let before = host.screenRows
@@ -95,13 +95,14 @@ struct PrimitiveDemoTests {
       expectNoDifference(
         wide?.frame, Projection.Box(column: 9, row: 3, columns: 14, rows: 1))
       #expect(host.screenRows[3] == "wide     東京 中文 한글")
+      #expect(host.screenRows[4] == "emoji    👩🏽‍💻|🧑🏿‍🚀|🇯🇵|❤️|")
       var probes: [[Int]] = []
-      for _ in ["wide", "emoji", "combining", "halfwidth"] {
+      for _ in ["wide", "emoji", "flag", "heart", "combining", "halfwidth"] {
         try await host.send(key("n"))
         let probe = host.projection.nodes.filter { $0.layout == "_FrameLayout" }[6]
         probes.append([probe.frame.columns, probe.frame.rows])
       }
-      expectNoDifference(probes, [[4, 2], [2, 2], [1, 2], [3, 2]])
+      expectNoDifference(probes, [[4, 2], [2, 2], [2, 2], [2, 2], [1, 2], [3, 2]])
     }
   }
 
@@ -184,12 +185,15 @@ struct PrimitiveDemoTests {
     async throws
   {
     // The vertical Spacer is 0 columns wide. Then one spacer takes 78 cells, two share 77 as 39
-    // and 38, `minLength: 20` changes nothing at 80 columns, and the priority spacer takes 77
-    // while the unprioritised one gets nothing.
+    // and 38, `minLength: 20` changes nothing at 80 columns, and the priority spacer takes the
+    // 77 its unprioritised neighbours leave, keeping `M` and `R` on screen, while the
+    // unprioritised spacer gets nothing.
     try await Demos.registry().withHeadlessHost("stacks", at: .desktop) { host in
       let spacers = host.projection.nodes.filter { $0.type == "Spacer" }.map(
         \.frame.columns)
       expectNoDifference(spacers, [0, 78, 39, 38, 39, 38, 77, 0])
+      expectNoDifference(
+        host.screenRows[19], "L" + String(repeating: " ", count: 77) + "MR")
     }
     // At 40 columns the share would be 19, so the floor of 20 binds and the plain Spacer is
     // left 17.
@@ -197,6 +201,8 @@ struct PrimitiveDemoTests {
       let spacers = host.projection.nodes.filter { $0.type == "Spacer" }.map(
         \.frame.columns)
       expectNoDifference(spacers, [0, 38, 19, 18, 20, 17, 37, 0])
+      expectNoDifference(
+        host.screenRows[19], "L" + String(repeating: " ", count: 37) + "MR")
     }
   }
 
@@ -212,24 +218,34 @@ struct PrimitiveDemoTests {
   }
 
   @Test
-  func `flex page two shows a priority tier, an unflexed child, and the cross axis`()
+  func `flex page two shows a priority tier, an unflexed child, and the alignments`()
     async throws
   {
     try await Demos.registry().withHeadlessHost("flex", at: .desktop) { host in
+      @MainActor func frames() -> [String: Projection.Box] {
+        Dictionary(
+          host.projection.nodes.compactMap { node in node.text.map { ($0, node.frame) } }
+        ) { first, _ in first }
+      }
       try await host.send(key("n"))
-      let frames = Dictionary(
-        host.projection.nodes.compactMap { node in node.text.map { ($0, node.frame) } }
-      ) { first, _ in first }
-      #expect(host.screenRows[0] == "Flex: priority, defaults, cross axis")
+      #expect(host.screenRows[0] == "Flex: priority, defaults, alignment")
       // Three equal fills split 75 cells; with a priority tier the third takes them all.
       // No flex value is weight 1 beside a fill(1): 38 cells each, the odd one to the first.
       expectNoDifference(
-        ["E", "H", "I", "K", "◦"].map { frames[$0]?.column }, [27, 2, 4, 41, 0])
-      // A child smaller than the cross axis sits at the leading edge.
-      expectNoDifference(
-        frames["•"], Projection.Box(column: 2, row: 9, columns: 1, rows: 1))
-      let violations = Checker.run(CheckRule.allCases, on: host.projection)
-      #expect(violations.isEmpty, "\(violations.map(\.text))")
+        ["E", "H", "I", "K", "◦"].map { frames()[$0]?.column }, [27, 2, 4, 41, 0])
+      // A child smaller than the cross axis sits at the start, then half the slack
+      // rounded down, then all of it: 2 rows of slack beside the bar, 7 columns below
+      // the hashes.
+      var offsets: [[Int?]] = []
+      for _ in 0..<3 {
+        offsets.append([frames()["•"]?.row, frames()["◦"]?.column])
+        let violations = Checker.run(CheckRule.allCases, on: host.projection)
+        #expect(violations.isEmpty, "\(violations.map(\.text))")
+        try await host.send(key("a"))
+      }
+      expectNoDifference(offsets, [[9, 0], [10, 3], [11, 7]])
+      try await host.send(key("n"))
+      #expect(host.screenRows[0] == "Flex: wrapping")
       try await host.send(key("n"))
       #expect(host.screenRows[0] == "Flex: constraints")
     }

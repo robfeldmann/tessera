@@ -1,0 +1,30 @@
+── chars ──
+┌╌ slider · Opacity ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Font size ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Row spacing ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Steps ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Ticks ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Volume ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Locked ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Top P ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ slider · Latency ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

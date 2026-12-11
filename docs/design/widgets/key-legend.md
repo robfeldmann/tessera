@@ -156,7 +156,7 @@ S  fg=border
 
 ### Screen context (40x16)
 
-Screen context, labelled as such (owner decision, 2026-10-10). This is the canonical `mobile` viewport: 40x16, with the legend on the bottom row under a [List](list.md) in its mobile state, the second canonical use case. It is not the component's frame; the component's own mobile state is the 40-column wireframe above. Rows 0-14 are the List's rows, shown only for placement; the legend is the bottom row. The legend's last cell keeps the List's trailing scroll indicator in column 39.
+Screen context, labelled as such (owner decision, 2026-10-10). This is the canonical `mobile` viewport: 40x16, with the legend on the bottom row under a [List](../kinds/list.md) in its mobile state, the second canonical use case. It is not the component's frame; the component's own mobile state is the 40-column wireframe above. Rows 0-14 are the List's rows, shown only for placement; the legend is the bottom row. The legend's last cell keeps the List's trailing scroll indicator in column 39.
 
 ```wireframe 40x16
  Maya Chen                       09:41 │

@@ -92,6 +92,13 @@ public struct TerminalCapabilities: Equatable, Sendable {
   /// Focus event advisory support.
   public var focusEvents: CapabilityStatus
 
+  /// Grapheme clustering (DEC private mode 2027) advisory support.
+  ///
+  /// Supported means the terminal recognizes the mode and can run with it set, so it draws
+  /// a multi-code-point grapheme in the cells its width says. A terminal that keeps the
+  /// mode off for good is unsupported.
+  public var graphemeClustering: CapabilityStatus
+
   /// Mouse tracking advisory support.
   public var mouseTracking: CapabilityStatus
 
@@ -146,6 +153,7 @@ public struct TerminalCapabilities: Equatable, Sendable {
   public init(
     bracketedPaste: CapabilityStatus = .unknown,
     focusEvents: CapabilityStatus = .unknown,
+    graphemeClustering: CapabilityStatus = .unknown,
     mouseTracking: CapabilityStatus = .unknown,
     kittyGraphics: CapabilityStatus = .unknown,
     kittyKeyboard: CapabilityStatus = .unknown,
@@ -162,6 +170,7 @@ public struct TerminalCapabilities: Equatable, Sendable {
   ) {
     self.bracketedPaste = bracketedPaste
     self.focusEvents = focusEvents
+    self.graphemeClustering = graphemeClustering
     self.mouseTracking = mouseTracking
     self.kittyGraphics = kittyGraphics
     self.kittyKeyboard = kittyKeyboard
@@ -180,7 +189,7 @@ public struct TerminalCapabilities: Equatable, Sendable {
 
 extension TerminalCapabilities {
   private static let probedPrivateModeNumbers: Set<Int> = [
-    1_002, 1_003, 1_004, 1_006, 2_004, 2_026,
+    1_002, 1_003, 1_004, 1_006, 2_004, 2_026, 2_027,
   ]
 
   private static func capabilityStatus(
@@ -218,6 +227,15 @@ extension TerminalCapabilities {
   private mutating func reconcilePrivateModeCapabilities() {
     bracketedPaste = Self.capabilityStatus(for: [2_004], in: privateModeStates)
     focusEvents = Self.capabilityStatus(for: [1_004], in: privateModeStates)
+    graphemeClustering =
+      switch privateModeStates[2_027] {
+      case .permanentlySet, .reset, .set:
+        .supported
+      case .notRecognized, .permanentlyReset:
+        .unsupported
+      case nil:
+        .unknown
+      }
     mouseTracking = Self.capabilityStatus(
       for: [1_002, 1_003, 1_006],
       in: privateModeStates

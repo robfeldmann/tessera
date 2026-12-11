@@ -73,7 +73,7 @@ final class Driver<App: Application> {
     let event = InputEvent.resize(size)
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
-    await record(event, drew: true)
+    await record(TraceEvent(event), drew: true)
   }
 
   /// Delivers one event, then draws a frame if anything changed.
@@ -91,7 +91,28 @@ final class Driver<App: Application> {
     if drew {
       try await present()
     }
-    await record(event, drew: drew)
+    await record(TraceEvent(event), drew: drew)
+    return disposition
+  }
+
+  /// Delivers one described event to the node at `identity`, then draws a frame if anything
+  /// changed.
+  ///
+  /// The step is recorded as an `event` naming the node. An event for a node the graph does
+  /// not hold throws ``EventDeliveryError`` before any step is taken or recorded. A node
+  /// whose view did not take the event is not an error here: the caller reads it from the
+  /// returned disposition, and the step still happens because the delivery ran.
+  @discardableResult
+  func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
+    -> EventDisposition
+  {
+    let disposition = try Step.deliver(
+      event, to: identity, graph: graph, isolation: MainActor.shared)
+    let drew = graph.needsRender
+    if drew {
+      try await present()
+    }
+    await record(TraceEvent(event, node: identity), drew: drew)
     return disposition
   }
 
@@ -104,7 +125,7 @@ final class Driver<App: Application> {
 
   /// Records the step that has just finished: its statistics are the pass's, since the graph
   /// resets them at every update.
-  private func record(_ event: InputEvent, drew: Bool) async {
+  private func record(_ event: TraceEvent, drew: Bool) async {
     let nodes = graph.diagnostics.nodes
     var rows = rowsBefore
     if drew, let frame = await session.lastDrawn {

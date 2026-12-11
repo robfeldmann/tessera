@@ -165,10 +165,10 @@ func `split view leaves collapsed panes unplaced and removes their dividers`() {
         index(0) Text [proposal=(2,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
       explicit(_SplitViewDividerID(leading: AnyHashable("left"), trailing: AnyHashable("right"))) Divider [proposal=(1,1), measured=(1x1), frame=(2,0,1x1), clip=(2,0,1x1), environmentOverrides=1]
       id(middle) _SplitPane [environmentOverrides=1]
-        index(0) Text [proposal=(0,0), measured=(1x1), frame=(0,0,1x1), clip=(0,0,0x0), environmentOverrides=1]
+        index(0) Text [environmentOverrides=1]
       id(right) _SplitPane [proposal=(5,1), measured=(5x1), frame=(3,0,5x1), clip=(3,0,5x1), environmentOverrides=1]
         index(0) Text [proposal=(5,1), measured=(1x1), frame=(3,0,1x1), clip=(3,0,1x1), environmentOverrides=1]
-    statistics: created=8 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=7 placements=8 renders=3 reasons=["renderRequested"]
+    statistics: created=8 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=6 placements=8 renders=3 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -293,10 +293,10 @@ func `split view omits dividers with fewer than two visible panes`() {
     """
     root SplitView [proposal=(2,1), measured=(2x1), frame=(0,0,2x1), clip=(0,0,2x1)]
       id(hidden) _SplitPane [environmentOverrides=1]
-        index(0) Text [proposal=(0,0), measured=(1x1), frame=(0,0,1x1), clip=(0,0,0x0), environmentOverrides=1]
+        index(0) Text [environmentOverrides=1]
       id(visible) _SplitPane [proposal=(2,1), measured=(2x1), frame=(0,0,2x1), clip=(0,0,2x1), environmentOverrides=1]
         index(0) Text [proposal=(2,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), environmentOverrides=1]
-    statistics: created=5 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=4 placements=5 renders=1 reasons=["renderRequested"]
+    statistics: created=5 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }

@@ -1,0 +1,54 @@
+── chars ──
+elements · Layout · page 1 of 9
+[Layout] Text Data Lists Motion Input Chrome Work El
+────────────────────────────────────────────────────────────────────────────────
+col/default
+┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐
+╎none    ╎       ╎xs      ╎       ╎sm      ╎       ╎md      ╎       ╎lg      ╎
+└╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌┐
+                                  └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another l…╎
+                                                                    └╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
+╎start   ╎   ╎main.rs ╎   ╎2 files ╎
+└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
+             ┌╌ text ╌┐
+             ╎lib.rs  ╎
+             └╌╌╌╌╌╌╌╌┘
+
+             ┌╌ text ╌┐
+┌╌ text ╌┐   ╎main.rs ╎   ┌╌ text ╌┐
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

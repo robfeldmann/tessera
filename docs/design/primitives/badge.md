@@ -5,7 +5,7 @@ status: ready
 
 # Badge
 
-`Badge` is a short label, a count or a word, in a filled squared shape coloured by its tone. It is a primitive: it draws its label and its caps and takes no focus, keys, or pointer input. Its shapes are the two capped ends of [Button's](../widgets/button.md#shape), chosen with `.badgeShape(_:)`: `.squared` by default, and `.capsule` for round caps. Both draw the [caps](../tokens.md#caps) tokens with the charset fallback. Apps use it standalone, through `.badge(_:)` on list rows and tab items, and inside a Callout header.
+`Badge` is a short label, a count or a word, in a filled squared shape coloured by its tone. It is a primitive: it draws its label and its caps and takes no focus, keys, or pointer input. Its shapes are the two capped ends of [Button's](../kinds/button.md#shape), chosen with `.badgeShape(_:)`: `.squared` by default, and `.capsule` for round caps. Both draw the [caps](../tokens.md#caps) tokens with the charset fallback. Apps use it standalone, through `.badge(_:)` on list rows and tab items, and inside a Callout header.
 
 ## Prior art
 
@@ -89,7 +89,7 @@ l  fg=contrast bg=error bold
 
 ## Variants
 
-Glyphs follow [Button's shape](../widgets/button.md#shape) and the [caps](../tokens.md#caps) tokens. The default badge is `.squared`: half blocks in Nerd Font and Unicode. `.capsule` gets round caps with a Nerd Font, and half blocks without one. ASCII drops the caps (owner decision, 2026-10-10). The caps row's ASCII column names Button's `.rectangle` fallback; Badge has no rectangle shape and draws brackets instead ([ASCII](#ascii)).
+Glyphs follow [Button's shape](../kinds/button.md#shape) and the [caps](../tokens.md#caps) tokens. The default badge is `.squared`: half blocks in Nerd Font and Unicode. `.capsule` gets round caps with a Nerd Font, and half blocks without one. ASCII drops the caps (owner decision, 2026-10-10). The caps row's ASCII column names Button's `.rectangle` fallback; Badge has no rectangle shape and draws brackets instead ([ASCII](#ascii)).
 
 ### Nerd Font
 
@@ -274,7 +274,7 @@ List(mailboxes, selection: selection) { mailbox in
 Badge("new", tone: .info)
 ```
 
-A row badge trails the row content at the trailing edge, as on [List](../widgets/list.md#row-badges). Tab items accept `.badge(_:)` the same way; tab placement is in [TabView](../widgets/tab-view.md).
+A row badge trails the row content at the trailing edge, as on [List](../kinds/list.md#row-badges). Tab items accept `.badge(_:)` the same way; tab placement is in [TabView](../kinds/tabs.md).
 
 A badge's shape is a look, so it is a style modifier read from the environment (key B12), as Button's `.buttonBorderShape(_:)` is. `.squared` is the default; `.capsule` takes effect only with a Nerd Font ([Nerd Font](#nerd-font)).
 
@@ -297,7 +297,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 
 - Tone fill and cap roles: `secondary` (neutral), `accent`, `info`, `success`, `warning`, `error`, each as `solid(R)` ([composite styles](../tokens.md#composite-styles)).
 - Label role `contrast` bold: `on(R)` inside `solid(R)` ([composite styles](../tokens.md#composite-styles)).
-- Caps: the [caps](../tokens.md#caps) tokens. `caps.capsule` (U+E0B6 and U+E0B4) with a Nerd Font when `.capsule` is chosen; `caps.squared` (`▐` and `▌`) otherwise; nothing in ASCII, which uses `[` and `]`. Glyphs as in [Button](../widgets/button.md#shape).
+- Caps: the [caps](../tokens.md#caps) tokens. `caps.capsule` (U+E0B6 and U+E0B4) with a Nerd Font when `.capsule` is chosen; `caps.squared` (`▐` and `▌`) otherwise; nothing in ASCII, which uses `[` and `]`. Glyphs as in [Button](../kinds/button.md#shape).
 - Badge shape: the environment value `.badgeShape(_:)` writes, `.squared` by default.
 
 ## Primitive dependencies

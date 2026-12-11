@@ -103,6 +103,7 @@ public actor TerminalSession {
   private enum ApplicationModeMutation {
     case cursorStyle(CursorStyle?)
     case focusEvents(Bool)
+    case graphemeClustering(reported: PrivateModeState?)
     case keyboardProtocol(KeyboardProtocolMode, kittyStatus: CapabilityStatus?)
     case mouseTracking(MouseTrackingMode)
   }
@@ -113,11 +114,14 @@ public actor TerminalSession {
     var colorCapability: ColorCapability
     var hyperlinkRendering: HyperlinkRenderingMode
     var synchronizedOutput: SynchronizedOutputPolicy
+    var terminalClustersGraphemes: Bool
     var underlineRendering: UnderlineRenderingPolicy
   }
 
-  nonisolated private static let privateModeProbeModes = [
-    2_004, 1_004, 1_002, 1_003, 1_006, 2_026,
+  nonisolated private static let graphemeClusteringMode = 2_027
+
+  nonisolated package static let privateModeProbeModes = [
+    2_004, 1_004, 1_002, 1_003, 1_006, 2_026, 2_027,
   ]
 
   private let activeProbeTimeout: Duration
@@ -289,6 +293,28 @@ public actor TerminalSession {
     get async { await io.cellPixelSize() }
   }
 
+  /// Whether the terminal draws a multi-code-point grapheme in the cells its width says.
+  ///
+  /// True when the terminal reports grapheme clustering (DEC mode 2027) on, or when the
+  /// session turned it on. Without a report (not asked, no answer, or mode not recognised) it
+  /// is true for a terminal whose identity is known to cluster by default. Otherwise the
+  /// renderer cannot know how far the cursor moved past such a grapheme.
+  private var terminalClustersGraphemes: Bool {
+    switch capabilities.privateModeStates[Self.graphemeClusteringMode] {
+    case .permanentlySet, .set:
+      true
+    case .reset:
+      enabledProtocolModes.contains(.graphemeClustering)
+    case .permanentlyReset:
+      false
+    case .notRecognized, nil:
+      TerminalCapabilityDetector.clustersGraphemesByDefault(
+        identity: capabilities.identity,
+        isNested: capabilities.isNested
+      )
+    }
+  }
+
   private var isNestedClipboardTerminal: Bool {
     capabilities.isNested
       || capabilities.identity.kind == .tmux
@@ -361,7 +387,8 @@ public actor TerminalSession {
       switch mode {
       case .rawMode, .altScreen, .colorSchemeNotifications:
         true
-      case .bracketedPaste, .cursorStyle, .focusEvents, .kittyKeyboard, .mouseTracking:
+      case .bracketedPaste, .cursorStyle, .focusEvents, .graphemeClustering,
+        .kittyKeyboard, .mouseTracking:
         false
       }
     }
@@ -374,7 +401,8 @@ public actor TerminalSession {
       switch mode {
       case .rawMode, .altScreen, .colorSchemeNotifications:
         false
-      case .bracketedPaste, .cursorStyle, .focusEvents, .kittyKeyboard, .mouseTracking:
+      case .bracketedPaste, .cursorStyle, .focusEvents, .graphemeClustering,
+        .kittyKeyboard, .mouseTracking:
         true
       }
     }
@@ -402,7 +430,7 @@ public actor TerminalSession {
       case .mouseTracking(.buttonEvents):
         buttonEventsRequested = true
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .cursorStyle,
-        .focusEvents, .kittyKeyboard, .rawMode:
+        .focusEvents, .graphemeClustering, .kittyKeyboard, .rawMode:
         continue
       }
     }
@@ -755,6 +783,7 @@ public actor TerminalSession {
       colorCapability: effectiveColorCapability,
       hyperlinkRendering: hyperlinkRendering,
       synchronizedOutput: synchronizedOutput,
+      terminalClustersGraphemes: terminalClustersGraphemes,
       underlineRendering: underlineRendering
     )
   }
@@ -807,6 +836,7 @@ public actor TerminalSession {
       colorCapability: policy.colorCapability,
       underlineRendering: policy.underlineRendering,
       renderHyperlinks: policy.hyperlinkRendering == .enabled,
+      terminalClustersGraphemes: policy.terminalClustersGraphemes,
       into: &bytes
     )
     appendCursorState(cursor, into: &bytes)
@@ -922,6 +952,13 @@ public actor TerminalSession {
           desiredModes.remove(.focusEvents)
         }
 
+      case .graphemeClustering(let reported):
+        // Only a terminal that reports the mode off is asked to turn it on. One that
+        // reports it already on keeps its own setting, which exit leaves alone.
+        if reported == .reset {
+          desiredModes.insert(.graphemeClustering)
+        }
+
       case .keyboardProtocol(let policy, let kittyStatus):
         switch policy {
         case .kittyIfAvailable where kittyStatus == .supported, .kittyRequired:
@@ -978,6 +1015,10 @@ public actor TerminalSession {
   private func applyInitialApplicationModes() async throws {
     try await reconcileApplicationModes(
       .keyboardProtocol(keyboardProtocol, kittyStatus: capabilities.kittyKeyboard)
+    )
+    try await reconcileApplicationModes(
+      .graphemeClustering(
+        reported: capabilities.privateModeStates[Self.graphemeClusteringMode])
     )
   }
 

@@ -12,7 +12,9 @@ public struct EnvironmentValues {
     }
   }
 
-  private struct ValueBox {
+  /// One stored value; a value carried down unchanged keeps its box, so its identity says
+  /// it is the same value whatever its type.
+  private final class ValueBox {
     let value: Any
 
     init<Value>(_ value: Value) {
@@ -27,8 +29,24 @@ public struct EnvironmentValues {
     storage = Storage()
   }
 
-  package func _hasSameStorage(as other: Self) -> Bool {
-    storage === other.storage
+  /// Whether `other` holds the same keys with equal values.
+  ///
+  /// A value carried down unchanged keeps its box and so equals itself whatever its type.
+  /// A value set again must be equatable and equal to its counterpart, so one that is not
+  /// equatable, such as a closure, is a change each time it is set.
+  package func _hasEqualValues(as other: Self) -> Bool {
+    if storage === other.storage {
+      return true
+    }
+    guard storage.values.count == other.storage.values.count else {
+      return false
+    }
+    return storage.values.allSatisfy { key, box in
+      guard let otherBox = other.storage.values[key] else {
+        return false
+      }
+      return box === otherBox || _isEqual(box.value, otherBox.value)
+    }
   }
 
   private mutating func ensureUniqueStorage() {

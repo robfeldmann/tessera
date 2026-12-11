@@ -153,7 +153,7 @@ struct ScenarioParserTests {
   func `unknown statements list the accepted vocabulary`() {
     assertInlineSnapshot(of: parseFailure(of: "app stack\njump 3"), as: .lines) {
       """
-      t.scn:2: error: unknown statement `jump`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: unknown statement `jump`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
       """
     }
   }
@@ -197,22 +197,22 @@ struct ScenarioParserTests {
 
     assertInlineSnapshot(of: failures, as: .lines) {
       """
-      t.scn:2: error: `expect cell` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `expect focused` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `expect node SEL clipped` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `expect node SEL count N` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `expect node SEL visible` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `expect wireframe` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `focus` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `hit` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `mouse` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `term glyphs=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `term theme=probe` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `tree SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
-      t.scn:2: error: `wait` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect cell` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect focused` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect node SEL clipped` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect node SEL count N` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect node SEL visible` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `expect wireframe` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `focus` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `hit` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `mouse` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `term glyphs=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `term theme=probe` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `tree SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      t.scn:2: error: `wait` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
       """
     }
   }
@@ -358,7 +358,7 @@ struct ScenarioParserTests {
         file: "t.scn",
         line: 3,
         source: "blink",
-        message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, expect text, expect screen, expect node, expect cost"
+        message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost"
       )
       """
     }
@@ -625,16 +625,17 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: "40x10",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -991,16 +992,17 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: "40x10",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutEnvironmentChanged",
-              [1]: "layoutViewChanged",
-              [2]: "renderEnvironmentChanged",
-              [3]: "renderRequested",
-              [4]: "renderViewChanged",
-              [5]: "updateRequested"
+              [0]: "layoutViewChanged",
+              [1]: "renderRequested",
+              [2]: "renderViewChanged",
+              [3]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1119,14 +1121,15 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: "80x24",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1156,14 +1159,14 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: nil,
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1173,10 +1176,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           )
         ]
@@ -1238,14 +1241,15 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: "80x24",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [
@@ -1275,14 +1279,14 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: nil,
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1292,10 +1296,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           ),
           [2]: TraceRecord(
@@ -1307,14 +1311,14 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: nil,
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1324,10 +1328,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           ),
           [3]: TraceRecord(
@@ -1339,14 +1343,14 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: nil,
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
-            drew: true,
+            drew: false,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [],
@@ -1356,10 +1360,10 @@ struct ScenarioPlayerTests {
             rows: [],
             cost: StepCost(
               bodies: 0,
-              bytes: 10,
-              measures: 2,
-              placements: 2,
-              renders: 1
+              bytes: 0,
+              measures: 0,
+              placements: 0,
+              renders: 0
             )
           )
         ]
@@ -1409,14 +1413,15 @@ struct ScenarioPlayerTests {
               kind: nil,
               text: nil,
               size: "80x24",
-              detail: nil
+              detail: nil,
+              node: nil,
+              name: nil,
+              value: nil
             ),
             drew: true,
             reasons: [
-              [0]: "layoutViewChanged",
-              [1]: "renderRequested",
-              [2]: "renderViewChanged",
-              [3]: "updateRequested"
+              [0]: "renderRequested",
+              [1]: "updateRequested"
             ],
             nodes: TraceRecord.NodeChanges(
               added: [

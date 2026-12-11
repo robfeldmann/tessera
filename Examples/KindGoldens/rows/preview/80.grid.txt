@@ -1,0 +1,8 @@
+── chars ──
+┌╌ rows ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ rows ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

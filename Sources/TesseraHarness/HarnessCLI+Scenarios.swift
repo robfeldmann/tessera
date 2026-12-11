@@ -100,7 +100,8 @@ struct RunCommand: HarnessCommand {
 
       A scenario is a text file with one statement per line. The header statements are \
       `app NAME`, `size SIZE`, and `term colors=... theme=...`. The input statements are \
-      `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, and `bytes "..."`. \
+      `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
+      event to the described node SEL selects. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
       "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect cost \
@@ -371,7 +372,7 @@ struct ReplayCommand: HarnessCommand {
       cost, which are the same on any terminal; the bytes a frame wrote are not \
       compared. A step that differs is a `replay` failure (exit 1) that shows both. Keys, \
       pastes, resizes, and the terminal's focus changes replay; a trace that holds any \
-      other event (a mouse event, a terminal reply), or that is not a trace, is a usage \
+      other event (a mouse event, a described event, a terminal reply), or that is not a trace, is a usage \
       error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
       "scenarios": [REPORT]}, whose observation holds the final screen.
       """)

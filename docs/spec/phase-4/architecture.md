@@ -39,24 +39,10 @@ Each pass is synchronous and pure-ish over the tree:
 
 This split is the transparency story: correctness lives in simple full passes plus the buffer diff; cleverness is opt-in later and always observable via diagnostics.
 
-## Phase 4 implementation order and component landing map
+## Where the description is read
 
-The catalog owns component contracts; this map records the order in which their integration lands. Rows 8–17 are the phases of [plan 032](../../plans/omp2-reference-gallery-and-phase-4-redesign.md), run in sequence with an owner review after each; a step starts from a `ready` catalog doc, or finishes the doc first.
+On a described surface the same three layers and the first two passes run unchanged: every step runs update and then layout over the whole tree. In place of present, the walk of [the kind layer](the-kind-layer.md#slots) reads each described node's description, the render pass draws only the opaque cells nodes into rows at the surface's width, and the `TesseraTern` emitter sends the described tree through swift-tern-sdk. Input from a described surface enters as a wire event that the emitter turns into a described event for one node, the same event a kind's key and pointer handlers produce in cells, so both surfaces change app state through the kind's one event path.
 
-| Step      | Lands                                                                                                                                                                          | Contract                   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| Slice 1   | `View`, `ViewGraph`, reconciliation, `Text`, immutable local diagnostics snapshot (implemented)                                                                                | Slice 1                    |
-| Slice 2   | `Layout`, stacks, `Divider`, static controlled SplitView pane geometry, static ScrollView viewport (implemented)                                                               | Slice 2                    |
-| Phase 2.5 | `Flex`, final min/ideal/max SplitView negotiation (implemented)                                                                                                                | Phase 2.5                  |
-| 8         | Demo runner and headless driver; demos for the landed primitives                                                                                                               | Testing posture            |
-| 9         | Style environment, roles, and tones; `Text + Text` styled runs; wrapping and truncation; borders, `Box`, `background`, `overlay`, and the focus border; `ScrollIndicator`      | Slice 3                    |
-| 10        | Focus identity, traversal, and routing; focus appearance and focus scopes; `KeyLegend`                                                                                         | Slice 4                    |
-| 11        | Hit testing, click-to-focus, and pointer capture; hover and motion requirements; text selection or its deferral                                                                | Slice 5                    |
-| 12        | Interactive `ScrollView`: keyboard, wheel, boundary bubbling, and reveal on focus change                                                                                       | Slices 4 and 5             |
-| 13        | `Button`, `Toggle`, `Picker`, `MultiPicker`, `Stepper`, and `TextField` on a shared text editing core                                                                          | Slices 4, 5, and 7         |
-| 14        | `Flow` and `ViewThatFits`; `List` and `Section`; `Outline`; `Grid` and `Table`                                                                                                 | Slices 6 and 7             |
-| 15        | Interactive `SplitView`: divider keyboard and pointer resizing, focus style                                                                                                    | Slices 4 and 5             |
-| 16        | Motion clock and tick requirement; `ProgressView`, `Callout`, `LabeledContent`, `Label`, `Badge`, `ContentUnavailableView`; `TabView`, `Form`, `Markdown`, `CodeView`, `Image` | Motion views               |
-| 17        | Intro app; catalog graduation to DocC; performance, platform, and quality checks                                                                                               | Phase 4 definition of done |
+## Implementation order
 
-Three dependencies cut across the order. Form, the description layouts of Picker and MultiPicker, and ProgressView's label placement choose between arrangements with [`ViewThatFits`](../../design/primitives/view-that-fits.md), which lands in step 14.1 although Picker is scheduled earlier, in step 13.2. Markdown needs the `Text + Text` styled runs of step 9.1. List and Table reuse the ScrollIndicator geometry of step 9.4 and the interactive ScrollView of Phase 12.
+The catalog and the kind pages own each kind's contract; the [kind layer plan](../../plans/kind-layer.md) owns the order in which they land, as milestones that each end in a demo page. Each milestone brings the substrate its kinds need, under the rule in [Prerequisites and scheduling](prerequisites-and-scheduling.md).

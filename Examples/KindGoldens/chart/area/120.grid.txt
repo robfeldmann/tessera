@@ -1,0 +1,6 @@
+── chars ──
+┌╌ chart ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

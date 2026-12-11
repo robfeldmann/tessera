@@ -47,6 +47,9 @@ public enum ControlSequence: Equatable, Sendable {
   /// Enable or disable focus event reports using DEC private mode 1004.
   case enableFocusTracking(Bool)
 
+  /// Enable or disable grapheme clustering using DEC private mode 2027.
+  case enableGraphemeClustering(Bool)
+
   /// Enable or disable automatic line wrap using DEC private mode 7.
   case enableLineWrap(Bool)
 
@@ -174,6 +177,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -267,6 +271,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -323,6 +328,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -424,6 +430,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -467,6 +474,10 @@ public enum ControlSequence: Equatable, Sendable {
     case .enableFocusTracking(let isEnabled):
       // DEC private mode 1004: focus event reports, `CSI ? 1004 h/l`.
       ANSIByteEncoding.appendCSI(isEnabled ? "?1004h" : "?1004l", into: &buffer)
+
+    case .enableGraphemeClustering(let isEnabled):
+      // DEC private mode 2027: grapheme clustering, `CSI ? 2027 h/l`.
+      ANSIByteEncoding.appendCSI(isEnabled ? "?2027h" : "?2027l", into: &buffer)
 
     case .enableMouseTracking(let granularity):
       switch granularity {
@@ -565,6 +576,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -655,6 +667,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,
@@ -713,6 +726,7 @@ public enum ControlSequence: Equatable, Sendable {
       .enableBracketedPaste,
       .enableColorSchemeNotifications,
       .enableFocusTracking,
+      .enableGraphemeClustering,
       .enableLineWrap,
       .enableMouseTracking,
       .enterAltScreen,

@@ -1,7 +1,7 @@
 ---
 name: design-catalog
-description: Work with the Tessera design catalog in docs/design/ -- component design docs for view-layer primitives and widgets. Use when creating, extending, reviewing, or promoting a component design (wireframes, interaction tables, state models), when triaging docs/design/inbox.md, or when migrating an implemented component's design into DocC.
-version: 0.2.0
+description: Work with the Tessera design catalog in docs/design/ -- component design docs for view kinds, view-layer primitives, and widgets, the design guide, and the kind table. Use when creating, extending, reviewing, or promoting a component design (wireframes, interaction tables, state models), when asking which kinds are still drawn as boxes, when triaging docs/design/inbox.md, or when migrating an implemented component's design into DocC.
+version: 0.3.0
 ---
 
 # Design catalog
@@ -22,6 +22,23 @@ The catalog in `docs/design/` (hub `docs/design.md`) holds per-component design 
 - Set frontmatter `status: sketch`. Statuses and promotion gates: `docs/design.md#status-ladder`. Never skip a gate silently.
 - Cite prior art with concrete paths (local ratatui checkout first: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/`).
 - Add the component to the index table in `docs/design.md#index`.
+- A view kind has its page in `docs/design/kinds/<wire>.md`, with the frontmatter of `docs/.iwe/schemas/kind-page.yaml` (`kind: view`, `wire`, `swift`, `page`, `group`, `milestone`, `cells`, `described`); it is not in the index table, because `docs/design/kinds.md` lists it. After changing a kind page's frontmatter, re-render the table with `python3 scripts/kinds.py`; `python3 scripts/kinds.py --check` fails while `docs/design/kinds.md` is stale.
+- Before composing a screen from kinds, read `docs/design/guide.md`; `docs/design/tokens.md` holds the roles.
+
+## Which kinds are still boxes
+
+A kind's `cells` is `fallback` while it has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real. Ask the workspace, from `docs/`:
+
+```fish
+iwe find --filter 'cells: fallback' --limit 0 -f keys          # every kind still a box
+iwe find --filter 'cells: fallback, milestone: 2' -f keys      # those one milestone builds
+iwe find --filter 'cells: stand-in' --limit 0 -f keys          # recorded stand-ins
+iwe find --filter 'described: false, cells: drawn' -f keys     # drawn but not yet described
+iwe find --filter 'kind: view, status: wireframed' -f keys     # pages with wireframes, before the owner approves them
+iwe find --filter 'cells: fallback, milestone: 2' --project wire,swift -f yaml
+```
+
+`-f keys` prints one page key per line; `--project` names the frontmatter fields to print. The counts by milestone and by `cells` are the head of `docs/design/kinds.md`.
 
 ## Wireframes
 

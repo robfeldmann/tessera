@@ -957,6 +957,16 @@ def utmctl(*args: str, check: bool = True, capture: bool = True):
     return run([UTMCTL, *args], check=check, capture=capture)
 
 
+def utm_answers() -> bool:
+    """Whether UTM.app answers `utmctl list`. The call is given ten seconds, because it
+    never returns while UTM waits at a dialog, such as the one macOS shows before an app
+    from the Internet first opens."""
+    try:
+        return run([UTMCTL, "list"], check=False, capture=True, timeout=10).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def utm_ensure_running() -> None:
     """Launch or activate UTM.app, then hand focus back to the caller's app.
 
@@ -972,9 +982,14 @@ def utm_ensure_running() -> None:
     front = frontmost_bundle_id()
     run(["open", "-a", str(UTM_APP)])
     deadline = time.monotonic() + 30
-    while utmctl("list", check=False).returncode != 0:
+    while not utm_answers():
         if time.monotonic() > deadline:
-            raise VMError("UTM.app did not answer `utmctl list` within 30 s")
+            raise VMError(
+                "UTM.app did not answer `utmctl list` within 30 s: at the Mac, answer "
+                "any dialog UTM shows (macOS asks once before an app from the Internet "
+                "first opens); from an SSH session, which macOS denies Apple Events, "
+                "start the guest from a terminal in the desktop session"
+            )
         time.sleep(0.5)
     if front and front != UTM_BUNDLE_ID:
         run(["open", "-b", front], check=False)

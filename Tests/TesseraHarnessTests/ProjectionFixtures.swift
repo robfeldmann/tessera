@@ -65,6 +65,33 @@ final class LayersApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app's own view whose type name starts with an acronym.
+private struct URLBar: View {
+  var body: some View {
+    Text("url")
+  }
+}
+
+/// Described views, an app's own view and layout, and a divider, for the roles, labels, and
+/// props.
+final class RolesApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 1) {
+        Text("Save")
+        Spacer(minLength: 2)
+      }
+      Divider()
+      URLBar().padding(1)
+      Overlap {
+        Text("grid")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Text with a style of its own: bold red, then underlined on a blue background.
 final class StyledApp: Application {
   var body: some View {
@@ -101,9 +128,6 @@ private struct Stable: Equatable, View {
 }
 
 /// An app whose steps sometimes change nothing: `+` counts and every other key is ignored.
-///
-/// The body returns its root explicitly: a view builder would wrap it in a tuple view, which
-/// is not equatable and so is dirty after every update.
 final class SteadyApp: Application {
   private var count = 0
 
@@ -181,13 +205,44 @@ final class ListOverlapApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A layout that places its first child and drops every other one: it measures them all, as
+/// a stack that runs out of room does, and places none.
+private struct KeepsFirst: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let sizes = subviews.map { $0.sizeThatFits(proposal) }
+    return sizes.first ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(at: bounds.origin, proposal: proposal)
+  }
+}
+
+/// Two dropped children, a column of text and a padded text, beside the one that is kept.
+final class DroppedApp: Application {
+  var body: some View {
+    KeepsFirst {
+      Text("kept")
+      VStack(alignment: .leading, spacing: 0) {
+        Text("dropped column")
+        Text("with two rows")
+      }
+      Text("dropped").padding(1)
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 enum ProjectionFixtures {
   /// The apps the projection, check, and trace tests run, each at one registered name.
   @MainActor
   static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
+    registry.register("dropped", viewports: [.desktop]) { DroppedApp() }
     registry.register("overlap", viewports: [.desktop]) { OverlapApp() }
     registry.register("overflow", viewports: [.desktop]) { OverflowApp() }
+    registry.register("roles", viewports: [.desktop]) { RolesApp() }
     registry.register("layers", viewports: [.desktop]) { LayersApp() }
     registry.register("styled", viewports: [.desktop]) { StyledApp() }
     registry.register("wide", viewports: [.desktop]) { WideApp() }
@@ -196,6 +251,7 @@ enum ProjectionFixtures {
     registry.register("list-layers", viewports: [.desktop]) { ListLayersApp() }
     registry.register("list-overlap", viewports: [.desktop]) { ListOverlapApp() }
     registry.register("shadowed-list", viewports: [.desktop]) { ShadowedListApp() }
+    registry.register("shadowed-zstack", viewports: [.desktop]) { ShadowedZStackApp() }
     return registry
   }
 }

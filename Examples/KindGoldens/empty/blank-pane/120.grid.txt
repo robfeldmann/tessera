@@ -1,0 +1,10 @@
+── chars ──
+┌╌ empty · Could not load releases ╌┐
+╎┌╌ button ╌┐                       ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
+╎┌╌ button ╌┐                       ╎
+╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

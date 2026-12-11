@@ -8,21 +8,30 @@ enum Tokenizer {
     var message: String
   }
 
+  /// One token and whether any part of it was quoted, so a statement that reads a value can
+  /// tell the text `"3"` from the number `3`.
+  struct Word: Equatable {
+    var text: String
+    var isQuoted: Bool
+  }
+
   /// The escapes a double-quoted string accepts, for the error that names them.
   static let escapes = #"\n \t \" \\ \xHH"#
 
-  static func tokens(in line: String) throws -> [String] {
-    var tokens: [String] = []
+  static func words(in line: String) throws -> [Word] {
+    var tokens: [Word] = []
     var current = ""
     var inToken = false
+    var isQuoted = false
     var iterator = line.makeIterator()
     var pending = iterator.next()
 
     func flush() {
       if inToken {
-        tokens.append(current)
+        tokens.append(Word(text: current, isQuoted: isQuoted))
         current = ""
         inToken = false
+        isQuoted = false
       }
     }
 
@@ -35,6 +44,7 @@ enum Tokenizer {
         pending = nil
       case "\"":
         inToken = true
+        isQuoted = true
         var closed = false
         while let next = pending {
           pending = iterator.next()
@@ -79,6 +89,7 @@ enum Tokenizer {
         guard closed else { throw Failure(message: "unterminated double quote") }
       case "'":
         inToken = true
+        isQuoted = true
         var closed = false
         while let next = pending {
           pending = iterator.next()

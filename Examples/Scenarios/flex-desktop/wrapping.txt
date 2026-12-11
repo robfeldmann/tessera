@@ -1,0 +1,10 @@
+Flex: wrapping
+────────────────────────────────────────────────────────────────────────────────
+wrap, max: 30 20 25 10 40
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA BBBBBBBBBBBBBBBBBBBB CCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDDDDDDD EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+fill(1) length(12) fill(2) max(6) min(8)
+FFFFFFFFFF         GGGGGGGGGGGG HHHHHHHHHH                IIIIII JJJ
+────────────────────────────────────────────────────────────────────────────────
+spacing 1
+s spacing   n page   q quit

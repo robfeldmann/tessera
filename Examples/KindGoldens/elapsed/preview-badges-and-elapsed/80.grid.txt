@@ -1,0 +1,6 @@
+── chars ──
+┌╌ elapsed ╌┐  ┌╌ elapsed ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

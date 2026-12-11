@@ -1,0 +1,8 @@
+── chars ──
+┌╌ questions ╌┐
+╎┌╌ input ╌┐  ╎
+╎└╌╌╌╌╌╌╌╌╌┘  ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

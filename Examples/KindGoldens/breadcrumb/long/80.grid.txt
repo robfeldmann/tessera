@@ -1,0 +1,6 @@
+── chars ──
+┌╌ breadcrumb ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

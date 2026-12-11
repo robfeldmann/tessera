@@ -1,0 +1,6 @@
+── chars ──
+┌╌ effort ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

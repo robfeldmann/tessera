@@ -49,6 +49,8 @@ description: 'State model: bring your own'
   3. **`NodeState`.** Position and interaction in flight (a cursor, a scroll position no binding owns, a caret, a pressed or open flag, an uncommitted draft) is `NodeState`. Losing it loses position or unfinished input, never committed data; anything whose loss would lose data is a `Binding`.
   4. **Graph-owned.** Focus, hover, the clock, and environment values belong to the graph. A view reads them through the environment or derives them during layout or render, and never mirrors them into `NodeState`.
 
+- **A described surface keeps the same model.** Bring-your-own state is the protocol's model too: a described surface sends events, never state to keep, and a kind's `receive` is the one place that writes them through the app-owned `Binding` or closure; in cells its key and pointer handlers only translate input into described events and pass them to that same `receive` ([one event path](the-kind-layer.md#one-event-path)). Scroll position and motion change hands with the surface: on a described surface the surface holds scroll position and runs motion itself, and in cells they are `NodeState` (or a `Binding`) and the clock the app or the runtime supplies.
+
 - **Re-render is externally driven.** The app mutates its state, then calls `graph.update()` (directly, or via the Phase 5 runtime). Integration recipes that belong in DocC, not in the core API:
 
   - `@Observable`: wrap `update()` in `withObservationTracking`, re-arm on change.

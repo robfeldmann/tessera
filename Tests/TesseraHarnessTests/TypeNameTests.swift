@@ -1,7 +1,13 @@
 import CustomDump
+import TesseraLayout
 import Testing
 
 @testable import TesseraHarness
+
+extension Spacer {
+  /// An app's own type nested in an extension of a library type.
+  struct ZStack {}
+}
 
 struct TypeNameTests {
   @Test
@@ -22,6 +28,24 @@ struct TypeNameTests {
 
     #expect(TypeName.short(reflected) == "_FrameLayout")
     #expect(!TypeName.short(reflected).contains("$"))
+  }
+
+  @Test
+  func `a module is the one that declares the type`() {
+    let reflected = [
+      "TesseraLayout.VStack<TesseraCore.TupleView<(TesseraCore.Text, Int)>>",
+      "TesseraLayout.(unknown context at $104f0c1a8)._FrameLayout",
+      "MyApp.Outer<Int>.Inner<String>",
+      "(extension in MyApp):TesseraLayout.Outer<Swift.Int>.ZStack",
+    ]
+
+    expectNoDifference(
+      reflected.map(TypeName.module),
+      ["TesseraLayout", "TesseraLayout", "MyApp", "MyApp"]
+    )
+    #expect(TypeName.short(reflected[3]) == "ZStack")
+    let nested = String(reflecting: Spacer.ZStack.self)
+    #expect(TypeName.module(nested) == "TesseraHarnessTests")
   }
 
   @Test

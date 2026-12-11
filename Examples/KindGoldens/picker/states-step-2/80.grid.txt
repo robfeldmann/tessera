@@ -1,0 +1,6 @@
+── chars ──
+┌╌ picker · Services ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

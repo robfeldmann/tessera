@@ -19,6 +19,7 @@ struct ChecksTests {
     parent: String? = nil,
     children: [String] = [],
     type: String = "Text",
+    module: String = "TesseraLayout",
     layout: String? = nil,
     list: Bool = false,
     frame: Rect4,
@@ -31,12 +32,13 @@ struct ChecksTests {
   ) -> Projection.Node {
     Projection.Node(
       path: path, parent: parent, children: children, depth: 0, paintOrder: 0, type: type,
-      layout: layout, isList: list,
+      module: module, layout: layout, isList: list,
       proposal: proposal.map { Projection.Proposal(width: $0.width, height: $0.height) },
       measured: measured.map { Projection.Extent(columns: $0.columns, rows: $0.rows) },
       frame: box(frame), clip: box(clip ?? frame), needsLayout: dirty.layout,
       needsRender: dirty.render, environmentOverrides: [], handlerKinds: [],
-      requirements: requirements, text: text)
+      requirements: requirements, text: text,
+      role: Projection.Node.derivedRole(type: type))
   }
 
   private func projection(
@@ -145,7 +147,7 @@ struct ChecksTests {
         node("root/box", parent: "root", frame: (0, 0, 0, 0), clip: (0, 0, 0, 0)),
         node(
           "root/scroll", parent: "root", children: ["root/scroll/text"],
-          type: "ScrollView",
+          type: "ScrollView", module: "TesseraWidgets",
           frame: (0, 0, 10, 2)),
         node(
           "root/scroll/text", parent: "root/scroll", frame: (0, 0, 10, 30),
@@ -153,6 +155,21 @@ struct ChecksTests {
       ]))
 
     #expect(found.isEmpty)
+  }
+
+  @Test
+  func `a leaf clipped under an app's own type named ScrollView is clipped content`() {
+    let found = run(
+      .frameInsideClip,
+      projection([
+        node(
+          "root", children: ["root/text"], type: "ScrollView", module: "Notes",
+          frame: (0, 0, 10, 2)),
+        node(
+          "root/text", parent: "root", frame: (0, 0, 10, 30), clip: (0, 0, 10, 2)),
+      ]))
+
+    #expect(found.map(\.node) == ["root/text"])
   }
 
   // MARK: measured-within-proposal
@@ -248,6 +265,28 @@ struct ChecksTests {
       ]))
 
     #expect(found.isEmpty)
+  }
+
+  @Test
+  func `an app's own type or layout named ZStack is held to disjoint children`() {
+    func found(type: String, module: String, layout: String? = nil) -> [String] {
+      run(
+        .siblingsDisjoint,
+        projection([
+          node(
+            "root", children: ["root/a", "root/b"], type: type, module: module,
+            layout: layout, frame: (0, 0, 6, 1)),
+          node("root/a", parent: "root", frame: (0, 0, 6, 1)),
+          node("root/b", parent: "root", frame: (0, 0, 2, 1)),
+        ])
+      ).map(\.node)
+    }
+
+    #expect(found(type: "ZStack", module: "Notes") == ["root/b"])
+    #expect(
+      found(type: "_LayoutContainer", module: "TesseraLayout", layout: "ZStack") == [
+        "root/b"
+      ])
   }
 
   @Test

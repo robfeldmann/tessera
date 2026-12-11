@@ -66,6 +66,22 @@
           ),
           "ghostty_terminal_set kitty image storage limit"
         )
+        // Grapheme clustering (DEC mode 2027) is off in a new terminal. It is on here, as
+        // the reset default too, so a ZWJ sequence, a regional-indicator pair, and a
+        // variation-selector-16 sequence take the cells their width says, and a full reset
+        // keeps it.
+        var graphemeClustering = GhosttyTerminalModeConfig(
+          mode: ghostty_mode_new(2_027, false),
+          value: true
+        )
+        try check(
+          ghostty_terminal_set(
+            terminal,
+            GHOSTTY_TERMINAL_OPT_MODE_DEFAULT,
+            &graphemeClustering
+          ),
+          "ghostty_terminal_set grapheme clustering default"
+        )
       } catch {
         ghostty_terminal_free(terminal)
         throw error

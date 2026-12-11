@@ -127,10 +127,10 @@ def index_page(theme: Theme) -> str:
     parts = [
         "<h1>Component gallery</h1>",
         f"<p>{len(docs)} catalog components and {total} wireframes, read from the "
-        "<code>wireframe</code> fences of <code>docs/design/primitives</code> and "
-        "<code>docs/design/widgets</code>. Each wireframe sits beside empty Current and "
-        "Previous slots for the renders <code>tessera</code> will write to "
-        "<code>.build/tessera/</code>.</p>",
+        "<code>wireframe</code> fences of <code>docs/design/kinds</code>, "
+        "<code>docs/design/primitives</code> and <code>docs/design/widgets</code>. Each "
+        "wireframe sits beside empty Current and Previous slots for the renders "
+        "<code>tessera</code> will write to <code>.build/tessera/</code>.</p>",
         theme_picker(theme),
     ]
     for folder, title in catalog.GROUPS:
@@ -320,18 +320,18 @@ ROLE_ROWS = (
 
 # Catalog wireframes drawn on every theme: (doc slug, heading prefix, why it is here).
 SAMPLES = (
-    ("button", "Intents and emphasis", "filled, tinted and plain over three intents"),
-    ("button", "States fixture", "focus, hover, press and disabled"),
+    ("kind-button", "Intents and emphasis", "filled, tinted and plain over three intents"),
+    ("kind-button", "States fixture", "focus, hover, press and disabled"),
     ("badge", "Anatomy", "solid tones"),
     ("callout", "Mobile", "tone roles and the header badge"),
-    ("outline", "Anatomy", "selection fill and the selection bar"),
-    ("table", "Striped", "surface stripes"),
+    ("kind-tree", "Anatomy", "selection fill and the selection bar"),
+    ("kind-table", "Striped", "surface stripes"),
     ("key-legend", "Keycaps", "keycaps on the surface fill"),
-    ("picker", "Icons only at 40 columns", "segmented control"),
-    ("tab-view", "Anatomy", "focus chip"),
-    ("code-view", "Syntax highlighting", "syntax roles"),
+    ("kind-picker", "Icons only at 40 columns", "segmented control"),
+    ("kind-tabs", "Anatomy", "focus chip"),
+    ("kind-code", "Syntax highlighting", "syntax roles"),
     ("box", "Self focus", "focus border"),
-    ("progress-view", "Determinate", "bar fill and track"),
+    ("kind-progress", "Determinate", "bar fill and track"),
 )
 
 # The bar draws in `accent` while the widget is focused and `secondary` when inactive; the

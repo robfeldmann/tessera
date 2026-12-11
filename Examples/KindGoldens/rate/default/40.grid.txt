@@ -1,0 +1,10 @@
+── chars ──
+┌╌ rate ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ rate ╌┐
+└╌╌╌╌╌╌╌╌┘
+┌╌ rate ╌┐
+└╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

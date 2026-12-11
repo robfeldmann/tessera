@@ -8,11 +8,11 @@ This document is the canonical status, roadmap, and documentation-boundary refer
 
 Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The baseline toolchain is Swift 6.3.3 (`.swift-version`; Xcode 26.6 on macOS), which every lane must pass; Swift 6.4 (Xcode 27) is a second supported lane. Current continuous testing covers only these environments:
 
-| Platform | Tested configuration                                                                     | Toolchains                     | Architecture       |
-| -------- | ---------------------------------------------------------------------------------------- | ------------------------------ | ------------------ |
-| macOS    | 26.6 (CI and project macOS VM); 27.2 (project macOS VM), 27 (CI)                         | Xcode 26.6; Xcode 27.2         | Apple silicon      |
-| Linux    | Ubuntu 24.04 (CI and project Linux VM)                                                   | Swift 6.3.3; Swift 6.4.1       | x86_64 (CI), ARM64 |
-| Windows  | Windows 11 25H2 (CI); Windows 11 ARM64 UTM guest (local, 651 tests passed on 2026-10-22) | Swift 6.3.3 (`.swift-version`) | x86_64 (CI), ARM64 |
+| Platform | Tested configuration                                                                      | Toolchains                     | Architecture       |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------------------ | ------------------ |
+| macOS    | 26.6 (CI and project macOS VM); 27.2 (project macOS VM), 27 (CI)                          | Xcode 26.6; Xcode 27.2         | Apple silicon      |
+| Linux    | Ubuntu 24.04 (CI and project Linux VM)                                                    | Swift 6.3.3; Swift 6.4.1       | x86_64 (CI), ARM64 |
+| Windows  | Windows 11 25H2 (CI); Windows 11 ARM64 UTM guest (local, 1322 tests passed on 2026-12-08) | Swift 6.3.3 (`.swift-version`) | x86_64 (CI), ARM64 |
 
 Continuous integration runs the full test suite on all three platforms with Ghostty-backed output snapshot coverage (via `libghostty-vt`), including Windows. `libghostty-vt` comes from a prebuilt artifact bundle that Tessera publishes per Ghostty pin, so neither Tessera's builds nor an app that depends on Tessera by version need Zig; a CI job checks that by-version path on all three platforms. The Xcode 27 leg runs on GitHub's `xcode-27` preview image and is not yet a required check.
 
@@ -45,32 +45,27 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
-- Controls: `Button`, `Toggle`, `Picker`, `Stepper`, and `TextField`.
-- Collections and layout: `List`, `Section`, `Outline`, `Grid`, `Table`, flow layout, `ViewThatFits`, and interactive `SplitView`.
-- Status and content: `ProgressView`, `Callout`, `LabeledContent`, `Label`, `Badge`, `TabView`, `Form`, Markdown, a code view, `Image`, and `ContentUnavailableView`, with a small animation path for spinners and elapsed time.
+- Controls: the kinds `Button`, `Switch`, `Picker`, `Select`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
+- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping, `Grid`, and `ViewThatFits` layouts that kinds use and no kind of their own.
+- Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
-The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
+`Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
 
 ## Roadmap
 
-The active milestone is the Phase 4 view layer. Each step lands its components with tests, a demo, and a scenario, and the [developer tools](architecture/developer-tooling.md) grow alongside them:
+The active milestone is the Phase 4 view layer, built as a kind library: one view for each kind of the Tern Surface Protocol's inventory, drawn in cells and, through an optional product, sent to a surface that draws the kinds itself ([the kind layer](spec/phase-4/the-kind-layer.md)). Each milestone ends in a demo page, lands its kinds with their states, goldens, and scenarios, and grows the [developer tools](architecture/developer-tooling.md) alongside them:
 
 1. Core view graph, reconciliation, and `Text` — **done**.
 2. Layout, stacks, static `SplitView`, and `ScrollView` — **done**.
 3. Flex sizing and final `SplitView` negotiation — **done**.
-4. Component designs revised against a reference TUI — _in progress_.
-5. The demo harness, scenarios, checks, and the `tessera` CLI — _planned_.
-6. Styling and decoration — _planned_.
-7. Focus, key routing, and `KeyLegend` — _planned_.
-8. Mouse, hit testing, and hover — _planned_.
-9. Interactive `ScrollView` — _planned_.
-10. Flow layout and `ViewThatFits` — _planned_.
-11. Controls — _planned_.
-12. Collections — _planned_.
-13. Interactive `SplitView` — _planned_.
-14. The remaining 1.0 views — _planned_.
-15. Live inspection — _planned_.
-16. The intro demo app — _planned_.
+4. The demo harness, scenarios, checks, and the `tessera` CLI — **done**.
+5. Every kind on screen: the description, the event path, the emitter, and the elements app — _in progress_.
+6. A status page: styles and tones, wrapping, borders, and fitting by priority — _planned_.
+7. A dashboard you drive: focus, key routing, mouse, and column sizing — _planned_.
+8. A settings form: text editing and a layer above the page — _planned_.
+9. A live log: interactive scrolling, the split's divider, and the clock — _planned_.
+10. A conversation: documents, images, and the work kinds — _planned_.
+11. The intro app on both surfaces, with live inspection — _planned_.
 
 After the view layer (spec Phase 5, "Runtime + polish") the work turns to:
 

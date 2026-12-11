@@ -501,6 +501,7 @@ func `active detection marks protocols probing before support`() {
     TerminalCapabilities(
       bracketedPaste: .probing,
       focusEvents: .probing,
+      graphemeClustering: .probing,
       mouseTracking: .probing,
       kittyGraphics: .probing,
       kittyKeyboard: .probing,
@@ -555,6 +556,27 @@ func `DECRQM evidence aggregates direct and mouse capabilities deterministically
   )
 }
 
+@Test(
+  arguments: [
+    (PrivateModeState.notRecognized, CapabilityStatus.unsupported),
+    (.permanentlyReset, .unsupported),
+    (.permanentlySet, .supported),
+    (.reset, .supported),
+    (.set, .supported),
+  ]
+)
+func `DECRQM evidence for grapheme clustering maps to its capability`(
+  state: PrivateModeState,
+  expected: CapabilityStatus
+) {
+  var capabilities = TerminalCapabilities()
+  expectNoDifference(capabilities.graphemeClustering, .unknown)
+
+  capabilities.recordPrivateModeStatus(PrivateModeStatus(mode: 2_027, state: state))
+
+  expectNoDifference(capabilities.graphemeClustering, expected)
+}
+
 @Test
 func `DECRQM normal tracking evidence is explicitly excluded`() {
   var capabilities = TerminalCapabilities()
@@ -594,6 +616,16 @@ func `only active detection requests color scheme notifications`() {
     !TerminalApplicationConfiguration(modes: [.rawMode, .altScreen]).modes
       .contains(.colorSchemeNotifications)
   )
+}
+
+@Test
+func `an application does not list grapheme clustering among its modes`() {
+  let configuration = TerminalApplicationConfiguration(
+    modes: [.graphemeClustering, .rawMode]
+  )
+
+  expectNoDifference(configuration.modes, [.rawMode])
+  #expect(!configuration.resolve(environment: [:]).modes.contains(.graphemeClustering))
 }
 
 @Test

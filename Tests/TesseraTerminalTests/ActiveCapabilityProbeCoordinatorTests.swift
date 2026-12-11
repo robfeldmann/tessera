@@ -7,13 +7,13 @@ import Testing
 
 @testable import TesseraTerminal
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `probe coordinator runs graphics after unsupported keyboard evidence`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
   let imageID = KittyImageID(rawValue: 41)
-  let modes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026]
+  let modes = TerminalSession.privateModeProbeModes
 
   let evidence = try await coordinator.reconcile(
     privateModes: modes,
@@ -67,7 +67,7 @@ func `probe coordinator runs graphics after unsupported keyboard evidence`() asy
   expectNoDifference(evidence.privateModes, expectedModes)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DA1 alone ends the DECRQM round without waiting for the timeout`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
@@ -117,7 +117,7 @@ func `DA1 alone ends the DECRQM round without waiting for the timeout`() async t
   expectNoDifference(evidence.privateModes, [:])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DA1 ends the DECRQM round with only the replies received so far`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let modes = [2_004, 1_004]
@@ -143,7 +143,7 @@ func `DA1 ends the DECRQM round with only the replies received so far`() async t
   expectNoDifference(evidence.privateModes, [2_004: .set])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `DECRQM timeout retires the later rounds and resolves unknown evidence`()
   async throws
 {
@@ -172,7 +172,7 @@ func `DECRQM timeout retires the later rounds and resolves unknown evidence`()
   expectNoDifference(cachedEvidence, evidence)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `keyboard timeout skips graphics probe and resolves partial evidence`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -206,7 +206,7 @@ func `keyboard timeout skips graphics probe and resolves partial evidence`() asy
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `late DA1 after keyboard timeout is ignored`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let recorder = ProbeEmissionRecorder()
@@ -240,7 +240,7 @@ func `late DA1 after keyboard timeout is ignored`() async throws {
   #expect(!emissions.contains(kittyGraphicsProbeBytes(imageID)))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `input closure resumes a probe and rejects an overlapping generation`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -280,7 +280,7 @@ func `input closure resumes a probe and rejects an overlapping generation`() asy
   expectNoDifference(emissionCount, 2)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed emit returns the probe generation to idle so a later reconcile retries`()
   async throws
 {
@@ -330,7 +330,7 @@ func `failed emit returns the probe generation to idle so a later reconcile retr
   expectNoDifference(cachedAfterRetry, evidence)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `cancelled probe discards partial evidence and a later reconcile retries`()
   async throws
 {
@@ -392,7 +392,7 @@ func `cancelled probe discards partial evidence and a later reconcile retries`()
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled generation's DA1 does not end the retry's DECRQM round`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let (sleepStarted, sleepStartedSignal) = AsyncStream<Void>.makeStream()
@@ -426,7 +426,7 @@ func `a cancelled generation's DA1 does not end the retry's DECRQM round`() asyn
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed emit's DA1 does not end the retry's DECRQM round`() async throws {
   struct EmitFailure: Error, Equatable {}
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -452,7 +452,7 @@ func `a failed emit's DA1 does not end the retry's DECRQM round`() async throws 
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled color round's DA1 does not end the retry's DECRQM round`() async throws
 {
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -489,7 +489,7 @@ func `a cancelled color round's DA1 does not end the retry's DECRQM round`() asy
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a failed color write's DA1 does not end the retry's DECRQM round`() async throws {
   struct EmitFailure: Error, Equatable {}
   let coordinator = ActiveCapabilityProbeCoordinator()
@@ -517,7 +517,7 @@ func `a failed color write's DA1 does not end the retry's DECRQM round`() async 
   )
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a timed-out round's late DA1 does not end the color round`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   let sleepCalls = SleepCallCounter()
@@ -561,7 +561,7 @@ func `a timed-out round's late DA1 does not end the color round`() async throws 
   expectNoDifference(evidence, ActiveCapabilityProbeEvidence())
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a cancelled color re-run's DA1 does not end the next re-run`() async throws {
   let coordinator = ActiveCapabilityProbeCoordinator()
   try await resolveGenerationWithNothingInFlight(coordinator)
@@ -587,7 +587,7 @@ func `a cancelled color re-run's DA1 does not end the next re-run`() async throw
   try await expectColorRerunOutlastsEarlierDA1(coordinator)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `a timed-out color round's late DA1 does not end the theme-change re-run`()
   async throws
 {
@@ -610,7 +610,7 @@ func `a timed-out color round's late DA1 does not end the theme-change re-run`()
   try await expectColorRerunOutlastsEarlierDA1(coordinator)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `semantic DECRQM events update live evidence without changing effective modes`()
   async throws
 {
@@ -629,7 +629,7 @@ func `semantic DECRQM events update live evidence without changing effective mod
   expectNoDifference(enabledModes, [])
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `failed runtime apply publishes possible state without committing request`()
   async throws
 {
@@ -655,7 +655,7 @@ func `failed runtime apply publishes possible state without committing request`(
   try await lifecycle.exit()
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `active reconciliation preserves events and enables Kitty`() async throws {
   let device = ResponsiveProbeTerminalDevice(keyboardSupported: true)
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -688,7 +688,130 @@ func `active reconciliation preserves events and enables Kitty`() async throws {
   #expect(flushes.contains(kittyKeyboardPopBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
+func `a terminal reporting grapheme clustering off has it enabled and restored`()
+  async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: 2)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { session in
+    expectNoDifference(session.capabilities.graphemeClustering, .supported)
+    try await session.draw { frame in
+      frame.write("\u{1F469}\u{200D}\u{1F4BB}X", at: TerminalPosition(column: 0, row: 0))
+    }
+  }
+
+  let flushes = await device.flushes
+  let frames = flushes.map { String(validating: $0, as: UTF8.self) ?? "" }
+  #expect(frames.contains { $0.contains("\u{1F469}\u{200D}\u{1F4BB}X") })
+  expectNoDifference(flushes.filter { $0 == graphemeClusteringEnableBytes }.count, 1)
+  expectNoDifference(flushes.filter { $0 == graphemeClusteringDisableBytes }.count, 1)
+  let enable = try #require(flushes.firstIndex(of: graphemeClusteringEnableBytes))
+  let disable = try #require(flushes.firstIndex(of: graphemeClusteringDisableBytes))
+  #expect(enable < disable)
+}
+
+@Test(.timeLimit(.minutes(1)), arguments: [(1, false), (3, false), (2, true)])
+func
+  `grapheme clustering is in the exit bytes and the installed teardown only when enabled`(
+    reply: Int,
+    restores: Bool
+  ) async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: reply)
+  let registry = RecordingCleanupRegistry()
+  let io = PlatformIO(
+    terminalDevice: await device.terminalDevice,
+    cleanupRegistry: registry.client
+  )
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { _ in }
+
+  let flushes = await device.flushes
+  let teardowns = await registry.teardowns
+  #expect(!teardowns.isEmpty)
+  #expect(flushes.contains(graphemeClusteringDisableBytes) == restores)
+  #expect(
+    teardowns.contains { $0.containsSubsequence(graphemeClusteringDisableBytes) }
+      == restores
+  )
+}
+
+@Test(.timeLimit(.minutes(1)))
+func `a terminal that did not answer the clustering query gets frames repaired`()
+  async throws
+{
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: nil)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .milliseconds(200),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { session in
+    try await session.draw { frame in
+      frame.write("\u{1F469}\u{200D}\u{1F4BB}X", at: TerminalPosition(column: 0, row: 0))
+    }
+  }
+
+  let frame = try #require(
+    await device.flushes.first { $0.containsSubsequence(Array("\u{200D}".utf8)) }
+  )
+  #expect(frame.containsSubsequence(Array("\u{1B}[1;3H".utf8)))
+}
+
+@Test(.timeLimit(.minutes(1)), arguments: [1, 3, 0, 4, nil])
+func `a terminal that clusters on its own or never has grapheme clustering left alone`(
+  reply: Int?
+) async throws {
+  let device = ResponsiveProbeTerminalDevice(
+    keyboardSupported: false, graphemeClusteringReply: reply)
+  let io = PlatformIO(terminalDevice: await device.terminalDevice)
+  let configuration = TerminalApplicationConfiguration(
+    activeProbeTimeout: .seconds(1),
+    capabilityDetection: .active,
+    keyboardProtocol: .legacyOnly
+  )
+
+  try await TerminalSession.withApplicationTerminal(
+    configuration: configuration,
+    io: io,
+    environment: [:]
+  ) { _ in }
+
+  let flushes = await device.flushes
+  #expect(!flushes.contains(graphemeClusteringEnableBytes))
+  #expect(!flushes.contains(graphemeClusteringDisableBytes))
+}
+
+@Test(.timeLimit(.minutes(1)))
 func `DA1 before keyboard response leaves conditional Kitty disabled`() async throws {
   let device = ResponsiveProbeTerminalDevice(keyboardSupported: false)
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -714,7 +837,7 @@ func `DA1 before keyboard response leaves conditional Kitty disabled`() async th
   #expect(!flushes.contains(kittyKeyboardPopBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `required Kitty policy wins when active evidence remains unknown`() async throws {
   let device = InMemoryTerminalDevice()
   let io = PlatformIO(terminalDevice: await device.terminalDevice)
@@ -739,7 +862,7 @@ func `required Kitty policy wins when active evidence remains unknown`() async t
   #expect(flushes.contains(kittyKeyboardPopBytes))
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `colour query bytes are encoded exactly`() {
   expectNoDifference(
     ActiveCapabilityProbeCoordinator.colorQueryBytes(scope: .all),
@@ -858,7 +981,7 @@ func `colour re-run during the generation waits for the generation's own color r
   expectNoDifference(count, 5)
 }
 
-@Test
+@Test(.timeLimit(.minutes(1)))
 func `colour re-run does nothing without a resolved generation or after close`()
   async throws
 {
@@ -1063,9 +1186,13 @@ private actor ProbeEmissionRecorder {
   }
 }
 
+private let graphemeClusteringEnableBytes = Array("\u{1B}[?2027h".utf8)
+private let graphemeClusteringDisableBytes = Array("\u{1B}[?2027l".utf8)
+
 private actor ResponsiveProbeTerminalDevice {
   private let inputContinuation: AsyncStream<[UInt8]>.Continuation
   private let inputStream: AsyncStream<[UInt8]>
+  private let graphemeClusteringReply: Int?
   private let keyboardSupported: Bool
 
   private(set) var flushes: [[UInt8]] = []
@@ -1074,15 +1201,19 @@ private actor ResponsiveProbeTerminalDevice {
     let inputStream = inputStream
     return TerminalDevice(
       bytes: { inputStream },
+      cleanupState: recordableCleanupState(),
       size: { TerminalSize(columns: 4, rows: 2) },
       write: { try await self.write($0) }
     )
   }
 
-  init(keyboardSupported: Bool) {
+  /// A device that answers every mode query with `set`, except grapheme clustering, which
+  /// it answers with `graphemeClusteringReply`, or not at all when that is `nil`.
+  init(keyboardSupported: Bool, graphemeClusteringReply: Int? = 1) {
     let stream = AsyncStream<[UInt8]>.makeStream()
     self.inputContinuation = stream.continuation
     self.inputStream = stream.stream
+    self.graphemeClusteringReply = graphemeClusteringReply
     self.keyboardSupported = keyboardSupported
   }
 
@@ -1093,7 +1224,10 @@ private actor ResponsiveProbeTerminalDevice {
     if bytes == privateModeProbeBytes(activePrivateModeProbeModes) {
       var response = Array("x".utf8)
       for mode in activePrivateModeProbeModes {
-        response.append(contentsOf: "\u{1B}[?\(mode);1$y".utf8)
+        let reply = mode == 2_027 ? graphemeClusteringReply : 1
+        if let reply {
+          response.append(contentsOf: "\u{1B}[?\(mode);\(reply)$y".utf8)
+        }
       }
       response.append(contentsOf: "\u{1B}[?1;2c".utf8)
       inputContinuation.yield(response)
@@ -1110,6 +1244,23 @@ private actor ResponsiveProbeTerminalDevice {
     }
 
     return bytes.count
+  }
+}
+
+/// Records the teardown bytes of every registration installed through it.
+private actor RecordingCleanupRegistry {
+  private(set) var teardowns: [[UInt8]] = []
+
+  nonisolated var client: CleanupRegistryClient {
+    CleanupRegistryClient(
+      installHandlers: {},
+      install: { registration in await self.record(registration.teardownBytes) },
+      clear: {}
+    )
+  }
+
+  private func record(_ bytes: [UInt8]) {
+    teardowns.append(bytes)
   }
 }
 
@@ -1144,7 +1295,7 @@ private func makeProbeSession(_ device: InMemoryTerminalDevice) async -> Termina
   return session
 }
 
-private let activePrivateModeProbeModes = [2_004, 1_004, 1_002, 1_003, 1_006, 2_026]
+private let activePrivateModeProbeModes = TerminalSession.privateModeProbeModes
 private let kittyKeyboardProbeBytes = Array("\u{1B}[?u\u{1B}[c".utf8)
 
 /// One color round, spelled out: `OSC 10 ; ? ST`, `OSC 11 ; ? ST`, `OSC 4 ; n ; ? ST` for

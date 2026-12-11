@@ -7,11 +7,11 @@ description: 'Slice 3: Styling, text wrapping, and decoration'
 
 ## What this slice proves
 
-The Lip Gloss-flavored ergonomics: styled text, borders, backgrounds, overlays — as modifier chains that lower to ordinary wrapper nodes with zero new machinery. Plan 032 Phase 9 delivers this slice: the style environment, roles, tones, and styled runs (step 9.1), wrapping and truncation (9.2), borders, `Box`, `background`, `overlay`, and the focus border (9.3), and `ScrollIndicator` (9.4).
+The Lip Gloss-flavored ergonomics: styled text, borders, backgrounds, overlays — as modifier chains that lower to ordinary wrapper nodes with zero new machinery. This slice delivers the style environment, roles, tones, and styled runs; wrapping and truncation; borders, `Box`, `background`, `overlay`, and the focus border; and `ScrollIndicator`.
 
 ## Catalog text boundary decisions
 
-`Text` normalizes each `\r\n` sequence to one source newline at its public initializer; a lone `\r` remains literal source text. Slice 3 exposes `TruncationMode.tail` (the default), `.head`, `.middle`, and `.clip`; every marker replaces only whole extended grapheme clusters. Plan 032 step 9.1 lands styled runs (`Text + Text`, measured once as one leaf), which Markdown needs. [Text](../../design/primitives/text.md#styled-runs) defines them; step 9.1 settles only that doc's open questions, the `+` spelling and inline icon runs. Localized interpolation and formatted values are out of Phase 4 1.0 and require a separate post-1.0 text-composition proposal; `Text` stays an immutable value and never becomes a mutable document model.
+`Text` normalizes each `\r\n` sequence to one source newline at its public initializer; a lone `\r` remains literal source text. Slice 3 exposes `TruncationMode.tail` (the default), `.head`, `.middle`, and `.clip`; every marker replaces only whole extended grapheme clusters. This slice lands styled runs as `TextSpan` runs, measured once as one leaf, which Markdown needs. [Text](../../design/primitives/text.md#styled-runs) defines them; this slice settles only that doc's open question of inline icon runs. Localized interpolation and formatted values are out of Phase 4 1.0 and require a separate post-1.0 text-composition proposal; `Text` stays an immutable value and never becomes a mutable document model.
 
 ## Style chains and inheritance
 
@@ -107,7 +107,7 @@ extension Box where Title == EmptyView {
 
 `.link(URL)` (OSC 8, Phase 3 Slice 5) joins the chain here if that slice has landed — it is an environment-merged `Style` attribute like any other.
 
-The focus border is a border style, not a new mechanism: the rules of [Border](../../design/primitives/border.md#focus-border) switch a focused view's ring to the heavy set in the `focus` role, and the nearest bordered ancestor of the focused view tints its ring at normal weight. Plan 032 step 9.3 lands the style; focus-appearance hosts apply it once focus exists (step 10.2).
+The focus border is a border style, not a new mechanism: the rules of [Border](../../design/primitives/border.md#focus-border) switch a focused view's ring to the heavy set in the `focus` role, and the nearest bordered ancestor of the focused view tints its ring at normal weight. This slice lands the style; focus-appearance hosts apply it once focus exists (Slice 4).
 
 ## `ScrollIndicator`
 
@@ -131,7 +131,7 @@ extension View {
 }
 ```
 
-Under `.reserved` the parent reserves the trailing column or bottom row. Under `.border` it reserves nothing: the ring of the nearest bordered [`Box`](../../design/primitives/box.md) is the track, and Box paints the thumb cells after its descendants, as it paints delegated focus, because no view writes outside its own region. Without a bordered Box ancestor, `.border` falls back to `.reserved`. Plan 032 step 9.4 settles the channel that carries the parent's resolved indicator geometry up to that Box, without giving the indicator any input ([ScrollIndicator](../../design/primitives/scroll-indicator.md#decisions)).
+Under `.reserved` the parent reserves the trailing column or bottom row. Under `.border` it reserves nothing: the ring of the nearest bordered [`Box`](../../design/primitives/box.md) is the track, and Box paints the thumb cells after its descendants, as it paints delegated focus, because no view writes outside its own region. Without a bordered Box ancestor, `.border` falls back to `.reserved`. This slice settles the channel that carries the parent's resolved indicator geometry up to that Box, without giving the indicator any input ([ScrollIndicator](../../design/primitives/scroll-indicator.md#decisions)).
 
 ## Tests
 

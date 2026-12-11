@@ -43,6 +43,7 @@ The example shows the pairing, not a public construction path: ``ModeLifecycle``
 - ``ModeLifecycle/Mode/cursorStyle(_:)`` applies a session-owned `CursorStyle`.
 - ``ModeLifecycle/Mode/bracketedPaste`` requests bracketed-paste reports.
 - ``ModeLifecycle/Mode/focusEvents`` requests focus reports.
+- ``ModeLifecycle/Mode/graphemeClustering`` asks the terminal to draw a multi-code-point grapheme in the cells its width says. A terminal session asks for it itself, only of a terminal that reports it off, so a session configuration leaves it out of an explicit mode set.
 - ``ModeLifecycle/Mode/mouseTracking(_:)`` requests `MouseTracking` reports.
 - ``ModeLifecycle/Mode/kittyKeyboard`` requests the Kitty keyboard protocol.
 - ``ModeLifecycle/Mode/colorSchemeNotifications`` requests color-scheme change notifications, which a session acquires with raw mode and the alternate screen when active capability detection asks the terminal for its colors.

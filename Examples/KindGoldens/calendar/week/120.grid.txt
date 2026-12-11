@@ -1,0 +1,12 @@
+── chars ──
+┌╌ calendarView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ calendarView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ calendarView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

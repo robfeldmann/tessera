@@ -1,0 +1,15 @@
+── chars ──
+┌╌ trace · Fixing the manifest ╌┐
+╎┌╌ code ╌┐                     ╎
+╎└╌╌╌╌╌╌╌╌┘                     ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ trace ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ trace · Compared two fixes ╌╌╌╌╌╌╌╌╌┐
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+╎╎The frozen install fails because th…╎╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

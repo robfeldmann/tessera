@@ -1,0 +1,92 @@
+extension KindLowering {
+  /// The kinds of the reference's `motion` page, by role.
+  package static let motionPage: [String: Self] = [
+    "chart": Self(
+      kind: "chart",
+      props: [
+        "caption": .prop("caption"),
+        "cols": .prop("cols"),
+        "data": .chartData,
+        "labels": .prop("labels"),
+        "last": .prop("last", fields: ["show": "<show>", "text": "<spans>"]),
+        "marks": .prop("marks"),
+        "max": .prop("max"),
+        "min": .prop("min"),
+        "rows": .prop("rows"),
+        "size": .prop("size"),
+        "summary": .prop("summary"),
+        "tips": .prop("tips"),
+        "token": .prop("token"),
+        "total": .prop("total"),
+        "unit": .prop("unit"),
+      ]
+    ),
+    "effort": Self(
+      kind: "effort",
+      props: [
+        "level": .prop("level")
+      ]
+    ),
+    "elapsed": Self(
+      kind: "elapsed",
+      props: [
+        "age": .prop("age"),
+        "format": .prop("format"),
+        "stopped": .prop("stopped"),
+      ]
+    ),
+    "meter": Self(
+      kind: "meter",
+      props: [
+        "label": .prop("label"),
+        "marks": .prop("marks"),
+        "parts": .prop("parts"),
+        "size": .prop("size"),
+        "steps": .prop("steps"),
+        "style": .prop("style"),
+        "thresholds": .prop("thresholds"),
+        "total": .prop("total"),
+        "value": .prop("value"),
+      ]
+    ),
+    "progressView": Self(
+      kind: "progress",
+      props: [
+        "label": .prop("label"),
+        "value": .prop("value"),
+      ]
+    ),
+    "rate": Self(
+      kind: "rate",
+      props: [
+        "unit": .prop("unit"),
+        "value": .prop("value"),
+      ]
+    ),
+    "shimmer": Self(
+      kind: "shimmer",
+      props: [
+        "mode": .prop("mode"),
+        "palette": .prop("palette"),
+        "text": .textOrSpans,
+      ]
+    ),
+    "skeleton": Self(
+      kind: "skeleton",
+      props: [
+        "lines": .prop("lines"),
+        "rows": .prop("rows"),
+        "shape": .prop("shape"),
+        "tiles": .prop("tiles"),
+        "variant": .prop("variant"),
+      ]
+    ),
+    "spinner": Self(
+      kind: "spinner",
+      props: [
+        "label": .prop("label"),
+        "style": .prop("style"),
+      ]
+    ),
+  ]
+}

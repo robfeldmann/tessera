@@ -1,0 +1,55 @@
+$schema: https://document-schema.org/draft/2026-06/schema
+description:
+  The page of one view kind, the unit docs/design/kinds.md is rendered from. It is also a
+  design page, so the design schema applies to it as well.
+maxDepth: 5
+frontmatter:
+  type: object
+  required: [kind, status, wire, swift, page, group, milestone, cells, described, props]
+  properties:
+    kind: { const: view }
+    status:
+      enum: [sketch, wireframed, specified, ready, implemented]
+      description:
+        The status ladder in docs/design.md; a kind page reaches ready on the owner's
+        approval of its wireframes.
+    wire:
+      type: string
+      pattern: "^[a-z]+$"
+      description:
+        The kind's name in the TSP reference, which is also the page's file name.
+    swift:
+      type: string
+      pattern: "^[A-Z][A-Za-z]*$"
+      description: The Swift type that draws the kind.
+    page:
+      enum: [Layout, Text, Data, Lists, Motion, Input, Chrome, Work, El]
+      description:
+        The page of the TSP reference's element index that lists the kind; for `doc` and
+        `shell`, which the index does not list, the page of their sibling kinds.
+    group:
+      type: string
+      pattern: "^[a-z]+(-[a-z]+)*$"
+      description: The group of kinds that are drawn and reviewed together.
+    milestone:
+      type: integer
+      minimum: 1
+      maximum: 5
+      description: The milestone of the kind layer plan that builds the kind.
+    cells:
+      enum: [fallback, stand-in, drawn]
+      description:
+        fallback is a kind with no drawing of its own, stand-in is a labelled box recorded
+        as the kind's drawing, and drawn is a real drawing in cells.
+    described:
+      type: boolean
+      description: Whether the kind gives a description to the emitter.
+    props:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        pattern: "^[A-Za-z]+$"
+      description:
+        The reference's props for the kind, sorted. A test fails when one has no row in
+        the kind's table and is not left out there.

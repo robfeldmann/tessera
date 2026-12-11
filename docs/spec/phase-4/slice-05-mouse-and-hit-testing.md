@@ -5,7 +5,7 @@ description: 'Slice 5: Mouse and hit testing'
 
 # Slice 5: Mouse and hit testing
 
-Requires Phase 3 Slice 3 (SGR mouse events). Plan 032 Phase 11 delivers this slice: hit testing, click-to-focus, and pointer capture (step 11.1), hover and motion requirements (11.2), and the text selection decision (11.3). Each component's pointer path lands with the component: ScrollView in Phase 12, the controls in Phase 13, Table and List row hover in Phase 14, and SplitView in Phase 15.
+Requires Phase 3 Slice 3 (SGR mouse events). This slice delivers hit testing, click-to-focus, and pointer capture; hover and motion requirements; and the text selection decision. Each component's pointer path lands with the component.
 
 - Layout already records absolute frames; hit testing is deepest-first search of nodes containing the point, respecting clip rects and ZStack order (topmost first), skipping `.allowsHitTesting(false)` subtrees.
 
@@ -33,19 +33,19 @@ Requires Phase 3 Slice 3 (SGR mouse events). Plan 032 Phase 11 delivers this sli
 
 - Pointer capture: the node that receives a primary-button press keeps receiving the drag that follows until release or cancellation, even outside its frame or clip.
 
-- Presence of any mouse handler (`.onTap` or `.onMouse`) sets `terminalRequirements.wantsMouse`; presence of any `onHover` handler (or a widget that requests motion directly) sets `terminalRequirements.wantsMouseMotion`. Table and List request motion tracking for their default row hover while they are live in the graph ([terminal requirements](slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); `.rowHover(.disabled)`, a placeholder spelling that [Table](../../design/widgets/table.md) and [List](../../design/widgets/list.md) settle, removes both the hover fill and the request. The session maps these onto Phase 3's `MouseTracking`: `wantsMouseMotion` → `.mouseTracking(.anyEvent)`; `wantsMouse` alone → `.mouseTracking(.buttonEvents)`; neither → mouse tracking disabled. This extends the existing dynamic-disable behavior below to two escalating tiers instead of one on/off switch.
+- Presence of any mouse handler (`.onTap` or `.onMouse`) sets `terminalRequirements.wantsMouse`; presence of any `onHover` handler (or a widget that requests motion directly) sets `terminalRequirements.wantsMouseMotion`. Table and List request motion tracking for their default row hover while they are live in the graph ([terminal requirements](slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); `.rowHover(.disabled)`, a placeholder spelling that [Table](../../design/kinds/table.md) and [List](../../design/kinds/list.md) settle, removes both the hover fill and the request. The session maps these onto Phase 3's `MouseTracking`: `wantsMouseMotion` → `.mouseTracking(.anyEvent)`; `wantsMouse` alone → `.mouseTracking(.buttonEvents)`; neither → mouse tracking disabled. This extends the existing dynamic-disable behavior below to two escalating tiers instead of one on/off switch.
 
 - Hover state clears on `focusLost` and whenever motion tracking disables — terminals give no mouse-leave signal, so a stuck "hovered" view is otherwise unavoidable once the pointer or focus moves away without a trailing event to notice.
 
-- Text selection: plan 032 step 11.3 records here either the application-owned selection and copy contract ([Text selection](../../design/primitives/text-selection.md)) or its explicit deferral.
+- Text selection: this page records either the application-owned selection and copy contract ([Text selection](../../design/primitives/text-selection.md)) or its explicit deferral.
 
 - Tests: hit-test tables over constructed layouts (overlapping ZStack children, clipped overflow, disabled subtrees); scroll-event routing; click-to-focus; pointer capture through release and cancellation; hover enter/exit tables over constructed `.move` position sequences; `wantsMouse`/`wantsMouseMotion` escalation and de-escalation as handlers and row-hovering collections are added and removed.
 
 ## Pointer cutover for controls, fields, panes, and viewports
 
-Control clicks activate the focused responder through the same controlled binding/action path as keyboard activation (plan 032 Phase 13). [`TextField`](../../design/widgets/text-field.md) gains the click-to-caret substrate: hit testing maps the visible grapheme-cell position to its ephemeral caret state without capturing the bound text. The [`SplitView`](../../design/widgets/split-view.md) divider gains pointer drag in plan 032 Phase 15; the drag holds pointer capture and writes the controlled pane state through Phase 2.5's final negotiation.
+Control clicks activate the focused responder through the same controlled binding/action path as keyboard activation. [`TextField`](../../design/kinds/input.md) gains the click-to-caret substrate: hit testing maps the visible grapheme-cell position to its ephemeral caret state without capturing the bound text. The [`SplitView`](../../design/kinds/split.md) divider gains pointer drag; the drag holds pointer capture and writes the controlled pane state through Phase 2.5's final negotiation.
 
-[`ScrollView`](../../design/widgets/scroll-view.md) gains pointer input in plan 032 Phase 12. Wheel events first attempt to change the clamped local offset; when the requested movement reaches a boundary, the viewport returns `.ignored` so the event bubbles to an eligible ancestor. This makes nested viewport boundaries explicit rather than silently swallowing motion. Its indicators stay output-only in 1.0: clicks and drags on them return `.ignored`.
+[`ScrollView`](../../design/kinds/scroll.md) gains pointer input. Wheel events first attempt to change the clamped local offset; when the requested movement reaches a boundary, the viewport returns `.ignored` so the event bubbles to an eligible ancestor. This makes nested viewport boundaries explicit rather than silently swallowing motion. Its indicators stay output-only in 1.0: clicks and drags on them return `.ignored`.
 
 ## Definition of done for slice 5
 

@@ -74,6 +74,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// The module-free, generic-free type name: `Text`, `VStack`, `_LayoutContainer`.
     var type: String
 
+    /// The module that declares the type, such as `TesseraLayout` or an app's own module, so
+    /// a rule that exempts one of the library's containers does not exempt an app's own type
+    /// of the same name.
+    var module: String
+
     /// For a `_LayoutContainer` (`frame`, `padding`, an app's own `Layout`), the short name of
     /// its algorithm; absent for every other node.
     var layout: String?
@@ -97,6 +102,24 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// cells it owns, where a cell belongs to the last leaf in paint order that covers it, so
     /// text that another node paints over is not its text. Absent when it owns no text.
     var text: String?
+
+    /// What the node is: a described view's role (`row`, `rule`), or for a leaf or an app's
+    /// own view one derived from its `type` (`text` for `Text`, `urlBar` for `URLBar`), and
+    /// for an app's own `Layout` from its `layout` (`myGrid`). Absent for the library's
+    /// structural nodes: view lists, slots, modifiers, identity wrappers, `frame`, and
+    /// `padding`.
+    var role: String?
+
+    /// The name a person reads for the node: a described view's label, or for a `Text` the
+    /// text it shows. Absent otherwise, so glyphs a view draws, such as a divider's line, are
+    /// never a label.
+    var label: String?
+
+    // swiftlint:disable discouraged_optional_collection
+    /// A described view's props, each value written as text: `cells(1)`, `name(top)`,
+    /// `"a string"`. Absent for a view that is not described.
+    var props: [String: String]?
+    // swiftlint:enable discouraged_optional_collection
 
     var isLeaf: Bool {
       children.isEmpty
@@ -184,6 +207,10 @@ package struct Projection: Encodable, Equatable, Sendable {
       Node(node, depth: depths[index], paintOrder: orders[index])
     }
     ScreenText(grid: grid).attribute(to: &nodes)
+    for (index, node) in diagnostics.nodes.enumerated()
+    where node.viewDescription == nil && TypeName.isText(node.viewType) {
+      nodes[index].label = nodes[index].text
+    }
     self.init(
       pass: pass,
       nodes: nodes,
@@ -253,6 +280,7 @@ extension Projection.Node {
     self.depth = depth
     self.paintOrder = paintOrder
     type = TypeName.short(node.viewType)
+    module = TypeName.module(node.viewType)
     layout = TypeName.layout(of: node.viewType)
     isList = TypeName.isViewList(node.viewType)
     proposal = node.proposal.map {
@@ -269,6 +297,29 @@ extension Projection.Node {
     handlerKinds = node.handlerKinds
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
+    role =
+      node.viewDescription?.role
+      ?? (node.isStructural ? nil : Self.derivedRole(type: layout ?? type))
+    label = node.viewDescription?.label
+    props = node.viewDescription.map { DescriptionText.props($0.props) }
+  }
+
+  /// The role of a view that is not described: its short type name, or for an app's own
+  /// `Layout` the layout's, with leading underscores dropped and its first word lowercased.
+  /// A leading acronym is one word, and its last capital starts the next word only before a
+  /// lowercase letter that is not a plural `s`: `Text` is `text`, `URLBar` is `urlBar`,
+  /// `HTTP2Client` is `http2Client`, and `IDs` is `ids`.
+  static func derivedRole(type: String) -> String {
+    let name = type.drop { $0 == "_" }
+    let capitals = name.prefix(while: \.isUppercase)
+    let rest = name[capitals.endIndex...]
+    let isPlural =
+      rest.first == "s" && rest.dropFirst().first.map { !$0.isLowercase } ?? true
+    let startsWord = rest.first?.isLowercase == true && !isPlural
+    let lowered =
+      capitals.count > 1 && startsWord
+      ? name[..<name.index(before: capitals.endIndex)] : capitals
+    return lowered.lowercased() + name[lowered.endIndex...]
   }
 }
 

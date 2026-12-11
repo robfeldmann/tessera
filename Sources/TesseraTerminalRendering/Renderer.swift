@@ -52,6 +52,7 @@ package struct Renderer {
     colorCapability: ColorCapability,
     underlineRendering: UnderlineRenderingPolicy = .extended,
     renderHyperlinks: Bool = true,
+    terminalClustersGraphemes: Bool = true,
     into bytes: inout [UInt8]
   ) {
     if wrapInSynchronizedOutput {
@@ -76,6 +77,7 @@ package struct Renderer {
         colorCapability: colorCapability,
         underlineRendering: underlineRendering,
         renderHyperlinks: renderHyperlinks,
+        terminalClustersGraphemes: terminalClustersGraphemes,
         into: &bytes
       )
     }
@@ -104,15 +106,24 @@ package struct Renderer {
     colorCapability: ColorCapability,
     underlineRendering: UnderlineRenderingPolicy,
     renderHyperlinks: Bool,
+    terminalClustersGraphemes: Bool,
     into bytes: inout [UInt8]
   ) {
-    for column in run.columns {
-      let cell = buffer[run.row, column]
+    let columnCount = buffer.size.columns
+    var column = run.columns.lowerBound
+    var end = run.columns.upperBound
+    while column < end {
+      let current = column
+      column += 1
+      let cell = buffer[run.row, current]
       guard cell.content != .continuation else {
         continue
       }
+      if current >= run.columns.upperBound, cell.diffPolicy == .opaque || cell.isRaw {
+        break
+      }
 
-      let position = TerminalPosition(column: column, row: run.row)
+      let position = TerminalPosition(column: current, row: run.row)
       if believedCursorPosition != position {
         ControlSequence.cursorPosition(position).encode(into: &bytes)
         believedCursorPosition = position
@@ -129,8 +140,44 @@ package struct Renderer {
       )
       currentStyle = cell.style
       currentHyperlink = hyperlink
-      encodeContent(cell.content, into: &bytes)
-      believedCursorPosition = TerminalPosition(column: column + cell.width, row: run.row)
+
+      switch cell.content {
+      case .blank:
+        ControlSequence.text(" ").encode(into: &bytes)
+        believedCursorPosition = TerminalPosition(column: current + 1, row: run.row)
+      case .continuation:
+        break
+      case .raw(let payload):
+        ControlSequence.raw(payload).encode(into: &bytes)
+        believedCursorPosition = TerminalPosition(
+          column: current + cell.width, row: run.row)
+      case .grapheme(let grapheme):
+        let text = terminalText(for: grapheme)
+        if terminalClustersGraphemes || text.unicodeScalars.count < 2 {
+          ControlSequence.text(text).encode(into: &bytes)
+          believedCursorPosition = TerminalPosition(
+            column: current + cell.width, row: run.row)
+          continue
+        }
+        // A terminal that does not cluster advances by the width of each code point, not of
+        // the grapheme. A grapheme that would carry it past the right margin is drawn as
+        // blanks, so the row neither wraps nor scrolls the screen. Any other is drawn over
+        // blanks of its own cells, in case its first code point is narrower than the cells
+        // the width table gives it, and the cells to its right that its code points can
+        // reach are redrawn from the buffer whether they changed or not.
+        let advance = unclusteredAdvance(of: text)
+        let blanks = ControlSequence.text(String(repeating: " ", count: cell.width))
+        blanks.encode(into: &bytes)
+        if current + advance > columnCount {
+          believedCursorPosition = TerminalPosition(
+            column: current + cell.width, row: run.row)
+          continue
+        }
+        ControlSequence.cursorPosition(position).encode(into: &bytes)
+        ControlSequence.text(text).encode(into: &bytes)
+        believedCursorPosition = nil
+        end = max(end, min(current + max(advance, cell.width), columnCount))
+      }
     }
   }
 
@@ -152,24 +199,28 @@ package struct Renderer {
     currentHyperlink = nil
   }
 
-  private func encodeContent(_ content: Cell.Content, into bytes: inout [UInt8]) {
-    switch content {
-    case .blank:
-      ControlSequence.text(" ").encode(into: &bytes)
-    case .continuation:
-      break
-    case .grapheme(let grapheme):
-      ControlSequence.text(terminalText(for: grapheme)).encode(into: &bytes)
-    case .raw(let payload):
-      ControlSequence.raw(payload).encode(into: &bytes)
-    }
-  }
-
   private func terminalText(for grapheme: String) -> String {
     guard grapheme.unicodeScalars.count > 1 else {
       return grapheme
     }
 
     return grapheme.precomposedStringWithCanonicalMapping
+  }
+}
+
+/// The cells a terminal that does not cluster advances while drawing one grapheme: each
+/// code point moves the cursor by its own width.
+private func unclusteredAdvance(of text: String) -> Int {
+  text.unicodeScalars.reduce(0) { total, scalar in
+    total + terminalCellWidth(of: String(scalar))
+  }
+}
+
+extension Cell {
+  fileprivate var isRaw: Bool {
+    if case .raw = content {
+      return true
+    }
+    return false
   }
 }

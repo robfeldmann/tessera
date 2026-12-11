@@ -125,6 +125,27 @@ let SystemPackage: Target.Dependency = .product(
   package: "swift-system"
 )
 
+// MARK: Tern
+
+// swift-tern-sdk at one tag: a recording and the emitter read one `TernWire`, so the pin
+// moves by hand.
+package.dependencies.append(
+  .package(
+    url: "https://github.com/robfeldmann/swift-tern-sdk",
+    exact: "0.5.1"
+  )
+)
+
+let TernCore: Target.Dependency = .product(
+  name: "TernCore",
+  package: "swift-tern-sdk"
+)
+
+let TernWire: Target.Dependency = .product(
+  name: "TernWire",
+  package: "swift-tern-sdk"
+)
+
 // MARK: - 🚛 Forward Module Declarations
 
 let CGhosttyVT: Target.Dependency = .byName(name: "CGhosttyVT")
@@ -154,10 +175,13 @@ let TesseraTerminalSnapshotSupport: Target.Dependency = .byName(
 let TesseraTerminalTestSupport: Target.Dependency = .byName(
   name: "TesseraTerminalTestSupport"
 )
+let TesseraTern: Target.Dependency = .byName(name: "TesseraTern")
 let TesseraTestSupport: Target.Dependency = .byName(name: "TesseraTestSupport")
 let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
 
 let AllTesseraTargetNames: Set<String> = [
+  "KindCatalogueStates",
+  "ReplayBenchDecoding",
   "Tessera",
   "TesseraCore",
   "TesseraHarness",
@@ -173,6 +197,7 @@ let AllTesseraTargetNames: Set<String> = [
   "TesseraTerminalRendering",
   "TesseraTerminalSnapshotSupport",
   "TesseraTerminalTestSupport",
+  "TesseraTern",
   "TesseraTestSupport",
   "TesseraWidgets",
 ]
@@ -600,6 +625,63 @@ package.targets.append(
   )
 )
 
+// MARK: TesseraTern
+
+package.products.append(.library(name: "TesseraTern", targets: ["TesseraTern"]))
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "TesseraTern",
+    dependencies: [
+      TernCore,
+      TernWire,
+      TesseraCore,
+      TesseraLayout,
+      TesseraRuntime,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
+      TesseraTerminalRendering,
+      TesseraWidgets,
+    ]
+  ),
+  // The catalogue's states, compiled from the examples' sources so the emitter's tests
+  // read every state without `Sources/` importing `Examples/`.
+  .target(
+    name: "KindCatalogueStates",
+    dependencies: [
+      Tessera
+    ],
+    path: "Examples/Sources/KindCatalogue"
+  ),
+  // The replay bench's reader and decoder, compiled from the examples' sources so the
+  // emitter's tests read what the emitter records through them.
+  .target(
+    name: "ReplayBenchDecoding",
+    dependencies: [
+      TernWire,
+      Tessera,
+    ],
+    path: "Examples/Sources/ReplayBench"
+  ),
+  .testTarget(
+    name: "TesseraTernTests",
+    dependencies: [
+      CustomDump,
+      .byName(name: "KindCatalogueStates"),
+      .byName(name: "ReplayBenchDecoding"),
+      TernCore,
+      TernWire,
+      Tessera,
+      TesseraCore,
+      TesseraRuntime,
+      TesseraTern,
+      TesseraWidgets,
+    ]
+  ),
+])
+
 // MARK: TesseraTestSupport
 package.products.append(
   .library(
@@ -635,9 +717,12 @@ package.targets.append(contentsOf: [
     dependencies: [
       InlineSnapshotTesting,
       TesseraCore,
+      TesseraHarness,
       TesseraLayout,
+      TesseraRuntime,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
+      TesseraTerminalInput,
       TesseraTestSupport,
       TesseraWidgets,
     ]

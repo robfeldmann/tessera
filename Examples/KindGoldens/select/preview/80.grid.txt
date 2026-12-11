@@ -1,0 +1,10 @@
+── chars ──
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+┌╌ select · Model ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ select ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

@@ -29,9 +29,9 @@ shot spacing-0
 # three and two spacing cells as 12, 12, and 11 extra with the odd cells to the earlier
 # children, so `E` starts at 14 and `F` at 28; the priority tier still gives the others one
 # cell each; the unflexed child and the `fill(1)` share 37 cells as 19 and 18 extra, so `K`
-# starts at 21.
+# starts at 21. `.start` keeps `•` and `◦` at the cross axis's leading edge.
 type "ns"
-expect text 0 "Flex: priority, defaults, cross axis"
+expect text 0 "Flex: priority, defaults, alignment"
 expect node type=Text text="E" frame 14,3,1x1
 expect node type=Text text="I" frame 4,5,1x1
 expect node type=Text text="K" frame 21,7,1x1
@@ -39,3 +39,24 @@ expect node type=Text text="•" frame 2,9,1x1
 expect node type=Text text="◦" frame 0,15,1x1
 check
 shot variants
+
+# The wrapping page at 40 columns, where every text is as wide as its allocation. The
+# capped bars take four lines: 30 alone, as 30 + 1 + 20 is 51; 20 alone; 25 + 1 + 10 is
+# 36; and the 40 fills the last line exactly. The mixed row breaks before the `max(6)`
+# child, which would make line 1 41 cells: line 1 shares its 6 spare cells 1:2 between
+# the fills, (0, 12) (13, 12) (26, 14), and on line 2 the `min` child takes all 25 spare
+# cells, (0, 6) (7, 33).
+type "n"
+expect text 0 "Flex: wrapping"
+expect node type=Flex nth=0 frame 0,3,40x4
+expect node type=_LayoutValueModifier nth=1 frame 0,4,20x1
+expect node type=_LayoutValueModifier nth=2 frame 0,5,25x1
+expect node type=_LayoutValueModifier nth=3 frame 26,5,10x1
+expect node type=_LayoutValueModifier nth=4 frame 0,6,40x1
+expect node type=Flex nth=1 frame 0,8,40x2
+expect node type=_LayoutValueModifier nth=6 frame 13,8,12x1
+expect node type=_LayoutValueModifier nth=7 frame 26,8,10x1
+expect node type=_LayoutValueModifier nth=8 frame 0,9,6x1
+expect node type=_LayoutValueModifier nth=9 frame 7,9,3x1
+shot wrapping
+check

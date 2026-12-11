@@ -1,0 +1,54 @@
+── chars ──
+elements · Data · page 3 of 9
+Layout Text [Data] Lists Motion Input Chrome Work El
+────────────────────────────────────────────────────────────────────────────────
+kv/default
+┌╌ kv ╌┐
+└╌╌╌╌╌╌┘
+┌╌ kv ╌┐
+└╌╌╌╌╌╌┘
+
+stats/default
+┌╌ stats ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ stats ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+stats/preview
+┌╌ stats ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+table/pods
+┌╌ table ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAA
+
+
+
+
+
+AAAAAAAAAAAAA
+
+
+
+
+
+AAAAAAAAAAAAA
+
+
+
+AAAAAAAAAA
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

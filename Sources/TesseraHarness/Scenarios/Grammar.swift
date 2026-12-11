@@ -31,7 +31,7 @@ package enum ScenarioGrammar {
 
   /// The statements a scenario may use, for the error that names the vocabulary.
   static let acceptedStatements =
-    "app, size, term, resize, key, type, paste, bytes, shot, tree, dump, check, "
+    "app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, "
     + "expect text, expect screen, expect node, expect cost"
 
   /// The refusal for a form that is named and not supported.

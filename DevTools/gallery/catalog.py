@@ -1,11 +1,11 @@
 """Reads the design catalog: one `Doc` per component doc, one `Wireframe` per
 ```` ```wireframe WxH[ id=NAME] ```` fence in document order.
 
-The catalog (`docs/design/primitives/*.md`, `docs/design/widgets/*.md`) is the only source of
-wireframes. A wireframe's identity is `(doc slug, key)`: `key` is the fence's `id` when it
-has one and its 0-based position among the doc's wireframe fences otherwise. A styled grid
-is a `text` fence that starts with `── chars ──`; it belongs to the nearest preceding
-wireframe and colours it when its chars equal the fence's rows. A grid whose fence opens
+The catalog (`docs/design/kinds/*.md`, `docs/design/primitives/*.md`,
+`docs/design/widgets/*.md`) is the only source of wireframes. A wireframe's identity is
+`(doc slug, key)`: `key` is the fence's `id` when it has one and its 0-based position among
+the doc's wireframe fences otherwise. A styled grid is a `text` fence that starts with
+`── chars ──`; it belongs to the nearest preceding wireframe and colours it when its chars equal the fence's rows. A grid whose fence opens
 with ```` ```text standalone ```` illustrates no wireframe and is listed in
 `Doc.standalone`. A wireframe's callouts are every `Callouts (WxH, 0-based):` text fence
 after it, up to the next wireframe fence.
@@ -27,7 +27,10 @@ from .colors import parse_spec, split_description
 
 REPO = Path(__file__).resolve().parents[2]
 DESIGN = REPO / "docs" / "design"
-GROUPS = (("primitives", "Primitives"), ("widgets", "Widgets"))
+GROUPS = (("kinds", "Kinds"), ("primitives", "Primitives"), ("widgets", "Widgets"))
+# A kind shares its file name with a primitive (`badge`, `overlay`, `text`), so a kind's slug
+# carries this prefix and every slug stays unique.
+KIND_SLUG_PREFIX = "kind-"
 
 FENCE = re.compile(r"^(`{3,}|~{3,})\s*(\S*)\s*(.*)$")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
@@ -214,7 +217,7 @@ def parse_doc(path: Path, group: str, group_title: str) -> Doc:
     title = ""
     heading = ""
     doc = Doc(
-        slug=path.stem,
+        slug=f"{KIND_SLUG_PREFIX}{path.stem}" if group == "kinds" else path.stem,
         group=group,
         group_title=group_title,
         title=path.stem,

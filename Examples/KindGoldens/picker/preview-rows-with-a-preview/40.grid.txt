@@ -1,0 +1,13 @@
+── chars ──
+┌╌ picker · Sessions ╌╌╌╌╌╌╌┐
+╎preview:                   ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+╎╎Fix the flaky upload test╎╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+.AAAAAAAA
+── legend ──
+.  default
+A  dim

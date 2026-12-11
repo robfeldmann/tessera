@@ -96,8 +96,8 @@ Baseline alignment is not part of Phase 4 or its alignment enums. It requires a 
 Deterministic integer distribution, written down so two implementations agree. For `HStack` with proposal `W` and children `c₁…cₙ` (VStack is the transpose):
 
 1. Subtract total spacing: `available = W - spacing × (n - 1)`.
-2. Probe flexibility: each child is measured at the proposal `(width: nil, height: h)` (ideal) and `(width: 0, height: h)` (minimum). Children whose ideal equals their minimum are **rigid**; others (and `Spacer`) are **flexible**.
-3. Group children by descending `layoutPriority`. Within each priority tier, measure rigid children at their ideal first and subtract; then offer each flexible child a fair share of the remainder: `share = remaining / flexibleLeft`, measured left-to-right (top-to-bottom for VStack), subtracting the child's actual chosen width each time. Integer division remainder cells go to the **earliest** flexible children, one extra cell each — this is the documented rounding rule.
+2. Probe flexibility: each child is measured at the proposal `(width: nil, height: h)` (ideal) and `(width: 0, height: h)` (minimum). Children whose ideal equals their minimum are **rigid**; others (and `Spacer`) are **flexible**. A flexible child's **flexibility** is its ideal minus its minimum; a `Spacer`'s is unbounded.
+3. Group children by descending `layoutPriority` and allocate one tier at a time, as SwiftUI does. A tier's space is what earlier tiers left, less the minimums of every child in a lower tier, so a higher tier never takes the cells a lower tier needs to reach its minimum: in `HStack { L; Spacer().layoutPriority(1); M; Spacer(); R }` the first `Spacer` takes what `L`, `M`, and `R` leave and they stay on screen. Within a tier, rigid children take their ideal first and subtract. The flexible children then go **least flexible first**, ties in child order. Each is offered `min(ceil(space / flexibleLeft), space - unmeasuredMinimum)`, never below 0: the space divided by the flexible children of the tier not yet measured, rounded up, but never so much that the tier's flexible children measured after it could not reach their minimums. The space falls by the child's actual chosen width, never below its minimum. A child that takes less than its offer leaves the rest to the children after it, so leaves of natural width 7 and 3 that can shrink to 0, offered 10, take 7 and 3. When every flexible child of the tier has been measured and space is left, it is offered again, in the same way and order, to the children that took their whole offer, each offered its width plus its share of what is left, until nothing is left or none takes its whole offer; so a child that fills any offer, after a bounded one that took less than its share, takes what that child left. Rounding the share up gives the integer division remainder cells to the **earliest measured** flexible children, one extra cell each — this is the documented rounding rule; among equally flexible children, such as two `Spacer`s, that is the earliest in child order. When the space is short of the tier's needs, rigid children still take their ideal and flexible children their minimum, and the overflow is clipped as below.
 4. `Spacer` consumes its share as empty space (min `minLength`).
 5. Place sequentially with spacing; cross-axis alignment per the stack's alignment.
 
@@ -109,11 +109,11 @@ If children overflow the proposal, trailing children clip — stacks never go ne
 
 ## Static controlled `SplitView` pane geometry
 
-The first [`SplitView`](../../design/widgets/split-view.md) is a static, controlled pane layout: the app supplies the pane state through bindings, and layout derives fixed pane frames from it. It establishes divider placement and clipping only; it has no keyboard or pointer manipulation yet. This intentionally narrow geometry foundation is replaced, not extended by parallel code paths, by Phase 2.5's multi-pane min/ideal/max negotiation.
+The first [`SplitView`](../../design/kinds/split.md) is a static, controlled pane layout: the app supplies the pane state through bindings, and layout derives fixed pane frames from it. It establishes divider placement and clipping only; it has no keyboard or pointer manipulation yet. This intentionally narrow geometry foundation is replaced, not extended by parallel code paths, by Phase 2.5's multi-pane min/ideal/max negotiation.
 
 ## `ScrollView` viewport foundation
 
-The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive in plan 032 Phase 12 under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
+The first [`ScrollView`](../../design/kinds/scroll.md) measures content at its ideal on each scrollable axis by proposing `nil` there, renders through a translated and clipped `RenderRegion`, and clamps a programmatic offset to content bounds on every layout. It shows static overflow only: it reserves no trailing or bottom edge unless that axis actually overflows. Keyboard, wheel, and pointer input with boundary bubbling arrive under the Slice 4 and Slice 5 contracts; this slice supplies their static controlled foundation.
 
 ## Invalidation semantics (graph-wide, defined here)
 
@@ -131,7 +131,7 @@ The first [`ScrollView`](../../design/widgets/scroll-view.md) measures content a
 
 1. `Layout`, `Subviews`, `LayoutValueKey` are public; stacks, `Spacer`, `frame`, `padding`, `layoutPriority`, `id`, and [`Divider`](../../design/primitives/divider.md) ship; Slice 1's interim stacking rule is deleted.
 2. The stack distribution algorithm matches the normative steps, with table tests.
-3. Static controlled [`SplitView`](../../design/widgets/split-view.md) pane geometry and the [`ScrollView`](../../design/widgets/scroll-view.md) viewport foundation meet their documented measurement, clipping, clamping, and non-reserved-overflow rules.
+3. Static controlled [`SplitView`](../../design/kinds/split.md) pane geometry and the [`ScrollView`](../../design/kinds/scroll.md) viewport foundation meet their documented measurement, clipping, clamping, and non-reserved-overflow rules.
 4. `dump()` includes proposal, size, and absolute frame per node.
 5. A third-party-style custom layout works using only public API.
 

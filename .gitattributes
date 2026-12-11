@@ -5,3 +5,7 @@
 # Goldens are text files that a run compares with the screen byte for byte, and the runner
 # writes them with LF, so a CRLF checkout would drift every one of them.
 Examples/Scenarios/**/*.txt text eol=lf
+Examples/KindGoldens/**/*.txt text eol=lf
+
+# A recording is read one message per "\n", and a "\r" before it is not part of a message.
+*.jsonl text eol=lf

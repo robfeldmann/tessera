@@ -136,6 +136,12 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   }
 
   /// Whether capability detection runs before startup.
+  ///
+  /// The default, ``CapabilityDetectionMode/passive``, sends no questions, so the terminal is
+  /// never asked whether it clusters graphemes (DEC mode 2027). The session then goes by the
+  /// terminal's detected identity: Ghostty, iTerm2, and WezTerm count as clustering, and every
+  /// other or unknown terminal counts as not clustering, so a frame repairs the row after each
+  /// multi-code-point grapheme.
   public var capabilityDetection: CapabilityDetectionMode
   /// Maximum time to await each serialized active-probe round, one second by default.
   ///
@@ -218,6 +224,9 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   }
 
   /// Creates a terminal application configuration from an exact mode set.
+  ///
+  /// The session decides for itself whether to turn on grapheme clustering, from what the
+  /// terminal reports, so `ModeLifecycle.Mode.graphemeClustering` in `modes` is ignored.
   public init(
     activeProbeTimeout: Duration = .seconds(1),
     modes: Set<ModeLifecycle.Mode>,
@@ -263,7 +272,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
   ) -> Set<ModeLifecycle.Mode> {
     var normalizedModes = modes.filter { mode in
       switch mode {
-      case .mouseTracking, .cursorStyle:
+      case .mouseTracking, .cursorStyle, .graphemeClustering:
         return false
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .focusEvents,
         .kittyKeyboard, .rawMode:
@@ -292,7 +301,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       case .mouseTracking(.buttonEvents):
         requestedButtonEvents = true
       case .altScreen, .bracketedPaste, .colorSchemeNotifications, .cursorStyle,
-        .focusEvents, .kittyKeyboard, .rawMode:
+        .focusEvents, .graphemeClustering, .kittyKeyboard, .rawMode:
         continue
       }
     }
@@ -319,7 +328,7 @@ public struct TerminalApplicationConfiguration: Equatable, Sendable {
       case .cursorStyle:
         continue
       case .rawMode, .altScreen, .bracketedPaste, .colorSchemeNotifications,
-        .focusEvents, .mouseTracking, .kittyKeyboard:
+        .focusEvents, .graphemeClustering, .mouseTracking, .kittyKeyboard:
         continue
       }
     }
@@ -574,6 +583,7 @@ extension TerminalCapabilities {
     var capabilities = self
     capabilities.bracketedPaste = .probing
     capabilities.focusEvents = .probing
+    capabilities.graphemeClustering = .probing
     capabilities.mouseTracking = .probing
     capabilities.kittyGraphics = .probing
     capabilities.kittyKeyboard = .probing

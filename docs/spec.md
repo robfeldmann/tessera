@@ -69,6 +69,7 @@ The spec was one file, `docs/Spec.md`, until 2026-10-22; it is now one page per 
   - [Geometry](spec/phase-4/geometry.md)
   - [Identity model](spec/phase-4/identity-model.md)
   - [State model: bring your own](spec/phase-4/state-model.md)
+  - [The kind layer](spec/phase-4/the-kind-layer.md)
   - [Slice 1: TesseraCore — `View`, `ViewGraph`, reconciliation, `Text`](spec/phase-4/slice-01-tesseracore.md)
   - [Slice 2: The `Layout` protocol and stack containers](spec/phase-4/slice-02-layout-protocol-and-stacks.md)
   - [Phase 2.5: Flex and final SplitView negotiation](spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md)

@@ -10,8 +10,8 @@ import TesseraHarness
 /// of a three-row `VStack`, and `v` switches the first `VStack`s between no spacing and one
 /// blank row. The last block is the `Spacer` family in a row: one `Spacer` takes everything,
 /// two share it and the earlier takes the odd cell, a `minLength` floor shows where it binds
-/// (at 40 columns, not at 80), and a `layoutPriority` hands all of it to the higher
-/// priority. `q` quits.
+/// (at 40 columns, not at 80), and a `layoutPriority` hands the higher-priority `Spacer`
+/// everything its neighbours leave, while they stay on screen. `q` quits.
 final class StacksDemo: Demo {
   static let name = "stacks"
   static let minimum = TerminalSize(columns: 40, rows: 22)
@@ -72,13 +72,13 @@ final class StacksDemo: Demo {
         Spacer()
         Text("R")
       }
-      Text("priority 1: first Spacer and neighbours")
+      Text("Spacer().layoutPriority(1), Spacer()")
       HStack(spacing: 0) {
-        Text("L").layoutPriority(1)
+        Text("L")
         Spacer().layoutPriority(1)
-        Text("M").layoutPriority(1)
+        Text("M")
         Spacer()
-        Text("R").layoutPriority(1)
+        Text("R")
       }
       Divider()
       Text("s spacing   v rows apart   q quit")

@@ -1,0 +1,110 @@
+---
+kind: reference
+---
+
+# Kinds
+
+Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sdk builds outside the reference's pages, has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with the SDK at its pin, as `mise run quality:kinds` runs it. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference (for `doc`, its name in the SDK), and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
+
+## Counts
+
+76 kinds.
+
+### By milestone
+
+| Milestone | Kinds |
+| --------- | ----- |
+| 1         | 19    |
+| 2         | 11    |
+| 3         | 13    |
+| 4         | 10    |
+| 5         | 23    |
+
+### By cells
+
+| Cells    | Kinds |
+| -------- | ----- |
+| fallback | 74    |
+| stand-in | 0     |
+| drawn    | 2     |
+
+## Kinds
+
+| Kind                                  | Swift          | Page   | Group                | Milestone | Cells    | Described | Status     |
+| ------------------------------------- | -------------- | ------ | -------------------- | --------- | -------- | --------- | ---------- |
+| [`card`](kinds/card.md)               | `Card`         | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`col`](kinds/col.md)                 | `Col`          | Layout | layout               | 1         | drawn    | yes       | sketch     |
+| [`empty`](kinds/empty.md)             | `Empty`        | Layout | layout               | 1         | fallback | yes       | wireframed |
+| [`row`](kinds/row.md)                 | `Row`          | Layout | layout               | 1         | drawn    | yes       | sketch     |
+| [`rule`](kinds/rule.md)               | `Rule`         | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`scroll`](kinds/scroll.md)           | `Scroll`       | Layout | panes                | 4         | fallback | yes       | wireframed |
+| [`section`](kinds/section.md)         | `Section`      | Layout | layout               | 1         | fallback | yes       | wireframed |
+| [`spacer`](kinds/spacer.md)           | `SpacerView`   | Layout | layout               | 1         | fallback | yes       | sketch     |
+| [`split`](kinds/split.md)             | `Split`        | Layout | panes                | 4         | fallback | yes       | wireframed |
+| [`ansi`](kinds/ansi.md)               | `Ansi`         | Text   | documents            | 5         | fallback | yes       | sketch     |
+| [`code`](kinds/code.md)               | `Code`         | Text   | documents            | 5         | fallback | yes       | wireframed |
+| [`diff`](kinds/diff.md)               | `Diff`         | Text   | documents            | 5         | fallback | yes       | sketch     |
+| [`doc`](kinds/doc.md)                 | `Doc`          | Text   | documents            | 5         | fallback | yes       | wireframed |
+| [`math`](kinds/math.md)               | `Math`         | Text   | images-and-stand-ins | 5         | fallback | yes       | sketch     |
+| [`md`](kinds/md.md)                   | `Md`           | Text   | documents            | 5         | fallback | yes       | wireframed |
+| [`rows`](kinds/rows.md)               | `Rows`         | Text   | documents            | 5         | fallback | yes       | sketch     |
+| [`text`](kinds/text.md)               | `Text`         | Text   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`attachment`](kinds/attachment.md)   | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch     |
+| [`avatar`](kinds/avatar.md)           | `Avatar`       | Data   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`avatars`](kinds/avatars.md)         | `Avatars`      | Data   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`badge`](kinds/badge.md)             | `Badge`        | Data   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`carousel`](kinds/carousel.md)       | `Carousel`     | Data   | data                 | 4         | fallback | yes       | sketch     |
+| [`icon`](kinds/icon.md)               | `Icon`         | Data   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`image`](kinds/image.md)             | `Image`        | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed |
+| [`json`](kinds/json.md)               | `JSON`         | Data   | documents            | 5         | fallback | yes       | sketch     |
+| [`kbd`](kinds/kbd.md)                 | `Kbd`          | Data   | text-and-marks       | 1         | fallback | yes       | sketch     |
+| [`kv`](kinds/kv.md)                   | `KV`           | Data   | data                 | 1         | fallback | yes       | wireframed |
+| [`media`](kinds/media.md)             | `Media`        | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch     |
+| [`stats`](kinds/stats.md)             | `Stats`        | Data   | data                 | 1         | fallback | yes       | sketch     |
+| [`table`](kinds/table.md)             | `Table`        | Data   | data                 | 2         | fallback | yes       | wireframed |
+| [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | fallback | yes       | wireframed |
+| [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | fallback | yes       | sketch     |
+| [`item`](kinds/item.md)               | `Item`         | Lists  | lists                | 2         | fallback | yes       | sketch     |
+| [`list`](kinds/list.md)               | `List`         | Lists  | lists                | 2         | fallback | yes       | wireframed |
+| [`menu`](kinds/menu.md)               | `Menu`         | Lists  | choices              | 3         | fallback | yes       | sketch     |
+| [`menubar`](kinds/menubar.md)         | `Menubar`      | Lists  | lists                | 2         | fallback | yes       | sketch     |
+| [`nav`](kinds/nav.md)                 | `Nav`          | Lists  | lists                | 2         | fallback | yes       | sketch     |
+| [`pager`](kinds/pager.md)             | `Pager`        | Lists  | lists                | 2         | fallback | yes       | sketch     |
+| [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | fallback | yes       | wireframed |
+| [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | fallback | yes       | wireframed |
+| [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | sketch     |
+| [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`elapsed`](kinds/elapsed.md)         | `Elapsed`      | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`meter`](kinds/meter.md)             | `Meter`        | Motion | data                 | 1         | fallback | yes       | sketch     |
+| [`progress`](kinds/progress.md)       | `ProgressView` | Motion | data                 | 1         | fallback | yes       | wireframed |
+| [`rate`](kinds/rate.md)               | `Rate`         | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | fallback | yes       | sketch     |
+| [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | fallback | yes       | wireframed |
+| [`buttons`](kinds/buttons.md)         | `Buttons`      | Input  | input                | 2         | fallback | yes       | sketch     |
+| [`calendar`](kinds/calendar.md)       | `CalendarView` | Input  | choices              | 3         | fallback | yes       | sketch     |
+| [`date`](kinds/date.md)               | `DateView`     | Input  | choices              | 3         | fallback | yes       | sketch     |
+| [`editor`](kinds/editor.md)           | `Editor`       | Input  | fields               | 3         | fallback | yes       | sketch     |
+| [`field`](kinds/field.md)             | `Field`        | Input  | fields               | 3         | fallback | yes       | sketch     |
+| [`input`](kinds/input.md)             | `Input`        | Input  | fields               | 3         | fallback | yes       | wireframed |
+| [`otp`](kinds/otp.md)                 | `Otp`          | Input  | fields               | 3         | fallback | yes       | sketch     |
+| [`select`](kinds/select.md)           | `Select`       | Input  | choices              | 3         | fallback | yes       | sketch     |
+| [`slider`](kinds/slider.md)           | `Slider`       | Input  | choices              | 3         | fallback | yes       | sketch     |
+| [`switch`](kinds/switch.md)           | `Switch`       | Input  | choices              | 3         | fallback | yes       | wireframed |
+| [`overlay`](kinds/overlay.md)         | `Overlay`      | Chrome | chrome               | 3         | fallback | yes       | sketch     |
+| [`seg`](kinds/seg.md)                 | `Seg`          | Chrome | chrome               | 1         | fallback | yes       | sketch     |
+| [`status`](kinds/status.md)           | `Status`       | Chrome | chrome               | 1         | fallback | yes       | sketch     |
+| [`toast`](kinds/toast.md)             | `Toast`        | Chrome | chrome               | 3         | fallback | yes       | sketch     |
+| [`agent`](kinds/agent.md)             | `Agent`        | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`block`](kinds/block.md)             | `Block`        | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`checklist`](kinds/checklist.md)     | `Checklist`    | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`message`](kinds/message.md)         | `Message`      | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`prefs`](kinds/prefs.md)             | `Prefs`        | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`questions`](kinds/questions.md)     | `Questions`    | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`shell`](kinds/shell.md)             | `Shell`        | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`stacktrace`](kinds/stacktrace.md)   | `Stacktrace`   | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`suggestions`](kinds/suggestions.md) | `Suggestions`  | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`tool`](kinds/tool.md)               | `Tool`         | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`trace`](kinds/trace.md)             | `Trace`        | Work   | work                 | 5         | fallback | yes       | sketch     |
+| [`el`](kinds/el.md)                   | `El`           | El     | images-and-stand-ins | 5         | fallback | yes       | sketch     |

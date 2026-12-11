@@ -23,15 +23,17 @@ Products:
   TesseraTerminalInMemory  // public in-memory terminal device and session; links no test framework
   TesseraTestSupport       // public view-layer test and snapshot support
   TesseraHarness           // public harness: registry, scenarios, CLI; for test and dev targets
+  TesseraTern              // optional emitter: sends described views as TSP through swift-tern-sdk
 
 Targets:
   Tessera                  // re-export target for the view/runtime product
   TesseraCore              // view protocol, graph, environment, focus (Phase 4 slices 1, 4)
   TesseraLayout            // Layout protocol, stacks, flex, grid, decoration (slices 2, 3, 5, 6)
-  TesseraWidgets           // ScrollView/SplitView (slice 2), controls (slice 4), List/TextInput (slice 7)
+  TesseraWidgets           // the kind library: one public view per kind of the TSP reference index
   TesseraTestSupport       // graph/layout/widget snapshots; re-exports terminal test support
   TesseraRuntime           // Application contract (Phase 4); optional @MainActor convenience loop (Phase 5)
   TesseraHarness           // drives an app headlessly and live: registry, viewports, scenarios, CLI entry point
+  TesseraTern              // the walk's tree lowered to TSP; imported by no other target
 
   TesseraTerminal          // re-export target for the terminal product
   TesseraTerminalANSI
@@ -216,12 +218,15 @@ Sources/
     Flex.swift                    // Phase 2.5 FlexConstraint, Flex, .flex
     Grid.swift                    // Slice 6 Grid, GridRow
 
-  TesseraWidgets/               // Phase 4 slices 2, 2.5, 4, and 7
-    ScrollView.swift
-    SplitView.swift
-    Controls.swift
-    TextInput.swift
-    List.swift
+  TesseraWidgets/               // the kind library
+    Shared/                       // pieces several kinds build on
+    <Page>/                       // one directory per reference page: Layout, Text, Data,
+      <Kind>.swift                //   Lists, Motion, Input, Chrome, Work, El; one file per
+                                  //   kind with its public view, cell body, and description
+
+  TesseraTern/                  // the emitter
+    Lowering/
+      <Page>.swift                // the lowering table's wire exceptions for one reference page
 ```
 
 Within a target, source directories group durable responsibilities rather than delivery stages. Prefer one primary public concept per file, keep an underscored implementation beside the public API it supports, and retain tightly coupled helper types together when splitting them would widen access or obscure an ownership boundary. New source files must extend this structure instead of restoring a flat target root.
@@ -271,12 +276,20 @@ Tests/
     DecorationSnapshotTests.swift
     TextWrappingTests.swift       // measure/render agreement property tests
   TesseraWidgetsTests/
-    TextInputTests.swift          // key-script state-machine tests
-    ListTests.swift
-    ScrollViewTests.swift
+    <Page>/                       // a kind's behaviour tests, one directory per reference page
+  TesseraTernTests/
+    CatalogueTests.swift          // every role and prop of every state lowered or dropped; every state's surface accepted by the reconciler
+    CellsNodeTests.swift          // a cells node sent as ANSI rows
+    SpacingLoweringTests.swift    // a named gap read back as the cells it was sent with
+    SurfaceWalkTests.swift        // the walk to regions: keys, ids, slots, and cells nodes
+    TernHostTests.swift           // a host over a session: hello, events, resize
+    TernRecordingTests.swift      // a scripted session of a catalogue page, recorded
+    WireEventTests.swift          // a wire event as the described event a scenario sends
   TesseraRuntimeTests/
     ApplicationTests.swift        // adoption shapes written against `import Tessera`
 ```
+
+A kind's states live in the catalogue of states under `Examples/Sources/KindCatalogue/<Page>.swift`, one file per reference page, so the elements app, scenarios, goldens, and the emitter's round trip read the same list ([testing posture](phase-4/testing-posture.md)).
 
 Optional examples can sit outside the module graph and import the public products:
 
@@ -303,9 +316,10 @@ Dependency direction inside `Tessera`:
 
 - `TesseraCore` defines the `View` protocol, graph, environment, focus/responder system, and `Text`. It directly depends only on `TesseraTerminalCore`, `TesseraTerminalBuffer` (the borrowed `Frame`/`Buffer`/`Style` seam), and `TesseraTerminalInput`; it never imports `TesseraTerminal`, `TesseraTerminalIO`, platform shims, or UI frameworks.
 - `TesseraLayout` builds only on `TesseraCore`: the `Layout` protocol, containers, styling modifiers, and decoration.
-- `TesseraWidgets` builds only on `TesseraCore` + `TesseraLayout`. It starts in Slice 2 rather than waiting for Slice 7 so ScrollView and SplitView do not require a temporary target.
+- `TesseraWidgets` builds only on `TesseraCore` + `TesseraLayout`. It is the kind library: one file per kind under the directory of its reference page, each holding the kind's public view, its cell body, and its description; `Shared/` holds what several kinds build on. No file in it holds a TSP type, prop name, or id rule.
 - `TesseraRuntime` depends on `TesseraCore` and `TesseraTerminalInput` for the contract in Phase 4, and on the whole view layer plus `TesseraTerminal` once the Phase 5 runtime lands.
 - `TesseraHarness` depends on `TesseraRuntime`, `TesseraCore`, `TesseraTerminal`, and the narrow terminal modules it imports (`TesseraTerminalInMemory` for the device under a headless session, `TesseraTerminalSnapshotSupport` for its virtual terminal), and may use their `package` seams; it re-exports none of them. It also takes swift-argument-parser's `ArgumentParser` for the command line, and no other target does. It never depends on `TesseraTerminalTestSupport` or `TesseraTestSupport`: those link the snapshot-testing library, and an executable that links it cannot launch (`dyld` cannot load `Testing.framework`), while the harness is linked into development executables.
+- `TesseraTern` is an optional product: nothing in the package imports it but its own tests, and the `Tessera` target does not re-export it, so an app that never sends TSP links none of it. It depends on swift-tern-sdk's `TernCore` and `TernWire`, pinned with `exact:` to a tag, and on `TesseraCore` and `TesseraRuntime`, which it drives. It renders a cells node with the terminal leaves `TesseraTerminalBuffer`, `TesseraTerminalCore`, `TesseraTerminalANSI`, and `TesseraTerminalRendering`, and parses a raw key a surface sends with `TesseraTerminalInput`. It takes `Axis` from `TesseraLayout` and the `Spacing` table from `TesseraWidgets`, so a gap it names is read back from the kinds' own table and not restated. Every package that depends on Tessera still resolves swift-tern-sdk at that exact version. It owns every wire spelling ([the kind layer](phase-4/the-kind-layer.md#the-emitter)).
 - The `Tessera` target re-exports the public view-layer modules, `TesseraRuntime`, and `TesseraTerminal` for app authors.
 
 Prefer Swift's access control to model intent:

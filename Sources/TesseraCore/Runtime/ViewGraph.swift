@@ -194,6 +194,59 @@ extension ViewGraph {
     markSubtreeNeedsLayout(rootNode)
     return measured
   }
+
+  /// The described tree of the graph as of its last update, without the views its last
+  /// layout did not place, though with every view a hidden view holds.
+  ///
+  /// The root is treated as a slot: each view in it becomes a described node, a cells node,
+  /// or is passed through to what it holds. A described view's own cells are never in the
+  /// tree; the walk enters it only through its slots, or through the children of a stack.
+  /// A hidden view, one whose walk treatment is
+  /// ``_DescriptionWalkTreatment/passThroughHidden``, places none of what it holds, and the
+  /// walk describes that where it stands among its siblings.
+  package func describedNodes() -> [DescribedNode] {
+    DescriptionWalk.tree(in: rootNode)
+  }
+
+  /// Hands `event` to the described node `identity` names, as the walk reports it, and
+  /// answers what the node's view did with it.
+  ///
+  /// The node is found by building the described tree as of the last update, so an event
+  /// for a node that tree does not hold is an error that names the node, and never reaches
+  /// a view: a node no longer in the graph, a node drawn as cells, or an identity that
+  /// several nodes of the tree share. A node a hidden view holds is in the tree but takes
+  /// no events until it is shown. A view that takes the event changes the app's state
+  /// through the closures it holds; the graph does not change until the next ``update()``,
+  /// which a host runs after every delivery as it does after every input event, so the
+  /// change invalidates, lays out, and draws as any other does. A node's identity follows
+  /// its place and its key, not its position among its siblings, so an event for a
+  /// `ForEach` row reaches the same row after the rows move.
+  @discardableResult
+  package func deliver(
+    _ event: DescribedEvent,
+    to identity: NodeIdentity
+  ) throws(EventDeliveryError) -> EventDisposition {
+    let reach = DescriptionWalk.Reach(target: identity)
+    _ = DescriptionWalk.tree(in: rootNode, reach: reach)
+    switch reach.found.count {
+    case 0:
+      guard let reason = DescriptionWalk.whyNotDescribed(identity, under: rootNode) else {
+        throw .nodeGone(identity)
+      }
+      throw .notDescribed(identity, reason)
+    case 1:
+      switch reach.found[0] {
+      case .view(let view):
+        return view.receive(event)
+      case .cells:
+        throw .notDescribed(identity, .cells)
+      case .hidden:
+        throw .hidden(identity)
+      }
+    default:
+      throw .sharedIdentity(identity, count: reach.found.count)
+    }
+  }
 }
 
 extension ViewGraph {
@@ -226,6 +279,7 @@ extension ViewGraph {
         in: environment,
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
+      endNodeProps(below: view, in: environment, of: &children)
       node.children = children.map { child in
         buildNode(
           view: child.view,
@@ -254,6 +308,12 @@ extension ViewGraph {
     return node
   }
 
+  /// Brings `node` up to date with `view`, marking it for layout only when something it
+  /// lays out or draws changed: its environment, its own layout values, or its children.
+  ///
+  /// A view that is not equatable is re-evaluated on every update, but a structural or
+  /// composite view whose children all reconcile unchanged leaves the graph clean, so a
+  /// root built by a view builder costs no layout or drawing when nothing changed.
   private func reconcile<Content: View>(
     node: RuntimeNode,
     view: Content,
@@ -261,16 +321,10 @@ extension ViewGraph {
     environmentOverrides: [String]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    let sameEnvironment = node.environment._hasSameStorage(as: environment)
+    let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
       new: view
-    )
-    let reusedChildEnvironment = reusableChildEnvironment(
-      for: node,
-      view: view,
-      parentEnvironment: environment,
-      parentEnvironmentOverrides: environmentOverrides
     )
 
     if sameType, sameEnvironment, viewsAreEqual(node.view, view) {
@@ -294,6 +348,8 @@ extension ViewGraph {
       )
     }
 
+    let oldView = node.view
+    let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
@@ -302,8 +358,7 @@ extension ViewGraph {
     if let leafStorage = node.leafStorage {
       leafStorage.update(from: view)
       statistics.leafUpdates += 1
-      recordInvalidation(environmentChanged: !sameEnvironment)
-      node.markNeedsLayout()
+      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
       return node
     }
 
@@ -315,9 +370,12 @@ extension ViewGraph {
         environment: environment,
         environmentOverrides: environmentOverrides
       )
-      reconcileChildren(of: node, with: [child], discardExisting: false)
-      recordInvalidation(environmentChanged: !sameEnvironment)
-      node.markNeedsLayout()
+      let childrenChanged = reconcileChildren(
+        of: node,
+        with: [child],
+        discardExisting: false
+      )
+      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: childrenChanged)
       return node
     }
 
@@ -326,7 +384,13 @@ extension ViewGraph {
       modifier._visitChildren(
         in: environment,
         environmentOverrides: environmentOverrides,
-        reusing: reusedChildEnvironment
+        reusing: reusableChildEnvironment(
+          of: node,
+          replacing: oldView,
+          with: modifier,
+          sameEnvironment: sameEnvironment
+            && oldEnvironmentOverrides == environmentOverrides
+        )
       ) { children.append($0) }
     } else {
       structural._visitChildren(
@@ -334,14 +398,68 @@ extension ViewGraph {
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
-    reconcileChildren(
+    endNodeProps(below: view, in: environment, of: &children)
+    let childrenChanged = reconcileChildren(
       of: node,
       with: children,
       discardExisting: erasedContentTypeChanged
     )
-    recordInvalidation(environmentChanged: !sameEnvironment)
-    node.markNeedsLayout()
+    invalidate(
+      node,
+      environmentChanged: !sameEnvironment,
+      viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
+    )
     return node
+  }
+
+  /// Records why `node` changed and marks it and its ancestors for layout, unless nothing
+  /// did.
+  private func invalidate(
+    _ node: RuntimeNode,
+    environmentChanged: Bool,
+    viewChanged: Bool
+  ) {
+    guard environmentChanged || viewChanged else {
+      return
+    }
+    recordInvalidation(environmentChanged: environmentChanged)
+    node.markNeedsLayout()
+  }
+
+  /// Whether `new` asks for the layout `old` did, apart from its children: the same
+  /// algorithm and values for a layout view, and the same values for the enclosing layout to
+  /// read. Any other structural or composite view shapes layout only through its children.
+  private func hasSameOwnLayout(_ old: any View, _ new: any View) -> Bool {
+    if let layout = old as? any _LayoutView, !layout._hasSameLayout(as: new) {
+      return false
+    }
+    if let provider = old as? any _LayoutValueProvider,
+      !provider._hasSameLayoutValues(as: new)
+    {
+      return false
+    }
+    return true
+  }
+
+  /// Keeps the node props given to `view`, and their entry among the environment
+  /// overrides, from reaching `children` when the walk makes a node of `view` and goes on
+  /// into them: the content of a slot, and the views a described stack arranges, as
+  /// ``NodeProps`` says.
+  private func endNodeProps(
+    below view: any View,
+    in environment: EnvironmentValues,
+    of children: inout [_ViewChild]
+  ) {
+    guard environment._hasNodeProps, view is any _SlotMarker || view is any DescribedView
+    else {
+      return
+    }
+    for index in children.indices {
+      children[index].environment.nodeProps = nil
+      children[index].environmentOverrides.removeAll {
+        $0 == EnvironmentValues.nodePropsOverrideName
+      }
+    }
   }
 
   private func hasChangedErasedContentType(old: any View, new: any View) -> Bool {
@@ -355,18 +473,19 @@ extension ViewGraph {
     return old.erasedContentType != new.erasedContentType
   }
 
-  private func reusableChildEnvironment<Content: View>(
-    for node: RuntimeNode,
-    view: Content,
-    parentEnvironment: EnvironmentValues,
-    parentEnvironmentOverrides: [String]
+  /// The environment `node`'s one child already holds, when `modifier` would hand it the
+  /// same one: the parent's environment and overrides are unchanged and `modifier` sets
+  /// what `old` did.
+  private func reusableChildEnvironment(
+    of node: RuntimeNode,
+    replacing old: any View,
+    with modifier: any _EquatableEnvironmentModifier,
+    sameEnvironment: Bool
   ) -> EnvironmentValues? {
     guard
-      node.environment._hasSameStorage(as: parentEnvironment),
-      node.environmentOverrides == parentEnvironmentOverrides,
-      let old = node.view as? any _EquatableEnvironmentModifier,
-      let new = view as? any _EquatableEnvironmentModifier,
-      old._hasSameEnvironmentOverride(as: new),
+      sameEnvironment,
+      let old = old as? any _EquatableEnvironmentModifier,
+      old._hasSameEnvironmentOverride(as: modifier),
       node.children.count == 1,
       node.children[0].slot == .index(0)
     else {
@@ -390,19 +509,25 @@ extension ViewGraph {
     }
   }
 
+  /// Reconciles `node`'s children with `newChildren`, matched by slot.
+  ///
+  /// Returns whether the children changed as a list: a child was added, removed, replaced by
+  /// one of another type, or moved. A child that changed in place marks itself.
   private func reconcileChildren(
     of node: RuntimeNode,
     with newChildren: [_ViewChild],
     discardExisting: Bool
-  ) {
+  ) -> Bool {
     var remaining = node.children
     var reconciled: [RuntimeNode] = []
     reconciled.reserveCapacity(newChildren.count)
+    var changed = false
 
     if discardExisting {
       for child in remaining {
         destroy(child)
       }
+      changed = !remaining.isEmpty
       remaining.removeAll(keepingCapacity: true)
     }
 
@@ -417,6 +542,9 @@ extension ViewGraph {
         )
         updated.parent = node
         reconciled.append(updated)
+        // A child found past the front of the remaining ones moved ahead of the ones
+        // before it.
+        changed = changed || existingIndex != 0 || updated !== existing
       } else {
         reconciled.append(
           buildNode(
@@ -428,6 +556,7 @@ extension ViewGraph {
             environmentOverrides: child.environmentOverrides
           )
         )
+        changed = true
       }
     }
 
@@ -435,6 +564,7 @@ extension ViewGraph {
       destroy(removed)
     }
     node.children = reconciled
+    return changed || !remaining.isEmpty
   }
 
   private func destroy(_ node: RuntimeNode) {
@@ -499,20 +629,29 @@ extension ViewGraph {
 
   private func place(_ node: RuntimeNode, in frame: Rect, clip: Rect) {
     node.frame = frame
+    node.isHidden = false
     node.clip =
       frame.intersection(clip)
       ?? Rect(column: frame.origin.column, row: frame.origin.row, columns: 0, rows: 0)
     statistics.placements += 1
 
     guard let layout = node.view as? any _LayoutView else {
+      let proposal =
+        node.proposal
+        ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
       for child in node.children {
+        // A cached measurement restores only the node it was taken of, so each child is
+        // measured again under this node's proposal before it is placed.
+        let childSize = measure(
+          child,
+          proposal: forwardsCompleteProposal(to: child)
+            ? proposal
+            : ProposedSize(width: proposal.width, height: nil)
+        )
         let childFrame =
           child.view is any _LayoutView
           ? frame
-          : Rect(
-            origin: frame.origin,
-            size: child.measuredSize ?? TerminalSize(columns: 0, rows: 0)
-          )
+          : Rect(origin: frame.origin, size: childSize)
         place(child, in: childFrame, clip: node.clip)
       }
       return
@@ -595,8 +734,7 @@ extension ViewGraph {
     clip: Rect
   ) -> Rect? {
     guard let placement = collector.placements[ObjectIdentifier(child)] else {
-      let hidden = Rect(origin: bounds.origin, size: TerminalSize(columns: 0, rows: 0))
-      place(child, in: hidden, clip: clip)
+      placeHidden(child, at: bounds.origin, clip: clip)
       return nil
     }
 
@@ -617,6 +755,17 @@ extension ViewGraph {
     return childFrame
   }
 
+  /// Gives `node` and every descendant a zero-size frame at `origin`, so nothing below a
+  /// subview the layout did not place keeps its measured size.
+  private func placeHidden(_ node: RuntimeNode, at origin: TerminalPosition, clip: Rect) {
+    let frame = Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
+    setListFrame(node, frame, clip: clip)
+    node.isHidden = true
+    for child in node.children {
+      placeHidden(child, at: origin, clip: node.clip)
+    }
+  }
+
   /// Gives a list that holds no placed subview, and each of its descendant lists, a
   /// zero-size frame at `origin`.
   private func placeEmptyList(
@@ -633,6 +782,7 @@ extension ViewGraph {
 
   private func setListFrame(_ list: RuntimeNode, _ frame: Rect, clip: Rect) {
     list.frame = frame
+    list.isHidden = false
     list.clip =
       frame.intersection(clip)
       ?? Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
@@ -750,26 +900,43 @@ extension ViewGraph {
 
   private func appendDiagnostics(_ node: RuntimeNode, to result: inout [NodeDiagnostics])
   {
-    result.append(
-      NodeDiagnostics(
-        identity: node.identity,
-        viewType: node.viewTypeName,
-        parentIdentity: node.parent?.identity,
-        childIdentities: node.children.map(\.identity),
-        proposal: node.proposal,
-        measuredSize: node.measuredSize,
-        frame: node.frame,
-        clip: node.clip,
-        environmentOverrides: node.environmentOverrides,
-        handlerKinds: node.handlerKinds,
-        requestedTerminalRequirements: node.terminalRequirements,
-        needsLayout: node.needsLayout,
-        needsRender: node.needsRender
-      )
+    var diagnostics = NodeDiagnostics(
+      identity: node.identity,
+      viewType: node.viewTypeName,
+      parentIdentity: node.parent?.identity,
+      childIdentities: node.children.map(\.identity),
+      proposal: node.proposal,
+      measuredSize: node.measuredSize,
+      frame: node.frame,
+      clip: node.clip,
+      environmentOverrides: node.environmentOverrides,
+      handlerKinds: node.handlerKinds,
+      requestedTerminalRequirements: node.terminalRequirements,
+      needsLayout: node.needsLayout,
+      needsRender: node.needsRender
     )
+    diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
+    diagnostics.isStructural = isStructural(node.view)
+    result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)
     }
+  }
+
+  /// Whether `view` is one of the library's structural nodes: a view list, a slot, a
+  /// modifier, an identity wrapper, or a layout the described tree passes through, such as
+  /// `frame` or `padding`. A layout drawn as cells, an app's own included, is not one.
+  private func isStructural(_ view: any View) -> Bool {
+    guard view is any _StructuralView else {
+      return false
+    }
+    guard let walkable = view as? any _DescriptionWalkable else {
+      return !(view is any _LayoutView)
+    }
+    if case .cells = walkable._descriptionWalkTreatment {
+      return false
+    }
+    return true
   }
 
   private func appendDump(_ node: RuntimeNode, depth: Int, to lines: inout [String]) {

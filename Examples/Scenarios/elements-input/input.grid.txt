@@ -1,0 +1,54 @@
+── chars ──
+elements · Input · page 6 of 9
+Layout Text Data Lists Motion [Input] Chrome Work El
+────────────────────────────────────────────────────────────────────────────────
+editor/default
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ editor ╌┐
+└╌╌╌╌╌╌╌╌╌╌┘
+
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

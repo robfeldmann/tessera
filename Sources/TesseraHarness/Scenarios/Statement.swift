@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -33,6 +34,9 @@ package enum Statement: Equatable, Sendable {
   /// `check [RULE...]`; an empty list runs every rule.
   case check(rules: [CheckRule])
   case dump
+
+  /// `event SEL NAME [VALUE]`: a described event for the one node the locator selects.
+  case event(Locator, name: String, value: DescriptionValue?)
   case expectCost([CostBound])
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
@@ -50,6 +54,7 @@ package enum Statement: Equatable, Sendable {
     case .bytes: "bytes"
     case .check: "check"
     case .dump: "dump"
+    case .event: "event"
     case .expectCost: "expect cost"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"

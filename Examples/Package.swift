@@ -57,6 +57,20 @@ let SnapshotTestingCustomDump: Target.Dependency = .product(
   package: "swift-snapshot-testing"
 )
 
+// MARK: TernSDK
+
+package.dependencies.append(
+  .package(
+    url: "https://github.com/robfeldmann/swift-tern-sdk",
+    exact: "0.5.1"
+  )
+)
+
+let TernWire: Target.Dependency = .product(
+  name: "TernWire",
+  package: "swift-tern-sdk"
+)
+
 // MARK: Tessera
 
 package.dependencies.append(
@@ -85,12 +99,14 @@ let DemoSupport: Target.Dependency = .byName(name: "DemoSupport")
 let ExampleSupport: Target.Dependency = .byName(name: "ExampleSupport")
 let HelloTessera: Target.Dependency = .byName(name: "HelloTessera")
 let InputInspector: Target.Dependency = .byName(name: "InputInspector")
+let KindCatalogue: Target.Dependency = .byName(name: "KindCatalogue")
 let LifecycleModesDemo: Target.Dependency = .byName(name: "LifecycleModesDemo")
 let Phase3ProtocolsDemo: Target.Dependency = .byName(name: "Phase3ProtocolsDemo")
 let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
   name: "Phase3ProtocolsDemoSupport"
 )
 let RendererDemo: Target.Dependency = .byName(name: "RendererDemo")
+let ReplayBench: Target.Dependency = .byName(name: "ReplayBench")
 let TesseraDev: Target.Dependency = .byName(name: "TesseraDev")
 
 let AllTesseraExampleTargetNames: Set<String> = [
@@ -99,10 +115,12 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "ExampleSupport",
   "HelloTessera",
   "InputInspector",
+  "KindCatalogue",
   "LifecycleModesDemo",
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
   "RendererDemo",
+  "ReplayBench",
   "TesseraDev",
 ]
 
@@ -128,6 +146,8 @@ package.targets.append(contentsOf: [
   .target(
     name: "DemoSupport",
     dependencies: [
+      KindCatalogue,
+      ReplayBench,
       Tessera,
       TesseraHarness,
     ]
@@ -179,6 +199,27 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: KindCatalogue
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "KindCatalogue",
+    dependencies: [
+      Tessera
+    ]
+  ),
+  .testTarget(
+    name: "KindCatalogueTests",
+    dependencies: [
+      CustomDump,
+      DemoSupport,
+      KindCatalogue,
+      Tessera,
+      TesseraHarness,
+    ]
+  ),
+])
 
 // MARK: LifecycleModesDemo
 
@@ -247,6 +288,34 @@ package.targets.append(
     ]
   )
 )
+
+// MARK: ReplayBench
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "ReplayBench",
+    dependencies: [
+      Tessera,
+      TernWire,
+      TesseraHarness,
+    ]
+  ),
+  .testTarget(
+    name: "ReplayBenchTests",
+    dependencies: [
+      CustomDump,
+      DemoSupport,
+      InlineSnapshotTesting,
+      ReplayBench,
+      SnapshotTesting,
+      SnapshotTestingCustomDump,
+      TernWire,
+      Tessera,
+      TesseraHarness,
+    ],
+    exclude: ["Recordings"]
+  ),
+])
 
 // MARK: TesseraDev
 

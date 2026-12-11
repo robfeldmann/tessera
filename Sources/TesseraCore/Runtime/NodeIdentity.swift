@@ -17,4 +17,9 @@ public struct NodeIdentity: CustomStringConvertible, Hashable, Sendable {
   package func appending(_ component: String) -> Self {
     Self(components: components + [component])
   }
+
+  /// Whether `other` is this identity or lies below it.
+  package func isPrefix(of other: Self) -> Bool {
+    other.components.starts(with: components)
+  }
 }

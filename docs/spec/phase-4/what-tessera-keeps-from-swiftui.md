@@ -19,3 +19,11 @@ description: What Tessera keeps from SwiftUI, and what it deliberately rejects
 |                              | every node's proposal, size, and frame.                                     |
 
 Design note from SwiftUI's actual machinery: Tessera copies the useful mental model, not the hidden implementation. View values are disposable descriptions; the persistent state is the runtime graph. A runtime node is semantic/debug structure, not a terminal resource. Many nodes coalesce into one buffer render, and the terminal session remains the only owner of modes and bytes.
+
+## How kinds are named
+
+A kind of the [kind layer](the-kind-layer.md) takes the name swift-tern-sdk gives its builder at the pinned tag: the reference name capitalised (`Button`, `Tabs`), with the SDK's own exceptions (`CalendarView`, `DateView`, `ProgressView`) and one of Tessera's own, `SpacerView`, since `TesseraLayout` already has a `Spacer`. A styled run of text is a `TextSpan`. A kind whose builder is not in the pinned tag stays `package` until it is. Where a kind shares a name with a SwiftUI view, it shares the role and not the parameters: a kind's parameters are the reference's props. Handlers stay Tessera's own `Binding` and closures ([state model](state-model.md)), so an app reads alike in Tessera and swift-tern-sdk, names and props included, without being source-compatible between them.
+
+## What Tessera takes from Tern's design guide
+
+Tessera's [design guide](../../design/guide.md) for the kinds and the demos is the TSP design guide in Tessera's words: a page, not a pile of cards; colour carries meaning only; one primary action; four states for every view; keys are the app's, and visible. It leaves out what a terminal cannot do: "open in sans" and the two control densities, and the rest of [what cells cannot carry](the-kind-layer.md#what-cells-cannot-carry).

@@ -1,0 +1,485 @@
+import Foundation
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// One prop of a kind as its reference page lists it, beside the name and the values the
+/// kind gives it.
+///
+/// A page's table is test data: it is where the reference's spellings live, so no
+/// reference prop name or value spelling appears in the kinds' sources.
+struct TableProp: Sendable {
+  /// The prop's names in the reference: one, or each of the reference props the Swift prop
+  /// stands for, such as `min` and `max` for a slider's `bounds`.
+  let references: [String]
+  /// The kind's name for the prop: the label a caller writes to set it.
+  let name: String
+  /// The value kinds the prop's description can hold.
+  let kinds: PropKinds
+  /// Each reference spelling of a named value, beside the Swift case it describes as.
+  let names: [String: String]
+  /// Each reference spelling of a record's field or a shape, beside the Swift field or
+  /// case it describes as.
+  let fields: [String: String]
+  /// Whether the prop's records are keyed by the data's own keys, as a JSON value's are.
+  let isKeyed: Bool
+
+  init(
+    _ reference: String,
+    _ name: String,
+    _ kinds: PropKinds,
+    names: [String: String] = [:],
+    fields: [String: String] = [:],
+    keyed: Bool = false
+  ) {
+    self.init([reference], name, kinds, names: names, fields: fields, keyed: keyed)
+  }
+
+  init(
+    _ references: [String],
+    _ name: String,
+    _ kinds: PropKinds,
+    names: [String: String] = [:],
+    fields: [String: String] = [:],
+    keyed: Bool = false
+  ) {
+    self.references = references
+    self.name = name
+    self.kinds = kinds
+    self.names = names
+    self.fields = fields
+    isKeyed = keyed
+  }
+}
+
+/// One kind of a reference page as its page lists it: its name, its props, its named
+/// slots, and the common props its table repeats.
+struct KindTableRow: CustomTestStringConvertible {
+  /// The kind's name in the reference.
+  let reference: String
+  /// The kind's view.
+  let kind: any KindView.Type
+  /// The kind's own props, in the order the reference lists them.
+  let props: [TableProp]
+  /// The kind's named slots, each reference name beside the kind's, such as `head` beside
+  /// `header`.
+  let slots: [String: String]
+  /// The reference's names of props every kind takes that the kind's table also lists,
+  /// such as `tone`, `key` or `aria`.
+  let common: Set<String>
+
+  var testDescription: String { reference }
+
+  init(
+    _ reference: String,
+    _ kind: any KindView.Type,
+    props: [TableProp] = [],
+    slots: [String: String] = [:],
+    common: Set<String> = []
+  ) {
+    self.reference = reference
+    self.kind = kind
+    self.props = props
+    self.slots = slots
+    self.common = common
+  }
+}
+
+/// Spellings the reference and Swift share, each beside itself.
+func spelled(_ names: String...) -> [String: String] {
+  Dictionary(uniqueKeysWithValues: names.map { ($0, $0) })
+}
+
+/// A kind as both its page and its code state it.
+struct KindRecord: Comparable, CustomStringConvertible, Sendable {
+  let wire: String
+  let swift: String
+  let cells: String
+  let described: Bool
+
+  var description: String {
+    "\(wire) \(swift) cells=\(cells) described=\(described)"
+  }
+
+  /// The record without its reference name, which only a page's table states.
+  var coded: Self {
+    Self(wire: "", swift: swift, cells: cells, described: described)
+  }
+
+  static func < (lhs: Self, rhs: Self) -> Bool {
+    (lhs.swift, lhs.wire) < (rhs.swift, rhs.wire)
+  }
+}
+
+/// A kind page's record with the reference page it belongs to.
+struct DocumentedKind: Sendable {
+  let page: String
+  let record: KindRecord
+}
+
+/// Every kind page in `docs/design/kinds/`.
+let documentedKinds: [DocumentedKind] = {
+  let root = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()
+    .deletingLastPathComponent()
+    .deletingLastPathComponent()
+    .deletingLastPathComponent()
+  let directory = root.appending(path: "docs/design/kinds")
+  let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+  return files.filter { $0.hasSuffix(".md") }.sorted().compactMap { file in
+    guard
+      let text = try? String(contentsOf: directory.appending(path: file), encoding: .utf8)
+    else {
+      return nil
+    }
+    let fields = frontmatter(text)
+    guard let page = fields["page"] else {
+      return nil
+    }
+    return DocumentedKind(
+      page: page,
+      record: KindRecord(
+        wire: fields["wire"] ?? "",
+        swift: fields["swift"] ?? "",
+        cells: fields["cells"] ?? "",
+        described: fields["described"] == "true"
+      )
+    )
+  }
+}()
+
+/// The kind pages of `page`.
+func documentedKinds(of page: KindPage) -> [KindRecord] {
+  documentedKinds.filter { $0.page == page.rawValue }.map(\.record).sorted()
+}
+
+/// The fields of `text`'s frontmatter, whatever its lines end with.
+func frontmatter(_ text: String) -> [String: String] {
+  let lines = text.split(whereSeparator: \.isNewline)
+  guard lines.first == "---" else {
+    return [:]
+  }
+  var fields: [String: String] = [:]
+  for line in lines.dropFirst() {
+    if line == "---" {
+      break
+    }
+    guard let colon = line.firstIndex(of: ":") else {
+      continue
+    }
+    let key = line[..<colon].trimmingCharacters(in: .whitespaces)
+    fields[key] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+  }
+  return fields
+}
+
+/// The record `kind`'s code states: its Swift name, its cells, and that it is described.
+func codedRecord(_ kind: any KindView.Type) -> KindRecord {
+  KindRecord(
+    wire: "",
+    swift: swiftName(kind),
+    cells: kind.cells.rawValue,
+    described: true
+  )
+}
+
+/// `kind`'s Swift name, without its generic arguments.
+func swiftName(_ kind: any KindView.Type) -> String {
+  let reflected = String(describing: kind)
+  return reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
+}
+
+/// The role a kind named `swift` describes as: the name with its leading capitals
+/// lowercased.
+func role(ofKindNamed swift: String) -> String {
+  let capitals = swift.prefix(while: \.isUppercase)
+  return capitals.lowercased() + swift[capitals.endIndex...]
+}
+
+/// The props `kind` states, in its order.
+func statedProps<Kind: KindView>(_ kind: Kind.Type) -> [StatedProp] {
+  kind.props.map { prop in
+    StatedProp(
+      name: prop.name,
+      kinds: prop.kinds,
+      names: prop.names,
+      fields: prop.fields,
+      isKeyed: prop.isKeyed
+    )
+  }
+}
+
+/// A prop as a kind states it.
+struct StatedProp: Equatable {
+  let name: String
+  let kinds: PropKinds
+  let names: Set<String>
+  let fields: Set<String>
+  var isKeyed = false
+}
+
+/// The props every kind takes, as the SDK's modifiers name them on the wire: what a page's
+/// `common:` may list.
+let referenceCommonProps: Set<String> = [
+  "actions", "aria", "basis", "grow", "hidden", "hovercard", "href", "key", "mark", "max",
+  "min", "role", "shrink", "title", "tone",
+]
+
+/// The common props ``CommonProps`` holds, each reference name beside its Swift name, in
+/// its order. `min.w` is the `w` field of the reference's `min`.
+let commonPropsTable: [TableProp] = [
+  TableProp("role", "role", .string),
+  TableProp("tone", "tone", .name, names: SharedSpellings.tone),
+  TableProp("mark", "mark", .name, names: SharedSpellings.mark),
+  TableProp("title", "help", .string),
+  TableProp("aria", "accessibilityLabel", .string),
+  TableProp("href", "link", .string),
+  TableProp("hidden", "hidden", .bool),
+  TableProp("grow", "grow", .number),
+  TableProp("shrink", "shrink", .number),
+  TableProp(
+    "basis", "basis", [.name, .record],
+    names: SharedSpellings.basisNames, fields: SharedSpellings.basisFields),
+  TableProp("min.w", "minWidth", .record, fields: SharedSpellings.extentFields),
+  TableProp("min.h", "minHeight", .record, fields: SharedSpellings.extentFields),
+  TableProp("max.w", "maxWidth", .record, fields: SharedSpellings.extentFields),
+  TableProp("max.h", "maxHeight", .record, fields: SharedSpellings.extentFields),
+]
+
+/// The common props that are not in ``CommonProps``, each with where it is instead.
+let commonPropsElsewhere: [String: String] = [
+  "actions": "left out: pointer actions arrive with events",
+  "hovercard": "left out: a modifier cannot add a slot to the node",
+  "key": "the node's key, from `.id(_:)`",
+]
+
+/// How many of `kinds` draw the fallback box.
+func fallbackCount(_ kinds: [any KindView.Type]) -> Int {
+  kinds.count { $0.cells == .fallback }
+}
+
+/// The described node `view` becomes as the root of a surface.
+@MainActor
+func describedRoot<Root: View>(_ view: Root) throws -> DescribedNode {
+  let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 40, rows: 12))
+  graph.layoutIfNeeded()
+  return try #require(graph.describedNodes().first)
+}
+
+/// The text `view` draws at `columns` by `rows`, each line's trailing spaces trimmed.
+@MainActor
+func drawnText<Root: View>(_ view: Root, columns: Int, rows: Int) -> String {
+  let size = TerminalSize(columns: columns, rows: rows)
+  let graph = ViewGraph(root: { view }, size: size)
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<rows)
+    .map { row in
+      let line = (0..<columns)
+        .map { column -> String in
+          switch buffer[row, column].content {
+          case .grapheme(let grapheme): grapheme
+          case .continuation: ""
+          default: " "
+          }
+        }
+        .joined()
+      return String(line.reversed().drop { $0 == " " }.reversed())
+    }
+    .joined(separator: "\n")
+}
+
+/// Checks `page`'s kinds against `table`, and `samples`, which together set every prop
+/// and fill every slot, against both.
+///
+/// The kinds are the table's, in its order, each with the role its Swift name gives and
+/// the record its kind page states. Each states the table's props, in its order, under
+/// the kind's names, with the table's value kinds, Swift cases and fields, and none of
+/// the common ones. The samples describe exactly those props and slots, with values the props
+/// state.
+@MainActor
+func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) throws {
+  let kinds = try #require(page.index, "\(page.indexName) is missing").kinds
+  #expect(kinds.map(swiftName) == table.map { swiftName($0.kind) })
+  let records = table.map { row in
+    KindRecord(
+      wire: row.reference,
+      swift: swiftName(row.kind),
+      cells: row.kind.cells.rawValue,
+      described: true
+    )
+  }
+  #expect(records.sorted() == documentedKinds(of: page))
+  var describedProps: [String: Set<String>] = [:]
+  var describedSlots: [String: Set<String>] = [:]
+  for sample in samples {
+    let node = try describedRoot(sample)
+    let description = try #require(node.viewDescription)
+    let row = try #require(table.first { $0.kind.role == description.role })
+    let stated = statedProps(row.kind)
+    for (name, value) in description.props {
+      describedProps[description.role, default: []].insert(name)
+      let prop = try #require(stated.first { $0.name == name }, "\(row).\(name)")
+      check(value, of: prop, at: "\(row).\(name)")
+    }
+    describedSlots[description.role, default: []].formUnion(node.slots.keys)
+    if let kind = sample as? any KindView {
+      checkSwiftNames(of: kind)
+    }
+  }
+  for row in table {
+    let swift = swiftName(row.kind)
+    #expect(row.kind.role == role(ofKindNamed: swift), "\(swift)'s role")
+    let expected = row.props.map { prop in
+      StatedProp(
+        name: prop.name,
+        kinds: prop.kinds,
+        names: Set(prop.names.values),
+        fields: Set(prop.fields.values),
+        isKeyed: prop.isKeyed
+      )
+    }
+    #expect(statedProps(row.kind) == expected, "\(row)'s props")
+    #expect(
+      row.common.isDisjoint(with: row.props.flatMap(\.references)),
+      "\(row) lists a common prop"
+    )
+    #expect(
+      row.common.isSubset(of: referenceCommonProps),
+      "\(row) lists \(row.common.subtracting(referenceCommonProps)) as common"
+    )
+    let role = row.kind.role
+    #expect(describedProps[role, default: []] == Set(row.props.map(\.name)), "\(row)")
+    #expect(describedSlots[role, default: []] == Set(row.slots.values), "\(row)'s slots")
+  }
+}
+
+/// Checks that every prop of `kind` describes in its value's Swift names: a record's fields
+/// are the stored properties of a structure (a flag stored as `isOpen` is the field `open`),
+/// a case with a payload is a record of the case's name holding the payload, a case without
+/// one is the case's name, the labels of a payload of several values are the fields of its
+/// record (each unlabeled value takes one other name), a structure that only wraps one
+/// value describes as that value, and a structure that stores its form as an enumeration
+/// describes the form's case as one of its fields.
+private func checkSwiftNames<Kind: KindView>(of kind: Kind) {
+  for prop in Kind.props {
+    if let described = prop.value(kind) {
+      checkSwiftNames(
+        described, of: prop.swiftValue(kind), at: "\(Kind.self).\(prop.name)")
+    }
+  }
+}
+
+private func checkSwiftNames(
+  _ described: DescriptionValue, of value: Any, at path: String
+) {
+  let mirror = Mirror(reflecting: value)
+  switch (mirror.displayStyle, described) {
+  case (.optional?, _):
+    if let wrapped = mirror.children.first?.value {
+      checkSwiftNames(described, of: wrapped, at: path)
+    }
+  case (_, _) where value is JSONValue:
+    break
+  case (.collection?, .list(let elements)), (.set?, .list(let elements)):
+    for (index, (element, child)) in zip(elements, mirror.children).enumerated() {
+      checkSwiftNames(element, of: child.value, at: "\(path)[\(index)]")
+    }
+  case (.dictionary?, .record(let fields)):
+    for child in mirror.children {
+      let pair = Mirror(reflecting: child.value).children.map(\.value)
+      if let key = pair.first as? String, let field = fields[key] {
+        checkSwiftNames(field, of: pair[1], at: "\(path).\(key)")
+      }
+    }
+  case (.enum?, .record(let fields)):
+    let payload = mirror.children.first
+    #expect(Array(fields.keys) == [payload?.label], "\(path) is not \(value)'s case")
+    if let payload, let field = fields.first?.value {
+      checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
+    }
+  case (.enum?, .name(let name)):
+    if mirror.children.isEmpty, !(value is CustomStringConvertible) {
+      #expect(name == "\(value)", "\(path) is not \(value)'s case")
+    } else if let payload = mirror.children.first {
+      Issue.record(
+        "\(path): the case \(payload.label ?? "") describes without its payload")
+    }
+  case (.enum?, _) where !mirror.children.isEmpty:
+    let label = mirror.children.first?.label ?? ""
+    Issue.record("\(path): the case \(label) is not a record of its payload")
+  case (.struct?, _) where wraps(mirror, described) && !(value is Spans):
+    checkSwiftNames(described, of: mirror.children.first?.value ?? (), at: path)
+  case (.struct?, .record(let fields)), (.tuple?, .record(let fields)):
+    var children: [String: Any] = [:]
+    var forms: [String: Any] = [:]
+    var unlabeled = 0
+    for child in mirror.children {
+      guard let label = child.label, !label.hasPrefix(".") else {
+        unlabeled += 1
+        continue
+      }
+      children[label] = child.value
+      let form = Mirror(reflecting: child.value)
+      if form.displayStyle == .enum, let payload = form.children.first?.label {
+        forms[payload] = form.children.first?.value
+      } else if form.displayStyle == .enum {
+        forms["\(child.value)"] = ()
+      }
+    }
+    for key in fields.keys.sorted() {
+      let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
+      if let child = children[key] ?? children[flag] ?? forms[key] {
+        checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
+      } else if unlabeled > 0 {
+        unlabeled -= 1
+      } else {
+        Issue.record("\(path).\(key) is not a stored property of \(type(of: value))")
+      }
+    }
+  default:
+    break
+  }
+}
+
+/// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has
+/// one stored property, and `described` is not a record holding it as a field.
+private func wraps(_ mirror: Mirror, _ described: DescriptionValue) -> Bool {
+  guard mirror.children.count == 1, let label = mirror.children.first?.label else {
+    return false
+  }
+  if case .record(let fields) = described {
+    return fields[label] == nil
+  }
+  return true
+}
+
+/// Checks that `value` is one `prop` states: one of its value kinds, and a name or a
+/// record field, or a list of them, that it lists.
+private func check(_ value: DescriptionValue, of prop: StatedProp, at path: String) {
+  #expect(prop.kinds.contains(PropKinds(of: value)), "\(path) is \(PropKinds(of: value))")
+  let elements: [DescriptionValue]
+  if case .list(let values) = value {
+    elements = values
+  } else {
+    elements = [value]
+  }
+  for element in elements {
+    switch element {
+    case .name(let name):
+      #expect(prop.names.contains(name), "\(path) names \(name)")
+    case .record(let fields) where !prop.isKeyed:
+      #expect(Set(fields.keys).isSubset(of: prop.fields), "\(path) holds \(fields.keys)")
+    default:
+      break
+    }
+  }
+}

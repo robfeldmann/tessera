@@ -1,0 +1,10 @@
+── chars ──
+┌╌ meter ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ meter ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+┌╌ meter ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

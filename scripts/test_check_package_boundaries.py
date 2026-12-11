@@ -56,6 +56,18 @@ class PackageBoundaryTests(unittest.TestCase):
                     "TesseraTerminalCore",
                     "TesseraTerminalIO",
                 ],
+                "TesseraTern": [
+                    "TesseraCore",
+                    "TesseraLayout",
+                    "TesseraRuntime",
+                    "TesseraTerminalANSI",
+                    "TesseraTerminalBuffer",
+                    "TesseraTerminalCore",
+                    "TesseraTerminalInput",
+                    "TesseraTerminalRendering",
+                    "TesseraWidgets",
+                ],
+                "TesseraTernTests": ["TesseraTern", "TesseraWidgets"],
                 "TesseraTestSupport": [
                     "TesseraCore",
                     "TesseraTerminalTestSupport",
@@ -173,6 +185,86 @@ class PackageBoundaryTests(unittest.TestCase):
             ["TesseraRuntime -> product ArgumentParser"],
         )
 
+    def test_the_emitter_takes_the_sdk_and_only_its_tests_import_it(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        by_name = {target["name"]: target for target in targets}
+        by_name["TesseraTern"]["product_dependencies"] = ["TernCore", "TernWire"]
+        self.assertEqual(checker.check_package_boundaries(package), [])
+
+        by_name["TesseraTern"]["target_dependencies"].append("TesseraHarness")
+        by_name["TesseraHarness"]["target_dependencies"].append("TesseraTern")
+        by_name["TesseraRuntime"]["product_dependencies"] = ["TernWire"]
+        by_name["TesseraWidgetsTests"] = {
+            "name": "TesseraWidgetsTests",
+            "target_dependencies": ["TesseraTern"],
+        }
+        targets.append(by_name["TesseraWidgetsTests"])
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            [
+                "TesseraRuntime -> product TernWire",
+                "TesseraHarness -> TesseraTern",
+                "TesseraTern -> TesseraHarness",
+                "TesseraWidgetsTests -> TesseraTern",
+            ],
+        )
+
+    def test_a_terminal_leaf_or_the_catalogue_takes_no_sdk_product(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.extend(
+            [
+                {
+                    "name": "TesseraTerminalANSI",
+                    "target_dependencies": ["TesseraTerminalCore"],
+                    "product_dependencies": ["TernWire"],
+                },
+                {
+                    "name": "KindCatalogueStates",
+                    "target_dependencies": ["Tessera"],
+                    "product_dependencies": ["TernCore", "TernSDK"],
+                },
+                {
+                    "name": "ReplayBenchDecoding",
+                    "target_dependencies": ["Tessera"],
+                    "product_dependencies": ["TernWire"],
+                },
+                {
+                    "name": "TesseraTernTests",
+                    "target_dependencies": ["TesseraTern", "ReplayBenchDecoding"],
+                    "product_dependencies": ["TernCore", "TernWire"],
+                },
+            ]
+        )
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            [
+                "KindCatalogueStates -> product TernCore",
+                "KindCatalogueStates -> product TernSDK",
+                "TesseraTerminalANSI -> product TernWire",
+            ],
+        )
+
+    def test_only_the_emitter_tests_import_the_replay_bench_reader(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.append(
+            {
+                "name": "TesseraWidgetsTests",
+                "target_dependencies": ["ReplayBenchDecoding"],
+            }
+        )
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["TesseraWidgetsTests -> ReplayBenchDecoding"],
+        )
+
     def test_requires_all_view_layer_targets(self) -> None:
         package = self.valid_package()
         targets = package["targets"]
@@ -226,7 +318,8 @@ class PackageBoundaryTests(unittest.TestCase):
             "Missing required view-layer target: Tessera\n"
             "Missing required view-layer target: TesseraHarness\n"
             "Missing required view-layer target: TesseraTerminalInMemory\n"
-            "Missing required view-layer target: TesseraTestSupport\n",
+            "Missing required view-layer target: TesseraTestSupport\n"
+            "Missing required view-layer target: TesseraTern\n",
         )
 
 

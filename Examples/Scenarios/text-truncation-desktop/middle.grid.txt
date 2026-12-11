@@ -1,0 +1,20 @@
+── chars ──
+Text truncation
+────────────────────────────────────────────────────────────────────────────────
+spans    Deploy prod …-1 at 14:02
+path     crates/tui/s…t_solver.rs
+status   Long status …everal rows
+wide     東京 中文 한… 語の見出し
+marks    Tiếng Việt —…n rất nhiều
+lines    release…
+────────────────────────────────────────────────────────────────────────────────
+width 24   mode middle
+- narrower   + wider   m mode   q quit
+── style ──
+
+
+................AAAA..BB
+── legend ──
+.  default
+A  bold
+B  italic

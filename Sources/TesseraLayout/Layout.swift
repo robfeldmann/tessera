@@ -134,4 +134,13 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
       subviews: Subviews(subviews)
     )
   }
+
+  /// A layout that is not equatable is never the same as another, since nothing it reads
+  /// can be compared.
+  package func _hasSameLayout(as other: any View) -> Bool {
+    guard let other = other as? Self else {
+      return false
+    }
+    return _isEqual(layout, other.layout)
+  }
 }

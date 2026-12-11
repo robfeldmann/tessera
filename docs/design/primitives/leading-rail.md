@@ -5,12 +5,12 @@ status: ready
 
 # Leading rail
 
-`.leadingRail(style:role:)` is a modifier that draws a vertical rule down the leading edge of its content, in one semantic role. It reserves two columns: the rail in column 0, then one blank gap column, so content starts at column 2. It is stateless: no focus, no bindings, no key or pointer handling. [Callout](../widgets/callout.md) uses it for the kind rail. [Markdown](../widgets/markdown.md) uses it for block quote rails, one per nesting level.
+`.leadingRail(style:role:)` is a modifier that draws a vertical rule down the leading edge of its content, in one semantic role. It reserves two columns: the rail in column 0, then one blank gap column, so content starts at column 2. It is stateless: no focus, no bindings, no key or pointer handling. [Callout](../widgets/callout.md) uses it for the kind rail. [Markdown](../kinds/md.md) uses it for block quote rails, one per nesting level.
 
 ## Prior art
 
 - omp2 Callout reserves two columns for its rail at [#L153-L166](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L153-L166) and paints the kind-coloured rail beside each body row at [#L314-L329](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/callout.rs#L314-L329). Copy the one-column rail in the kind's colour, the gap before the body, and the rail on every wrapped row: a hanging prefix is layout, so the rail holds it (key I2), and the kind names become hue roles (key J5). Reject the left-edge `▎` rail of `Charset::rail` ([context.rs#L235-L240](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L235-L240); owner decision, omp2 review, 2026-10). The rail is a light `│` in column 0; the earlier centre-under-the-header-icon rule is dropped, and the rail never moves with the icon (owner decision, 2026-10-18).
-- omp2 Quote, [quote.rs#L12-L13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L12-L13), draws `quote_rail`'s `│` and a blank column ([context.rs#L177-L183](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L177-L183)) beside each wrapped row, in `muted` ([#L66-L73](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L66-L73)). Copy the light vertical, its ASCII `|`, and the one-column gap; rails use the `light`, `heavy`, and `ascii` verticals (key K7). omp2's `muted` is the `secondary` role (key J1), but Markdown's quote rail passes `border` ([Markdown](../widgets/markdown.md)).
+- omp2 Quote, [quote.rs#L12-L13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L12-L13), draws `quote_rail`'s `│` and a blank column ([context.rs#L177-L183](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L177-L183)) beside each wrapped row, in `muted` ([#L66-L73](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/quote.rs#L66-L73)). Copy the light vertical, its ASCII `|`, and the one-column gap; rails use the `light`, `heavy`, and `ascii` verticals (key K7). omp2's `muted` is the `secondary` role (key J1), but Markdown's quote rail passes `border` ([Markdown](../kinds/md.md)).
 - omp2 Input's focus rail, [input.rs#L442-L454](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L442-L454), is `▎` in `accent` when focused and `▏` in `border` otherwise. Reject it: focus is the `focus` role and the focus border (key E2), and the leading rail holds no focus state.
 - SwiftUI has no leading-rule modifier. The nearest form is an overlay on a leading `Rectangle`; the primitive replaces that with a glyph-drawn rail so it works in a terminal cell grid.
 
@@ -99,7 +99,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 ## Environment
 
 - Rail glyphs `│`, `┃`, `|`: [tokens.md](../tokens.md#divider-glyphs).
-- Rail role: the caller's role. Kind roles are the [hue roles](../tokens.md#hue-roles). The Markdown quote rail is `border`, as [Markdown](../widgets/markdown.md) defines it ([border role](../tokens.md#text-roles)).
+- Rail role: the caller's role. Kind roles are the [hue roles](../tokens.md#hue-roles). The Markdown quote rail is `border`, as [Markdown](../kinds/md.md) defines it ([border role](../tokens.md#text-roles)).
 
 ## Requirements
 
@@ -121,7 +121,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 
 ## Primitive dependencies
 
-None. Consumers: [Callout](../widgets/callout.md), [Markdown](../widgets/markdown.md).
+None. Consumers: [Callout](../widgets/callout.md), [Markdown](../kinds/md.md).
 
 ## Open questions
 

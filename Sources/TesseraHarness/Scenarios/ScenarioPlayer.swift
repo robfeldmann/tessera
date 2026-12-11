@@ -186,6 +186,38 @@ enum ScenarioPlayer {
           return
         }
 
+      case .event(let locator, let name, let value):
+        guard
+          let target = eventTarget(
+            locator: locator, event: name, host: host,
+            fail: { outcome.failures.append(failure($0, actual: $1)) })
+        else {
+          continue
+        }
+        let event = DescribedEvent(name: name, value: value)
+        let disposition: EventDisposition
+        do {
+          disposition = try await host.deliver(event, to: target.identity)
+        } catch let error as EventDeliveryError {
+          outcome.failures.append(
+            failure("event `\(name)` was not delivered: \(error)", actual: target.path))
+          continue
+        } catch {
+          outcome.failures.append(
+            failure("the host could not deliver the event: \(error)", verb: "harness"))
+          return
+        }
+        if host.isFinished {
+          finisher = line
+        }
+        if disposition == .ignored {
+          outcome.failures.append(
+            failure(
+              "`\(target.path)` (role \(target.role)) did not take the event `\(name)`"
+                + (value.map { " with value \(DescriptionText.text($0))" } ?? ""),
+              actual: "(ignored)"))
+        }
+
       case .bytes(let bytes):
         var parser = InputParser()
         let events = parser.feed(contentsOf: bytes) + parser.flush()
@@ -281,6 +313,79 @@ enum ScenarioPlayer {
               actual: difference.actual, showsScreen: false))
         }
       }
+    }
+  }
+
+  // MARK: Events
+
+  /// The described node `locator` selects, or `nil` after reporting through `fail` why none
+  /// can receive `event`.
+  ///
+  /// Only described nodes are candidates, so the label a kind shows in its own cells does
+  /// not make the kind and its text ambiguous. A locator that matches no described node
+  /// but matches a node drawn as cells fails saying so.
+  private static func eventTarget(
+    locator: Locator, event: String, host: any ScenarioHost,
+    fail: (_ message: String, _ actual: String) -> Void
+  ) -> (path: String, role: String, identity: NodeIdentity)? {
+    let projection = host.projection
+    switch locator.resolve(in: projection) { $0.props != nil } {
+    case .none:
+      if let nth = locator.nth {
+        var unnumbered = locator
+        unnumbered.nth = nil
+        let described: [Projection.Node]
+        switch unnumbered.resolve(in: projection) { $0.props != nil } {
+        case .none: described = []
+        case .node(let node): described = [node]
+        case .ambiguous(let matches): described = matches
+        }
+        if !described.isEmpty {
+          fail(
+            "nth=\(nth) is past the \(described.count) described nodes that match locator "
+              + "`\(unnumbered.description)`; nth counts described nodes for `event`",
+            described.map(\.path).joined(separator: ", "))
+          return nil
+        }
+      }
+      switch locator.resolve(in: projection) {
+      case .node(let node):
+        fail(
+          "`\(node.path)` (\(node.type)) is drawn as cells, not as a described view, and "
+            + "takes no events, so the event `\(event)` has no receiver",
+          node.path)
+        return nil
+      case .ambiguous(let matches):
+        fail(
+          "locator `\(locator.description)` matches \(matches.count) nodes, all drawn as "
+            + "cells, and none a described view that takes the event `\(event)`",
+          matches.map(\.path).joined(separator: ", "))
+        return nil
+      case .none:
+        break
+      }
+      fail(
+        "locator `\(locator.description)` matches no node, so the event `\(event)` has no "
+          + "receiver",
+        "(no node; types: \(distinctTypes(projection.nodes))"
+          + "\(layoutsSuffix(projection.nodes)))")
+      return nil
+    case .ambiguous(let matches):
+      fail(
+        "locator `\(locator.description)` matches \(matches.count) described nodes; add nth=",
+        matches.map(\.path).joined(separator: ", "))
+      return nil
+    case .node(let node):
+      guard
+        let role = node.role,
+        let identity = host.diagnostics.nodes.first(where: {
+          $0.identity.description == node.path
+        })?.identity
+      else {
+        fail("`\(node.path)` is no longer in the graph", node.path)
+        return nil
+      }
+      return (node.path, role, identity)
     }
   }
 

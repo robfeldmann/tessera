@@ -11,12 +11,23 @@ enum TypeName {
   /// `_ViewList` marks in `TesseraCore`, and the `Optional` an `if` without an `else` builds.
   private static let viewLists: Set<String> = [
     "TesseraCore.ConditionalView", "TesseraCore.EmptyView", "TesseraCore.ForEach",
-    "TesseraCore.TupleView", "Swift.Optional",
+    "TesseraCore.Slot", "TesseraCore.TupleView", "Swift.Optional",
   ]
 
   /// `TesseraLayout.VStack<TesseraCore.TupleView<…>>` becomes `VStack`.
   static func short(_ reflected: String) -> String {
     lastComponent(of: genericFree(reflected))
+  }
+
+  /// The module that declares the type: `TesseraLayout` for `TesseraLayout.VStack<…>`, and
+  /// `App` for a type `App` nests in an extension of another module's type, which reflects
+  /// as `(extension in App):Lib.Outer.ZStack`.
+  static func module(_ reflected: String) -> String {
+    let extensionPrefix = "(extension in "
+    if reflected.hasPrefix(extensionPrefix) {
+      return String(reflected.dropFirst(extensionPrefix.count).prefix { $0 != ")" })
+    }
+    return String(genericFree(reflected).prefix { $0 != "." })
   }
 
   /// Whether the reflected type is one of the library's view lists, which layout looks through.
@@ -25,6 +36,11 @@ enum TypeName {
   /// happens to be called `ForEach` or `TupleView` is a composite with one child, not a list.
   static func isViewList(_ reflected: String) -> Bool {
     viewLists.contains(genericFree(reflected))
+  }
+
+  /// Whether the reflected type is the library's `Text`, whose label is the text it shows.
+  static func isText(_ reflected: String) -> Bool {
+    reflected == "TesseraCore.Text"
   }
 
   /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`

@@ -1,0 +1,12 @@
+── chars ──
+┌╌ prefs · Release settings ╌┐
+╎┌╌ text ╌╌╌╌┐               ╎
+╎╎Saved 14:02╎               ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌┘               ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐        ╎
+╎╎Editor placeholder╎        ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘        ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

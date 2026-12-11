@@ -1,0 +1,15 @@
+# At 40 columns, narrowing the frames to 19 cells puts the cut inside a two-cell grapheme:
+# `日` keeps its cells, `本` cannot fit beside the mark, and one blank cell pads the row. The
+# `spans` row cuts inside its italic span, which keeps its style up to the mark.
+app text-truncation
+size mobile
+
+check
+shot mobile
+
+type "-----"
+expect text 9 "width 19   mode tail"
+expect text 5 "wide     東京 中文 한글 日 …"
+expect text 2 "spans    Deploy prod to eu-…"
+check
+shot narrow

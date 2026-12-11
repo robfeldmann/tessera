@@ -17,6 +17,9 @@ package final class RuntimeNode {
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var needsLayout = true
   package var needsRender = true
+  /// Whether the enclosing layout did not place this node, so it and everything under it has
+  /// a zero-size frame and draws nothing.
+  package var isHidden = false
   package var handlerKinds: [String] = []
   package var terminalRequirements = TerminalRequirements()
 

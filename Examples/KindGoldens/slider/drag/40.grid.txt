@@ -1,0 +1,6 @@
+── chars ──
+┌╌ slider · Temperature ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

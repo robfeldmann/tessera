@@ -1,0 +1,170 @@
+---
+kind: reference
+---
+
+# Designing views
+
+How to compose a screen from [kinds](kinds.md) so that it reads as one application: a page of a few quiet parts, colour only where it means something, one thing to press, every state drawn, and every key shown. The kinds draw the look; this page says how to put them together. Each rule is a rule about structure and props, so a view that follows it needs no styling of its own.
+
+The role names are those of [the design tokens](tokens.md). The wireframes in a kind's page show how that kind draws; the wireframes here show how kinds sit on a page.
+
+## The rules
+
+1. **A page, not a pile of cards.** A head row, a short strip of numbers, tabs between views, and in each view its table at the full width beside the selected item's card. A card holds one object; never a table, a strip of stats, or another card. ([Page structure](#page-structure))
+2. **Reach for a kind before building one.** Each kind is drawn, sized, themed, and described to the emitter once, for every program that uses it. ([What to reach for](#what-to-reach-for))
+3. **Colour carries meaning only.** Tones and roles, never a colour of your own. ([Colour only for meaning](#colour-only-for-meaning))
+4. **One primary action.** It acts on the selection: in the selected item's card, or on the selected row when there is no card. ([Buttons](#buttons))
+5. **Four states for every view:** loading, empty, error, and success. ([The four states](#the-four-states))
+6. **Keys are the app's, and visible.** The program handles every key, and the screen shows each one next to the action it runs. ([Keyboard](#keyboard))
+
+## Page structure
+
+A screen is one page read from the top: what it is and how it is doing, where you can go, then the one thing you are looking at.
+
+```text
+head row     Deploys  prod · eu-west-1 · updated 2 min ago     [Canary running] [Refresh r]
+stats strip  Services 6 │ Error rate 0.42% │ p95 latency 182 ms │ Awaiting promotion 2
+tabs         Services 6   Deploys 41   Alerts 2   Config
+view         description ········ [All | Needs attention]   ┌ search 3.2.0-rc.1 [Promote p] ┐
+             table, full width, one grow column             │ facts and actions             │
+dock         key legend (and a confirm strip while one is open)
+```
+
+- **The head row** is a [`Row`](kinds/row.md) directly on the page, not a card. On the left, the page's name and quiet meta text after it (the address it watches, when it last updated); on the right, status [`Badge`](kinds/badge.md)s and the page's global controls.
+- **The stats strip** holds the few numbers the page is about, at most four, right under the head row. A [`Stats`](kinds/stats.md) strip has no box of its own, so it never sits in a card. A page with nothing to sum up leaves it out.
+- **Tabs** serve more than two panels: one [`Tabs`](kinds/tabs.md) strip under the head and the stats, a tab per view, each labelled with the view's name and, where it helps, a quiet count. One view shows at a time, at the full width. Two panels can simply stack.
+- **A view** is its data, directly on the page: a full-width [`Table`](kinds/table.md) with no card around it, optionally a toolbar row above it (a quiet description on the left, a segmented `Tabs` or buttons on the right), and the selected item's card beside it. Master and detail share a row; two unrelated panels never do.
+- **Cards are objects**: the selected item's detail, a confirm strip, an error, one entity among siblings. A [`Card`](kinds/card.md) is never the frame around a table, a stats strip, or another card.
+- **The dock** holds what stays at the bottom: a confirm strip while one is open, and the key legend or a status bar.
+
+A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
+
+## What to reach for
+
+| You want                                          | Use                                                                               | Not                                               |
+| ------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| A few headline numbers                            | [`Stats`](kinds/stats.md) under the head row                                      | Stats in a card; a row of text and badges         |
+| Several panels                                    | [`Tabs`](kinds/tabs.md) under the head, one view at a time                        | Every panel at once; a grid of cards              |
+| Rows that share columns, one picked               | [`Table`](kinds/table.md), selectable, at the full width                          | A table in a card; a column of text built by hand |
+| The selected row's facts and actions              | A detail [`Card`](kinds/card.md) beside the table, holding a [`KV`](kinds/kv.md)  | A button on every row                             |
+| One object among siblings, a confirm, an error    | A `Card` with a head, a tone when the whole panel means it                        | A card around a table, stats, or cards            |
+| A handful of labelled facts                       | [`KV`](kinds/kv.md)                                                               | Text rows aligned by spaces                       |
+| A column of things to pick from                   | [`List`](kinds/list.md) of [`Item`](kinds/item.md)s                               | A table of one column                             |
+| A long list, log, or transcript in a fixed height | [`Scroll`](kinds/scroll.md)                                                       | Cutting a stack at a height                       |
+| An action                                         | [`Button`](kinds/button.md)                                                       | Styled text that looks pressable                  |
+| One value out of a set                            | [`Picker`](kinds/picker.md)                                                       | A row of buttons                                  |
+| A setting that is on or off                       | [`Switch`](kinds/switch.md)                                                       | A button that changes its own label               |
+| A status word                                     | A [`Badge`](kinds/badge.md) with a tone, or the word in its tone's colour         | A colour of your own                              |
+| A key hint                                        | The key on the [`Button`](kinds/button.md); the page's others in the legend       | `[r] refresh` typed into text                     |
+| Prose, logs, code                                 | [`Md`](kinds/md.md), [`Ansi`](kinds/ansi.md), [`Code`](kinds/code.md)             | Text wrapped by hand                              |
+| A document to read, edit and comment on           | [`Doc`](kinds/doc.md)                                                             | An `Md` and an `Editor` side by side              |
+| Work in progress                                  | [`Spinner`](kinds/spinner.md) naming the work                                     | "Loading…"                                        |
+| A view whose data is on its way                   | [`Skeleton`](kinds/skeleton.md) in the view's place                               | A bare spinner in an empty pane                   |
+| A view with nothing in it yet                     | [`Empty`](kinds/empty.md): what is missing, why, and the one button that fixes it | An empty frame, a lone "No data"                  |
+| A dialog or a sheet                               | [`Overlay`](kinds/overlay.md) with its buttons in its foot                        | A card in the page                                |
+| A fleeting confirmation                           | [`Toast`](kinds/toast.md)                                                         | A line that stays                                 |
+| Facts along the bottom                            | [`Status`](kinds/status.md) in the dock                                           | A text footer                                     |
+| A text field                                      | [`Input`](kinds/input.md)                                                         | —                                                 |
+
+The full list is [the kind table](kinds.md).
+
+## Colour only for meaning
+
+Most of a view is neutral. Colour says one thing per use, and each tone below says one thing:
+
+| Tone      | Means                                                          |
+| --------- | -------------------------------------------------------------- |
+| `accent`  | Selection, the primary action, focus, a link; work in progress |
+| `error`   | Failed, down, deleted, destructive                             |
+| `info`    | A second in-progress state beside the first; neutral news      |
+| `muted`   | Idle, stale, off, skipped, cancelled                           |
+| `pending` | Waiting on someone: queued, awaiting approval, not started     |
+| `success` | Healthy, passed, done, added                                   |
+| `user`    | The user's own content                                         |
+| `warning` | Degraded, slow, needs attention soon, a conflict               |
+
+- A **node** takes a tone (a badge, a card, a dot, a meter); a **word** takes the colour of its tone.
+- Colour the word or the dot, not the row. A table whose rows are tinted by status reads as noise; a dot before the name reads at a glance.
+- A card takes a tone only when the whole panel means it: a failed run, a confirm strip. A panel with one bad number keeps a neutral frame and colours the number.
+- Never a hard-coded colour. Roles follow the terminal's palette and the user's theme, and when colour is off the text still says the same thing, because a state is always a word or a glyph first.
+
+## Buttons
+
+| Variant   | For                                                                                           | On screen       |
+| --------- | --------------------------------------------------------------------------------------------- | --------------- |
+| `default` | Most actions: Refresh, Open, Retry                                                            | any             |
+| `primary` | The one action the screen exists for, on the selected item: Promote, Approve, Commit          | one             |
+| `quiet`   | Secondary actions in a bar or a head, Cancel, toggles that sit in text                        | any             |
+| `danger`  | The destructive action: the confirm button of its confirm strip, or the trigger that opens it | one, in context |
+
+- Labels are verbs in sentence case ("Roll back", "Open logs"), not "OK".
+- The key a button answers to is part of the button, so the screen shows it where the action is.
+- A button that is running keeps its width and sends nothing more; a button that cannot act says why.
+- With a detail card beside a table, the selected item's action is the primary button in the card's head, and the rows carry no buttons. Without one, only the selected row's button is primary. Either way the screen has one primary, and it follows the selection.
+- A destructive action asks in a confirm strip with an error tone and a `danger` button; a consequential one asks in a strip with an accent tone and a `primary` button. Cancel is `quiet`.
+
+## Tables
+
+A [`Table`](kinds/table.md) sizes its columns, hides the least important ones when narrow, and draws only the rows on screen.
+
+- One column takes the spare width: the main text one (the name, the step id). Never a number, a trend, a badge, or a button; the spare width would land between a name and its values.
+- Numbers are right-aligned with their unit (`182 ms`); secondary values take the `muted` tone.
+- Say what is hidden first when the table is narrow: the main text column last, the numbers next, trends and secondary columns first.
+- A duration is text (`4m 12s`), drawn again as it grows.
+- Long paths are cut in the middle, with the whole value one gesture away.
+
+## The four states
+
+Design each one; none is an afterthought.
+
+| State   | Show                                                                                                                  | Not                                                         |
+| ------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Loading | The page as it will be: a [`Skeleton`](kinds/skeleton.md) shaped like the view, or a spinner naming the work          | A bare spinner in an empty pane, "Loading…"                 |
+| Empty   | The table's empty line, or an [`Empty`](kinds/empty.md) in the view's place: what is missing, why, and what fixes it  | An empty frame, a missing view                              |
+| Error   | A `Card` with an error tone in place of the view: what failed in its head, the tool's own message, and a Retry button | A red line that scrolls away, a toast for a lasting failure |
+| Success | The change itself: the row's state turns, the count ticks. A toast only when the effect is out of sight               | A dialog, a banner that stays                               |
+
+Keep the view's identity the same across the states, so it stays put while its content changes. The head row, the stats, and the tabs stay drawn throughout.
+
+## Keyboard
+
+Every action the pointer reaches, a key reaches, and the keys show.
+
+- The program owns the keys. A button never takes focus from the program, so a click leaves the keys where they were.
+- Show each key where its action is: on the button, and the page's other keys in the legend in the dock.
+- Use the usual ones: Tab and Shift-Tab move focus, `[` and `]` switch views, the arrows and `j`/`k` move the selection, Return opens it, `r` refreshes, `/` filters.
+- Escape backs out one layer at a time: a confirm strip, then a filter or search, then an open detail. A selection is not a layer, so Escape does not clear it. With nothing left to back out of, Escape and `q` quit a full-screen app.
+- Moving the selection by key changes the selection and the table scrolls it into view. Nothing animates what happens a hundred times a day.
+
+## Anti-patterns
+
+- **A card in a card.** A head card with a stats well inside it, or a panel card holding cards of its own: frames inside frames, and every level of padding costs columns.
+- **A dashboard as a grid of cards.** Six cards of three lines each. Make it a table and the selected item's card, and send the other panels to tabs.
+- **A page head as a card that holds everything.** The head is a row on the page.
+- **Every panel at once.** Lanes, workers, steps, and checks stacked on one screen. One view at a time, tabs between them.
+- **Hand-made tables, buttons, and colours.** A kind already has the look, the press, the keys, and the states.
+- **Facts as a run of text.** A line of quiet labels and values is a [`KV`](kinds/kv.md).
+- **Colour on every row.** Colour the dot or the word that carries the state.
+- **A number or a trend that grows.** The spare width belongs to the name column.
+
+## Review checklist
+
+Before a view ships:
+
+- [ ] The page reads from the top: a head row, then at most four stats, then tabs when there are more than two panels.
+- [ ] No card holds a table, a stats strip, or another card; cards are objects.
+- [ ] One view shows at a time, at the full width; only master and detail sit side by side.
+- [ ] No kind is rebuilt by hand.
+- [ ] No colour of the view's own; colour appears only where it means a state, on a dot, a badge, a word.
+- [ ] At most one `primary` button on screen, on the selection.
+- [ ] Each table has one column that takes the spare width, its main text; numbers are right-aligned with their units.
+- [ ] Destructive actions ask in an error-toned confirm strip with a `danger` button; Cancel is `quiet`.
+- [ ] Loading, empty, error, and success each look designed.
+- [ ] Every action has a key, the key works, and the screen shows it; Tab and Shift-Tab move focus and `[` and `]` switch views.
+- [ ] Escape backs out one layer at a time, and `q` quits when nothing is left.
+- [ ] The screen reads at 40 columns, in a dark and a light theme, and with colour off.
+
+## Related pages
+
+- [Design tokens](tokens.md): the roles and glyphs the rules above name.
+- [Kinds](kinds.md): every kind, its status, and its milestone.

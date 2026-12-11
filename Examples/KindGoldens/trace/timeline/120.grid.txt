@@ -1,0 +1,11 @@
+── chars ──
+┌╌ trace · Fixing the manifest ╌┐
+╎┌╌ code ╌┐                     ╎
+╎└╌╌╌╌╌╌╌╌┘                     ╎
+╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐   ╎
+╎╎Opening the diff in place.╎   ╎
+╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

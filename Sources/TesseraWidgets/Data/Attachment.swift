@@ -1,0 +1,123 @@
+import TesseraCore
+
+/// A file attached to a message or a composer: its name, its type, its size and its upload
+/// state (`attachment`).
+///
+/// A click opens the address the common modifier names, else its path. The × of a
+/// removable attachment, the retry an error adds and each of its actions run an act.
+@_spi(Kinds) public struct Attachment: KindView {
+  package static var role: String { "attachment" }
+
+  package static var cells: KindCells { .fallback }
+
+  package static var props: [KindProp<Self>] {
+    [
+      KindProp("name", \.name),
+      KindProp("variant", \.variant),
+      KindProp("fileExtension", \.fileExtension),
+      KindProp("mime", \.mime),
+      KindProp("size", \.size),
+      KindProp("meta", \.meta),
+      KindProp("blob", \.blob),
+      KindProp("path", \.path),
+      KindProp("state", \.state),
+      KindProp("progress", \.progress),
+      KindProp("error", \.error),
+      KindProp("removable", \.isRemovable),
+      KindProp("actions", \.actions),
+    ]
+  }
+
+  /// The file's name, also its tooltip and accessible name.
+  public var name: String
+  /// How the attachment draws.
+  public var variant: AttachmentVariant?
+  /// The extension it shows and uses for its file family; by default the name's, else the
+  /// MIME type's.
+  public var fileExtension: String?
+  /// The MIME type, which picks the file family when the extension says nothing.
+  public var mime: String?
+  /// The size in bytes.
+  public var size: Int?
+  /// The meta line at rest, in place of the extension and size.
+  public var meta: String?
+  /// The blob id of the thumbnail of an image file.
+  public var blob: String?
+  /// The file a click opens when there is no address.
+  public var path: String?
+  /// How the upload stands.
+  public var state: AttachmentState?
+  /// The progress while busy, from 0 to 1.
+  public var progress: Double?
+  /// The meta line and tooltip suffix in the error state.
+  public var error: String?
+  /// Whether it has a × that runs the `remove` act.
+  public var isRemovable = false
+  /// The icon buttons before the ×, in order.
+  public var actions: [IconAct] = []
+
+  public var body: some View {
+    FallbackBox(Self.role, title: descriptionLabel) {}
+  }
+
+  /// The file `name`, `size` bytes long, of the MIME type `mime`.
+  public init(_ name: String, size: Int? = nil, mime: String? = nil) {
+    self.name = name
+    self.size = size
+    self.mime = mime
+  }
+
+  /// This attachment's look.
+  public func variant(_ variant: AttachmentVariant) -> Self {
+    setting(\.variant, variant)
+  }
+
+  /// This attachment with `ext` as the extension it shows and uses for its file family; a
+  /// leading dot is dropped.
+  public func fileExtension(_ ext: String?) -> Self {
+    setting(\.fileExtension, ext)
+  }
+
+  /// This attachment with `meta` as its meta line at rest.
+  public func meta(_ meta: String?) -> Self {
+    setting(\.meta, meta)
+  }
+
+  /// This attachment with the image blob id `blob` as its thumbnail.
+  public func blob(_ blob: String?) -> Self {
+    setting(\.blob, blob)
+  }
+
+  /// This attachment with the file `path` a click opens when it has no address.
+  public func path(_ path: String?) -> Self {
+    setting(\.path, path)
+  }
+
+  /// This attachment's upload state: the busy states shimmer the name and draw the
+  /// progress line, and the error state rings it red.
+  public func state(_ state: AttachmentState) -> Self {
+    setting(\.state, state)
+  }
+
+  /// This attachment's progress while busy, from 0 to 1 and clamped; without it the line
+  /// sweeps.
+  public func progress(_ progress: Double?) -> Self {
+    setting(\.progress, progress)
+  }
+
+  /// This attachment with `message` as its meta line and tooltip suffix in the error
+  /// state.
+  public func error(_ message: String?) -> Self {
+    setting(\.error, message)
+  }
+
+  /// This attachment with a × that runs the `remove` act when `removable` is true.
+  public func removable(_ removable: Bool = true) -> Self {
+    setting(\.isRemovable, removable)
+  }
+
+  /// This attachment with the icon buttons `actions` before its ×, in order.
+  public func actions(_ actions: [IconAct]) -> Self {
+    setting(\.actions, actions)
+  }
+}

@@ -1,0 +1,6 @@
+── chars ──
+┌╌ picker · Model ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+── legend ──
+.  default

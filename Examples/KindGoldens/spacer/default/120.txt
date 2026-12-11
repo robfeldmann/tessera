@@ -1,0 +1,8 @@
+┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐
+╎none    ╎          ╎xs      ╎          ╎sm      ╎          ╎md      ╎          ╎lg      ╎          ╎default ╎
+└╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘
+┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐          ┌╌ text ╌┐
+╎none    ╎          ╎xs      ╎          ╎sm      ╎          ╎md      ╎          ╎lg      ╎          ╎default ╎
+└╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘          └╌╌╌╌╌╌╌╌┘

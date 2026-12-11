@@ -1,0 +1,54 @@
+── chars ──
+elements · Chrome · page 7 of 9
+Layout Text Data Lists Motion Input [Chrome] Work El
+────────────────────────────────────────────────────────────────────────────────
+status/transparent
+┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎The strip shows the view behind it.╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ status ╌┐
+╎┌╌ seg ╌┐ ╎
+╎└╌╌╌╌╌╌╌┘ ╎
+╎┌╌ seg ╌┐ ╎
+╎└╌╌╌╌╌╌╌┘ ╎
+└╌╌╌╌╌╌╌╌╌╌┘
+
+seg/tones
+┌╌ seg ╌┐
+└╌╌╌╌╌╌╌┘
+┌╌ status ╌┐
+╎┌╌ seg ╌┐ ╎
+╎└╌╌╌╌╌╌╌┘ ╎
+╎┌╌ seg ╌┐ ╎
+╎└╌╌╌╌╌╌╌┘ ╎
+────────────────────────────────────────────────────────────────────────────────
+[ ] page  ↑↓ jk state  Home top  q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+AAAAAAAAA
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
