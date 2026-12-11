@@ -54,8 +54,8 @@ struct StyleRoleHarnessTests {
     assertInlineSnapshot(of: grid, as: .lines) {
       """
       ── chars ──
-      ✓build passed
-      ✗lint failed
+      ✓ build passed
+      ✗ lint failed
       › deploy
         queued
       ── style ──
@@ -84,8 +84,8 @@ struct StyleRoleHarnessTests {
     assertInlineSnapshot(of: grid, as: .lines) {
       """
       ── chars ──
-      ✓build passed
-      ✗lint failed
+      ✓ build passed
+      ✗ lint failed
       › deploy
         queued
       ── style ──
@@ -113,8 +113,8 @@ struct StyleRoleHarnessTests {
     assertInlineSnapshot(of: grid, as: .lines) {
       """
       ── chars ──
-      ✓build passed
-      ✗lint failed
+      ✓ build passed
+      ✗ lint failed
       › deploy
         queued
       ── style ──
@@ -185,7 +185,7 @@ struct StyleRoleHarnessTests {
     let output = try #require(String(bytes: drawn, encoding: .utf8))
     assertInlineSnapshot(of: output.debugDescription, as: .lines) {
       #"""
-      "\u{1B}[2J\u{1B}[1;1H\u{1B}[0m\u{1B}[92m✓ build passed\u{1B}[0m \u{1B}[2;1H\u{1B}[91m✗ lint failed\u{1B}[0m  \u{1B}[3;1H\u{1B}[7m› deploy\u{1B}[0m        \u{1B}[4;1H\u{1B}[2m  queued\u{1B}[0m        \u{1B}[0m\u{1B}[?25l"
+      "\u{1B}[2J\u{1B}[1;1H\u{1B}[0m\u{1B}[92m✓ build passed\u{1B}[0m  \u{1B}[2;1H\u{1B}[91m✗ lint failed\u{1B}[0m   \u{1B}[3;1H\u{1B}[7m› deploy\u{1B}[0m        \u{1B}[4;1H\u{1B}[2m  queued\u{1B}[0m        \u{1B}[0m\u{1B}[?25l"
       """#
     }
   }

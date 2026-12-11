@@ -64,6 +64,7 @@ struct ScenarioParserTests {
         ),
         terminal: TerminalProfile(
           colors: .ansi16,
+          glyphs: .unicode,
           theme: .light,
           environment: [:]
         ),
@@ -97,6 +98,7 @@ struct ScenarioParserTests {
         sizeLine: nil,
         terminal: TerminalProfile(
           colors: .none,
+          glyphs: .unicode,
           theme: nil,
           environment: [:]
         ),
@@ -185,7 +187,6 @@ struct ScenarioParserTests {
       "expect node SEL count N": "expect node type=Text count 2",
       "shot NAME SEL": "shot a type=Text",
       "tree SEL": "tree type=Text",
-      "term glyphs=": "term glyphs=ascii",
       "term keyboard=": "term keyboard=kitty",
     ]
     expectNoDifference(
@@ -205,7 +206,6 @@ struct ScenarioParserTests {
       t.scn:2: error: `mouse` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `term glyphs=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       t.scn:2: error: `tree SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       t.scn:2: error: `wait` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
@@ -537,8 +537,8 @@ struct ScenarioParserTests {
   @Test
   func `term options validate their values and name the accepted ones`() {
     let lines = [
-      "term colors=blue", "term theme=sepia", "term colors", "term colors=16 colors=256",
-      "term width=3",
+      "term colors=blue", "term theme=sepia", "term glyphs=braille", "term colors",
+      "term colors=16 colors=256", "term width=3",
     ]
 
     assertInlineSnapshot(
@@ -547,9 +547,10 @@ struct ScenarioParserTests {
       """
       t.scn:2: error: bad colors `blue`; expected none, 16, 256, true
       t.scn:2: error: bad theme `sepia`; expected light, dark, probe
-      t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, theme
+      t.scn:2: error: bad glyphs `braille`; expected unicode, ascii
+      t.scn:2: error: term option `colors` is not key=value; accepted keys: colors, glyphs, theme
       t.scn:2: error: duplicate `term` option `colors`
-      t.scn:2: error: unknown term option `width`; accepted keys: colors, theme
+      t.scn:2: error: unknown term option `width`; accepted keys: colors, glyphs, theme
       """
     }
   }

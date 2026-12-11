@@ -22,7 +22,6 @@ package enum ScenarioGrammar {
     Deferred(form: "expect node SEL count N"),
     Deferred(form: "shot NAME SEL"),
     Deferred(form: "tree SEL"),
-    Deferred(form: "term glyphs="),
     Deferred(form: "term keyboard="),
   ]
 

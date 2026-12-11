@@ -42,7 +42,7 @@ One statement per line. Blank lines are ignored.
 | --- | --- | --- |
 | Header | `app NAME` | Selects the registered app (`tessera apps` lists them). Required. |
 | Header | `size desktop\|mobile\|mobileScreen\|WxH` | The size the app starts at. `desktop` when omitted. |
-| Header | `term colors=none\|16\|256\|true theme=light\|dark\|probe` | The terminal the app runs on. Both options are optional; see [The `term` header](#the-term-header). |
+| Header | `term colors=none\|16\|256\|true glyphs=unicode\|ascii theme=light\|dark\|probe` | The terminal the app runs on. Every option is optional; see [The `term` header](#the-term-header). |
 | Input | `resize WxH` | Resizes the terminal. Both numbers are at least 1. |
 | Input | `key NAME` | One key press, such as `key Tab` or `key Shift+Tab`. |
 | Input | `type "text"` | One key press per character. |
@@ -132,6 +132,7 @@ A run can write what each step did. `tessera run --trace DIR` writes one JSON li
 | Option | Meaning |
 | --- | --- |
 | `colors=none\|16\|256\|true` | The colour level the session renders with. `none` when omitted: plain cells. |
+| `glyphs=unicode\|ascii` | The glyph family the views draw in. `unicode` when omitted. `ascii` draws every border, rule, and other glyph family in its ASCII form, so a frame of ASCII text holds no byte above `0x7E`. |
 | `theme=light\|dark\|probe` | The colour scheme the harness reports when the session asks the terminal for its colours (OSC 10, OSC 11, and OSC 4 for slots 0 to 15). Without a `theme` the colours are unknown: the harness answers no colour query, as a terminal that cannot report colours does. `probe` needs `colors=true` and reports a palette in which every style role resolves to a colour of its own, so a cell's colour names the role that drew it; see [Pictures](#pictures). |
 
 The harness answers colour queries itself, from these fixed values and never from the virtual terminal's own defaults, so a golden does not depend on any real terminal's palette. `dark` reports foreground `#d4d4d4` and background `#1e1e1e`, `light` reports `#1e1e1e` on `#ffffff`, and both report xterm's default values for slots 0 to 15. The harness always answers the primary device attributes query, so a probe round ends at once instead of at its timeout, and ignores every other query.
@@ -210,7 +211,6 @@ These forms are part of the language's design and the harness cannot honour them
 | `expect node SEL count N` | a later release of the locator language |
 | `shot NAME SEL` | region shots, with catalog conformance |
 | `tree SEL` | a later release of the locator language |
-| `term glyphs=` | ASCII glyph fallbacks in the views |
 | `term keyboard=` | key routing that depends on the protocol |
 
 ## Stability

@@ -53,6 +53,10 @@ package protocol ScenarioHost: AnyObject {
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
+  /// Every byte the session has written to the terminal so far, the frames' escape
+  /// sequences included.
+  func writtenBytes() async -> [UInt8]
+
   /// Delivers one event and returns once the resulting frame is committed.
   func send(_ event: InputEvent) async throws
 
@@ -180,8 +184,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       let probing = profile.theme == .probe
       let makeRoles: (TerminalColorInputs) -> StyleRoles =
         probing ? { ProbePalette.roles(for: $0) } : { StyleRoles($0) }
+      var environment = EnvironmentValues()
+      environment.charset = profile.glyphs.charset
       let driver = Driver(
-        app: app, size: size, session: session,
+        app: app, size: size, session: session, environment: environment,
         colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
         colorFGBG: colorFGBG,
         onRecord: { log.records.append($0) },
@@ -206,6 +212,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       throw error
     }
     await device.closeInput()
+  }
+
+  func writtenBytes() async -> [UInt8] {
+    await device.bytes
   }
 
   func send(_ event: InputEvent) async throws {

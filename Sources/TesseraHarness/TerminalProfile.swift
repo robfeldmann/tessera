@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminal
 
 /// The colour level a headless session renders with: the `colors=` option of the `term`
@@ -18,6 +19,23 @@ package enum TerminalColors: String, CaseIterable, Equatable, Sendable {
     case .indexed256: .force(.indexed256)
     case .none: .force(.noColor)
     case .truecolor: .force(.truecolor)
+    }
+  }
+}
+
+/// The glyph family the application draws in: the `glyphs=` option of the `term` header.
+package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
+  case ascii
+  case unicode
+
+  /// The accepted spellings, in the order the grammar lists them.
+  package static let spellings = ["unicode", "ascii"]
+
+  /// The charset the application's environment carries.
+  var charset: Charset {
+    switch self {
+    case .ascii: .ascii
+    case .unicode: .unicode
     }
   }
 }
@@ -87,6 +105,9 @@ package struct TerminalProfile: Equatable, Sendable {
   /// The colour level the session renders with. Plain cells, with no colour, by default.
   package var colors: TerminalColors
 
+  /// The glyph family the application draws in. Unicode by default.
+  package var glyphs: TerminalGlyphs
+
   /// The colour scheme the harness reports to colour queries, or `nil` for unknown colours.
   package var theme: TerminalTheme?
 
@@ -95,10 +116,12 @@ package struct TerminalProfile: Equatable, Sendable {
 
   package init(
     colors: TerminalColors = .none,
+    glyphs: TerminalGlyphs = .unicode,
     theme: TerminalTheme? = nil,
     environment: [String: String] = [:]
   ) {
     self.colors = colors
+    self.glyphs = glyphs
     self.theme = theme
     self.environment = environment
   }

@@ -238,7 +238,8 @@ private struct Parse {
     for option in options {
       guard let equals = option.firstIndex(of: "=") else {
         throw fail(
-          "term option `\(option)` is not key=value; accepted keys: colors, theme")
+          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, theme"
+        )
       }
       let key = String(option[..<equals])
       let value = String(option[option.index(after: equals)...])
@@ -261,11 +262,16 @@ private struct Parse {
         }
         profile.theme = theme
       case ("glyphs", _):
-        throw fail(ScenarioGrammar.refusal("term glyphs="))
+        guard let glyphs = TerminalGlyphs(rawValue: value) else {
+          throw fail(
+            "bad glyphs `\(value)`; expected \(TerminalGlyphs.spellings.joined(separator: ", "))"
+          )
+        }
+        profile.glyphs = glyphs
       case ("keyboard", _):
         throw fail(ScenarioGrammar.refusal("term keyboard="))
       default:
-        throw fail("unknown term option `\(key)`; accepted keys: colors, theme")
+        throw fail("unknown term option `\(key)`; accepted keys: colors, glyphs, theme")
       }
     }
     if profile.theme == .probe && profile.colors != .truecolor {
