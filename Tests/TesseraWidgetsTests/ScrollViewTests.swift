@@ -300,3 +300,51 @@ func `offsets clamp after binding content and viewport changes without writeback
   #expect(model.position == TerminalPosition(column: 7, row: 20))
   #expect(model.writes == 0)
 }
+
+@Test
+func `a chosen-again scroll view candidate clamps its kept offset on its next layout`() {
+  let model = ScrollModel(
+    content: "A\nB\nC\nD\nE",
+    position: TerminalPosition(column: 0, row: 20)
+  )
+  let graph = ViewGraph(
+    root: {
+      ViewThatFits(in: .horizontal) {
+        ScrollView(.vertical, offset: model.binding) {
+          Text(model.content)
+        }
+        .frame(width: 6, height: 2)
+        Text("x")
+      }
+    },
+    size: TerminalSize(columns: 6, rows: 2)
+  )
+  func contentFrame() -> Rect? {
+    let nodes = graph.diagnostics.nodes
+    let scroll = nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    return nodes.first { $0.parentIdentity == scroll?.identity }?.frame
+  }
+
+  _ = withTestFrame(size: TerminalSize(columns: 6, rows: 2)) { graph.render(into: $0) }
+  #expect(contentFrame() == Rect(column: 0, row: -3, columns: 1, rows: 5))
+
+  graph.resize(to: TerminalSize(columns: 4, rows: 2))
+  _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
+  #expect(contentFrame()?.size == TerminalSize(columns: 0, rows: 0))
+
+  model.content = "A\nB\nC"
+  graph.update()
+  graph.resize(to: TerminalSize(columns: 6, rows: 2))
+  let buffer = withTestFrame(size: TerminalSize(columns: 6, rows: 2)) {
+    graph.render(into: $0)
+  }
+  #expect(contentFrame() == Rect(column: 0, row: -1, columns: 1, rows: 3))
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    B · · · · ·
+    C · · · · ·
+    """
+  }
+  #expect(model.position == TerminalPosition(column: 0, row: 20))
+  #expect(model.writes == 0)
+}

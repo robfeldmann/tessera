@@ -313,18 +313,19 @@ Schema: [README](../../design.md#requirements-list).
 ### Focus
 
 - `an unchosen candidate keeps its node state until it is chosen again` (state model: candidate state)
-- `unchosen candidates are left out of the focus order` (focus table: traversal row; state model: focus membership)
-- `focus stays on a focus id that the newly chosen candidate also holds` (focus table: same `id` row)
-- `focus clears when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row)
-- `unchosen candidates still contribute terminal requirements` (passes table: terminal requirements)
-- `a switch that drops the focused id clears focus without guessing a neighbour and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row)
-- `a focusable around the whole choice keeps focus across a switch` (Identity, state, and focus: focus table)
-- `a focus id held by two candidates is listed once for the chosen one` (Identity, state, and focus: focus table; state model: focus membership)
+- `unchosen candidates are left out of the focus order` (focus table: traversal row; state model: focus membership; untested: the runtime has no focus model)
+- `focus stays on a focus id that the newly chosen candidate also holds` (focus table: same `id` row; untested: the runtime has no focus model)
+- `focus clears when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row; untested: the runtime has no focus model)
+- `unchosen candidates still contribute terminal requirements` (passes table: terminal requirements; untested: no view declares terminal requirements, so every node reports the default)
+- `a switch that drops the focused id clears focus without guessing a neighbour and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row; untested: the runtime has no focus model)
+- `a focusable around the whole choice keeps focus across a switch` (Identity, state, and focus: focus table; untested: the runtime has no focus model)
+- `a focus id held by two candidates is listed once for the chosen one` (Identity, state, and focus: focus table; state model: focus membership; untested: the runtime has no focus model)
 
 ### Pointer
 
-- `unchosen candidates get a zero frame and render and hit test nothing` (passes table: render, hit testing, and `dump()`; anatomy: unchosen candidate)
-- `view that fits takes no focus and handles no input of its own` (Identity, state, and focus)
+- `unchosen candidates get a zero frame and draw nothing` (passes table: render and `dump()`; anatomy: unchosen candidate)
+- `unchosen candidates hit test nothing` (passes table: hit testing; untested: the runtime has no hit testing)
+- `view that fits takes no focus and handles no input of its own` (Identity, state, and focus; untested: the runtime has no focus model)
 
 ### Scroll
 

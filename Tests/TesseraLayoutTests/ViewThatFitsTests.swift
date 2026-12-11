@@ -266,7 +266,7 @@ func `view that fits places only the chosen candidate at its top leading corner`
 
 @Test
 @MainActor
-func `unchosen candidates get a zero frame and render and hit test nothing`() {
+func `unchosen candidates get a zero frame and draw nothing`() {
   let graph = graph(cells(15, 2)) { region }
   let stacks = graph.diagnostics.nodes.filter {
     $0.viewType.hasPrefix("TesseraLayout.HStack<")
@@ -312,7 +312,9 @@ private struct Recorded: LeafView {
     in region: inout RenderRegion,
     state: inout Void,
     environment: EnvironmentValues
-  ) {}
+  ) {
+    region.write(label, at: TerminalPosition(column: 0, row: 0))
+  }
 }
 
 @Test
@@ -335,16 +337,24 @@ func
   `view that fits measures each candidate once per fit test proposal in a layout pass`()
 {
   let recorder = ProposalRecorder()
-  _ = graph(cells(5, 1)) {
-    ViewThatFits(in: .horizontal) {
-      Recorded(recorder: recorder, label: "wide", size: cells(10, 1))
-      Recorded(recorder: recorder, label: "fits", size: cells(4, 1))
-      Recorded(recorder: recorder, label: "last", size: cells(2, 1))
+  let graph = graph(cells(8, 1)) {
+    HStack(spacing: 1) {
+      Recorded(recorder: recorder, label: "ab", size: cells(2, 1))
+      ViewThatFits(in: .horizontal) {
+        Recorded(recorder: recorder, label: "widest", size: cells(10, 1))
+        Recorded(recorder: recorder, label: "fits", size: cells(4, 1))
+        Recorded(recorder: recorder, label: "last", size: cells(2, 1))
+      }
     }
   }
-  let fitTest = ProposedSize(width: nil, height: 1)
-  #expect(recorder.proposals["wide"] == [fitTest])
-  #expect(recorder.proposals["fits"] == [fitTest, ProposedSize(width: 5, height: 1)])
+  #expect(drawn(graph, cells(8, 1)) == "ab fits")
+  for label in ["widest", "fits", "last"] {
+    let proposals = recorder.proposals[label] ?? []
+    #expect(Set(proposals).count == proposals.count, "\(label): \(proposals)")
+  }
+  #expect(recorder.proposals["widest"]?.allSatisfy { $0.width == nil } == true)
+  #expect(
+    recorder.proposals["fits"]?.contains(ProposedSize(width: nil, height: 1)) == true)
 }
 
 // MARK: Allocation by a stack
@@ -404,17 +414,74 @@ func `view that fits ignores layout priority on its candidates`() {
 
 // MARK: State and environment
 
+@MainActor
+private final class Wording {
+  var first: String
+
+  init(_ first: String) {
+    self.first = first
+  }
+}
+
 @Test
 @MainActor
 func `view that fits stores no node state`() {
-  let graph = graph(cells(16, 2)) { region }
-  #expect(drawn(graph, cells(16, 2)) == "Region Frankfurt\n")
-  graph.resize(to: cells(15, 2))
+  let wording = Wording("Region")
+  let graph = graph(cells(12, 1)) {
+    ViewThatFits(in: .horizontal) {
+      Words(wording.first)
+      Words("short")
+    }
+  }
+  #expect(drawn(graph, cells(12, 1)) == "Region")
+  wording.first = "Region Frankfurt"
+  graph.update()
+  #expect(drawn(graph, cells(12, 1)) == "short")
+  wording.first = "Frankfurt"
+  graph.update()
+  #expect(drawn(graph, cells(12, 1)) == "Frankfurt")
+}
+
+/// Draws how many times it has been drawn, which it keeps in its node state.
+private struct DrawCount: LeafView {
+  func makeState() -> Int {
+    0
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Int,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 5, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Int,
+    environment: EnvironmentValues
+  ) {
+    state += 1
+    region.write("n\(state)", at: TerminalPosition(column: 0, row: 0))
+  }
+}
+
+@Test
+@MainActor
+func `an unchosen candidate keeps its node state until it is chosen again`() {
+  let graph = graph(cells(5, 1)) {
+    ViewThatFits(in: .horizontal) {
+      DrawCount()
+      Words("ab")
+    }
+  }
+  #expect(drawn(graph, cells(5, 1)) == "n1")
+  graph.resize(to: cells(3, 1))
   graph.layoutIfNeeded()
-  #expect(drawn(graph, cells(15, 2)) == "Region\nFrankfurt")
-  graph.resize(to: cells(16, 2))
+  #expect(drawn(graph, cells(3, 1)) == "ab")
+  graph.resize(to: cells(5, 1))
   graph.layoutIfNeeded()
-  #expect(drawn(graph, cells(16, 2)) == "Region Frankfurt\n")
+  #expect(drawn(graph, cells(5, 1)) == "n2")
 }
 
 @Test
