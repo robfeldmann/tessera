@@ -118,6 +118,40 @@ struct TextTruncationTests {
   }
 
   @Test
+  func `the ascii charset marks every truncation with a tilde`() {
+    var ascii = EnvironmentValues()
+    ascii.charset = .ascii
+    let hidden = Text("deploys\nnotes")
+    let tables = [TruncationMode.tail, .head, .middle].map { mode in
+      var environment = ascii
+      environment.lineLimit = 1
+      environment.truncationMode = mode
+      return table(hidden, natural: 8, environment: environment).split(separator: "\n")
+        .filter { $0.hasPrefix(" 4") }.joined(separator: "\n")
+    }
+    var wrapped = ascii
+    wrapped.lineLimit = 2
+
+    assertInlineSnapshot(
+      of: tables.joined(separator: "\n") + "\n\n"
+        + table(Text("release\nnotes\nlater"), natural: 7, environment: wrapped)
+        .split(separator: "\n").suffix(4).joined(separator: "\n"),
+      as: .lines
+    ) {
+      """
+       4 4x1  |dep~|  |....|
+       4 4x1  |~oys|  |....|
+       4 4x1  |de~s|  |....|
+
+       7 7x2  |release|  |.......|
+              |notes~·|  |.......|
+       8 7x2  |release·|  |........|
+              |notes~··|  |........|
+      """
+    }
+  }
+
+  @Test
   func `hidden source lines end the last visible row in the mark in every mode`() {
     let text = Text("deploys\nnotes")
     let tables = [TruncationMode.tail, .head, .middle].map { mode in

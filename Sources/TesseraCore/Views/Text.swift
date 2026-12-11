@@ -13,16 +13,13 @@ import TesseraTerminalCore
 ///
 /// The rows Text shows are bounded by a finite height and by ``View/lineLimit(_:)``, the
 /// smaller of the two. When rows are hidden, the last shown row holds the rest of its source
-/// line unwrapped and is cut at a grapheme boundary and marked with `…` where
-/// ``View/truncationMode(_:)`` says; when only later source lines are hidden, the row ends in
-/// the mark. Hidden lines that are all empty, such as the row after a trailing newline, earn
+/// line unwrapped and is cut at a grapheme boundary and marked with `…` (`~` in the ASCII
+/// charset) where ``View/truncationMode(_:)`` says; when only later source lines are hidden,
+/// the row ends in the mark. Hidden lines that are all empty, such as the row after a trailing newline, earn
 /// no mark. Text lays out again at the size it is given, so a smaller final rectangle than
 /// the one it measured gets a marked cut, not a silent clip.
 public struct Text: Equatable, LeafView {
   public typealias Body = Never
-
-  /// The `truncation.mark` token of the design catalog.
-  private static let truncationMark = "…"
 
   /// The source text: every span's content, joined in order.
   public let content: String
@@ -77,6 +74,15 @@ public struct Text: Equatable, LeafView {
   /// row under a zero height, and its parent clips it.
   private static func rowBudget(height: Int?, environment: EnvironmentValues) -> Int {
     min(environment.lineLimit ?? .max, max(height ?? .max, 1))
+  }
+
+  /// The `truncation.mark` token of the design catalog, in the charset the text draws in: one
+  /// cell either way.
+  private static func truncationMark(in charset: Charset) -> String {
+    switch charset {
+    case .ascii: "~"
+    case .unicode: "…"
+    }
   }
 
   /// Breaks one source line of `width` cells into rows of at most `available` cells.
@@ -224,7 +230,7 @@ public struct Text: Equatable, LeafView {
       )
       if let markColumn = cut.markColumn {
         region.write(
-          Self.truncationMark,
+          Self.truncationMark(in: environment.charset),
           at: TerminalPosition(column: markColumn, row: row),
           style: inherited.merging(markStyle)
         )

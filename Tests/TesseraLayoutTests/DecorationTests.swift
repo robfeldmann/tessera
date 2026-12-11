@@ -610,6 +610,21 @@ struct BoxTests {
   }
 
   @Test
+  func `ascii degradation truncates the title with the ascii mark`() {
+    assertInlineSnapshot(
+      of: drawn(
+        Box(title: "Long title that overflows") { Label("") }, 16, 3, charset: .ascii),
+      as: .lines
+    ) {
+      """
+      +- Long titl~ -+
+      |··············|
+      +--------------+
+      """
+    }
+  }
+
+  @Test
   func `title stays on one row and never wraps, whatever the height proposal`() {
     let box = Box(title: "Long title that overflows") { Label("body") }
     let tall = drawn(box, 16, 6).split(separator: "\n").map(String.init)
