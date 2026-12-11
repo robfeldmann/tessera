@@ -101,11 +101,19 @@ struct ScreenSVGTests {
   }
 
   @Test
-  func `a scenario above the working directory does not share a file with one below`() {
-    let below = SVGFiles.path(forShot: "s", ofScenario: "a/x.scn", in: "out")
-    let above = SVGFiles.path(forShot: "s", ofScenario: "../a/x.scn", in: "out")
+  func `scenario paths that differ never share a file`() {
+    func file(_ scenario: String) -> String {
+      SVGFiles.path(forShot: "s", ofScenario: scenario, in: "out")
+    }
 
-    #expect(below == "out/a/x/s.svg")
-    #expect(above == "out/__up__/a/x/s.svg")
+    #expect(file("a/x.scn") == "out/a/x/s.svg")
+    #expect(file("../a/x.scn") == "out/%2E%2E/a/x/s.svg")
+    #expect(file("../a/x.scn") != file("__up__/a/x.scn"))
+    #expect(file("/abs/x.scn") != file("abs/x.scn"))
+    #expect(file("C:x.scn") != file("C_x.scn"))
+    #expect(file("a\\x.scn") != file("a/x.scn"))
+    #expect(file("%2E%2E/x.scn") != file("../x.scn"))
+    #expect(file("./a//x.scn") == file("a/x.scn"))
+    #expect(!file("../../x.scn").contains("/../"))
   }
 }
