@@ -93,6 +93,19 @@ extension _LayoutView {
   }
 }
 
+/// A modifier whose effect on the view it holds depends on that view, so that applied to
+/// each element of a view list it holds, it must see the element as it would see one view.
+///
+/// A modifier that reads the run of modifiers below it, as the common props' `frame` and
+/// `hidden` do, sees a view list as the end of that run. Wherever the graph applies the
+/// modifier to each element of a list it holds, it uses the modifier this returns for that
+/// element in its place, for the element's layout, its layout values, and the described
+/// tree, so a list of one view or of several lays out as each view would on its own.
+package protocol _SubviewFittedModifier: View {
+  /// This modifier as it applies to `subview`, an element of a view list it holds.
+  func _fitted(to subview: any View) -> any View
+}
+
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {
   func _layoutValue(for key: ObjectIdentifier) -> Any?

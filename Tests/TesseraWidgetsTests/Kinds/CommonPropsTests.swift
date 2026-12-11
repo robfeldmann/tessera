@@ -612,6 +612,132 @@ struct CommonPropsTests {
     #expect(text(of: graph, columns: 10, rows: 1) == "312")
     #expect(model.hiding.statesMade == 3)
   }
+
+  @Test
+  func `a nearer frame or hidden inside each item of a list wins as it does on one view`()
+  {
+    func bar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+      Row {
+        content()
+        TesseraCore.Text("|")
+      }
+    }
+    let cases: [(name: String, oneByOne: AnyView, list: AnyView)] = [
+      (
+        "nearest frame",
+        AnyView(
+          bar {
+            TesseraCore.Text("a").frame(minWidth: .characters(2)).frame(
+              minWidth: .characters(6))
+            TesseraCore.Text("b").frame(minWidth: .characters(2)).frame(
+              minWidth: .characters(6))
+            TesseraCore.Text("c").frame(minWidth: .characters(2)).frame(
+              minWidth: .characters(6))
+          }),
+        AnyView(
+          bar {
+            ForEach(["a", "b", "c"], id: \.self) {
+              TesseraCore.Text($0).frame(minWidth: .characters(2))
+            }
+            .frame(minWidth: .characters(6))
+          })
+      ),
+      (
+        "nearest hidden",
+        AnyView(
+          bar {
+            TesseraCore.Text("a").hidden(false).hidden(true)
+            TesseraCore.Text("b").hidden(false).hidden(true)
+            TesseraCore.Text("c").hidden(false).hidden(true)
+          }),
+        AnyView(
+          bar {
+            ForEach(["a", "b", "c"], id: \.self) { TesseraCore.Text($0).hidden(false) }
+              .hidden(true)
+          })
+      ),
+      (
+        "nearest frame described",
+        AnyView(
+          Row {
+            Rule("a").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+            Rule("b").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+            Rule("c").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+          }),
+        AnyView(
+          Row {
+            ForEach(["a", "b", "c"], id: \.self) {
+              Rule($0).frame(minWidth: .characters(2))
+            }
+            .frame(minWidth: .characters(6))
+          })
+      ),
+      (
+        "fallback box",
+        AnyView(
+          Row {
+            Badge("xyz").frame(maxWidth: .characters(2))
+            Badge("xyz").frame(maxWidth: .characters(2))
+            Badge("xyz").frame(maxWidth: .characters(2))
+          }),
+        AnyView(
+          Row {
+            ForEach(0..<3, id: \.self) { _ in Badge("xyz") }.frame(
+              maxWidth: .characters(2))
+          })
+      ),
+    ]
+    func unkeyed(_ outline: String) -> String {
+      outline.replacing(/\ key=\S+/, with: "")
+    }
+    for (name, oneByOne, list) in cases {
+      #expect(
+        drawnText(list, columns: 40, rows: 2)
+          == drawnText(oneByOne, columns: 40, rows: 2),
+        "\(name) drawn")
+      #expect(unkeyed(outline(list)) == unkeyed(outline(oneByOne)), "\(name) described")
+    }
+    assertInlineSnapshot(
+      of: cases.map {
+        "\($0.name):\n\(drawnText($0.oneByOne, columns: 40, rows: 2))\n\(unkeyed(outline($0.oneByOne)))"
+      }
+      .joined(separator: "\n"),
+      as: .lines
+    ) {
+      """
+      nearest frame:
+      a b c |
+
+      row
+        cells minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        cells minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        cells minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        cells
+      nearest hidden:
+      abc|
+
+      row
+        cells hidden=bool(false)
+        cells hidden=bool(false)
+        cells hidden=bool(false)
+        cells
+      nearest frame described:
+      ┌╌ rule · a ╌┐┌╌ rule · b╌┐┌╌ rule · c╌┐
+      └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘
+      row
+        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+      fallback box:
+      ┌╌ badge ╌┐┌╌ badge ╌┐┌╌ badge ╌┐
+      └╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌┘
+      row
+        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+      """
+    }
+  }
 }
 
 /// Three texts, one for each letter.

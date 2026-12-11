@@ -20,6 +20,12 @@ private final class _LayoutPlacementCollector {
   var wrapperFrames: [ObjectIdentifier: Rect] = [:]
 }
 
+/// A wrapper a layout looks through, with the view it acts as for one subview.
+private struct _SubviewWrapper {
+  let node: RuntimeNode
+  let view: any View
+}
+
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
   private let makeRoot: () -> any View
@@ -35,6 +41,9 @@ public final class ViewGraph {
   )
   private var size: TerminalSize
   private var layoutMeasurements: [_LayoutMeasurementKey: TerminalSize] = [:]
+  private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
+  /// How many nodes the latest layout pass counted the subviews of, each at most once.
+  package private(set) var subviewSpreadVisits = 0
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
@@ -125,6 +134,8 @@ extension ViewGraph {
     statistics.beginLayoutPass()
     let start = now()
     layoutMeasurements.removeAll(keepingCapacity: true)
+    subviewSpreads.removeAll(keepingCapacity: true)
+    subviewSpreadVisits = 0
     let proposal = ProposedSize(width: size.columns, height: size.rows)
     _ = measure(rootNode, proposal: proposal)
     let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
@@ -197,8 +208,10 @@ extension ViewGraph {
   package func measuredRootSize(proposing proposal: ProposedSize) -> TerminalSize {
     let recorded = statistics
     layoutMeasurements.removeAll(keepingCapacity: true)
+    subviewSpreads.removeAll(keepingCapacity: true)
     let measured = measure(rootNode, proposal: proposal)
     layoutMeasurements.removeAll(keepingCapacity: true)
+    subviewSpreads.removeAll(keepingCapacity: true)
     statistics = recorded
     markSubtreeNeedsLayout(rootNode)
     return measured
@@ -829,15 +842,20 @@ extension ViewGraph {
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
-  /// layout and `node` that apply to each subview, outermost first.
+  /// layout and `node` that apply to each subview, outermost first, each marked with
+  /// whether a view list lies directly below it.
   private func appendLayoutSubviews(
     of node: RuntimeNode,
-    wrappers: [RuntimeNode],
+    wrappers: [_SubviewChainLink],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     for child in node.children {
       if child.view is any _ViewList {
+        var wrappers = wrappers
+        if !wrappers.isEmpty {
+          wrappers[wrappers.count - 1].isListedBelow = true
+        }
         appendLayoutSubviews(
           of: child, wrappers: wrappers, collector: collector, to: &subviews)
         continue
@@ -845,7 +863,7 @@ extension ViewGraph {
       if appliesToEachSubview(child) {
         appendLayoutSubviews(
           of: child,
-          wrappers: wrappers + [child],
+          wrappers: wrappers + [_SubviewChainLink(node: child)],
           collector: collector,
           to: &subviews
         )
@@ -877,8 +895,15 @@ extension ViewGraph {
           )
         )
       } else {
+        let views = _SubviewChainLink.fittedViews(of: wrappers, over: child.view)
         subviews.append(
-          wrappedSubview(child, wrappers: wrappers[...], collector: collector)
+          wrappedSubview(
+            child,
+            wrappers: zip(wrappers, views).map {
+              _SubviewWrapper(node: $0.node, view: $1)
+            }[...],
+            collector: collector
+          )
         )
       }
     }
@@ -886,10 +911,11 @@ extension ViewGraph {
 
   /// The subview `child` gives under `wrappers`: each wrapper that is a layout measures and
   /// places `child` as if it held only `child`, and the layout values of `wrappers` come
-  /// before those of `child`.
+  /// before those of `child`. Each wrapper acts as the view it holds for `child`, fitted to
+  /// `child` when it is a ``_SubviewFittedModifier``.
   private func wrappedSubview(
     _ child: RuntimeNode,
-    wrappers: ArraySlice<RuntimeNode>,
+    wrappers: ArraySlice<_SubviewWrapper>,
     collector: _LayoutPlacementCollector?
   ) -> _LayoutSubviewProxy {
     let modifier = wrappers.firstIndex { $0.view is any _LayoutView }
@@ -933,7 +959,7 @@ extension ViewGraph {
           layout._sizeThatFits(proposal, subviews: _LayoutSubviewsProxy([inner]))
         )
         let bounds = Rect(origin: origin, size: size)
-        let key = ObjectIdentifier(wrappers[modifier])
+        let key = ObjectIdentifier(wrappers[modifier].node)
         collector.wrapperFrames[key] =
           collector.wrapperFrames[key]?.union(bounds) ?? bounds
         layout._placeSubviews(
@@ -971,49 +997,27 @@ extension ViewGraph {
     )
   }
 
-  /// Whether `node` is a wrapper the layout around it looks through: one whose content
-  /// gives several subviews, each of which that layout then lays out on its own through the
-  /// wrapper, or one that is not a layout and whose content gives none, so it gives none.
-  ///
-  /// A wrapper is a node with one child that neither draws nor arranges: one that is not a
-  /// layout, or a layout that modifies the one view it holds, as a frame or padding does. A
-  /// frame or padding around nothing stays one subview, with the size it gives nothing.
+  /// Whether a layout around `node` looks through it to the subviews its content gives
+  /// (see ``RuntimeNode/appliesToEachSubview(given:)``).
   private func appliesToEachSubview(_ node: RuntimeNode) -> Bool {
-    guard isWrapper(node) else {
-      return false
-    }
-    let count = subviewCount(of: node.children[0])
-    return count > 1 || (count == 0 && !(node.view is any _LayoutView))
+    node.isSubviewWrapper
+      && node.appliesToEachSubview(given: subviewSpread(of: node.children[0]))
   }
 
-  private func isWrapper(_ node: RuntimeNode) -> Bool {
-    guard node.leafStorage == nil, node.children.count == 1, !(node.view is any _ViewList)
-    else {
-      return false
+  /// How many layout subviews `node` gives, counting no further than two, and whether it
+  /// gives them through a view list.
+  ///
+  /// A layout pass asks this of every node a chain of wrappers holds, at each wrapper of
+  /// the chain, so the pass remembers each answer and finds it once per node.
+  private func subviewSpread(of node: RuntimeNode) -> _SubviewSpread {
+    let key = ObjectIdentifier(node)
+    if let spread = subviewSpreads[key] {
+      return spread
     }
-    guard let layout = node.view as? any _LayoutView else {
-      return true
-    }
-    return layout._modifiesEachSubview
-  }
-
-  /// How many layout subviews `node` gives, counting no further than two.
-  private func subviewCount(of node: RuntimeNode) -> Int {
-    if node.view is any _ViewList {
-      var count = 0
-      for child in node.children {
-        count += subviewCount(of: child)
-        if count > 1 {
-          return count
-        }
-      }
-      return count
-    }
-    if isWrapper(node) {
-      let count = subviewCount(of: node.children[0])
-      return count == 0 && node.view is any _LayoutView ? 1 : count
-    }
-    return 1
+    subviewSpreadVisits += 1
+    let spread = node.subviewSpread { subviewSpread(of: $0) }
+    subviewSpreads[key] = spread
+    return spread
   }
 
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
