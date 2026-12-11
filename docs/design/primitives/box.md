@@ -35,7 +35,7 @@ Callouts (12x4, 0-based):
 
 Padding is horizontal only, as in the accepted [Focus](#focus) wireframes and omp2's `<box>` default (`pad-x=1`, no `pad-y`; see [Prior art](#prior-art)).
 
-A title interrupts the top border; it never adds a second row or overlays a live cell. The title is a view. Box proposes it one row and the top border's free run, the box width less six cells (the two corners, and a rule cell and a space on each side of the title), and draws it from c3 at its measured width, clipped to that run. A title that measures zero cells wide leaves the top border unbroken.
+A title interrupts the top border; it never adds a second row or overlays a live cell. The title is a view. Box proposes it the top border's free run, the box width less six cells (the two corners, and a rule cell and a space on each side of the title), and draws it from c3 at its measured width, clipped to that run and to the one row of the border; a title that measures taller than one row shows its first row. A title that measures zero cells wide leaves the top border unbroken.
 
 ```wireframe 14x3
 ╭─ Title ────╮
@@ -84,7 +84,7 @@ Callouts (1x1, 0-based):
 
 ## Public API
 
-The candidate spelling; [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md) owns it, and plan 032 step 9.3 lands it:
+The spelling, owned by [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md):
 
 ```swift
 public struct Box<Title: View, Content: View>: View {
@@ -118,7 +118,7 @@ Box { DeployControls() } title: {
 }
 ```
 
-The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the form of Section's `header:`, so a title can carry styled runs, a badge, or a motion view. The `String` initializer keeps the `Box(title:border:content:)` spelling of key B5, and an untitled box is `Title == EmptyView`, as in SwiftUI's `GroupBox`. The title view is an ordinary child: it keeps its own identity and reads the same environment as the content.
+`content` is a `@ViewBuilder`: several children stack top to bottom, flush leading, with no gap, inside the padding. The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the form of Section's `header:`, so a title can carry styled runs, a badge, or a motion view. The `String` initializer keeps the `Box(title:border:content:)` spelling of key B5, and an untitled box is `Title == EmptyView`, as in SwiftUI's `GroupBox`. The title view is an ordinary child: it keeps its own identity and reads the same environment as the content.
 
 `border` accepts any [`BorderStyle`](border.md); Box forwards it to the Border modifier and never redraws a ring itself. Box applies exactly one column of content padding on each side through [Padding](padding.md); further inset is ordinary child `.padding` composition, not a second Box parameter.
 
@@ -322,7 +322,7 @@ p  fg=contrast bg=focus bold
 - `untitled box insets its child by the ring and one padding column on each side` (anatomy: untitled; sizing: nil x nil, 12x4)
 - `untitled box draws an unbroken top border` (public API: `Title == EmptyView`; anatomy: untitled)
 - `title interrupts the top border without adding a row` (anatomy: titled)
-- `title view is proposed one row and the top border width less six cells` (anatomy: titled; public API: title slot)
+- `title view is proposed the top border width less six cells and clipped to one row` (anatomy: titled; public API: title slot)
 - `string title renders the same cells as a text title view` (public API: `String` convenience)
 - `titled box ideal width fits the whole title` (sizing: nil x nil, titled)
 - `overlong title truncates with the mark before the corner` (anatomy: title truncation)
@@ -331,7 +331,8 @@ p  fg=contrast bg=focus bold
 - `child content stays inside the ring and padding; wrapping content re-lays out at the interior width` (anatomy: content region; sizing: 8x nil, 40x20)
 - `one by one box paints only the corner and drops the title` (anatomy: declared minimum; sizing: 1x1)
 - `zero area box paints nothing` (anatomy: declared minimum)
-- `ascii degradation renders the ascii ring and truncation mark` (degradation: ASCII-only)
+- `ascii degradation renders the ascii ring` (degradation: ASCII-only)
+- `ascii degradation truncates the title with the ascii mark` (degradation: ASCII-only; [`truncation.mark`](../tokens.md#truncation))
 
 ### Focus
 
@@ -370,7 +371,7 @@ Callouts (16x3, 0-based):
 
 Box is Border plus one column of content padding on each side plus an optional title view, not a new layout engine. The title interrupts the top border in place and is grapheme-safe tail-truncated, so it can never desynchronize the ring or spill past a corner. The docked title is a documented wrap exception, not content (owner decision, 2026-10-18; see [Anatomy](#anatomy)). Box keeps the standalone [Border](border.md) modifier for the no-padding, no-title case; the two are not merged.
 
-The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the counterpart of Boxed's live title child; plan 032 step 9.3 calls for a Box whose title is a view. Box draws a title only: omp2's border `footer` is rejected (key B5), the title docks leading because label alignment belongs to Divider's labelled rule (key B5), dashed rings are rejected (key K4), and a focusable Box gains no press behaviour (key C12).
+The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the counterpart of Boxed's live title child. Box draws a title only: omp2's border `footer` is rejected (key B5), the title docks leading because label alignment belongs to Divider's labelled rule (key B5), and a focusable Box gains no press behaviour (key C12). Any [`BorderStyle`](border.md), the dashed ones included, is a Box ring.
 
 The content padding is fixed at one column on each side and none above or below; applications needing more inset compose an ordinary `.padding` on the child rather than a second Box padding parameter. This keeps [Padding](padding.md) the single authoritative inset primitive. Plan 032 step 7.1 corrected the padding from every edge to horizontal only, to match the accepted [Focus](#focus) wireframes (owner decision, omp2 review, 2026-10), the in-border fixtures of [ScrollView](../kinds/scroll.md) and [ScrollIndicator](scroll-indicator.md), and omp2's `<box>` default.
 

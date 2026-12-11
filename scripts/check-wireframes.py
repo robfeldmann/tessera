@@ -156,6 +156,11 @@ CONNECTIONS: dict[str, frozenset[str]] = {
     "┬": frozenset("ESW"),
     "┴": frozenset("NEW"),
     "┼": frozenset("NESW"),
+    # Dashed: the ring draws dashes at its corners too, so a dash only continues a line.
+    "╌": frozenset("EW"),
+    "╎": frozenset("NS"),
+    "╍": frozenset("EW"),
+    "╏": frozenset("NS"),
     # Rounded.
     "╭": frozenset("ES"),
     "╮": frozenset("SW"),

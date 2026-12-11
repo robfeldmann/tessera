@@ -75,6 +75,8 @@ Each glyph row falls back from Nerd Font to Unicode to ASCII (owner decision, 20
 
 Charset and colour tier are independent axes: `NO_COLOR` never changes glyphs, and `.ascii` never changes colours.
 
+The environment value holds `.unicode`, the default, and `.ascii`. Border rings and dividers read it; the headless harness sets it with the `term glyphs=unicode|ascii` header key.
+
 ### Colour scheme
 
 `\.colorScheme` is `.light` or `.dark`, SwiftUI's name and cases (owner decision, 2026-10-19). The scheme is `light` when black text would out-contrast white text on the background:
@@ -655,13 +657,16 @@ Under `NO_COLOR`, `caps.squared` keeps its glyphs, drawn in the default foregrou
 
 Glyph tables for `Border` and frame drawing. Names follow the style, not the codepoints. The junction column is `├ ┤ ┬ ┴ ┼` in that order.
 
-| Set       | Corners | H   | V   | Junctions | Notes                                                |
-| --------- | ------- | --- | --- | --------- | ---------------------------------------------------- |
-| `light`   | ┌┐└┘    | ─   | │   | ├┤┬┴┼     | default; `BorderStyle.single` renders this set       |
-| `rounded` | ╭╮╰╯    | ─   | │   | ├┤┬┴┼     | Box's default; shares `light` junctions              |
-| `heavy`   | ┏┓┗┛    | ━   | ┃   | ┣┫┳┻╋     | self focus (rule 1); a focused split handle's joints |
-| `double`  | ╔╗╚╝    | ═   | ║   | ╠╣╦╩╬     | rarely; retro chrome                                 |
-| `ascii`   | ++++    | -   | \|  | +++++     | degradation target                                   |
+| Set            | Corners | H   | V   | Junctions | Notes                                                |
+| -------------- | ------- | --- | --- | --------- | ---------------------------------------------------- |
+| `light`        | ┌┐└┘    | ─   | │   | ├┤┬┴┼     | default; `BorderStyle.single` renders this set       |
+| `rounded`      | ╭╮╰╯    | ─   | │   | ├┤┬┴┼     | Box's default; shares `light` junctions              |
+| `heavy`        | ┏┓┗┛    | ━   | ┃   | ┣┫┳┻╋     | self focus (rule 1); a focused split handle's joints |
+| `double`       | ╔╗╚╝    | ═   | ║   | ╠╣╦╩╬     | rarely; retro chrome                                 |
+| `dashed`       | ╌╌╌╌    | ╌   | ╎   | none      | drop zones; no corner glyphs of its own              |
+| `heavy dashed` | ╍╍╍╍    | ╍   | ╏   | none      | a drop zone with something held over it              |
+| `ascii`        | ++++    | -   | \|  | +++++     | degradation target                                   |
+| `ascii` dashed | ++++    | -   | :   | none      | degradation of `dashed` and `heavy dashed`           |
 
 A focused heavy line takes its own set's junctions where it meets a light line, so the joint is heavy rather than mixed-weight (owner decision, 2026-10-10). Blended junctions (`divider.blending`) cover `light` and `ascii` only. Junctions draw in `border`, or in `focus` where a focused line meets them.
 

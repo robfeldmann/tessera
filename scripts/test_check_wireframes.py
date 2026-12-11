@@ -32,6 +32,15 @@ class GeometryTests(unittest.TestCase):
             with self.subTest(rows=rows):
                 self.assert_geometry_clean(rows)
 
+    def test_dashed_vertical_runs_are_lines_a_shift_breaks(self) -> None:
+        for dash in "╎╏":
+            with self.subTest(dash=dash):
+                self.assert_geometry_clean([dash, dash])
+                self.assertEqual(
+                    checker.check_wireframe_geometry([dash, " " + dash], 10),
+                    ["line 10 column 0: vertical edge shifts to column 1 on the next row"],
+                )
+
     def test_junctions_can_form_a_split_box(self) -> None:
         self.assert_geometry_clean(
             [
