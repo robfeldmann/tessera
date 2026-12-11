@@ -86,8 +86,6 @@ private struct _LinearStackLayout: Equatable, Layout {
     }
 
     var allocations = Array(repeating: 0, count: subviews.count)
-    var remaining = max(proposedMain - spacingTotal, 0)
-    var lowerTierMinimum = minimums.reduce(0) { $0 + $1.main }
     let priorities = Set(subviews.map(\.priority)).sorted(by: >)
 
     func allocation(of index: Int, offered offer: Int) -> Int {
@@ -96,6 +94,64 @@ private struct _LinearStackLayout: Equatable, Layout {
       )
       return max(minimums[index].main, measured.main, 0)
     }
+
+    // What a child left unused goes again to the children that took their whole offer.
+    func grow(_ candidates: [Int], space: inout Int) {
+      var filled = candidates
+      while space > 0, filled.isEmpty == false {
+        var filledLeft = filled.count
+        var stillFilled: [Int] = []
+        for index in filled where space > 0 {
+          let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
+          let grown = max(allocation(of: index, offered: offer), allocations[index])
+          if grown >= offer {
+            stillFilled.append(index)
+          }
+          space -= grown - allocations[index]
+          allocations[index] = grown
+          filledLeft -= 1
+        }
+        filled = stillFilled
+      }
+    }
+
+    func finished() -> _LinearDistribution {
+      let crossSizes = subviews.indices.map { index in
+        measurement(
+          subviews[index].sizeThatFits(
+            proposedSize(main: allocations[index], cross: crossProposal)
+          )
+        ).cross
+      }
+      return result(
+        allocations: allocations,
+        crossSizes: crossSizes,
+        spacingTotal: spacingTotal
+      )
+    }
+
+    // When every child fits at its natural length, each keeps it, and only the surplus
+    // goes to the children that take more: spacers and children that fill, the higher
+    // priority first.
+    for index in subviews.indices {
+      allocations[index] =
+        subviews[index]._isSpacer
+        ? minimums[index].main : max(ideals[index].main, minimums[index].main)
+    }
+    let natural = allocations.reduce(0, +)
+    if natural + spacingTotal <= proposedMain {
+      var surplus = proposedMain - spacingTotal - natural
+      for priority in priorities {
+        grow(
+          subviews.indices.filter { subviews[$0].priority == priority }, space: &surplus)
+      }
+      return finished()
+    }
+
+    // The natural lengths overflow: each tier, the higher priority first, squeezes its
+    // children by flexibility.
+    var remaining = max(proposedMain - spacingTotal, 0)
+    var lowerTierMinimum = minimums.reduce(0) { $0 + $1.main }
 
     for priority in priorities {
       let tier = subviews.indices.filter { subviews[$0].priority == priority }
@@ -135,37 +191,12 @@ private struct _LinearStackLayout: Equatable, Layout {
         flexibleLeft -= 1
       }
 
-      // What a child left unused goes again to the children that took their whole offer.
-      while space > 0, filled.isEmpty == false {
-        var filledLeft = filled.count
-        var stillFilled: [Int] = []
-        for index in filled where space > 0 {
-          let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
-          let grown = max(allocation(of: index, offered: offer), allocations[index])
-          if grown >= offer {
-            stillFilled.append(index)
-          }
-          space -= grown - allocations[index]
-          remaining -= grown - allocations[index]
-          allocations[index] = grown
-          filledLeft -= 1
-        }
-        filled = stillFilled
-      }
+      let before = space
+      grow(filled, space: &space)
+      remaining -= before - space
     }
 
-    let crossSizes = subviews.indices.map { index in
-      measurement(
-        subviews[index].sizeThatFits(
-          proposedSize(main: allocations[index], cross: crossProposal)
-        )
-      ).cross
-    }
-    return result(
-      allocations: allocations,
-      crossSizes: crossSizes,
-      spacingTotal: spacingTotal
-    )
+    return finished()
   }
 
   private func result(

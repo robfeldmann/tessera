@@ -534,7 +534,7 @@ func `complex HStack geometry remains inspectable`() {
         index(0) SizedLeaf [proposal=(2,4), measured=(2x1), frame=(0,3,2x1), clip=(0,3,2x1), needsRender, environmentOverrides=1]
         index(1) Spacer [proposal=(8,4), measured=(8x0), frame=(3,4,8x0), clip=(3,4,0x0), needsRender, environmentOverrides=1]
         index(2) SizedLeaf [proposal=(2,4), measured=(2x2), frame=(12,2,2x2), clip=(12,2,2x2), needsRender, environmentOverrides=1]
-    statistics: created=5 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=11 placements=5 renders=0 reasons=[]
+    statistics: created=5 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=14 placements=5 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }

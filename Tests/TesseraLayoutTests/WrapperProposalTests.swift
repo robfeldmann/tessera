@@ -47,7 +47,7 @@ private func conditional(_ flag: Bool, _ text: Text) -> some View {
 }
 
 @MainActor
-private func lines(of graph: ViewGraph, size: TerminalSize) -> [String] {
+func drawnLines(of graph: ViewGraph, size: TerminalSize) -> [String] {
   var buffer = Buffer(size: size)
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in
@@ -88,7 +88,7 @@ func `text under any wrapper that is not a layout is proposed the wrapper's heig
     let node = try textNode(in: graph)
     let measured = node.measuredSize.map { "\($0.columns)x\($0.rows)" } ?? "-"
     let frame = "\(node.frame.size.columns)x\(node.frame.size.rows)"
-    let drawn = lines(of: graph, size: size)
+    let drawn = drawnLines(of: graph, size: size)
       .map { $0.replacingOccurrences(of: " ", with: "·") }
       .joined(separator: "/")
     table.append("\(wrapper.name): \(measured) \(frame) \(drawn)")
@@ -107,7 +107,7 @@ func `a middle truncated text under its wrapper keeps both ends in a one row fra
     },
     size: size
   )
-  #expect(lines(of: graph, size: size) == ["Ship…ing", "        "])
+  #expect(drawnLines(of: graph, size: size) == ["Ship…ing", "        "])
 }
 
 @Test
@@ -124,5 +124,5 @@ func `a prioritized text left standing in a priority row truncates at its height
     },
     size: size
   )
-  #expect(lines(of: graph, size: size) == ["Deploy…", "       "])
+  #expect(drawnLines(of: graph, size: size) == ["Deploy…", "       "])
 }

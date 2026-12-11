@@ -74,11 +74,11 @@ final class StacksDemo: Demo {
       }
       Text("Spacer().layoutPriority(1), Spacer()")
       HStack(spacing: 0) {
-        Text("L").frame(minWidth: 1)
+        Text("L")
         Spacer().layoutPriority(1)
-        Text("M").frame(minWidth: 1)
+        Text("M")
         Spacer()
-        Text("R").frame(minWidth: 1)
+        Text("R")
       }
       Divider()
       Text("s spacing   v rows apart   q quit")
