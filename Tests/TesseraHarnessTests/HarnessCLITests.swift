@@ -306,7 +306,7 @@ struct HarnessCLITests {
       CommandOutput(
         exitCode: 2,
         stdout: """
-          {"command":null,"exitCode":2,"message":"unknown command `jump`; accepted: apps, launch, run, shot, tree, check, replay, help"}
+          {"command":null,"exitCode":2,"message":"unknown command `jump`; accepted: apps, launch, run, shot, tree, check, replay, conform, help"}
           
           """,
         stderr: ""
@@ -325,7 +325,7 @@ struct HarnessCLITests {
         exitCode: 2,
         stdout: "",
         stderr: """
-          error: unknown command `jump`; accepted: apps, launch, run, shot, tree, check, replay, help
+          error: unknown command `jump`; accepted: apps, launch, run, shot, tree, check, replay, conform, help
           
           """
       )
@@ -343,7 +343,7 @@ struct HarnessCLITests {
         exitCode: 2,
         stdout: "",
         stderr: """
-          error: a command is required; accepted: apps, launch, run, shot, tree, check, replay, help
+          error: a command is required; accepted: apps, launch, run, shot, tree, check, replay, conform, help
           
           """
       )
@@ -390,6 +390,8 @@ struct HarnessCLITests {
               tree                    Print one application's node tree.
               check                   Check one application against the invariant rules.
               replay                  Run a recorded trace again against an application.
+              conform                 Report which wireframe fences of design pages a
+                                      scenario or test pins.
             
               See 'tessera help <subcommand>' for detailed help.
             
@@ -527,7 +529,7 @@ struct HarnessCLITests {
         [0]: CommandOutput(
           exitCode: 2,
           stdout: """
-            {"command":"help","exitCode":2,"message":"unknown command `ghost`; accepted: apps, launch, run, shot, tree, check, replay, help"}
+            {"command":"help","exitCode":2,"message":"unknown command `ghost`; accepted: apps, launch, run, shot, tree, check, replay, conform, help"}
             
             """,
           stderr: ""
@@ -536,7 +538,7 @@ struct HarnessCLITests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: unknown command `ghost`; accepted: apps, launch, run, shot, tree, check, replay, help
+            error: unknown command `ghost`; accepted: apps, launch, run, shot, tree, check, replay, conform, help
             
             """
         ),
@@ -544,7 +546,7 @@ struct HarnessCLITests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `help` takes one command, got `launch extra`; accepted: apps, launch, run, shot, tree, check, replay, help
+            error: `help` takes one command, got `launch extra`; accepted: apps, launch, run, shot, tree, check, replay, conform, help
             
             """
         ),
@@ -552,7 +554,7 @@ struct HarnessCLITests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `help` takes one command, got `ghost launch`; accepted: apps, launch, run, shot, tree, check, replay, help
+            error: `help` takes one command, got `ghost launch`; accepted: apps, launch, run, shot, tree, check, replay, conform, help
             
             """
         )

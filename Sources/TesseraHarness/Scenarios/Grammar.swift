@@ -16,9 +16,7 @@ package enum ScenarioGrammar {
     Deferred(form: "focus"),
     Deferred(form: "mouse"),
     Deferred(form: "hit"),
-    Deferred(form: "expect cell"),
     Deferred(form: "expect focused"),
-    Deferred(form: "expect wireframe"),
     Deferred(form: "expect node SEL visible"),
     Deferred(form: "expect node SEL clipped"),
     Deferred(form: "expect node SEL count N"),
@@ -26,13 +24,12 @@ package enum ScenarioGrammar {
     Deferred(form: "tree SEL"),
     Deferred(form: "term glyphs="),
     Deferred(form: "term keyboard="),
-    Deferred(form: "term theme=probe"),
   ]
 
   /// The statements a scenario may use, for the error that names the vocabulary.
   static let acceptedStatements =
     "app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, "
-    + "expect text, expect screen, expect node, expect cost"
+    + "expect text, expect screen, expect node, expect cost, expect cell, expect wireframe"
 
   /// The refusal for a form that is named and not supported.
   static func refusal(_ form: String) -> String {

@@ -37,10 +37,18 @@ package enum Statement: Equatable, Sendable {
 
   /// `event SEL NAME [VALUE]`: a described event for the one node the locator selects.
   case event(Locator, name: String, value: DescriptionValue?)
+
+  /// `expect cell ROW,COL SPEC...`: the cell at `row`, `column` has every token of `style`,
+  /// each `fg=ROLE`, `bg=ROLE`, or an attribute.
+  case expectCell(row: Int, column: Int, style: [String])
   case expectCost([CostBound])
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
   case expectText(row: Int?, text: String)
+
+  /// `expect wireframe PATH REF [at SEL]`: the screen, or the node's region, is the wireframe
+  /// fence `ref` (an id or a 0-based position) of the design page at `path`.
+  case expectWireframe(path: String, ref: String, locator: Locator?)
   case key(Key)
   case paste(String)
   case resize(columns: Int, rows: Int)
@@ -55,10 +63,12 @@ package enum Statement: Equatable, Sendable {
     case .check: "check"
     case .dump: "dump"
     case .event: "event"
+    case .expectCell: "expect cell"
     case .expectCost: "expect cost"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"
     case .expectText: "expect text"
+    case .expectWireframe: "expect wireframe"
     case .key: "key"
     case .paste: "paste"
     case .resize: "resize"

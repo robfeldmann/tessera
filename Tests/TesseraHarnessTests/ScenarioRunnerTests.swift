@@ -355,7 +355,7 @@ struct ScenarioRunnerFileTests {
               line: 3,
               statement: "blink 3",
               verb: "parse",
-              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost",
+              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe",
               expected: nil,
               actual: nil,
               screen: nil,
@@ -439,12 +439,12 @@ struct ScenarioRunnerFileTests {
     assertInlineSnapshot(of: scratch.redacted(reports[0].description), as: .lines) {
       """
       FAIL <scratch>/a-bad.scn
-      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       """
     }
     assertInlineSnapshot(of: scratch.redacted(reports[0].json), as: .lines) {
       """
-      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
+      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
       """
     }
   }

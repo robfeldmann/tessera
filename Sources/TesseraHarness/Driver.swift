@@ -43,6 +43,7 @@ final class Driver<App: Application> {
   private let environment: EnvironmentValues
   private let colorFGBG: String?
   private var colorInputs: TerminalColorInputs
+  private let makeRoles: (TerminalColorInputs) -> StyleRoles
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
   private var nodesBefore: [NodeDiagnostics] = []
@@ -70,7 +71,8 @@ final class Driver<App: Application> {
     environment: EnvironmentValues = EnvironmentValues(),
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
-    onRecord: (@MainActor (TraceRecord) -> Void)? = nil
+    onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
+    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
     self.app = app
     self.size = size
@@ -78,9 +80,10 @@ final class Driver<App: Application> {
     self.environment = environment
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
+    self.makeRoles = makeRoles
     self.onRecord = onRecord
     var rolesEnvironment = environment
-    rolesEnvironment.styleRoles = StyleRoles(colorInputs)
+    rolesEnvironment.styleRoles = makeRoles(colorInputs)
     graph = ViewGraph(root: { app.body }, size: size, environment: rolesEnvironment)
   }
 
@@ -168,7 +171,7 @@ final class Driver<App: Application> {
     }
     colorInputs = inputs
     var environment = environment
-    environment.styleRoles = StyleRoles(inputs)
+    environment.styleRoles = makeRoles(inputs)
     graph.setEnvironment(environment)
   }
 

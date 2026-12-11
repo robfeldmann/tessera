@@ -46,6 +46,9 @@ package struct ScreenGrid: Equatable, Sendable {
   /// Where the cursor is, in cells.
   var cursor: TerminalPosition
 
+  /// The palette that names a colour as a role, or `nil` to spell every colour in RGB.
+  var palette: ProbePalette?
+
   /// The width of the widest row.
   var columns: Int {
     rows.map(\.count).max() ?? 0
@@ -61,7 +64,7 @@ package struct ScreenGrid: Equatable, Sendable {
     var runs: [StyleRun] = []
     for (row, cells) in rows.enumerated() {
       var current: StyleRun?
-      for (column, style) in Self.columnStyles(of: cells).enumerated() {
+      for (column, style) in Self.columnStyles(of: cells, palette: palette).enumerated() {
         if let run = current, run.style == style, !style.isEmpty {
           current?.columns = run.columns + 1
           continue
@@ -80,22 +83,23 @@ package struct ScreenGrid: Equatable, Sendable {
     return runs
   }
 
-  package init(_ snapshot: ScreenSnapshot) {
+  package init(_ snapshot: ScreenSnapshot, palette: ProbePalette? = nil) {
     rows = snapshot.cells.map(Self.cells(of:))
     cursor = snapshot.cursor
+    self.palette = palette
   }
 
   /// The cell's style as the legend spells it, or an empty string for the default style.
   ///
   /// Colours come first, then the attributes in the catalog's order. Hyperlinks are not part
   /// of the grid.
-  static func style(of cell: RenderedCell) -> String {
+  static func style(of cell: RenderedCell, palette: ProbePalette? = nil) -> String {
     var tokens: [String] = []
     if cell.foreground != .default {
-      tokens.append("fg=\(colorName(cell.foreground))")
+      tokens.append("fg=\(colorName(cell.foreground, palette))")
     }
     if cell.background != .default {
-      tokens.append("bg=\(colorName(cell.background))")
+      tokens.append("bg=\(colorName(cell.background, palette))")
     }
     if cell.bold {
       tokens.append("bold")
@@ -115,7 +119,7 @@ package struct ScreenGrid: Equatable, Sendable {
     case .dashed: tokens.append("underline=dashed")
     }
     if cell.underlineStyle != .none, cell.underlineColor != .default {
-      tokens.append("underline-color=\(colorName(cell.underlineColor))")
+      tokens.append("underline-color=\(colorName(cell.underlineColor, palette))")
     }
     if cell.reverse {
       tokens.append("reverse")
@@ -143,27 +147,34 @@ package struct ScreenGrid: Equatable, Sendable {
 
   /// The style of every column of a row; a continuation cell takes the style of the wide
   /// grapheme it continues, so a style letter sits under every cell the grapheme covers.
-  private static func columnStyles(of cells: [GridCell]) -> [String] {
+  private static func columnStyles(of cells: [GridCell], palette: ProbePalette?)
+    -> [String]
+  {
     var styles: [String] = []
     styles.reserveCapacity(cells.count)
     for gridCell in cells {
       if gridCell.isContinuation, let previous = styles.last {
         styles.append(previous)
       } else {
-        styles.append(style(of: gridCell.cell))
+        styles.append(style(of: gridCell.cell, palette: palette))
       }
     }
     return styles
   }
 
-  private static func colorName(_ color: RenderedColor) -> String {
+  private static func colorName(_ color: RenderedColor, _ palette: ProbePalette?)
+    -> String
+  {
+    if let name = palette?.name(of: color) {
+      return name
+    }
     switch color {
     case .default:
-      "default"
+      return "default"
     case .indexed(let index):
-      "indexed(\(index))"
+      return "indexed(\(index))"
     case .rgb(let red, let green, let blue):
-      "#" + [red, green, blue].map(hex).joined()
+      return "#" + [red, green, blue].map(hex).joined()
     }
   }
 
@@ -189,7 +200,7 @@ package struct ScreenGrid: Equatable, Sendable {
   /// - Throws: ``GridError`` when the screen has more distinct styles than the 62 letters
   ///   name, since a letter that stands for two styles would make the golden ambiguous.
   package func styledGridText() throws(GridError) -> String {
-    let styled = rows.map(Self.columnStyles(of:))
+    let styled = rows.map { Self.columnStyles(of: $0, palette: palette) }
     let distinct = Set(styled.joined().filter { !$0.isEmpty })
     guard distinct.count <= Self.alphabet.count else {
       throw GridError(styles: distinct.count)

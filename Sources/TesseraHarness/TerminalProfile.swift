@@ -32,6 +32,10 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   case dark
   case light
 
+  /// The colours of ``ProbePalette``: every style role resolves to a colour of its own, so a
+  /// shot names the role that drew a cell.
+  case probe
+
   /// An 8-bit colour.
   struct RGB: Equatable, Sendable {
     var red: UInt8
@@ -46,7 +50,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   }
 
   /// The accepted spellings, in the order the grammar lists them.
-  package static let spellings = ["light", "dark"]
+  package static let spellings = ["light", "dark", "probe"]
 
   /// ANSI slots 0 through 15 (OSC 4), xterm's defaults in both themes.
   static let palette: [RGB] = [
@@ -63,6 +67,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
     switch self {
     case .dark: RGB(0xD4, 0xD4, 0xD4)
     case .light: RGB(0x1E, 0x1E, 0x1E)
+    case .probe: ProbePalette.foreground
     }
   }
 
@@ -71,6 +76,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
     switch self {
     case .dark: RGB(0x1E, 0x1E, 0x1E)
     case .light: RGB(0xFF, 0xFF, 0xFF)
+    case .probe: ProbePalette.background
     }
   }
 }

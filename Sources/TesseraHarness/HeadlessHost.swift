@@ -92,6 +92,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   private let device: InMemoryTerminalDevice
   private let terminal: VirtualTerminal
   private let log: RecordLog
+  private let palette: ProbePalette?
 
   var size: TerminalSize {
     driver.size
@@ -106,7 +107,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var screen: ScreenGrid {
-    ScreenGrid(terminal.snapshot())
+    ScreenGrid(terminal.snapshot(), palette: palette)
   }
 
   var diagnostics: GraphDiagnostics {
@@ -131,12 +132,14 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     driver: Driver<App>,
     device: InMemoryTerminalDevice,
     terminal: VirtualTerminal,
-    log: RecordLog
+    log: RecordLog,
+    palette: ProbePalette?
   ) {
     self.driver = driver
     self.device = device
     self.terminal = terminal
     self.log = log
+    self.palette = palette
   }
 
   /// Builds the application, opens a headless session at `viewport`, and runs `body` against
@@ -174,14 +177,21 @@ final class HeadlessHost<App: Application>: ScenarioHost {
         try await session.queryActiveCapabilities()
       }
       let colorFGBG = profile.environment["COLORFGBG"]
+      let probing = profile.theme == .probe
+      let makeRoles: (TerminalColorInputs) -> StyleRoles =
+        probing ? { ProbePalette.roles(for: $0) } : { StyleRoles($0) }
       let driver = Driver(
         app: app, size: size, session: session,
         colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
-        colorFGBG: colorFGBG
-      ) { log.records.append($0) }
+        colorFGBG: colorFGBG,
+        onRecord: { log.records.append($0) },
+        makeRoles: makeRoles
+      )
       try await driver.start()
       try await body(
-        HeadlessHost(driver: driver, device: device, terminal: terminal, log: log))
+        HeadlessHost(
+          driver: driver, device: device, terminal: terminal, log: log,
+          palette: probing ? ProbePalette.shared : nil))
     }
     do {
       try await InMemoryTerminalSession(device: device).withApplicationTerminal(

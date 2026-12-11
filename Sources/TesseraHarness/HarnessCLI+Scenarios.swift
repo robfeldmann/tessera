@@ -99,13 +99,14 @@ struct RunCommand: HarnessCommand {
       is a usage error. Each scenario starts a fresh application.
 
       A scenario is a text file with one statement per line. The header statements are \
-      `app NAME`, `size SIZE`, and `term colors=... theme=...`. The input statements are \
+      `app NAME`, `size SIZE`, and `term colors=... theme=...` (a theme is `light`, `dark`, or `probe`). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
       event to the described node SEL selects. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
       "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect cost \
-      NAME<=N...`, and `check [RULE...]`. A statement outside this list is a parse error.
+      NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
+      and `check [RULE...]`. A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
       parse or a path is not a scenario, 3 a harness error. When several apply, the \
@@ -125,7 +126,7 @@ struct RunCommand: HarnessCommand {
       are added, never removed or renamed.
       """)
 
-  static let singleValueOptions = ["--repeat", "--trace"]
+  static let singleValueOptions = ["--repeat", "--svg", "--trace"]
 
   @OptionGroup var output: OutputOptions
 
@@ -163,6 +164,17 @@ struct RunCommand: HarnessCommand {
       valueName: "dir"))
   var trace: String?
 
+  @Option(
+    name: .customLong("svg"),
+    help: ArgumentHelp(
+      """
+      Write the picture of each `shot` under DIR, as DIR/PATH/NAME.svg: the screen drawn \
+      as SVG, byte for byte the same for the same screen, with its colours as the run's \
+      terminal reports them (`term colors=true theme=probe` colours each role apart).
+      """,
+      valueName: "dir"))
+  var svg: String?
+
   @Argument(
     help: ArgumentHelp("A .scn file, or a directory of them.", valueName: "path"),
     completion: .file(extensions: ["scn"]))
@@ -177,6 +189,9 @@ struct RunCommand: HarnessCommand {
     guard trace?.isEmpty != true else {
       throw ValidationError("`--trace` needs a value that is not empty")
     }
+    guard svg?.isEmpty != true else {
+      throw ValidationError("`--svg` needs a value that is not empty")
+    }
     guard !paths.contains(where: \.isEmpty) else {
       throw ValidationError(emptyArgumentMessage)
     }
@@ -188,6 +203,7 @@ struct RunCommand: HarnessCommand {
     runner.measuresTime = timing
     runner.repetitions = repetitions
     runner.traceDirectory = trace
+    runner.svgDirectory = svg
 
     let reports = await runner.run(paths: paths)
     let code = HarnessCLI.exitCode(for: reports)
@@ -226,11 +242,26 @@ struct ShotCommand: HarnessCommand {
       where "size" is the terminal size the application was shown at. An unknown name is a \
       usage error that lists the registered names, and so is a size the application \
       cannot take, such as `mobile` for an application whose content fills any height: \
-      the error says which size to use.
+      the error says which size to use. With `--svg FILE` it writes the screen as an SVG \
+      picture to FILE, and prints the screen as usual.
       """)
+
+  static let singleValueOptions = ["--svg"]
 
   @OptionGroup var output: OutputOptions
   @OptionGroup var target: PictureArguments
+
+  @Option(
+    name: .customLong("svg"),
+    help: ArgumentHelp(
+      "Also write the screen as an SVG picture to this file.", valueName: "file"))
+  var svg: String?
+
+  func validate() throws {
+    guard svg?.isEmpty != true else {
+      throw ValidationError("`--svg` needs a value that is not empty")
+    }
+  }
 
   @MainActor
   func execute(in context: HarnessCLI.Context) async -> CommandOutput {
@@ -238,6 +269,15 @@ struct ShotCommand: HarnessCommand {
     case .refused(let refusal):
       return refusal
     case .picture(let picture):
+      if let svg {
+        do {
+          try SVGFiles.write(picture.svg, toFile: svg)
+        } catch {
+          return HarnessCLI.failure(
+            "cannot write `\(svg)`: \(error)", exitCode: 3, command: "shot",
+            json: context.asJSON)
+        }
+      }
       let size = "\(picture.size.columns)x\(picture.size.rows)"
       return CommandOutput(
         exitCode: 0,
