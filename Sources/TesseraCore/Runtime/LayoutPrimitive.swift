@@ -56,6 +56,14 @@ package struct _LayoutSubviewsProxy: RandomAccessCollection {
 
 /// A structural view whose direct children are measured and placed by a custom algorithm.
 package protocol _LayoutView: _StructuralView {
+  /// Whether this layout modifies the one view it holds, as a frame or padding does, rather
+  /// than arranging several.
+  ///
+  /// When what such a layout holds gives several subviews, as a `ForEach` does, the layout
+  /// holding it lays each of them out through this layout on its own. The default is
+  /// `false`.
+  var _modifiesEachSubview: Bool { get }
+
   func _sizeThatFits(
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
@@ -76,6 +84,10 @@ package protocol _LayoutView: _StructuralView {
 }
 
 extension _LayoutView {
+  package var _modifiesEachSubview: Bool {
+    false
+  }
+
   package func _hasSameLayout(as other: any View) -> Bool {
     false
   }

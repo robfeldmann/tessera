@@ -15,6 +15,9 @@ private struct _LayoutPlacement {
 
 private final class _LayoutPlacementCollector {
   var placements: [ObjectIdentifier: _LayoutPlacement] = [:]
+  /// The union of the frames each wrapper that is a layout gave the subviews it applies to
+  /// one by one.
+  var wrapperFrames: [ObjectIdentifier: Rect] = [:]
 }
 
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
@@ -695,11 +698,13 @@ extension ViewGraph {
     }
   }
 
-  /// Places the layout subviews below `node`, descending through view lists.
+  /// Places the layout subviews below `node`, descending through view lists and the
+  /// wrappers that apply to each of several subviews.
   ///
   /// Returns the union of the frames the layout placed, or `nil` when it placed none, and
   /// the child lists that contain no placed subview. Each nonempty descendant list takes
-  /// the union of its children's frames; the caller positions the returned empty lists.
+  /// the union of its children's frames, and each wrapper that applies to several subviews
+  /// the union of the frames it gave them; the caller positions the returned empty lists.
   private func placeLayoutChildren(
     of node: RuntimeNode,
     in bounds: Rect,
@@ -710,22 +715,25 @@ extension ViewGraph {
     var emptyLists: [RuntimeNode] = []
     for child in node.children {
       let childFrame: Rect?
-      if child.view is any _ViewList {
+      if child.view is any _ViewList || appliesToEachSubview(child) {
         let contents = placeLayoutChildren(
           of: child,
           in: bounds,
           collector: collector,
           clip: clip
         )
-        if let listFrame = contents.union {
+        if let contentsFrame = contents.union {
+          let listFrame =
+            collector.wrapperFrames[ObjectIdentifier(child)] ?? contentsFrame
           setListFrame(child, listFrame, clip: clip)
           for list in contents.emptyLists {
             placeEmptyList(list, at: listFrame.origin, clip: clip)
           }
+          childFrame = listFrame
         } else {
           emptyLists.append(child)
+          childFrame = nil
         }
-        childFrame = contents.union
       } else {
         childFrame = placeLayoutSubview(
           child,
@@ -792,7 +800,8 @@ extension ViewGraph {
   ) {
     let frame = Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
     setListFrame(list, frame, clip: clip)
-    for child in list.children where child.view is any _ViewList {
+    for child in list.children
+    where child.view is any _ViewList || appliesToEachSubview(child) {
       placeEmptyList(child, at: origin, clip: clip)
     }
   }
@@ -806,53 +815,205 @@ extension ViewGraph {
     statistics.placements += 1
   }
 
-  /// Builds one subview per child of `node`, descending through view lists so each of
-  /// their elements is measured and placed by the layout individually.
+  /// Builds one subview per child of `node`, descending through view lists, and through
+  /// wrappers whose content gives other than one subview, so each element is measured and
+  /// placed by the layout individually.
   private func makeLayoutSubviews(
     for node: RuntimeNode,
     collector: _LayoutPlacementCollector?
   ) -> _LayoutSubviewsProxy {
     var subviews: [_LayoutSubviewProxy] = []
     subviews.reserveCapacity(node.children.count)
-    appendLayoutSubviews(of: node, collector: collector, to: &subviews)
+    appendLayoutSubviews(of: node, wrappers: [], collector: collector, to: &subviews)
     return _LayoutSubviewsProxy(subviews)
   }
 
+  /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
+  /// layout and `node` that apply to each subview, outermost first.
   private func appendLayoutSubviews(
     of node: RuntimeNode,
+    wrappers: [RuntimeNode],
     collector: _LayoutPlacementCollector?,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     for child in node.children {
       if child.view is any _ViewList {
-        appendLayoutSubviews(of: child, collector: collector, to: &subviews)
+        appendLayoutSubviews(
+          of: child, wrappers: wrappers, collector: collector, to: &subviews)
+        continue
+      }
+      if appliesToEachSubview(child) {
+        appendLayoutSubviews(
+          of: child,
+          wrappers: wrappers + [child],
+          collector: collector,
+          to: &subviews
+        )
         continue
       }
 
-      subviews.append(
-        _LayoutSubviewProxy(
-          measure: { [weak self, child] proposal in
-            guard let self else {
-              return TerminalSize(columns: 0, rows: 0)
+      if wrappers.isEmpty {
+        subviews.append(
+          _LayoutSubviewProxy(
+            measure: { [weak self, child] proposal in
+              guard let self else {
+                return TerminalSize(columns: 0, rows: 0)
+              }
+              return measure(child, proposal: proposal)
+            },
+            place: { [child, weak collector] origin, proposal, clip in
+              collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
+                origin: origin,
+                proposal: proposal,
+                clip: clip
+              )
+            },
+            value: { [weak self, child] key in
+              guard let self else {
+                return nil
+              }
+              return layoutValue(for: key, in: child)
             }
-            return measure(child, proposal: proposal)
-          },
-          place: { [child, weak collector] origin, proposal, clip in
-            collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
-              origin: origin,
-              proposal: proposal,
-              clip: clip
-            )
-          },
-          value: { [weak self, child] key in
-            guard let self else {
-              return nil
-            }
-            return layoutValue(for: key, in: child)
-          }
+          )
         )
-      )
+      } else {
+        subviews.append(
+          wrappedSubview(child, wrappers: wrappers[...], collector: collector)
+        )
+      }
     }
+  }
+
+  /// The subview `child` gives under `wrappers`: each wrapper that is a layout measures and
+  /// places `child` as if it held only `child`, and the layout values of `wrappers` come
+  /// before those of `child`.
+  private func wrappedSubview(
+    _ child: RuntimeNode,
+    wrappers: ArraySlice<RuntimeNode>,
+    collector: _LayoutPlacementCollector?
+  ) -> _LayoutSubviewProxy {
+    let modifier = wrappers.firstIndex { $0.view is any _LayoutView }
+    return _LayoutSubviewProxy(
+      measure: { [weak self, child] proposal in
+        guard let self else {
+          return TerminalSize(columns: 0, rows: 0)
+        }
+        guard let modifier, let layout = wrappers[modifier].view as? any _LayoutView
+        else {
+          return measure(child, proposal: proposal)
+        }
+        let inner = wrappedSubview(
+          child,
+          wrappers: wrappers[(modifier + 1)...],
+          collector: nil
+        )
+        return Self.sanitized(
+          layout._sizeThatFits(proposal, subviews: _LayoutSubviewsProxy([inner]))
+        )
+      },
+      place: { [weak self, child, weak collector] origin, proposal, clip in
+        guard let self, let collector else {
+          return
+        }
+        guard let modifier, let layout = wrappers[modifier].view as? any _LayoutView
+        else {
+          collector.placements[ObjectIdentifier(child)] = _LayoutPlacement(
+            origin: origin,
+            proposal: proposal,
+            clip: clip
+          )
+          return
+        }
+        let inner = wrappedSubview(
+          child,
+          wrappers: wrappers[(modifier + 1)...],
+          collector: collector
+        )
+        let size = Self.sanitized(
+          layout._sizeThatFits(proposal, subviews: _LayoutSubviewsProxy([inner]))
+        )
+        let bounds = Rect(origin: origin, size: size)
+        let key = ObjectIdentifier(wrappers[modifier])
+        collector.wrapperFrames[key] =
+          collector.wrapperFrames[key]?.union(bounds) ?? bounds
+        layout._placeSubviews(
+          in: bounds,
+          proposal: proposal,
+          subviews: _LayoutSubviewsProxy([
+            _LayoutSubviewProxy(
+              measure: inner.measure,
+              place: { innerOrigin, innerProposal, innerClip in
+                if let innerClip = Self.intersection(of: clip, innerClip, at: innerOrigin)
+                {
+                  inner.placeClipped(innerOrigin, innerProposal, innerClip)
+                } else {
+                  inner.place(innerOrigin, innerProposal)
+                }
+              },
+              value: inner.value
+            )
+          ])
+        )
+      },
+      value: { [weak self, child] key in
+        guard let self else {
+          return nil
+        }
+        for wrapper in wrappers {
+          if let provider = wrapper.view as? any _LayoutValueProvider,
+            let value = provider._layoutValue(for: key)
+          {
+            return value
+          }
+        }
+        return layoutValue(for: key, in: child)
+      }
+    )
+  }
+
+  /// Whether `node` is a wrapper the layout around it looks through: one whose content
+  /// gives several subviews, each of which that layout then lays out on its own through the
+  /// wrapper, or one that is not a layout and whose content gives none, so it gives none.
+  ///
+  /// A wrapper is a node with one child that neither draws nor arranges: one that is not a
+  /// layout, or a layout that modifies the one view it holds, as a frame or padding does. A
+  /// frame or padding around nothing stays one subview, with the size it gives nothing.
+  private func appliesToEachSubview(_ node: RuntimeNode) -> Bool {
+    guard isWrapper(node) else {
+      return false
+    }
+    let count = subviewCount(of: node.children[0])
+    return count > 1 || (count == 0 && !(node.view is any _LayoutView))
+  }
+
+  private func isWrapper(_ node: RuntimeNode) -> Bool {
+    guard node.leafStorage == nil, node.children.count == 1, !(node.view is any _ViewList)
+    else {
+      return false
+    }
+    guard let layout = node.view as? any _LayoutView else {
+      return true
+    }
+    return layout._modifiesEachSubview
+  }
+
+  /// How many layout subviews `node` gives, counting no further than two.
+  private func subviewCount(of node: RuntimeNode) -> Int {
+    if node.view is any _ViewList {
+      var count = 0
+      for child in node.children {
+        count += subviewCount(of: child)
+        if count > 1 {
+          return count
+        }
+      }
+      return count
+    }
+    if isWrapper(node) {
+      let count = subviewCount(of: node.children[0])
+      return count == 0 && node.view is any _LayoutView ? 1 : count
+    }
+    return 1
   }
 
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
@@ -995,6 +1156,22 @@ extension ViewGraph {
 }
 
 extension ViewGraph {
+  /// The intersection of two requested clips, either of which may be absent.
+  private static func intersection(
+    of outer: Rect?, _ inner: Rect?, at origin: TerminalPosition
+  )
+    -> Rect?
+  {
+    guard let outer else {
+      return inner
+    }
+    guard let inner else {
+      return outer
+    }
+    return outer.intersection(inner)
+      ?? Rect(origin: origin, size: TerminalSize(columns: 0, rows: 0))
+  }
+
   private static func sanitized(_ size: TerminalSize) -> TerminalSize {
     TerminalSize(columns: max(size.columns, 0), rows: max(size.rows, 0))
   }

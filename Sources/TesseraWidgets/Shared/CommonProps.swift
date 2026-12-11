@@ -512,6 +512,10 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     )
   }
 
+  var _modifiesEachSubview: Bool {
+    true
+  }
+
   func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [String],
@@ -645,6 +649,10 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
   /// decides.
   private var hides: Bool {
     chainedProps.props.hidden == true
+  }
+
+  var _modifiesEachSubview: Bool {
+    true
   }
 
   func _visitChildren(

@@ -278,13 +278,13 @@ enum DescriptionWalk {
       }
       layout = given == DescribedLayout() ? nil : given
     }
-    // A layout reads a value only through a chain of single children, so several children
-    // share none of it.
-    let single = node.children.count == 1
+    // A layout reads a value through a chain of single children, and through a list to each
+    // of its elements, so several children of anything else share none of it.
+    let passes = node.children.count == 1 || node.view is any _ViewList
     let content = node.children.flatMap {
       nodes(
         in: $0, key: descending(key, into: $0, of: node),
-        layout: single ? layout : nil, claimed: claimed && single, hidden: hidden,
+        layout: passes ? layout : nil, claimed: claimed && passes, hidden: hidden,
         reach: reach)
     }
     if case .passThroughKeepingCells = treatment, content.allSatisfy(\.isCells) {

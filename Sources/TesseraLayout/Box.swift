@@ -200,23 +200,29 @@ public struct Box<Title: View, Content: View>: View {
 
   public var body: some View {
     let layout = _BoxLayout(padding: padding)
+    // Each slot is one subview whatever it holds: a title that is empty or a list would
+    // otherwise give the layout none or several.
     return layout {
       _BorderRing(style: border, isFocused: isFocused)
       _BoxGap()
       VStack(alignment: .leading, spacing: 0) {
         content
       }
-      EnvironmentReader { environment in
-        title
-          .lineLimit(1)
-          .truncationMode(.tail)
-          .bold()
-          .style(environment.styleRoles[.primary])
+      VStack(alignment: .leading, spacing: 0) {
+        EnvironmentReader { environment in
+          title
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .bold()
+            .style(environment.styleRoles[.primary])
+        }
       }
       _BoxGap()
-      trailingTitle
-        .lineLimit(1)
-        .truncationMode(.tail)
+      VStack(alignment: .leading, spacing: 0) {
+        trailingTitle
+          .lineLimit(1)
+          .truncationMode(.tail)
+      }
     }
   }
 

@@ -538,4 +538,143 @@ struct CommonPropsTests {
     }
     #expect(stated == expected)
   }
+
+  @Test
+  func `each item of a ForEach under a common modifier lays out in its row or column`() {
+    let rows = listModifiers.map { modifier in
+      let row = drawnText(Row { modifier.wrap(letters()) }, columns: 12, rows: 3)
+      let col = drawnText(Col { modifier.wrap(letters()) }, columns: 12, rows: 4)
+      let column = col.split(separator: "\n").filter { !$0.isEmpty }.joined(
+        separator: "/")
+      return "\(modifier.name): \(row.split(separator: "\n").first ?? "") | \(column)"
+    }
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      role: abc | a/b/c
+      tone: abc | a/b/c
+      mark: abc | a/b/c
+      help: abc | a/b/c
+      accessibilityLabel: abc | a/b/c
+      link: abc | a/b/c
+      hidden(false): abc | a/b/c
+      grow: abc | a/b/c
+      shrink: abc | a/b/c
+      basis: abc | a/b/c
+      frame: a b c | a/b/c
+      if: abc | a/b/c
+      group: <abc | </a/b/c
+      """
+    }
+  }
+
+  @Test
+  func `each item of a hidden ForEach is hidden and keeps its place in the tree`() {
+    let row = Row {
+      TesseraCore.Text("x")
+      letters().hidden()
+      TesseraCore.Text("y")
+    }
+    #expect(drawnText(row, columns: 12, rows: 1) == "xy")
+  }
+
+  @Test
+  func `a ForEach under common modifiers keys each node by its item and place`() {
+    let row = Row {
+      ForEach(["a", "b"], id: \.self) { name in
+        Rule(name)
+        Rule("\(name)!")
+      }
+      .frame(minWidth: .characters(2))
+      .hidden(false)
+      .tone(.success)
+    }
+    assertInlineSnapshot(of: outline(row), as: .lines) {
+      """
+      row
+        rule key=a#0 hidden=bool(false) minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)]) tone=name("success")
+        rule key=a#1 hidden=bool(false) minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)]) tone=name("success")
+        rule key=b#0 hidden=bool(false) minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)]) tone=name("success")
+        rule key=b#1 hidden=bool(false) minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)]) tone=name("success")
+      """
+    }
+  }
+
+  @Test
+  func `an item under a common modifier keeps its state when one is inserted before it`()
+  {
+    let model = ListModel()
+    let graph = ViewGraph(
+      root: { SerialList(model: model) }, size: TerminalSize(columns: 10, rows: 1))
+    #expect(text(of: graph, columns: 10, rows: 1) == "12")
+
+    model.names.insert("z", at: 0)
+    graph.update()
+    #expect(text(of: graph, columns: 10, rows: 1) == "312")
+    #expect(model.hiding.statesMade == 3)
+  }
+}
+
+/// Three texts, one for each letter.
+private typealias Letters = ForEach<[String], String, TupleView<TesseraCore.Text>>
+
+private func letters() -> Letters {
+  ForEach(["a", "b", "c"], id: \.self) { TesseraCore.Text($0) }
+}
+
+/// A view whose body is a list: a text before the letters.
+private struct GroupedLetters: View {
+  var body: some View {
+    TesseraCore.Text("<")
+    letters()
+  }
+}
+
+@ViewBuilder
+private func shown(_ list: Letters) -> some View {
+  if Bool(true) {
+    list
+  }
+}
+
+/// A common modifier around a list of three texts, named for the table.
+private struct ListModifier {
+  let name: String
+  let wrap: (Letters) -> AnyView
+}
+
+@MainActor
+private let listModifiers: [ListModifier] = [
+  ListModifier(name: "role") { AnyView($0.role("app.item")) },
+  ListModifier(name: "tone") { AnyView($0.tone(.success)) },
+  ListModifier(name: "mark") { AnyView($0.mark(.pick)) },
+  ListModifier(name: "help") { AnyView($0.help("item")) },
+  ListModifier(name: "accessibilityLabel") { AnyView($0.accessibilityLabel("item")) },
+  ListModifier(name: "link") { AnyView($0.link("https://example.com")) },
+  ListModifier(name: "hidden(false)") { AnyView($0.hidden(false)) },
+  ListModifier(name: "grow") { AnyView($0.grow(0)) },
+  ListModifier(name: "shrink") { AnyView($0.shrink()) },
+  ListModifier(name: "basis") { AnyView($0.basis(.content)) },
+  ListModifier(name: "frame") { AnyView($0.frame(minWidth: .characters(2))) },
+  ListModifier(name: "if") { AnyView(shown($0).tone(.success)) },
+  ListModifier(name: "group") { _ in AnyView(GroupedLetters().tone(.success)) },
+]
+
+/// The names of the items of a ``SerialList`` and the states its leaves made.
+private final class ListModel {
+  var names = ["a", "b"]
+  let hiding = HidingModel()
+}
+
+/// A row of a ``SerialLeaf`` for each name, under a common modifier.
+private struct SerialList: View {
+  let model: ListModel
+
+  var body: some View {
+    Row {
+      ForEach(model.names, id: \.self) { _ in
+        SerialLeaf(model: model.hiding)
+      }
+      .tone(.info)
+    }
+  }
 }

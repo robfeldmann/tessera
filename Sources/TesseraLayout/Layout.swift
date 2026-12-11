@@ -103,6 +103,10 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
   let layout: Algorithm
   let content: Content
 
+  package var _modifiesEachSubview: Bool {
+    Algorithm.self is any _SubviewModifierLayout.Type
+  }
+
   package func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [String],
@@ -144,3 +148,9 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
     return _isEqual(layout, other.layout)
   }
 }
+
+/// A layout that modifies the one view it holds, as a frame or padding does.
+///
+/// When what such a layout holds gives several subviews, as a `ForEach` does, the layout
+/// around it lays each of them out through this layout on its own.
+package protocol _SubviewModifierLayout: Layout {}
