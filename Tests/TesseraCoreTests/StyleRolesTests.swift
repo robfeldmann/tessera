@@ -540,6 +540,31 @@ struct StyleModifierTests {
   }
 
   @Test
+  func `wrapped text carries the inherited style on every row and on the mark`() {
+    let size = TerminalSize(columns: 3, rows: 2)
+    let graph = ViewGraph(
+      root: {
+        Text(
+          TextSpan("ab "),
+          TextSpan("cd", style: Style(attributes: [.italic])),
+          TextSpan(" ef")
+        )
+        .lineLimit(2)
+        .foreground(.ansi(.blue)).bold()
+      },
+      size: size
+    )
+    let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
+
+    assertInlineSnapshot(of: buffer, as: .bufferState) {
+      """
+      a{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold} b{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold} ·
+      c{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold,italic} d{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold,italic} …{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold}
+      """
+    }
+  }
+
+  @Test
   func `a nested modifier turns off what an outer one turned on`() {
     let size = TerminalSize(columns: 2, rows: 1)
     let graph = ViewGraph(
