@@ -139,7 +139,7 @@ Rules, enforced by `scripts/check-wireframes.py` (it reports `file:line` for eac
 4. **Prose:** free text goes only in the description after the `--` divider (a space on each side), never in the spec. A word the grammar does not know (`tinted fill`, `fg=focus: cursor`, `fg=focus, bold`) is an error.
 5. **Letters:** every style letter used is defined in the legend, and every legend letter other than `.` is used.
 
-A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not in a comment), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario does not parse.
+A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not inside a comment or a string literal), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario does not parse.
 
 ## Linking and portability
 

@@ -109,7 +109,7 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
 | `tessera replay FILE --app NAME` | Run a recorded trace again against an app and report what differs. |
-| `tessera conform PATH... [--pins DIR] [--scenarios DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step of a scenario that parses under DIR, the current directory by default, or under `--scenarios DIR`) or held; exit 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario under DIR does not parse. |
+| `tessera conform PATH... [--pins DIR]... [--scenarios DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step of a scenario that parses under a `--pins DIR`, which may repeat and defaults to the current directory, or under `--scenarios DIR`) or held; exit 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario under DIR does not parse. |
 | `tessera help [COMMAND]` | Print the commands, or one command's usage. `tessera COMMAND --help` prints the same. |
 | `tessera --generate-completion-script SHELL` | Print a completion script for `fish`, `zsh`, or `bash`. |
 

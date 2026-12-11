@@ -146,7 +146,7 @@ A scenario can check how a screen looks, not only what it says.
 
 `tessera run --svg DIR` writes the screen of every `shot` as `DIR/PATH/NAME.svg`, and `tessera shot NAME --svg FILE` writes one app's screen. The picture is the same bytes for the same screen: a cell is 10 by 20 units, a run of cells in one style is one `<text>` element with a fixed `textLength`, the font is the generic `monospace`, and nothing carries a time or an id. Colours are the terminal's own, so a probe run draws each role in its own colour. Every glyph is placed in its own column; only its shape depends on the viewer's font.
 
-`tessera conform PATH... [--pins DIR] [--scenarios DIR]` reads the design pages under each `PATH` and reports, in JSON or text, every wireframe fence as pinned (with the `FILE:LINE` of each `expect wireframe` step of a scenario that parses under `DIR`, the current directory by default, or under `--scenarios DIR`) or held, matching a pin to its page by the file its path resolves to. It exits 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page does not have, or when a scenario under `DIR` does not parse.
+`tessera conform PATH... [--pins DIR]... [--scenarios DIR]` reads the design pages under each `PATH` and reports, in JSON or text, every wireframe fence as pinned (with the `FILE:LINE` of each `expect wireframe` step of a scenario that parses under a `--pins DIR`, which may repeat and defaults to the current directory, or under `--scenarios DIR`) or held, matching a pin to its page by the file its path resolves to. It exits 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page does not have, or when a scenario under `DIR` does not parse.
 
 ## Goldens
 
