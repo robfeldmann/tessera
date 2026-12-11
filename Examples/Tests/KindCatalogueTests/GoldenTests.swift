@@ -9,9 +9,11 @@ import Testing
 /// Every state of the catalogue drawn at 40, 80, and 120 columns against its committed
 /// goldens, and checked against the harness's invariant rules at each width.
 ///
-/// A state's goldens are `Examples/KindGoldens/<kind>/<state>/<width>.txt` and
-/// `<width>.grid.txt`, the pair a scenario's `shot` writes. The height is the state's natural
-/// height at that width, or its fixed rows for a state that fills any height. Set
+/// A state's goldens are `Examples/KindGoldens/<kind>/<state>/<shot>.txt` and
+/// `<shot>.grid.txt`, the pair a scenario's `shot` writes. The height is the state's natural
+/// height at that width, or its fixed rows for a state that fills any height. A state of a
+/// kind whose page says `cells: drawn` has a shot at each width in the plain cell, named
+/// `<width>`, and in each ``GoldenAxis``, named `<width>-<axis>`; see ``GoldenMatrix``. Set
 /// `TESSERA_RECORD_GOLDENS=1` to write the goldens instead of comparing them.
 @MainActor
 struct GoldenTests {
@@ -32,9 +34,6 @@ struct GoldenTests {
   }
 
   /// The store of one state's goldens: the directory `<kind>/<state>`, one shot per width.
-  ///
-  /// A later axis, such as a colour tier or ASCII glyphs, names its shot `<width>-<axis>`
-  /// beside today's, so no existing file is renamed.
   private static func store(for state: KindState) -> GoldenStore {
     GoldenStore(
       scenarioPath:
@@ -59,14 +58,17 @@ struct GoldenTests {
   }
 
   @Test(arguments: Catalogue.states.map(\.appName))
-  func `a state matches its goldens at each width`(name: String) async throws {
+  func `a state matches its goldens in each cell of the matrix`(name: String) async throws
+  {
     let state = try Self.state(named: name)
     let store = Self.store(for: state)
     let registry = Demos.registry()
-    for width in Self.widths {
-      let size = try Self.size(of: state, width: width)
-      try await registry.withHeadlessHost(name, at: .custom(size)) { host in
-        let outcome = store.check(shot: "\(width)", screen: host.screen)
+    for shot in GoldenMatrix.shots(of: state, widths: Self.widths) {
+      let size = try Self.size(of: state, width: shot.width)
+      try await registry.withHeadlessHost(
+        name, at: .custom(size), terminal: shot.profile
+      ) { host in
+        let outcome = store.check(shot: shot.name, screen: host.screen)
         switch outcome {
         case .matches, .recorded:
           break

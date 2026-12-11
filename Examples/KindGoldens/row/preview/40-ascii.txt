@@ -1,0 +1,24 @@
+┌╌ text ╌┐           ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
+╎api     ╎           ╎pushed to the end╎
+└╌╌╌╌╌╌╌╌┘           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ text ╌┐     ┌╌ text ╌┐     ┌╌ text ╌┐
+╎between ╎     ╎spread  ╎     ╎out     ╎
+└╌╌╌╌╌╌╌╌┘     └╌╌╌╌╌╌╌╌┘     └╌╌╌╌╌╌╌╌┘
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 1╎  ╎wrapping item 2╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 3╎  ╎wrapping item 4╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 5╎  ╎wrapping item 6╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ text ╌╌╌╌╌╌╌╌┐  ┌╌ text ╌╌╌╌╌╌╌╌┐
+╎wrapping item 7╎  ╎wrapping item 8╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ icon ╌┐  ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+└╌╌╌╌╌╌╌╌┘  ╎A long text beside a kind…╎
+            └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

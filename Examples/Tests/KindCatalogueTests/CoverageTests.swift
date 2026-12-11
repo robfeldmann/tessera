@@ -7,25 +7,9 @@ import Testing
 /// distinct names, and a state left out as a gap is not also shown.
 struct CoverageTests {
   /// Each kind page in `docs/design/kinds/`, as its reference page and wire name.
-  static let kindTable: [(page: String, wire: String)] = {
-    var parts = #filePath.split(omittingEmptySubsequences: false) { "/\\".contains($0) }
-    parts.removeLast(4)
-    let directory = (parts + ["docs", "design", "kinds"]).joined(separator: "/")
-    let files = (try? FileManager.default.contentsOfDirectory(atPath: directory)) ?? []
-    return files.filter { $0.hasSuffix(".md") }.sorted().compactMap { file in
-      guard
-        let data = FileManager.default.contents(atPath: "\(directory)/\(file)"),
-        let text = String(data: data, encoding: .utf8)
-      else {
-        return nil
-      }
-      let fields = frontmatter(text)
-      guard let page = fields["page"], let wire = fields["wire"] else {
-        return nil
-      }
-      return (page, wire)
-    }
-  }()
+  static let kindTable: [(page: String, wire: String)] = KindTable.entries.map {
+    ($0.page, $0.wire)
+  }
 
   private static func isStateName(_ name: String) -> Bool {
     let words = name.split(separator: "-", omittingEmptySubsequences: false)
@@ -89,24 +73,4 @@ struct CoverageTests {
     }
     expectNoDifference(problems, [])
   }
-}
-
-/// The fields of `text`'s frontmatter, whatever its lines end with.
-private func frontmatter(_ text: String) -> [String: String] {
-  let lines = text.split(whereSeparator: \.isNewline)
-  guard lines.first == "---" else {
-    return [:]
-  }
-  var fields: [String: String] = [:]
-  for line in lines.dropFirst() {
-    if line == "---" {
-      break
-    }
-    guard let colon = line.firstIndex(of: ":") else {
-      continue
-    }
-    let key = line[..<colon].trimmingCharacters(in: .whitespaces)
-    fields[key] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-  }
-  return fields
 }
