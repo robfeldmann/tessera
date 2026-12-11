@@ -19,6 +19,9 @@ import TesseraTerminalCore
 /// row inside to a `…`, so the bottom edge always shows. A box offered or given a single
 /// row draws a `…` in place of itself.
 ///
+/// In the ASCII charset the ring is `+`, `-`, and `:`, the heading's separator is `.`, and
+/// the mark of a cut is `~`.
+///
 /// The frame is not one view under the rest but separate runs of cells (the left and right
 /// edges, the top edge's dashes, the bottom edge) beside the heading and the content, so
 /// no two views of the box overlap.
@@ -28,23 +31,32 @@ import TesseraTerminalCore
 /// shows. The box lays its content out outside any row or column, which sees no
 /// ``KindStackContext``.
 package struct FallbackBox<Content: View>: View {
-  private let heading: String
+  private let role: String
+  private let title: String?
   private let content: Content
 
   package var body: some View {
-    _FallbackLayout {
-      _FrameRun.leadingEdge
-      _FrameRun.trailingEdge
-      TesseraCore.Text("╌ \(heading) ").lineLimit(1).truncationMode(.tail)
-      _FrameRun.dashes
-      _FrameRun.dashes
-      _InnerFrame {
-        VStack(alignment: .leading, spacing: 0) {
-          content
+    EnvironmentReader { environment in
+      let glyphs = _FallbackGlyphs(environment.charset)
+      let heading = title.map { "\(role) \(glyphs.separator) \($0)" } ?? role
+      _FallbackLayout {
+        _FrameRun(
+          axis: .down, start: glyphs.topLeading, fill: glyphs.vertical,
+          end: glyphs.bottomLeading)
+        _FrameRun(
+          axis: .down, start: glyphs.topTrailing, fill: glyphs.vertical,
+          end: glyphs.bottomTrailing)
+        TesseraCore.Text("\(glyphs.dash) \(heading) ").lineLimit(1).truncationMode(.tail)
+        _FrameRun(axis: .across, start: glyphs.dash, fill: glyphs.dash, end: glyphs.dash)
+        _FrameRun(axis: .across, start: glyphs.dash, fill: glyphs.dash, end: glyphs.dash)
+        _InnerFrame {
+          VStack(alignment: .leading, spacing: 0) {
+            content
+          }
+          .environment(\.kindStackContext, nil)
         }
-        .environment(\.kindStackContext, nil)
+        TesseraCore.Text(glyphs.cut)
       }
-      TesseraCore.Text("…")
     }
   }
 
@@ -54,12 +66,44 @@ package struct FallbackBox<Content: View>: View {
     title: String? = nil,
     @ViewBuilder content: () -> Content
   ) {
-    if let title, !title.isEmpty {
-      heading = "\(role) · \(title)"
-    } else {
-      heading = role
-    }
+    self.role = role
+    self.title = title.flatMap { $0.isEmpty ? nil : $0 }
     self.content = content()
+  }
+}
+
+/// The glyphs of a fallback box in one charset: the light dashed ring and its ASCII form.
+private struct _FallbackGlyphs {
+  let dash: String
+  let vertical: String
+  let topLeading: String
+  let topTrailing: String
+  let bottomLeading: String
+  let bottomTrailing: String
+  let separator: String
+  let cut: String
+
+  init(_ charset: Charset) {
+    switch charset {
+    case .unicode:
+      dash = "╌"
+      vertical = "╎"
+      topLeading = "┌"
+      topTrailing = "┐"
+      bottomLeading = "└"
+      bottomTrailing = "┘"
+      separator = "·"
+      cut = "…"
+    case .ascii:
+      dash = "-"
+      vertical = ":"
+      topLeading = "+"
+      topTrailing = "+"
+      bottomLeading = "+"
+      bottomTrailing = "+"
+      separator = "."
+      cut = "~"
+    }
   }
 }
 
@@ -246,21 +290,6 @@ private struct _FrameRun: Equatable, LeafView {
   enum Axis {
     case across
     case down
-  }
-
-  /// A run of dashes across a row.
-  static var dashes: Self {
-    Self(axis: .across, start: "╌", fill: "╌", end: "╌")
-  }
-
-  /// The left edge of the box, corners included.
-  static var leadingEdge: Self {
-    Self(axis: .down, start: "┌", fill: "╎", end: "└")
-  }
-
-  /// The right edge of the box, corners included.
-  static var trailingEdge: Self {
-    Self(axis: .down, start: "┐", fill: "╎", end: "┘")
   }
 
   let axis: Axis
