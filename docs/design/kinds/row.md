@@ -27,11 +27,11 @@ TSP reference: `elements/layout.md#row`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns, at their natural height, with the spacing scale of [Col](col.md#states). A row has no colour of its own, so every wireframe is the same with colour off. Where a cell position depends on how a shrinking row divides its width, the wireframe is approximate and the goldens hold the exact cells. Icons are drawn as `◇` here: the glyph is the icon kind's to choose, and this page only places it.
+The catalogue's states, drawn at 80 and at 40 columns, at their natural height, on the [spacing scale](../tokens.md#spacing-scale). A row has no colour of its own, so every wireframe is the same with colour off. Where a cell position depends on how a shrinking row divides its width, the wireframe is approximate and the goldens hold the exact cells. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog); the preview's icon is the lightbulb `☀`.
 
 ### flex-sizing
 
-A row that grows, shrinks and pushes; one of bases; one of least sizes; one of greatest sizes; and a hidden line that takes no room before its sibling. The rows are `md` apart in a column.
+A row that grows, shrinks and pushes; one of bases; one of least sizes; one of greatest sizes; and a hidden line that takes no room before its sibling. The rows are `md` apart in a column, on the [spacing scale](../tokens.md#spacing-scale).
 
 ```wireframe 80x20 id=flex-sizing-80
 grow 1, shrink 0                 shrink 1                  pushed to the far end
@@ -100,7 +100,7 @@ Callouts (40x22, 0-based):
 4. r17-r19           Greatest sizes -- three children shrunk into 36 columns; the clipped column still shows three rows
 ```
 
-The clipped column marks nothing where it is cut; the reference fades its last two lines. A stack cannot fade, so the cut is silent here (owner to weigh: a `…` on the last row, as Text's row budget does).
+The clipped column marks nothing where it is cut; the reference fades its last two lines. A stack cannot fade, so the cut is silent here.
 
 ### preview
 
@@ -112,7 +112,7 @@ between                                spread                                out
 wrapping item 1  wrapping item 2  wrapping item 3  wrapping item 4
 
 wrapping item 5  wrapping item 6  wrapping item 7  wrapping item 8
-◇  A long text beside a kind with no view yet wraps in the room the box leaves
+☀  A long text beside a kind with no view yet wraps in the room the box leaves
    it.
 ```
 
@@ -121,7 +121,7 @@ Callouts (80x7, 0-based):
 1. r0                Pushed -- `api` bold, the empty growing row between, `pushed to the end` at the edge
 2. r1                Spread -- `justify(.between)` shares 64 spare columns: `spread` at c39, `out` at c77
 3. r2-r4             Wrapping -- four items a line, `sm` apart: 2 columns across, 1 row between lines
-4. r5-r6 c0, c3      Icon and text -- the icon `sm` before a text that wraps in the 77 columns left
+4. r5-r6 c0, c3      Icon and text -- the icon, then `sm` (`row(gap: .sm)`) before a text that wraps in the 77 columns left
 ```
 
 ```wireframe 40x12 id=preview-40
@@ -134,7 +134,7 @@ wrapping item 3  wrapping item 4
 wrapping item 5  wrapping item 6
 
 wrapping item 7  wrapping item 8
-◇  A long text beside a kind with no
+☀  A long text beside a kind with no
    view yet wraps in the room the box
    leaves it.
 ```
@@ -144,3 +144,7 @@ Callouts (40x12, 0-based):
 1. r2-r8             Wrapping -- two items a line, four lines one row apart
 2. r9-r11            Icon and text -- the text wraps in 37 columns; the icon stays on the first row (`alignment: .start`)
 ```
+
+## Open questions
+
+- **Cut mark.** The clipped column marks nothing where it is cut. Alternative: a `…` on the last row, as Text's row budget does.

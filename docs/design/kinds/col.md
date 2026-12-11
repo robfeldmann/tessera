@@ -28,7 +28,7 @@ TSP reference: `elements/layout.md#col`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns, at their natural height. Gaps follow the spacing scale in cells: across a row `none` 0, `xs` 1, `sm` 2, `md` 3 and `lg` 4 columns; down a column `none` and `xs` 0, `sm` and `md` 1, and `lg` 2 rows. Nothing here has colour of its own: a column is space, so every wireframe is the same with colour off. Where a cell position depends on how a shrinking column divides its width, the wireframe is approximate and the goldens hold the exact cells.
+The catalogue's states, drawn at 80 and at 40 columns, at their natural height. Gaps follow the [spacing scale](../tokens.md#spacing-scale), in cells. Nothing here has colour of its own: a column is space, so every wireframe is the same with colour off. Where a cell position depends on how a shrinking column divides its width, the wireframe is approximate and the goldens hold the exact cells.
 
 ### default
 
@@ -154,7 +154,7 @@ Children stretch to the column's width,
 Callouts (80x6, 0-based):
 1. r0, r2            Stretched lines -- `gap md` is one blank row, whatever the text says about points
 2. r4-r5 c31-c47     Centred column -- each line centred in the full width; `xs` is 0 rows
-3. r6                Hidden column -- draws nothing and adds no gap
+3. none              Hidden column -- draws nothing and adds no gap; the drawing has no row for it
 ```
 
 ```wireframe 40x6 id=preview-40

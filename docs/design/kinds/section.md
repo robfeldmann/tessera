@@ -16,9 +16,7 @@ props:
 
 # Section
 
-> The kind is `section` (`Section`). Its wireframes and tables were drawn for the widget of that name; the props are the reference's (`elements/layout.md#section`), so both are checked against the reference before this page is `ready`.
-
-`Section` is Tessera's grouping element for [List](list.md) (and future Form composition): a header, its grouped rows, and an optional app-owned expansion binding. Section presents structure and forwards everything else -- its rows keep their own bindings, focus, and input untouched, and Section itself owns no data, selection, or expansion state. A header is a noninteractive label; supplying `isExpanded: Binding<Bool>` makes it collapsible, with the app owning that bit per the [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md) controlled-only rule. In 1.0 Section is legal only inside List; Form revisits standalone use post-1.0. There is no footer in 1.0.
+`Section` is Tessera's grouping element for [List](list.md): a header, its grouped rows, and an optional app-owned expansion binding. Section presents structure and forwards everything else -- its rows keep their own bindings, focus, and input untouched, and Section itself owns no data, selection, or expansion state. A header is a noninteractive label; supplying `isExpanded: Binding<Bool>` makes it collapsible, with the app owning that bit under the controlled-only rule. Section has no footer.
 
 The API takes the [translation key](../translation-key.md)'s forms: the header is a promoted `@ViewBuilder header:` slot with a `String` convenience (key A7), and expansion is an optional app-owned `Binding<Bool>` that Section writes only on the documented interaction (keys C9 and D1).
 
@@ -47,17 +45,17 @@ extension Section where Header == EmptyView {
 
 An absent `isExpanded` binding means always expanded and renders no disclosure glyph; a headerless section (`Header == EmptyView`) contributes rows only. Inter-section spacing (one blank row) is List chrome, not a Section margin, so adjacent sections never double-space.
 
-Grouped rows follow [List](list.md): they are content, so they wrap by default and `.lineLimit(1)` restores single-line rows (owner decision, 2026-10-18). The header is the one exception, see [Anatomy](#anatomy).
+Grouped rows follow [List](list.md): they are content, so they wrap by default and `.lineLimit(1)` restores single-line rows. The header is the one exception, see [Anatomy](#anatomy).
 
 ## Catalogue states
 
-The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. These replace the widget drawings under [Anatomy](#anatomy) and [States](#states) wherever the two disagree: the kind stands on its own, not inside a List, so it draws the reference's look.
+The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. These replace the drawings and rules under [Anatomy](#anatomy), [States](#states) and [Prior art](#prior-art) wherever the two disagree: the catalogue draws the reference's look, a plain section with its chevron and its body past a rule.
 
-A section is a head row over a body set in past a rule. A collapsible section leads its head with the disclosure, `▾` open and `▸` collapsed (`-` and `+` in ASCII), in the secondary role. The body sits two columns in, with a `│` rule in the border role at column 0, so the body lines up under the head text. A plain section has no disclosure; its body keeps the rule. Drawn from an `HStack` of a one-column rule and the body's `VStack`, under a `Text` head. Nothing here rests on colour.
+A section is a head row over a body set in past a rule. A collapsible section leads its head with the disclosure, `▾` open and `▸` collapsed (`-` and `+` in ASCII), in the secondary role. The body sits two columns in, with a `│` rule in the border role at column 0, so the body lines up under the head text. A plain section has no fold, but its chevron still shows, pointing down, as Tern draws it; its body keeps the rule. Drawn from an `HStack` of a one-column rule and the body's `VStack`, under a `Text` head. Nothing here rests on colour.
 
 ### default
 
-Open with a styled head, collapsed, a head given as a view, and one with no fold, `md` apart.
+Open with a styled head, collapsed, a head given as a view, and one with no fold, `md` apart, on the [spacing scale](../tokens.md#spacing-scale).
 
 ```wireframe 80x11 id=default-80
 ▾ Environment 2
@@ -69,17 +67,17 @@ Open with a styled head, collapsed, a head given as a view, and one with no fold
 ▾ Head as a node
 │ the head child is a node
 
-Plain section
+▾ Plain section
 │ a section with no fold
 ```
 
 ```text
 Callouts (80x11, 0-based):
-1. r0                Styled head -- `Environment` strong, ` 2` muted, after `▾`
+1. r0                Styled head -- `Environment` strong, ` 2` in `secondary`, after `▾`
 2. r1-r2             Body -- two lines past the rule
 3. r4                Collapsed -- the head only; the body draws nothing
 4. r6-r7             Head as a node -- the view sits where the head text would; collapsible, so `▾`
-5. r9-r10            Plain -- no disclosure; the head starts at c0 and the body still sits past the rule
+5. r9-r10            Plain -- no fold, so the chevron points down and the head starts at c2; the body still sits past the rule
 ```
 
 ```wireframe 40x11 id=default-40
@@ -92,7 +90,7 @@ Callouts (80x11, 0-based):
 ▾ Head as a node
 │ the head child is a node
 
-Plain section
+▾ Plain section
 │ a section with no fold
 ```
 
@@ -103,22 +101,22 @@ Callouts (40x11, 0-based):
 
 ### preview
 
-One open section with a text head, and a folded one whose head is a muted view, as omp's thinking is; no gap between them.
+One open section with a text head, and a folded one whose head is `secondary`, as omp's thinking is; no gap between them.
 
 ```wireframe 80x3 id=preview-80
-Notes
+▾ Notes
 │ A section's body is set in past a rule.
 ▸ Thinking…
 ```
 
 ```text
 Callouts (80x3, 0-based):
-1. r0-r1             Notes -- a plain section
-2. r2                Thinking -- `▸ Thinking…` muted, folded; its body is hidden
+1. r0-r1             `▾ Notes` -- a plain section; the chevron shows, pointing down, and the body sits past the rule
+2. r2                Thinking -- `▸ Thinking…` in `secondary`, folded; its body is hidden
 ```
 
 ```wireframe 40x4 id=preview-40
-Notes
+▾ Notes
 │ A section's body is set in past a
 │ rule.
 ▸ Thinking…
@@ -131,7 +129,7 @@ Callouts (40x4, 0-based):
 
 ## Prior art
 
-- omp2 has no Section. Its counterparts are Hr's labelled rule ([`hr.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L63-L69)), Boxed's promoted title child ([`boxed.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L27)), and ToolCard's foldable card ([`tool_card.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L28-L44)). Copy ToolCard's disclosure glyph before the title ([L351-L358](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L351-L358)), which is `disclosure.*` (key K3), and its fold that hides the body. Boxed's title child is the model for the `header:` slot (key A7). Reject ToolCard's internal `folded` flag ([L159-L174](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L159-L174)): expansion is the app's binding (keys C9 and D1). Reject its header spinner ([L364-L369](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L364-L369)): a header that needs one holds a ProgressView, which owns the clock and its frames (keys K11, L1 and L2), and Section reads no clock. Reject the rule and the body rail: a labelled rule is Divider's label (key B5), and grouped rows indent two columns instead of hanging off a rail (key K7).
+- omp2 has no Section. Its counterparts are Hr's labelled rule ([`hr.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L63-L69)), Boxed's promoted title child ([`boxed.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L14-L27)), and ToolCard's foldable card ([`tool_card.rs`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L28-L44)). Copy ToolCard's disclosure glyph before the title ([L351-L358](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L351-L358)), which is `disclosure.*` (key K3), and its fold that hides the body. Boxed's title child is the model for the `header:` slot (key A7). Reject ToolCard's internal `folded` flag ([L159-L174](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L159-L174)): expansion is the app's binding (keys C9 and D1). Reject its header spinner ([L364-L369](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L364-L369)): a header that needs one holds a ProgressView, which owns the clock and its frames (keys K11, L1 and L2), and Section reads no clock. The body keeps the rail: a section's body sits past a hairline, as the reference draws it, and a labelled rule is Divider's label (key B5).
 - SwiftUI `Section` -- copy the header/content vocabulary and the `Section(_:isExpanded:content:)` controlled collapse form verbatim; reject footers for 1.0 and reject the deprecated positional `init(header:content:)` spellings.
 - Textual `Tree`/`TreeNode` (`src/textual/widgets/_tree.py`) -- copy the expanded-vs-`allow_expand` state split (collapsibility is structural, expansion is state); reject widget-owned `_expanded` in favor of the app binding.
 - Ratatui `List` has no section concept; its ecosystem hand-rolls styled header rows that arrow keys then land on (`sectioned-picker` exists to patch this). Section is the first-class answer: headers are unselectable by construction in [List's traversal](list.md#key-table).
@@ -167,7 +165,7 @@ Callouts (24x6, 0-based):
             chrome, one row
 ```
 
-> Wrap exception (rule 1): the header stays on one row and tail-truncates. A wrapped header would break the gutter and row geometry under it. (owner decision, 2026-10-18)
+> Wrap exception (rule 1): the header stays on one row and tail-truncates. A wrapped header would break the gutter and row geometry under it.
 
 Section pins `lineLimit(1)` on the header Text, so an app's inherited `lineLimit` reaches the grouped rows and never the header. The header's `truncationMode` still comes from the environment (default tail).
 
@@ -205,7 +203,7 @@ Callouts (40x16, 0-based):
 5. r4, r9, r12, r14 Section spacers -- host List chrome
 ```
 
-Min (8x2, the declared floor): a truncated header above one row. The floor is derived from the primary content, the grouped rows: indent 3 plus the widest row word `Inbox` (5) is 8 cells, so every row word shows whole at 8. The header is chrome and does not set the floor; it tail-truncates with `truncation.mark` (`▾ Mailboxes` needs 11). The row is content and wraps in the cells after the indent (owner decision, 2026-10-18).
+Min (8x2, the declared floor): a truncated header above one row. The floor is derived from the primary content, the grouped rows: indent 3 plus the widest row word `Inbox` (5) is 8 cells, so every row word shows whole at 8. The header is chrome and does not set the floor; it tail-truncates with `truncation.mark` (`▾ Mailboxes` needs 11). The row is content and wraps in the cells after the indent.
 
 ```wireframe 8x2
 ▾ Mailb…
@@ -271,8 +269,8 @@ An empty section is header + 0 rows (height 1); a headerless section is rows onl
 
 ## Primitive dependencies
 
-- [Text](../primitives/text.md#row-budget) (`ready`) -- header rendering with `lineLimit(1)` and tail truncation; row wrapping follows [List](list.md). Wrapping lands in plan 032 step 9.2, before List and Section in step 14.2.
-- [List](list.md) (`ready`, a widget) -- host widget owning traversal, selection, spacing, hover, and scrolling; Section and List land together in plan 032 step 14.2.
+- [Text](../primitives/text.md#row-budget) (`ready`) -- header rendering with `lineLimit(1)` and tail truncation; row wrapping follows [List](list.md).
+- [List](list.md) (`ready`, a widget) -- host widget owning traversal, selection, spacing, hover, and scrolling.
 
 ## Requirements
 
@@ -305,14 +303,13 @@ An empty section is header + 0 rows (height 1); a headerless section is rows onl
 - ASCII-only: `disclosure.*` draws `-` expanded, `+` collapsed ([Marks](../tokens.md#marks)); `~` truncation mark.
 - Below `min` (8x2): tail-truncated header, rows breaking between graphemes, never a layout failure.
 
-This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): Section is a value that describes structure, expansion is the app's binding, it holds no `NodeState`, and its contribution to the host List's rows is recomputed on every update.
+The design follows the [Phase 4 theses](../../spec/phase-4.md): Section is a value that describes structure, expansion is the app's binding, it holds no `NodeState`, and its contribution to the host List's rows is recomputed on every update.
 
 ## Open questions
 
-None open. Two questions are deferred past 1.0, which the [1.0 surface](../../spec/phase-4/prerequisites-and-scheduling.md#the-10-surface) records for every catalog deferral:
-
-- Footer: Section has no footer in 1.0. Whether a footer slot returns, and whether it reserves space when empty, belongs to standalone Section use with Form after 1.0.
-- Keyboard expansion without a selected row in the section (a fully collapsed List has nothing for Left/Right to anchor on): a 1.0 app binds its own chord with `.onKey` on the List and writes the expansion bindings (keys C9 and E3), so Section adds no keys. A header cursor waits for a real use case.
+- **Footer.** Section draws no footer. Alternative: a footer slot below the rows that reserves no space when it is empty, as standalone use with Form would need.
+- **Standalone use.** The catalogue draws Section outside a List, as the reference does; the default states above are that drawing. Alternative: Section is legal only inside List, so every Section sits in a List's gutter, as the List-hosted drawing under [Anatomy](#anatomy) shows.
+- **Keyboard expansion without a selected row.** A fully collapsed List has nothing for Left and Right to anchor on. Section adds no keys: the app binds its own chord with `.onKey` on the List and writes the expansion bindings (keys C9 and E3). Alternative: a header cursor, so Section takes focus on its header and Left and Right fold it.
 
 ## Inspiration
 

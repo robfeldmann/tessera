@@ -20,17 +20,19 @@ TSP reference: `elements/data.md#badge`.
 
 ## Drawing
 
-A badge is its label between two half blocks, `▐` and `▌`, in the tone's colour, with the label drawn on that colour: the [badge primitive](../primitives/badge.md) with `caps.squared`. It is one row high and as wide as its label plus two cells; it never wraps, and in a row too narrow for it the label is cut at the end with `…` inside the caps.
+A badge is its label between two half blocks, `▐` and `▌`, in the tone's colour, with the label drawn on that colour: the [badge primitive](../primitives/badge.md) with `caps.squared`. It is one row high and as wide as its label plus two cells, and it never wraps. Tern's badge never shrinks either (`data.md:872`); this page departs from it so that a badge in a row too narrow for it stays inside the row: the label is cut at the end with `…` inside the caps.
 
 | Tone                                            | Fill                  | Label            | Monochrome   |
 | ----------------------------------------------- | --------------------- | ---------------- | ------------ |
-| none, `neutral`                                 | `secondary`           | `contrast`, bold | bold reverse |
+| none, `neutral`                                 | `primary`             | `contrast`, bold | bold reverse |
 | `accent`, `info`, `success`, `warning`, `error` | the role of that name | `contrast`, bold | bold reverse |
-| `pending`                                       | `faint(accent)`       | `accent`         | reverse      |
+| `pending`                                       | `faint(pending)`      | `pending`        | reverse      |
 | `muted`                                         | `faint(secondary)`    | `secondary`      | reverse      |
-| `user`                                          | `faint(primary)`      | `primary`        | reverse      |
+| `user`                                          | `faint(user)`         | `user`           | reverse      |
 
-In monochrome the caps draw nothing, so every badge is its label in reverse video; the label's word carries the meaning, so a badge whose tone is its only message (an empty or one-letter label) needs words. The tinted tones draw a lighter chip than the solid ones, so `pending` and `muted` read as quieter than `success` or `error` at a glance.
+Under `NO_COLOR` the caps keep their glyphs in the default foreground, and the fill becomes reverse video on the label, bold for solid tones, so every badge is `▐label▌` with its label reversed. The label's word carries the meaning, so a badge whose tone is its only message (an empty or one-letter label) needs words. The tinted tones draw a lighter chip than the solid ones, so `pending`, `muted` and `user` read as quieter than `success` or `error` at a glance.
+
+Under the ASCII charset a badge is `[label]` in the tone's colour, with no fill: the brackets stand in for the caps, as [`tokens.md#caps`](../tokens.md#caps) gives.
 
 Everything here is text with a foreground and background.
 
@@ -57,8 +59,8 @@ abbbbbbba..abbbbbbba..cddddddc..effffe..ghhhhhhg..ijjjjjjji..kllllllk..mnnnnnnnm
 oqqqqqo..uvvvvu
 ── legend ──
 .  default
-a  fg=secondary -- caps, neutral and untoned
-b  fg=contrast bg=secondary bold -- label, neutral and untoned
+a  fg=primary -- caps, neutral and untoned
+b  fg=contrast bg=primary bold -- label, neutral and untoned
 c  fg=accent
 d  fg=contrast bg=accent bold
 e  fg=info
@@ -69,12 +71,12 @@ i  fg=warning
 j  fg=contrast bg=warning bold
 k  fg=error
 l  fg=contrast bg=error bold
-m  fg=faint(accent) -- caps, pending
-n  fg=accent bg=faint(accent) -- label, pending
+m  fg=faint(pending) -- caps, pending
+n  fg=pending bg=faint(pending) -- label, pending
 o  fg=faint(secondary) -- caps, muted
 q  fg=secondary bg=faint(secondary) -- label, muted
-u  fg=faint(primary) -- caps, user
-v  fg=primary bg=faint(primary) -- label, user
+u  fg=faint(user) -- caps, user; the `user` role draws as `primary`
+v  fg=user bg=faint(user) -- label, user
 ```
 
 The same 80 columns in monochrome (`NO_COLOR`):
@@ -85,9 +87,9 @@ The same 80 columns in monochrome (`NO_COLOR`):
 
 ▐muted▌  ▐user▌
 ── style ──
-.RRRRRRR....RRRRRRR....RRRRRR....RRRR....RRRRRR....RRRRRRR....RRRRRR....rrrrrrr
+.RRRRRRR....RRRRRRR....RRRRRR....RRRR....RRRRRR....RRRRRRR....RRRRRR....rrrrrrr.
 
-.rrrrr....rrrr
+.rrrrr....rrrr.
 ── legend ──
 .  default
 R  bold reverse -- label of a solid tone
@@ -124,8 +126,8 @@ ghhhhhhg..ijjjjjjji..kllllllk..mnnnnnnnm
 oqqqqqo..uvvvvu
 ── legend ──
 .  default
-a  fg=secondary -- caps, neutral and untoned
-b  fg=contrast bg=secondary bold -- label, neutral and untoned
+a  fg=primary -- caps, neutral and untoned
+b  fg=contrast bg=primary bold -- label, neutral and untoned
 c  fg=accent
 d  fg=contrast bg=accent bold
 e  fg=info
@@ -136,12 +138,12 @@ i  fg=warning
 j  fg=contrast bg=warning bold
 k  fg=error
 l  fg=contrast bg=error bold
-m  fg=faint(accent) -- caps, pending
-n  fg=accent bg=faint(accent) -- label, pending
+m  fg=faint(pending) -- caps, pending
+n  fg=pending bg=faint(pending) -- label, pending
 o  fg=faint(secondary) -- caps, muted
 q  fg=secondary bg=faint(secondary) -- label, muted
-u  fg=faint(primary) -- caps, user
-v  fg=primary bg=faint(primary) -- label, user
+u  fg=faint(user) -- caps, user; the `user` role draws as `primary`
+v  fg=user bg=faint(user) -- label, user
 ```
 
 ```text
@@ -164,15 +166,15 @@ At 80 columns:
 ghhhhhhg..abbbbbbba
 ── legend ──
 .  default
-a  fg=secondary -- caps, neutral and untoned
-b  fg=contrast bg=secondary bold -- label, neutral and untoned
+a  fg=primary -- caps, neutral and untoned
+b  fg=contrast bg=primary bold -- label, neutral and untoned
 g  fg=success
 h  fg=contrast bg=success bold
 ```
 
 ```text
 Callouts (80x1, 0-based):
-1. r0       Badges -- `passed` in `success` and the untoned gray chip, two cells apart
+1. r0       Badges -- `passed` in `success` and the untoned chip in `primary`, two cells apart
 ```
 
 At 40 columns:
@@ -188,13 +190,18 @@ At 40 columns:
 ghhhhhhg..abbbbbbba
 ── legend ──
 .  default
-a  fg=secondary -- caps, neutral and untoned
-b  fg=contrast bg=secondary bold -- label, neutral and untoned
+a  fg=primary -- caps, neutral and untoned
+b  fg=contrast bg=primary bold -- label, neutral and untoned
 g  fg=success
 h  fg=contrast bg=success bold
 ```
 
 ```text
 Callouts (40x1, 0-based):
-1. r0       Badges -- `passed` in `success` and the untoned gray chip, two cells apart
+1. r0       Badges -- `passed` in `success` and the untoned chip in `primary`, two cells apart
 ```
+
+## Open questions
+
+- **Solid or tinted.** Tern draws every tone tinted: the tone's text on a faint background. This page draws five tones solid (`accent`, `info`, `success`, `warning`, `error`) and three tinted (`pending`, `muted`, `user`), as [composite styles](../tokens.md#composite-styles) gives them. The drawing is `default-80`, with the solid chips and the tinted chips on the same row. The alternative is to draw all nine tinted, as Tern does.
+- **The fill for `neutral`.** The drawing fills `neutral` (and untoned) with `primary`, the role the [tone marks](../tokens.md#tone-marks) give it, so an untoned badge is a bright solid chip beside the hued ones. The alternative is a `secondary` grey chip, which reads as quieter than the five hued tones.

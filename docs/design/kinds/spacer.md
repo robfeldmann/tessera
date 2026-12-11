@@ -20,7 +20,7 @@ TSP reference: `elements/layout.md#spacer`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing: it is blank rows, as many as the spacing scale gives its size down a column: `none` and `xs` 0, `sm` and `md` 1, and `lg` 2. The default size is `md`. It is a `Spacer` of fixed length; nothing rests on colour.
+The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing: it is blank rows, as many as the [spacing scale](../tokens.md#spacing-scale) gives its size down a column. The default size is `md`. It is a `Spacer` of fixed length; nothing rests on colour.
 
 ### default
 
@@ -89,3 +89,7 @@ Callouts (40x7, 0-based):
 ```
 
 The reference's `xs` is 2 pixels and draws as nothing at cell size; a screen that wants a visible small gap uses `sm`.
+
+## Open questions
+
+- **Sizes `sm` and `md`.** Both draw one row, so the reference's 6 px and 12 px cannot be told apart in the drawing above. Alternative: `sm` one row, `md` two rows and `lg` three, so each size draws differently.

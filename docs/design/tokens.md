@@ -348,50 +348,250 @@ The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wh
 
 Multi-select paints `selection.fill` on every member row and `selection.bar` on the cursor row only. A table whose left border occupies the gutter draws no bar.
 
+## Spacing
+
+### Spacing scale
+
+Gaps follow the spacing scale in cells. Across a row, `none` is 0, `xs` 1, `sm` 2, `md` 3 and `lg` 4 columns. Down a column, `none` and `xs` are 0 rows, `sm` and `md` 1, and `lg` 2 rows.
+
 ## Glyph tokens
 
 ### Icon catalog
 
-One row per semantic name, read by [Label](primitives/label.md) and every component that shows an icon. Unknown names draw their raw name text. "—" falls back to the next charset; "none" draws no icon in that charset.
+One row per Tern icon name, read by [Label](primitives/label.md) and every component that shows an icon. The rows follow the order of the catalogue's glyph sample ([icon kind](kinds/icon.md#glyphs)). Unknown names draw their raw name text. A Nerd Font cell of `—` names no codepoint, so the name draws its Unicode glyph under `.nerdFont`; a Unicode or ASCII cell of `none` draws no icon in that charset and takes no cell.
 
-The Unicode column holds text-presentation symbols only; Tessera never draws colour emoji and never emits the emoji variation selector U+FE0F. A name without a good monochrome symbol draws no icon under `.unicode` (owner decision, 2026-10-19).
+The Unicode column holds text-presentation symbols only; Tessera never draws colour emoji and never emits the emoji variation selector U+FE0F. A name without a good monochrome symbol draws no icon under `.unicode`.
 
-| Name          | Nerd Font | Unicode | ASCII   | Default role | Consumers                                |
-| ------------- | --------- | ------- | ------- | ------------ | ---------------------------------------- |
-| `error`       | U+F00D    | ✘       | `[!!]`  | `error`      | label, callout, form                     |
-| `success`     | U+F00C    | ✔       | `[ok]`  | `success`    | label, callout                           |
-| `warning`     | U+F071    | ⚠       | `[!]`   | `warning`    | label, callout, content-unavailable-view |
-| `info`        | U+F05A    | ℹ       | `(i)`   | `info`       | callout                                  |
-| `done`        | —         | •       | `*`     | `success`    | label                                    |
-| `pending`     | U+F254    | none    | `[*]`   | `secondary`  | label                                    |
-| `running`     | U+F110    | ⟳       | `[~]`   | `accent`     | label                                    |
-| `idle`        | U+F10C    | ○       | `[-]`   | `accent`     | label                                    |
-| `parked`      | U+F04C    | ⏸       | `[\|]`  | `accent`     | label                                    |
-| `stopped`     | U+F28D    | ⏹       | `[#]`   | `accent`     | label                                    |
-| `enabled`     | U+F111    | ●       | `[x]`   | `accent`     | label                                    |
-| `cursor`      | U+F054    | ❯       | `>`     | `accent`     | label                                    |
-| `folder`      | U+F07B    | none    | `[D]`   | `accent`     | label, outline, picker                   |
-| `folder-open` | U+F07C    | none    | `[O]`   | `accent`     | label, outline                           |
-| `file`        | U+F15B    | none    | `[F]`   | `accent`     | label, outline, picker                   |
-| `file-diff`   | U+EAE9    | ▤       | `[F]`   | `accent`     | picker                                   |
-| `git`         | U+F1D3    | ⎇       | `git:`  | `accent`     | label                                    |
-| `image`       | U+F03E    | `[img]` | `[img]` | `secondary`  | image                                    |
-| `mail`        | U+F0E0    | ✉       | `[@]`   | `accent`     | content-unavailable-view                 |
-| `search`      | U+F002    | none    | `[/]`   | `accent`     | content-unavailable-view                 |
-| `secret`      | U+F023    | none    | `[**]`  | `secondary`  | form                                     |
-| `grid`        | U+F00A    | ▦       | `grid`  | `accent`     | picker                                   |
-| `list`        | U+F03A    | ≡       | `list`  | `accent`     | picker                                   |
-| `gear`        | U+F013    | ⚙       | `gear`  | `accent`     | picker, tab-view                         |
-| `home`        | U+F015    | none    | `home`  | `accent`     | tab-view                                 |
-| `terminal`    | U+F120    | none    | `term`  | `accent`     | tab-view                                 |
+The last eight rows name icons that Tern does not have: no Tern name or alias matches them, and the widget-era components read them.
 
-Corrections and additions (owner decision, 2026-10-19): `folder` is U+F07B, the closed folder (U+F115 is Font Awesome's open-folder outline); `idle` is U+F10C, the empty circle, so it no longer shares `enabled`'s filled U+F111; `info`, `mail`, `search` and `secret` are new rows. `file-diff`, `grid`, `list`, `gear`, `home` and `terminal` are the names Picker's segments and TabView's tabs use; their ASCII forms are omp2's (`file-diff` shares `file`'s `[F]`, as in omp2).
+| Name                | Nerd Font | Unicode | ASCII   | Default role |
+| ------------------- | --------- | ------- | ------- | ------------ |
+| `app-btop`          | —         | none    | none    | accent       |
+| `app-bun`           | —         | none    | none    | accent       |
+| `app-claude`        | —         | none    | none    | accent       |
+| `app-codex`         | —         | none    | none    | accent       |
+| `app-deno`          | —         | none    | none    | accent       |
+| `app-docker`        | —         | none    | none    | accent       |
+| `app-go`            | —         | none    | none    | accent       |
+| `app-hammer`        | —         | none    | none    | accent       |
+| `app-helix`         | —         | none    | none    | accent       |
+| `app-hermes`        | —         | none    | none    | accent       |
+| `app-htop`          | —         | none    | none    | accent       |
+| `app-java`          | —         | none    | none    | accent       |
+| `app-node`          | —         | none    | none    | accent       |
+| `app-omp`           | —         | none    | none    | accent       |
+| `app-python`        | —         | none    | none    | accent       |
+| `app-ruby`          | —         | none    | none    | accent       |
+| `app-rust`          | —         | none    | none    | accent       |
+| `app-vim`           | —         | none    | none    | accent       |
+| `logo`              | —         | none    | none    | accent       |
+| `tern`              | —         | none    | none    | accent       |
+| `pi-mark`           | —         | π       | none    | accent       |
+| `arrow-up`          | —         | ↑       | `^`     | accent       |
+| `arrow-down`        | —         | ↓       | `v`     | accent       |
+| `arrow-left`        | —         | ←       | `<`     | accent       |
+| `arrow-right`       | —         | →       | `>`     | accent       |
+| `back`              | —         | ‹       | `<`     | accent       |
+| `forward`           | —         | ›       | `>`     | accent       |
+| `chev`              | —         | ˅       | `v`     | accent       |
+| `chev-r`            | —         | ˃       | `>`     | accent       |
+| `chev-up`           | —         | ˄       | `^`     | accent       |
+| `corner-down-right` | —         | ↳       | `>`     | accent       |
+| `expand`            | —         | ⤢       | `+`     | accent       |
+| `shrink`            | —         | ⤡       | `-`     | accent       |
+| `minimize`          | —         | ▁       | `_`     | accent       |
+| `fit`               | —         | ⛶       | `#`     | accent       |
+| `zoom-in`           | —         | ⊕       | `+`     | accent       |
+| `zoom-out`          | —         | ⊖       | `-`     | accent       |
+| `more`              | —         | ⋯       | `...`   | accent       |
+| `grip`              | —         | ⠿       | `:`     | accent       |
+| `compass`           | —         | ⌖       | `+`     | accent       |
+| `check`             | U+F00C    | ✔       | `[ok]`  | success      |
+| `x`                 | U+F00D    | ✘       | `[!!]`  | error        |
+| `x-circle`          | —         | ⊗       | `x`     | accent       |
+| `warn`              | U+F071    | ⚠       | `[!]`   | warning      |
+| `info`              | U+F05A    | ℹ       | `(i)`   | info         |
+| `help`              | —         | ?       | `?`     | accent       |
+| `bell`              | —         | ⍾       | `!`     | accent       |
+| `shield`            | —         | ⛉       | none    | accent       |
+| `shield-alert`      | —         | ⛊       | `!`     | accent       |
+| `slash`             | —         | ⁄       | `/`     | accent       |
+| `slash-circle`      | —         | ⊘       | `/`     | accent       |
+| `lock`              | U+F023    | ⚿       | none    | secondary    |
+| `key`               | —         | ⚷       | none    | accent       |
+| `key-round`         | —         | ⚷       | none    | accent       |
+| `plus`              | —         | +       | `+`     | accent       |
+| `minus`             | —         | −       | `-`     | accent       |
+| `clock`             | U+F017    | ◷       | `[*]`   | secondary    |
+| `timer`             | —         | ◴       | none    | accent       |
+| `doc`               | —         | ▤       | none    | accent       |
+| `file`              | U+F15B    | none    | `[F]`   | accent       |
+| `file-code`         | —         | ▯       | none    | accent       |
+| `file-image`        | —         | ▯       | none    | accent       |
+| `file-pdf`          | —         | ▯       | none    | accent       |
+| `file-plus`         | —         | ▯       | `+`     | accent       |
+| `files`             | —         | ❐       | none    | accent       |
+| `folder`            | U+F07B    | none    | `[D]`   | accent       |
+| `folder-go`         | —         | ▭       | `>`     | accent       |
+| `folder-minus`      | —         | ▭       | `-`     | accent       |
+| `folder-open`       | U+F07C    | none    | `[O]`   | accent       |
+| `folder-plus`       | —         | ▭       | `+`     | accent       |
+| `markdown`          | —         | ↓       | none    | accent       |
+| `note`              | —         | ▤       | none    | accent       |
+| `clipboard`         | —         | ▤       | none    | accent       |
+| `save`              | —         | ⎙       | none    | accent       |
+| `inbox`             | —         | ⌸       | none    | accent       |
+| `image`             | U+F03E    | `[img]` | `[img]` | secondary    |
+| `newspaper`         | —         | ▤       | none    | accent       |
+| `trash`             | —         | ⌫       | none    | accent       |
+| `branch`            | U+F1D3    | ⎇       | `git:`  | accent       |
+| `commit`            | —         | ⊸       | `o`     | accent       |
+| `merge`             | —         | ⑂       | none    | accent       |
+| `rebase`            | —         | ⑂       | none    | accent       |
+| `pull`              | —         | ⇣       | `v`     | accent       |
+| `push`              | —         | ⇡       | `^`     | accent       |
+| `fetch`             | —         | ⇣       | `v`     | accent       |
+| `stash`             | —         | ⌸       | none    | accent       |
+| `cherry`            | —         | ⊚       | none    | accent       |
+| `diff`              | U+EAE9    | ±       | `±`     | accent       |
+| `unified`           | —         | ≡       | `=`     | accent       |
+| `split`             | —         | ◫       | `\|`    | accent       |
+| `split-down`        | —         | ⊟       | `=`     | accent       |
+| `revert`            | —         | ↶       | `<`     | accent       |
+| `history`           | —         | ↺       | none    | accent       |
+| `play`              | —         | ▶       | `>`     | accent       |
+| `pause`             | —         | ⏸       | `=`     | accent       |
+| `stop`              | U+F28D    | ■       | `[#]`   | accent       |
+| `rewind`            | —         | «       | `<<`    | accent       |
+| `fast-forward`      | —         | »       | `>>`    | accent       |
+| `frame-next`        | —         | ⏭       | `>`     | accent       |
+| `frame-prev`        | —         | ⏮       | `<`     | accent       |
+| `repeat`            | —         | ↻       | none    | accent       |
+| `redo`              | —         | ↷       | `>`     | accent       |
+| `undo`              | —         | ↶       | `<`     | accent       |
+| `run`               | —         | ▶       | `>`     | accent       |
+| `reel`              | —         | ⊚       | none    | accent       |
+| `mic`               | —         | ⍝       | none    | accent       |
+| `wave`              | —         | ∿       | `~`     | accent       |
+| `vibrate`           | —         | ≋       | `~`     | accent       |
+| `power`             | —         | ⏻       | none    | accent       |
+| `send`              | —         | ➤       | `>`     | accent       |
+| `share`             | —         | ⇪       | `^`     | accent       |
+| `open`              | —         | ↗       | `^`     | accent       |
+| `download`          | —         | ⇩       | `v`     | accent       |
+| `copy`              | —         | ❐       | none    | accent       |
+| `scissors`          | —         | ✂       | none    | accent       |
+| `bold`              | —         | B       | `B`     | accent       |
+| `italic`            | —         | I       | `I`     | accent       |
+| `underline`         | —         | U       | `U`     | accent       |
+| `type`              | —         | T       | `T`     | accent       |
+| `align-left`        | —         | ⫷       | none    | accent       |
+| `align-center`      | —         | ≡       | `=`     | accent       |
+| `align-right`       | —         | ⫸       | none    | accent       |
+| `align-justify`     | —         | ≣       | `=`     | accent       |
+| `pen`               | —         | ✎       | none    | accent       |
+| `eraser`            | —         | ⌫       | none    | accent       |
+| `wand`              | —         | ⁂       | `*`     | accent       |
+| `cursor`            | U+F054    | ❯       | `>`     | accent       |
+| `selection`         | —         | ⬚       | none    | accent       |
+| `path-insert`       | —         | ⤷       | `>`     | accent       |
+| `prompt`            | —         | ❯       | `>`     | accent       |
+| `vector`            | —         | ⤡       | none    | accent       |
+| `blur`              | —         | ░       | `.`     | accent       |
+| `ink`               | —         | ◆       | none    | accent       |
+| `palette`           | —         | ◑       | none    | accent       |
+| `columns`           | —         | ◫       | `\|`    | accent       |
+| `grid`              | U+F00A    | ▦       | `grid`  | accent       |
+| `sidebar`           | —         | ◧       | `\|`    | accent       |
+| `tabs-h`            | —         | ⊓       | none    | accent       |
+| `tabs-v`            | —         | ⊏       | none    | accent       |
+| `dock-up`           | —         | ⬒       | none    | accent       |
+| `dock-down`         | —         | ⬓       | none    | accent       |
+| `dock-left`         | —         | ◧       | none    | accent       |
+| `dock-right`        | —         | ◨       | none    | accent       |
+| `pip`               | —         | ◳       | none    | accent       |
+| `pip-tl`            | —         | ◰       | none    | accent       |
+| `pip-tr`            | —         | ◳       | none    | accent       |
+| `pip-bl`            | —         | ◱       | none    | accent       |
+| `pip-exit`          | —         | ◲       | none    | accent       |
+| `layers`            | —         | ≋       | `=`     | accent       |
+| `stack`             | —         | ⧈       | `=`     | accent       |
+| `kanban`            | —         | ▥       | none    | accent       |
+| `canvas`            | —         | ▢       | none    | accent       |
+| `diagram`           | —         | ⧉       | none    | accent       |
+| `flow`              | —         | ⇢       | `>`     | accent       |
+| `peek`              | —         | ◔       | none    | accent       |
+| `tree`              | —         | ⊢       | none    | accent       |
+| `box`               | —         | ☐       | none    | accent       |
+| `eye`               | —         | ◉       | `o`     | accent       |
+| `eye-off`           | —         | ⦸       | none    | accent       |
+| `terminal`          | U+F120    | none    | `term`  | accent       |
+| `code`              | —         | ⟨       | `<>`    | accent       |
+| `braces`            | —         | ❴       | `{}`    | accent       |
+| `binary`            | —         | ⑊       | `01`    | accent       |
+| `bug`               | —         | ✱       | `*`     | accent       |
+| `cpu`               | —         | ▣       | none    | accent       |
+| `database`          | —         | ⛁       | none    | accent       |
+| `server`            | —         | ▤       | none    | accent       |
+| `laptop`            | —         | ⌨       | none    | accent       |
+| `monitor`           | —         | ▭       | none    | accent       |
+| `gauge`             | —         | ◔       | none    | accent       |
+| `activity`          | U+F110    | ∿       | `[~]`   | accent       |
+| `chart`             | —         | ▅       | none    | accent       |
+| `plug`              | —         | ⏚       | none    | accent       |
+| `puzzle`            | —         | ✣       | none    | accent       |
+| `wrench`            | —         | ⚒       | none    | accent       |
+| `gear`              | U+F013    | ⚙       | `gear`  | accent       |
+| `sliders`           | —         | ⫶       | none    | accent       |
+| `stethoscope`       | —         | ⚕       | none    | accent       |
+| `hash`              | —         | #       | `#`     | accent       |
+| `tag`               | —         | ⌗       | `#`     | accent       |
+| `link`              | —         | ⛓       | `&`     | accent       |
+| `globe`             | —         | ◍       | `@`     | accent       |
+| `broadcast`         | —         | ⦿       | none    | accent       |
+| `search`            | U+F002    | none    | `[/]`   | accent       |
+| `funnel`            | —         | ⏷       | `v`     | accent       |
+| `funnel-x`          | —         | ⏷       | `v`     | accent       |
+| `sort-x`            | —         | ⇅       | none    | accent       |
+| `swap`              | —         | ⇄       | none    | accent       |
+| `list`              | U+F03A    | ≡       | `list`  | accent       |
+| `list-checks`       | —         | ☑       | none    | accent       |
+| `pin`               | —         | ⚲       | none    | accent       |
+| `keyboard`          | —         | ⌨       | none    | accent       |
+| `user`              | —         | ◯       | `@`     | accent       |
+| `users`             | —         | ⚇       | `@`     | accent       |
+| `message`           | —         | ✉       | `@`     | accent       |
+| `brain`             | —         | ⚛       | none    | accent       |
+| `sparkle`           | —         | ✦       | `*`     | accent       |
+| `lightbulb`         | —         | ☀       | none    | accent       |
+| `bolt`              | —         | ϟ       | `!`     | accent       |
+| `flame`             | —         | ♨       | none    | accent       |
+| `rocket`            | —         | ⇑       | `^`     | accent       |
+| `moon`              | —         | ☾       | none    | accent       |
+| `sun`               | —         | ☼       | `*`     | accent       |
+| `cart`              | —         | ⊻       | none    | accent       |
+| `footprints`        | —         | ⁘       | none    | accent       |
+| `scale`             | —         | ⚖       | none    | accent       |
+| `log-in`            | —         | ⇲       | `>`     | accent       |
+| `log-out`           | —         | ⇱       | `<`     | accent       |
+| `idle`              | U+F10C    | ○       | `[-]`   | accent       |
+| `parked`            | U+F04C    | ⏸       | `[\|]`  | accent       |
+| `stopped`           | U+F28D    | ⏹       | `[#]`   | accent       |
+| `enabled`           | U+F111    | ●       | `[x]`   | accent       |
+| `home`              | U+F015    | none    | `home`  | accent       |
+| `mail`              | U+F0E0    | ✉       | `[@]`   | accent       |
+| `file-diff`         | U+EAE9    | ▤       | `[F]`   | accent       |
+| `secret`            | U+F023    | none    | `[**]`  | secondary    |
 
-Default roles follow omp2's rule: `error` takes `error`; `done` and `success` take `success`; `warning` takes `warning` (owner decision, 2026-10-10); `info` takes `info`; `pending`, `image` and `secret` take `secondary`; any other name takes `accent`. Callers may replace the icon's role (`.labelIconRole(_:)`); the title stays `primary`. ContentUnavailableView is such a caller: it draws `mail`, `search` and its other non-tone icons in `secondary`, and a tone icon (`warning`, `error`, `success`, `info`) keeps its default role ([ContentUnavailableView](kinds/empty.md)). Icons written inside running text take the surrounding text role (owner decision, 2026-10-10).
+Tern resolves an alias to an icon when no icon has the alias's name, and an icon name always wins over an alias. Tern's aliases are `success` → `check`, `done` → `check`, `error` → `x`, `failed` → `x`, `warning` → `warn`, `pending` → `clock`, `running` → `activity`, `aborted` → `stop`, `cancelled` → `stop`, `disabled` → `minus`, `model` → `sparkle`, `plan` → `list`, `goal` → `pin`, `loop` → `redo`, `git` → `branch`, `pr` → `merge`, `tokens` → `hash`, `speculation` → `selection`, `compaction` → `wand`, `context` → `layers`, `cost` → `hash`, `time` → `clock`, `omp` → `app-omp`, `hermes` → `app-hermes`, `agents` → `user`, `agent` → `user`, `job` → `run`, `cache` → `database`, `input` → `download`, `output` → `send`, `host` → `laptop`, `session` → `history`, `worktree` → `tree`, `bash` → `terminal`, `shell` → `terminal`, `python` → `app-python`, `edit` → `pen`, `write` → `pen`, `read` → `doc`, `web` → `globe`, `url` → `link`, `todo` → `list`, `task` → `layers`, `thinking` → `sparkle`, `settings` → `sliders`, `appearance` → `ink`, `interaction` → `keyboard`, `memory` → `brain`, `tools` → `wand`, `tasks` → `list`, `providers` → `server`, `plugins` → `box`, `advisor` → `sparkle`, `git-branch` → `branch`, `sparkles` → `sparkle`, `action` → `terminal`, `extension` → `puzzle`, `computer` → `monitor`, `stats` → `chart`, `news` → `newspaper`, `export` → `open`, `restart` → `revert`, `compress` → `shrink`, `handoff` → `forward`, `question` → `help`, `pencil` → `pen`, `folderMove` → `folder-go`, `folderPlus` → `folder-plus`, `folderMinus` → `folder-minus`, `hammer` → `app-hammer`, `prewalk` → `footprints`, `jobs` → `run`, `signIn` → `log-in`, `signOut` → `log-out`, `package` → `box`, `fast` → `bolt`, `voice` → `mic`, `rule` → `scale`, `skill` → `lightbulb`, `mcp` → `plug`, `path` → `folder`, `token_total` → `hash`, `time_spent` → `clock`. The [icon kind](kinds/icon.md#open-questions) asks whether `Icon` takes them.
+
+Default roles: `x` takes `error`, `check` takes `success`, `warn` takes `warning`, `info` takes `info`, `clock`, `image` and `lock` take `secondary`, the legacy `secret` takes `secondary`, and any other name takes `accent`. Callers may replace the icon's role (`.labelIconRole(_:)`); the title stays `primary`. ContentUnavailableView is such a caller: it draws `mail`, `search` and its other non-tone icons in `secondary`, and a tone icon (`warn`, `x`, `check`, `info`) keeps its default role ([ContentUnavailableView](kinds/empty.md)). Icons written inside running text take the surrounding text role.
+
+An `icon` text span names its glyph by a private-use codepoint. The span maps the codepoint to a name by reading the Nerd Font column backwards: the Tern-name row whose Nerd Font cell holds the codepoint gives the name. Without a Nerd Font, that name's Unicode glyph draws. A codepoint that no Tern-name row lists draws nothing outside a Nerd Font, and under `.nerdFont` it draws as written. The legacy rows are never a span's name.
 
 ### Nerd Font cells
 
-A Nerd Font glyph draws about one and a half cells of ink in one cell of advance (Maple Mono NF at 15 px: 9 px advance, 13.9 px ink). Owner decision, 2026-10-19: a Nerd Font icon or spinner frame occupies two cells in layout, the glyph and one blank cell it may draw into.
+A Nerd Font glyph draws about one and a half cells of ink in one cell of advance (Maple Mono NF at 15 px: 9 px advance, 13.9 px ink). A Nerd Font icon or spinner frame occupies two cells in layout, the glyph and one blank cell it may draw into.
 
 - The blank cell is a real U+0020 written to the buffer, never an untouched cell: kitty widens a private-use glyph only when a space or U+2002 follows it. Ghostty behaves similarly (unverified).
 - Icon and title: `icon(2) + title`. The blank cell is also the icon-title gap, so the title starts at the same column as after a one-cell Unicode icon and its one-cell gap.
@@ -399,6 +599,8 @@ A Nerd Font glyph draws about one and a half cells of ink in one cell of advance
 - Spinner: the frame's blank cell is the spinner-label gap ([Spinners](#spinners)).
 - Unicode and ASCII icons keep their measured display width.
 - Powerline caps (U+E0B6, U+E0B4) stay one cell: they abut the fill they cap.
+
+The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Font icon, or one space after a Unicode or ASCII icon, so the label starts at the same column in both charsets for a one-cell glyph; only a container's own `gap` between an icon and a sibling, such as `row(gap: .sm)`, widens it.
 
 ### Marks
 
@@ -416,6 +618,26 @@ A Nerd Font glyph draws about one and a half cells of ink in one cell of advance
 
 Disclosure glyphs draw in `secondary`. Every ASCII expander is `-` or `+`: Outline drops its `v` and `>`, because `>` is already the cursor and selection mark (owner decision, 2026-10-19). The cursor is followed by one space in every charset, so under `.nerdFont` its glyph and that space form the two-cell slot of [Nerd Font cells](#nerd-font-cells).
 
+### Tone marks
+
+Each tone has one mark and one monochrome form, used alike by [badge](kinds/badge.md), text, seg, card, avatar, status, meter and empty:
+
+| Tone      | Role        | Mark (icon) | Unicode | ASCII  | `NO_COLOR`                 |
+| --------- | ----------- | ----------- | ------- | ------ | -------------------------- |
+| `neutral` | `primary`   | none        | none    | none   | plain                      |
+| `accent`  | `accent`    | none        | none    | none   | bold                       |
+| `info`    | `info`      | `info`      | ℹ       | `(i)`  | plain; the mark carries it |
+| `success` | `success`   | `check`     | ✔       | `[ok]` | plain; the mark carries it |
+| `warning` | `warning`   | `warn`      | ⚠       | `[!]`  | plain; the mark carries it |
+| `error`   | `error`     | `x`         | ✘       | `[!!]` | plain; the mark carries it |
+| `pending` | `pending`   | `clock`     | ◷       | `[*]`  | plain; the mark carries it |
+| `muted`   | `secondary` | none        | none    | none   | dim                        |
+| `user`    | `user`      | none        | none    | none   | plain                      |
+
+Each tone maps to one role: `neutral` to `primary`, `accent` to `accent`, `info`, `success`, `warning` and `error` to their own roles, `pending` to its own role `pending` (magenta, ANSI 5/13), `muted` to `secondary`, and `user` to its own role `user`, which draws as `primary` unless an app overrides it. The roles are defined in [text roles](#text-roles) and [hue roles](#hue-roles). Retired names (`muted` as a role, `faint(accent)` for pending) never appear in legends.
+
+A kind draws the mark only where it draws a status glyph (status dot, status chip, inline empty icon, meter level). A badge, seg or text span with a tone colours its content and adds no mark unless its data names an icon. Composite styles use the role: a solid badge in tone T is `solid(role(T))`.
+
 ### Caps
 
 The ends of Button and Badge shapes ([Button shape](kinds/button.md#shape)).
@@ -426,6 +648,8 @@ The ends of Button and Badge shapes ([Button shape](kinds/button.md#shape)).
 | `caps.capsule` | U+E0B6 label U+E0B4 (Powerline round caps), in the fill colour | falls back to `caps.squared` | as `caps.squared`                                                                    |
 
 The Powerline caps are the "Nerd Font capability" Button's open question asks for: they draw exactly when `\.charset` is `.nerdFont`.
+
+Under `NO_COLOR`, `caps.squared` keeps its glyphs, drawn in the default foreground, and the fill becomes reverse video on the label (bold for solid tones). A monochrome badge is `▐label▌` with the caps in the foreground and the label reversed, and an avatar tile is the same with its initials reversed. Under the ASCII charset a badge is `[label]` and an avatar `[RF]`, with no fill.
 
 ### Border sets
 
@@ -514,6 +738,8 @@ The spinner glyph is `accent`. Frames derive from the injected clock; a spinner 
 | ----------------- | ------------------------ | ---------------------------------------- |
 | `truncation.mark` | `…` (width 1)            | `~` in ASCII                             |
 | policies          | `tail`, `head`, `middle` | `tail` default; grapheme-safe boundaries |
+
+Kind pages name the policies `end`, `start` and `middle`: `end` is `tail`, `start` is `head`, and `middle` is `middle`.
 
 ## Degradation ladder
 

@@ -23,6 +23,8 @@ TSP reference: `elements/data.md#kbd`.
 
 Each key of `keys` is a keycap: its glyph with one padding cell each side, `primary` on `surface`, the [keycap style](../primitives/style-modifiers.md). Keycaps sit one cell apart and break between keycaps, never inside one, when the combination is wider than the view; the next keycap starts the next row with no blank row between. A label follows two cells after the last keycap in `secondary` and is cut at the end with `…` when it does not fit.
 
+A `key` span in running text is one keycap for its whole chord; [text](text.md#drawing) gives that rule. Here each key is its own keycap, as Tern draws a `kbd`.
+
 A key id draws its glyph from this table; one character is upper-cased, an `f` key is upper-cased, and anything else draws as written. An `aria` label is the accessible name only and draws nothing.
 
 | Key ids                                  | Glyph     | Key ids           | Glyph   |

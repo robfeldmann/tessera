@@ -34,40 +34,41 @@ A `text` is a run of spans drawn in the cells of its width. Every other kind tha
 
 Each span token draws as one role or attribute. Tokens combine: a span `strong error` is bold `error`, and when two tokens set the colour the tone wins (`ins num` is `success`).
 
-| Token                                 | Colour tiers                                                               | Monochrome                 |
-| ------------------------------------- | -------------------------------------------------------------------------- | -------------------------- |
-| `muted`                               | `secondary`                                                                | dim                        |
-| `dim`                                 | `disabled`                                                                 | dim                        |
-| `strong`                              | `primary`, bold                                                            | bold                       |
-| `em`                                  | italic                                                                     | italic                     |
-| `accent`                              | `accent`                                                                   | bold                       |
-| `link`                                | `accent`, underlined                                                       | bold, underlined           |
-| `mark`                                | `faint(accent)` fill                                                       | reverse                    |
-| `typo`                                | underlined                                                                 | underlined                 |
-| `success`, `warning`, `error`, `info` | the role of that name                                                      | none: the word says it     |
-| `pending`                             | `secondary` (Tessera has no pending role)                                  | dim                        |
-| `title`                               | `primary`, bold                                                            | bold                       |
-| `code`                                | `warning` on `surface`, as Markdown inline code                            | none                       |
-| `mono`                                | plain: every cell is mono                                                  | none                       |
-| `num`                                 | `syntax.constant`                                                          | none                       |
-| `path`                                | directories through the last `/` in `secondary`, the name plain            | directories dim            |
-| `key`                                 | a keycap: `primary` on `surface`, one padding cell each side               | no fill; the padding stays |
-| `ins`                                 | `success`                                                                  | none                       |
-| `del`                                 | `error`, struck through                                                    | struck through             |
-| `icon`                                | a Nerd Font glyph and one blank cell, in the text's role                   | as in colour               |
-| `hide`                                | nothing: no cells                                                          | nothing                    |
-| a program token                       | the semantic token it maps to in the reference; a fill token draws nothing | as that token              |
-| an unknown token                      | plain                                                                      | plain                      |
+| Token                                 | Colour tiers                                                                          | Monochrome                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------- |
+| `muted`                               | `secondary`                                                                           | dim                        |
+| `dim`                                 | `disabled`                                                                            | dim                        |
+| `strong`                              | `primary`, bold                                                                       | bold                       |
+| `em`                                  | italic                                                                                | italic                     |
+| `accent`                              | `accent`                                                                              | bold                       |
+| `link`                                | `accent`, underlined                                                                  | bold, underlined           |
+| `mark`                                | `faint(accent)` fill                                                                  | reverse                    |
+| `typo`                                | underlined                                                                            | underlined                 |
+| `success`, `warning`, `error`, `info` | the role of that name                                                                 | none: the word says it     |
+| `pending`                             | `pending`, magenta (ANSI 5/13)                                                        | none: the word says it     |
+| `title`                               | `primary`, bold                                                                       | bold                       |
+| `code`                                | `warning` on `surface`, as Markdown inline code                                       | none                       |
+| `mono`                                | plain: every cell is mono                                                             | none                       |
+| `num`                                 | `syntax.constant`                                                                     | none                       |
+| `path`                                | directories through the last `/` in `secondary`, the name plain                       | directories dim            |
+| `key`                                 | a keycap: `primary` on `surface`, one padding cell each side, one keycap for the span | no fill; the padding stays |
+| `ins`                                 | `success`                                                                             | none                       |
+| `del`                                 | `error`, struck through                                                               | struck through             |
+| `icon`                                | a Nerd Font glyph and one blank cell, in the text's role                              | as in colour               |
+| `hide`                                | nothing: no cells                                                                     | nothing                    |
+| a program token                       | the semantic token it maps to in the reference; a fill token draws nothing            | as that token              |
+| an unknown token                      | plain                                                                                 | plain                      |
 
 - **Wrapping.** `wrap: word` (the default) breaks at spaces and breaks a word wider than the line by character; trailing spaces are dropped at each break. `wrap: char` fills each row to the edge and breaks anywhere, dropping a space that would open a row. `wrap: none` keeps each `\n`-separated line on one row and cuts it at the end. A `key` span never breaks inside its keycap.
-- **Truncation.** `truncation.mark` `…` (`~` in ASCII) takes the style of the span the cut falls in. `end` keeps the start, `start` keeps the end, `middle` keeps both ends around one mark. A `path` span cut in the middle first drops whole leading directories behind `…/`, then cuts the middle of the whole text if that was not enough. With wrapping, `lines: N` keeps N rows and ends the last with `…`, a full last row giving up its last cell for the mark; `lines: 0` is no clamp.
+- **Truncation.** `truncation.mark` `…` (`~` in ASCII) takes the style of the span the cut falls in. `end` keeps the start, `start` keeps the end, `middle` keeps both ends around one mark. These are the wire names; [tokens](../tokens.md#truncation) writes `end` as `tail` and `start` as `head`. A `path` span cut in the middle first drops whole leading directories behind `…/`, then cuts the middle of the whole text if that was not enough. With wrapping, `lines: N` keeps N rows and ends the last with `…`, a full last row giving up its last cell for the mark; `lines: 0` is no clamp.
 - **Measure.** `measure: prose` caps the line at 80 cells; the view is never wider than its container.
-- **Keys.** A `key` span whose text is a `+`-joined id with no spaces draws its keycap glyphs (the [kbd](kbd.md) table): `ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`. Any other text draws as written.
-- **Icons.** An `icon` span is one glyph cell and one blank cell; the blank is the gap to the next span, and when that span starts with a space the space is the gap instead. Without a Nerd Font, an icon span whose codepoint is a name in the [icon](icon.md) table draws that name's Unicode glyph; any other private-use codepoint draws nothing.
+- **Keys.** A `key` span whose text is a `+`-joined id with no spaces draws its keycap glyphs in one keycap: `ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`. Any other text draws as written inside its keycap. The [kbd](kbd.md) page draws a chord as one keycap per key, as Tern does; a text span keeps Tern's single keycap, so a chord stays one unit that a wrapping line never breaks inside.
+- **Icons.** An `icon` span is a Nerd Font glyph and one blank cell, two cells in all: the blank is the gap to the next span, and when that span starts with a space the space is the gap instead ([Nerd Font cells](../tokens.md#nerd-font-cells)). A Unicode or ASCII icon takes its own width, and one space after it is the gap. Without a Nerd Font, an icon span whose codepoint is a name in the [icon catalog](../tokens.md#icon-catalog) draws that name's Unicode glyph; any other private-use codepoint draws nothing.
+- **Program tokens.** A program token takes the semantic token that Tern's span map gives it, not the code role of the same name in [tokens](../tokens.md#syntax-roles): `syntaxKeyword` is `info` here, where `syntax.keyword` is `accent`.
 
 Every state below is drawable from a vertical stack of text rows; nothing needs more than text with a foreground, a background and attributes. Two tokens need terminal features the wireframes cannot show: `typo` draws a curly underline in the `error` colour where the terminal supports one, a plain underline elsewhere, and a real link (`href`) needs OSC 8 hyperlinks.
 
-The catalogue's states `linked`, `citations`, `effects` and `preview-cost` are gaps: a span cannot carry `href`, `cite` or `fx` yet, and the view has no `spend`. They get their wireframes when the kind can show them.
+The catalogue's states `linked`, `citations`, `effects` and `preview-cost` have no drawing on this page: a span carries no `href`, `cite` or `fx`, and the view has no `spend`, so the kind cannot show them.
 
 ## States
 
@@ -349,10 +350,11 @@ The sample's icons are Nerd Font codepoints, so this state is drawn with a Nerd 
 
 At 80 columns:
 
-```wireframe 80x6 id=tokens-80
+```wireframe 80x7 id=tokens-80
 muted dim strong em accent link mark typo
 success warning error info pending bold alert faint trail
 title code mono 1,024 num 42 path +added -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
  folder  build  done
 syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock
 bashMode myTone
@@ -363,16 +365,18 @@ bashMode myTone
 muted dim strong em accent link mark typo
 success warning error info pending bold alert faint trail
 title code mono 1,024 num 42 path +added -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
  folder  build  done
 syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock
 bashMode myTone
 ── style ──
 mmmmm.ddd.ssssss.ee.aaaaaa.llll.kkkk.tttt
 ggggggg.wwwwwww.rrrrr.iiii.ppppppp.BBBBBBBBBB.mmmmmmmmmmm
-TTTTT.cccc............nnnnnn......IIIIII.XXXXXXXX
-.................g
-iiiiiiiiiiiii.llllll.IIIIIIIIIIIII.rrrrrrrrrrrrr
-wwwwwwww
+TTTTT.cccc............nnnnnn......IIIIII.XXXXXXXX........
+KKKK.KKKK.KKKK.KKKKKKKKKKKKKK
+.................g.....
+iiiiiiiiiiiii.llllll.IIIIIIIIIIIII.rrrrrrrrrrrrr...........................
+wwwwwwww.......
 ── legend ──
 .  default
 m  fg=secondary -- muted
@@ -387,13 +391,14 @@ g  fg=success -- success
 w  fg=warning -- warning
 r  fg=error -- error
 i  fg=info -- info
-p  fg=secondary -- pending
+p  fg=pending -- pending
 B  fg=error bold -- strong and error
 T  fg=primary bold -- title
 c  fg=warning bg=surface -- code
 n  fg=syntax.constant -- num
 I  fg=success -- ins
 X  fg=error strikethrough -- del
+K  fg=primary bg=surface -- key
 ```
 
 The same 80 columns in monochrome (`NO_COLOR`):
@@ -403,16 +408,18 @@ The same 80 columns in monochrome (`NO_COLOR`):
 muted dim strong em accent link mark typo
 success warning error info pending bold alert faint trail
 title code mono 1,024 num 42 path +added -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
  folder  build  done
 syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock
 bashMode myTone
 ── style ──
 mmmmm.ddd.ssssss.ee.aaaaaa.llll.kkkk.tttt
-...........................ppppppp.BBBBBBBBBB.mmmmmmmmmmm
-TTTTT....................................XXXXXXXX
-
-..............llllll
-
+...................................BBBBBBBBBB.mmmmmmmmmmm
+TTTTT....................................XXXXXXXX........
+.............................
+.......................
+..............llllll.......................................................
+...............
 ── legend ──
 .  default
 m  dim -- muted
@@ -423,31 +430,31 @@ a  bold -- accent
 l  bold underline -- link
 k  reverse -- mark
 t  underline -- typo
-p  dim -- pending
 B  bold -- strong and error
 T  bold -- title
 X  strikethrough -- del
 ```
 
 ```text
-Callouts (80x6, 0-based):
+Callouts (80x7, 0-based):
 1. r0       Tone tokens -- `muted` and `dim` recede; `strong` bold; `em` italic; `accent`; `link` is `accent` underlined; `mark` a tinted fill; `typo` an underline
-2. r1       State tokens -- each tone's colour; `pending` is `secondary`, as Tessera has no pending role; tokens combine (`strong error`, `muted path`)
+2. r1       State tokens -- each tone's colour; `pending` is the `pending` role, magenta; tokens combine (`strong error`, `muted path`)
 3. r2       Code tokens -- `title` bold; `code` `warning` on `surface` (Markdown inline code); `mono` and a slash-less `path` plain; `num` in `syntax.constant`; `ins`; `del` struck through; `hide` takes no cells, so `visible` follows the space
-4. r3-r2    Key tokens -- a keycap: `primary` on `surface` with one padding cell each side; a `+`-joined id draws its keycap glyphs (`ctrl+r` is `⌃R`), and text with spaces draws as written
-5. r3       Icon tokens -- a Nerd Font glyph in one cell plus the blank cell that is its gap (the blank is the following space when the next span starts with one); an `icon` span takes the text's role, so the check is `success` only because the span says so
-6. r4-r5    Program tokens -- omp theme names draw as the semantic token they map to: `syntaxKeyword` `info`, `mdLink` `link`, `toolDiffAdded` `ins`, `thinkingXhigh` `error`, `bashMode` `warning`; `statusLinePath` is `path`, `mdCodeBlock` `mono`, and the unknown `myTone` is plain
+4. r3       Key tokens -- one keycap for each key span: `primary` on `surface` with one padding cell each side; a `+`-joined id draws its keycap glyphs (`ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`), and other text draws as written inside its cap
+5. r4       Icon tokens -- a Nerd Font glyph and the blank cell that is its gap, two cells in all (the blank is the following space when the next span starts with one); an `icon` span takes the text's role, so the check is `success` only because the span says so
+6. r5-r6    Program tokens -- omp theme names draw as the semantic token they map to: `syntaxKeyword` `info` (Tern's span map; `syntax.keyword` is `accent`), `mdLink` `link`, `toolDiffAdded` `ins`, `thinkingXhigh` `error`, `bashMode` `warning`; `statusLinePath` is `path`, `mdCodeBlock` `mono`, and the unknown `myTone` is plain
 ```
 
 At 40 columns:
 
-```wireframe 40x10 id=tokens-40
+```wireframe 40x11 id=tokens-40
 muted dim strong em accent link mark
 typo
 success warning error info pending bold
 alert faint trail
 title code mono 1,024 num 42 path +added
 -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
  folder  build  done
 syntaxKeyword mdLink toolDiffAdded
 thinkingXhigh statusLinePath mdCodeBlock
@@ -462,6 +469,7 @@ success warning error info pending bold
 alert faint trail
 title code mono 1,024 num 42 path +added
 -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
  folder  build  done
 syntaxKeyword mdLink toolDiffAdded
 thinkingXhigh statusLinePath mdCodeBlock
@@ -472,11 +480,12 @@ tttt
 ggggggg.wwwwwww.rrrrr.iiii.ppppppp.BBBB
 BBBBB.mmmmmmmmmmm
 TTTTT.cccc............nnnnnn......IIIIII
-XXXXXXXX
-.................g
+XXXXXXXX........
+KKKK.KKKK.KKKK.KKKKKKKKKKKKKK
+.................g.....
 iiiiiiiiiiiii.llllll.IIIIIIIIIIIII
-rrrrrrrrrrrrr
-wwwwwwww
+rrrrrrrrrrrrr...........................
+wwwwwwww.......
 ── legend ──
 .  default
 m  fg=secondary -- muted
@@ -491,23 +500,66 @@ g  fg=success -- success
 w  fg=warning -- warning
 r  fg=error -- error
 i  fg=info -- info
-p  fg=secondary -- pending
+p  fg=pending -- pending
 B  fg=error bold -- strong and error
 T  fg=primary bold -- title
 c  fg=warning bg=surface -- code
 n  fg=syntax.constant -- num
 I  fg=success -- ins
 X  fg=error strikethrough -- del
+K  fg=primary bg=surface -- key
+```
+
+The same 40 columns in monochrome (`NO_COLOR`):
+
+```text
+── chars ──
+muted dim strong em accent link mark
+typo
+success warning error info pending bold
+alert faint trail
+title code mono 1,024 num 42 path +added
+-removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
+ folder  build  done
+syntaxKeyword mdLink toolDiffAdded
+thinkingXhigh statusLinePath mdCodeBlock
+bashMode myTone
+── style ──
+mmmmm.ddd.ssssss.ee.aaaaaa.llll.kkkk
+tttt
+...................................BBBB
+BBBBB.mmmmmmmmmmm
+TTTTT...................................
+XXXXXXXX........
+.............................
+.......................
+..............llllll..............
+........................................
+...............
+── legend ──
+.  default
+m  dim -- muted
+d  dim -- dim
+s  bold -- strong
+e  italic -- em
+a  bold -- accent
+l  bold underline -- link
+k  reverse -- mark
+t  underline -- typo
+B  bold -- strong and error
+T  bold -- title
+X  strikethrough -- del
 ```
 
 ```text
-Callouts (40x10, 0-based):
+Callouts (40x11, 0-based):
 1. r0-r1    Tone tokens -- `muted` and `dim` recede; `strong` bold; `em` italic; `accent`; `link` is `accent` underlined; `mark` a tinted fill; `typo` an underline
-2. r2-r3    State tokens -- each tone's colour; `pending` is `secondary`, as Tessera has no pending role; tokens combine (`strong error`, `muted path`)
+2. r2-r3    State tokens -- each tone's colour; `pending` is the `pending` role, magenta; tokens combine (`strong error`, `muted path`)
 3. r4-r5    Code tokens -- `title` bold; `code` `warning` on `surface` (Markdown inline code); `mono` and a slash-less `path` plain; `num` in `syntax.constant`; `ins`; `del` struck through; `hide` takes no cells, so `visible` follows the space
-4. r6-r5    Key tokens -- a keycap: `primary` on `surface` with one padding cell each side; a `+`-joined id draws its keycap glyphs (`ctrl+r` is `⌃R`), and text with spaces draws as written
-5. r6       Icon tokens -- a Nerd Font glyph in one cell plus the blank cell that is its gap (the blank is the following space when the next span starts with one); an `icon` span takes the text's role, so the check is `success` only because the span says so
-6. r7-r9    Program tokens -- omp theme names draw as the semantic token they map to: `syntaxKeyword` `info`, `mdLink` `link`, `toolDiffAdded` `ins`, `thinkingXhigh` `error`, `bashMode` `warning`; `statusLinePath` is `path`, `mdCodeBlock` `mono`, and the unknown `myTone` is plain
+4. r6       Key tokens -- one keycap for each key span: `primary` on `surface` with one padding cell each side; a `+`-joined id draws its keycap glyphs (`ctrl+r` is `⌃R`, `shift+enter` is `⇧⏎`), and other text draws as written inside its cap
+5. r7       Icon tokens -- a Nerd Font glyph and the blank cell that is its gap, two cells in all; an `icon` span takes the text's role, so the check is `success` only because the span says so
+6. r8-r10   Program tokens -- omp theme names draw as the semantic token they map to: `syntaxKeyword` `info` (Tern's span map; `syntax.keyword` is `accent`), `mdLink` `link`, `toolDiffAdded` `ins`, `thinkingXhigh` `error`, `bashMode` `warning`; `statusLinePath` is `path`, `mdCodeBlock` `mono`, and the unknown `myTone` is plain
 ```
 
 ### streamed

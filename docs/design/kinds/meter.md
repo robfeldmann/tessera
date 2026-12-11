@@ -52,7 +52,7 @@ Without a `value` or `parts`, the meter's level is unknown: a dashed track and t
 | Step, lit and unlit         | `▮` `▯`             | `#` `.`             | the fill's role; unlit `border`   |
 | Level mark, warn and bad    | `⚠` `✘`             | `[!]` `[!!]`        | `warning`, `error`                |
 
-The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill loses its hue, so the warn and bad levels would look like any other level without it. It draws in every tier, because a state is a word or a glyph first ([colour only for meaning](../guide.md#colour-only-for-meaning)). A `tone` set by the app is not a level and draws no mark; under `NO_COLOR` it is lost, and the label says what it means.
+The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill loses its hue, so the warn and bad levels would look like any other level without it. It draws in every tier, because a state is a word or a glyph first ([colour only for meaning](../guide.md#colour-only-for-meaning)). Its glyphs are the `warn` and `x` entries of the [icon catalog](../tokens.md#icon-catalog). A `tone` set by the app is not a level and draws no mark; under `NO_COLOR` it is lost, and the label says what it means.
 
 ### Sizes
 
@@ -66,7 +66,7 @@ The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill lo
 
 ## States
 
-The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. A missing state, `preview-wave`, waits for the `wave` style; it is not drawn here.
+The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` case; the page draws no wave.
 
 ### Bar
 
@@ -97,7 +97,7 @@ Callouts (80x8, 0-based):
 8. r3-r4 c0-c76  Large bar -- two rows; the label sits on the first
 9. r5  Toned bar -- 0.6 over a warn threshold of 0.5, but the `success` tone wins, so no level mark
 10. r6 c0-c31  Used part -- 0.42, `info`
-11. r6 c32-c37  Cache part -- 0.08, hatched `▒` in `secondary` (the muted token)
+11. r6 c32-c37  Cache part -- 0.08, hatched `▒` in `secondary` (the `muted` tone's role)
 12. r6 c38-c45  Free part -- 0.1 with the `track` token: a gap of empty track
 13. r6 c46-c75  Overflow part -- 0.5 cut to the 0.4 left, `accent`; the `help` tooltip is not drawn
 14. r7 c0-c71  Unknown -- no value: a dashed track `╌` in `border`, then the label
@@ -157,7 +157,7 @@ Callouts (40x8, 0-based):
 8. r3-r4 c0-c36  Large bar -- two rows; the label sits on the first
 9. r5  Toned bar -- 0.6 over a warn threshold of 0.5, but the `success` tone wins, so no level mark
 10. r6 c0-c14  Used part -- 0.42, `info`
-11. r6 c15-c17  Cache part -- 0.08, hatched `▒` in `secondary` (the muted token)
+11. r6 c15-c17  Cache part -- 0.08, hatched `▒` in `secondary` (the `muted` tone's role)
 12. r6 c18-c21  Free part -- 0.1 with the `track` token: a gap of empty track
 13. r6 c22-c35  Overflow part -- 0.5 cut to the 0.4 left, `accent`; the `help` tooltip is not drawn
 14. r7 c0-c31  Unknown -- no value: a dashed track `╌` in `border`, then the label

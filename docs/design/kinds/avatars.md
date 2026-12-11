@@ -17,7 +17,7 @@ props:
 
 # Avatars
 
-An overlapping stack of avatars with a `+N` overflow chip and a muted label.
+An overlapping stack of avatars with a `+N` overflow chip and a label in `secondary`.
 
 TSP reference: `elements/data.md#avatars`.
 
@@ -26,6 +26,8 @@ TSP reference: `elements/data.md#avatars`.
 The stack draws the first `max` avatars as tiles that touch, so each pair of caps `▌▐` is the ring between two people, the way the reference overlaps them; at `xs`, which has no caps, one blank cell does the same. When more avatars are hidden than one, a square chip with `+N` in `secondary` follows; a single hidden avatar shows itself instead, since its tile is no wider than the chip. Status dots are not drawn in a stack. The `label` follows two cells after in `secondary` and is cut at the end with `…`; the tiles are never cut before the label.
 
 In monochrome the tiles are drawn as in [avatar](avatar.md) and the chip like a square's initials.
+
+Under the ASCII charset each tile is `[AD]`, and the tiles touch as `[AD][GR]`; the `+N` chip is `[+2]`.
 
 Everything here is text with a foreground and background.
 

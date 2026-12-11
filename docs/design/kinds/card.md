@@ -31,18 +31,18 @@ TSP reference: `elements/layout.md#card`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns, at their natural height. Icons are drawn as `◇` here: the glyph is the icon kind's to choose, and this page only places it. Buttons are drawn as [Button](button.md) draws them: `▐Label▌` with a key after the label when it has a shortcut, a quiet button as its bare label.
+The catalogue's states, drawn at 80 and at 40 columns, at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog), with one space before the text. Buttons are drawn as [Button](button.md) draws them: `▐Label▌` with a key after the label when it has a shortcut, a quiet button as its bare label.
 
 A card is a rounded [Border](../primitives/border.md) (`╭╮╰╯`) whose top edge carries the head: the disclosure, the icon, the head text and meta on the left, the end controls and the status chip on the right, each run one cell clear of the corners and of the line. The body sits one column in from the border on each side. Everything is drawn from a border with a title on each end of its top edge, an `HStack` for the head, and a `VStack` for the body; nothing needs a new primitive.
 
-Colour adds the tone to the ring and the chip, and the accent to a selected ring. With colour off the wireframes below are what remains, and they are meant to read without it: the status chip keeps its glyph and word (`⟳ Running`, `• Done`, `✘ Failed`, `Pending`, `Canceled`), and a selected card trades the rounded ring for a heavy one (`┏━┓`), so selection never rests on colour alone. A tone with no status (`accent`, `info`, `warning`, `neutral`, `user`) is decoration and has no monochrome form.
+The tone colours the ring and the status colours the chip; the [Colour](#colour) section gives the roles. With colour off the wireframes below are what remains, and they read without it: the chip keeps its mark and word (`◷ Pending`, `⠋ Running`, `✔ Done`, `✘ Failed`, `■ Canceled`), and a selected card trades the rounded ring for a heavy one (`┏━┓`), so selection never rests on colour alone. A tone with no status draws no chip, so with colour off its card is a plain ring.
 
 ### default
 
-A head with an icon, meta and end buttons; styled heads; the common props; a head given as a view; the selected, inset and bare looks; and no head. The cards are `md` apart.
+A head with an icon, meta and end buttons; styled heads; the common props; a head given as a view; the selected, inset and bare looks; and no head. The cards are `md` apart, on the [spacing scale](../tokens.md#spacing-scale).
 
 ```wireframe 80x30 id=default-80
-╭─ ◇ Services  18 · 3 slow ───────────────────────────── ▐⟳ Refresh  r▌  More ─╮
+╭─ ▤ Services  18 · 3 slow ───────────────────────────── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -50,7 +50,7 @@ A head with an icon, meta and end buttons; styled heads; the common props; a hea
 │ Body text sits beneath the head text.                                        │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ ◇ git log ──────────────────────────────────────────────────────────────────╮
+╭─ ⎇ git log ──────────────────────────────────────────────────────────────────╮
 │ role lens.git.log implies a branch icon                                      │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -66,7 +66,7 @@ A head with an icon, meta and end buttons; styled heads; the common props; a hea
 │the body is flush with the edges                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-▾ the bare variant                                                        • Done
+▾ the bare variant                                                        ✔ Done
   a plain head row over an indented body
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
@@ -76,10 +76,10 @@ A head with an icon, meta and end buttons; styled heads; the common props; a hea
 
 ```text
 Callouts (80x30, 0-based):
-1. r0 c3-c25         Head -- icon, `Services` bold, then meta `18 · 3 slow` muted, two cells after the head
+1. r0 c3-c25         Head -- icon `▤` (server), `Services` bold, then meta `18 · 3 slow` in `secondary`, two cells after the head
 2. r0 c57-c77        End -- the end row on the right of the top edge: `Refresh` (default, key `r`) and the quiet `More`, `sm` apart
-3. r4 c3-c33         Styled head -- spans as given: `Notes` strong, `draft` and the meta muted
-4. r8 c3-c11         Role -- `lens.git.log` gives the icon; tooltip, label, link and mark draw nothing
+3. r4 c3-c33         Styled head -- spans as given: `Notes` strong, `draft` and the meta `secondary`
+4. r8 c3-c11         Role -- `lens.git.log` gives the branch icon `⎇`; tooltip, label, link and mark draw nothing
 5. r12 c3-c16        Head as a node -- a view in the head slot draws where the text would
 6. r16-r18           Selected -- heavy ring, accent in colour; the halo is the ring's colour, not more cells
 7. r20-r22           Inset -- no padding: the body starts at c1
@@ -88,7 +88,7 @@ Callouts (80x30, 0-based):
 ```
 
 ```wireframe 40x32 id=default-40
-╭─ ◇ Services ── ▐⟳ Refresh  r▌  More ─╮
+╭─ ▤ Services ── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 
@@ -97,7 +97,7 @@ Callouts (80x30, 0-based):
 │ text.                                │
 ╰──────────────────────────────────────╯
 
-╭─ ◇ git log ──────────────────────────╮
+╭─ ⎇ git log ──────────────────────────╮
 │ role lens.git.log implies a branch   │
 │ icon                                 │
 ╰──────────────────────────────────────╯
@@ -114,7 +114,7 @@ Callouts (80x30, 0-based):
 │the body is flush with the edges      │
 ╰──────────────────────────────────────╯
 
-▾ the bare variant                • Done
+▾ the bare variant                ✔ Done
   a plain head row over an indented body
 
 ╭──────────────────────────────────────╮
@@ -131,18 +131,18 @@ Callouts (40x32, 0-based):
 
 ### status
 
-One card per status, `sm` apart. The chip carries the status glyph and word at the right of the head.
+One card per status, `sm` apart, on the [spacing scale](../tokens.md#spacing-scale). The chip carries the status's mark and word at the right of the head, in the status's role (see [Colour](#colour)).
 
 ```wireframe 80x19 id=status-80
-╭─ Pending ────────────────────────────────────────────────────────── Pending ─╮
+╭─ Pending ──────────────────────────────────────────────────────── ◷ Pending ─╮
 │ queued                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ Running ──────────────────────────────────────────────────────── ⟳ Running ─╮
+╭─ Running ──────────────────────────────────────────────────────── ⠋ Running ─╮
 │ building now                                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ Done ────────────────────────────────────────────────────────────── • Done ─╮
+╭─ Done ────────────────────────────────────────────────────────────── ✔ Done ─╮
 │ finished                                                                     │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -150,30 +150,30 @@ One card per status, `sm` apart. The chip carries the status glyph and word at t
 │ exit 2                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ Canceled ──────────────────────────────────────────────────────── Canceled ─╮
+╭─ Canceled ────────────────────────────────────────────────────── ■ Canceled ─╮
 │ stopped by the user                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ```text
 Callouts (80x19, 0-based):
-1. r0 c69-c75        Pending -- no glyph (the status kind draws none here), the word muted
-2. r4 c67-c75        Running -- `⟳` in accent, animated as the status kind animates it
-3. r8 c70-c75        Done -- `•` in success
-4. r12 c66-c75       Failed -- `✘` and the ring in error, since the card also has the error tone
-5. r16 c68-c75       Canceled -- the word muted
+1. r0 c68-c76        Pending -- `◷` and the word in `pending`
+2. r4 c68-c76        Running -- the first frame `⠋` of the braille spinner set, in `accent`; a still drawing shows one frame, and the chip animates through the frames of its set ([spinners](../tokens.md#spinners))
+3. r8 c71-c76        Done -- `✔` and the word in `success`
+4. r12 c69-c76       Failed -- `✘` and the word in `error`
+5. r16 c67-c76       Canceled -- `■` and the word in `secondary`
 ```
 
 ```wireframe 40x19 id=status-40
-╭─ Pending ────────────────── Pending ─╮
+╭─ Pending ──────────────── ◷ Pending ─╮
 │ queued                               │
 ╰──────────────────────────────────────╯
 
-╭─ Running ──────────────── ⟳ Running ─╮
+╭─ Running ──────────────── ⠋ Running ─╮
 │ building now                         │
 ╰──────────────────────────────────────╯
 
-╭─ Done ────────────────────── • Done ─╮
+╭─ Done ────────────────────── ✔ Done ─╮
 │ finished                             │
 ╰──────────────────────────────────────╯
 
@@ -181,7 +181,7 @@ Callouts (80x19, 0-based):
 │ exit 2                               │
 ╰──────────────────────────────────────╯
 
-╭─ Canceled ──────────────── Canceled ─╮
+╭─ Canceled ────────────── ■ Canceled ─╮
 │ stopped by the user                  │
 ╰──────────────────────────────────────╯
 ```
@@ -193,10 +193,10 @@ Callouts (40x19, 0-based):
 
 ### tones
 
-One card per tone, in a wrapping row `sm` apart, each with basis `0.48` and `grow 1`, so two share a line at both widths.
+One card per tone, in a wrapping row `sm` apart ([spacing scale](../tokens.md#spacing-scale)), each with basis `0.48` and `grow 1`, so two share a line at both widths.
 
 ```wireframe 80x19 id=tones-80
-╭─ untoned ─────────────── ⟳ Running ─╮  ╭─ neutral ───────────────────────────╮
+╭─ untoned ─────────────── ⠋ Running ─╮  ╭─ neutral ───────────────────────────╮
 │ Body                                │  │ Body                                │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
@@ -204,29 +204,29 @@ One card per tone, in a wrapping row `sm` apart, each with basis `0.48` and `gro
 │ Body                                │  │ Body                                │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-╭─ success ────────────────── • Done ─╮  ╭─ warning ───────────────────────────╮
+╭─ success ────────────────── ✔ Done ─╮  ╭─ warning ───────────────────────────╮
 │ Body                                │  │ Body                                │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-╭─ error ────────────────── ✘ Failed ─╮  ╭─ pending ───────────────── Pending ─╮
+╭─ error ────────────────── ✘ Failed ─╮  ╭─ pending ─────────────── ◷ Pending ─╮
 │ Body                                │  │ Body                                │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-╭─ muted ────────────────── Canceled ─╮  ╭─ user ──────────────────────────────╮
+╭─ muted ──────────────── ■ Canceled ─╮  ╭─ user ──────────────────────────────╮
 │ Body                                │  │ Body                                │
 ╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 ```
 
 ```text
 Callouts (80x19, 0-based):
-1. r0-r2 c0-c37      Untoned -- the default ring, with the running chip
-2. r0-r14            Tones -- the ring and the chip take the tone's colour; the text keeps its own. With colour off, only the chips of `success`, `error`, `pending` and `muted` tell the cards apart
+1. r0-r2 c0-c38      Untoned -- the default `border` ring, with the running chip
+2. r0-r18            Tones -- each ring takes the tone's role and each chip its status's, through the tables in [Colour](#colour); with colour off the chips still tell the cards apart
 ```
 
 At 40 columns each card is 19 columns wide, and the head and the chip compete for 15 cells.
 
 ```wireframe 40x19 id=tones-40
-╭─ untoned ─── ⟳ ─╮  ╭─ neutral ───────╮
+╭─ untoned ─── ⠋ ─╮  ╭─ neutral ───────╮
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
@@ -234,31 +234,30 @@ At 40 columns each card is 19 columns wide, and the head and the chip compete fo
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
-╭─ success ─── • ─╮  ╭─ warning ───────╮
+╭─ success ─── ✔ ─╮  ╭─ warning ───────╮
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
-╭─ error ───── ✘ ─╮  ╭─ pe… ─ Pending ─╮
+╭─ error ───── ✘ ─╮  ╭─ pending ─── ◷ ─╮
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
-╭─ m… ─ Canceled ─╮  ╭─ user ──────────╮
+╭─ muted ───── ■ ─╮  ╭─ user ──────────╮
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 ```
 
 ```text
 Callouts (40x19, 0-based):
-1. r0 c3-c16         Narrow head -- at 18 columns a chip with a glyph shrinks to the glyph (`⟳`, `•`, `✘`) before the head truncates
-2. r9 c21-c37        No glyph -- `Pending` and `Canceled` have none to shrink to, so their heads truncate to `…`
+1. r0 c3-c14         Narrow chip -- at 19 columns each chip shrinks to its glyph (`⠋`, `✔`, `✘`, `◷`, `■`), and every head still fits whole
 ```
 
 ### fold
 
-Open, collapsed, collapsed with a two-line preview, and collapsed with the automatic preview, `md` apart. The disclosure leads the head: `▾` open, `▸` collapsed (`-` and `+` in ASCII).
+Open, collapsed, collapsed with a two-line preview, and collapsed with the automatic preview, `md` apart, on the [spacing scale](../tokens.md#spacing-scale). The disclosure leads the head: `▾` open, `▸` collapsed (`-` and `+` in ASCII), in `secondary`. Tern draws the chevron after the chip at the right end. This kind leads the head with it, as [Section](section.md) does, so the control stays beside the title it folds when the chip shrinks. This is a departure from Tern on purpose. Tern also fades a collapsed card's last preview line; a stack cannot fade, so the preview ends on the `▸ 3 more lines` row instead.
 
 ```wireframe 80x22 id=fold-80
-╭─ ▾ ◇ Open ────────────────────────────────────────────────────────── • Done ─╮
+╭─ ▾ Open ──────────────────────────────────────────────────────────── ✔ Done ─╮
 │ check 1: ok                                                                  │
 │ check 2: ok                                                                  │
 │ check 3: ok                                                                  │
@@ -266,7 +265,7 @@ Open, collapsed, collapsed with a two-line preview, and collapsed with the autom
 │ check 5: ok                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-╭─ ▸ Collapsed ─────────────────────────────────────────────────────── • Done ─╮
+╭─ ▸ Collapsed ─────────────────────────────────────────────────────── ✔ Done ─╮
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ ▸ Collapsed, showing 2 lines ──────────────────────────────────── ✘ Failed ─╮
@@ -284,14 +283,14 @@ Open, collapsed, collapsed with a two-line preview, and collapsed with the autom
 
 ```text
 Callouts (80x22, 0-based):
-1. r0-r6             Open -- `▾`, the role's icon, five checks
+1. r0-r6             Open -- `▾` and the title, five checks; the role `lens.build` implies the `terminal` icon, which has no Unicode glyph, so the head draws no icon
 2. r8-r9             Collapsed -- the head and the bottom edge, with no body between
-3. r11-r15           Two-line preview -- the first two body rows, then `▸ 3 more lines` in the secondary role, which opens the card when pressed; the tone is error, so the ring is red in colour
-4. r17-r21           Automatic preview -- shows up to three rows of body; three fit, so nothing is hidden and there is no more-lines row
+3. r11-r15           Two-line preview -- the first two body rows, then `▸ 3 more lines` in `secondary`
+4. r17-r21           Automatic preview -- shows up to ten rows, as Tern's `auto` does; three fit, so nothing is hidden and there is no more-lines row
 ```
 
 ```wireframe 40x22 id=fold-40
-╭─ ▾ ◇ Open ────────────────── • Done ─╮
+╭─ ▾ Open ──────────────────── ✔ Done ─╮
 │ check 1: ok                          │
 │ check 2: ok                          │
 │ check 3: ok                          │
@@ -299,7 +298,7 @@ Callouts (80x22, 0-based):
 │ check 5: ok                          │
 ╰──────────────────────────────────────╯
 
-╭─ ▸ Collapsed ─────────────── • Done ─╮
+╭─ ▸ Collapsed ─────────────── ✔ Done ─╮
 ╰──────────────────────────────────────╯
 
 ╭─ ▸ Collapsed, showing 2 lines ─── ✘ ─╮
@@ -317,7 +316,7 @@ Callouts (80x22, 0-based):
 
 ```text
 Callouts (40x22, 0-based):
-1. r11 c3-c25        The long head truncates to make room for the chip
+1. r11 c3-c30        Head -- the chip shrinks to its glyph `✘` at c36, and the head stays whole
 2. r0-r21            Otherwise as at 80 columns
 ```
 
@@ -327,14 +326,14 @@ omp's welcome card and user message, a collapsible card with a status, and a car
 
 ```wireframe 80x14 id=preview-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ ◇   omp                                                                      │
-│     v19.0.1                                                                  │
-│ ◇  Start your prompt with `!` to run it as bash                              │
+│ omp                                                                          │
+│ v19.0.1                                                                      │
+│ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ Read greet.py, then edit it.                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-╭─ ▾ Build  3 steps ────────────────────────────────────────────────── • Done ─╮
+╭─ ▾ Build  3 steps ────────────────────────────────────────────────── ✔ Done ─╮
 │ Every step passed.                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Failed run ────────────────────────────────────────────────────── ✘ Failed ─╮
@@ -344,23 +343,23 @@ omp's welcome card and user message, a collapsible card with a status, and a car
 
 ```text
 Callouts (80x14, 0-based):
-1. r0-r4             Welcome -- no head; the logo `md` before a column of `omp` (bold) and `v19.0.1` (dim, mono); then an icon `sm` before a text that wraps
-2. r5-r7             User message -- no head; the user tone tints the ring
-3. r8-r10            Collapsible -- `Build` strong, meta `3 steps`, done
-4. r11-r13           Failed run -- error tone and status
+1. r0-r4             Welcome -- no head and no logo: under Unicode the logo draws nothing and takes no cell, so `omp` (bold) and `v19.0.1` (dim, mono) start at the body's edge; then the lightbulb `☀`, with the `row(gap: .sm)` gap before a text that wraps
+2. r5-r7             User message -- no head; the `user` tone tints the ring
+3. r8-r10            Collapsible -- `Build` strong, meta `3 steps` in `secondary`, done: `✔` in `success`
+4. r11-r13           Failed run -- error tone and status: `✘` and the word in `error`
 ```
 
 ```wireframe 40x15 id=preview-40
 ╭──────────────────────────────────────╮
-│ ◇   omp                              │
-│     v19.0.1                          │
-│ ◇  Start your prompt with `!` to run │
+│ omp                                  │
+│ v19.0.1                              │
+│ ☀  Start your prompt with `!` to run │
 │    it as bash                        │
 ╰──────────────────────────────────────╯
 ╭──────────────────────────────────────╮
 │ Read greet.py, then edit it.         │
 ╰──────────────────────────────────────╯
-╭─ ▾ Build  3 steps ────────── • Done ─╮
+╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
 │ Every step passed.                   │
 ╰──────────────────────────────────────╯
 ╭─ Failed run ────────────── ✘ Failed ─╮
@@ -379,14 +378,14 @@ The same cards with the user message selected.
 
 ```wireframe 80x14 id=preview-selected-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ ◇   omp                                                                      │
-│     v19.0.1                                                                  │
-│ ◇  Start your prompt with `!` to run it as bash                              │
+│ omp                                                                          │
+│ v19.0.1                                                                      │
+│ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Read greet.py, then edit it.                                                 ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-╭─ ▾ Build  3 steps ────────────────────────────────────────────────── • Done ─╮
+╭─ ▾ Build  3 steps ────────────────────────────────────────────────── ✔ Done ─╮
 │ Every step passed.                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Failed run ────────────────────────────────────────────────────── ✘ Failed ─╮
@@ -396,20 +395,20 @@ The same cards with the user message selected.
 
 ```text
 Callouts (80x14, 0-based):
-1. r5-r7             Selected user message -- the heavy ring in the accent; with colour off, the heavy ring alone marks it
+1. r5-r7             Selected user message -- the heavy ring in `accent`; with colour off, the heavy ring alone marks it
 ```
 
 ```wireframe 40x15 id=preview-selected-40
 ╭──────────────────────────────────────╮
-│ ◇   omp                              │
-│     v19.0.1                          │
-│ ◇  Start your prompt with `!` to run │
+│ omp                                  │
+│ v19.0.1                              │
+│ ☀  Start your prompt with `!` to run │
 │    it as bash                        │
 ╰──────────────────────────────────────╯
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Read greet.py, then edit it.         ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-╭─ ▾ Build  3 steps ────────── • Done ─╮
+╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
 │ Every step passed.                   │
 ╰──────────────────────────────────────╯
 ╭─ Failed run ────────────── ✘ Failed ─╮
@@ -424,9 +423,30 @@ Callouts (40x15, 0-based):
 
 ### Left out
 
-`preview-chips` is a gap in the catalogue (the props `kind` and `expansion` are not in the Swift surface yet), so it has no wireframe.
+`preview-chips` is a gap in the catalogue: the catalogue has no state for the props `kind` and `expansion`, and Tern's card has neither, so this page has no wireframe for it.
+
+## Colour
+
+The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. The head's title is `primary` and bold; its meta and the disclosure are `secondary`.
+
+| Tone                                             | Ring role                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| untoned                                          | `border`                                                     |
+| `neutral`                                        | `primary`                                                    |
+| `accent`                                         | `accent`                                                     |
+| `info`, `success`, `warning`, `error`, `pending` | the tone's own role                                          |
+| `muted`                                          | `secondary`                                                  |
+| `user`                                           | `user`, which draws as `primary` unless the app overrides it |
+| selected                                         | `accent`, as a heavy ring                                    |
+
+| Status      | Chip mark                                                                           | Role        |
+| ----------- | ----------------------------------------------------------------------------------- | ----------- |
+| `pending`   | `◷` (clock)                                                                         | `pending`   |
+| `running`   | `⠋`, the first frame of the braille spinner set ([spinners](../tokens.md#spinners)) | `accent`    |
+| `done`      | `✔` (check)                                                                         | `success`   |
+| `error`     | `✘` (x)                                                                             | `error`     |
+| `cancelled` | `■` (stop)                                                                          | `secondary` |
 
 ## Open questions
 
-- The reference fades a collapsed card's last preview line; a stack cannot fade, so the preview ends on the `N more lines` row instead.
-- How many rows `preview(.auto)` shows is not in the reference beyond "clamped"; three is drawn here.
+- **Selected or focused.** The drawing (`preview-selected`) gives a selected card a heavy ring in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so with colour off a selected card and a focused card look the same, and a card that is both has no drawing. Alternative: a card that is focused takes the `focus` ring, and selection has no ring of its own.

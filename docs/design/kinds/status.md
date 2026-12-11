@@ -128,7 +128,7 @@ E  fg=primary -- a toned segment's text, lifted
 
 ### Transparent
 
-Two segments, one in each group, with `transparent` and the accessible name `Build status`. Drawn on the page, it is the default strip's drawing; it differs only where something is behind it.
+Two segments, one in each group, with `transparent` and the accessible name `Build status`. The catalogue draws it with nothing behind the strip, so its drawing is the default strip's: `transparent` shows only where something is behind it, and the [over text](#over-text) drawing puts the strip over a line of text to show it.
 
 #### 80 columns
 
@@ -196,6 +196,75 @@ A  fg=border -- the strip's top rule
 B  fg=secondary -- untoned segment text and icons
 C  fg=error -- the error tone
 D  fg=primary -- a toned segment's text, lifted
+```
+
+#### Over text
+
+The catalogue has no view behind the strip, so the drawings above show no difference between the two states. This drawing is not a catalogue state: it puts the strip over a line of text in a `ZStack`, at 80 columns, so each state can be seen. The default strip fills its blank cells with the page background and hides the text; `transparent` leaves those cells alone, so the text shows through them.
+
+```wireframe 80x3 id=over-text-80
+Deployments: api-gateway, billing, search
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main                                                                  ⚠ 2
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r0 c0-c40  Text -- the view behind the strip, in `primary`; the strip does not cover this row
+2. r1 c0-c79  Rule -- `─` in `border`, drawn over the text in both states
+3. r2 c1-c6  Branch -- `⎇ main`, untoned segment text in `secondary`
+4. r2 c73-c75  Warnings -- `⚠ 2` in `error`; the blank cells between the segments are the page background
+```
+
+```text
+── chars ──
+Deployments: api-gateway, billing, search
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main                                                                  ⚠ 2
+── style ──
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..................................................................C.C
+── legend ──
+.  default
+A  fg=border -- the strip's top rule
+B  fg=secondary -- untoned segment text and icons
+C  fg=error -- the error tone
+D  fg=primary -- text behind or above the strip
+```
+
+With `transparent`, the same row:
+
+```wireframe 80x3 id=over-text-transparent-80
+Deployments: api-gateway, billing, search
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  billing: 3 jobs queued, cache warm, search indexed              ⚠ 2
+```
+
+```text
+Callouts (80x3, 0-based):
+1. r0 c0-c40  Text -- as in the default
+2. r1 c0-c79  Rule -- as in the default
+3. r2 c1-c6  Branch -- as in the default
+4. r2 c9-c58  Build text -- the text behind the strip shows in its blank cells, which the default strip draws blank
+5. r2 c73-c75  Warnings -- as in the default
+```
+
+```text
+── chars ──
+Deployments: api-gateway, billing, search
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  billing: 3 jobs queued, cache warm, search indexed              ⚠ 2
+── style ──
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..............C.C
+── legend ──
+.  default
+A  fg=border -- the strip's top rule
+B  fg=secondary -- untoned segment text and icons
+C  fg=error -- the error tone
+D  fg=primary -- text behind or above the strip
 ```
 
 ## Degradation

@@ -27,11 +27,11 @@ TSP reference: `elements/chrome.md#seg`.
 
 One row: a blank cell, the icon and one blank cell when there is an icon, the text, and a blank cell. The outer cells stand in for the reference's 6 px side padding, so neighbouring segments sit two cells apart. Children, such as a small [`Meter`](meter.md), sit between the icon and the text with one blank cell after them.
 
-The text is `secondary`, the reference's quiet status text. `tone` colours the icon in the tone's role and lifts the text to `primary`. A segment with a tone and no icon colours its text instead, because the reference's tone would otherwise draw nothing in cells. `neutral` and `user` have no hue: they only lift the text. `muted` and `pending` take `secondary`, since Tessera has no muted or pending hue ([hue roles](../tokens.md#hue-roles)).
+The text is `secondary`, the reference's quiet status text. `tone` colours the icon in the tone's role and lifts the text to `primary`. A segment with a tone and no icon colours its text instead, because the reference's tone would otherwise draw nothing in cells. The roles are the [tone marks](../tokens.md#tone-marks): `neutral` takes `primary`, `muted` takes `secondary`, `pending` takes `pending`, and `user` takes its own role, which draws as `primary` unless an app overrides it.
 
 `spans` win over `text`. With `actions`, the segment is a button: the pointer's hover underlines its text, as a row's hover does ([fill roles](../tokens.md#fill-roles)), and a click sends the action. `side` and `priority` are read by the strip ([fitting](status.md#fitting)); `min` lets the strip truncate the text with `…` down to that width instead of dropping the segment.
 
-Icons are the [`Icon`](icon.md) kind's glyphs. The ones here (`⎇` branch, `⚠` warn, `ℹ` info, `◷` clock) are the closest entries of the [icon catalog](../tokens.md#icon-catalog), and `◷` is not in it yet.
+Icons are the glyphs of the [icon catalog](../tokens.md#icon-catalog); the drawings use `info` ℹ, `warn` ⚠ and `clock` ◷.
 
 ## States
 
@@ -51,17 +51,17 @@ All nine segments fit (78 of 80 cells).
 
 ```text
 Callouts (80x3, 0-based):
-1. r0 c0-c19  Lone segment -- outside a status: one segment with its padding, `info` icon and text in the muted tone, `secondary`
+1. r0 c0-c19  Lone segment -- outside a status: one segment with its padding; the `info` icon in the `secondary` role (the `muted` tone's), and the text lifted to `primary`
 2. r1 c0-c79  Rule -- the status strip's top rule
-3. r2 c0-c8  neutral -- no hue: text lifted to `primary`
+3. r2 c0-c8  neutral -- no icon: text in `primary`
 4. r2 c9-c16  accent -- no icon, so the tone colours the text
 5. r2 c17-c24  info -- `info` icon in `info`, text lifted to `primary`
 6. r2 c25-c33  success -- no icon, text in `success`
 7. r2 c34-c44  warning -- `warn` icon in `warning`
 8. r2 c45-c53  error -- `warn` icon in `error`
-9. r2 c54-c64  pending -- `clock` icon in `secondary`; Tessera has no pending hue
+9. r2 c54-c64  pending -- `clock` icon in `pending`, text lifted to `primary`
 10. r2 c65-c71  muted -- text in `secondary`
-11. r2 c72-c77  user -- no hue: text lifted to `primary`
+11. r2 c72-c77  user -- text lifted to `primary`, the `user` role's default
 ```
 
 ```text
@@ -72,10 +72,10 @@ Callouts (80x3, 0-based):
 ── style ──
 .A.BBBBBBBBBBBBBBBB
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.BBBBBBB..DDDDDD..E.BBBB..FFFFFFF..G.BBBBBBB..H.BBBBB..A.BBBBBBB..AAAAA..BBBB
+.BBBBBBB..DDDDDD..E.BBBB..FFFFFFF..G.BBBBBBB..H.BBBBB..I.BBBBBBB..AAAAA..BBBB
 ── legend ──
 .  default
-A  fg=secondary -- untoned segment text and icons
+A  fg=secondary -- untoned segment text and icons, and the lone segment's icon
 B  fg=primary -- a toned segment's text, lifted
 C  fg=border -- the strip's top rule
 D  fg=accent -- the accent tone
@@ -83,6 +83,7 @@ E  fg=info -- the info tone
 F  fg=success -- the success tone
 G  fg=warning -- the warning tone
 H  fg=error -- the error tone
+I  fg=pending -- the pending icon
 ```
 
 #### 40 columns
@@ -97,7 +98,7 @@ The segments all have priority 0 and all sit in the left group, so the tie rule 
 
 ```text
 Callouts (40x3, 0-based):
-1. r0 c0-c19  Lone segment -- outside a status: one segment with its padding, `info` icon and text in the muted tone, `secondary`
+1. r0 c0-c19  Lone segment -- outside a status: one segment with its padding; the `info` icon in the `secondary` role (the `muted` tone's), and the text lifted to `primary`
 2. r1 c0-c39  Rule -- the status strip's top rule
 3. r2 c0-c8  neutral -- no hue: text lifted to `primary`
 4. r2 c9-c16  accent -- no icon, so the tone colours the text
@@ -121,7 +122,7 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 .BBBBBBB..DDDDDD..E.BBBB..FFFFFFF
 ── legend ──
 .  default
-A  fg=secondary -- untoned segment text and icons
+A  fg=secondary -- untoned segment text and icons, and the lone segment's icon
 B  fg=primary -- a toned segment's text, lifted
 C  fg=border -- the strip's top rule
 D  fg=accent -- the accent tone
@@ -132,7 +133,7 @@ F  fg=success -- the success tone
 ## Degradation
 
 - `NO_COLOR`: tones lose their hue. A toned segment's text is still lifted to `primary`, which in the monochrome tier draws like the default foreground, against `secondary`'s dim; the icon or the word carries the meaning.
-- ASCII: icons take their ASCII forms from the [icon catalog](../tokens.md#icon-catalog) (`(i)` for info, `[!]` for warn).
+- ASCII: icons take their ASCII forms from the [icon catalog](../tokens.md#icon-catalog) (`(i)` for info, `[!]` for warn, `[*]` for pending).
 
 ## Drawing
 
@@ -141,4 +142,4 @@ A segment is an `HStack` of text views with one-cell padding; nothing more is ne
 ## Open questions
 
 - **A tone with no icon.** The reference colours only the icon and lifts the text, so `Seg("ready").tone(.success)` would look like any lifted word. This page colours the text when there is no icon; the alternative is to follow the reference and let such a tone draw as the lift alone.
-- **`neutral` and `user`.** Neither has a Tessera role, so both draw as the lifted text. The style slice may give `user` a hue.
+- **`neutral`.** The `neutral` tone takes the `primary` role, so a neutral segment is lifted `primary` text and looks like a `user` segment. The alternative is to draw `neutral` in `secondary`, as an untoned segment is drawn, so that only the tones with a hue lift.

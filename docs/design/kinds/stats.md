@@ -235,7 +235,7 @@ D  fg=warning bold -- a value with the warning tone
 
 ## Drawing
 
-Every state draws from stacks, `Flex`, and text: a tile is a `VStack` of three text rows, a strip row is an `HStack` of tiles and hairline columns, and the strip is a `VStack` of rows. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not give: it needs the flow layout of [`ViewThatFits`](../primitives/view-that-fits.md)'s slice, or the strip measures its tiles and lays out the rows itself as the reference's wrapping flex row does.
+Every state draws from stacks, `Flex`, and text: a tile is a `VStack` of three text rows, a strip row is an `HStack` of tiles and hairline columns, and the strip is a `VStack` of rows. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does.
 
 ## Open questions
 
