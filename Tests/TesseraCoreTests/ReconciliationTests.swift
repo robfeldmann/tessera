@@ -251,8 +251,8 @@ func `keyed foreach reorder preserves node state`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root RowsView [proposal=(8,2), measured=(1x1), frame=(0,0,8x2), clip=(0,0,8x2), needsLayout, needsRender]
-      body TupleView [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
-        index(0) ForEach [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      body TupleView [proposal=(8,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+        index(0) ForEach [proposal=(8,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
           id(2) TupleView [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
             index(0) ProbeLeaf [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
           id(1) TupleView [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
@@ -280,8 +280,8 @@ func `explicit identity change replaces descendant state`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ResetView [proposal=(4,1), measured=(1x1), frame=(0,0,4x1), clip=(0,0,4x1), needsLayout, needsRender]
-      body TupleView [proposal=(4,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
-        index(0) _IDView [proposal=(4,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      body TupleView [proposal=(4,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+        index(0) _IDView [proposal=(4,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
           explicit(2) ProbeLeaf [needsLayout, needsRender]
     statistics: created=1 destroyed=1 updated=3 bodies=1 equatableSkips=0 leaves=0 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
     requirements: requested=[] effective=unavailable
@@ -331,7 +331,7 @@ func `body evaluates during update but never layout or render`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root CountedEquatableView [proposal=(20,1), measured=(7x1), frame=(0,0,20x1), clip=(0,0,20x1), needsLayout, needsRender]
-      body Text [proposal=(20,nil), measured=(7x1), frame=(0,0,7x1), clip=(0,0,7x1), needsLayout, needsRender]
+      body Text [proposal=(20,1), measured=(7x1), frame=(0,0,7x1), clip=(0,0,7x1), needsLayout, needsRender]
     statistics: created=0 destroyed=0 updated=2 bodies=1 equatableSkips=0 leaves=1 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
     requirements: requested=[] effective=unavailable
     """
@@ -356,7 +356,7 @@ func `any view preserves state for an unchanged erased type`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root AnyView [proposal=(2,1), measured=(1x1), frame=(0,0,2x1), clip=(0,0,2x1), needsLayout, needsRender]
-      index(0) ProbeLeaf [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      index(0) ProbeLeaf [proposal=(2,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
     statistics: created=0 destroyed=0 updated=2 bodies=0 equatableSkips=0 leaves=1 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
     requirements: requested=[] effective=unavailable
     """
@@ -403,7 +403,7 @@ func `tuple type reordering replaces affected positional slots`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root TupleOrderView [proposal=(2,2), measured=(1x1), frame=(0,0,2x2), clip=(0,0,2x2), needsLayout, needsRender]
-      body TupleView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      body TupleView [proposal=(2,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
         index(0) AnyView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
           index(0) AlternateProbeLeaf [needsLayout, needsRender]
         index(1) AnyView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
@@ -434,7 +434,7 @@ func `duplicate explicit identities under different parents remain distinct`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root DuplicateIdentityView [proposal=(2,2), measured=(1x1), frame=(0,0,2x2), clip=(0,0,2x2), needsLayout, needsRender]
-      body TupleView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      body TupleView [proposal=(2,2), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
         index(0) _IDView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
           explicit(left) _IDView [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
             explicit(1) ProbeLeaf [proposal=(2,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]

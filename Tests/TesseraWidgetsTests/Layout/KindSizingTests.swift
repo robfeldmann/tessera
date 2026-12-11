@@ -21,7 +21,7 @@ struct `Layout kinds sizing` {
     }
     assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 2), as: .lines) {
       """
-      ab    0123|
+      ab    012…|
 
       """
     }

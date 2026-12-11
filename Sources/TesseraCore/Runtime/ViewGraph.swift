@@ -608,7 +608,7 @@ extension ViewGraph {
       var height = 0
       for child in node.children {
         let childProposal =
-          forwardsCompleteProposal(to: child)
+          forwardsCompleteProposal(from: node, to: child)
           ? proposal
           : ProposedSize(width: proposal.width, height: nil)
         let childSize = measure(child, proposal: childProposal)
@@ -623,14 +623,26 @@ extension ViewGraph {
     return measured
   }
 
-  private func forwardsCompleteProposal(to node: RuntimeNode) -> Bool {
+  /// Whether a node that is neither a leaf nor a layout passes `child` its whole proposal.
+  ///
+  /// A wrapper with one child stands in for that child, so the child is proposed what the
+  /// wrapper is, and measures what the wrapper reports. Children of a node with several
+  /// children are proposed only the width, unless the child leads through single children
+  /// to a layout, which reads the height itself.
+  private func forwardsCompleteProposal(from node: RuntimeNode, to child: RuntimeNode)
+    -> Bool
+  {
+    node.children.count == 1 || leadsToLayout(child)
+  }
+
+  private func leadsToLayout(_ node: RuntimeNode) -> Bool {
     if node.view is any _LayoutView {
       return true
     }
     guard node.children.count == 1, let child = node.children.first else {
       return false
     }
-    return forwardsCompleteProposal(to: child)
+    return leadsToLayout(child)
   }
 
   private func place(_ node: RuntimeNode, in frame: Rect, clip: Rect) {
@@ -650,9 +662,8 @@ extension ViewGraph {
         // measured again under this node's proposal before it is placed.
         let childSize = measure(
           child,
-          proposal: forwardsCompleteProposal(to: child)
-            ? proposal
-            : ProposedSize(width: proposal.width, height: nil)
+          proposal: forwardsCompleteProposal(from: node, to: child)
+            ? proposal : ProposedSize(width: proposal.width, height: nil)
         )
         let childFrame =
           child.view is any _LayoutView
