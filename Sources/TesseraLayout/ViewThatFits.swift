@@ -11,7 +11,7 @@ import TesseraTerminalCore
 /// and is placed at the top-leading corner of the bounds; the others get a zero frame and
 /// draw nothing. The choice is made again on every layout pass and stored nowhere.
 ///
-/// Candidates are ranked by their order alone: ``View/layoutPriority(_:)`` on a candidate
+/// Candidates are ranked by their order alone: `layoutPriority(_:)` on a candidate
 /// is ignored, while on the `ViewThatFits` itself it is read by the enclosing stack as on
 /// any child.
 public struct ViewThatFits<Content: View>: View, _LayoutView {
