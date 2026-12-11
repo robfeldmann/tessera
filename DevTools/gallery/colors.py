@@ -69,6 +69,7 @@ PAIR = {
     "warning": 3,
     "error": 1,
     "destructive": 1,
+    "pending": 5,
     "syntax.keyword": 6,
     "syntax.string": 2,
     "syntax.constant": 5,
@@ -157,7 +158,7 @@ class Theme:
 
     def derived(self, role: str) -> RGB | None:
         """A role's colour in the derived tier; None when `role` is not a colour role."""
-        if role in ("primary", "default", "focus", "syntax.plain"):
+        if role in ("primary", "default", "focus", "syntax.plain", "user"):
             return self.fg
         if role in ("secondary", "syntax.comment", "syntax.punctuation"):
             return self.ink2
@@ -200,7 +201,7 @@ ATTRIBUTES = {"bold", "dim", "italic", "underline", "strikethrough", "reverse"}
 # scripts/test_check_wireframes.py keeps this set equal to the tables of tokens.md.
 ROLES = frozenset(
     {"primary", "secondary", "border", "disabled", "focus", "contrast", "disabled.label",
-     "syntax.plain", "syntax.comment", "syntax.punctuation", *PAIR, *FILL_ROLES}
+     "syntax.plain", "syntax.comment", "syntax.punctuation", "user", *PAIR, *FILL_ROLES}
 )
 DESCRIPTION = re.compile(r"(?:^| )--(?: |$)")  # ` -- ` opens the free-text description
 
@@ -354,7 +355,7 @@ def _bar(spec: Spec, glyph: str, run_start: bool) -> bool:
 
 
 def _is_solid(bg: str | None) -> bool:
-    return bg is not None and (bg in PAIR or bg in ("primary", "focus", "default")
+    return bg is not None and (bg in PAIR or bg in ("primary", "focus", "default", "user")
                                or bg in NEUTRAL_SOLID)
 
 

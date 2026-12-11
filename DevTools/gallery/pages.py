@@ -307,8 +307,8 @@ def component_page(slug: str, theme: Theme) -> str | None:
 # Tokens page -----------------------------------------------------------------------------------
 
 ROLE_ROWS = (
-    ("Text", ("primary", "secondary", "border", "disabled", "focus")),
-    ("Hues", ("accent", "info", "success", "warning", "error", "destructive")),
+    ("Text", ("primary", "secondary", "border", "disabled", "focus", "user")),
+    ("Hues", ("accent", "info", "success", "warning", "error", "destructive", "pending")),
     ("Fills", ("surface", "hover", "selection.fill", "selection.inactive", "disabled.fill",
                "disabled.label")),
     ("Solid fills", ("solid(primary)", "solid(focus)", "solid(accent)", "solid(info)",
