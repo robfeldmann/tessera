@@ -28,7 +28,7 @@ package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
   case ascii
   case unicode
 
-  /// The accepted spellings, in the order the grammar lists them.
+  /// The accepted spellings, in declaration order.
   package static var spellings: [String] { allCases.map(\.rawValue) }
 
   /// The charset the application's environment carries.
