@@ -48,7 +48,7 @@ Callouts (5x2, 0-based):
 `alignment` places the background layer in the primary child's final bounds; it never moves the primary child. With `.bottomTrailing`, a `3x2` layer sits at the trailing bottom of a `7x3` primary, and the primary content painted over it keeps its own place.
 
 ```wireframe 7x3
-       
+
     ░░░
     KEY
 ```

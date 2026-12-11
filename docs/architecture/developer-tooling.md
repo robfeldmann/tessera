@@ -112,7 +112,7 @@ shot after-steps
 
 | Group   | Built                                                                           | Designed, refused until its prerequisite exists                                                      |
 | ------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Header  | `app`, `size`, `term colors= glyphs= theme=light\|dark\|probe`                | `term keyboard=`                                                                                     |
+| Header  | `app`, `size`, `term colors= glyphs= theme=light\|dark\|probe`                  | `term keyboard=`                                                                                     |
 | Input   | `resize`, `key`, `type`, `paste`, `bytes`, `event`                              | `focus SEL`, `mouse`, `wait`, `settle`                                                               |
 | Observe | `shot NAME`, `tree`, `dump`                                                     | `shot NAME SEL`, `tree SEL`, `hit R,C`                                                               |
 | Assert  | `expect text`, `expect screen`, `expect node SEL frame`, `expect cost`, `check` | `expect node SEL visible\|clipped\|count N`, `expect focused SEL`, `expect cell`, `expect wireframe` |
