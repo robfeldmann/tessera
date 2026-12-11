@@ -1,9 +1,9 @@
-+- text ---------+  +- te…-+    +- te…-+
-:grow 1, shrink 0:  :shrin…:    :pushe…:
++- text ---------+  +- te~-+    +- te~-+
+:grow 1, shrink 0:  :shrin~:    :pushe~:
 +----------------+  +------+    +------+
 
 +- text --+  +- text ------+  +- text -+
-:basis 0.5:  :basis content:  :basis 0…:
+:basis 0.5:  :basis content:  :basis 0~:
 +---------+  +-------------+  +--------+
 
 
@@ -18,7 +18,7 @@
 
 
 +- text ----+  ~             +- text --+
-:max w 20ch…:  ~             :max w 0.5:
+:max w 20ch~:  ~             :max w 0.5:
 +-----------+  ~             +---------+
 
 +- text ------------------------+

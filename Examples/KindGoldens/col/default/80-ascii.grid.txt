@@ -3,9 +3,9 @@
 :none    :       :xs      :       :sm      :       :md      :       :lg      :
 +--------+       +--------+       +--------+       +--------+       +--------+
 +- text ----+    +- text ----+
-:another li…:    :another li…:    +- text ----+    +- text ----+
-+-----------+    +-----------+    :another li…:    :another li…:    +- text ---+
-                                  +-----------+    +-----------+    :another l…:
+:another li~:    :another li~:    +- text ----+    +- text ----+
++-----------+    +-----------+    :another li~:    :another li~:    +- text ---+
+                                  +-----------+    +-----------+    :another l~:
                                                                     +----------+
 
 +- text -+   +- text -+   +- text -+
@@ -67,7 +67,7 @@
 +------------++--------++----------+ +--------+
 
 +- text ----+    +- text ----+    +- text ----+    +- text ----+    +- text ---+
-:col align …:    :col align …:    :col align …:    :col align …:    :col stret…:
+:col align ~:    :col align ~:    :col align ~:    :col align ~:    :col stret~:
 +-----------+    +-----------+    +-----------+    +-----------+    +----------+
 +- text -+        +- text -+         +- text -+    +- text -+       +- text -+
 :wide    :        :wide    :         :wide    :    :wide    :       :wide    :

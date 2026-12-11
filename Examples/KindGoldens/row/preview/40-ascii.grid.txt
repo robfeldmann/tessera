@@ -21,7 +21,7 @@
 :wrapping item 7:  :wrapping item 8:
 +---------------+  +---------------+
 +- icon -+  +- text -------------------+
-+--------+  :A long text beside a kind…:
++--------+  :A long text beside a kind~:
             +--------------------------+
 ── style ──
 ── legend ──

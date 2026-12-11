@@ -61,7 +61,7 @@
                   ╎another line╎
                   └╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ text ╌┐┌╌ text ╌┐┌╌ text ╌┐ ┌╌ tex…╌┐
+┌╌ text ╌┐┌╌ text ╌┐┌╌ text ╌┐ ┌╌ text╌┐
 ╎row gap…╎╎second  ╎╎row gap…╎ ╎second ╎
 └╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌┘ └╌╌╌╌╌╌╌┘
 

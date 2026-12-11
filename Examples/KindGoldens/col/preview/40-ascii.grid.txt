@@ -1,6 +1,6 @@
 ── chars ──
 +- text -------------------------------+
-:Children stretch to the column's widt…:
+:Children stretch to the column's widt~:
 +--------------------------------------+
 
 +- text ---------------------+
