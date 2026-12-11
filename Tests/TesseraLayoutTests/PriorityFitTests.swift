@@ -385,6 +385,22 @@ func `priority row reads only fill constraints and sizes other children at their
   #expect(drawing == "9: AA BB")
 }
 
+@Test
+@MainActor
+func `the last text standing truncates to the width left in a one row frame`() {
+  let graph = ViewGraph(
+    root: {
+      PriorityRow(spacing: 1) {
+        Text("Deploying")
+        Text("DL")
+      }
+      .frame(width: 5, height: 1)
+    },
+    size: TerminalSize(columns: 7, rows: 1)
+  )
+  #expect(drawn(graph, columns: 7) == "Depl…")
+}
+
 // MARK: The status bar
 
 /// A key legend segment, its key in a box of spaces before its label.

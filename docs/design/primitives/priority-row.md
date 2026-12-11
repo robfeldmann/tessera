@@ -66,7 +66,7 @@ Three bars with ideal widths 4, 3, and 2 and priorities 2, 0, and 1, spacing 1. 
 | 20x1      | 11x1   | over the maximum, with nothing that grows, the row reports its kept width                           |
 | 20x1      | 20x1   | over the maximum with a `Spacer` or a fill child, the growing children take the width left over     |
 
-The height is the tallest kept child's height at the proposed height; a dropped child adds nothing to it, and takes no width and no spacing. The last child standing is proposed what is left, not shrunk: a child that cannot narrow, such as `Text`, keeps its own width and the row clips it to the width the row reports.
+The height is the tallest kept child's height at the proposed height; a dropped child adds nothing to it, and takes no width and no spacing. The last child standing is proposed what is left, not shrunk. `Text` narrows to it: in a one-row height it ends its row in the truncation mark, and with no height it wraps onto more rows, which makes the row taller. A modifier that is not a layout, such as `.layoutPriority`, proposes the `Text` under it no height, so that `Text` wraps even in a one-row row. A child that cannot narrow keeps its own width, and the row clips it to the width the row reports.
 
 ## Environment
 
@@ -81,6 +81,7 @@ The row publishes the horizontal stack axis to its children, as `HStack` does, s
 - `priority row reports its kept width, or the whole proposal when a child grows` (sizing: 20x1, both rows)
 - `the key legend status bar keeps its highest priority segments at 80 and 40 columns` (anatomy: both wireframes)
 - `a dropped child adds nothing to the row's height` (sizing: the height rule)
+- `the last text standing truncates to the width left in a one row frame` (sizing: the height rule and 3x1)
 - `priority row reads only fill constraints and sizes other children at their ideal` (variants: growth)
 
 Ties are broken by place. Children before the first `Spacer` form the leading group and the rest the trailing group; within each group the child farthest from its own edge drops first, and the two groups take turns from the middle out, the trailing group first on an exact tie, so the child nearest the middle of the row drops first. A dropped child is given a zero frame, as every child a layout does not place is: it has zero size at the row's origin, draws nothing, and its descendants have zero frames too.

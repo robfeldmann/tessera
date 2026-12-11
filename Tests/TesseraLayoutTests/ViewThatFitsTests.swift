@@ -5,70 +5,6 @@ import Testing
 
 @testable import TesseraLayout
 
-/// Words that wrap at the proposed width, breaking a word longer than the width between
-/// characters, and draw their lines. Text in this library does not wrap, so the page's
-/// fixtures are written with this leaf.
-private struct Words: LeafView, Equatable {
-  let text: String
-
-  init(_ text: String) {
-    self.text = text
-  }
-
-  func lines(width: Int?) -> [String] {
-    guard let width else {
-      return [text]
-    }
-    guard width > 0 else {
-      return [""]
-    }
-    var lines: [String] = []
-    var line = ""
-    for word in text.split(separator: " ").map(String.init) {
-      var word = word
-      while word.count > width {
-        if !line.isEmpty {
-          lines.append(line)
-          line = ""
-        }
-        lines.append(String(word.prefix(width)))
-        word = String(word.dropFirst(width))
-      }
-      if line.isEmpty {
-        line = word
-      } else if line.count + 1 + word.count <= width {
-        line += " " + word
-      } else {
-        lines.append(line)
-        line = word
-      }
-    }
-    lines.append(line)
-    return lines
-  }
-
-  func sizeThatFits(
-    _ proposal: ProposedSize,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) -> TerminalSize {
-    let lines = lines(width: proposal.width)
-    let rows = min(lines.count, proposal.height ?? lines.count)
-    return TerminalSize(columns: lines.map(\.count).max() ?? 0, rows: rows)
-  }
-
-  func render(
-    in region: inout RenderRegion,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) {
-    for (row, line) in lines(width: region.bounds.size.columns).enumerated()
-    where row < region.bounds.size.rows {
-      region.write(line, at: TerminalPosition(column: 0, row: row))
-    }
-  }
-}
-
 /// Proposes `proposal` to its one child, whatever it is offered, and reports the child.
 private struct Probe: Layout {
   let proposal: ProposedSize
@@ -85,20 +21,20 @@ private struct Probe: Layout {
 private var region: some View {
   ViewThatFits(in: .horizontal) {
     HStack(spacing: 1) {
-      Words("Region")
-      Words("Frankfurt")
+      Text("Region")
+      Text("Frankfurt")
     }
     VStack {
-      Words("Region")
-      Words("Frankfurt")
+      Text("Region")
+      Text("Frankfurt")
     }
   }
 }
 
 private var deploying: some View {
   ViewThatFits(in: .vertical) {
-    Words("Deploying to Frankfurt")
-    Words("Deploying")
+    Text("Deploying to Frankfurt")
+    Text("Deploying")
   }
 }
 
@@ -213,12 +149,12 @@ func `view that fits reports the chosen candidate measured at the incoming propo
 @MainActor
 func `view that fits with an empty axis set always chooses the first candidate`() {
   let view = ViewThatFits(in: []) {
-    Words("Deploying to Frankfurt")
-    Words("DL")
+    Text("Deploying to Frankfurt")
+    Text("DL")
   }
   #expect(size(view, 5, 1) == cells(5, 1))
   let graph = graph(cells(5, 1)) { view }
-  #expect(drawn(graph, cells(5, 1)) == "Deplo")
+  #expect(drawn(graph, cells(5, 1)) == "Depl…")
 }
 
 @Test
@@ -234,10 +170,10 @@ func `empty views and absent branches contribute no candidate`(_ shows: Bool) {
   let view = ViewThatFits(in: .horizontal) {
     EmptyView()
     if shows {
-      Words("wide words")
+      Text("wide words")
     }
-    ForEach([String](), id: \.self) { Words($0) }
-    Words("ab")
+    ForEach([String](), id: \.self) { Text($0) }
+    Text("ab")
   }
   #expect(size(view, 1, 1) == cells(1, 1))
 }
@@ -249,9 +185,9 @@ func `empty views and absent branches contribute no candidate`(_ shows: Bool) {
 func `view that fits places only the chosen candidate at its top leading corner`() {
   let graph = graph(cells(20, 3)) {
     VStack {
-      Words("above")
+      Text("above")
       HStack {
-        Words("x")
+        Text("x")
         region
       }
     }
@@ -273,7 +209,7 @@ func `unchosen candidates get a zero frame and draw nothing`() {
       || $0.viewType.hasPrefix("TesseraLayout.VStack<")
   }
   let leaves = graph.diagnostics.nodes.filter {
-    $0.viewType == String(reflecting: Words.self)
+    $0.viewType == String(reflecting: Text.self)
   }
   #expect(
     stacks.map(\.frame) == [
@@ -371,13 +307,13 @@ func `view that fits keeps its choice when a stack re-proposes its reported size
 private func pair(priority: Int) -> some View {
   HStack(spacing: 1) {
     ViewThatFits(in: .horizontal) {
-      Words("Downloading")
-      Words("DL")
+      Text("Downloading")
+      Text("DL")
     }
     .layoutPriority(priority)
     ViewThatFits(in: .horizontal) {
-      Words("model weights")
-      Words("weights")
+      Text("model weights")
+      Text("weights")
     }
   }
 }
@@ -406,8 +342,8 @@ func `higher layout priority keeps a view that fits on its first candidate`() {
 @MainActor
 func `view that fits ignores layout priority on its candidates`() {
   let view = ViewThatFits(in: .horizontal) {
-    Words("Deploying").layoutPriority(9)
-    Words("DL")
+    Text("Deploying").layoutPriority(9)
+    Text("DL")
   }
   #expect(size(view, 5, nil) == cells(2, 1))
 }
@@ -429,8 +365,8 @@ func `view that fits stores no node state`() {
   let wording = Wording("Region")
   let graph = graph(cells(12, 1)) {
     ViewThatFits(in: .horizontal) {
-      Words(wording.first)
-      Words("short")
+      Text(wording.first)
+      Text("short")
     }
   }
   #expect(drawn(graph, cells(12, 1)) == "Region")
@@ -472,7 +408,7 @@ func `an unchosen candidate keeps its node state until it is chosen again`() {
   let graph = graph(cells(5, 1)) {
     ViewThatFits(in: .horizontal) {
       DrawCount()
-      Words("ab")
+      Text("ab")
     }
   }
   #expect(drawn(graph, cells(5, 1)) == "n1")
