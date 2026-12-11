@@ -171,3 +171,7 @@ Callouts (40x6, 0-based):
 1. r0 c0-c38         The first line fits 40 columns whole
 2. r4-r5 c11-c29     Centred column -- centred in 40 columns
 ```
+
+## Open questions
+
+- **`xs` down a column.** On the [spacing scale](../tokens.md#spacing-scale) `xs` is 0 rows down, so a column `xs` apart draws as `none` does. The alternative rounds `xs` up to one row, which makes it draw as `sm` does; a terminal row cannot split the reference's 4 px.

@@ -362,3 +362,5 @@ Callouts (40x11, 0-based):
 ```text
 ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●
 ```
+
+- **Colour from `seed`.** Every tile is `faint(secondary)`, and the initials tell people apart. The alternative is a palette of eight tints picked by `seed`, closer to the reference's seeded gradient; it needs eight new fill tokens and still reads the same under `NO_COLOR`.

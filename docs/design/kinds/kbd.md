@@ -126,3 +126,7 @@ Callouts (40x7, 0-based):
 4. r5       Letters and others -- one character upper-cased, `f` and digits upper-cased, anything else as written (`fn`, `⌘`)
 5. r6       Accessible name -- `⌃ O`; the `aria` label `Control O` is in the description only and draws nothing
 ```
+
+## Open questions
+
+- **ASCII key words.** Under the ASCII charset keys draw as `ctrl`, `alt`, `shift`, `cmd`, `enter`, `tab`, `bksp`, `del`, `pgup`, `pgdn`, `home`, `end`, chosen here because the reference gives no ASCII form. The alternative spells them out in full (`backspace`, `pageup`), which is clearer and wider.
