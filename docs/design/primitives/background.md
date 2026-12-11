@@ -5,7 +5,7 @@ status: ready
 
 # Background
 
-`background(@ViewBuilder:)` is a stateless wrapper that preserves its primary child's measurement and identity. It gives the background layer the primary child's final bounds, clips it there, paints that layer first, and paints the primary child over it; it is not a second independently sized container. Alignment uses the [ZStack](z-stack.md) vocabulary. This view-builder API is distinct from the style-fill [style modifiers](style-modifiers.md) `.background(Color)` API. Both are owned by [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md).
+`background(@ViewBuilder:)` is a stateless wrapper that preserves its primary child's measurement and identity. It gives the background layer the primary child's final bounds, clips it there, paints that layer first, and paints the primary child over it; it is not a second independently sized container. A primary with several children stacks them top to bottom, flush leading with no gap, and the stack is the primary child. Alignment uses the [ZStack](z-stack.md) vocabulary. This view-builder API is distinct from the style-fill [style modifiers](style-modifiers.md) `.background(Color)` API. Both are owned by [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md).
 
 ## Prior art
 
@@ -140,6 +140,7 @@ Background consumes no token and introduces no state. It forwards the same envir
 - `background leaves cells untouched when its background view is sparse` (anatomy: sparse background cells; untouched interior cells)
 - `background paints the primary over the background in one by one bounds` (anatomy: 1x1 primary final bounds, background layer, and primary content)
 - `background paints nothing when the primary has zero area` (sizing: 0x0 zero-area primary)
+- `background stacks several primary children and sizes by the stack` (sizing: nil x nil)
 
 ### Pointer
 

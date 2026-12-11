@@ -57,7 +57,8 @@ private struct _LayeredLayout: Equatable, Layout {
 
 /// A view with a layer drawn beneath it.
 ///
-/// The primary child alone decides the size. The layer is proposed the primary's final
+/// The primary child alone decides the size; several primary children stack top to bottom,
+/// flush leading, and the stack is the primary. The layer is proposed the primary's final
 /// bounds, aligned in them, clipped to them, and painted first, so the primary paints over
 /// it and cells the layer leaves unwritten stay as they were.
 public struct Background<Primary: View, BackgroundLayer: View>: View {
@@ -69,7 +70,10 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
     let layout = _LayeredLayout(alignment: alignment)
     return layout {
       background
-      primary.layoutValue(key: _PrimaryLayerKey.self, value: true)
+      VStack(alignment: .leading, spacing: 0) {
+        primary
+      }
+      .layoutValue(key: _PrimaryLayerKey.self, value: true)
     }
   }
 
