@@ -421,7 +421,7 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 15,
+              measures: 12,
               placements: 6,
               renders: 2
             )
@@ -502,7 +502,7 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 15,
+              measures: 12,
               placements: 6,
               renders: 2
             )
@@ -612,7 +612,7 @@ struct NewStatementPlayerTests {
           verb: "expect cost",
           message: "step 0 (resize 80x24) took 2097 bytes, above the bound 1",
           expected: "bytes<=1",
-          actual: "bodies=0 bytes=2097 measures=37 placements=13 renders=5",
+          actual: "bodies=0 bytes=2097 measures=29 placements=13 renders=5",
           screen: nil,
           rule: nil,
           node: nil

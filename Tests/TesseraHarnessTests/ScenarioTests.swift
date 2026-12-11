@@ -663,7 +663,7 @@ struct ScenarioPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 639,
-              measures: 106,
+              measures: 77,
               placements: 13,
               renders: 8
             )
@@ -1030,7 +1030,7 @@ struct ScenarioPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 639,
-              measures: 106,
+              measures: 77,
               placements: 13,
               renders: 8
             )

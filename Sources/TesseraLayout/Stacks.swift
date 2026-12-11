@@ -88,16 +88,80 @@ private struct _LinearStackLayout: Equatable, Layout {
     var allocations = Array(repeating: 0, count: subviews.count)
     let priorities = Set(subviews.map(\.priority)).sorted(by: >)
 
-    func allocation(of index: Int, offered offer: Int) -> Int {
-      let measured = measurement(
+    func measuredMain(of index: Int, offered offer: Int) -> Int {
+      measurement(
         subviews[index].sizeThatFits(proposedSize(main: offer, cross: crossProposal))
-      )
-      return max(minimums[index].main, measured.main, 0)
+      ).main
     }
 
-    // What a child left unused goes again to the children that took their whole offer.
-    func grow(_ candidates: [Int], space: inout Int) {
-      var filled = candidates
+    // When the children's natural lengths (a spacer's is its minimum) fit, no child goes
+    // below its own: each child's floor is its ideal, and a child that takes no more than
+    // that when offered the whole surplus is rigid, so only spacers and children that fill
+    // share the surplus. When they overflow, each child's floor is its minimum, and the
+    // tiers squeeze the children by flexibility.
+    let naturals = subviews.indices.map { index in
+      subviews[index]._isSpacer
+        ? minimums[index].main : max(ideals[index].main, minimums[index].main)
+    }
+    let surplus = proposedMain - spacingTotal - naturals.reduce(0, +)
+    let floors = surplus >= 0 ? naturals : minimums.map(\.main)
+    let rigid = subviews.indices.map { index in
+      guard !subviews[index]._isSpacer else {
+        return false
+      }
+      guard surplus > 0, ideals[index].main != minimums[index].main else {
+        return surplus >= 0 || ideals[index].main == minimums[index].main
+      }
+      return measuredMain(of: index, offered: naturals[index] + surplus)
+        <= naturals[index]
+    }
+
+    func allocation(of index: Int, offered offer: Int) -> Int {
+      max(floors[index], measuredMain(of: index, offered: offer), 0)
+    }
+
+    var remaining = max(proposedMain - spacingTotal, 0)
+    var lowerTierFloor = floors.reduce(0, +)
+
+    for priority in priorities {
+      let tier = subviews.indices.filter { subviews[$0].priority == priority }
+      lowerTierFloor -= tier.reduce(0) { $0 + floors[$1] }
+      // The tier leaves the lower tiers their floors.
+      var space = remaining - lowerTierFloor
+      var flexible: [(index: Int, flexibility: Int)] = []
+
+      for index in tier {
+        if subviews[index]._isSpacer {
+          flexible.append((index, Int.max))
+        } else if rigid[index] {
+          allocations[index] = naturals[index]
+          space -= allocations[index]
+          remaining -= allocations[index]
+        } else {
+          flexible.append((index, ideals[index].main - minimums[index].main))
+        }
+      }
+
+      // Least flexible first, ties in child order.
+      flexible.sort { ($0.flexibility, $0.index) < ($1.flexibility, $1.index) }
+      var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
+      var flexibleLeft = flexible.count
+      var filled: [Int] = []
+      for (index, _) in flexible {
+        unmeasuredFloor -= floors[index]
+        // An offer leaves the tier's unmeasured children their floors.
+        let share = (max(space, 0) + flexibleLeft - 1) / flexibleLeft
+        let offer = max(min(share, space - unmeasuredFloor), 0)
+        allocations[index] = allocation(of: index, offered: offer)
+        if allocations[index] >= offer {
+          filled.append(index)
+        }
+        space -= allocations[index]
+        remaining -= allocations[index]
+        flexibleLeft -= 1
+      }
+
+      // What a child left unused goes again to the children that took their whole offer.
       while space > 0, filled.isEmpty == false {
         var filledLeft = filled.count
         var stillFilled: [Int] = []
@@ -108,6 +172,7 @@ private struct _LinearStackLayout: Equatable, Layout {
             stillFilled.append(index)
           }
           space -= grown - allocations[index]
+          remaining -= grown - allocations[index]
           allocations[index] = grown
           filledLeft -= 1
         }
@@ -115,88 +180,18 @@ private struct _LinearStackLayout: Equatable, Layout {
       }
     }
 
-    func finished() -> _LinearDistribution {
-      let crossSizes = subviews.indices.map { index in
-        measurement(
-          subviews[index].sizeThatFits(
-            proposedSize(main: allocations[index], cross: crossProposal)
-          )
-        ).cross
-      }
-      return result(
-        allocations: allocations,
-        crossSizes: crossSizes,
-        spacingTotal: spacingTotal
-      )
+    let crossSizes = subviews.indices.map { index in
+      measurement(
+        subviews[index].sizeThatFits(
+          proposedSize(main: allocations[index], cross: crossProposal)
+        )
+      ).cross
     }
-
-    // When every child fits at its natural length, each keeps it, and only the surplus
-    // goes to the children that take more: spacers and children that fill, the higher
-    // priority first.
-    for index in subviews.indices {
-      allocations[index] =
-        subviews[index]._isSpacer
-        ? minimums[index].main : max(ideals[index].main, minimums[index].main)
-    }
-    let natural = allocations.reduce(0, +)
-    if natural + spacingTotal <= proposedMain {
-      var surplus = proposedMain - spacingTotal - natural
-      for priority in priorities {
-        grow(
-          subviews.indices.filter { subviews[$0].priority == priority }, space: &surplus)
-      }
-      return finished()
-    }
-
-    // The natural lengths overflow: each tier, the higher priority first, squeezes its
-    // children by flexibility.
-    var remaining = max(proposedMain - spacingTotal, 0)
-    var lowerTierMinimum = minimums.reduce(0) { $0 + $1.main }
-
-    for priority in priorities {
-      let tier = subviews.indices.filter { subviews[$0].priority == priority }
-      lowerTierMinimum -= tier.reduce(0) { $0 + minimums[$1].main }
-      // The tier leaves the lower tiers their minimums.
-      var space = remaining - lowerTierMinimum
-      var flexible: [(index: Int, flexibility: Int)] = []
-
-      for index in tier {
-        if subviews[index]._isSpacer {
-          flexible.append((index, Int.max))
-        } else if ideals[index].main == minimums[index].main {
-          allocations[index] = ideals[index].main
-          space -= allocations[index]
-          remaining -= allocations[index]
-        } else {
-          flexible.append((index, ideals[index].main - minimums[index].main))
-        }
-      }
-
-      // Least flexible first, ties in child order.
-      flexible.sort { ($0.flexibility, $0.index) < ($1.flexibility, $1.index) }
-      var unmeasuredMinimum = flexible.reduce(0) { $0 + minimums[$1.index].main }
-      var flexibleLeft = flexible.count
-      var filled: [Int] = []
-      for (index, _) in flexible {
-        unmeasuredMinimum -= minimums[index].main
-        // An offer leaves the tier's unmeasured children their minimums.
-        let share = (max(space, 0) + flexibleLeft - 1) / flexibleLeft
-        let offer = max(min(share, space - unmeasuredMinimum), 0)
-        allocations[index] = allocation(of: index, offered: offer)
-        if allocations[index] >= offer {
-          filled.append(index)
-        }
-        space -= allocations[index]
-        remaining -= allocations[index]
-        flexibleLeft -= 1
-      }
-
-      let before = space
-      grow(filled, space: &space)
-      remaining -= before - space
-    }
-
-    return finished()
+    return result(
+      allocations: allocations,
+      crossSizes: crossSizes,
+      spacingTotal: spacingTotal
+    )
   }
 
   private func result(

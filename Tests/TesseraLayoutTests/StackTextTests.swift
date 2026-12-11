@@ -75,3 +75,18 @@ func `labels too wide for the row share it and wrap`() {
   }
   #expect(rows == ["Sa Op Qu    He", "ve en it    lp"])
 }
+
+@Test
+@MainActor
+func `two spacers between labels split the room the labels leave evenly`() {
+  let rows = drawn(columns: 9) {
+    HStack(alignment: .top, spacing: 0) {
+      Text("L")
+      Spacer()
+      Text("M")
+      Spacer(minLength: 2)
+      Text("R")
+    }
+  }
+  #expect(rows == ["L   M   R", "         "])
+}
