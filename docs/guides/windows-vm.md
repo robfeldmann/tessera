@@ -156,7 +156,7 @@ mise run vm:windows-ssh -- swift --version   # or one command
 
 `vm:windows-ssh` starts the guest, waits for SSH, and opens a shell or runs the command. `vm:windows-ip` asks `utmctl ip-address` while UTM runs and the guest is started (this needs the guest tools), and otherwise reads the guest's lease from `/var/db/dhcpd_leases` by the MAC address in the bundle's `config.plist`, which also works while UTM is quit.
 
-The tasks write `~/.config/tessera/vm-ssh.config` with a `Host <vm>` entry for each UTM guest (user `tester`, the key `~/.ssh/tessera-vm`, and `~/.ssh/tessera_windows` too when that file exists). The entry's `ProxyCommand` resolves the address through `vm.py windows-ip` on every connection, so plain `ssh` and `scp` work from any shell without knowing the address:
+The tasks write `~/.config/tessera/vm-ssh.config` with a `Host <vm>` entry for each UTM guest (user `tester`, the key `~/.ssh/tessera-vm`, and `~/.ssh/tessera_windows` too when that file exists). The entry's `ProxyCommand` resolves the address through `vm.py windows-ip` on every connection, so plain `ssh` and `scp` work from any shell without knowing the address. It runs a copy of the script the tasks keep beside the config, `~/.config/tessera/vm-resolve.py`, so a guest stays reachable after the checkout that started it is removed:
 
 ```sh
 ssh -F ~/.config/tessera/vm-ssh.config tessera-windows-11
