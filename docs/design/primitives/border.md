@@ -177,8 +177,8 @@ Border reduces the child proposal by two cells on each axis, flooring the interi
 
 - Border sets `light`, `rounded`, `heavy`, `double`, `dashed`, `heavy dashed`, and `ascii` come from [tokens.md](../tokens.md#border-sets); the `BorderStyle` case selects the row.
 - The ring reads the [charset](../tokens.md#charset): under `.ascii` every case but `.custom` draws its ASCII form, `.ascii` itself in every charset, and `.custom` its own glyphs in both.
-- `lineStyle` is a complete [`Style`](style-modifiers.md); with the empty default the ring draws in the `border` role ([text roles](../tokens.md#text-roles)), the role omp2's theme `border` maps to (key J1). An app restyles every ring in a subtree by overriding that role ([overrides](../tokens.md#overrides)).
-- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier; the primitive itself has no focus state.
+- `lineStyle` is a complete [`Style`](style-modifiers.md); with the empty default the ring draws in the `border` role ([text roles](../tokens.md#text-roles)), the role omp2's theme `border` maps to (key J1). An empty `Style()` is that default, so it cannot opt a ring out of the role. An app restyles every ring in a subtree by overriding that role ([overrides](../tokens.md#overrides)).
+- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier, and whether the ring draws as focused (rules 1 and 6); the primitive itself has no focus state. A focused ring draws in the `focus` role whatever `lineStyle` is, in the heavy set when the set is light or rounded, and in the set it has when that is heavy or double; under `.ascii` it keeps the ASCII set and is bold.
 
 ## Focus border
 

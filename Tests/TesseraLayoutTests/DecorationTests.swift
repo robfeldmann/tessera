@@ -380,6 +380,46 @@ struct BorderTests {
   }
 
   @Test
+  func `a focused ring is heavy in the focus role, and a heavy ring changes colour only`()
+  {
+    let single = buffer(child.border(.single, isFocused: true), cells(12, 4))
+    #expect(single[0, 0].content == .grapheme("┏"))
+    #expect(single[1, 0].content == .grapheme("┃"))
+    #expect(
+      single[0, 0].style
+        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+    let line = Style(foreground: .rgb(255, 0, 0))
+    #expect(
+      buffer(child.border(.rounded, line, isFocused: true), cells(12, 4))[0, 0].style
+        == single[0, 0].style
+    )
+    #expect(
+      drawn(child.border(.heavy, isFocused: true), 12, 4)
+        == drawn(child.border(.heavy), 12, 4))
+    #expect(
+      drawn(child.border(.double, isFocused: true), 12, 4)
+        == drawn(child.border(.double), 12, 4)
+    )
+    #expect(
+      buffer(child.border(.heavy, isFocused: true), cells(12, 4))[0, 0].style
+        != buffer(child.border(.heavy), cells(12, 4))[0, 0].style
+    )
+  }
+
+  @Test
+  func `a focused ring in the ascii charset keeps the ascii set and shows focus in bold`()
+  {
+    let grid = buffer(
+      child.border(.single, isFocused: true), cells(12, 4), charset: .ascii)
+    #expect(grid[0, 0].content == .grapheme("+"))
+    #expect(grid[0, 0].style.attributes.contains(.bold))
+    #expect(
+      drawn(child.border(.single, isFocused: true), 12, 4, charset: .ascii)
+        == drawn(child.border(.single), 12, 4, charset: .ascii)
+    )
+  }
+
+  @Test
   func `border reports child size plus one cell on every edge`() {
     #expect(size(child.border(), nil, nil) == cells(12, 4))
     #expect(size(child.border(), 12, 4) == cells(12, 4))
@@ -645,6 +685,150 @@ struct BoxTests {
   }
 
   @Test
+  func `a title too narrow for a character and the mark is dropped at every width`() {
+    let tops = (0...16).map { width in
+      let box = Box(title: "Deployments") { Label("") }
+      let top = drawn(box, width, 3).split(
+        separator: "\n", omittingEmptySubsequences: false)
+      return "\(width): \(top[0])"
+    }
+    assertInlineSnapshot(of: tops.joined(separator: "\n"), as: .lines) {
+      """
+      0: 
+      1: ╭
+      2: ╭╮
+      3: ╭─╮
+      4: ╭──╮
+      5: ╭───╮
+      6: ╭────╮
+      7: ╭─────╮
+      8: ╭─ D… ─╮
+      9: ╭─ De… ─╮
+      10: ╭─ Dep… ─╮
+      11: ╭─ Depl… ─╮
+      12: ╭─ Deplo… ─╮
+      13: ╭─ Deploy… ─╮
+      14: ╭─ Deploym… ─╮
+      15: ╭─ Deployme… ─╮
+      16: ╭─ Deploymen… ─╮
+      """
+    }
+  }
+
+  @Test
+  func `a one cell title that fits whole is kept at the narrowest width`() {
+    assertInlineSnapshot(
+      of: drawn(Box(title: "A") { Label("") }, 7, 3), as: .lines
+    ) {
+      """
+      ╭─ A ─╮
+      │·····│
+      ╰─────╯
+      """
+    }
+  }
+
+  @Test
+  func `a trailing title docks at the corner end of the top edge`() {
+    assertInlineSnapshot(
+      of: drawn(
+        Box(title: "Services") { Label("body") }.trailingTitle { Text("Refresh") }, 32, 3),
+      as: .lines
+    ) {
+      """
+      ╭─ Services ───────── Refresh ─╮
+      │·body·························│
+      ╰──────────────────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `a trailing title is dropped first when the top edge is narrow`() {
+    let tops = (18...22).map { width in
+      let box = Box(title: "Deploys") { Label("") }.trailingTitle { Text("More") }
+      let top = drawn(box, width, 3).split(
+        separator: "\n", omittingEmptySubsequences: false)
+      return "\(width): \(top[0])"
+    }
+    assertInlineSnapshot(of: tops.joined(separator: "\n"), as: .lines) {
+      """
+      18: ╭─ Deploys ──────╮
+      19: ╭─ Deploys ───────╮
+      20: ╭─ Deploys ─ More ─╮
+      21: ╭─ Deploys ── More ─╮
+      22: ╭─ Deploys ─── More ─╮
+      """
+    }
+  }
+
+  @Test
+  func `a trailing title alone keeps the ring unbroken at its leading end`() {
+    assertInlineSnapshot(
+      of: drawn(Box { Label("") }.trailingTitle { Text("More") }, 14, 3), as: .lines
+    ) {
+      """
+      ╭───── More ─╮
+      │············│
+      ╰────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `a box grows to fit both titles and the rule cell between them`() {
+    let box = Box(title: "Deploys") { Label("") }.trailingTitle { Text("More") }
+    #expect(size(box, nil, nil) == cells(20, 3))
+    #expect(size(box, 18, nil) == cells(13, 3))
+  }
+
+  @Test
+  func `a trailing title keeps the surrounding style where the leading title is bold`() {
+    let grid = buffer(
+      Box(title: "Lead") { Label("") }.trailingTitle { Text("End") }, cells(20, 3))
+    #expect(grid[0, 3].style.attributes.contains(.bold))
+    #expect(!grid[0, 14].style.attributes.contains(.bold))
+  }
+
+  @Test
+  func `an unpadded box starts its content beside the ring and keeps its title`() {
+    assertInlineSnapshot(
+      of: drawn(Box(title: "Inset") { Label("flush body") }.unpadded(), 14, 3),
+      as: .lines
+    ) {
+      """
+      ╭─ Inset ────╮
+      │flush body··│
+      ╰────────────╯
+      """
+    }
+    #expect(
+      size(Box(title: "I") { Label("flush body") }.unpadded(), nil, nil) == cells(12, 3))
+  }
+
+  @Test
+  func `a focused box draws a heavy ring in the focus role`() {
+    let grid = buffer(Box(title: "Card") { Label("x") }.focused(), cells(12, 3))
+    #expect(grid[0, 0].content == .grapheme("┏"))
+    #expect(grid[1, 0].content == .grapheme("┃"))
+    #expect(
+      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+    )
+    #expect(
+      grid[0, 0].style
+        != buffer(Box(title: "Card") { Label("x") }, cells(12, 3))[0, 0].style)
+  }
+
+  @Test
+  func `a focused heavy box keeps its set and takes the focus role`() {
+    let grid = buffer(Box(border: .double) { Label("x") }.focused(), cells(12, 3))
+    #expect(grid[0, 0].content == .grapheme("╔"))
+    #expect(
+      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+    )
+  }
+
+  @Test
   func `ascii charset renders the ascii ring`() {
     assertInlineSnapshot(
       of: drawn(Box(title: "Title") { Label("Content") }, 14, 3, charset: .ascii),
@@ -680,6 +864,24 @@ struct BackgroundTests {
   func `background proposes the parent's proposal to the primary child alone`() {
     #expect(size(Run(12).background { Block(9, 9, "b") }, 6, nil) == cells(6, 2))
     #expect(size(Run(12).background { Block(9, 9, "b") }, 4, nil) == cells(4, 3))
+  }
+
+  @Test
+  func `background stacks several primary children and sizes by the stack`() {
+    let view = Background {
+      Block(6, 3, "b")
+    } content: {
+      Pip(1, 1, "A")
+      Pip(4, 1, "B")
+    }
+    #expect(size(view, nil, nil) == cells(4, 2))
+    assertInlineSnapshot(of: drawn(view, 6, 3), as: .lines) {
+      """
+      Abbb··
+      Bbbb··
+      ······
+      """
+    }
   }
 
   @Test

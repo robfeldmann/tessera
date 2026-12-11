@@ -27,39 +27,99 @@ private struct _BoxGap: Equatable, LeafView {
   }
 }
 
-/// The cells a title takes from the top edge: the corners and a rule cell on each side, and
-/// the space between each end of the title and the rest of the ring.
+/// The cells the ring takes from the top edge for a title at one end: the corner, a rule
+/// cell, and the space between the title and the rest of the ring.
 private let _boxTitleChrome = 6
+
+/// The cells the top edge keeps between a title at each end: a space, a rule cell, and a
+/// space.
+private let _boxTitleGap = 3
 
 private let emptyRect = Rect(column: 0, row: 0, columns: 0, rows: 0)
 
-/// Lays out a box's four children, in the order its body lists them: the ring, the gap in
-/// the ring, the content, and the title.
+/// The widths of the titles a box shows in its top edge.
+private struct _BoxTitleRuns: Equatable {
+  /// The cells of the leading title, zero when none shows.
+  let leading: Int
+  /// The cells of the trailing title, zero when none shows.
+  let trailing: Int
+
+  /// The width a box needs to show both titles.
+  var width: Int {
+    switch (leading > 0, trailing > 0) {
+    case (true, true): leading + trailing + _boxTitleChrome + _boxTitleGap
+    case (true, false): leading + _boxTitleChrome
+    case (false, true): trailing + _boxTitleChrome
+    case (false, false): 0
+    }
+  }
+
+  /// The widths for a box `columns` wide (any width when nil) and `rows` tall.
+  ///
+  /// The leading title shows whole, or truncated to the run the ring leaves it; a run too
+  /// short for a character and the mark drops it. The trailing title shows whole or not at
+  /// all, and only when it fits beside the leading one, so it is the first to go.
+  init(
+    columns: Int?,
+    rows: Int?,
+    leading: Subviews.Element,
+    trailing: Subviews.Element
+  ) {
+    guard rows.map({ $0 >= 2 }) ?? true else {
+      self.leading = 0
+      self.trailing = 0
+      return
+    }
+    let oneRow = ProposedSize(width: nil, height: 1)
+    let run = columns.map { max($0 - _boxTitleChrome, 0) }
+    let leadingShown: Int
+    if let run {
+      let truncated = leading.sizeThatFits(oneRow).columns > run
+      leadingShown =
+        truncated && run < 2
+        ? 0
+        : min(leading.sizeThatFits(ProposedSize(width: run, height: 1)).columns, run)
+    } else {
+      leadingShown = leading.sizeThatFits(oneRow).columns
+    }
+    let trailingIdeal = trailing.sizeThatFits(oneRow).columns
+    let needed = leadingShown + trailingIdeal + (leadingShown > 0 ? 9 : _boxTitleChrome)
+    self.leading = leadingShown
+    self.trailing = columns.map { $0 >= needed } ?? true ? trailingIdeal : 0
+  }
+}
+
+/// Lays out a box's six children, in the order its body lists them: the ring, the gap in
+/// the ring for the leading title, the content, the leading title, the gap for the trailing
+/// title, and the trailing title.
 private struct _BoxLayout: Equatable, Layout {
+  /// The columns of padding inside each side of the ring.
+  let padding: Int
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 4 else {
+    guard subviews.count == 6 else {
       return TerminalSize(columns: 0, rows: 0)
     }
+    let inset = 2 + 2 * padding
     let content = subviews[2].sizeThatFits(
       ProposedSize(
-        width: proposal.width.map { max($0 - 4, 0) },
+        width: proposal.width.map { max($0 - inset, 0) },
         height: proposal.height.map { max($0 - 2, 0) }
       )
     )
-    let title = subviews[3].sizeThatFits(
-      ProposedSize(width: proposal.width.map { max($0 - _boxTitleChrome, 0) }, height: 1)
-    ).columns
+    let titles = _BoxTitleRuns(
+      columns: proposal.width, rows: proposal.height,
+      leading: subviews[3], trailing: subviews[5]
+    )
     return TerminalSize(
       columns: _ringExtent(
-        proposal: proposal.width,
-        ideal: max(content.columns + 4, title > 0 ? title + _boxTitleChrome : 0)
-      ),
+        proposal: proposal.width, ideal: max(content.columns + inset, titles.width)),
       rows: _ringExtent(proposal: proposal.height, ideal: content.rows + 2)
     )
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 4 else {
+    guard subviews.count == 6 else {
       return
     }
     let columns = bounds.size.columns
@@ -70,9 +130,9 @@ private struct _BoxLayout: Equatable, Layout {
       proposal: ProposedSize(width: columns, height: rows)
     )
     let interior = Rect(
-      column: origin.column + 2,
+      column: origin.column + 1 + padding,
       row: origin.row + 1,
-      columns: max(columns - 4, 0),
+      columns: max(columns - 2 - 2 * padding, 0),
       rows: max(rows - 2, 0)
     )
     subviews[2].place(
@@ -80,51 +140,64 @@ private struct _BoxLayout: Equatable, Layout {
       proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
       clip: interior
     )
-    let titleRun = columns - _boxTitleChrome
-    let width =
-      rows >= 2 && titleRun >= 1
-      ? min(
-        subviews[3].sizeThatFits(ProposedSize(width: titleRun, height: 1)).columns,
-        titleRun)
-      : 0
+    let titles = _BoxTitleRuns(
+      columns: columns, rows: rows, leading: subviews[3], trailing: subviews[5])
+    placeTitle(
+      gap: subviews[1], title: subviews[3], width: titles.leading,
+      column: origin.column + 3, row: origin.row
+    )
+    placeTitle(
+      gap: subviews[4], title: subviews[5], width: titles.trailing,
+      column: origin.column + columns - 3 - titles.trailing, row: origin.row
+    )
+  }
+
+  /// Places a title and the blank gap behind it, or neither when it has no width.
+  private func placeTitle(
+    gap: Subviews.Element, title: Subviews.Element, width: Int, column: Int, row: Int
+  ) {
     guard width > 0 else {
-      for subview in [subviews[1], subviews[3]] {
+      for subview in [gap, title] {
         subview.place(
-          at: origin, proposal: ProposedSize(width: 0, height: 0), clip: emptyRect)
+          at: TerminalPosition(column: column, row: row),
+          proposal: ProposedSize(width: 0, height: 0), clip: emptyRect)
       }
       return
     }
-    subviews[1].place(
-      at: TerminalPosition(column: origin.column + 2, row: origin.row),
+    gap.place(
+      at: TerminalPosition(column: column - 1, row: row),
       proposal: ProposedSize(width: width + 2, height: 1)
     )
-    let clip = Rect(column: origin.column + 3, row: origin.row, columns: width, rows: 1)
-    subviews[3].place(
-      at: clip.origin,
-      proposal: ProposedSize(width: width, height: 1),
-      clip: clip
-    )
+    let clip = Rect(column: column, row: row, columns: width, rows: 1)
+    title.place(
+      at: clip.origin, proposal: ProposedSize(width: width, height: 1), clip: clip)
   }
 }
 
-/// A ring around one child, with a column of padding inside each side and an optional title
-/// on the top edge.
+/// A ring around its content, with a column of padding inside each side, an optional title
+/// at the leading end of the top edge, and an optional one at the trailing end.
 ///
-/// The title is a view, proposed one row and the top edge's free run: the box's width less
-/// six cells. It draws from the third column at its measured width, on one line and
-/// tail-truncated, over a bold `primary` base style that the title's own styling overrides.
-/// A title that measures zero cells wide leaves the top edge unbroken, and one that has no
-/// room (a box narrower than seven cells or shorter than two rows) is dropped. A box with
-/// several children stacks them top to bottom.
+/// A title is a view, proposed one row and the top edge's free run: the box's width less six
+/// cells. The leading title draws from the third column at its measured width, on one line
+/// and tail-truncated, over a bold `primary` base style that the title's own styling
+/// overrides. A title that measures zero cells wide leaves the top edge unbroken, and one
+/// that has no room (a box shorter than two rows, or with a run too short for a character
+/// and the truncation mark) is dropped. The trailing title docks to the corner end of the
+/// edge at its whole width, in the surrounding style, and is dropped when the leading title
+/// and it do not both fit with a rule cell between them. A box with several children stacks
+/// them top to bottom.
 public struct Box<Title: View, Content: View>: View {
   private let border: BorderStyle
   private let content: Content
+  private var isFocused = false
+  private var padding = 1
+  private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
   public var body: some View {
-    let layout = _BoxLayout()
+    let layout = _BoxLayout(padding: padding)
     return layout {
-      _BorderRing(style: border)
+      _BorderRing(style: border, isFocused: isFocused)
       _BoxGap()
       VStack(alignment: .leading, spacing: 0) {
         content
@@ -136,6 +209,10 @@ public struct Box<Title: View, Content: View>: View {
           .bold()
           .style(environment.styleRoles[.primary])
       }
+      _BoxGap()
+      trailingTitle
+        .lineLimit(1)
+        .truncationMode(.tail)
     }
   }
 
@@ -152,6 +229,31 @@ public struct Box<Title: View, Content: View>: View {
     self.border = border
     self.content = content
     title = titleView
+  }
+
+  /// Draws the ring as a focused one: in the `focus` role, in the heavy set when the border is
+  /// light or rounded.
+  package func focused(_ isFocused: Bool = true) -> Self {
+    var box = self
+    box.isFocused = isFocused
+    return box
+  }
+
+  /// Takes the padding column inside each side of the ring away, so the content starts
+  /// beside the ring.
+  package func unpadded() -> Self {
+    var box = self
+    box.padding = 0
+    return box
+  }
+
+  /// Puts a view at the trailing end of the top edge.
+  package func trailingTitle<Trailing: View>(
+    @ViewBuilder _ trailing: () -> Trailing
+  ) -> Self {
+    var box = self
+    box.trailingTitle = AnyView(trailing())
+    return box
   }
 }
 

@@ -112,6 +112,16 @@ public enum BorderStyle: Equatable, Sendable {
   /// Light lines `┌─┐│└─┘`.
   case single
 
+  /// The style of a focused ring: heavy for a light or rounded one, which changes the set
+  /// and keeps the geometry; every other style keeps its set, and the focus role carries
+  /// the difference.
+  package var focused: Self {
+    switch self {
+    case .rounded, .single: .heavy
+    case .ascii, .custom, .dashed, .double, .heavy, .heavyDashed: self
+    }
+  }
+
   /// The glyphs the ring draws in `charset`.
   package func glyphs(in charset: Charset) -> BorderGlyphs {
     switch self {
@@ -140,12 +150,14 @@ public enum BorderStyle: Equatable, Sendable {
 package struct _BorderRing: Equatable, LeafView {
   package typealias Body = Never
 
-  package let style: BorderStyle
+  package let isFocused: Bool
   package let lineStyle: Style
+  package let style: BorderStyle
 
-  package init(style: BorderStyle, lineStyle: Style = Style()) {
-    self.style = style
+  package init(style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false) {
+    self.isFocused = isFocused
     self.lineStyle = lineStyle
+    self.style = style
   }
 
   package func sizeThatFits(
@@ -166,10 +178,12 @@ package struct _BorderRing: Equatable, LeafView {
     guard columns > 0, rows > 0 else {
       return
     }
-    let glyphs = style.glyphs(in: environment.charset)
-    let paint = environment.defaultStyle.merging(
-      lineStyle == Style() ? environment.styleRoles[.border] : lineStyle
-    )
+    let glyphs = (isFocused ? style.focused : style).glyphs(in: environment.charset)
+    let ring =
+      isFocused
+      ? environment.styleRoles[.focus]
+      : (lineStyle == Style() ? environment.styleRoles[.border] : lineStyle)
+    let paint = environment.defaultStyle.merging(ring)
     guard columns >= 2, rows >= 2 else {
       region.write(
         String(glyphs.topLeading), at: TerminalPosition(column: 0, row: 0), style: paint)
@@ -254,15 +268,26 @@ package func _ringInterior(of bounds: Rect) -> Rect {
 extension View {
   /// Draws a one-cell ring around this view and proposes the interior to it.
   ///
-  /// With the default `lineStyle` the ring draws in the `border` role. Below two cells on
-  /// an axis the interior is empty and the ring collapses to its top-leading corner.
+  /// With the default `lineStyle` the ring draws in the `border` role. An empty `Style()` is
+  /// that default, so it cannot opt a ring out of the role. Below two cells on an axis the
+  /// interior is empty and the ring collapses to its top-leading corner.
   public func border(
     _ style: BorderStyle = .single,
     _ lineStyle: Style = Style()
   ) -> some View {
+    border(style, lineStyle, isFocused: false)
+  }
+
+  /// Draws the ring of ``border(_:_:)``, as a focused ring when `isFocused`: in the `focus`
+  /// role, whatever `lineStyle` is, and in the heavy set when `style` is light or rounded.
+  package func border(
+    _ style: BorderStyle,
+    _ lineStyle: Style = Style(),
+    isFocused: Bool
+  ) -> some View {
     let layout = _BorderLayout()
     return layout {
-      _BorderRing(style: style, lineStyle: lineStyle)
+      _BorderRing(style: style, lineStyle: lineStyle, isFocused: isFocused)
       self
     }
   }

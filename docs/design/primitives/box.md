@@ -52,7 +52,7 @@ Callouts (14x3, 0-based):
 5. r1 c2-c11 Content -- child frame; content, wraps
 ```
 
-A title longer than the top border is tail-truncated grapheme-safe with the [`truncation.mark`](../tokens.md#truncation), keeping at least one trailing glyph and the corner.
+A title longer than the top border is tail-truncated grapheme-safe with the [`truncation.mark`](../tokens.md#truncation), keeping at least one trailing glyph and the corner. A run too short for one character and the mark (a box narrower than eight cells with the default title chrome) drops the title and leaves the top border unbroken.
 
 ```wireframe 16x3
 ╭─ Long titl… ─╮
@@ -121,6 +121,8 @@ Box { DeployControls() } title: {
 `content` is a `@ViewBuilder`: several children stack top to bottom, flush leading, with no gap, inside the padding. The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the form of Section's `header:`, so a title can carry styled runs, a badge, or a motion view. The `String` initializer keeps the `Box(title:border:content:)` spelling of key B5, and an untitled box is `Title == EmptyView`, as in SwiftUI's `GroupBox`. The title view is an ordinary child: it keeps its own identity and reads the same environment as the content.
 
 `border` accepts any [`BorderStyle`](border.md); Box forwards it to the Border modifier and never redraws a ring itself. Box applies exactly one column of content padding on each side through [Padding](padding.md); further inset is ordinary child `.padding` composition, not a second Box parameter.
+
+The kinds that wrap a Box reach three more looks through package modifiers, which are not public API: `.trailingTitle { … }` puts a second view at the corner end of the top edge, after the title, at its whole width and in the surrounding style, and drops it first when the leading title and it do not both fit with a rule cell between them; `.unpadded()` takes the padding columns away, so the content starts beside the ring; and `.focused(_:)` draws the ring as a focused one, in the `focus` role and in the heavy set when the border is light or rounded.
 
 The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10).
 
@@ -331,6 +333,11 @@ p  fg=contrast bg=focus bold
 - `child content stays inside the ring and padding; wrapping content re-lays out at the interior width` (anatomy: content region; sizing: 8x nil, 40x20)
 - `one by one box paints only the corner and drops the title` (anatomy: declared minimum; sizing: 1x1)
 - `zero area box paints nothing` (anatomy: declared minimum)
+- `a title too narrow for a character and the mark is dropped at every width` (anatomy: title truncation; declared minimum)
+- `a trailing title docks at the corner end of the top edge` (public API: package modifiers)
+- `a trailing title is dropped first when the top edge is narrow` (public API: package modifiers)
+- `an unpadded box starts its content beside the ring and keeps its title` (public API: package modifiers)
+- `a focused box draws a heavy ring in the focus role` (public API: package modifiers; [Focus border](border.md#focus-border) rule 1)
 - `ascii degradation renders the ascii ring` (degradation: ASCII-only)
 - `ascii degradation truncates the title with the ascii mark` (degradation: ASCII-only; [`truncation.mark`](../tokens.md#truncation))
 
@@ -371,9 +378,9 @@ Callouts (16x3, 0-based):
 
 Box is Border plus one column of content padding on each side plus an optional title view, not a new layout engine. The title interrupts the top border in place and is grapheme-safe tail-truncated, so it can never desynchronize the ring or spill past a corner. The docked title is a documented wrap exception, not content (owner decision, 2026-10-18; see [Anatomy](#anatomy)). Box keeps the standalone [Border](border.md) modifier for the no-padding, no-title case; the two are not merged.
 
-The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the counterpart of Boxed's live title child. Box draws a title only: omp2's border `footer` is rejected (key B5), the title docks leading because label alignment belongs to Divider's labelled rule (key B5), and a focusable Box gains no press behaviour (key C12). Any [`BorderStyle`](border.md), the dashed ones included, is a Box ring.
+The title is a named `@ViewBuilder` slot with a `String` convenience (key A7), the counterpart of Boxed's live title child. Box draws titles on its top edge only: omp2's border `footer` is rejected (key B5), the title docks leading, and a second view docks trailing, because label alignment belongs to Divider's labelled rule (key B5), and a focusable Box gains no press behaviour (key C12). Any [`BorderStyle`](border.md), the dashed ones included, is a Box ring.
 
-The content padding is fixed at one column on each side and none above or below; applications needing more inset compose an ordinary `.padding` on the child rather than a second Box padding parameter. This keeps [Padding](padding.md) the single authoritative inset primitive. Plan 032 step 7.1 corrected the padding from every edge to horizontal only, to match the accepted [Focus](#focus) wireframes (owner decision, omp2 review, 2026-10), the in-border fixtures of [ScrollView](../kinds/scroll.md) and [ScrollIndicator](scroll-indicator.md), and omp2's `<box>` default.
+The content padding is one column on each side and none above or below, except for an unpadded box; applications needing more inset compose an ordinary `.padding` on the child rather than a second Box padding parameter. This keeps [Padding](padding.md) the single authoritative inset primitive. Plan 032 step 7.1 corrected the padding from every edge to horizontal only, to match the accepted [Focus](#focus) wireframes (owner decision, omp2 review, 2026-10), the in-border fixtures of [ScrollView](../kinds/scroll.md) and [ScrollIndicator](scroll-indicator.md), and omp2's `<box>` default.
 
 Reviewed against the [Phase 4 theses](../../spec/phase-4.md): Box is static chrome composed from existing primitives, its title is an ordinary child view rather than a string attribute, appearance comes from shared tokens, and geometry is deterministic integer-cell output.
 
