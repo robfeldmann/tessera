@@ -760,19 +760,35 @@ struct BoxTests {
 
   @Test
   func `a trailing title is dropped first when the top edge is narrow`() {
-    let tops = (18...22).map { width in
-      let box = Box(title: "Deploys") { Label("") }.trailingTitle { Text("More") }
+    let tops = (0...20).map { width in
+      let box = Box(title: "Deploy") { Label("") }.trailingTitle { Text("r") }
       let top = drawn(box, width, 3).split(
         separator: "\n", omittingEmptySubsequences: false)
-      return "\(width): \(top[0])"
+      return "\(width) |\(top.first ?? "")|"
     }
     assertInlineSnapshot(of: tops.joined(separator: "\n"), as: .lines) {
       """
-      18: ╭─ Deploys ──────╮
-      19: ╭─ Deploys ───────╮
-      20: ╭─ Deploys ─ More ─╮
-      21: ╭─ Deploys ── More ─╮
-      22: ╭─ Deploys ─── More ─╮
+      0 ||
+      1 |╭|
+      2 |╭╮|
+      3 |╭─╮|
+      4 |╭──╮|
+      5 |╭───╮|
+      6 |╭────╮|
+      7 |╭─────╮|
+      8 |╭─ D… ─╮|
+      9 |╭─ De… ─╮|
+      10 |╭─ Dep… ─╮|
+      11 |╭─ Depl… ─╮|
+      12 |╭─ Deploy ─╮|
+      13 |╭─ Deploy ──╮|
+      14 |╭─ Deploy ───╮|
+      15 |╭─ Deploy ────╮|
+      16 |╭─ Deploy ─ r ─╮|
+      17 |╭─ Deploy ── r ─╮|
+      18 |╭─ Deploy ─── r ─╮|
+      19 |╭─ Deploy ──── r ─╮|
+      20 |╭─ Deploy ───── r ─╮|
       """
     }
   }

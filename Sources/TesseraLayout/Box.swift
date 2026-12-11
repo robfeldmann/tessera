@@ -58,7 +58,8 @@ private struct _BoxTitleRuns: Equatable {
   ///
   /// The leading title shows whole, or truncated to the run the ring leaves it; a run too
   /// short for a character and the mark drops it. The trailing title shows whole or not at
-  /// all, and only when it fits beside the leading one, so it is the first to go.
+  /// all, and only when it fits beside the leading one, so it is the first to go: a box
+  /// with a leading title reserves its gap whether or not the title shows.
   init(
     columns: Int?,
     rows: Int?,
@@ -83,7 +84,10 @@ private struct _BoxTitleRuns: Equatable {
       leadingShown = leading.sizeThatFits(oneRow).columns
     }
     let trailingIdeal = trailing.sizeThatFits(oneRow).columns
-    let needed = leadingShown + trailingIdeal + (leadingShown > 0 ? 9 : _boxTitleChrome)
+    let hasLeading = leading.sizeThatFits(oneRow).columns > 0
+    let needed =
+      leadingShown + trailingIdeal
+      + (hasLeading ? _boxTitleChrome + _boxTitleGap : _boxTitleChrome)
     self.leading = leadingShown
     self.trailing = columns.map { $0 >= needed } ?? true ? trailingIdeal : 0
   }
