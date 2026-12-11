@@ -21,7 +21,7 @@ The determinate and indeterminate forms share one doc because they share a row, 
 
 ## Kind states
 
-The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`.
+The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it (see Open questions).
 
 Without a value the bar is indeterminate: a fill 30% of the track wide slides from the left edge to the right and starts again, every 1.3 s, frames derived from the clock like a spinner's. The drawings show the frame at the clock's zero, with the fill at the start of the track. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
 
@@ -434,6 +434,8 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 
 ## Open questions
 
+- **The fill for `neutral`.** The kind fills `neutral` in `accent`, as the reference does, where the [tone marks](../tokens.md#tone-marks) map `neutral` to `primary`; [badge](badge.md#open-questions) and [seg](seg.md#open-questions) ask the same question of their own `neutral`. The alternative fills `neutral` in `primary`, so a neutral bar is distinct from an untoned one and the tone means the same on every kind.
+
 - **The row's order.** The kind draws the reference's row: the bar first, then the label after one blank cell in `secondary`. The alternative is the widget's row: the label first in `primary`, the bar after it, and the percent after the bar.
 
   Reference row (drawn on this page):
@@ -453,7 +455,7 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
   Sliding bar at its first frame (drawn on this page):
 
   ```text
-  █████████░░░░░░░░░░░░░░░░░░░ Preparing…
+  █████████░░░░░░░░░░░░░░░░░░░░ Preparing…
   ```
 
   Spinner (alternative):

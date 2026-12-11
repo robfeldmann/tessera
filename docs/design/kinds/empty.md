@@ -27,7 +27,7 @@ props:
 
 The catalogue's states for the kind, drawn at 80 and at 40 columns at their natural height. They follow the reference's `empty` (`center`, `inline`, `drop`, `frame`, `over`, tones). Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `inbox` ⌸, `rocket` ⇑, `repeat` ↻, `file-plus` ▯ and `warn` ⚠. The `search` icon has no Unicode glyph, so it draws none. Buttons are drawn as [Button](button.md) draws them: a primary button `▐Label▌`, with a key after the label when it has a shortcut; a quiet button as its bare label.
 
-An icon the sample omits takes its look's default, as Tern's does: `inbox` for `center`, `file-plus` for `drop`, and `warn` with an `error` or `warning` tone. The preview's centre and drop states draw those defaults.
+An icon the sample omits takes its look's default: `inbox` for `center`, `file-plus` for `drop`, and the tone's [mark](../tokens.md#tone-marks) with a `warning` or `error` tone, `⚠` or `✘`. Tern draws `warn` for both tones; this page draws the error tone's own mark so that every status glyph in the catalogue agrees with the tone marks. The preview's centre and drop states draw those defaults.
 
 - `center` centres a column: the icon, a blank row, the title bold, the text secondary, a blank row, the actions. It is a `VStack` centred in its width.
 - `inline` is one row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. `framed` puts it in a rounded [Border](../primitives/border.md).

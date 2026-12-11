@@ -162,7 +162,7 @@ E  fg=border -- the separator between inline pairs
 
 ## Prior art
 
-- omp2 Fact, [fact.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L15-L25), defines the label/value row. Its geometry is at [#L74-L114](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114) and its paint at [#L131-L215](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L131-L215). Copy the inline/stacked split, the wrap under the value column, and the one-column gap, a stack's `spacing:` of one (key B4). Fact stacks when the label, the gap, and the value's minimum width do not fit ([L94-L98](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L94-L98)). The grid is the reference's `grid` layout, a shared key column (see Open questions). Reject the `<fact>` markup tag (key A5) and the omp2-only `color` prop: colour is a span token that names a role (keys B6 and J4; see Styling).
+- omp2 Fact, [fact.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L15-L25), defines the label/value row. Its geometry is at [#L74-L114](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114) and its paint at [#L131-L215](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L131-L215). Copy the inline/stacked split and the wrap under the value column. The gap is two cells (`sm`), the reference grid's 14 px column gap, a stack's `spacing: .sm`, where Fact's is one column (key B4). Fact stacks when the label, the gap, and the value's minimum width do not fit ([L94-L98](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L94-L98)). The grid is the reference's `grid` layout, a shared key column (see Open questions). Reject the `<fact>` markup tag (key A5) and the omp2-only `color` prop: colour is a span token that names a role (keys B6 and J4; see Styling).
 - SwiftUI's `LabeledContent` gives the one-pair shape. Its label is drawn in the secondary style and its content in the primary style.
 
 ## API direction
@@ -228,11 +228,11 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 ## Primitive dependencies
 
 - [Text](../primitives/text.md) (`ready`): value wrapping and the stacked key.
-- [Linear stacks](../primitives/stacks.md) (`ready`): the one-column gap between key and value, and the stacked column (key B4).
+- [Linear stacks](../primitives/stacks.md) (`ready`): the two-cell (`sm`) gap between key and value, and the stacked column (key B4).
 
 ## Requirements
 
-- `kv draws the grid with a key column as wide as the widest key and values one shared column after it` (Kind states: Default, 80 columns)
+- `kv draws the grid with a key column as wide as the widest key and values two cells (sm) after it, in one shared column` (Kind states: Default, 80 columns)
 - `kv draws the inline layout as pairs on one line joined by a separator and wraps only between pairs` (Kind states: Default, inline line)
 - `kv keeps a key on one line in a grid row` (Kind states: Default)
 - `kv wraps a value within its column and stacks a row whose value column is narrower than 8 cells` (Kind states)
@@ -254,7 +254,7 @@ KV is a stateless list of app-supplied spans: its styling comes from roles in th
 
 ## Open questions
 
-- **A shared key column.** The catalogue's `grid` puts every value one column after the widest key, so the values line up. The alternative gives each value one column after its own key, so each row is as narrow as it can be and the values do not line up. This page draws the shared column, as the reference's grid does.
+- **A shared key column.** The catalogue's `grid` puts every value two cells (`sm`) after the widest key, so the values line up. The alternative gives each value one column after its own key, so each row is as narrow as it can be and the values do not line up. This page draws the shared column, as the reference's grid does.
 
   Shared column (drawn on this page):
 

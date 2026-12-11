@@ -68,7 +68,7 @@ extension View {
 
 ## Icon catalog
 
-Glyphs, ASCII forms and default roles for every name are the [icon catalog](../tokens.md#icon-catalog) (owner decision, 2026-10-19). The captures below use `error`, `success`, `done`, `pending`, `running`, `idle`, `parked`, `stopped`, `enabled`, `cursor`, `folder`, `git` and `warning`.
+Glyphs, ASCII forms and default roles for every name are the [icon catalog](../tokens.md#icon-catalog). The captures below use `error`, `success`, `done`, `pending`, `running`, `idle`, `parked`, `stopped`, `enabled`, `cursor`, `folder`, `git` and `warning`.
 
 Default roles follow [tokens.md#icon-catalog](../tokens.md#icon-catalog): omp2's rule (`icon.rs` L79-L86) with the owner's changes. `error` takes `error`; `done` and `success` take `success`; `warning` takes `warning` (owner decision, 2026-10-10); `info` takes `info`; `pending` takes `secondary` (owner decision, 2026-10-19); any other name takes `accent`. A caller may replace the icon's role with `.labelIconRole(_:)`.
 
@@ -114,13 +114,13 @@ B  fg=success
 
 ### Unicode catalog (40 columns)
 
-Every name in the capture, drawn with its default role. The title is `primary`, the glyph takes the role. Under `.unicode`, `pending` and `folder` draw no icon and no gap, so their titles start at c0 (owner decision, 2026-10-19).
+Every name in the capture, drawn with its default role. The title is `primary`, the glyph takes the role. `pending` is the catalog's alias for `clock` and draws `◷`. Under `.unicode`, `folder` draws no icon and no gap, so its title starts at c0.
 
 ```wireframe 40x13
 ✘ error
 ✔ success
 • done
-pending
+◷ pending
 ⟳ running
 ○ idle
 ⏸ parked
@@ -135,10 +135,11 @@ folder
 ```text
 Callouts (40x13, 0-based):
 1. r0, r1, r2 c0       Icon -- `error`, `success`, `done`; error, success, success roles
-2. r3, r10 c0          Title only -- `pending` and `folder` draw no Unicode icon (tokens.md#icon-catalog); the title starts at c0 with no gap
-3. r4-r9, r11 c0       Icon -- `running`, `idle`, `parked`, `stopped`, `enabled`, `cursor`, `git`; accent role
-4. r12 c0              Icon -- `warning`, warning role
-5. title columns       Title -- primary role, after a one-column gap
+2. r3 c0               Icon -- `pending`, the `clock` glyph; secondary role
+3. r10 c0              Title only -- `folder` draws no Unicode icon (tokens.md#icon-catalog); the title starts at c0 with no gap
+4. r4-r9, r11 c0       Icon -- `running`, `idle`, `parked`, `stopped`, `enabled`, `cursor`, `git`; accent role
+5. r12 c0              Icon -- `warning`, warning role
+6. title columns       Title -- primary role, after a one-column gap
 ```
 
 ```text
@@ -146,7 +147,7 @@ Callouts (40x13, 0-based):
 ✘ error
 ✔ success
 • done
-pending
+◷ pending
 ⟳ running
 ○ idle
 ⏸ parked
@@ -160,7 +161,7 @@ folder
 A
 B
 B
-
+C
 D
 D
 D
@@ -174,6 +175,7 @@ E
 .  default
 A  fg=error
 B  fg=success
+C  fg=secondary
 D  fg=accent
 E  fg=warning
 ```
@@ -254,7 +256,7 @@ Each Nerd Font icon is a private-use glyph followed by a real U+0020: two cells 
  error
  success
 • done
- pending
+ pending
  running
  idle
  parked
@@ -280,7 +282,7 @@ Callouts (40x13, 0-based):
  error
  success
 • done
- pending
+ pending
  running
  idle
  parked
