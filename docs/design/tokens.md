@@ -293,7 +293,7 @@ In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own b
 
 Composite uses in the catalog:
 
-- **Badge tones:** `neutral` is `solid(secondary)`; `accent`, `info`, `success`, `warning` and `error` are `solid` of the same-named role.
+- **Badge tones:** `neutral` and an untoned badge are `solid(primary)`; `accent`, `info`, `success`, `warning` and `error` are `solid` of the same-named role; `pending`, `muted` and `user` are `faint` of their roles ([Tone marks](#tone-marks), [badge](kinds/badge.md)).
 - **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. Focused, `C` becomes `focus`: filled is `solid(focus)`, a chip in the default foreground (owner decision, 2026-10-19); tinted is `faint(focus)` with a bold label; plain underlines its label in `focus`. Disabled: `disabled.fill` and `disabled.label`, unfilled glyphs in `disabled`. Hovered: underline only. `destructive` never underlines.
 - **Callout:** rail, icon and body in the kind's role; the header badge is `solid(kind)`; without a kind the rail is `info` and the body `primary`.
 - **KeyLegend keycaps:** `primary` on `surface`, padded one cell each side. Where `surface` has no fill (`NO_COLOR`, slots light) the legend falls back to the plain look (owner decisions, 2026-10-10 for `NO_COLOR` and 2026-10-19 for slots light).
