@@ -101,11 +101,12 @@ The region fill paints first, then descendant content paints over it. It is clip
 
 ## Public API
 
-Candidate spelling:
+Spelling:
 
 ```swift
 extension EnvironmentValues {
   public var defaultStyle: Style { get set }
+  public var colorScheme: ColorScheme { get }
 }
 
 extension View {
@@ -115,8 +116,11 @@ extension View {
   public func italic(_ on: Bool = true) -> some View
   public func underline(_ on: Bool = true) -> some View
   public func style(_ style: Style) -> some View
+  public func tint(_ color: Color) -> some View
 }
 ```
+
+`.background(_:)` arrives with the region fill; the rest exist. `colorScheme` is light or dark, from the terminal's reported background, else `COLORFGBG`, else dark.
 
 `defaultStyle` is the sole style environment key and contains a complete buffer `Style` value. The buffer's `Style` is the only `Style` type; its fluent value API is coordinated there, not in the view layer. The Slice 3 [merge rule](../../spec/phase-4/slice-03-styling-and-decoration.md) resolves per attribute: the nearest ancestor's explicit value wins until a view supplies that attribute itself. `.bold(false)` records bold as off; v1 has no sub-modifier negation. `.style(_:)` merges every explicit attribute supplied by its argument under that same rule.
 
@@ -174,7 +178,7 @@ Style wrappers preserve their merge and paint order at every capability tier. Co
 - Resolved: `defaultStyle` is the single environment key, and the fluent API remains on the buffer `Style` value.
 - Resolved: `.background(Color)` is the style wrapper's region fill, preserving the Slice 3 overload; view-builder [background](background.md) remains the layering primitive.
 - Resolved: reviewed against the [Phase 4 theses](../../spec/phase-4.md). Style modifiers are value wrappers that lower to ordinary nodes, styles resolve from the environment with a written merge rule, and they add no state, geometry, or terminal authority.
-- Deferred to plan 032 step 9.1, which lands roles and tones: the spelling that names a role for a subtree (`fg=accent`, key J4). Roles are environment values holding complete `Style`s and `.style(_:)` merges one, but no doc spells the environment key path or a shorthand for reading a role.
+- Resolved: a view reads a role from the environment through `EnvironmentReader`, as the resolved roles for the terminal at hand (`environment.styleRoles[.accent]`, package API); a subtree changes the inherited style with the modifiers above and the `accent` role with `.tint(_:)`. A public spelling for overriding any other role waits for an app that needs one.
 
 ## Inspiration
 
