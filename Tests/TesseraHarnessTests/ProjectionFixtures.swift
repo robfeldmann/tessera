@@ -49,7 +49,7 @@ final class OverflowApp: Application {
 
 /// Offers its only child an unbounded width, so the child keeps its natural width whatever
 /// this layout is offered.
-private struct UnwrappedLine: Layout {
+private struct UnwrappedLine: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     subviews.first?.sizeThatFits(.unspecified) ?? TerminalSize(columns: 0, rows: 0)
   }

@@ -708,7 +708,7 @@ struct ProjectionTests {
           [1]: "updateRequested"
         ],
         leafUpdates: 0,
-        measurements: 29,
+        measurements: 37,
         nodesCreated: 0,
         nodesDestroyed: 0,
         nodesUpdated: 8,
