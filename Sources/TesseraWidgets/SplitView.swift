@@ -221,6 +221,8 @@ public struct SplitView<Content: View>: View, _LayoutView {
   }
 }
 
+/// One pane of a ``SplitView``: its content, which several views, as a `ForEach` gives,
+/// fill as a stack top to bottom, flush leading.
 private struct _SplitPane<Content: View>: View, _LayoutView {
   typealias Body = Never
 
@@ -243,7 +245,9 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
     visit(
       _ViewChild(
         slot: .index(0),
-        view: content,
+        view: VStack(alignment: .leading, spacing: 0) {
+          content
+        },
         environment: environment,
         environmentOverrides: environmentOverrides
       )

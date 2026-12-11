@@ -270,7 +270,9 @@ extension View {
   ///
   /// With the default `lineStyle` the ring draws in the `border` role. An empty `Style()` is
   /// that default, so it cannot opt a ring out of the role. Below two cells on an axis the
-  /// interior is empty and the ring collapses to its top-leading corner.
+  /// interior is empty and the ring collapses to its top-leading corner. Several views, as
+  /// a `ForEach` gives, stack top to bottom, flush leading, inside one ring; around no view
+  /// the ring is drawn empty.
   public func border(
     _ style: BorderStyle = .single,
     _ lineStyle: Style = Style()
@@ -288,7 +290,9 @@ extension View {
     let layout = _BorderLayout()
     return layout {
       _BorderRing(style: style, lineStyle: lineStyle, isFocused: isFocused)
-      self
+      VStack(alignment: .leading, spacing: 0) {
+        self
+      }
     }
   }
 }

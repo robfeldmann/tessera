@@ -53,11 +53,11 @@ private func conditional(_ flag: Bool, _ list: Items) -> some View {
   }
 }
 
-/// What `root` draws in a 12 by 4 screen, each row's trailing spaces dropped and the rows
-/// joined by `/`.
+/// What `root` draws in a screen 12 columns wide and `rows` rows tall, each row's trailing
+/// spaces dropped, trailing empty rows dropped, and the rows joined by `/`.
 @MainActor
-private func drawn<Root: View>(_ root: Root) -> String {
-  let size = TerminalSize(columns: 12, rows: 4)
+private func drawn<Root: View>(_ root: Root, rows: Int = 4) -> String {
+  let size = TerminalSize(columns: 12, rows: rows)
   let graph = ViewGraph(root: { root }, size: size)
   return drawnLines(of: graph, size: size)
     .map(trimmingTrailingSpaces)
@@ -152,6 +152,124 @@ func `a wrapped list's node frames hold each item where the stack put it`() thro
         && $0.viewType.contains("_PaddingLayout")
     })
   #expect(padding.frame == Rect(column: 0, row: 0, columns: 8, rows: 1))
+}
+
+@Test
+@MainActor
+func
+  `a border or overlay around several views stacks them and a border around none draws its ring`()
+{
+  let rows = [
+    "border list: " + drawn(HStack { items().bold().border() }, rows: 6),
+    "border body: " + drawn(HStack { Grouped().border() }, rows: 6),
+    "border empty: "
+      + drawn(
+        HStack(spacing: 1) {
+          Text("x")
+          items([]).bold().border()
+          Text("y")
+        }),
+    "overlay list: "
+      + drawn(
+        VStack(alignment: .leading, spacing: 0) {
+          items().bold().overlay { Text("!") }
+          Text("z")
+        }),
+  ]
+  assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+    """
+    border list: ┌─┐/│a│/│b│/│c│/└─┘
+    border body: ┌─┐/│<│/│a│/│b│/│c│/└─┘
+    border empty: x ┌┐ y/  └┘
+    overlay list: !/b/c/z
+    """
+  }
+}
+
+@Test
+@MainActor
+func
+  `the outermost of two equal layout values wins for one view and for each item of a list`()
+{
+  func priorities<Content: View>(@ViewBuilder _ content: @escaping () -> Content) -> [Int]
+  {
+    let reads = LayoutValueReads()
+    let graph = ViewGraph(
+      root: { ValueRecording(reads: reads) { content() } },
+      size: TerminalSize(columns: 12, rows: 2)
+    )
+    graph.layoutIfNeeded()
+    return reads.priorities
+  }
+
+  #expect(priorities { Text("a").layoutPriority(1).layoutPriority(3) } == [3])
+  #expect(
+    priorities {
+      ForEach(["a", "b", "c"], id: \.self) { Text($0).layoutPriority(1) }.layoutPriority(
+        3)
+    }
+      == [3, 3, 3])
+}
+
+@Test
+@MainActor
+func
+  `a wrapped list that grows from one item to two and back lays out each count afresh`()
+  throws
+{
+  var names = ["a"]
+  let size = TerminalSize(columns: 12, rows: 1)
+  let graph = ViewGraph(
+    root: {
+      HStack(spacing: 1) {
+        Text("x")
+        items(names).padding(leading).bold()
+        Text("y")
+      }
+    },
+    size: size
+  )
+
+  func state() throws -> String {
+    graph.layoutIfNeeded()
+    let padding = try #require(
+      graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraLayout._LayoutContainer<")
+          && $0.viewType.contains("_PaddingLayout")
+      })
+    let line = drawnLines(of: graph, size: size).map(trimmingTrailingSpaces).joined()
+    return "\(line) padding=\(padding.frame.origin.column)+\(padding.frame.size.columns)"
+  }
+
+  var states = [try state()]
+  for next in [["a", "b"], ["a"]] {
+    names = next
+    graph.update()
+    states.append(try state())
+  }
+  #expect(
+    states == ["x  a y padding=2+2", "x  a  b y padding=2+5", "x  a y padding=2+2"])
+}
+
+@Test
+@MainActor
+func `a layout pass visits each node of a chain of layout modifiers once`() {
+  func visits(depth: Int) -> Int {
+    var content = AnyView(Text("a"))
+    for _ in 0..<depth {
+      content = AnyView(content.padding(leading))
+    }
+    let graph = ViewGraph(
+      root: { HStack { content } },
+      size: TerminalSize(columns: 80, rows: 1)
+    )
+    graph.layoutIfNeeded()
+    return graph.subviewSpreadVisits
+  }
+
+  let shallow = visits(depth: 8)
+  let deep = visits(depth: 32)
+  #expect(deep - shallow == 3 * (shallow - visits(depth: 0)))
 }
 
 /// What a ``ValueRecording`` layout read from its subviews, in order.

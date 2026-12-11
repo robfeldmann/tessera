@@ -103,7 +103,9 @@ extension View {
   /// Draws a layer over this view, which alone decides the size.
   ///
   /// The layer is proposed the view's final bounds, aligned in them, and clipped to them;
-  /// it paints after the view and leaves unwritten cells as the view drew them.
+  /// it paints after the view and leaves unwritten cells as the view drew them. Several
+  /// views, as a `ForEach` gives, stack top to bottom, flush leading, and the stack decides
+  /// the size, as under ``background(alignment:background:)``.
   public func overlay<Layer: View>(
     alignment: Alignment = .topLeading,
     @ViewBuilder _ overlay: () -> Layer
@@ -111,7 +113,10 @@ extension View {
     let layout = _LayeredLayout(alignment: alignment)
     let layer = overlay()
     return layout {
-      layoutValue(key: _PrimaryLayerKey.self, value: true)
+      VStack(alignment: .leading, spacing: 0) {
+        self
+      }
+      .layoutValue(key: _PrimaryLayerKey.self, value: true)
       layer
     }
   }
