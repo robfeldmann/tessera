@@ -42,3 +42,39 @@ func `terminal width helper rejects isolated zero width and controls`() {
   #expect(isControlGrapheme("\u{0085}"))
   #expect(isPrintableStoredGrapheme("\t") == false)
 }
+
+@Test
+func `symbols with text presentation measure one cell and emoji presentation two`() {
+  for text in ["✓", "✗", "✔", "✘", "★", "☆", "☐", "☑", "✦", "❯", "☀", "❤", "✂"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  for emoji in ["✅", "❌", "⚡", "☔", "✨", "❗", "⭐", "☕", "✊", "❓"] {
+    #expect(terminalCellWidth(of: emoji) == 2, "\(emoji) is drawn in two cells")
+  }
+}
+
+@Test
+func `a variation selector picks the presentation of a symbol that has both`() {
+  #expect(terminalCellWidth(of: "❤\u{FE0F}") == 2)
+  #expect(terminalCellWidth(of: "✔\u{FE0F}") == 2)
+  #expect(terminalCellWidth(of: "✓\u{FE0F}") == 1)
+  #expect(terminalCellWidth(of: "✅\u{FE0E}") == 1)
+  #expect(terminalCellWidth(of: "❤\u{FE0E}") == 1)
+}
+
+@Test
+func `a symbol of the two blocks is two cells exactly when it has emoji presentation`() {
+  var wide = 0
+  for value in UInt32(0x2600)...0x27BF {
+    guard let scalar = Unicode.Scalar(value),
+      scalar.properties.generalCategory != .unassigned
+    else {
+      continue
+    }
+    let expected = scalar.properties.isEmojiPresentation ? 2 : 1
+    #expect(
+      terminalCellWidth(of: String(scalar)) == expected, "U+\(String(value, radix: 16))")
+    wide += expected - 1
+  }
+  #expect(wide == 46)
+}
