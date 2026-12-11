@@ -22,13 +22,13 @@ props:
 
 A shell command drawn from the semantic analysis its producer made of it.
 
-The kind is `shell` (`Shell`), omp's shell-command kind. The reference has no element page for it, so the props and the events on this page are taken from the swift-tern-sdk builder at 0.5.1 (`Sources/TernSDK/Kinds/Work+Shell.swift`) and from omp's recordings. The page is `Work` and the group `work`, where the builder is filed and where the `tool` whose command it draws sits. The kind is a design for Tessera's drawing: the SDK and the recordings fix what it takes and sends, not how it looks.
+The kind is `shell` (`Shell`), omp's shell-command kind. The reference has no element page for it, so the props and the events on this page are taken from the swift-tern-sdk builder at 0.6.0 (`Sources/TernSDK/Kinds/Work+Shell.swift`) and from omp's recordings. The page is `Work` and the group `work`, where the builder is filed and where the `tool` whose command it draws sits. The kind is a design for Tessera's drawing: the SDK and the recordings fix what it takes and sends, not how it looks.
 
 The `presentation` is the producer's own analysis of the command: rows of styled segments with the state of each step, the effects it may have and the values its variables took, in a Raw or a Pseudo view, with a replay in the inspector. The program owns the presentation and every preference in it, the view, the layers, the split and the replay. A shell has no children and no slots, and no event of its own beyond the `action` events its controls send. A terminal that does not draw shell commands draws the node as plain text, which is what the fallback box carries until the kind draws.
 
 ## Prior art
 
-- swift-tern-sdk 0.5.1, `Sources/TernSDK/Kinds/Work+Shell.swift`: the `Shell` builder with `init(_:)`, `inspector(_:)`, `replayEpoch(_:)`, `liveOrigin(_:)`, `cwd(_:)`, `language(_:)` and `preview(lines:)`. It takes the presentation as a `JSONValue`, makes none and does not read it, and states that the kind is omp's and the SDKs', outside the reference's pages.
+- swift-tern-sdk 0.6.0, `Sources/TernSDK/Kinds/Work+Shell.swift`: the `Shell` builder with `init(_:)`, `inspector(_:)`, `replayEpoch(_:)`, `liveOrigin(_:)`, `cwd(_:)`, `language(_:)` and `preview(lines:)`. It takes the presentation as a `JSONValue`, makes none and does not read it, and states that the kind is omp's and the SDKs', outside the reference's pages.
 - swift-tsp's `ShellView`: the one drawing of the kind outside omp, a column of monospaced rows with a gutter for the row running now and for the glyphs of the effects, and the steps `focus` names underlined.
 - [Tool](tool.md): the command of a `tool` is a shell; the recordings put the node in the `col` that is the tool's body.
 
