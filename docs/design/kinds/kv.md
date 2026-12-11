@@ -15,13 +15,154 @@ props:
 
 # KV
 
-> The kind is `kv` (`KV`). The body below still calls the component `LabeledContent`; its wireframes and tables were drawn for that widget, and the props are the reference's (`elements/data.md#kv`), so both are checked against the reference before this page is `ready`.
+> The kind is `kv` (`KV`). [Kind states](#kind-states) draws the kind from its reference (`elements/data.md#kv`) and the catalogue's state. The body after it still calls the component `LabeledContent`; its wireframes and tables were drawn for that widget and describe one row of the kind's grid.
 
 `LabeledContent` is a read-only row of a label and a value: a supporting label on the left and the value beside it. It stays inline while both fit on one line. When the value is too long to sit beside the label, the value stacks beneath it and wraps within the width. The label and the value are both content and wrap rather than truncate (owner decision, 2026-10-18). It has no focus, keys or pointer behaviour; use it for status and metadata lists, not inputs.
 
 Owner decision, omp2 review, 2026-10: adopt the omp2 layout as captured. Label and value share the row with one column of gap and no shared column across rows. The label draws in the `secondary` role, as SwiftUI's does, rather than omp2's `muted`, and the value in `primary` (owner decision, 2026-10-10). Foreground styling is set on the view.
 
 Rows never align to a shared label column, inside a `Form` or elsewhere: space is often short in a terminal, and each value starting one column after its own label keeps rows as narrow as they can be (owner decision, 2026-10-10). An opt-in aligned layout may come later.
+
+## Kind states
+
+The kind draws two layouts. `grid`, the default, is the reference's two-column grid: a key column as wide as the widest key, in `secondary`, then two blank cells, then the values, which start in one column for every row and wrap inside it. A key never wraps; when the value column would be narrower than 8 cells, each row stacks, key over value, as the [minimum](#minimum-8-columns-stacked) state draws. `inline` puts every pair on one line, `key value`, joined by `·` in `border`, and wraps between pairs, never inside one. The widest key sets the column even when only part of a long list is on screen, so the values stay put as the list scrolls.
+
+Keys and values are spans: a span's tokens colour it, and a key span keeps `secondary` unless it names a hue. The LabeledContent sections below describe one row of the grid; where they keep each row's value one column after its own label, the grid's shared column wins for `kv` (see Open questions).
+
+The catalogue has one state, `default`: a grid of four pairs, then an inline line of three, stacked with no gap. Nothing in it wraps at 40 columns, so the two widths draw the same rows.
+
+### Default
+
+#### 80 columns
+
+```wireframe 80x5 id=default-80
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main · ahead 2 · dirty yes
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
+3. r0-r3 c11-c79  Value column -- `primary`, or the value's span tokens; values wrap within the column
+4. r0  context -- `prod` in `error` bold
+5. r2  pods -- `9 running` in `success`
+6. r3  region -- a muted key span (`secondary`, as every key) and a mono value span, which cells draw like any value
+7. r4  Inline layout -- every pair on one line, `key value`, pairs joined by ` · ` in `border`; it wraps between pairs, never inside one
+```
+
+```text
+── chars ──
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main · ahead 2 · dirty yes
+── style ──
+AAAAAAA....BBBB
+AAAAAAAAA..CCCCCCC
+AAAA.......DDDDDDDDD
+AAAAAA.....CCCCCCCCC
+AAAAAA.CCCC.E.AAAAA.C.E.AAAAA.CCC
+── legend ──
+.  default
+A  fg=secondary -- keys
+B  fg=error bold -- a value span with the error and strong tokens
+C  fg=primary -- values
+D  fg=success -- a value span with the success token
+E  fg=border -- the separator between inline pairs
+```
+
+#### 40 columns
+
+```wireframe 40x5 id=default-40
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main · ahead 2 · dirty yes
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
+3. r0-r3 c11-c39  Value column -- `primary`, or the value's span tokens; values wrap within the column
+4. r0  context -- `prod` in `error` bold
+5. r2  pods -- `9 running` in `success`
+6. r3  region -- a muted key span (`secondary`, as every key) and a mono value span, which cells draw like any value
+7. r4  Inline layout -- every pair on one line, `key value`, pairs joined by ` · ` in `border`; it wraps between pairs, never inside one
+```
+
+```text
+── chars ──
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main · ahead 2 · dirty yes
+── style ──
+AAAAAAA....BBBB
+AAAAAAAAA..CCCCCCC
+AAAA.......DDDDDDDDD
+AAAAAA.....CCCCCCCCC
+AAAAAA.CCCC.E.AAAAA.C.E.AAAAA.CCC
+── legend ──
+.  default
+A  fg=secondary -- keys
+B  fg=error bold -- a value span with the error and strong tokens
+C  fg=primary -- values
+D  fg=success -- a value span with the success token
+E  fg=border -- the separator between inline pairs
+```
+
+#### 40 columns, ASCII
+
+The separator `·` is not ASCII; it becomes `|`.
+
+```wireframe 40x5 id=default-ascii-40
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main | ahead 2 | dirty yes
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0-r3 c0-c8  Key column -- `secondary`, as wide as the widest key (`namespace`, 9 cells); keys never wrap
+2. r0-r3 c9-c10  Gap -- two cells, the reference's 14 px column gap
+3. r0-r3 c11-c39  Value column -- `primary`, or the value's span tokens; values wrap within the column
+4. r0  context -- `prod` in `error` bold
+5. r2  pods -- `9 running` in `success`
+6. r3  region -- a muted key span (`secondary`, as every key) and a mono value span, which cells draw like any value
+7. r4  Inline layout -- every pair on one line, `key value`, pairs joined by ` | ` in `border`; it wraps between pairs, never inside one
+```
+
+```text
+── chars ──
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main | ahead 2 | dirty yes
+── style ──
+AAAAAAA....BBBB
+AAAAAAAAA..CCCCCCC
+AAAA.......DDDDDDDDD
+AAAAAA.....CCCCCCCCC
+AAAAAA.CCCC.E.AAAAA.C.E.AAAAA.CCC
+── legend ──
+.  default
+A  fg=secondary -- keys
+B  fg=error bold -- a value span with the error and strong tokens
+C  fg=primary -- values
+D  fg=success -- a value span with the success token
+E  fg=border -- the separator between inline pairs
+```
 
 ## Prior art
 
@@ -403,6 +544,7 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): La
 
 ## Open questions
 
+- **A shared key column.** The reference's `grid` aligns every value to one column after the widest key, with a two-cell gap; the LabeledContent decision of 2026-10-10 keeps each value one column after its own label and leaves an aligned layout for later. This page draws the reference's grid for `kv`, since it is that later aligned layout; the alternative is the unaligned rows with a one-cell gap, which are narrower but no longer line up.
 - Inline rule versus ViewThatFits (key G10). The Mobile state keeps a row inline while the label, the gap, and the widest value word fit, as omp2 Fact's minimum-width test does, so the long Status value wraps beside its label. ViewThatFits compares unwrapped ideal sizes, so it would stack every row whose value has to wrap. The owner picks one: ViewThatFits gains a way to test the minimum width, or LabeledContent stacks whenever its value would wrap, and the Mobile state and the Status sizing rows are redrawn. [ViewThatFits](../primitives/view-that-fits.md#open-questions) tracks the same question. Deferred to plan 032 step 14.1, which builds ViewThatFits before LabeledContent lands in step 16.2; this doc's rule holds until the owner decides.
 
 ## Inspiration

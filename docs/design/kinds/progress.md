@@ -15,13 +15,329 @@ props:
 
 # ProgressView
 
-> The kind is `progress` (`ProgressView`). Its wireframes and tables were drawn for the widget of that name; the props are the reference's (`elements/motion.md#progress`), so both are checked against the reference before this page is `ready`.
+> The kind is `progress` (`ProgressView`). [Kind states](#kind-states) draws the kind from its reference (`elements/motion.md#progress`) and the catalogue's states. The sections after it were drawn for the widget of that name and differ from the reference in the order of the row and in the indeterminate form; the Open questions name the choice.
 
 `ProgressView` shows progress, in one row where it fits. With a `value` it draws a determinate bar, a label, and a current-value label that defaults to the percent. Without a `value` it draws an indeterminate spinner glyph and an optional label. The label is content: when label, bar and percent do not fit one row, the label moves above the bar and wraps (owner decision, 2026-10-18; see Narrow). The app owns every number and string: value, total, label, current-value label, and spinner style come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement at its frame set's interval (key L2; see State model). Gauge is post-1.0 (owner decision, 2026-10-10); its threshold tones and tick markers are not part of this doc.
 
 The determinate and indeterminate forms share one doc because they share a row, a label, and the same width rules. Decisions attributed to "owner decision, omp2 review, 2026-10" are the owner's answers on the reviewed omp2 components.
 
 Standard [Slice 7](../../spec/phase-4/slice-07-catalog-integration.md) controlled-widget rule applies: the app owns the binding; the view derives its presentation.
+
+## Kind states
+
+This section draws the kind as the reference has it, and it wins where the widget sections below disagree (see Open questions). The bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`.
+
+Without a value the bar is indeterminate: a fill 30% of the track wide slides from the left edge to the right and starts again, every 1.3 s, frames derived from the clock like a spinner's. The drawings show the frame at the clock's zero, with the fill at the start of the track. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
+
+| Part  | Unicode | ASCII | Role                         |
+| ----- | ------- | ----- | ---------------------------- |
+| Fill  | `█`     | `#`   | `accent`, or the tone's role |
+| Track | `░`     | `.`   | `border`                     |
+
+Under `NO_COLOR` the fill and the track still differ by glyph, and `accent` turns bold; the other tones lose their hue and draw like the plain fill, so a toned bar says what its tone means in its label (`90%` over a limit, `Failed`), never by colour alone.
+
+The catalogue has two states, `default` and `moving`, which has two further steps.
+
+### Default
+
+Eight bars in a column, one per row: a label of spans, each tone, the indeterminate bar, a bar without a label, and an empty one.
+
+#### 80 columns
+
+```wireframe 80x8 id=default-80
+████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 40% 12 MB
+█████████████████████████████████████████████████████████████████░░░░░░░░░░░ 85%
+█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ neutral
+███████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████████████████████████████████████████░░░░░░░░ 90%
+████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+```
+
+```text
+Callouts (80x8, 0-based):
+1. r0 c0-c69  0.4 -- a label of spans: `40% ` with the strong token, then `12 MB` muted; 28 of 70 cells filled
+2. r1 c0-c75  0.85 -- the `success` tone; 65 of 76 cells filled
+3. r2 c0-c68  No value -- indeterminate: no value, a fill 30% of the track wide at the start of its slide; 21 of 69 cells filled
+4. r3 c0-c71  0.6 -- the `neutral` tone, which fills in the accent as no tone does; 43 of 72 cells filled
+5. r4 c0-c75  0.3 -- the `warning` tone; 23 of 76 cells filled
+6. r5 c0-c75  0.9 -- the `error` tone; 68 of 76 cells filled
+7. r6 c0-c79  0.5 -- the `info` tone and no label: the track takes the whole row; 40 of 80 cells filled
+8. r7 c0-c79  0 -- 0 and no label: an empty track; 0 of 80 cells filled
+```
+
+```text
+── chars ──
+████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 40% 12 MB
+█████████████████████████████████████████████████████████████████░░░░░░░░░░░ 85%
+█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ neutral
+███████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████████████████████████████████████████░░░░░░░░ 90%
+████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.CCCDDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBBBBBBBB.DDD
+AAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDDDDDD
+FFFFFFFFFFFFFFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBBBBBB.DDD
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=border -- track
+C  fg=primary bold -- a label span with the strong token
+D  fg=secondary -- label
+E  fg=success -- fill, success tone
+F  fg=warning -- fill, warning tone
+G  fg=error -- fill, error tone
+H  fg=info -- fill, info tone
+```
+
+#### 40 columns
+
+```wireframe 40x8 id=default-40
+████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
+███████████████████████████████░░░░░ 85%
+█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████░░░░░░░░░░░░░ neutral
+███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████░░░░ 90%
+████████████████████░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r0 c0-c29  0.4 -- a label of spans: `40% ` with the strong token, then `12 MB` muted; 12 of 30 cells filled
+2. r1 c0-c35  0.85 -- the `success` tone; 31 of 36 cells filled
+3. r2 c0-c28  No value -- indeterminate: no value, a fill 30% of the track wide at the start of its slide; 9 of 29 cells filled
+4. r3 c0-c31  0.6 -- the `neutral` tone, which fills in the accent as no tone does; 19 of 32 cells filled
+5. r4 c0-c35  0.3 -- the `warning` tone; 11 of 36 cells filled
+6. r5 c0-c35  0.9 -- the `error` tone; 32 of 36 cells filled
+7. r6 c0-c39  0.5 -- the `info` tone and no label: the track takes the whole row; 20 of 40 cells filled
+8. r7 c0-c39  0 -- 0 and no label: an empty track; 0 of 40 cells filled
+```
+
+```text
+── chars ──
+████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
+███████████████████████████████░░░░░ 85%
+█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████░░░░░░░░░░░░░ neutral
+███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████░░░░ 90%
+████████████████████░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+── style ──
+AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.CCCDDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBB.DDD
+AAAAAAAAABBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.DDDDDDD
+FFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBB.DDD
+HHHHHHHHHHHHHHHHHHHHBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=border -- track
+C  fg=primary bold -- a label span with the strong token
+D  fg=secondary -- label
+E  fg=success -- fill, success tone
+F  fg=warning -- fill, warning tone
+G  fg=error -- fill, error tone
+H  fg=info -- fill, info tone
+```
+
+#### 40 columns, ASCII
+
+```wireframe 40x8 id=default-ascii-40
+############.................. 40% 12 MB
+###############################..... 85%
+#########.................... Preparing…
+###################............. neutral
+###########......................... 30%
+################################.... 90%
+####################....................
+........................................
+```
+
+```text
+Callouts (40x8, 0-based):
+1. every row as in the Unicode drawing, with `#` for the fill and `.` for the track
+```
+
+```text
+── chars ──
+############.................. 40% 12 MB
+###############################..... 85%
+#########.................... Preparing…
+###################............. neutral
+###########......................... 30%
+################################.... 90%
+####################....................
+........................................
+── style ──
+AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.CCCDDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBB.DDD
+AAAAAAAAABBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.DDDDDDD
+FFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBB.DDD
+HHHHHHHHHHHHHHHHHHHHBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=border -- track
+C  fg=primary bold -- a label span with the strong token
+D  fg=secondary -- label
+E  fg=success -- fill, success tone
+F  fg=warning -- fill, warning tone
+G  fg=error -- fill, error tone
+H  fg=info -- fill, info tone
+```
+
+### Moving
+
+One bar labelled `Uploading…` at 0, then at 0.7, then at 1 labelled `Done`.
+
+#### 80 columns
+
+```wireframe 80x1 id=moving-80
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Uploading…
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c0-c68  Bar -- 0: 0 of 69 cells filled in `accent`
+2. r0 c70-c79  Label -- `Uploading…`, `secondary`
+```
+
+```text
+── chars ──
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Uploading…
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBB
+── legend ──
+.  default
+A  fg=border -- track
+B  fg=secondary -- label
+```
+
+```wireframe 80x1 id=moving-step-1-80
+████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░ Uploading…
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c0-c68  Bar -- 0.7: 48 of 69 cells filled in `accent`
+2. r0 c70-c79  Label -- `Uploading…`, `secondary`
+```
+
+```text
+── chars ──
+████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░ Uploading…
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBB.CCCCCCCCCC
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=border -- track
+C  fg=secondary -- label
+```
+
+```wireframe 80x1 id=moving-step-2-80
+███████████████████████████████████████████████████████████████████████████ Done
+```
+
+```text
+Callouts (80x1, 0-based):
+1. r0 c0-c74  Bar -- 1: 75 of 75 cells filled in `accent`
+2. r0 c76-c79  Label -- `Done`, `secondary`
+```
+
+```text
+── chars ──
+███████████████████████████████████████████████████████████████████████████ Done
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=secondary -- label
+```
+
+#### 40 columns
+
+```wireframe 40x1 id=moving-40
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Uploading…
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c0-c28  Bar -- 0: 0 of 29 cells filled in `accent`
+2. r0 c30-c39  Label -- `Uploading…`, `secondary`
+```
+
+```text
+── chars ──
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Uploading…
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBB
+── legend ──
+.  default
+A  fg=border -- track
+B  fg=secondary -- label
+```
+
+```wireframe 40x1 id=moving-step-1-40
+████████████████████░░░░░░░░░ Uploading…
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c0-c28  Bar -- 0.7: 20 of 29 cells filled in `accent`
+2. r0 c30-c39  Label -- `Uploading…`, `secondary`
+```
+
+```text
+── chars ──
+████████████████████░░░░░░░░░ Uploading…
+── style ──
+AAAAAAAAAAAAAAAAAAAABBBBBBBBB.CCCCCCCCCC
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=border -- track
+C  fg=secondary -- label
+```
+
+```wireframe 40x1 id=moving-step-2-40
+███████████████████████████████████ Done
+```
+
+```text
+Callouts (40x1, 0-based):
+1. r0 c0-c34  Bar -- 1: 35 of 35 cells filled in `accent`
+2. r0 c36-c39  Label -- `Done`, `secondary`
+```
+
+```text
+── chars ──
+███████████████████████████████████ Done
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB
+── legend ──
+.  default
+A  fg=accent -- fill, no tone, or the neutral tone
+B  fg=secondary -- label
+```
 
 ## Prior art
 
@@ -528,6 +844,7 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): ev
 
 ## Open questions
 
+- **The kind's row against the widget's.** The kind states above follow the reference: bar first, the label after it in `secondary`, and an indeterminate bar that slides. The widget sections below put the label first in `primary`, a percent after the bar, the label on its own rows above the bar when the row is narrow, and a spinner glyph for the indeterminate form (owner decisions of 2026-10-18 and 2026-10-19). The owner picks one; this page proposes the reference's row for the kind, which keeps the kind's description and its cells the same shape, and retires the widget sections once the kind is `ready`.
 - **Shimmer and elapsed time (key L5).** The omp2 review's owner decision 3 (2026-10-08) reads: "The animation path is in 1.0, so indeterminate `ProgressView`, elapsed time, and shimmer are too." It puts shimmer, omp2's brightness crest sweeping across text ([anim.rs#L252-L262](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262)), and elapsed time, a running count since a start instant, in 1.0 beside the spinner. But [spinners](../tokens.md#spinners) says the spinner is the only animation in the catalog, which is also why Tessera has no reduced-motion setting in 1.0, and no catalog doc defines shimmer or elapsed time. Do shimmer and elapsed time ship in 1.0, and if so, is each a ProgressView style or its own motion view? Blocks `ready`: a second motion view changes the reduced-motion reasoning this doc cites.
 
 ## Inspiration
