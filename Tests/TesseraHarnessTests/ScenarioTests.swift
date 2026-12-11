@@ -64,7 +64,8 @@ struct ScenarioParserTests {
         ),
         terminal: TerminalProfile(
           colors: .ansi16,
-          theme: .light
+          theme: .light,
+          environment: [:]
         ),
         lines: [
           [0]: ScenarioLine(
@@ -96,7 +97,8 @@ struct ScenarioParserTests {
         sizeLine: nil,
         terminal: TerminalProfile(
           colors: .none,
-          theme: nil
+          theme: nil,
+          environment: [:]
         ),
         lines: []
       )

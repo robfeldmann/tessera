@@ -142,9 +142,11 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   /// Builds the application, opens a headless session at `viewport`, and runs `body` against
   /// it once the first frame is drawn.
   ///
-  /// The session renders with the profile's colour level and gets the profile's colours when
-  /// it asks for them. The factory runs once, on the main actor, so every run starts from a
-  /// fresh application. The session closes when `body` returns or throws.
+  /// The session renders with the profile's colour level, sees the profile's environment, and
+  /// gets the profile's colours when it asks for them: with a theme, the host asks once before
+  /// the first frame, so the application's style roles start from the theme's colours. The
+  /// factory runs once, on the main actor, so every run starts from a fresh application. The
+  /// session closes when `body` returns or throws.
   static func run(
     name: String,
     viewport: Viewport,
@@ -168,8 +170,14 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     // actor, so the application's conformance never crosses out of it.
     let scope: @MainActor (TerminalSession) async throws -> Void = { session in
       let log = RecordLog()
+      if profile.theme != nil {
+        try await session.queryActiveCapabilities()
+      }
+      let colorFGBG = profile.environment["COLORFGBG"]
       let driver = Driver(
-        app: app, size: size, session: session
+        app: app, size: size, session: session,
+        colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
+        colorFGBG: colorFGBG
       ) { log.records.append($0) }
       try await driver.start()
       try await body(
@@ -178,7 +186,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     do {
       try await InMemoryTerminalSession(device: device).withApplicationTerminal(
         configuration: configuration,
-        environment: [:]
+        environment: profile.environment
       ) { session in
         session.outputTap = { terminal.feed($0) }
         try await scope(session)

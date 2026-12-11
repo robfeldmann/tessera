@@ -19,6 +19,10 @@ import TesseraTerminalInput
 /// keeps the latest, so a host decides whether to keep every record (a scenario run), write
 /// each to a file (a live session), or drop them.
 ///
+/// Before every step the driver reads the session's colour depth and colour report, and when
+/// either changed it resolves the style roles again and hands them to the graph, so a view
+/// draws in the roles of the terminal at hand from the step the report arrives in.
+///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
 @MainActor
@@ -36,6 +40,9 @@ final class Driver<App: Application> {
   private(set) var lastRecord: TraceRecord?
 
   private let session: TerminalSession
+  private let environment: EnvironmentValues
+  private let colorFGBG: String?
+  private var colorInputs: TerminalColorInputs
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
   private var nodesBefore: [NodeDiagnostics] = []
@@ -49,20 +56,47 @@ final class Driver<App: Application> {
 
   /// Creates a driver whose graph starts at `size` and draws through `session`.
   ///
-  /// - Parameter onRecord: Called with each step's record, on the main actor, before the step
-  ///   returns.
+  /// - Parameters:
+  ///   - colorInputs: The terminal colours the style roles start from; a host reads them
+  ///     with ``colorInputs(of:colorFGBG:)`` so the first frame draws in them.
+  ///   - colorFGBG: The `COLORFGBG` variable the application started with, which names the
+  ///     colour scheme while the terminal has not reported its background.
+  ///   - onRecord: Called with each step's record, on the main actor, before the step
+  ///     returns.
   init(
     app: App,
     size: TerminalSize,
     session: TerminalSession,
     environment: EnvironmentValues = EnvironmentValues(),
+    colorInputs: TerminalColorInputs = TerminalColorInputs(),
+    colorFGBG: String? = nil,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil
   ) {
     self.app = app
     self.size = size
     self.session = session
+    self.environment = environment
+    self.colorInputs = colorInputs
+    self.colorFGBG = colorFGBG
     self.onRecord = onRecord
-    graph = ViewGraph(root: { app.body }, size: size, environment: environment)
+    var rolesEnvironment = environment
+    rolesEnvironment.styleRoles = StyleRoles(colorInputs)
+    graph = ViewGraph(root: { app.body }, size: size, environment: rolesEnvironment)
+  }
+
+  /// The colours `session` knows now: its colour depth and whatever it has learned of the
+  /// terminal's palette.
+  static func colorInputs(
+    of session: TerminalSession, colorFGBG: String?
+  ) async -> TerminalColorInputs {
+    let report = await session.capabilities.colorReport
+    return TerminalColorInputs(
+      depth: await session.effectiveColorCapability,
+      foreground: report.foreground,
+      background: report.background,
+      slots: report.slots,
+      colorFGBG: colorFGBG
+    )
   }
 
   /// Tells the application its starting size and draws the first frame.
@@ -71,6 +105,7 @@ final class Driver<App: Application> {
   /// later event, because an application has no other way to learn the size it starts at.
   func start() async throws {
     let event = InputEvent.resize(size)
+    await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
     await record(TraceEvent(event), drew: true)
@@ -85,6 +120,7 @@ final class Driver<App: Application> {
     if case .resize(let newSize) = event {
       size = newSize
     }
+    await refreshColors()
     let disposition = Step.run(
       app, graph: graph, event: event, isolation: MainActor.shared)
     let drew = graph.needsRender
@@ -106,6 +142,7 @@ final class Driver<App: Application> {
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
+    await refreshColors()
     let disposition = try Step.deliver(
       event, to: identity, graph: graph, isolation: MainActor.shared)
     let drew = graph.needsRender
@@ -121,6 +158,18 @@ final class Driver<App: Application> {
     try await session.draw { frame in
       graph.render(into: frame)
     }
+  }
+
+  /// Resolves the style roles again when the session's colour depth or report changed.
+  private func refreshColors() async {
+    let inputs = await Self.colorInputs(of: session, colorFGBG: colorFGBG)
+    guard inputs != colorInputs else {
+      return
+    }
+    colorInputs = inputs
+    var environment = environment
+    environment.styleRoles = StyleRoles(inputs)
+    graph.setEnvironment(environment)
   }
 
   /// Records the step that has just finished: its statistics are the pass's, since the graph

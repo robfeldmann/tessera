@@ -84,8 +84,16 @@ package struct TerminalProfile: Equatable, Sendable {
   /// The colour scheme the harness reports to colour queries, or `nil` for unknown colours.
   package var theme: TerminalTheme?
 
-  package init(colors: TerminalColors = .none, theme: TerminalTheme? = nil) {
+  /// The environment variables the session starts with, such as `NO_COLOR`. None by default.
+  package var environment: [String: String]
+
+  package init(
+    colors: TerminalColors = .none,
+    theme: TerminalTheme? = nil,
+    environment: [String: String] = [:]
+  ) {
     self.colors = colors
     self.theme = theme
+    self.environment = environment
   }
 }
