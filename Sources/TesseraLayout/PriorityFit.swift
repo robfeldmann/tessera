@@ -104,7 +104,8 @@ package enum PriorityFit {
     let weight = _saturatingSum(growing.map { items[$0].growth })
     var remainder = spare
     for index in growing {
-      let share = _saturatingMultiplyDivide(spare, items[index].growth, weight)
+      let share = min(
+        _saturatingMultiplyDivide(spare, items[index].growth, weight), remainder)
       widths[index] = items[index].width + share
       remainder -= share
     }
@@ -133,12 +134,14 @@ package enum PriorityFit {
 /// Each child reads its priority from ``View/layoutPriority(_:)``. While the children's
 /// ideal widths and the spacing between them exceed the proposed width, the child with
 /// the lowest priority is dropped whole and given a zero frame; the last child standing
-/// stays and is proposed what is left. On a tie the child farthest from its edge drops
-/// first. Children before the first ``Spacer`` belong to the leading edge and the rest
-/// to the trailing edge, and the two edges take turns from the outside in, the trailing
-/// one going first on an exact tie. The width left over goes to the children that grow:
-/// a ``Spacer``, which takes no spacing and never drops, and a child marked
-/// ``View/flex(_:)`` with ``FlexConstraint/fill(_:)``, by its weight.
+/// stays and is proposed what is left, and a child that cannot narrow is clipped. On a
+/// tie the child nearest the middle drops first: children before the first ``Spacer``
+/// belong to the leading edge and the rest to the trailing edge, each edge drops its
+/// child farthest from that edge, and the two edges take turns from the middle out, the
+/// trailing one first on an exact tie. Children sit on the row's top edge. The width left
+/// over goes to the children that grow: a ``Spacer``, which takes no spacing and never
+/// drops, and a child marked ``View/flex(_:)`` with ``FlexConstraint/fill(_:)``, by its
+/// weight. The row reads no other ``FlexConstraint``.
 package struct PriorityRow<Content: View>: View, _LayoutView {
   package typealias Body = Never
 

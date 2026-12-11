@@ -103,6 +103,12 @@ private let fitCases = [
     widths: [3, 3, nil], total: 6
   ),
   FitCase(
+    testDescription: "saturated growth weights share no more than is left",
+    items: [item(1, rank: 0, growth: .max), item(1, rank: 2, growth: .max)],
+    spacing: 0, available: 10,
+    widths: [9, 1], total: 10
+  ),
+  FitCase(
     testDescription: "no items take no width",
     items: [], spacing: 1, available: 5,
     widths: [], total: 0
@@ -321,6 +327,62 @@ func `priority row reports its kept width, or the whole proposal when a child gr
     } == TerminalSize(columns: 20, rows: 1)
   )
   #expect(size(20) { PriorityRow {} } == TerminalSize(columns: 0, rows: 0))
+}
+
+/// A bar `rows` tall that takes any width it is proposed.
+private struct Tall: LeafView, Equatable {
+  let ideal: Int
+  let rows: Int
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? ideal, rows: rows)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {}
+}
+
+@MainActor
+private func measured<Row: View>(_ width: Int, @ViewBuilder _ row: @escaping () -> Row)
+  -> [TerminalSize?]
+{
+  let graph = ViewGraph(root: row, size: TerminalSize(columns: width, rows: 4))
+  graph.layoutIfNeeded()
+  return graph.diagnostics.nodes
+    .filter { $0.viewType.hasPrefix("TesseraLayout.PriorityRow<") }
+    .map(\.measuredSize)
+}
+
+@Test
+@MainActor
+func `a dropped child adds nothing to the row's height`() {
+  let rows = measured(6) {
+    PriorityRow(spacing: 1) {
+      Bar("A", 3).layoutPriority(1)
+      Tall(ideal: 3, rows: 2)
+    }
+  }
+  #expect(rows == [TerminalSize(columns: 3, rows: 1)])
+}
+
+@Test
+@MainActor
+func `priority row reads only fill constraints and sizes other children at their ideal`()
+{
+  let drawing = table("AB", widths: 9...9) {
+    PriorityRow(spacing: 1) {
+      Bar("A", 2).flex(.length(5))
+      Bar("B", 2).flex(.max(1))
+    }
+  }
+  #expect(drawing == "9: AA BB")
 }
 
 // MARK: The status bar

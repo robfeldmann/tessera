@@ -11,13 +11,12 @@ The rule has two parts. The solver fits a list of items (width, priority, tie ra
 
 ## Prior art
 
-- The research page [one page on two surfaces](../../research/spike-one-page-two-surfaces.md) has the rule in two layouts: a `StatusLayout` that drops a key legend's lowest-priority segments, and a `TableLayout` that drops a table's lowest-priority columns. Both skip the children they drop. Copy the rule once for both; reject skipping a child without zeroing its frame, which leaves its descendants at their measured frames.
 - omp2 Status ([status.rs#L48-L70](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/status.rs#L48-L70)) returns no layout when its segment groups do not fit, and its caller drops trailing segments whole. Copy dropping whole; reject dropping by position, which loses the most important segment when it is last.
 - Apple SwiftUI `ViewThatFits` and `layoutPriority(_:)`. Tessera's [Linear stacks](stacks.md) and [Flex](flex.md) use `.layoutPriority(_:)` to decide who is offered space first; the priority row reuses the same modifier to decide who drops first, and adds no priority API of its own. [ViewThatFits](view-that-fits.md) chooses among whole arrangements; the priority row thins one arrangement.
 
 ## Anatomy
 
-A key legend of seven segments and a quit segment after a `Spacer`, with spacing 2. At 80 columns two segments of priority 1 drop; the spacer takes the cells left over and pushes quit to the trailing edge:
+A key legend of seven segments and a quit segment after a `Spacer`, with spacing 2. At 80 columns two segments of priority 1 drop; the spacer takes the cells left over and pushes quit to the trailing edge. Every child sits on the row's top edge:
 
 ```wireframe 80x1
  tab  views   up+down  select   p  promote   l  logs   r  refresh        q  quit
@@ -51,23 +50,23 @@ Callouts (40x1, 0-based):
 ## Variants
 
 - **Spacing:** the cells between two kept children, default 0. A `Spacer` takes no spacing on either side.
-- **Growth:** a `Spacer` grows with weight 1 and never drops. A child marked `.flex(.fill(weight))` grows by its weight and drops by its priority like any other.
+- **Growth:** a `Spacer` grows with weight 1 and never drops. A child marked `.flex(.fill(weight))` grows by its weight and drops by its priority like any other. A share never exceeds the width still left, whatever the weights. The row reads no other `.flex` constraint: a child marked `.length`, `.min`, `.max`, `.percentage`, or `.ratio` is sized at its ideal width and does not grow.
 
 ## Sizing
 
 Three bars with ideal widths 4, 3, and 2 and priorities 2, 0, and 1, spacing 1. A bar takes any width it is proposed.
 
-| Proposal  | Result | Rule                                                                                            |
-| --------- | ------ | ----------------------------------------------------------------------------------------------- |
-| nil x nil | 11x1   | a nil width drops nothing: the ideal widths and the spacing between them                        |
-| 11x1      | 11x1   | a tight fit keeps every child                                                                   |
-| 10x1      | 7x1    | the priority 0 child drops whole; the rest keep their ideal widths, 4 + 1 + 2                   |
-| 3x1       | 3x1    | under the minimum, the last child standing is proposed what is left                             |
-| 0x1       | 0x1    | at zero width the last child standing is proposed zero                                          |
-| 20x1      | 11x1   | over the maximum, with nothing that grows, the row reports its kept width                       |
-| 20x1      | 20x1   | over the maximum with a `Spacer` or a fill child, the growing children take the width left over |
+| Proposal  | Result | Rule                                                                                                |
+| --------- | ------ | --------------------------------------------------------------------------------------------------- |
+| nil x nil | 11x1   | a nil width drops nothing: the ideal widths and the spacing between them                            |
+| 11x1      | 11x1   | a tight fit keeps every child                                                                       |
+| 10x1      | 7x1    | the priority 0 child drops whole; the rest keep their ideal widths, 4 + 1 + 2                       |
+| 3x1       | 3x1    | under the minimum, the last child standing is proposed what is left and clipped if it cannot narrow |
+| 0x1       | 0x1    | at zero width the last child standing is proposed zero                                              |
+| 20x1      | 11x1   | over the maximum, with nothing that grows, the row reports its kept width                           |
+| 20x1      | 20x1   | over the maximum with a `Spacer` or a fill child, the growing children take the width left over     |
 
-The height is the tallest kept child's height at the proposed height. A dropped child takes no width and no spacing.
+The height is the tallest kept child's height at the proposed height; a dropped child adds nothing to it, and takes no width and no spacing. The last child standing is proposed what is left, not shrunk: a child that cannot narrow, such as `Text`, keeps its own width and the row clips it to the width the row reports.
 
 ## Environment
 
@@ -81,8 +80,10 @@ The row publishes the horizontal stack axis to its children, as `HStack` does, s
 - `priority row gives the width left over to the child that grows` (sizing: 20x1 with a fill child)
 - `priority row reports its kept width, or the whole proposal when a child grows` (sizing: 20x1, both rows)
 - `the key legend status bar keeps its highest priority segments at 80 and 40 columns` (anatomy: both wireframes)
+- `a dropped child adds nothing to the row's height` (sizing: the height rule)
+- `priority row reads only fill constraints and sizes other children at their ideal` (variants: growth)
 
-Ties are broken by place. Children before the first `Spacer` form the leading group and the rest the trailing group; within each group the child farthest from its own edge drops first, and the two groups take turns from the outside in, the trailing group first on an exact tie. A dropped child is given a zero frame, as every child a layout does not place is: it has zero size at the row's origin, draws nothing, and its descendants have zero frames too.
+Ties are broken by place. Children before the first `Spacer` form the leading group and the rest the trailing group; within each group the child farthest from its own edge drops first, and the two groups take turns from the middle out, the trailing group first on an exact tie, so the child nearest the middle of the row drops first. A dropped child is given a zero frame, as every child a layout does not place is: it has zero size at the row's origin, draws nothing, and its descendants have zero frames too.
 
 ## Degradation
 
