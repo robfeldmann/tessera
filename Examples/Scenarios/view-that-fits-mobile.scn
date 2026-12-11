@@ -1,0 +1,20 @@
+# At 40 columns the header is a column of facts and the progress line takes its second
+# wording, 20 cells. In the transfer row, 11 + 1 + 35 cells do not fit in 40: at equal
+# priority the stack leaves the right one too little for its long wording, so it shortens.
+app view-that-fits
+size mobile
+
+expect text 2 "Region Frankfurt"
+expect node type=ViewThatFits nth=0 frame 0,2,16x3
+expect text 6 "Deploying: 3 of 5 up"
+expect text 8 "Downloading weights"
+check no-dirty-after-pass siblings-disjoint requirements-aggregate
+shot mobile
+
+# A higher layout priority on the right one gives it the width it asks for first, so it
+# keeps its long wording and the left one shortens instead: 2 + 1 + 35 = 38 cells.
+type "p"
+expect text 10 "priority 1"
+expect text 8 "DL model weights for the release build"
+check no-dirty-after-pass siblings-disjoint requirements-aggregate
+shot priority
