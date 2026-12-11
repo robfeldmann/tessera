@@ -598,6 +598,7 @@ package.targets.append(contentsOf: [
     name: "TesseraTerminalSnapshotSupportTests",
     dependencies: [
       TesseraTerminal,
+      TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,

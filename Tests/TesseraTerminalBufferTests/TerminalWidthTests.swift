@@ -63,18 +63,14 @@ func `a variation selector picks the presentation of a symbol that has both`() {
 }
 
 @Test
-func `a symbol of the two blocks is two cells exactly when it has emoji presentation`() {
-  var wide = 0
-  for value in UInt32(0x2600)...0x27BF {
-    guard let scalar = Unicode.Scalar(value),
-      scalar.properties.generalCategory != .unassigned
-    else {
-      continue
-    }
-    let expected = scalar.properties.isEmojiPresentation ? 2 : 1
-    #expect(
-      terminalCellWidth(of: String(scalar)) == expected, "U+\(String(value, radix: 16))")
-    wide += expected - 1
+func `symbols with wide East Asian Width stay two cells without emoji presentation`() {
+  for wide in ["☰", "☱", "☷", "⚊", "⚋", "⚌", "⚍", "⚎", "⚏"] {
+    #expect(terminalCellWidth(of: wide) == 2, "\(wide) is drawn in two cells")
+    #expect(terminalCellWidth(of: wide + "\u{FE0E}") == 2, "\(wide) with VS15 stays two")
+    #expect(terminalCellWidth(of: wide + "\u{FE0F}") == 2, "\(wide) with VS16 stays two")
   }
-  #expect(wide == 46)
+  // The neighbours of the two runs are text-presentation symbols and measure one cell.
+  for narrow in ["☯", "☸", "⚉", "⚐", "☮"] {
+    #expect(terminalCellWidth(of: narrow) == 1, "\(narrow) is drawn in one cell")
+  }
 }

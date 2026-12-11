@@ -4,6 +4,7 @@ import TesseraTerminalTestSupport
 import Testing
 
 @testable import TesseraTerminal
+@testable import TesseraTerminalBuffer
 @testable import TesseraTerminalIO
 @testable import TesseraTerminalSnapshotSupport
 
@@ -54,6 +55,40 @@ func `a multi-code-point grapheme takes two cells and leaves the next one in pla
   #expect(terminal.cell(row: 0, column: 0).character == Character(grapheme))
   #expect(terminal.cell(row: 0, column: 2).character == "x")
   #expect(terminal.cursor() == TerminalPosition(column: 3, row: 0))
+}
+
+@Test(
+  .disabled(
+    if: VirtualTerminal.isGhosttyUnavailable,
+    "Ghostty virtual terminal support is unavailable in this build."
+  )
+)
+func
+  `the width of a symbol in the symbol blocks is the width Ghostty advances the cursor by`()
+{
+  let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 8, rows: 1)
+  var mismatches: [String] = []
+  let blocks = [0x2600...0x27BF, 0x2B50...0x2B59]
+  for value in blocks.joined() {
+    guard let scalar = Unicode.Scalar(UInt32(value)),
+      scalar.properties.generalCategory != .unassigned
+    else {
+      continue
+    }
+    for selector in ["", "\u{FE0E}", "\u{FE0F}"] {
+      let grapheme = String(scalar) + selector
+      terminal.feed("\r" + grapheme)
+      let advanced = terminal.cursor().column
+      terminal.feed("\r\u{1B}[2K")
+      let ours = terminalCellWidth(of: grapheme)
+      if advanced != ours {
+        mismatches.append(
+          "U+\(String(value, radix: 16)) \(selector.isEmpty ? "bare" : selector.debugDescription): ghostty \(advanced), ours \(ours)"
+        )
+      }
+    }
+  }
+  #expect(mismatches.isEmpty, "\(mismatches)")
 }
 
 @Test(

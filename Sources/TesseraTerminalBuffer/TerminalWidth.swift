@@ -43,9 +43,13 @@ private func isHalfwidthKatakanaSoundMark(_ grapheme: String) -> Bool {
 /// cell for a symbol with text presentation (`✓`, `✗`, `★`) and two for one with emoji
 /// presentation (`✅`, `⚡`). Emoji presentation is the Unicode property `Emoji_Presentation`;
 /// `U+FE0F` after a symbol that has an emoji form selects it, and `U+FE0E` selects the text form.
+/// A symbol whose East Asian Width is wide (the trigrams, monograms, and digrams) is two cells
+/// whatever follows it, so the table answers for those.
 private func symbolWidth(of grapheme: String) -> Int? {
   var scalars = grapheme.unicodeScalars.makeIterator()
-  guard let symbol = scalars.next(), isTextDefaultSymbolBlock(symbol) else {
+  guard let symbol = scalars.next(), isTextDefaultSymbolBlock(symbol),
+    !isWideSymbol(symbol)
+  else {
     return nil
   }
   switch scalars.next()?.value {
@@ -65,4 +69,10 @@ private func symbolWidth(of grapheme: String) -> Int? {
 
 private func isTextDefaultSymbolBlock(_ scalar: Unicode.Scalar) -> Bool {
   (0x2600...0x27BF).contains(scalar.value) || (0x2B50...0x2B59).contains(scalar.value)
+}
+
+/// The symbols of the blocks that have East Asian Width wide without emoji presentation: the
+/// eight trigrams and the six monogram and digram symbols.
+private func isWideSymbol(_ scalar: Unicode.Scalar) -> Bool {
+  (0x2630...0x2637).contains(scalar.value) || (0x268A...0x268F).contains(scalar.value)
 }
