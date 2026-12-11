@@ -40,7 +40,7 @@ private struct Repository {
 
   func report(pages: [String] = [], scenarios: String? = nil) -> Conformance {
     Conformance.report(
-      pages: pages.isEmpty ? [page] : pages, pins: root.path,
+      pages: pages.isEmpty ? [page] : pages, pins: [root.path],
       scenarios: scenarios.map { root.appendingPathComponent($0).path },
       knownApps: ["verdict"])
   }
@@ -179,5 +179,52 @@ struct ConformanceTests {
     #expect(report.pages.first?.pinned == ["1"])
     #expect(report.unreadable.isEmpty)
     #expect(repository.report().unreadable.count == 1)
+  }
+
+  @Test
+  func `a call counts as a pin only when it is code`() throws {
+    let repository = try Repository()
+    let comment = call("one")
+    try repository.write(
+      "Tests/Text.swift",
+      [
+        "/* \(comment) */",
+        "/* outer /* nested */ \(comment) */",
+        "let text = \"\"\"",
+        "  try \(comment)",
+        "  \"\"\"",
+        "let single = \"try \(call("1"))\"",
+        "let raw = #\"try \(call("1"))\"#",
+      ].joined(separator: "\n"))
+    #expect(repository.report().pages.first?.pinned.isEmpty == true)
+
+    try repository.write(
+      "Tests/Code.swift",
+      [
+        "let url = \"http://example.com\"; try \(call("one"))",
+        "/* a comment */ try \(call("1"))",
+        "let interpolated = \"\\(1 + 2)\"; try \(call("one"))",
+      ].joined(separator: "\n"))
+    let pages = repository.report().pages
+    #expect(pages.first?.pinned.sorted() == ["1", "one"])
+    let file = "\(repository.root.path)/Tests/Code.swift"
+    #expect(pages.first?.fences.first?.pinnedBy == ["\(file):1", "\(file):3"])
+    #expect(pages.first?.fences.last?.pinnedBy == ["\(file):2"])
+  }
+
+  @Test
+  func `pins repeat over several directories and count a file once`() throws {
+    let repository = try Repository()
+    try repository.write("Tests/A.swift", "try \(call("one"))\n")
+    try repository.write("Examples/Tests/B.swift", "try \(call("1"))\n")
+
+    let roots = ["Tests", "Examples/Tests", "Tests"].map {
+      repository.root.appendingPathComponent($0).path
+    }
+    let report = Conformance.report(
+      pages: [repository.page], pins: roots, knownApps: ["verdict"])
+
+    #expect(report.pages.first?.pinned.sorted() == ["1", "one"])
+    #expect(report.pages.first?.fences.first?.pinnedBy.count == 1)
   }
 }

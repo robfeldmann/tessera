@@ -122,11 +122,11 @@ package struct Conformance: Encodable, Equatable, Sendable {
   }
 
   /// The conformance of the pages under `roots` (`.md` files, or directories of them), pinned
-  /// by the `.swift` files under `pins` and the `.scn` files under `scenarios`, or under
-  /// `pins` when `scenarios` is `nil`. A scenario parses with `knownApps` as the apps it may
+  /// by the `.swift` files under each of `pins` and the `.scn` files under `scenarios`, or
+  /// under `pins` when `scenarios` is `nil`. A scenario parses with `knownApps` as the apps it may
   /// name.
   package static func report(
-    pages roots: [String], pins pinRoot: String, scenarios: String? = nil,
+    pages roots: [String], pins pinRoots: [String], scenarios: String? = nil,
     knownApps: [String]
   ) -> Self {
     let pages = roots.flatMap(files(under:)).filter { $0.hasSuffix(".md") }
@@ -143,10 +143,16 @@ package struct Conformance: Encodable, Equatable, Sendable {
     }
     var unreadable: [Unreadable] = []
     var pins: [Pin] = []
-    for file in files(under: pinRoot) where scenarios == nil || file.hasSuffix(".swift") {
-      pins += Self.pins(in: file, knownApps: knownApps, unreadable: &unreadable)
+    var pinFiles: [String] = []
+    for file in pinRoots.flatMap(files(under:))
+    where scenarios == nil || file.hasSuffix(".swift") {
+      pinFiles.append(file)
     }
     for file in scenarios.map(files(under:)) ?? [] where file.hasSuffix(".scn") {
+      pinFiles.append(file)
+    }
+    var seenFiles: Set<String> = []
+    for file in pinFiles where seenFiles.insert(canonical(file)).inserted {
       pins += Self.pins(in: file, knownApps: knownApps, unreadable: &unreadable)
     }
     var dangling: [Dangling] = []
@@ -249,26 +255,10 @@ package struct Conformance: Encodable, Equatable, Sendable {
     guard file.hasSuffix(".swift") else {
       return []
     }
-    var pins: [Pin] = []
-    for (offset, line) in text.split(separator: "\n", omittingEmptySubsequences: false)
-      .enumerated()
-    {
-      guard let call = line.range(of: "Wireframe.fence("),
-        line.range(of: "//").map({ $0.lowerBound > call.lowerBound }) ?? true
-      else {
-        continue
-      }
-      let quoted = line[call.upperBound...].split(
-        separator: "\"", omittingEmptySubsequences: false)
-      // `"page", "fence"` splits into: before, page, separator, fence, rest.
-      if quoted.count >= 4 {
-        let page = String(quoted[1])
-        pins.append(
-          Pin(
-            file: file, line: offset + 1, page: page, fence: String(quoted[3]),
-            resolvedPage: resolve(page: page, pinFile: file)))
-      }
+    return FenceCallScanner.calls(in: text).map { call in
+      Pin(
+        file: file, line: call.line, page: call.page, fence: call.fence,
+        resolvedPage: resolve(page: call.page, pinFile: file))
     }
-    return pins
   }
 }
