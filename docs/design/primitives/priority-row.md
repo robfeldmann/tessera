@@ -66,7 +66,7 @@ Three bars with ideal widths 4, 3, and 2 and priorities 2, 0, and 1, spacing 1. 
 | 20x1      | 11x1   | over the maximum, with nothing that grows, the row reports its kept width                           |
 | 20x1      | 20x1   | over the maximum with a `Spacer` or a fill child, the growing children take the width left over     |
 
-The height is the tallest kept child's height at the proposed height; a dropped child adds nothing to it, and takes no width and no spacing. The last child standing is proposed what is left, not shrunk. `Text` narrows to it: in a one-row height it ends its row in the truncation mark, and with no height it wraps onto more rows, which makes the row taller. A modifier that is not a layout, such as `.layoutPriority`, proposes the `Text` under it no height, so that `Text` wraps even in a one-row row. A child that cannot narrow keeps its own width, and the row clips it to the width the row reports.
+The height is the tallest kept child's height at the proposed height; a dropped child adds nothing to it, and takes no width and no spacing. The last child standing is proposed what is left, not shrunk. `Text` narrows to it: in a one-row height it ends its row in the truncation mark, and with no height it wraps onto more rows, which makes the row taller. A modifier such as `.layoutPriority` passes its whole proposal on to the `Text` under it, so a prioritized `Text` ends in the truncation mark in a one-row row too. A child that cannot narrow keeps its own width, and the row clips it to the width the row reports.
 
 ## Environment
 
