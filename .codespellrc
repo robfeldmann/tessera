@@ -1,8 +1,9 @@
 [codespell]
 skip = .git,.build,.venv,node_modules,Packages,Sources/**/*.docc/Resources,Examples/KindGoldens
-# `ans` and `warnin` are quoted clipped-header artifacts in plan 032 (docs/plans/); `thi`
-# and `deployin` are words Text's wrap tables break at a row's end.
-ignore-words-list = inout,ratatui,iterm,theses,ans,warnin,thi,deployin
+# `ans` and `warnin` are quoted clipped-header artifacts in plan 032 (docs/plans/).
+ignore-words-list = inout,ratatui,iterm,theses,ans,warnin
+# Text's wrap tables break words at a row's end; each row is `|cells|  |style codes|`.
+ignore-regex = \|[^|\n]*\|  \|[^|\n]*\|
 # Wireframes and styled grids cut words on purpose (`warnin`, `tha…`) and use letter runs
 # as style codes; the legend that follows a styled grid is still checked.
 ignore-multiline-regex = ```wireframe.*?```|── chars ──.*?── legend ──

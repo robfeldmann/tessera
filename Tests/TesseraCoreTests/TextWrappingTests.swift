@@ -254,7 +254,7 @@ struct TextWrappingTests {
               |fé|  |..|
        3 3x4  |rés|  |...|
               |umé|  |...|
-              |calf|  |...|
+              |caf|  |...|
               |é··|  |...|
        4 4x3  |résu|  |....|
               |mé··|  |....|
@@ -310,7 +310,7 @@ struct TextWrappingTests {
               |un|  |..|
               |do|  |II|
        3 3x7  |run|  |...|
-              |just|  |BBB|
+              |jus|  |BBB|
               |t··|  |B..|
               |war|  |BBB|
               |m··|  |B..|

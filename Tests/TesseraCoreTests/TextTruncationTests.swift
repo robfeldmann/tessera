@@ -237,7 +237,7 @@ struct TextTruncationTests {
               |ase…|  |....|
        5 5x2  |relea|  |.....|
               |se…··|  |.....|
-       6 6x2  |release|  |......|
+       6 6x2  |releas|  |......|
               |e…····|  |......|
        7 7x2  |release|  |.......|
               |notes…·|  |.......|
