@@ -126,7 +126,9 @@ extension View {
 
 `.background(Color)` is the style wrapper's region fill and inherited background attribute; it fills before descendants render. It is distinct from view-builder [background](background.md), which is the primary-child-sized layering primitive. The style wrapper has no hit-testing behavior; any later decorative view layer must explicitly set `.allowsHitTesting(false)`, with routing deferred to [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
 
-On a `Text`, the attribute modifiers return `Text` and set the attributes of styled runs; `.background(_:)` has no `Text` overload, so it stays the region fill ([Text styled runs](text.md#styled-runs)). `.link(URL)` is the Spec's OSC 8 attribute ([Decoration](../../spec/phase-4/slice-03-styling-and-decoration.md#decoration); key I7) and merges like any other attribute.
+On a `Text`, the attribute modifiers are the `View` ones: they return `some View` and set the style the text inherits. `Text` overloads that return `Text` and set the attributes of styled runs do not exist yet; when they arrive, `.background(_:)` gets no `Text` overload, so it stays the region fill ([Text styled runs](text.md#styled-runs)). `.link(URL)`, the Spec's OSC 8 attribute ([Decoration](../../spec/phase-4/slice-03-styling-and-decoration.md#decoration); key I7), does not exist yet either; it will merge like any other attribute.
+
+A `Text`'s own style merges over the inherited one by the same rule, and a buffer `Style` cannot tell an unset field from one set to its default. So a span's `.default` colour, its `.none` underline, and an attribute it leaves off all inherit: `Text("ok", style: roles[.primary])` inside `.foreground(.ansi(.red))` draws red, and a span cannot turn off an attribute an ancestor turned on. A view that needs the default forces it with a modifier on the text, `.foreground(.default)`, `.underline(false)` or `.bold(false)`, which writes the environment the text inherits.
 
 ## Sizing
 
