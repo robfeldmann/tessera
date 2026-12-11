@@ -9,14 +9,15 @@ struct ConformCommand: HarnessCommand {
       Reads the design pages under each path (a .md file, or a directory of them) and lists \
       every wireframe fence as pinned or held. A fence is pinned when a scenario has \
       `expect wireframe PAGE FENCE`, or a Swift source calls `Wireframe.fence("PAGE", \
-      "FENCE")` in code (a call in a comment pins nothing), under a pin directory; PAGE \
-      is the page's path from the repository root, FENCE its `id` or its position, and a \
-      page is matched by the file the path resolves to. A fence nothing pins is held. A \
-      page whose `status` is `implemented` may hold none: the command exits 1 when one \
-      does, when a pin names a fence its page does not have, and when a scenario under the \
-      pin directory does not parse. Pins are searched for under the current directory \
-      unless --pins names one. --scenarios names the directory of the scenarios the runner \
-      runs; the .scn files under it count, and those under the pin directory do not.
+      "FENCE")` in code (a call in a comment or a string literal pins nothing), under a \
+      pin directory; PAGE is the page's path from the repository root, FENCE its `id` or \
+      its position, and a page is matched by the file the path resolves to. A fence \
+      nothing pins is held. A page whose `status` is `implemented` may hold none: the \
+      command exits 1 when one does, when a pin names a fence its page does not have, \
+      and when a scenario under a pin directory does not parse. Pins are searched for \
+      under the current directory unless --pins names directories, and it may repeat. \
+      --scenarios names the directory of the scenarios the runner runs; the .scn files \
+      under it count, and those under the pin directories do not.
 
       The JSON form is {"command": "conform", "dangling": [{"file", "fence", "line", \
       "page"}], "exitCode", "pages": [PAGE...], "unreadable": [{"file", "line", \
@@ -26,16 +27,16 @@ struct ConformCommand: HarnessCommand {
       Fields are added, never removed or renamed.
       """)
 
-  static let singleValueOptions = ["--pins", "--scenarios"]
+  static let singleValueOptions = ["--scenarios"]
 
   @OptionGroup var output: OutputOptions
 
   @Option(
     name: .customLong("pins"),
     help: ArgumentHelp(
-      "The directory searched for the .swift files, and the .scn files unless --scenarios names a corpus, that pin fences.",
+      "A directory searched for the .swift files, and the .scn files unless --scenarios names a corpus, that pin fences.",
       valueName: "dir"))
-  var pins = "."
+  var pins = ["."]
 
   @Option(
     name: .customLong("scenarios"),
@@ -50,7 +51,7 @@ struct ConformCommand: HarnessCommand {
   var paths: [String]
 
   func validate() throws {
-    guard !(paths + [pins] + (scenarios.map { [$0] } ?? [])).contains(where: \.isEmpty)
+    guard !(paths + pins + (scenarios.map { [$0] } ?? [])).contains(where: \.isEmpty)
     else {
       throw ValidationError("an empty argument is not a path")
     }
@@ -58,7 +59,7 @@ struct ConformCommand: HarnessCommand {
 
   @MainActor
   func execute(in context: HarnessCLI.Context) async -> CommandOutput {
-    if let missing = (paths + [pins] + (scenarios.map { [$0] } ?? [])).first(where: {
+    if let missing = (paths + pins + (scenarios.map { [$0] } ?? [])).first(where: {
       !FileManager.default.fileExists(atPath: $0)
     }) {
       return HarnessCLI.usage(

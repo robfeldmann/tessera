@@ -490,9 +490,8 @@ struct HarnessCLITests {
     let arguments = try #require(entry["arguments"] as? [[String: Any]])
     let options = arguments.filter { $0["kind"] as? String == "option" }
 
-    // An array option would repeat, and its usage would say so.
-    #expect(options.allSatisfy { $0["isRepeating"] as? Bool == false })
-    let spelled = options.compactMap {
+    // An option that repeats says so in its usage, and needs no guard against a second one.
+    let spelled = options.filter { $0["isRepeating"] as? Bool == false }.compactMap {
       ($0["preferredName"] as? [String: Any])?["name"] as? String
     }.map { "--\($0)" }
     expectNoDifference(Set(spelled), Set(command.singleValueOptions))

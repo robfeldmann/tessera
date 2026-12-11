@@ -5,4 +5,4 @@ cd "$MISE_PROJECT_ROOT"
 source scripts/dev-tessera.sh
 # Pins are the `expect wireframe` steps of scenarios and the `Wireframe.fence` calls of tests.
 tessera conform docs/design/kinds docs/design/primitives \
-  --pins Tests --scenarios Examples/Scenarios --pretty
+  --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios --pretty
