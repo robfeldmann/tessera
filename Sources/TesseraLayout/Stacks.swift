@@ -98,7 +98,8 @@ private struct _LinearStackLayout: Equatable, Layout {
     // below its own: each child's floor is its ideal, and a child that takes no more than
     // that when offered the whole surplus is rigid, so only spacers and children that fill
     // share the surplus. When they overflow, each child's floor is its minimum, and the
-    // tiers squeeze the children by flexibility.
+    // tiers squeeze the children by flexibility, offering spacers and children that fill
+    // what they are offered last, so labels keep every cell there is first.
     let naturals = subviews.indices.map { index in
       subviews[index]._isSpacer
         ? minimums[index].main : max(ideals[index].main, minimums[index].main)
@@ -142,15 +143,30 @@ private struct _LinearStackLayout: Equatable, Layout {
         }
       }
 
-      // Least flexible first, ties in child order.
-      flexible.sort { ($0.flexibility, $0.index) < ($1.flexibility, $1.index) }
+      // On overflow, spacers and children that take more than their ideal when offered
+      // the whole room come last; otherwise least flexible first; ties in child order.
+      let room = max(proposedMain - spacingTotal, 0)
+      let last = flexible.map { child in
+        guard surplus < 0, flexible.count > 1 else {
+          return false
+        }
+        return subviews[child.index]._isSpacer
+          || measuredMain(of: child.index, offered: room) > ideals[child.index].main
+      }
+      let order = flexible.indices.sorted {
+        (last[$0] ? 1 : 0, flexible[$0].flexibility, flexible[$0].index)
+          < (last[$1] ? 1 : 0, flexible[$1].flexibility, flexible[$1].index)
+      }
       var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
-      var flexibleLeft = flexible.count
+      var firstLeft = last.count { $0 == false }
+      var lastLeft = flexible.count - firstLeft
       var filled: [Int] = []
-      for (index, _) in flexible {
+      for position in order {
+        let index = flexible[position].index
         unmeasuredFloor -= floors[index]
         // An offer leaves the tier's unmeasured children their floors.
-        let share = (max(space, 0) + flexibleLeft - 1) / flexibleLeft
+        let left = firstLeft > 0 ? firstLeft : lastLeft
+        let share = (max(space, 0) + left - 1) / left
         let offer = max(min(share, space - unmeasuredFloor), 0)
         allocations[index] = allocation(of: index, offered: offer)
         if allocations[index] >= offer {
@@ -158,7 +174,11 @@ private struct _LinearStackLayout: Equatable, Layout {
         }
         space -= allocations[index]
         remaining -= allocations[index]
-        flexibleLeft -= 1
+        if firstLeft > 0 {
+          firstLeft -= 1
+        } else {
+          lastLeft -= 1
+        }
       }
 
       // What a child left unused goes again to the children that took their whole offer.

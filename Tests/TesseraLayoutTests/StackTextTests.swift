@@ -63,7 +63,7 @@ func `labels around a spacer keep their words when the row is exactly wide enoug
 
 @Test
 @MainActor
-func `labels too wide for the row share it and wrap`() {
+func `labels too wide for the row share it before the spacer takes any`() {
   let rows = drawn(columns: 14) {
     HStack(alignment: .top, spacing: 1) {
       Text("Save")
@@ -73,7 +73,46 @@ func `labels too wide for the row share it and wrap`() {
       Text("Help")
     }
   }
-  #expect(rows == ["Sa Op Qu    He", "ve en it    lp"])
+  #expect(rows == ["Sav Ope Qu  He", "e   n   it  lp"])  // codespell:ignore sav
+}
+
+@Test
+@MainActor
+func `a spacer in a row one column short of its labels gets no cells`() {
+  let rows = drawn(columns: 7) {
+    HStack(alignment: .top, spacing: 0) {
+      Text("Status")
+      Spacer()
+      Text("ok")
+    }
+  }
+  #expect(rows == ["Statuok", "s      "])
+}
+
+@Test
+@MainActor
+func `a spacer in an overflowing row gets exactly its minimum length`() {
+  let rows = drawn(columns: 9) {
+    HStack(alignment: .top, spacing: 0) {
+      Text("Status")
+      Spacer(minLength: 2)
+      Text("ok")
+    }
+  }
+  #expect(rows == ["Statu  ok", "s        "])  // codespell:ignore statu
+}
+
+@Test
+@MainActor
+func `a label beside a bar that fills keeps its words when the row is one column short`()
+{
+  let rows = drawn(columns: 12) {
+    HStack(alignment: .top, spacing: 1) {
+      Text("Downloading")
+      Bar()
+    }
+  }
+  #expect(rows == ["Downloading ", "            "])
 }
 
 @Test
