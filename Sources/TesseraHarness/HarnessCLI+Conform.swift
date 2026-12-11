@@ -9,29 +9,40 @@ struct ConformCommand: HarnessCommand {
       Reads the design pages under each path (a .md file, or a directory of them) and lists \
       every wireframe fence as pinned or held. A fence is pinned when a scenario has \
       `expect wireframe PAGE FENCE`, or a Swift source calls `Wireframe.fence("PAGE", \
-      "FENCE")`, under the pin directory; PAGE is the page's path as the command was given \
-      it, FENCE its `id` or its position. A fence nothing pins is held. A page whose \
-      `status` is `implemented` may hold none: the command exits 1 when one does, and when \
-      a pin names a fence its page does not have. Pins are searched for under the current \
-      directory unless --pins names one.
+      "FENCE")` in code (a call in a comment pins nothing), under a pin directory; PAGE \
+      is the page's path from the repository root, FENCE its `id` or its position, and a \
+      page is matched by the file the path resolves to. A fence nothing pins is held. A \
+      page whose `status` is `implemented` may hold none: the command exits 1 when one \
+      does, when a pin names a fence its page does not have, and when a scenario under the \
+      pin directory does not parse. Pins are searched for under the current directory \
+      unless --pins names one. --scenarios names the directory of the scenarios the runner \
+      runs; the .scn files under it count, and those under the pin directory do not.
 
       The JSON form is {"command": "conform", "dangling": [{"file", "fence", "line", \
-      "page"}], "exitCode", "pages": [PAGE...]}, a PAGE being {"fences": [{"columns", \
-      "id", "index", "line", "pinnedBy": ["FILE:LINE"...], "rows"}], "held": [ID...], \
-      "path", "pinned": [ID...], "status"}. Only pages with wireframe fences are listed. \
+      "page"}], "exitCode", "pages": [PAGE...], "unreadable": [{"file", "line", \
+      "message"}]}, a PAGE being {"fences": [{"columns", "id" (null without one), "index", \
+      "line", "pinnedBy": ["FILE:LINE"...], "rows"}], "held": [ID...], "path", "pinned": \
+      [ID...], "status" (null without one)}. Only pages with wireframe fences are listed. \
       Fields are added, never removed or renamed.
       """)
 
-  static let singleValueOptions = ["--pins"]
+  static let singleValueOptions = ["--pins", "--scenarios"]
 
   @OptionGroup var output: OutputOptions
 
   @Option(
     name: .customLong("pins"),
     help: ArgumentHelp(
-      "The directory searched for the .scn and .swift files that pin fences.",
+      "The directory searched for the .swift files, and the .scn files unless --scenarios names a corpus, that pin fences.",
       valueName: "dir"))
   var pins = "."
+
+  @Option(
+    name: .customLong("scenarios"),
+    help: ArgumentHelp(
+      "The directory whose .scn files pin fences instead of those under the pin directory.",
+      valueName: "dir"))
+  var scenarios: String?
 
   @Argument(
     help: ArgumentHelp("A design page, or a directory of them.", valueName: "path"),
@@ -39,21 +50,29 @@ struct ConformCommand: HarnessCommand {
   var paths: [String]
 
   func validate() throws {
-    guard !(paths + [pins]).contains(where: \.isEmpty) else {
+    guard !(paths + [pins] + (scenarios.map { [$0] } ?? [])).contains(where: \.isEmpty)
+    else {
       throw ValidationError("an empty argument is not a path")
     }
   }
 
   @MainActor
   func execute(in context: HarnessCLI.Context) async -> CommandOutput {
-    if let missing = (paths + [pins]).first(where: {
+    if let missing = (paths + [pins] + (scenarios.map { [$0] } ?? [])).first(where: {
       !FileManager.default.fileExists(atPath: $0)
     }) {
       return HarnessCLI.usage(
         "`\(missing)` is not a file or a directory", command: "conform",
         json: context.asJSON)
     }
-    let report = Conformance.report(pages: paths, pinRoots: [pins])
+    let apps: [String]
+    do {
+      apps = try context.registry.names()
+    } catch {
+      return HarnessCLI.registryFailure(error, command: "conform", json: context.asJSON)
+    }
+    let report = Conformance.report(
+      pages: paths, pins: pins, scenarios: scenarios, knownApps: apps)
     return CommandOutput(
       exitCode: report.exitCode,
       stdout: context.asJSON ? HarnessCLI.encode(report) + "\n" : report.text)
