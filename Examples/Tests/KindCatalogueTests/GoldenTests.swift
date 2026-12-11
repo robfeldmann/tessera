@@ -42,6 +42,9 @@ struct GoldenTests {
   }
 
   /// The size `state` is drawn at, `width` columns wide.
+  ///
+  /// The height is measured on the default profile, not the profile of the shot: a glyph
+  /// family changes which characters are drawn and never how many cells they take.
   static func size(of state: KindState, width: Int) throws -> TerminalSize {
     if let rows = state.rows {
       return TerminalSize(columns: width, rows: rows)
@@ -68,6 +71,8 @@ struct GoldenTests {
       try await registry.withHeadlessHost(
         name, at: .custom(size), terminal: shot.profile
       ) { host in
+        let problems = GoldenMatrix.problems(of: host.screen, in: shot)
+        #expect(problems.isEmpty, "\(name) at \(shot.name): \(problems)")
         let outcome = store.check(shot: shot.name, screen: host.screen)
         switch outcome {
         case .matches, .recorded:

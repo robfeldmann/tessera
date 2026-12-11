@@ -64,7 +64,7 @@ struct GoldenFileTests {
       files.map { String($0.dropFirst("row/probe/".count)) },
       [
         "40.txt", "80.txt", "40-ascii.txt", "80-ascii.txt", "40-derived.txt",
-        "80-derived.txt", "40-monochrome.txt", "80-monochrome.txt",
+        "80-derived.txt",
       ])
   }
 
@@ -76,18 +76,69 @@ struct GoldenFileTests {
   }
 
   @Test
+  func `a stand in kind is drawn in each colour tier and glyph family`() {
+    let state = KindState("card", "probe") { Text("x") }
+    let files = GoldenMatrix.files(of: state, cells: "stand-in", widths: [40])
+      .filter { !$0.hasSuffix(".grid.txt") }
+    expectNoDifference(
+      files,
+      ["card/probe/40.txt", "card/probe/40-ascii.txt", "card/probe/40-derived.txt"])
+  }
+
+  @Test
+  func `a kind no page names keeps the plain widths alone`() {
+    let state = KindState("card", "probe") { Text("x") }
+    let files = GoldenMatrix.files(of: state, cells: nil, widths: [40])
+    expectNoDifference(files, ["card/probe/40.txt", "card/probe/40.grid.txt"])
+  }
+
+  @Test
   func `a drawn kind with one cell missing is reported`() {
     let state = KindState("row", "probe") { Text("x") }
     let expected = GoldenMatrix.expectedFiles(
       of: [state], cells: { _ in "drawn" }, widths: [40])
     var present = expected
-    present.remove("row/probe/40-monochrome.grid.txt")
+    present.remove("row/probe/40-derived.grid.txt")
     present.remove("row/probe/40-ascii.txt")
     expectNoDifference(
       GoldenMatrix.missing(expected: expected, present: present),
       [
         "`KindGoldens/row/probe/40-ascii.txt` is missing from the matrix",
-        "`KindGoldens/row/probe/40-monochrome.grid.txt` is missing from the matrix",
+        "`KindGoldens/row/probe/40-derived.grid.txt` is missing from the matrix",
       ])
+  }
+
+  @Test
+  func `an ascii cell is checked for characters above the tilde`() {
+    let rows = ["+- card -+", "┌╌ card ╌┐", "x…"]
+    expectNoDifference(
+      GoldenMatrix.problems(
+        textRows: rows, styles: [], in: GoldenShot(width: 40, axis: .ascii)),
+      [
+        "row 1 of an ascii cell holds a character above `~`: ┌╌ card ╌┐",
+        "row 2 of an ascii cell holds a character above `~`: x…",
+      ])
+    expectNoDifference(
+      GoldenMatrix.problems(
+        textRows: rows, styles: [], in: GoldenShot(width: 40, axis: nil)),
+      [])
+  }
+
+  @Test
+  func `a cell other than the colour tier is checked for colour`() {
+    let styles = ["bold", "fg=#ff0000", "bold bg=#00ff00"]
+    for axis in [nil, GoldenAxis.ascii] {
+      expectNoDifference(
+        GoldenMatrix.problems(
+          textRows: [], styles: styles, in: GoldenShot(width: 40, axis: axis)),
+        [
+          "a cell with no colour is styled `fg=#ff0000`",
+          "a cell with no colour is styled `bold bg=#00ff00`",
+        ])
+    }
+    expectNoDifference(
+      GoldenMatrix.problems(
+        textRows: [], styles: styles, in: GoldenShot(width: 40, axis: .derived)),
+      [])
   }
 }
