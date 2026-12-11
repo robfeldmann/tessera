@@ -10,11 +10,13 @@ import TesseraTerminalSnapshotSupport
 ///
 /// The terminal reports a fixed foreground, background, and set of slots, and every role is
 /// overridden with a distinct 24-bit colour: a foreground role as the colour of its text, a
-/// fill role as a background. The colours of two roles differ by at least 40 in some channel,
-/// so the tinted fills derived from them (`faint(R)`) stay distinct from each other after the
-/// blend. The grid of a probed screen spells a colour as the role that owns it, which is the
+/// fill role as a background. The colours are all light enough that `on(R)`, the label colour
+/// of a solid fill, is the terminal's background, which the probe spells `contrast`, and every
+/// two roles differ in some channel, so the tinted fills derived from them (`faint(R)`) differ
+/// too. The grid of a probed screen spells a colour as the role that owns it, which is the
 /// spelling the catalog's styled grids use, and a scenario asserts `fg=focus` instead of an
-/// RGB value.
+/// RGB value. Text in the terminal's default foreground is `fg=primary`, the role that is the
+/// default foreground in every tier (see ``CellStyleSpec``).
 package struct ProbePalette: Equatable, Sendable {
   /// The default foreground the terminal reports.
   static let foreground = TerminalTheme.RGB(0xF4, 0xF4, 0xF4)
@@ -78,7 +80,7 @@ package struct ProbePalette: Equatable, Sendable {
   /// The colour `role` is drawn in.
   static func color(of role: StyleRole) -> TerminalTheme.RGB {
     let index = StyleRole.allCases.firstIndex(of: role) ?? 0
-    let levels: [UInt8] = [0x40, 0x68, 0x90, 0xB8, 0xE0]
+    let levels: [UInt8] = [0x98, 0xB0, 0xC8, 0xE0, 0xF8]
     return TerminalTheme.RGB(
       levels[index % 5], levels[(index / 5) % 5], levels[(index / 25) % 5])
   }
@@ -162,7 +164,11 @@ extension StyleRole {
   var isFill: Bool {
     switch self {
     case .disabledFill, .hover, .selectionFill, .selectionInactive, .surface: true
-    default: false
+    case .accent, .border, .destructive, .disabled, .disabledLabel, .error, .focus,
+      .info, .pending, .primary, .secondary, .success, .syntaxComment,
+      .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain,
+      .syntaxPunctuation, .syntaxString, .syntaxType, .user, .warning:
+      false
     }
   }
 }

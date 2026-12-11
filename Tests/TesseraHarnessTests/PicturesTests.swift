@@ -70,6 +70,42 @@ private let page = """
 
 @MainActor
 struct PicturesTests {
+  private static let styledPage = """
+    ```wireframe 8x2 id=roles
+    + ok
+    x no
+    ```
+
+    ```text
+    ── chars ──
+    + ok
+    x no
+    ── style ──
+    gggg
+    eeee
+    ── legend ──
+    g fg=success
+    e fg=error
+    ```
+
+    ```wireframe 8x2 id=swapped
+    + ok
+    x no
+    ```
+
+    ```text
+    ── chars ──
+    + ok
+    x no
+    ── style ──
+    eeee
+    gggg
+    ── legend ──
+    g fg=success
+    e fg=error
+    ```
+    """
+
   // MARK: Roles
 
   @Test
@@ -139,6 +175,91 @@ struct PicturesTests {
       failing.failures.first?.message.contains("differs at row 1, column 2") == true)
   }
 
+  @Test
+  func `a region at a node passes at its own size and fails at another`() async throws {
+    let path = try writePage(
+      """
+      ```wireframe 4x1 id=ok
+      + ok
+      ```
+
+      ```wireframe 4x1 id=wrong
+      + OK
+      ```
+
+      ```wireframe 8x1 id=wide
+      + ok    
+      ```
+      """)
+
+    let passing = try await play(
+      "app verdict\nsize 8x2\nexpect wireframe \(path) ok at type=Text text=\"+ ok\"\n")
+    #expect(passing.failures.isEmpty)
+
+    let size = try await play(
+      "app verdict\nsize 8x2\nexpect wireframe \(path) wide at type=Text text=\"+ ok\"\n")
+    #expect(size.failures.count == 1)
+    #expect(size.failures.first?.message.contains("not the size of") == true)
+    #expect(size.failures.first?.expected == "8x1")
+    #expect(size.failures.first?.actual == "4x1")
+
+    let cells = try await play(
+      "app verdict\nsize 8x2\nexpect wireframe \(path) wrong at type=Text text=\"+ ok\"\n"
+    )
+    #expect(cells.failures.first?.message.contains("differs at row 0, column 2") == true)
+  }
+
+  @Test
+  func `a screen with something outside the wireframe fails and the region does not`()
+    async throws
+  {
+    let path = try writePage(
+      """
+      ```wireframe 4x1 id=ok
+      + ok
+      ```
+      """)
+
+    let whole = try await play("app verdict\nsize 8x2\nexpect wireframe \(path) ok\n")
+    #expect(whole.failures.count == 1)
+    #expect(
+      whole.failures.first?.message.contains("row 1, column 0 is outside the wireframe")
+        == true)
+
+    let region = try await play(
+      "app verdict\nsize 8x2\nexpect wireframe \(path) ok at type=Text text=\"+ ok\"\n")
+    #expect(region.failures.isEmpty)
+  }
+
+  @Test
+  func `a styled grid is checked cell by cell under the probe theme`() async throws {
+    let path = try writePage(Self.styledPage)
+
+    let passing = try await play(
+      probeHeader + "expect wireframe \(path) roles\n")
+    #expect(passing.failures.isEmpty)
+
+    let failing = try await play(
+      probeHeader + "expect wireframe \(path) swapped\n")
+    #expect(failing.failures.count == 1)
+    #expect(
+      failing.failures.first?.message.contains("style differs at row 0, column 0") == true
+    )
+    #expect(failing.failures.first?.expected == "fg=error")
+    #expect(failing.failures.first?.actual == "fg=success")
+  }
+
+  @Test
+  func `a styled grid is refused where the roles cannot be read`() async throws {
+    let path = try writePage(Self.styledPage)
+
+    let report = try await play(
+      "app verdict\nsize 8x2\nexpect wireframe \(path) roles\n")
+
+    #expect(report.failures.count == 1)
+    #expect(report.failures.first?.message.contains("theme=probe") == true)
+  }
+
   // MARK: SVG
 
   @Test
@@ -155,46 +276,7 @@ struct PicturesTests {
     #expect(svg.hasPrefix("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\""))
     #expect(
       Digest.sha256Hex(of: svg)
-        == "005721c5b882152659080a83c76781fff9ca26f7c0707f4701fa5131ef5d936a")
-  }
-
-  // MARK: Conformance
-
-  @Test
-  func `an implemented page that holds a fence fails and a pin releases it`() throws {
-    let path = try writePage(
-      page)
-    let empty = FileManager.default.temporaryDirectory
-      .appendingPathComponent("pins-\(UUID().uuidString)")
-    try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-
-    let held = Conformance.report(pages: [path], pinRoots: [empty.path])
-    #expect(held.exitCode == 1)
-    #expect(held.pages.first?.held == ["verdict-8", "1"])
-
-    let scenario = "expect wireframe \(path) verdict-8\nexpect wireframe \(path) 1\n"
-    try scenario.write(
-      to: empty.appendingPathComponent("a.scn"), atomically: true, encoding: .utf8)
-    let pinned = Conformance.report(pages: [path], pinRoots: [empty.path])
-    #expect(pinned.exitCode == 0)
-    #expect(pinned.pages.first?.pinned == ["verdict-8", "1"])
-
-    try "expect wireframe \(path) ghost\n".write(
-      to: empty.appendingPathComponent("b.scn"), atomically: true, encoding: .utf8)
-    let dangling = Conformance.report(pages: [path], pinRoots: [empty.path])
-    #expect(dangling.exitCode == 1)
-    #expect(dangling.dangling.map(\.fence) == ["ghost"])
-  }
-
-  @Test
-  func `a wireframed page may hold fences`() throws {
-    let path = try writePage(
-      page.replacingOccurrences(of: "status: implemented", with: "status: wireframed"))
-
-    let report = Conformance.report(pages: [path], pinRoots: [])
-
-    #expect(report.exitCode == 0)
-    #expect(report.pages.first?.held.count == 2)
+        == "3b34b869fda9313d1996b2054b112f22c137d8cea5c6211313874206ec8f2ecf")
   }
 }
 

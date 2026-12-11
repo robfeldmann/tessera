@@ -49,11 +49,31 @@ enum CellStyleSpec {
     if words == ["default"] {
       return actual.isEmpty ? nil : "the cell is styled `\(style)`, not the default"
     }
-    let missing = words.filter { !actual.contains($0) && $0 != "default" }
+    let missing = words.filter { $0 != "default" && !holds($0, in: actual) }
     guard !missing.isEmpty else {
       return nil
     }
     return "the cell is `\(style.isEmpty ? "default" : style)`, missing "
       + missing.map { "`\($0)`" }.joined(separator: ", ")
+  }
+
+  /// Whether `word` holds for a cell whose words are `actual`.
+  ///
+  /// A foreground in the terminal's default colour is the role `primary`, which is the default
+  /// foreground in every tier, so `fg=primary` and `fg=default` hold for a cell with no
+  /// foreground word, and `bg=default` for a cell with no background word.
+  static func holds(_ word: String, in actual: Set<String>) -> Bool {
+    switch word {
+    case "fg=primary": actual.contains(word) || !actual.contains { $0.hasPrefix("fg=") }
+    case "fg=default": !actual.contains { $0.hasPrefix("fg=") }
+    case "bg=default": !actual.contains { $0.hasPrefix("bg=") }
+    default: actual.contains(word)
+    }
+  }
+
+  /// `words` with the default foreground spelled as no word, for comparing a legend's words
+  /// with a cell's.
+  static func canonical(_ words: Set<String>) -> Set<String> {
+    words.subtracting(["fg=primary", "fg=default", "bg=default"])
   }
 }

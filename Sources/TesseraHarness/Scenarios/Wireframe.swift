@@ -284,7 +284,7 @@ package struct Wireframe: Equatable, Sendable {
           let gotWords = Set(
             ScreenGrid.style(of: cell.cell, palette: screen.palette)
               .split(separator: " ").map(String.init))
-          if wantedWords != gotWords {
+          if CellStyleSpec.canonical(wantedWords) != CellStyleSpec.canonical(gotWords) {
             return Difference(
               row: offset, column: index,
               message: "style differs at row \(offset), column \(index)",
