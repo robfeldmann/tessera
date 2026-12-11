@@ -4,6 +4,7 @@
 #USAGE arg "[size]" help="desktop, mobile, mobileScreen, or WxH; desktop when omitted"
 #USAGE complete "name" run=#""$(git rev-parse --show-toplevel)/scripts/dev-app-names.sh""#
 #USAGE complete "size" run=#"printf '%s\n' desktop mobile mobileScreen"#
+#USAGE flag "--svg <file>" help="Also write the screen as an SVG picture to this file"
 #USAGE flag "--json" help="Print one JSON object even on a terminal"
 #USAGE flag "--pretty" help="Print the text form even when output is not a terminal"
 set -euo pipefail

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Write the kind gallery: wireframe, current drawing, and previous drawing of each state, to .build/tessera/gallery/index.html"
+#USAGE arg "[kind]" help="Kind slugs, such as row; every kind with recorded drawings when omitted" var=#true
+#USAGE flag "--out <dir>" help="The directory to write index.html to" default=".build/tessera/gallery"
+#USAGE flag "--base <rev>" help="The revision of the previous drawings; the merge base with main when omitted"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 scripts/gallery.py "$@"
