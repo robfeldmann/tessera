@@ -281,8 +281,12 @@ package struct StyleRoles: Equatable, Sendable {
   }
 
   /// Overrides `accent` with `color`, which moves `selectionFill` and the accent's composites
-  /// with it.
+  /// with it. A session that draws no colour keeps the monochrome accent, since a tint is a
+  /// colour and its bold is the accent's only cue there.
   package mutating func tint(_ color: Color) {
+    guard inputs.tier != .monochrome else {
+      return
+    }
     override(.accent, with: Style(foreground: color))
   }
 
@@ -321,10 +325,11 @@ private struct Resolver {
     }
   }
 
-  /// `faint(accent)` behind the label in `derived`, except at 256 colours, where the
-  /// quantised tint would land on the inactive selection's grey; reverse video otherwise.
+  /// `faint(accent)` behind the label when the accent resolves `derived`, except at 256
+  /// colours, where the quantised tint would land on the inactive selection's grey; reverse
+  /// video otherwise.
   func selectionFill(accent: StyleRoles.Resolved) -> StyleRoles.Resolved {
-    if inputs.tier == .derived, inputs.depth != .indexed256, let color = accent.rgb,
+    if accent.tier == .derived, inputs.depth != .indexed256, let color = accent.rgb,
       let background = inputs.background
     {
       let fill = background.mixed(with: color, percent: 16)

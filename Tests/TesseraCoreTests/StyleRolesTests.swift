@@ -299,10 +299,218 @@ struct StyleRolesTests {
     #expect(roles[.accent].foreground == .ansi(.green))
     #expect(roles[.selectionFill] != fill)
   }
+
+  @Test
+  func `a tint in a session that draws no colour keeps the accent bold`() {
+    var roles = StyleRoles(TerminalColorInputs(depth: .noColor))
+    roles.tint(.ansi(.magenta))
+
+    #expect(roles[.accent] == Style(attributes: .bold))
+    #expect(roles[.selectionFill] == Style(attributes: .reverse))
+  }
+
+  @Test
+  func `an accent that falls to its slots takes the reverse selection fill with it`() {
+    // Slot 6 is unanswered, as a partial report from tmux leaves it.
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor,
+        foreground: rgb(0xD8, 0xD4, 0xCD),
+        background: rgb(0x11, 0x26, 0x2D),
+        slots: [14: rgb(0xA6, 0xE1, 0xE2)]
+      ))
+
+    #expect(roles.resolution(of: .accent).tier == .slots)
+    #expect(roles.resolution(of: .selectionFill).tier == .slots)
+    #expect(roles[.selectionFill] == Style(attributes: .reverse))
+  }
+
+  @Test
+  func `the selection fill at 256 colours is reverse video`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .indexed256,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E),
+        slots: xtermSlots
+      ))
+
+    #expect(roles.resolution(of: .accent).tier == .derived)
+    #expect(roles[.selectionFill] == Style(attributes: .reverse))
+  }
+
+  @Test
+  func `a syntax hue below 3 to 1 at 16 colours draws plain`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .ansi16,
+        foreground: rgb(0x00, 0x00, 0x00),
+        background: rgb(0xFF, 0xFF, 0xFF),
+        slots: xtermSlots
+      ))
+    let syntax = StyleRole.allCases.filter { "\($0)".hasPrefix("syntax") }
+    let lines = syntax.map { role in
+      "\(role)".padding(toLength: 18, withPad: " ", startingAt: 0)
+        + describe(roles[role])
+    }
+
+    #expect(roles.scheme == .light)
+    assertInlineSnapshot(of: lines.joined(separator: "\n"), as: .lines) {
+      """
+      syntaxComment     dim italic
+      syntaxConstant    fg=magenta
+      syntaxFunction    fg=blue
+      syntaxKeyword     plain
+      syntaxPlain       plain
+      syntaxPunctuation dim
+      syntaxString      plain
+      syntaxType        plain
+      """
+    }
+  }
+
+  @Test
+  func `a pair of equal contrast takes the scheme's slot`() {
+    var slots = xtermSlots
+    slots[6] = slots[14]
+    let dark = StyleRoles(
+      TerminalColorInputs(
+        depth: .ansi16, foreground: rgb(0xFF, 0xFF, 0xFF),
+        background: rgb(0x00, 0x00, 0x00), slots: slots))
+    let light = StyleRoles(
+      TerminalColorInputs(
+        depth: .ansi16, foreground: rgb(0x00, 0x00, 0x00),
+        background: rgb(0xFF, 0xFF, 0xFF), slots: slots))
+
+    #expect(dark[.accent].foreground == .ansi(.brightCyan))
+    #expect(light[.accent].foreground == .ansi(.cyan))
+  }
+
+  @Test
+  func `a measured pair takes the slot with more contrast whatever the scheme`() {
+    // On a dark background whose bright cyan is darker than its cyan, the cyan wins.
+    var slots = xtermSlots
+    slots[14] = rgb(0x00, 0x30, 0x30)
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .ansi16, foreground: rgb(0xFF, 0xFF, 0xFF),
+        background: rgb(0x00, 0x00, 0x00), slots: slots))
+
+    #expect(roles.scheme == .dark)
+    #expect(roles[.accent].foreground == .ansi(.cyan))
+  }
+
+  @Test
+  func `solid and faint fills follow the role's tier`() {
+    let cases: [(String, TerminalColorInputs)] = [
+      (
+        "derived dark",
+        TerminalColorInputs(
+          depth: .truecolor, foreground: rgb(0xD4, 0xD4, 0xD4),
+          background: rgb(0x1E, 0x1E, 0x1E), slots: xtermSlots)
+      ),
+      ("slots dark", TerminalColorInputs(depth: .ansi16)),
+      ("slots light", TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15")),
+      ("monochrome", TerminalColorInputs(depth: .noColor)),
+    ]
+    let sections = cases.map { name, inputs in
+      let roles = StyleRoles(inputs)
+      let lines = [StyleRole.accent, .error, .secondary, .focus, .primary].map { role in
+        "  " + "\(role)".padding(toLength: 10, withPad: " ", startingAt: 0) + "solid "
+          + describe(roles.solid(role)).padding(toLength: 30, withPad: " ", startingAt: 0)
+          + "faint " + describe(roles.faint(role))
+      }
+      return ([name] + lines).joined(separator: "\n")
+    }
+
+    assertInlineSnapshot(of: sections.joined(separator: "\n"), as: .lines) {
+      """
+      derived dark
+        accent    solid fg=#1e1e1e bg=brightCyan bold faint fg=brightCyan bg=#194242
+        error     solid fg=#1e1e1e bg=#ff8080 bold    faint fg=#ff8080 bg=#422e2e
+        secondary solid fg=#1e1e1e bg=#8b8b8b bold    faint fg=#8b8b8b bg=#2f2f2f
+        focus     solid bold reverse                  faint bg=#3b3b3b bold
+        primary   solid bold reverse                  faint bg=#3b3b3b
+      slots dark
+        accent    solid fg=brightCyan bold reverse    faint fg=brightCyan bg=brightBlack
+        error     solid fg=brightRed bold reverse     faint fg=brightRed bg=brightBlack
+        secondary solid bg=brightBlack bold           faint bg=brightBlack dim
+        focus     solid bold reverse                  faint bg=brightBlack bold
+        primary   solid bold reverse                  faint bg=brightBlack
+      slots light
+        accent    solid fg=cyan bold reverse          faint fg=cyan
+        error     solid fg=red bold reverse           faint fg=red
+        secondary solid bold reverse                  faint dim
+        focus     solid bold reverse                  faint bold
+        primary   solid bold reverse                  faint plain
+      monochrome
+        accent    solid bold reverse                  faint reverse
+        error     solid bold reverse                  faint reverse
+        secondary solid bold reverse                  faint reverse
+        focus     solid bold reverse                  faint reverse
+        primary   solid bold reverse                  faint reverse
+      """
+    }
+  }
 }
 
 @Suite
 struct StyleModifierTests {
+  @Test
+  func `a tint reaches the accent its content reads`() {
+    let size = TerminalSize(columns: 2, rows: 1)
+    let graph = ViewGraph(
+      root: {
+        EnvironmentReader { environment in
+          Text("ab", style: environment.styleRoles[.accent])
+        }
+        .tint(.ansi(.green))
+      },
+      size: size
+    )
+    let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
+
+    assertInlineSnapshot(of: buffer, as: .bufferState) {
+      """
+      a{fg=ansi(TesseraTerminalANSI.ANSIColor.green)} b{fg=ansi(TesseraTerminalANSI.ANSIColor.green)}
+      """
+    }
+  }
+
+  @Test
+  func
+    `a text's own default colour and plain style inherit until a modifier forces them`()
+  {
+    let size = TerminalSize(columns: 2, rows: 1)
+    let plain = Style(foreground: .default, attributes: [], underlineStyle: .none)
+    let inherits = ViewGraph(
+      root: { Text("ab", style: plain).foreground(.ansi(.red)).underline().bold() },
+      size: size
+    )
+    let forced = ViewGraph(
+      root: {
+        Text("ab", style: plain).foreground(.default).underline(false).bold(false)
+          .foreground(.ansi(.red)).underline().bold()
+      },
+      size: size
+    )
+
+    assertInlineSnapshot(
+      of: withTestFrame(size: size) { inherits.render(into: $0) }.buffer, as: .bufferState
+    ) {
+      """
+      a{fg=ansi(TesseraTerminalANSI.ANSIColor.red),bold,underline=single} b{fg=ansi(TesseraTerminalANSI.ANSIColor.red),bold,underline=single}
+      """
+    }
+    assertInlineSnapshot(
+      of: withTestFrame(size: size) { forced.render(into: $0) }.buffer, as: .bufferState
+    ) {
+      """
+      a b
+      """
+    }
+  }
+
   @Test
   func `text inherits the style its ancestors set and its own style wins`() {
     let size = TerminalSize(columns: 2, rows: 1)
