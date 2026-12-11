@@ -2,13 +2,13 @@
 Tokens page. Pages are built on every request, so edits to the catalog show on reload.
 
 Each wireframe fence of a catalog doc is one entry with three slots: the catalog wireframe,
-and the `Current` and `Previous` renders of the real widget. The slots read
+and the `Current` and `Previous` drawings of the real widget. The slots read
 `.build/tessera/<slug>/<key>-current.svg` and `<key>-previous.svg`, where `<slug>` is the
-doc's file name without `.md` and `<key>` is the fence's `id=NAME` when its header has one
-and its 0-based position among the doc's `wireframe` fences otherwise (`catalog.Wireframe.key`);
-a missing file shows "not built yet". This layout is a provisional guess pending plan 033
-Phase C, which decides where `tessera` writes its renders; the gallery only displays what
-it finds and never judges it.
+doc's slug and `<key>` is the fence's `id=NAME` when its header has one and its 0-based
+position among the doc's `wireframe` fences otherwise (`catalog.Wireframe.key`);
+`mise run dev:gallery` writes them from the kind goldens (`renders.py`). A wireframe with no
+recorded drawing shows "no drawing recorded"; the gallery only displays what it finds and
+never judges it.
 
 A styled grid whose fence opens with `text standalone` illustrates no wireframe, so it has no
 render slots: it is drawn from its own `chars` rows as a standalone entry after the doc's
@@ -129,8 +129,9 @@ def index_page(theme: Theme) -> str:
         f"<p>{len(docs)} catalog components and {total} wireframes, read from the "
         "<code>wireframe</code> fences of <code>docs/design/kinds</code>, "
         "<code>docs/design/primitives</code> and <code>docs/design/widgets</code>. Each "
-        "wireframe sits beside empty Current and Previous slots for the renders "
-        "<code>tessera</code> will write to <code>.build/tessera/</code>.</p>",
+        "wireframe sits beside its Current and Previous drawings, which "
+        "<code>mise run dev:gallery</code> writes to <code>.build/tessera/</code> from "
+        "the kind goldens.</p>",
         theme_picker(theme),
     ]
     for folder, title in catalog.GROUPS:
@@ -158,7 +159,7 @@ def slot_html(slug: str, key: str, kind: str, caption: str) -> str:
     name = f"{key}-{kind}.svg"
     path = render_path(slug, name)
     if path is None:
-        body = '<p class="placeholder">not built yet</p>'
+        body = '<p class="placeholder">no drawing recorded</p>'
     else:
         version = path.stat().st_mtime_ns
         body = (
