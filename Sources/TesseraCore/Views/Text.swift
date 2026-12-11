@@ -99,10 +99,11 @@ public struct Text: Equatable, LeafView {
     environment: EnvironmentValues
   ) {
     var row = 0
+    let inherited = environment.defaultStyle
 
     guard let limit = environment.lineLimit else {
       forEachLine { glyphs, _, _ in
-        draw(glyphs[...], column: 0, row: row, in: &region)
+        draw(glyphs[...], column: 0, row: row, inheriting: inherited, in: &region)
         row += 1
         return true
       }
@@ -119,18 +120,20 @@ public struct Text: Equatable, LeafView {
         mode: mode,
         marksHiddenLines: row == limit - 1 && hidesContent(after: rest)
       )
-      draw(glyphs[..<cut.leading], column: 0, row: row, in: &region)
+      draw(
+        glyphs[..<cut.leading], column: 0, row: row, inheriting: inherited, in: &region)
       draw(
         glyphs[(glyphs.count - cut.trailing)...],
         column: cut.trailingColumn,
         row: row,
+        inheriting: inherited,
         in: &region
       )
       if let markColumn = cut.markColumn {
         region.write(
           Self.truncationMark,
           at: TerminalPosition(column: markColumn, row: row),
-          style: markStyle
+          style: inherited.merging(markStyle)
         )
       }
       row += 1
@@ -139,7 +142,7 @@ public struct Text: Equatable, LeafView {
   }
 
   /// Writes `glyphs` from `column`, one write per stretch of the source that the glyphs cover
-  /// without a gap and that one span holds.
+  /// without a gap and that one span holds, each in its span's style over `inherited`.
   ///
   /// A stretch ends where a character the buffer does not store was skipped, so the buffer
   /// segments each write as the source was segmented and never joins graphemes that the
@@ -148,6 +151,7 @@ public struct Text: Equatable, LeafView {
     _ glyphs: ArraySlice<Glyph>,
     column: Int,
     row: Int,
+    inheriting inherited: Style,
     in region: inout RenderRegion
   ) {
     var column = column
@@ -166,7 +170,7 @@ public struct Text: Equatable, LeafView {
         String(
           content[glyphs[start].range.lowerBound..<glyphs[end - 1].range.upperBound]),
         at: TerminalPosition(column: column, row: row),
-        style: spans[span].style
+        style: inherited.merging(spans[span].style)
       )
       column += runWidth
       start = end

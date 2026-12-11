@@ -21,7 +21,7 @@ private final class _LayoutPlacementCollector {
 public final class ViewGraph {
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
-  private let baseEnvironment: EnvironmentValues
+  private var baseEnvironment: EnvironmentValues
   private lazy var rootNode = buildNode(
     view: makeRoot(),
     identity: .root,
@@ -88,6 +88,12 @@ public final class ViewGraph {
 }
 
 extension ViewGraph {
+
+  /// Replaces the environment the root reads; the next `update()` invalidates every node
+  /// whose environment changed with it.
+  package func setEnvironment(_ environment: EnvironmentValues) {
+    baseEnvironment = environment
+  }
 
   /// Re-evaluates the root and reconciles it with the persistent runtime tree.
   public func update() {

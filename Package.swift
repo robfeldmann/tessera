@@ -300,6 +300,7 @@ package.targets.append(contentsOf: [
       TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
+      TesseraTerminalInput,
       TesseraTestSupport,
     ]
   ),

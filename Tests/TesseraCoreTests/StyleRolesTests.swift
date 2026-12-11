@@ -1,0 +1,349 @@
+import InlineSnapshotTesting
+import TesseraTerminalANSI
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import TesseraTestSupport
+import Testing
+
+@testable import TesseraCore
+
+/// xterm's default slots, the palette the harness's themes report.
+private let xtermSlots: [Int: TerminalRGBColor] = Dictionary(
+  uniqueKeysWithValues: [
+    (0x00, 0x00, 0x00), (0xCD, 0x00, 0x00), (0x00, 0xCD, 0x00), (0xCD, 0xCD, 0x00),
+    (0x00, 0x00, 0xEE), (0xCD, 0x00, 0xCD), (0x00, 0xCD, 0xCD), (0xE5, 0xE5, 0xE5),
+    (0x7F, 0x7F, 0x7F), (0xFF, 0x00, 0x00), (0x00, 0xFF, 0x00), (0xFF, 0xFF, 0x00),
+    (0x5C, 0x5C, 0xFF), (0xFF, 0x00, 0xFF), (0x00, 0xFF, 0xFF), (0xFF, 0xFF, 0xFF),
+  ].enumerated().map { slot, channels in
+    (slot, TerminalRGBColor(red: channels.0, green: channels.1, blue: channels.2))
+  }
+)
+
+private func rgb(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> TerminalRGBColor {
+  TerminalRGBColor(red: red, green: green, blue: blue)
+}
+
+private func describe(_ color: Color) -> String {
+  switch color {
+  case .default: "default"
+  case .ansi(let named): "\(named)"
+  case .indexed(let index): "indexed(\(index))"
+  case .rgb(let red, let green, let blue):
+    "#" + [red, green, blue].map { String(format: "%02x", $0) }.joined()
+  }
+}
+
+private func describe(_ style: Style) -> String {
+  var parts: [String] = []
+  if style.foreground != .default {
+    parts.append("fg=\(describe(style.foreground))")
+  }
+  if style.background != .default {
+    parts.append("bg=\(describe(style.background))")
+  }
+  let names: [(TextAttributes, String)] = [
+    (.bold, "bold"), (.dim, "dim"), (.italic, "italic"), (.reverse, "reverse"),
+    (.strikethrough, "strikethrough"),
+  ]
+  parts += names.filter { style.attributes.contains($0.0) }.map(\.1)
+  if style.underlineStyle != .none {
+    parts.append("underline=\(style.underlineStyle)")
+  }
+  return parts.isEmpty ? "plain" : parts.joined(separator: " ")
+}
+
+/// One line per role: its name, the tier it resolved in, and its style.
+private func table(_ roles: StyleRoles) -> String {
+  StyleRole.allCases.map { role in
+    let resolution = roles.resolution(of: role)
+    let name = "\(role)".padding(toLength: 18, withPad: " ", startingAt: 0)
+    let tier = "\(resolution.tier)".padding(toLength: 11, withPad: " ", startingAt: 0)
+    return name + tier + describe(resolution.style)
+  }.joined(separator: "\n")
+}
+
+@Suite
+struct StyleRolesTests {
+  @Test
+  func `a dark terminal that reports its colours resolves every role derived`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E),
+        slots: xtermSlots
+      ))
+
+    #expect(roles.scheme == .dark)
+    assertInlineSnapshot(of: table(roles), as: .lines) {
+      """
+      accent            derived    fg=brightCyan
+      border            derived    fg=#707070
+      destructive       derived    fg=#ff8080
+      disabled          derived    fg=#707070
+      disabledFill      derived    bg=#2d2d2d
+      disabledLabel     derived    fg=#707070
+      error             derived    fg=#ff8080
+      focus             derived    bold
+      hover             derived    bg=#343434
+      info              derived    fg=#9d9dff
+      pending           derived    fg=#ff66ff
+      primary           derived    plain
+      secondary         derived    fg=#8b8b8b
+      selectionFill     derived    bg=#194242
+      selectionInactive derived    bg=#3b3b3b
+      success           derived    fg=brightGreen
+      surface           derived    bg=#2d2d2d
+      syntaxComment     derived    fg=#8b8b8b italic
+      syntaxConstant    derived    fg=#ff66ff
+      syntaxFunction    derived    fg=#9d9dff
+      syntaxKeyword     derived    fg=brightCyan
+      syntaxPlain       derived    plain
+      syntaxPunctuation derived    fg=#8b8b8b
+      syntaxString      derived    fg=brightGreen
+      syntaxType        derived    fg=brightYellow
+      user              derived    plain
+      warning           derived    fg=brightYellow
+      """
+    }
+  }
+
+  @Test
+  func `a light terminal that reports its colours resolves every role derived`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor,
+        foreground: rgb(0x1E, 0x1E, 0x1E),
+        background: rgb(0xFF, 0xFF, 0xFF),
+        slots: xtermSlots
+      ))
+
+    #expect(roles.scheme == .light)
+    assertInlineSnapshot(of: table(roles), as: .lines) {
+      """
+      accent            derived    fg=#006767
+      border            derived    fg=#8f8f8f
+      destructive       derived    fg=#c30000
+      disabled          derived    fg=#8f8f8f
+      disabledFill      derived    bg=#ededed
+      disabledLabel     derived    fg=#8f8f8f
+      error             derived    fg=#c30000
+      focus             derived    bold
+      hover             derived    bg=#e4e4e4
+      info              derived    fg=blue
+      pending           derived    fg=#a400a4
+      primary           derived    plain
+      secondary         derived    fg=#6d6d6d
+      selectionFill     derived    bg=#d6e7e7
+      selectionInactive derived    bg=#dbdbdb
+      success           derived    fg=#007100
+      surface           derived    bg=#ededed
+      syntaxComment     derived    fg=#6d6d6d italic
+      syntaxConstant    derived    fg=#a400a4
+      syntaxFunction    derived    fg=blue
+      syntaxKeyword     derived    fg=#006767
+      syntaxPlain       derived    plain
+      syntaxPunctuation derived    fg=#6d6d6d
+      syntaxString      derived    fg=#007100
+      syntaxType        derived    fg=#5c5c00
+      user              derived    plain
+      warning           derived    fg=#5c5c00
+      """
+    }
+  }
+
+  @Test
+  func `a terminal that reports no colours resolves every role from its slots`() {
+    let roles = StyleRoles(TerminalColorInputs(depth: .ansi16))
+
+    assertInlineSnapshot(of: table(roles), as: .lines) {
+      """
+      accent            slots      fg=brightCyan
+      border            slots      dim
+      destructive       slots      fg=brightRed
+      disabled          slots      dim
+      disabledFill      slots      bg=brightBlack
+      disabledLabel     slots      fg=white
+      error             slots      fg=brightRed
+      focus             slots      bold
+      hover             slots      underline=single
+      info              slots      fg=brightBlue
+      pending           slots      fg=brightMagenta
+      primary           slots      plain
+      secondary         slots      dim
+      selectionFill     slots      reverse
+      selectionInactive slots      dim
+      success           slots      fg=brightGreen
+      surface           slots      bg=brightBlack
+      syntaxComment     slots      dim italic
+      syntaxConstant    slots      fg=brightMagenta
+      syntaxFunction    slots      fg=brightBlue
+      syntaxKeyword     slots      fg=brightCyan
+      syntaxPlain       slots      plain
+      syntaxPunctuation slots      dim
+      syntaxString      slots      fg=brightGreen
+      syntaxType        slots      fg=brightYellow
+      user              slots      plain
+      warning           slots      fg=brightYellow
+      """
+    }
+  }
+
+  @Test
+  func `a light scheme named by COLORFGBG picks the light slots`() {
+    let roles = StyleRoles(TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15"))
+
+    #expect(roles.scheme == .light)
+    assertInlineSnapshot(of: table(roles), as: .lines) {
+      """
+      accent            slots      fg=cyan
+      border            slots      dim
+      destructive       slots      fg=red
+      disabled          slots      dim
+      disabledFill      slots      plain
+      disabledLabel     slots      dim
+      error             slots      fg=red
+      focus             slots      bold
+      hover             slots      underline=single
+      info              slots      fg=blue
+      pending           slots      fg=magenta
+      primary           slots      plain
+      secondary         slots      dim
+      selectionFill     slots      reverse
+      selectionInactive slots      dim
+      success           slots      fg=green
+      surface           slots      plain
+      syntaxComment     slots      dim italic
+      syntaxConstant    slots      fg=magenta
+      syntaxFunction    slots      fg=blue
+      syntaxKeyword     slots      fg=cyan
+      syntaxPlain       slots      plain
+      syntaxPunctuation slots      dim
+      syntaxString      slots      fg=green
+      syntaxType        slots      fg=yellow
+      user              slots      plain
+      warning           slots      fg=yellow
+      """
+    }
+  }
+
+  @Test
+  func `a session that draws no colour resolves every role monochrome`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .noColor,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E),
+        slots: xtermSlots
+      ))
+
+    assertInlineSnapshot(of: table(roles), as: .lines) {
+      """
+      accent            monochrome bold
+      border            monochrome dim
+      destructive       monochrome plain
+      disabled          monochrome dim
+      disabledFill      monochrome plain
+      disabledLabel     monochrome dim
+      error             monochrome plain
+      focus             monochrome bold
+      hover             monochrome underline=single
+      info              monochrome plain
+      pending           monochrome plain
+      primary           monochrome plain
+      secondary         monochrome dim
+      selectionFill     monochrome reverse
+      selectionInactive monochrome dim
+      success           monochrome plain
+      surface           monochrome plain
+      syntaxComment     monochrome dim italic
+      syntaxConstant    monochrome plain
+      syntaxFunction    monochrome plain
+      syntaxKeyword     monochrome plain
+      syntaxPlain       monochrome plain
+      syntaxPunctuation monochrome dim
+      syntaxString      monochrome plain
+      syntaxType        monochrome plain
+      user              monochrome plain
+      warning           monochrome plain
+      """
+    }
+  }
+
+  @Test
+  func `a known background at 256 colours still needs the slots for a hue role`() {
+    let roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .indexed256,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E)
+      ))
+
+    #expect(roles.resolution(of: .secondary).tier == .derived)
+    #expect(roles.resolution(of: .error).tier == .slots)
+  }
+
+  @Test
+  func `a tint moves the accent and the selection fill made from it`() {
+    var roles = StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E),
+        slots: xtermSlots
+      ))
+    let fill = roles[.selectionFill]
+    roles.tint(.ansi(.green))
+
+    #expect(roles[.accent].foreground == .ansi(.green))
+    #expect(roles[.selectionFill] != fill)
+  }
+}
+
+@Suite
+struct StyleModifierTests {
+  @Test
+  func `text inherits the style its ancestors set and its own style wins`() {
+    let size = TerminalSize(columns: 2, rows: 1)
+    let plain = ViewGraph(
+      root: { Text("ab").foreground(.ansi(.blue)).bold() }, size: size)
+    let styled = ViewGraph(
+      root: {
+        Text("cd", style: Style(foreground: .ansi(.red))).foreground(.ansi(.blue)).bold()
+      },
+      size: size
+    )
+
+    assertInlineSnapshot(
+      of: withTestFrame(size: size) { plain.render(into: $0) }.buffer, as: .bufferState
+    ) {
+      """
+      a{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold} b{fg=ansi(TesseraTerminalANSI.ANSIColor.blue),bold}
+      """
+    }
+    assertInlineSnapshot(
+      of: withTestFrame(size: size) { styled.render(into: $0) }.buffer, as: .bufferState
+    ) {
+      """
+      c{fg=ansi(TesseraTerminalANSI.ANSIColor.red),bold} d{fg=ansi(TesseraTerminalANSI.ANSIColor.red),bold}
+      """
+    }
+  }
+
+  @Test
+  func `a nested modifier turns off what an outer one turned on`() {
+    let size = TerminalSize(columns: 2, rows: 1)
+    let graph = ViewGraph(
+      root: { Text("ab").bold(false).underline().bold() },
+      size: size
+    )
+    let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
+
+    assertInlineSnapshot(of: buffer, as: .bufferState) {
+      """
+      a{underline=single} b{underline=single}
+      """
+    }
+  }
+}
