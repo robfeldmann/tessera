@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: stats
 swift: Stats
 page: Data
 group: data
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - items
