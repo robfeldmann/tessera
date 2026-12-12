@@ -486,11 +486,11 @@ struct `Layout kinds` {
       a long line
       short
       center:
-      a long line
-         short
+       a long line
+          short
       end:
-      a long line
-            short
+        a long line
+              short
       """
     }
   }
@@ -622,7 +622,7 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column short of rows squeezes a wrapping row no sooner than its siblings`()
+  func `a column short of rows keeps its children their heights and cuts at the edge`()
     async throws
   {
     let column = Col {
@@ -633,7 +633,14 @@ struct `Layout kinds` {
         Text("delta")
       }
       .wrap()
-      TesseraWidgets.Text("box")
+      Text("box")
+    }
+    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
+      """
+      alpha  beta
+
+      gamma  delta
+      """
     }
     assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
       """
@@ -706,7 +713,7 @@ struct `Layout kinds` {
       }
       .justify(.between)
     }
-    #expect(drawnText(row, columns: 14, rows: 1) == "shrink…le…  r…")
+    #expect(drawnText(row, columns: 14, rows: 1) == "shrinki…l…  r…")
     let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }

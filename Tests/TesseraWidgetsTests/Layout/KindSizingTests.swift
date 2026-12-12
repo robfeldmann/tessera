@@ -327,14 +327,16 @@ struct `Layout kinds sizing` {
   }
 
   @Test
-  func `shrinking children are cut to one size, the leftover cell to the first`() {
+  func
+    `shrinking children give up room by their size, rounding to the largest fractions`()
+  {
     let row = Row(spacing: .none) {
       Text("aaaaaa").lineLimit(1)
       Text("bbbbbb").lineLimit(1)
       Text("cc").lineLimit(1)
     }
     #expect(drawnText(row, columns: 10, rows: 1) == "aaa…bbb…cc")
-    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbb…cc")
+    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbbb……")
   }
 
   @Test

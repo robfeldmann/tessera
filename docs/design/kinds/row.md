@@ -1,6 +1,6 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: row
 swift: Row
 page: Layout
