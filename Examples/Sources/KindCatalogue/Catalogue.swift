@@ -70,18 +70,8 @@ public enum Catalogue {
   }
 }
 
-/// A run of sample text in the reference's span style `tokens`, drawn in the nearest
-/// terminal style: `strong` bold, `em` italic, `muted` and `dim` dim, and any other token
-/// plain.
+/// A run of sample text in the reference's span style `tokens`, drawn by the Text page's
+/// token table.
 func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
-  var attributes: TextAttributes = []
-  for token in tokens {
-    switch token {
-    case .strong: attributes.insert(.bold)
-    case .em: attributes.insert(.italic)
-    case .muted, .dim: attributes.insert(.dim)
-    default: break
-    }
-  }
-  return TextSpan(text, style: Style(attributes: attributes))
+  TextSpan(text, tokens: tokens)
 }

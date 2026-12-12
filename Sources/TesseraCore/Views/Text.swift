@@ -27,27 +27,6 @@ public struct Text: Equatable, LeafView {
   /// The styled spans the text is made of, in order.
   public let spans: [TextSpan]
 
-  /// The style every span shares, attribute by attribute; the mark draws in it, so one span's
-  /// look never leaks onto the mark.
-  private var markStyle: Style {
-    let drawn = spans.filter { !$0.content.isEmpty }
-    guard var shared = drawn.first?.style else {
-      return Style()
-    }
-    for span in drawn.dropFirst() {
-      let style = span.style
-      if shared.foreground != style.foreground { shared.foreground = .default }
-      if shared.background != style.background { shared.background = .default }
-      shared.attributes.formIntersection(style.attributes)
-      if shared.underlineStyle != style.underlineStyle { shared.underlineStyle = .none }
-      if shared.underlineColor != style.underlineColor {
-        shared.underlineColor = .default
-      }
-      if shared.hyperlink != style.hyperlink { shared.hyperlink = nil }
-    }
-    return shared
-  }
-
   /// Creates text of one span, `content` drawn in `style`.
   public init(_ content: String, style: Style = Style()) {
     self.content = content
@@ -183,6 +162,27 @@ public struct Text: Equatable, LeafView {
       }
   }
 
+  /// The style every span shares, attribute by attribute; the mark draws in it, so one span's
+  /// look never leaks onto the mark.
+  private func markStyle(in roles: StyleRoles) -> Style {
+    let drawn = spans.filter { !$0.content.isEmpty }
+    guard var shared = drawn.first?.resolvedStyle(in: roles) else {
+      return Style()
+    }
+    for span in drawn.dropFirst() {
+      let style = span.resolvedStyle(in: roles)
+      if shared.foreground != style.foreground { shared.foreground = .default }
+      if shared.background != style.background { shared.background = .default }
+      shared.attributes.formIntersection(style.attributes)
+      if shared.underlineStyle != style.underlineStyle { shared.underlineStyle = .none }
+      if shared.underlineColor != style.underlineColor {
+        shared.underlineColor = .default
+      }
+      if shared.hyperlink != style.hyperlink { shared.hyperlink = nil }
+    }
+    return shared
+  }
+
   public func sizeThatFits(
     _ proposal: ProposedSize,
     state: inout Void,
@@ -219,6 +219,7 @@ public struct Text: Equatable, LeafView {
         column: 0,
         row: row,
         inheriting: inherited,
+        roles: environment.styleRoles,
         in: &region
       )
       draw(
@@ -226,13 +227,14 @@ public struct Text: Equatable, LeafView {
         column: cut.trailingColumn,
         row: row,
         inheriting: inherited,
+        roles: environment.styleRoles,
         in: &region
       )
       if let markColumn = cut.markColumn {
         region.write(
           Self.truncationMark(in: environment.charset),
           at: TerminalPosition(column: markColumn, row: row),
-          style: inherited.merging(markStyle)
+          style: inherited.merging(markStyle(in: environment.styleRoles))
         )
       }
       row += 1
@@ -311,6 +313,7 @@ public struct Text: Equatable, LeafView {
     column: Int,
     row: Int,
     inheriting inherited: Style,
+    roles: StyleRoles,
     in region: inout RenderRegion
   ) {
     var column = column
@@ -329,7 +332,7 @@ public struct Text: Equatable, LeafView {
         String(
           content[glyphs[start].range.lowerBound..<glyphs[end - 1].range.upperBound]),
         at: TerminalPosition(column: column, row: row),
-        style: inherited.merging(spans[span].style)
+        style: inherited.merging(spans[span].resolvedStyle(in: roles))
       )
       column += runWidth
       start = end

@@ -565,6 +565,28 @@ struct StyleModifierTests {
   }
 
   @Test
+  func `a span's look resolves from the environment under the span's own style`() {
+    let size = TerminalSize(columns: 4, rows: 1)
+    let graph = ViewGraph(
+      root: {
+        Text(
+          TextSpan("ab", look: .role(.accent)),
+          TextSpan("cd", look: .role(.accent), style: Style(attributes: [.italic]))
+        )
+        .tint(.ansi(.green))
+      },
+      size: size
+    )
+    let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
+
+    assertInlineSnapshot(of: buffer, as: .bufferState) {
+      """
+      a{fg=ansi(TesseraTerminalANSI.ANSIColor.green)} b{fg=ansi(TesseraTerminalANSI.ANSIColor.green)} c{fg=ansi(TesseraTerminalANSI.ANSIColor.green),italic} d{fg=ansi(TesseraTerminalANSI.ANSIColor.green),italic}
+      """
+    }
+  }
+
+  @Test
   func `a nested modifier turns off what an outer one turned on`() {
     let size = TerminalSize(columns: 2, rows: 1)
     let graph = ViewGraph(
