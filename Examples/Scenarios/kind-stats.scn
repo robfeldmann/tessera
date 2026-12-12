@@ -1,0 +1,12 @@
+# The `stats` kind drawn as its page draws it: the default and preview states at 80 and 40
+# columns, each cell for cell with a wireframe fence of docs/design/kinds/stats.md.
+app kinds/stats/default
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/stats.md default-80
+check
+
+resize 40x10
+expect wireframe docs/design/kinds/stats.md default-40
+check
