@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: kbd
 swift: Kbd
 page: Data
 group: text-and-marks
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions

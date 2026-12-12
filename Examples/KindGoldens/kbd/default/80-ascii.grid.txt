@@ -1,0 +1,11 @@
+── chars ──
+ cmd   shift   P   +- text -------+
+                   +--------------+
+ ctrl   ctrl   alt   alt   alt   shift   cmd   cmd   cmd   cmd   cmd
+ enter   enter   esc   esc   tab   bksp   del   del   space   ^   v   <   >
+ pgup   pgdn   home   end
+ O   /   F1   F5   F24   fn   cmd
+ ctrl   O
+── style ──
+── legend ──
+.  default

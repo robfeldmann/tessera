@@ -1,0 +1,12 @@
+# The icon kind's `glyphs` state is the wireframe of docs/design/kinds/icon.md at 80 and at 40
+# columns: every listed icon in its Unicode glyph, and the program and brand icons, which have
+# no glyph, take no cell.
+app kinds/icon/glyphs
+size 80x13
+
+expect wireframe docs/design/kinds/icon.md glyphs-80
+check
+
+resize 40x27
+expect wireframe docs/design/kinds/icon.md glyphs-40
+check

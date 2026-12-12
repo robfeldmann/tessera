@@ -1,15 +1,11 @@
 ── chars ──
-┌╌ kbd ╌┐  ┌╌ text ╌╌╌╌╌╌╌┐
-└╌╌╌╌╌╌╌┘  ╎quick switcher╎
-           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
+             ┌╌ text ╌╌╌╌╌╌╌┐
+ ⌘   ⇧   P   ╎quick switcher╎
+             └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ ⌃   ⌃   ⌥   ⌥   ⌥   ⇧   ⌘   ⌘   ⌘   ⌘   ⌘
+ ⏎   ⏎   esc   esc   ⇥   ⌫   ⌦   ⌦   space   ↑   ↓   ←   →   ⇞   ⇟   ↖   ↘
+ O   /   F1   F5   F24   fn   ⌘
+ ⌃   O
 ── style ──
 ── legend ──
 .  default
