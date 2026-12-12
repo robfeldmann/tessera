@@ -210,4 +210,32 @@ struct `KV kind` {
     // rows and the values 1, 1, 2 and 2.
     #expect(size.rows == 11)
   }
+
+  @Test
+  func `draws a value span in the role of its token and a key span as a key`()
+    async throws
+  {
+    let items = [
+      KVItem("context", [TextSpan("prod", tokens: [.error, .strong])]),
+      KVItem([TextSpan("region", tokens: [.dim])], "eu-west-1"),
+    ]
+    let picture = try await drawnPicture(KV(items), columns: 40, rows: 2)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      context  prod
+      region   eu-west-1
+      ── style ──
+      AAAAAAA..BBBB
+      CCCCCC...DDDDDDDDD
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=error bold
+      C  fg=disabled
+      D  fg=primary
+
+      """
+    }
+  }
 }

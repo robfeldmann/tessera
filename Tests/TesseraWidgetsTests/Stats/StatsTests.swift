@@ -180,4 +180,29 @@ struct `Stats kind` {
       measuredSize(strip, ProposedSize(width: 40, height: nil))
         == TerminalSize(columns: 36, rows: 7))
   }
+
+  @Test
+  func `draws a sub line span in the role of its token`() async throws {
+    let item = StatsItem(
+      "Deploys", value: "7", sub: [TextSpan("1 rolled back", tokens: [.error])])
+    let picture = try await drawnPicture(Stats([item]), columns: 40, rows: 3)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Deploys
+      7
+      1 rolled back
+      ── style ──
+      AAAAAAA
+      B
+      CCCCCCCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary bold
+      C  fg=error
+
+      """
+    }
+  }
 }
