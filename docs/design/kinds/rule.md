@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: rule
 swift: Rule
 page: Layout
 group: layout
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - icon
