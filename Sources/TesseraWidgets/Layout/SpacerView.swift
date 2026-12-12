@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// A fixed block of vertical space (`spacer`).
 ///
@@ -7,7 +8,7 @@ import TesseraCore
 @_spi(Kinds) public struct SpacerView: KindView {
   package static var role: String { "spacerView" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [KindProp("size", \.size)]
@@ -16,8 +17,9 @@ import TesseraCore
   /// The spacer's height; `nil` leaves it to the surface.
   public var size: Spacing?
 
+  /// As many blank rows as the size gives down a column, `md` when it is not set.
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EmptyView().frame(width: 0, height: (size ?? .md).cells(along: .vertical))
   }
 
   /// A spacer the surface's own height.
