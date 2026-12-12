@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 72    |
+| fallback | 70    |
 | stand-in | 0     |
-| drawn    | 4     |
+| drawn    | 6     |
 
 ## Kinds
 
@@ -58,9 +58,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`image`](kinds/image.md)             | `Image`        | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |
 | [`json`](kinds/json.md)               | `JSON`         | Data   | documents            | 5         | fallback | yes       | sketch      |
 | [`kbd`](kinds/kbd.md)                 | `Kbd`          | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
-| [`kv`](kinds/kv.md)                   | `KV`           | Data   | data                 | 1         | fallback | yes       | ready       |
+| [`kv`](kinds/kv.md)                   | `KV`           | Data   | data                 | 1         | drawn    | yes       | implemented |
 | [`media`](kinds/media.md)             | `Media`        | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
-| [`stats`](kinds/stats.md)             | `Stats`        | Data   | data                 | 1         | fallback | yes       | ready       |
+| [`stats`](kinds/stats.md)             | `Stats`        | Data   | data                 | 1         | drawn    | yes       | implemented |
 | [`table`](kinds/table.md)             | `Table`        | Data   | data                 | 2         | fallback | yes       | wireframed  |
 | [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | fallback | yes       | wireframed  |
 | [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | fallback | yes       | sketch      |
