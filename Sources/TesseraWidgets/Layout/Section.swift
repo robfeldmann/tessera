@@ -73,7 +73,7 @@ import TesseraTerminalCore
     if Head.self != EmptyView.self {
       Slot("header", header)
     } else if let head {
-      Text(head).lineLimit(1)
+      TesseraCore.Text(head.runs).lineLimit(1)
     }
   }
 

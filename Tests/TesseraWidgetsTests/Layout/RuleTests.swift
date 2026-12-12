@@ -1,0 +1,176 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The core text view, which the Text page's kind of the same name would hide.
+private typealias Text = TesseraCore.Text
+
+@MainActor
+@Suite
+struct `Rule drawing` {
+  private let hairline80 = String(repeating: "─", count: 80)
+
+  @Test
+  func `a bare rule is a hairline the full width`() {
+    #expect(drawnText(Rule(), columns: 80, rows: 1) == hairline80)
+    #expect(drawnText(Rule(), columns: 40, rows: 1) == String(repeating: "─", count: 40))
+  }
+
+  @Test
+  func `a label sits centred in the line one cell clear of it`() {
+    #expect(
+      drawnText(Rule("Yesterday"), columns: 80, rows: 1)
+        == String(repeating: "─", count: 34) + " Yesterday "
+        + String(repeating: "─", count: 35))
+    #expect(
+      drawnText(Rule("Yesterday"), columns: 40, rows: 1)
+        == String(repeating: "─", count: 14) + " Yesterday "
+        + String(repeating: "─", count: 15))
+  }
+
+  @Test
+  func `a time follows the label after a separator`() {
+    #expect(
+      drawnText(Rule("Checkpoint 4", time: "14:10"), columns: 40, rows: 1)
+        == "───────── Checkpoint 4 · 14:10 ─────────")
+  }
+
+  @Test
+  func `an end control sits after the line at the right edge`() {
+    let rule = Rule("Checkpoint 4", time: "14:10") { Text("Open") }
+    #expect(
+      drawnText(rule, columns: 80, rows: 1)
+        == "────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────── Open"
+    )
+    #expect(
+      drawnText(rule, columns: 40, rows: 1)
+        == "────── Checkpoint 4 · 14:10 ─────── Open")
+  }
+
+  @Test
+  func `a label too long for the line is cut and the line keeps a cell each side`() {
+    let drawn = drawnText(
+      Rule("History trimmed · 96k → 22k"), columns: 20, rows: 2)
+    #expect(drawn.hasPrefix("─ History trimmed"))
+  }
+
+  @Test
+  func `a note puts the time at the right edge`() {
+    let rule = Rule("Ben joined the session", time: "14:01").variant(.note)
+    #expect(
+      drawnText(rule, columns: 80, rows: 1)
+        == "Ben joined the session" + String(repeating: " ", count: 53) + "14:01")
+    #expect(
+      drawnText(rule, columns: 40, rows: 1)
+        == "Ben joined the session" + String(repeating: " ", count: 13) + "14:01")
+  }
+
+  @Test
+  func `a note with an end is framed and the end follows the time`() {
+    let rule = Rule("Save point 3", time: "14:02") { Text("Restore") }.variant(.note)
+    #expect(
+      drawnText(rule, columns: 40, rows: 3)
+        == """
+        ╭──────────────────────────────────────╮
+        │ Save point 3          14:02  Restore │
+        ╰──────────────────────────────────────╯
+        """)
+  }
+
+  @Test
+  func `a pin is a tee and a label on a raised pill with the end after it`() {
+    let rule = Rule("Joined", time: "14:05") { Text("Restore") }.variant(.pin)
+    #expect(drawnText(rule, columns: 40, rows: 1) == "├─ Joined · 14:05  Restore")
+  }
+
+  @Test
+  func `ascii folds the hairline and the tee`() async throws {
+    let grid = try await drawnGrid(.ascii, columns: 30, rows: 2) {
+      Col(spacing: .none) {
+        Rule("Yesterday")
+        Rule("Save point", time: "14:02").variant(.pin)
+      }
+    }
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      --------- Yesterday ----------
+      +- Save point - 14:02
+      ── style ──
+      AAAAAAAAA.AAAAAAAAA.AAAAAAAAAA
+      AA.AAAAAAAAAA.A.AAAAA
+      ── legend ──
+      .  default
+      A  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `with no colour a toned pin is marked by its tee and its pill in reverse`()
+    async throws
+  {
+    let grid = try await drawnGrid(.none, columns: 30, rows: 2) {
+      Col(spacing: .none) {
+        Rule("Yesterday").tone(.warning)
+        Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
+      }
+    }
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      ───────── Yesterday ──────────
+      ├─ Save point · 14:02
+      ── style ──
+      ..........AAAAAAAAA
+      ..BCCCCCCCCCCBCBCCCCCB
+      ── legend ──
+      .  default
+      A  dim
+      B  reverse
+      C  dim reverse
+
+      """
+    }
+  }
+
+  @Test
+  func `a tone colours the line and the pill`() async throws {
+    let grid = try await drawnGrid(.colors, columns: 30, rows: 3) {
+      Col(spacing: .none) {
+        Rule("Yesterday", time: "12:00").tone(.warning)
+        Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
+        Rule("Plain", time: "14:03").variant(.pin)
+      }
+    }
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      ───── Yesterday · 12:00 ──────
+      ├─ Save point · 14:02
+      ├─ Plain · 14:03
+      ── style ──
+      AAAAA.BBBBBBBBB.B.CCCCC.AAAAAA
+      AADEEEEEEEEEEDEDFFFFFD
+      GGHIIIIIHIHJJJJJH
+      ── legend ──
+      .  default
+      A  fg=indexed(11)
+      B  fg=#8b8b8b
+      C  fg=#8b8b8b dim
+      D  fg=indexed(11) bg=#424219
+      E  fg=#8b8b8b bg=#424219
+      F  fg=#8b8b8b bg=#424219 dim
+      G  fg=#707070
+      H  bg=#2d2d2d
+      I  fg=#8b8b8b bg=#2d2d2d
+      J  fg=#8b8b8b bg=#2d2d2d dim
+
+      """
+    }
+  }
+}

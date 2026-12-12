@@ -57,7 +57,7 @@ import TesseraTerminalCore
   @ViewBuilder
   private var noteTail: some View {
     if let time {
-      Text(time).lineLimit(1).dim().shrink(0)
+      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
     }
     Slot("end", end).shrink(0)
   }
@@ -102,13 +102,13 @@ import TesseraTerminalCore
       Icon(icon).tone(tone).shrink(0)
     }
     if let label {
-      Text(label).lineLimit(1).secondary()
+      TesseraCore.Text(label.runs).lineLimit(1).secondary()
     }
     if label != nil || icon != nil, time != nil {
       _RuleDot().shrink(0)
     }
     if let time {
-      Text(time).lineLimit(1).dim().shrink(0)
+      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
     }
   }
 
@@ -159,7 +159,7 @@ import TesseraTerminalCore
       Icon(icon).tone(tone).shrink(0)
     }
     if let label {
-      Text(label).lineLimit(1).secondary()
+      TesseraCore.Text(label.runs).lineLimit(1).secondary()
     }
   }
 

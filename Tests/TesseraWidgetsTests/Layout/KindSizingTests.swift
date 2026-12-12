@@ -66,6 +66,17 @@ struct `Layout kinds sizing` {
   }
 
   @Test
+  func
+    `a child whose basis is a fraction starts from that share of a row that does not wrap`()
+  {
+    let row = Row(spacing: .none) {
+      Text("aaaaaaaaaaaa").lineLimit(1).basis(.fraction(0.5))
+      Text("b")
+    }
+    #expect(drawnText(row, columns: 20, rows: 1) == "aaaaaaaaa…b")
+  }
+
+  @Test
   func `a child whose basis is its content keeps its width when the row lacks room`() {
     let row = Row(spacing: .none) {
       Text("aaaaaa").lineLimit(1).basis(.content)

@@ -883,7 +883,7 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box in a few columns keeps its corners and as much heading as fits`() {
-    let boxes = (1...6).map { drawnText(Rule("Save"), columns: $0, rows: 2) }
+    let boxes = (1...6).map { drawnText(Item("Save"), columns: $0, rows: 2) }
     assertInlineSnapshot(of: boxes.joined(separator: "\n--\n"), as: .lines) {
       """
       ┌
@@ -910,16 +910,16 @@ struct `Layout kinds` {
   @Test
   func `fallback boxes too many for their holder keep two rows each until the cut`() {
     let field = Field("Name") {
-      ForEach(1...20, id: \.self) { Rule("r\($0)") }
+      ForEach(1...20, id: \.self) { Item("r\($0)") }
     }
     assertInlineSnapshot(of: drawnText(field, columns: 30, rows: 8), as: .lines) {
       """
       ┌╌ field · Name ╌┐
-      ╎┌╌ rule · r1 ╌┐ ╎
+      ╎┌╌ item · r1 ╌┐ ╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ rule · r2 ╌┐ ╎
+      ╎┌╌ item · r2 ╌┐ ╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ rule · r3 ╌┐ ╎
+      ╎┌╌ item · r3 ╌┐ ╎
       ╎…               ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
