@@ -1,4 +1,5 @@
-┌╌ kv ╌┐
-└╌╌╌╌╌╌┘
-┌╌ kv ╌┐
-└╌╌╌╌╌╌┘
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main · ahead 2 · dirty yes

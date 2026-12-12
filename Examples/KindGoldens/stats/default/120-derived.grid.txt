@@ -1,0 +1,23 @@
+── chars ──
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  0.42%              │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+Open alerts     │  Queue
+3               │  0
+1 paging        │
+── style ──
+AAAAAAAA........B..AAAAAAAAAAAA.......B..AAAAAAAAAAAAA...B..AAAAAAAAAAAAAAAAA
+CC..............B..DDDDD..............B..CCCCCC..........B..C
+AAAAAAAAA.......B..AAAAAAAAAAAAAAAAA..B..................B..EEEEEEEEEE
+AAAAAAAAAAA.....B..AAAAA
+F...............B..G
+AAAAAAAA........B
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  bold
+D  fg=indexed(11) bold
+E  fg=#ff8080
+F  fg=#ff8080 bold
+G  fg=indexed(10) bold

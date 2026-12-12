@@ -1,2 +1,3 @@
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Services        │  Error rate      │  p95 latency     │  Deploys today
+24              │  0.42%           │  182 ms          │  7
+2 degraded      │  last 15 min     │                  │  1 rolled back
