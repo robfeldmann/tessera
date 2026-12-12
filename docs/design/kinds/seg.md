@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: seg
 swift: Seg
 page: Chrome

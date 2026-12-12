@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: spacer
 swift: SpacerView
 page: Layout

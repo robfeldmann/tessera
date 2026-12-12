@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: progress
 swift: ProgressView
 page: Motion
