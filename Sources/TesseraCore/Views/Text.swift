@@ -60,7 +60,7 @@ public struct Text: Equatable, LeafView {
   private static func truncationMark(in charset: Charset) -> String {
     switch charset {
     case .ascii: "~"
-    case .unicode: "…"
+    case .nerdFont, .unicode: "…"
     }
   }
 

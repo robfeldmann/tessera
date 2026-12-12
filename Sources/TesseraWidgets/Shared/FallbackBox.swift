@@ -85,7 +85,7 @@ private struct _FallbackGlyphs {
 
   init(_ charset: Charset) {
     switch charset {
-    case .unicode:
+    case .nerdFont, .unicode:
       dash = "╌"
       vertical = "╎"
       topLeading = "┌"

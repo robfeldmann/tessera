@@ -26,6 +26,7 @@ package enum TerminalColors: String, CaseIterable, Equatable, Sendable {
 /// The glyph family the application draws in: the `glyphs=` option of the `term` header.
 package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
   case ascii
+  case nerdFont = "nerdfont"
   case unicode
 
   /// The accepted spellings, in declaration order.
@@ -35,6 +36,7 @@ package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
   var charset: Charset {
     switch self {
     case .ascii: .ascii
+    case .nerdFont: .nerdFont
     case .unicode: .unicode
     }
   }

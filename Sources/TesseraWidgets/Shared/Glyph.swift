@@ -1,0 +1,326 @@
+import TesseraCore
+import TesseraTerminalBuffer
+
+/// One glyph token as drawn in one charset: the text a kind writes and the cells it takes.
+///
+/// A Nerd Font glyph is its private-use codepoint and the blank cell after it, two cells in
+/// all, and the blank cell is the gap to a label that follows. A Unicode or ASCII glyph is
+/// its own text and takes its own width. ``none`` is a deliberate blank: it draws nothing
+/// and takes no cell.
+package struct Glyph: Hashable, Sendable {
+  /// The glyph that draws nothing and takes no cell.
+  package static let none = Self(text: "", cells: 0, endsInGap: false)
+
+  /// What the kind writes, the blank cell of a Nerd Font glyph included.
+  package let text: String
+  /// The cells ``text`` takes.
+  package let cells: Int
+  /// Whether ``text`` ends in the blank cell that is its gap to a label.
+  package let endsInGap: Bool
+
+  /// Whether the glyph draws nothing.
+  package var isNone: Bool { cells == 0 }
+
+  /// The glyph and the one-cell gap before a label that follows it: the Nerd Font blank
+  /// cell, or one space after a Unicode or ASCII glyph; empty for ``none``, which takes no
+  /// gap either.
+  package var beforeLabel: String {
+    isNone || endsInGap ? text : text + " "
+  }
+
+  /// A Unicode or ASCII glyph of one cell per character.
+  init(_ text: String) {
+    self.init(text: text, cells: text.count, endsInGap: false)
+  }
+
+  /// The Nerd Font glyph `scalar` and its blank cell.
+  init(nerdFont scalar: Unicode.Scalar) {
+    self.init(text: String(Character(scalar)) + " ", cells: 2, endsInGap: true)
+  }
+
+  private init(text: String, cells: Int, endsInGap: Bool) {
+    self.text = text
+    self.cells = cells
+    self.endsInGap = endsInGap
+  }
+}
+
+/// A glyph token's forms in the three charsets, as a row of the design catalog's glyph
+/// tables reads.
+///
+/// A nil Nerd Font form falls back to the Unicode form; a nil Unicode or ASCII form reads
+/// "none" and draws nothing in that charset.
+struct GlyphRow: Sendable {
+  var nerdFont: Unicode.Scalar?
+  var unicode: String?
+  var ascii: String?
+
+  init(nerdFont: Unicode.Scalar? = nil, _ unicode: String?, ascii: String?) {
+    self.nerdFont = nerdFont
+    self.unicode = unicode
+    self.ascii = ascii
+  }
+
+  /// The row's glyph in `charset`.
+  func glyph(in charset: Charset) -> Glyph {
+    switch charset {
+    case .ascii: ascii.map(Glyph.init) ?? .none
+    case .nerdFont:
+      nerdFont.map { Glyph(nerdFont: $0) } ?? unicode.map(Glyph.init) ?? .none
+    case .unicode: unicode.map(Glyph.init) ?? .none
+    }
+  }
+}
+
+// MARK: - Tone marks
+
+extension Tone {
+  /// The icon that marks this tone where a kind draws a status glyph: `info`, `check`,
+  /// `warn`, `x`, and `clock` for `pending`; nil for the tones with no mark.
+  package var markIcon: IconName? {
+    switch self {
+    case .error: .x
+    case .info: .info
+    case .pending: .clock
+    case .success: .check
+    case .warning: .warn
+    case .accent, .muted, .neutral, .user: nil
+    }
+  }
+
+  /// The tone mark in `charset`, drawn in ``role``: ``Glyph/none`` for a tone with no mark.
+  package func mark(in charset: Charset) -> Glyph {
+    markIcon?.glyph(in: charset) ?? .none
+  }
+}
+
+// MARK: - Marks
+
+/// A mark of the design catalog's glyph tokens that is not an icon.
+///
+/// Rails, hairlines, and rules are ``TesseraLayout/Divider``, and a truncation mark is the
+/// one `Text` draws when it cuts; neither is a mark here.
+package enum GlyphMark: CaseIterable, Sendable {
+  /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
+  case cursor
+  /// `▸`, `+` in ASCII: a closed disclosure, in `secondary`.
+  case disclosureCollapsed
+  /// `▾`, `-` in ASCII: an open disclosure, in `secondary`.
+  case disclosureExpanded
+  /// `▾`, `v` in ASCII: the marker after a value that opens a menu, in `secondary`.
+  case dropdown
+  /// `▌`, `>` in ASCII: the bar at the start of a selected row.
+  case selectionBar
+  /// `●`, `*` in ASCII: a selected member of a multiple selection.
+  case selectionMember
+  /// `·`, `|` in ASCII: the separator between the pairs of an inline list, in `border`.
+  case separator
+  /// `↑`, `^` in ASCII: a column sorted ascending.
+  case sortAscending
+  /// `↓`, `v` in ASCII: a column sorted descending.
+  case sortDescending
+
+  private var row: GlyphRow {
+    switch self {
+    case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
+    case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
+    case .disclosureExpanded: GlyphRow("▾", ascii: "-")
+    case .dropdown: GlyphRow("▾", ascii: "v")
+    case .selectionBar: GlyphRow("▌", ascii: ">")
+    case .selectionMember: GlyphRow("●", ascii: "*")
+    case .separator: GlyphRow("·", ascii: "|")
+    case .sortAscending: GlyphRow("↑", ascii: "^")
+    case .sortDescending: GlyphRow("↓", ascii: "v")
+    }
+  }
+
+  /// The mark in `charset`.
+  package func glyph(in charset: Charset) -> Glyph {
+    row.glyph(in: charset)
+  }
+}
+
+// MARK: - Bars and ramps
+
+/// A cell of a bar, a block grid, or a step row, as `progress` and `meter` draw them; the
+/// same in Unicode and Nerd Font.
+package enum BarGlyph: CaseIterable, Sendable {
+  /// `▨`, `/` in ASCII: a hatched block, in the fill's role.
+  case blockHatched
+  /// `■`, `#` in ASCII: a lit block, in the fill's role.
+  case blockLit
+  /// `□`, `.` in ASCII: an unlit block, in `border`.
+  case blockUnlit
+  /// `█`, `#` in ASCII: a filled cell of a medium or large bar, in the fill's role.
+  case fill
+  /// `━`, `=` in ASCII: a filled cell of a small bar, in the fill's role.
+  case fillSmall
+  /// `▒`, `/` in ASCII: a hatched part, in the part's role.
+  case hatched
+  /// `▮`, `#` in ASCII: a lit step, in the fill's role.
+  case stepLit
+  /// `▯`, `.` in ASCII: an unlit step, in `border`.
+  case stepUnlit
+  /// `│`, `|` in ASCII: a tick mark on a bar.
+  case tick
+  /// `░`, `.` in ASCII: an empty cell of a medium or large bar, in `border`.
+  case track
+  /// `─`, `-` in ASCII: an empty cell of a small bar, in `border`.
+  case trackSmall
+  /// `╌`, `-` in ASCII: the track of a bar with no value, in `border`.
+  case unknownTrack
+
+  private var row: GlyphRow {
+    switch self {
+    case .blockHatched: GlyphRow("▨", ascii: "/")
+    case .blockLit: GlyphRow("■", ascii: "#")
+    case .blockUnlit: GlyphRow("□", ascii: ".")
+    case .fill: GlyphRow("█", ascii: "#")
+    case .fillSmall: GlyphRow("━", ascii: "=")
+    case .hatched: GlyphRow("▒", ascii: "/")
+    case .stepLit: GlyphRow("▮", ascii: "#")
+    case .stepUnlit: GlyphRow("▯", ascii: ".")
+    case .tick: GlyphRow("│", ascii: "|")
+    case .track: GlyphRow("░", ascii: ".")
+    case .trackSmall: GlyphRow("─", ascii: "-")
+    case .unknownTrack: GlyphRow("╌", ascii: "-")
+    }
+  }
+
+  /// The cell in `charset`.
+  package func glyph(in charset: Charset) -> Glyph {
+    row.glyph(in: charset)
+  }
+}
+
+/// A ramp of one-cell glyphs from empty to full.
+package enum Ramp: CaseIterable, Sendable {
+  /// An image's ink density, ten steps from a space to `@`, the same in every charset.
+  case density
+  /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
+  case ring
+
+  /// The steps in `charset`, emptiest first.
+  package func steps(in charset: Charset) -> [Glyph] {
+    let steps: [String] =
+      switch (self, charset) {
+      case (.density, _): [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"]
+      case (.ring, .ascii): [".", ":", "o", "O", "@"]
+      case (.ring, .nerdFont), (.ring, .unicode): ["○", "◔", "◑", "◕", "●"]
+      }
+    return steps.map(Glyph.init)
+  }
+
+  /// The step of `fraction`, clamped to 0 through 1 and rounded to the nearest step.
+  package func step(_ fraction: Double, in charset: Charset) -> Glyph {
+    let steps = steps(in: charset)
+    let clamped = min(max(fraction, 0), 1)
+    return steps[Int((clamped * Double(steps.count - 1)).rounded())]
+  }
+}
+
+// MARK: - Caps
+
+/// The ends of a badge, button, or chip shape.
+package enum CapShape: CaseIterable, Sendable {
+  /// The Powerline round caps U+E0B6 and U+E0B4 in the fill colour under a Nerd Font, and
+  /// ``squared`` in every other charset.
+  case capsule
+  /// `▐` and `▌` in the fill colour; `[` and `]` with no fill in ASCII.
+  case squared
+
+  /// The caps in `charset`.
+  package func caps(in charset: Charset) -> Caps {
+    switch (self, charset) {
+    case (_, .ascii): Caps(leading: "[", trailing: "]", inFill: false)
+    case (.capsule, .nerdFont):
+      Caps(leading: "\u{E0B6}", trailing: "\u{E0B4}", inFill: true)
+    case (.capsule, .unicode), (.squared, .nerdFont), (.squared, .unicode):
+      Caps(leading: "▐", trailing: "▌", inFill: true)
+    }
+  }
+}
+
+/// The two ends of a shape: one cell each.
+package struct Caps: Hashable, Sendable {
+  /// The cap before the label.
+  package let leading: String
+  /// The cap after the label.
+  package let trailing: String
+  /// Whether the caps draw in the fill's colour, as the ends of a filled shape; false for
+  /// the ASCII brackets, which draw in the tone's colour around a label with no fill.
+  package let inFill: Bool
+}
+
+// MARK: - Keys
+
+/// The glyphs of keys on keycaps, in `kbd` and in a text's `key` span.
+package enum KeyGlyph {
+  private struct Key {
+    var unicode: String
+    var ascii: String
+  }
+
+  private static let keys: [String: Key] = {
+    let rows: [([String], Key)] = [
+      (["ctrl", "control"], Key(unicode: "⌃", ascii: "ctrl")),
+      (["alt", "option", "opt"], Key(unicode: "⌥", ascii: "alt")),
+      (["shift"], Key(unicode: "⇧", ascii: "shift")),
+      (["cmd", "command", "meta", "super", "win"], Key(unicode: "⌘", ascii: "cmd")),
+      (["enter", "return"], Key(unicode: "⏎", ascii: "enter")),
+      (["esc", "escape"], Key(unicode: "esc", ascii: "esc")),
+      (["tab"], Key(unicode: "⇥", ascii: "tab")),
+      (["backspace"], Key(unicode: "⌫", ascii: "bksp")),
+      (["delete", "del"], Key(unicode: "⌦", ascii: "del")),
+      (["space"], Key(unicode: "space", ascii: "space")),
+      (["up"], Key(unicode: "↑", ascii: "^")),
+      (["down"], Key(unicode: "↓", ascii: "v")),
+      (["left"], Key(unicode: "←", ascii: "<")),
+      (["right"], Key(unicode: "→", ascii: ">")),
+      (["pageup"], Key(unicode: "⇞", ascii: "pgup")),
+      (["pagedown"], Key(unicode: "⇟", ascii: "pgdn")),
+      (["home"], Key(unicode: "↖", ascii: "home")),
+      (["end"], Key(unicode: "↘", ascii: "end")),
+    ]
+    var keys: [String: Key] = [:]
+    for (ids, key) in rows {
+      for id in ids { keys[id] = key }
+      // A key written as its own glyph draws as that key, so ASCII gets its word.
+      keys[key.unicode] = key
+    }
+    return keys
+  }()
+
+  /// The ids the key table names, each alias and each key's own glyph included.
+  package static var ids: [String] { keys.keys.sorted() }
+
+  /// What a keycap for the key `id` shows in `charset`: the table's glyph for a named key,
+  /// or its word in ASCII; one character, or `f` and digits, upper-cased; anything else as
+  /// written.
+  package static func label(_ id: String, in charset: Charset) -> String {
+    if let key = keys[id.lowercased()] ?? keys[id] {
+      return charset == .ascii ? key.ascii : key.unicode
+    }
+    if id.count == 1 || isFunctionKey(id) {
+      return id.uppercased()
+    }
+    return id
+  }
+
+  private static func isFunctionKey(_ id: String) -> Bool {
+    guard let first = id.first, first == "f" || first == "F" else {
+      return false
+    }
+    let digits = id.dropFirst()
+    return !digits.isEmpty && digits.allSatisfy(\.isASCII)
+      && digits.allSatisfy(\.isNumber)
+  }
+}
+
+extension StyleRoles {
+  /// The keycap style: `primary` on `surface`. Where `surface` has no fill the keycap is
+  /// plain text, and its padding cells keep keys apart.
+  package var keycap: Style {
+    self[.primary].merging(self[.surface])
+  }
+}

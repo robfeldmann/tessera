@@ -8,11 +8,15 @@ private struct CharsetKey: EnvironmentKey {
 /// together. Each family has a form in every charset, and `ascii` draws only bytes up to
 /// `0x7E`.
 ///
-/// The environment value carries `unicode`, the default, or `ascii`; whatever hosts the view
-/// tree sets it for the whole tree.
-package enum Charset: Equatable, Hashable, Sendable {
+/// The environment value carries `unicode`, the default, `nerdFont`, or `ascii`; whatever
+/// hosts the view tree sets it for the whole tree. A family with no Nerd Font form of its
+/// own draws its Unicode form under `nerdFont`.
+package enum Charset: CaseIterable, Equatable, Hashable, Sendable {
   /// Glyphs from the printable ASCII range only.
   case ascii
+  /// The Unicode glyphs, with the private-use icons of a Nerd Font in place of the symbols
+  /// that have one.
+  case nerdFont
   /// Box-drawing and symbol glyphs.
   case unicode
 }
