@@ -27,7 +27,9 @@ import TesseraTerminalBuffer
               .environment(\._stackAxis, .horizontal)
               .style(roles[.border])
           }
-          tile(items[index], in: roles)
+          tile(
+            items[index], in: roles, looks: environment.kindLooks,
+            charset: environment.charset)
         }
       }
     }
@@ -40,15 +42,31 @@ import TesseraTerminalBuffer
 
   /// One tile: its label, its value in bold, and its sub line, each on one row, with a
   /// blank third row when there is no sub line.
-  private func tile(_ item: StatsItem, in roles: StyleRoles) -> some View {
+  private func tile(
+    _ item: StatsItem, in roles: StyleRoles, looks: KindLooks, charset: Charset
+  ) -> some View {
     var value = roles[item.tone?.role ?? .primary]
     value.attributes.insert(.bold)
     return VStack(alignment: .leading) {
       row(item.label, in: roles[.secondary])
-      row(item.value, in: value)
+      row(valueSpans(item, looks: looks, charset: charset), in: value)
       row(item.sub ?? "", in: roles[.secondary])
     }
     .frame(minHeight: 3)
+  }
+
+  /// The value's spans, with the tone's mark and a gap before them when the look is
+  /// `toneMark` and the tone has a mark.
+  private func valueSpans(_ item: StatsItem, looks: KindLooks, charset: Charset) -> Spans
+  {
+    guard looks.statsTonedValue == .toneMark, let tone = item.tone else {
+      return item.value
+    }
+    let mark = tone.mark(in: charset)
+    guard !mark.isNone else {
+      return item.value
+    }
+    return Spans([TextSpan(mark.beforeLabel)] + item.value.runs)
   }
 
   private func row(_ spans: Spans, in style: Style) -> some View {
