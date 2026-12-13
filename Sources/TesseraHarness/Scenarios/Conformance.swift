@@ -318,9 +318,27 @@ package struct Conformance: Encodable, Equatable, Sendable {
       return [root]
     }
     let base = root.hasSuffix("/") ? String(root.dropLast()) : root
-    let names = FileManager.default.enumerator(atPath: base)?.compactMap { $0 as? String }
-    return (names ?? []).filter { !$0.hasPrefix(".") && !$0.contains("/.") }.sorted()
-      .map { base + "/" + $0 }
+    return paths(under: base, prefix: "").sorted().map { base + "/" + $0 }
+  }
+
+  /// The files under `directory`, as paths from it joined by `/` on every platform, with
+  /// hidden entries left out.
+  private static func paths(under directory: String, prefix: String) -> [String] {
+    let names = (try? FileManager.default.contentsOfDirectory(atPath: directory)) ?? []
+    var paths: [String] = []
+    for name in names where !name.hasPrefix(".") {
+      let path = "\(directory)/\(name)"
+      var isDirectory: ObjCBool = false
+      guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
+        continue
+      }
+      if isDirectory.boolValue {
+        paths += Self.paths(under: path, prefix: "\(prefix)\(name)/")
+      } else {
+        paths.append(prefix + name)
+      }
+    }
+    return paths
   }
 
   /// The pins of one file: `expect wireframe` steps of a scenario that parses, and
