@@ -1,0 +1,9 @@
+# The avatar kind's `status` state without colour draws as the monochrome grid of
+# docs/design/kinds/avatar.md at 80 columns: the caps keep their glyphs, and the initials are
+# reversed on the fill, bold in a circle.
+app kinds/avatar/status
+size 80x4
+term colors=none
+
+expect wireframe docs/design/kinds/avatar.md status-80
+check

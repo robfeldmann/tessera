@@ -1,0 +1,9 @@
+# The badge kind's `default` state without colour draws as the monochrome grid of
+# docs/design/kinds/badge.md at 80 columns: the caps keep their glyphs, and the label is
+# reversed, bold for a solid tone.
+app kinds/badge/default
+size 80x3
+term colors=none
+
+expect wireframe docs/design/kinds/badge.md default-80
+check

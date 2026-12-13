@@ -1,0 +1,12 @@
+# The avatar page's `preview` state: every size, squares, an icon, status marks, a blank
+# avatar, a provider, and a stack with an overflow chip and a label.
+app kinds/avatar/preview
+size 80x11
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/avatar.md preview-80
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/avatar.md preview-40
+check

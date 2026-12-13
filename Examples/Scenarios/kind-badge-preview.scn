@@ -1,0 +1,12 @@
+# The badge page's `preview-badges-and-elapsed` state: a success chip and an untoned one,
+# two cells apart, at 80 and at 40 columns.
+app kinds/badge/preview-badges-and-elapsed
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/badge.md preview-badges-and-elapsed-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/badge.md preview-badges-and-elapsed-40
+check
