@@ -106,6 +106,8 @@ import TesseraCore
   case dockUp
   /// The download icon, in the playback and actions group.
   case download
+  /// The enabled icon, which Tern does not have.
+  case enabled
   /// The eraser icon, in the text and editing group.
   case eraser
   /// The expand icon, in the arrows and navigation group.
@@ -122,6 +124,8 @@ import TesseraCore
   case file
   /// The file code icon, in the files and documents group.
   case fileCode
+  /// The file diff icon, which Tern does not have.
+  case fileDiff
   /// The file image icon, in the files and documents group.
   case fileImage
   /// The file pdf icon, in the files and documents group.
@@ -174,6 +178,10 @@ import TesseraCore
   case help
   /// The history icon, in the version control group.
   case history
+  /// The home icon, which Tern does not have.
+  case home
+  /// The idle icon, which Tern does not have.
+  case idle
   /// The image icon, in the files and documents group.
   case image
   /// The inbox icon, in the files and documents group.
@@ -212,6 +220,8 @@ import TesseraCore
   case logo
   /// The log out icon, in the people and misc group.
   case logOut
+  /// The mail icon, which Tern does not have.
+  case mail
   /// The markdown icon, in the files and documents group.
   case markdown
   /// The Material Icon Theme glyph `id`, such as a language's file icon or a folder's.
@@ -240,6 +250,8 @@ import TesseraCore
   case open
   /// The palette icon, in the text and editing group.
   case palette
+  /// The parked icon, which Tern does not have.
+  case parked
   /// The path insert icon, in the text and editing group.
   case pathInsert
   /// The pause icon, in the playback and actions group.
@@ -302,6 +314,8 @@ import TesseraCore
   case scissors
   /// The search icon, in the development and system group.
   case search
+  /// The secret icon, which Tern does not have.
+  case secret
   /// The selection icon, in the text and editing group.
   case selection
   /// The send icon, in the playback and actions group.
@@ -340,6 +354,8 @@ import TesseraCore
   case stethoscope
   /// The stop icon, in the playback and actions group.
   case stop
+  /// The stopped icon, which Tern does not have.
+  case stopped
   /// The sun icon, in the people and misc group.
   case sun
   /// The swap icon, in the development and system group.
@@ -420,8 +436,14 @@ import TesseraCore
 
   package static var propKinds: PropKinds { [.name, .record] }
 
+  /// The icons the surface does not have, which the design catalog's icon catalog lists
+  /// after the surface's own; they describe as the name of their case.
+  package static let unlisted: [Self] = [
+    .enabled, .fileDiff, .home, .idle, .mail, .parked, .secret, .stopped,
+  ]
+
   package static var names: Set<String> {
-    Set(listed.map { String(describing: $0) })
+    Set((listed + unlisted).map { String(describing: $0) })
   }
 
   package static var fields: Set<String> { ["app", "material", "provider"] }

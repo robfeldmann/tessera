@@ -77,6 +77,10 @@ extension KindLowering {
   ]
 
   /// Each icon's wire name, by its Swift name, where the two differ.
+  ///
+  /// An icon the surface does not have is sent as its Unicode glyph, which the surface
+  /// draws as the text of an unknown name, or as its ASCII form where it has no Unicode
+  /// glyph: `home` as `home` and `secret` as `[**]`.
   package static let iconNames = [
     "alignCenter": "align-center",
     "alignJustify": "align-justify",
@@ -93,9 +97,11 @@ extension KindLowering {
     "dockLeft": "dock-left",
     "dockRight": "dock-right",
     "dockUp": "dock-up",
+    "enabled": "●",
     "eyeOff": "eye-off",
     "fastForward": "fast-forward",
     "fileCode": "file-code",
+    "fileDiff": "▤",
     "fileImage": "file-image",
     "filePdf": "file-pdf",
     "filePlus": "file-plus",
@@ -106,20 +112,25 @@ extension KindLowering {
     "frameNext": "frame-next",
     "framePrev": "frame-prev",
     "funnelX": "funnel-x",
+    "idle": "○",
     "keyRound": "key-round",
     "listChecks": "list-checks",
     "logIn": "log-in",
     "logOut": "log-out",
+    "mail": "✉",
+    "parked": "⏸",
     "pathInsert": "path-insert",
     "piMark": "pi-mark",
     "pipBl": "pip-bl",
     "pipExit": "pip-exit",
     "pipTl": "pip-tl",
     "pipTr": "pip-tr",
+    "secret": "[**]",
     "shieldAlert": "shield-alert",
     "slashCircle": "slash-circle",
     "sortX": "sort-x",
     "splitDown": "split-down",
+    "stopped": "⏹",
     "tabsH": "tabs-h",
     "tabsV": "tabs-v",
     "xCircle": "x-circle",

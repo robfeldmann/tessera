@@ -1,10 +1,13 @@
 import TesseraCore
 
 extension IconName {
+  /// The surface's icons by their Nerd Font codepoints. Only ``listed`` icons are read: an
+  /// ``unlisted`` icon is never a span's name, so a codepoint it shares with a listed icon
+  /// names the listed one.
   private static let byCodepoint: [Unicode.Scalar: Self] = {
     var names: [Unicode.Scalar: Self] = [:]
-    for (name, row) in rows {
-      if let codepoint = row.nerdFont { names[codepoint] = name }
+    for name in listed {
+      if let codepoint = rows[name]?.nerdFont { names[codepoint] = name }
     }
     return names
   }()
@@ -81,7 +84,6 @@ extension IconName {
     .fetch: GlyphRow("⇣", ascii: "v"),
     .stash: GlyphRow("⌸", ascii: nil),
     .cherry: GlyphRow("⊚", ascii: nil),
-    // The catalog's ASCII cell reads `±`, which is not ASCII.
     .diff: GlyphRow(nerdFont: "\u{EAE9}", "±", ascii: "+-"),
     .unified: GlyphRow("≡", ascii: "="),
     .split: GlyphRow("◫", ascii: "|"),
@@ -203,15 +205,23 @@ extension IconName {
     .scale: GlyphRow("⚖", ascii: nil),
     .logIn: GlyphRow("⇲", ascii: ">"),
     .logOut: GlyphRow("⇱", ascii: "<"),
+    .idle: GlyphRow(nerdFont: "\u{F10C}", "○", ascii: "[-]"),
+    .parked: GlyphRow(nerdFont: "\u{F04C}", "⏸", ascii: "[|]"),
+    .stopped: GlyphRow(nerdFont: "\u{F28D}", "⏹", ascii: "[#]"),
+    .enabled: GlyphRow(nerdFont: "\u{F111}", "●", ascii: "[x]"),
+    .home: GlyphRow(nerdFont: "\u{F015}", nil, ascii: "home"),
+    .mail: GlyphRow(nerdFont: "\u{F0E0}", "✉", ascii: "[@]"),
+    .fileDiff: GlyphRow(nerdFont: "\u{EAE9}", "▤", ascii: "[F]"),
+    .secret: GlyphRow(nerdFont: "\u{F023}", nil, ascii: "[**]"),
   ]
 
   /// The role an icon takes where its container gives it none: the tone of `check`, `x`,
-  /// `warn`, and `info`, `secondary` for `clock`, `image`, and `lock`, and `accent` for
-  /// every other icon.
+  /// `warn`, and `info`, `secondary` for `clock`, `image`, `lock`, and `secret`, and
+  /// `accent` for every other icon.
   package var defaultRole: StyleRole {
     switch self {
     case .check: .success
-    case .clock, .image, .lock: .secondary
+    case .clock, .image, .lock, .secret: .secondary
     case .info: .info
     case .warn: .warning
     case .x: .error
@@ -219,8 +229,8 @@ extension IconName {
     }
   }
 
-  /// The icon whose Nerd Font glyph is `codepoint`, as an `icon` text span names its icon;
-  /// nil for a codepoint no icon has.
+  /// The listed icon whose Nerd Font glyph is `codepoint`, as an `icon` text span names
+  /// its icon; nil for a codepoint no listed icon has.
   package init?(nerdFont codepoint: Unicode.Scalar) {
     guard let name = Self.byCodepoint[codepoint] else {
       return nil
