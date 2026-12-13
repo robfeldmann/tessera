@@ -372,36 +372,26 @@ package enum KeyGlyph {
   private struct Key {
     var unicode: String
     var ascii: String
-    var asciiSpelledOut: String
-
-    init(unicode: String, ascii: String, spelledOut: String? = nil) {
-      self.unicode = unicode
-      self.ascii = ascii
-      asciiSpelledOut = spelledOut ?? ascii
-    }
   }
 
   private static let keys: [String: Key] = {
     let rows: [([String], Key)] = [
-      (["ctrl", "control"], Key(unicode: "⌃", ascii: "ctrl", spelledOut: "control")),
+      (["ctrl", "control"], Key(unicode: "⌃", ascii: "ctrl")),
       (["alt", "option", "opt"], Key(unicode: "⌥", ascii: "alt")),
       (["shift"], Key(unicode: "⇧", ascii: "shift")),
-      (
-        ["cmd", "command", "meta", "super", "win"],
-        Key(unicode: "⌘", ascii: "cmd", spelledOut: "command")
-      ),
+      (["cmd", "command", "meta", "super", "win"], Key(unicode: "⌘", ascii: "cmd")),
       (["enter", "return"], Key(unicode: "⏎", ascii: "enter")),
-      (["esc", "escape"], Key(unicode: "esc", ascii: "esc", spelledOut: "escape")),
+      (["esc", "escape"], Key(unicode: "esc", ascii: "esc")),
       (["tab"], Key(unicode: "⇥", ascii: "tab")),
-      (["backspace"], Key(unicode: "⌫", ascii: "bksp", spelledOut: "backspace")),
-      (["delete", "del"], Key(unicode: "⌦", ascii: "del", spelledOut: "delete")),
+      (["backspace"], Key(unicode: "⌫", ascii: "bksp")),
+      (["delete", "del"], Key(unicode: "⌦", ascii: "del")),
       (["space"], Key(unicode: "space", ascii: "space")),
       (["up"], Key(unicode: "↑", ascii: "^")),
       (["down"], Key(unicode: "↓", ascii: "v")),
       (["left"], Key(unicode: "←", ascii: "<")),
       (["right"], Key(unicode: "→", ascii: ">")),
-      (["pageup"], Key(unicode: "⇞", ascii: "pgup", spelledOut: "pageup")),
-      (["pagedown"], Key(unicode: "⇟", ascii: "pgdn", spelledOut: "pagedown")),
+      (["pageup"], Key(unicode: "⇞", ascii: "pgup")),
+      (["pagedown"], Key(unicode: "⇟", ascii: "pgdn")),
       (["home"], Key(unicode: "↖", ascii: "home")),
       (["end"], Key(unicode: "↘", ascii: "end")),
     ]
@@ -418,16 +408,11 @@ package enum KeyGlyph {
   package static var ids: [String] { keys.keys.sorted() }
 
   /// What a keycap for the key `id` shows in `charset`: the table's glyph for a named key,
-  /// or its word in ASCII, short or spelled out as `asciiWords` says; one character, or `f`
-  /// and digits, upper-cased; anything else as written.
-  package static func label(
-    _ id: String, in charset: Charset, asciiWords: KbdAsciiWords = .short
-  ) -> String {
+  /// or its word in ASCII; one character, or `f` and digits, upper-cased; anything else as
+  /// written.
+  package static func label(_ id: String, in charset: Charset) -> String {
     if let key = keys[id.lowercased()] ?? keys[id] {
-      guard charset == .ascii else {
-        return key.unicode
-      }
-      return asciiWords == .short ? key.ascii : key.asciiSpelledOut
+      return charset == .ascii ? key.ascii : key.unicode
     }
     if id.count == 1 || isFunctionKey(id) {
       return id.uppercased()

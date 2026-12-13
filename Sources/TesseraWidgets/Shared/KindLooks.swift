@@ -29,8 +29,6 @@ extension KindLook {
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// What a selected card is drawn with.
   public var cardSelected: CardSelected = .drawn
-  /// Whether a key's ASCII word is short or spelled out.
-  public var kbdAsciiWords: KbdAsciiWords = .drawn
   /// Whether the sizes of a meter's bar differ in glyph and height or share one row.
   public var meterBarSizes: MeterBarSizes = .drawn
   /// Whether a meter's level is marked before its label or told by colour alone.
@@ -63,13 +61,6 @@ extension KindLook {
 @_spi(Looks) public enum CardSelected: KindLook {
   case accentRing
   case focusRingOnly
-}
-
-/// The ASCII spelling of a key: short words (`bksp`, `pgup`), or spelled out (`backspace`,
-/// `pageup`).
-@_spi(Looks) public enum KbdAsciiWords: KindLook {
-  case short
-  case spelledOut
 }
 
 /// The sizes of a meter's bar: different in glyph and height, or one row for every size.

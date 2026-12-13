@@ -37,7 +37,7 @@ A key id draws its glyph from this table; one character is upper-cased, an `f` k
 | `pageup`, `pagedown`                     | `⇞ ⇟`     | `space`           | `space` |
 | `home`, `end`                            | `↖ ↘`     |                   |         |
 
-In ASCII the glyphs are words: `ctrl`, `alt`, `shift`, `cmd`, `enter`, `tab`, `bksp`, `del`, `pgup`, `pgdn`, `home`, `end`, and `^ v < >` for the arrows. In monochrome the keycap's fill is gone and the padding cells stay, so keys read as words one gap apart.
+In ASCII, for which the reference gives no form, the glyphs are short words: `ctrl`, `alt`, `shift`, `cmd`, `enter`, `tab`, `bksp`, `del`, `pgup`, `pgdn`, `home`, `end`, and `^ v < >` for the arrows. In monochrome the keycap's fill is gone and the padding cells stay, so keys read as words one gap apart.
 
 Everything here is text with a foreground and background in a wrapping row.
 
@@ -126,7 +126,3 @@ Callouts (40x7, 0-based):
 4. r5       Letters and others -- one character upper-cased, `f` and digits upper-cased, anything else as written (`fn`, `⌘`)
 5. r6       Accessible name -- `⌃ O`; the `aria` label `Control O` is in the description only and draws nothing
 ```
-
-## Open questions
-
-- **ASCII key words.** Under the ASCII charset keys draw as `ctrl`, `alt`, `shift`, `cmd`, `enter`, `tab`, `bksp`, `del`, `pgup`, `pgdn`, `home`, `end`, chosen here because the reference gives no ASCII form. The alternative spells them out in full (`backspace`, `pageup`), which is clearer and wider.

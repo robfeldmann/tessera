@@ -89,9 +89,7 @@ struct TextLeaf: LeafView {
 
   /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by the
   /// key table, any other text as written. In ASCII a chord with a named key keeps its `+`.
-  private static func chord(
-    _ content: String, in charset: Charset, asciiWords: KbdAsciiWords
-  ) -> String {
+  private static func chord(_ content: String, in charset: Charset) -> String {
     guard !content.contains(" ") else {
       return content
     }
@@ -99,8 +97,7 @@ struct TextLeaf: LeafView {
       .map(String.init)
     let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
     let separator = charset == .ascii && isNamed ? "+" : ""
-    return parts.map { KeyGlyph.label($0, in: charset, asciiWords: asciiWords) }
-      .joined(separator: separator)
+    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
   }
 
   /// The icon an icon span of `content` draws in `charset`, without the gap after it: the
@@ -288,10 +285,7 @@ struct TextLeaf: LeafView {
       switch span.form {
       case .keycap:
         var cap = span
-        cap.content = Keycap.padded(
-          Self.chord(
-            span.content, in: environment.charset,
-            asciiWords: environment.kindLooks.kbdAsciiWords))
+        cap.content = Keycap.padded(Self.chord(span.content, in: environment.charset))
         drawn.append(cap)
       case .icon:
         var icon = span
