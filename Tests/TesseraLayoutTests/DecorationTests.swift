@@ -687,6 +687,25 @@ struct BoxTests {
   }
 
   @Test
+  func `a box never measures past the size it is offered`() {
+    func check<Subject: View>(_ name: String, _ box: Subject) {
+      for width in 0...4 {
+        for height in 0...4 {
+          let measured = size(box, width, height)
+          #expect(
+            measured.map { $0.columns <= width && $0.rows <= height } ?? false,
+            "\(name) measured \(String(describing: measured)) where \(width)x\(height) was offered"
+          )
+        }
+      }
+    }
+    check("bare", Box { content })
+    check("titled", Box(title: "Title") { content })
+    check("both titles", Box(title: "Title") { content }.trailingTitle { Text("More") })
+    check("unpadded", Box { content }.unpadded())
+  }
+
+  @Test
   func `zero area box paints nothing`() {
     assertInlineSnapshot(
       of: drawn(Box(title: "Title") { content }.frame(width: 0, height: 0), 4, 2),

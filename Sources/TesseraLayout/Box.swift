@@ -115,10 +115,14 @@ private struct _BoxLayout: Equatable, Layout {
       columns: proposal.width, rows: proposal.height,
       leading: subviews[3], trailing: subviews[5]
     )
+    // The ring and its padding measure at least their own size, but never past an offer
+    // that leaves them less: the box then draws what fits.
+    let columns = _ringExtent(
+      proposal: proposal.width, ideal: max(content.columns + inset, titles.width))
+    let rows = _ringExtent(proposal: proposal.height, ideal: content.rows + 2)
     return TerminalSize(
-      columns: _ringExtent(
-        proposal: proposal.width, ideal: max(content.columns + inset, titles.width)),
-      rows: _ringExtent(proposal: proposal.height, ideal: content.rows + 2)
+      columns: proposal.width.map { min(columns, max($0, 0)) } ?? columns,
+      rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows
     )
   }
 
