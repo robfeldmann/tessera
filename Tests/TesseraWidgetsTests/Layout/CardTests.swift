@@ -415,6 +415,29 @@ struct `Card kind` {
   }
 
   @Test
+  func `a bare card's title is primary and bold, as the ringed card's is`() async throws {
+    let screen = try await screen(
+      of: {
+        Card("Build", meta: "3 steps") { TesseraCore.Text("body") }.variant(.bare)
+          .collapsible()
+      }, columns: 30, rows: 2, profile: probe)
+    assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ▾ Build  3 steps
+        body
+      ── style ──
+      AABBBBB..AAAAAAA
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary bold
+
+      """
+    }
+  }
+
+  @Test
   func `each status's chip takes its role, and running is the first spinner frame`()
     async throws
   {

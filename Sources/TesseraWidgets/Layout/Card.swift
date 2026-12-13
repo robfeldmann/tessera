@@ -124,7 +124,7 @@ import TesseraTerminalCore
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
-      title: headTitle,
+      title: titled(headTitle, bare: isBare, in: roles),
       meta: mutedSpans(meta),
       end: end,
       chip: chip,
@@ -149,6 +149,16 @@ import TesseraTerminalCore
       _CardFrame(
         border: border, ring: ring, isInset: isInset, heading: head,
         interior: _Clamped { body })
+    }
+  }
+
+  /// `title` as the bare head draws it: bold in `primary`, as the ring's own title is.
+  @ViewBuilder
+  private func titled(_ title: some View, bare: Bool, in roles: StyleRoles) -> some View {
+    if bare {
+      title.bold().style(roles[.primary])
+    } else {
+      title
     }
   }
 
