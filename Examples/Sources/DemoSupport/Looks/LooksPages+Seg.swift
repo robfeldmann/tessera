@@ -5,9 +5,11 @@ extension LooksPages {
     LooksPage(
       id: "segNeutral", \.segNeutral, kind: "seg", title: "A neutral segment",
       sentence:
-        "A neutral segment is brighter than a plain one, or looks just like it."
+        "A neutral segment is brighter than a plain one, or looks just like it. "
+        + "Without colour, both are dim either way.",
+      showsModes: true
     ) {
-      Status {
+      Row(spacing: .none) {
         Seg("plain")
         Seg("neutral").tone(.neutral)
         Seg("user").tone(.user)
@@ -16,9 +18,11 @@ extension LooksPages {
     LooksPage(
       id: "segToneNoIcon", \.segToneNoIcon, kind: "seg", title: "A tone with no icon",
       sentence:
-        "A toned word with no icon is coloured by its tone, or only brightened."
+        "A toned word with no icon is coloured by its tone, or only brightened. "
+        + "Without colour, both look alike.",
+      showsModes: true
     ) {
-      Status {
+      Row(spacing: .none) {
         Seg("plain")
         Seg("ready").tone(.success)
         Seg("slow").tone(.warning)

@@ -1,5 +1,7 @@
+import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import Testing
 
 @testable import TesseraHarness
@@ -14,27 +16,42 @@ private let ellipsis: KindLooks = {
   return looks
 }()
 
-/// A column of five lines cut to three rows, beside a word, in a row.
+/// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
 private func cutColumn(rows: Int = 3) -> some View {
   Row(alignment: .start, spacing: .sm) {
     Col(spacing: .none) {
-      Text("cut line 1 of 5")
-      Text("cut line 2 of 5")
-      Text("cut line 3 of 5")
-      Text("cut line 4 of 5")
-      Text("cut line 5 of 5")
+      Text("Pack the boxes tightly")
+      Text("then close the lid")
+      Text("and label it")
+      Text("send them off")
+      Text("last")
     }
     .frame(maxHeight: .lines(rows))
     Text("beside it")
   }
 }
 
+/// A column of `lines`, cut to `rows` rows, beside a word, in a row.
+@MainActor
+private func cut(
+  _ lines: [String], rows: Int, spacing: Spacing = .none
+) -> some View {
+  Row(alignment: .start, spacing: .sm) {
+    Col(spacing: spacing) {
+      ForEach(lines, id: \.self) { Text($0) }
+    }
+    .frame(maxHeight: .lines(rows))
+    Text("beside")
+  }
+  .environment(\.kindLooks, ellipsis)
+}
+
 @MainActor
 @Suite
 struct `Row kind with a mark on a cut column` {
   @Test
-  func `marks the last cell of the last row a column is cut at, at 80 and 40 columns`()
+  func `marks the end of the last visible line's text, at 80 and 40 columns`()
     async throws
   {
     for columns in [80, 40] {
@@ -42,28 +59,51 @@ struct `Row kind with a mark on a cut column` {
         cutColumn().environment(\.kindLooks, ellipsis), columns: columns, rows: 3)
       #expect(
         picture.rows == [
-          "cut line 1 of 5  beside it",
-          "cut line 2 of 5",
-          "cut line 3 of …",
+          "Pack the boxes tightly  beside it",
+          "then close the lid",
+          "and label it…",
         ])
     }
   }
 
   @Test
-  func `marks a cut after one row and none of a column that fits`() async throws {
+  func `replaces the last character of a line that fills the column`() async throws {
     let one = try await drawnPicture(
       cutColumn(rows: 1).environment(\.kindLooks, ellipsis), columns: 40, rows: 1)
-    #expect(one.rows == ["cut line 1 of …  beside it"])
-    let whole = try await drawnPicture(
-      cutColumn(rows: 5).environment(\.kindLooks, ellipsis), columns: 40, rows: 5)
-    #expect(
-      whole.rows == [
-        "cut line 1 of 5  beside it",
-        "cut line 2 of 5",
-        "cut line 3 of 5",
-        "cut line 4 of 5",
-        "cut line 5 of 5",
-      ])
+    #expect(one.rows == ["Pack the boxes tightl…  beside it"])
+  }
+
+  @Test
+  func `marks the last visible line with text when a gap row is last`() async throws {
+    for columns in [80, 40] {
+      let picture = try await drawnPicture(
+        cut(["alpha", "bravo charlie", "delta"], rows: 2, spacing: .sm), columns: columns,
+        rows: 2)
+      #expect(picture.rows == ["alpha…         beside", ""])
+    }
+  }
+
+  @Test
+  func `never splits a wide character at the cut`() async throws {
+    let picture = try await drawnPicture(
+      cut(["ab", "abc世界", "more"], rows: 2), columns: 40, rows: 2)
+    #expect(picture.rows == ["ab       beside", "abc世…"])
+  }
+
+  @Test
+  func `marks nothing of a column that fits`() async throws {
+    for columns in [80, 40] {
+      let whole = try await drawnPicture(
+        cutColumn(rows: 5).environment(\.kindLooks, ellipsis), columns: columns, rows: 5)
+      #expect(
+        whole.rows == [
+          "Pack the boxes tightly  beside it",
+          "then close the lid",
+          "and label it",
+          "send them off",
+          "last",
+        ])
+    }
   }
 
   @Test
@@ -73,11 +113,42 @@ struct `Row kind with a mark on a cut column` {
     let ascii = try await drawnPicture(
       cutColumn().environment(\.kindLooks, ellipsis), columns: 40, rows: 3,
       profile: .ascii)
-    #expect(ascii.rows[2] == "cut line 3 of ~")
+    #expect(ascii.rows[2] == "and label it~")
     let plain = try await drawnPicture(
       cutColumn().environment(\.kindLooks, ellipsis), columns: 40, rows: 3,
       profile: .noColor)
-    #expect(plain.rows[2] == "cut line 3 of …")
+    #expect(plain.rows[2] == "and label it…")
+  }
+
+  @Test
+  func `takes the style of the text it follows`() async throws {
+    let red = Style(foreground: .ansi(.red))
+    let picture = try await drawnPicture(
+      Row(alignment: .start, spacing: .sm) {
+        Col(spacing: .none) {
+          Text("longer first line")
+          Text("red").style(red)
+          Text("hidden")
+        }
+        .frame(maxHeight: .lines(2))
+      }
+      .environment(\.kindLooks, ellipsis),
+      columns: 40, rows: 2, profile: .roles)
+    #expect(picture.rows == ["longer first line", "red…"])
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      longer first line
+      red…
+      ── style ──
+
+      AAAA
+      ── legend ──
+      .  default
+      A  fg=indexed(1)
+
+      """
+    }
   }
 
   @Test
@@ -100,18 +171,22 @@ struct `Row kind with a mark on a cut column` {
       cutColumn().environment(\.kindLooks, KindLooks()), columns: 40, rows: 3)
     #expect(
       picture.rows == [
-        "cut line 1 of 5  beside it",
-        "cut line 2 of 5",
-        "cut line 3 of 5",
+        "Pack the boxes tightly  beside it",
+        "then close the lid",
+        "and label it",
       ])
   }
 
   @Test
-  func `breaks no invariant at 80 and 40 columns`() async throws {
+  func `breaks no invariant, cut or not, at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
       let found = try await violations(
         of: { cutColumn().environment(\.kindLooks, ellipsis) }, columns: columns, rows: 3)
       #expect(errors(in: found).isEmpty, "\(found)")
+      let uncut = try await violations(
+        of: { cutColumn(rows: 5).environment(\.kindLooks, ellipsis) }, columns: columns,
+        rows: 5)
+      #expect(uncut.isEmpty, "\(uncut)")
     }
   }
 }

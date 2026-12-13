@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// The layout `Row` and `Col` share: `content` along `axis` as the reference's flex row or
@@ -129,9 +130,7 @@ package struct KindStack<Content: View>: View {
     {
       _CutMarkLayout {
         stack
-        EnvironmentReader { environment in
-          TesseraCore.Text(environment.charset == .ascii ? "~" : "…")
-        }
+        _CutMark()
       }
     } else {
       stack
@@ -760,9 +759,13 @@ private struct _LineLayout: Equatable, Layout {
   }
 }
 
-/// A column and the mark of a cut: its second child, placed on the last cell of the
-/// column's last row when its first child takes more rows than the column is given, and
-/// nowhere otherwise.
+/// A column and the mark of a cut: its second child, laid over the whole column when its
+/// first child takes more rows than the column is given, and given no room otherwise.
+///
+/// The mark is a layer over the column's own bounds, so its frame overlaps the column's by
+/// contract; the harness's `siblings-disjoint` check lists this layout as an overlay. An
+/// uncut column gives the mark no cells and a zero-size clip, so it shows nothing and
+/// raises no clip warning.
 private struct _CutMarkLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     subviews[0].sizeThatFits(proposal)
@@ -772,15 +775,74 @@ private struct _CutMarkLayout: Equatable, Layout {
     subviews[0].place(at: bounds.origin, proposal: proposal)
     let natural = subviews[0].sizeThatFits(
       ProposedSize(width: bounds.size.columns, height: nil))
-    let cut = natural.rows > bounds.size.rows && !bounds.isEmpty
-    let cell = Rect(
-      origin: TerminalPosition(column: bounds.maxColumn - 1, row: bounds.maxRow - 1),
-      size: TerminalSize(columns: 1, rows: 1))
-    subviews[1].place(
-      at: cell.origin,
-      proposal: ProposedSize(width: 1, height: 1),
-      clip: cut
-        ? cell : Rect(origin: cell.origin, size: TerminalSize(columns: 0, rows: 0))
-    )
+    if natural.rows > bounds.size.rows && !bounds.isEmpty {
+      subviews[1].place(
+        at: bounds.origin,
+        proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows),
+        clip: bounds
+      )
+    } else {
+      subviews[1].place(
+        at: bounds.origin,
+        proposal: ProposedSize(width: 0, height: 0),
+        clip: Rect(origin: bounds.origin, size: TerminalSize(columns: 0, rows: 0))
+      )
+    }
+  }
+}
+
+/// The mark of a cut column, drawn over what the column drew: the ellipsis (`~` in the
+/// ASCII charset) right after the text of the last row that has text, as `Text` marks a
+/// cut. When that text fills the row, the mark replaces its last grapheme, and a wide
+/// grapheme at the cut gives up both its cells to it. It takes the style of the cell it
+/// follows and is never drawn alone in a gap row.
+private struct _CutMark: Equatable, LeafView {
+  private static func isText(_ cell: Cell) -> Bool {
+    switch cell.content {
+    case .grapheme(let grapheme):
+      return grapheme.contains { !$0.isWhitespace }
+    case .blank, .continuation, .raw:
+      return false
+    }
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {
+    let size = region.bounds.size
+    for row in stride(from: size.rows - 1, through: 0, by: -1) {
+      guard
+        var column = (0..<size.columns).last(where: {
+          region.cell(at: TerminalPosition(column: $0, row: row)).map(Self.isText)
+            ?? false
+        })
+      else {
+        continue
+      }
+      while column > 0,
+        region.cell(at: TerminalPosition(column: column, row: row))?.content
+          == .continuation
+      {
+        column -= 1
+      }
+      let last = region.cell(at: TerminalPosition(column: column, row: row))
+      let after = column + (last?.width ?? 1)
+      region.write(
+        environment.charset == .ascii ? "~" : "…",
+        at: TerminalPosition(column: after < size.columns ? after : column, row: row),
+        style: last?.style ?? Style()
+      )
+      return
+    }
   }
 }

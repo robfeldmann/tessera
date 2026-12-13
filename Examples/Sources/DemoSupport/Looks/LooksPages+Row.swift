@@ -9,11 +9,11 @@ extension LooksPages {
     ) {
       Row(alignment: .start, spacing: .sm) {
         Col(spacing: .none) {
-          Text("cut line 1 of 5")
-          Text("cut line 2 of 5")
-          Text("cut line 3 of 5")
-          Text("cut line 4 of 5")
-          Text("cut line 5 of 5")
+          Text("Pack the boxes tightly")
+          Text("then close the lid")
+          Text("and label it")
+          Text("send them off")
+          Text("last")
         }
         .frame(maxHeight: .lines(3))
         Text("beside it")

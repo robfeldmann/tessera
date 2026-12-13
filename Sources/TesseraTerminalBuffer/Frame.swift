@@ -243,6 +243,20 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
   }
 
+  /// The cell drawn so far at a local position, or `nil` when the position lies outside
+  /// this region or its clip.
+  public func cell(at position: TerminalPosition) -> Cell? {
+    guard containsLocal(position),
+      let absolutePosition = absolutePosition(for: position),
+      let clip,
+      clip.contains(absolutePosition)
+    else {
+      return nil
+    }
+
+    return buffer.pointee.cell(row: absolutePosition.row, column: absolutePosition.column)
+  }
+
   /// Sets one local buffer cell when its position lies inside this region.
   public mutating func setCell(_ cell: Cell, at position: TerminalPosition) {
     guard containsLocal(position),

@@ -209,15 +209,23 @@ struct `Seg kind with a tone with no icon that only lifts` {
   }
 
   @Test
-  func `draws the same under NO_COLOR and in ASCII as the tinted text does`() async throws
+  func `draws the same characters and styles under NO_COLOR as the tinted text does`()
+    async throws
   {
-    for profile in [PictureProfile.noColor, .ascii] {
-      let lifted = try await drawnPicture(
-        tones().environment(\.kindLooks, liftOnly), columns: 40, rows: 2, profile: profile
-      )
-      let tinted = try await drawnPicture(tones(), columns: 40, rows: 2, profile: profile)
-      #expect(lifted.rows == tinted.rows)
-    }
+    let lifted = try await drawnPicture(
+      tones().environment(\.kindLooks, liftOnly), columns: 40, rows: 2, profile: .noColor)
+    let tinted = try await drawnPicture(tones(), columns: 40, rows: 2, profile: .noColor)
+    #expect(lifted.styles == tinted.styles)
+  }
+
+  @Test
+  func `draws the same characters in ASCII, where the colours still differ`() async throws
+  {
+    let lifted = try await drawnPicture(
+      tones().environment(\.kindLooks, liftOnly), columns: 40, rows: 2, profile: .ascii)
+    let tinted = try await drawnPicture(tones(), columns: 40, rows: 2, profile: .ascii)
+    #expect(lifted.rows == tinted.rows)
+    #expect(lifted.styles != tinted.styles)
   }
 
   @Test
