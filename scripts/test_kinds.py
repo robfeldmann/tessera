@@ -100,6 +100,7 @@ class KindsPageTests(unittest.TestCase):
             PAGE.replace("wire: col", "wire: row")
             .replace("swift: Col", "swift: Row")
             .replace("milestone: 1", "milestone: 4")
+            .replace("status: sketch", "status: implemented")
             .replace("cells: fallback", "cells: drawn"),
             encoding="utf-8",
         )
@@ -118,7 +119,7 @@ class KindsPageTests(unittest.TestCase):
 
     def test_check_fails_when_frontmatter_changes_without_a_rewrite(self) -> None:
         self.run_main()
-        self.edit_page("cells: fallback", "cells: drawn")
+        self.edit_page("described: false", "described: true")
         code, _, err = self.run_main("--check")
         self.assertEqual(code, 1)
         self.assertIn("stale", err)
@@ -171,18 +172,6 @@ class KindsPageTests(unittest.TestCase):
         self.run_main()
         code, _, _ = self.run_main("--check")
         self.assertEqual(code, 0)
-
-    def test_row_and_col_are_drawn_without_being_implemented(self) -> None:
-        self.edit_page("cells: fallback", "cells: drawn")
-        (self.pages / "row.md").write_text(
-            PAGE.replace("wire: col", "wire: row")
-            .replace("swift: Col", "swift: Row")
-            .replace("cells: fallback", "cells: drawn"),
-            encoding="utf-8",
-        )
-        self.run_main()
-        code, _, err = self.run_main("--check")
-        self.assertEqual((code, err), (0, ""))
 
     def test_an_unknown_cells_value_is_refused(self) -> None:
         self.edit_page("cells: fallback", "cells: box")
