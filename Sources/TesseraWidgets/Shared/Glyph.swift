@@ -321,6 +321,37 @@ package struct Caps: Hashable, Sendable {
   package let inFill: Bool
 }
 
+/// The top and the bottom row of a tall filled tile, whose quadrant glyphs round the fill:
+/// `▗▄▄▄▄▖` over `▝▀▀▀▀▘`.
+package struct TileEdges: Hashable, Sendable {
+  /// The corners and the edge of one row.
+  package struct Row: Hashable, Sendable {
+    /// The corner before the edge.
+    package let leading: String
+    /// The glyph repeated between the corners.
+    package let edge: String
+    /// The corner after the edge.
+    package let trailing: String
+  }
+
+  /// The top row.
+  package let top: Row
+  /// The bottom row.
+  package let bottom: Row
+
+  /// The edges in `charset`; `nil` in ASCII, which has no quadrant glyphs and no fill to
+  /// round.
+  package static func edges(in charset: Charset) -> Self? {
+    switch charset {
+    case .ascii: nil
+    case .unicode, .nerdFont:
+      Self(
+        top: Row(leading: "▗", edge: "▄", trailing: "▖"),
+        bottom: Row(leading: "▝", edge: "▀", trailing: "▘"))
+    }
+  }
+}
+
 // MARK: - Keys
 
 /// The glyphs of keys on keycaps, in `kbd` and in a text's `key` span.

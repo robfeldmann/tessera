@@ -24,12 +24,3 @@ func capText(_ glyph: String, style: Style?) -> TextSpan {
   }
   return TextSpan(glyph, style: style)
 }
-
-/// The corners and the edge of the top and the bottom row of a tall filled tile, whose
-/// quadrant glyphs round the fill: `▗▄▄▄▄▖` over `▝▀▀▀▀▘`.
-enum TileEdges {
-  /// The corners and the edge of the top row.
-  static let top = (leading: "▗", edge: "▄", trailing: "▖")
-  /// The corners and the edge of the bottom row.
-  static let bottom = (leading: "▝", edge: "▀", trailing: "▘")
-}

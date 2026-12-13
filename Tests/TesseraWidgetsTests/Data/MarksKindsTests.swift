@@ -33,6 +33,24 @@ private func badgesInEveryTone() -> some View {
   }
 }
 
+/// One badge in each tone, untoned first, in a row that wraps.
+@MainActor
+private func wrappingBadges() -> some View {
+  Row(spacing: .sm) {
+    Badge("untoned")
+    Badge("neutral").tone(.neutral)
+    Badge("accent").tone(.accent)
+    Badge("info").tone(.info)
+    Badge("passed").tone(.success)
+    Badge("warning").tone(.warning)
+    Badge("failed").tone(.error)
+    Badge("pending").tone(.pending)
+    Badge("muted").tone(.muted)
+    Badge("user").tone(.user)
+  }
+  .wrap()
+}
+
 /// A circle at each size and a square at each size, centred on the middle row.
 @MainActor
 private func avatarsAtEverySize() -> some View {
@@ -192,6 +210,30 @@ struct `Badge kind` {
     #expect(screen.textRows == [expected])
   }
 
+  @Test(arguments: [
+    (
+      80, 3,
+      [
+        "▐untoned▌  ▐neutral▌  ▐accent▌  ▐info▌  ▐passed▌  ▐warning▌  ▐failed▌  ▐pending▌",
+        "", "▐muted▌  ▐user▌",
+      ]
+    ),
+    (
+      40, 5,
+      [
+        "▐untoned▌  ▐neutral▌  ▐accent▌  ▐info▌", "",
+        "▐passed▌  ▐warning▌  ▐failed▌  ▐pending▌", "", "▐muted▌  ▐user▌",
+      ]
+    ),
+  ])
+  func `badges wrap onto lines one blank row apart at 80 and at 40 columns`(
+    columns: Int, rows: Int, expected: [String]
+  ) async throws {
+    let screen = try await screen(
+      of: wrappingBadges, columns: columns, rows: rows, profile: mono)
+    #expect(screen.textRows == expected)
+  }
+
   @Test
   func `a long label never wraps`() async throws {
     let screen = try await screen(
@@ -310,6 +352,58 @@ struct `Avatar kind` {
         }
       }, columns: 30, rows: 1, profile: ascii)
     #expect(ascii.textRows == ["[@ ]  [AN]  [br]"])
+  }
+
+  @Test
+  func
+    `a program's icon has no glyph, so its tile takes the initials of the program's name`()
+    async throws
+  {
+    let screen = try await screen(
+      of: {
+        Row(spacing: .sm) {
+          Avatar(icon: .app(.claude)).size(.sm)
+          Avatar(icon: .app(.codex)).size(.sm)
+          Avatar(icon: .app(.docker)).size(.sm)
+        }
+      }, columns: 30, rows: 1, profile: mono)
+    #expect(screen.textRows == ["▐CL▌  ▐CO▌  ▐DO▌"])
+  }
+
+  @Test
+  func
+    `under ASCII an icon of two cells fills the tile and a wider one gives way to initials`()
+    async throws
+  {
+    let screen = try await screen(
+      of: {
+        Row(spacing: .sm) {
+          Avatar(icon: .code)
+          Avatar(icon: .check)
+          Avatar(icon: .braces).variant(.square).size(.lg)
+        }
+      }, columns: 30, rows: 1, profile: ascii)
+    #expect(screen.textRows == ["[<>]  [CH]  [{}]"])
+  }
+
+  @Test(arguments: [("ßa", "▐ ßA ▌"), ("ﬁx", "▐ ﬁX ▌"), ("ab", "▐ AB ▌")])
+  func `a circle's upper-case initials stay two characters`(
+    text: String, expected: String
+  )
+    async throws
+  {
+    let screen = try await screen(
+      of: { Avatar(text) }, columns: 12, rows: 1, profile: mono)
+    #expect(screen.textRows == [expected])
+  }
+
+  @Test
+  func
+    `the quadrant corners of a large tile are drawn only where there is a fill to round`()
+  {
+    #expect(TileEdges.edges(in: .ascii) == nil)
+    #expect(TileEdges.edges(in: .unicode) == TileEdges.edges(in: .nerdFont))
+    #expect(TileEdges.edges(in: .unicode)?.top.leading == "▗")
   }
 
   @Test

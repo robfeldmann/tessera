@@ -31,7 +31,7 @@ import TesseraTerminalBuffer
   public var variant: AvatarVariant?
   /// The name the mark stands for; its first two non-space characters are the initials.
   public var text: String?
-  /// What picks the colors.
+  /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
   public var seed: String?
   /// The icon or provider drawn instead of the initials.
   public var icon: IconName?
@@ -39,7 +39,7 @@ import TesseraTerminalBuffer
   public var blob: String?
   /// The avatar's size.
   public var size: AvatarSize?
-  /// The tone of the status dot at its bottom right.
+  /// The tone of the status mark in the cell after the tile.
   public var status: Tone?
 
   public var body: some View {
@@ -48,9 +48,9 @@ import TesseraTerminalBuffer
       size: size ?? .md, status: status)
   }
 
-  /// An avatar standing for `text`, whose colors `seed` picks (by default `text`: pass a
-  /// stable id so renames keep them), drawn as `icon` instead of the initials, and over
-  /// the face as the picture the blob id `blob` names.
+  /// An avatar standing for `text`, with the stable id `seed` (which draws nothing), drawn
+  /// as `icon` instead of the initials, and over the face as the picture the blob id `blob`
+  /// names.
   public init(
     _ text: String? = nil,
     seed: String? = nil,
@@ -73,7 +73,7 @@ import TesseraTerminalBuffer
     setting(\.size, size)
   }
 
-  /// This avatar with a small dot at its bottom right in `status`'s color.
+  /// This avatar with a mark in the cell after the tile in `status`'s tone.
   public func status(_ status: Tone?) -> Self {
     setting(\.status, status)
   }
@@ -101,9 +101,13 @@ package enum AvatarFace: Equatable, Sendable {
     case .person(let text, let icon):
       if let icon {
         let glyph = icon.glyph(in: charset)
-        // Under ASCII a tile is `[xx]`: an icon whose glyph is wider than two cells gives way
-        // to initials.
-        if !glyph.isNone, charset != .ascii || glyph.beforeLabel.count <= 2 {
+        if charset == .ascii {
+          // A tile is `[xx]` under ASCII: a glyph of one cell takes a blank after it, one of
+          // two cells fills the tile, and a wider one gives way to initials.
+          if (1...2).contains(glyph.cells) {
+            return (glyph.cells == 1 ? glyph.text + " " : glyph.text, false)
+          }
+        } else if !glyph.isNone {
           return (glyph.beforeLabel, false)
         }
       }
@@ -124,6 +128,7 @@ extension IconName {
   fileprivate var nameForInitials: String {
     switch self {
     case .provider(let id), .material(let id): id
+    case .app(let program): String(describing: program)
     default: String(describing: self)
     }
   }
@@ -165,6 +170,16 @@ package struct AvatarTile: View {
     self.status = status
   }
 
+  /// `text` with each character upper-cased, a character whose upper case is longer than
+  /// one (`ß` gives `SS`) kept as written, so the initials stay two characters.
+  private static func uppercased(_ text: String) -> String {
+    String(
+      text.map { character in
+        let upper = character.uppercased()
+        return upper.count == 1 ? Character(upper) : character
+      })
+  }
+
   /// The rows of the tile and its mark, in the spans they draw.
   private func rows(in environment: EnvironmentValues) -> [(
     spans: [TextSpan], width: Int
@@ -176,7 +191,7 @@ package struct AvatarTile: View {
     let isOverflow = if case .overflow = face { true } else { false }
     let faceRole: StyleRole = isOverflow ? .secondary : .primary
     let isBold = variant == .circle && content.isInitials
-    let text = isBold ? content.text.uppercased() : content.text
+    let text = isBold ? Self.uppercased(content.text) : content.text
     let cells = text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
 
     var rows: [[TextSpan]]
@@ -197,29 +212,22 @@ package struct AvatarTile: View {
         rows = [
           [cap(caps.leading), TextSpan(text, style: faceStyle), cap(caps.trailing)]
         ]
-      case .md:
-        rows = [
-          [
-            cap(caps.leading), TextSpan(" \(text) ", style: faceStyle),
-            cap(caps.trailing),
-          ]
+      case .md, .lg:
+        let middle = [
+          cap(caps.leading), TextSpan(" \(text) ", style: faceStyle), cap(caps.trailing),
         ]
-      case .lg:
-        let bar = { (parts: (leading: String, edge: String, trailing: String)) in
-          [
-            cap(
-              parts.leading + String(repeating: parts.edge, count: cells + 2)
-                + parts.trailing)
-          ]
+        if size == .lg, let edges = TileEdges.edges(in: charset) {
+          let bar = { (row: TileEdges.Row) in
+            [
+              cap(
+                row.leading + String(repeating: row.edge, count: cells + 2) + row.trailing
+              )
+            ]
+          }
+          rows = [bar(edges.top), middle, bar(edges.bottom)]
+        } else {
+          rows = [middle]
         }
-        rows = [
-          bar(TileEdges.top),
-          [
-            cap(caps.leading), TextSpan(" \(text) ", style: faceStyle),
-            cap(caps.trailing),
-          ],
-          bar(TileEdges.bottom),
-        ]
       }
     } else {
       var faceStyle = roles[faceRole]
