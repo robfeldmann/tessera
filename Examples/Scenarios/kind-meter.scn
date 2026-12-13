@@ -1,0 +1,12 @@
+# The `meter` kind's bar state: seven meters at 80 and 40 columns, each cell for cell with a
+# wireframe fence of docs/design/kinds/meter.md.
+app kinds/meter/bar
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/meter.md bar-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/meter.md bar-40
+check

@@ -1,0 +1,12 @@
+# The `progress` kind's default state: eight bars at 80 and 40 columns, each cell for cell
+# with a wireframe fence of docs/design/kinds/progress.md.
+app kinds/progress/default
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/progress.md default-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/progress.md default-40
+check

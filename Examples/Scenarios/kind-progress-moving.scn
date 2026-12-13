@@ -1,0 +1,11 @@
+# The `progress` kind's moving state: a bar at 0 at 80 and 40 columns.
+app kinds/progress/moving
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/progress.md moving-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/progress.md moving-40
+check

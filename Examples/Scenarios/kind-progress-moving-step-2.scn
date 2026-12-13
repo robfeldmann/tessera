@@ -1,0 +1,11 @@
+# The `progress` kind's moving state at its second step: a full bar, labelled Done.
+app kinds/progress/moving-step-2
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/progress.md moving-step-2-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/progress.md moving-step-2-40
+check

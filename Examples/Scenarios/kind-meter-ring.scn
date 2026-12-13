@@ -1,0 +1,11 @@
+# The `meter` kind's ring state: three rings, one cell each at every width.
+app kinds/meter/ring
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/meter.md ring-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/meter.md ring-40
+check

@@ -1,0 +1,11 @@
+# The `progress` kind's moving state at its first step: a bar at 0.7.
+app kinds/progress/moving-step-1
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/progress.md moving-step-1-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/progress.md moving-step-1-40
+check

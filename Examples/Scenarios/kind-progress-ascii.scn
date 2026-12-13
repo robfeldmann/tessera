@@ -1,0 +1,7 @@
+# The `progress` kind in ASCII at 40 columns, cell for cell with its page's ASCII fence.
+app kinds/progress/default
+size 40x8
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/progress.md default-ascii-40
+check
