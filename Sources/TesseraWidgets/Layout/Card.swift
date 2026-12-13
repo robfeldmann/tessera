@@ -55,7 +55,8 @@ import TesseraTerminalCore
   public var isCollapsed = false
   /// The lines shown while folded.
   public var preview: CardPreview?
-  /// Whether the card is drawn with an accent ring.
+  /// Whether the card is selected: its ring is heavy and `accent` (bold in ASCII), unless the
+  /// card is focused (the focus ring wins) or the looks keep the ring for the focused card.
   public var isSelected = false
   /// Whether the card holds the focus, which draws its ring in the `focus` role.
   package var isFocused = false

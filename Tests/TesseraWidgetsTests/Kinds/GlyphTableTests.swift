@@ -247,6 +247,7 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       cursor | U+F054 (2) | ❯(1) | >(1)
       disclosureCollapsed | ▸(1) | ▸(1) | +(1)
       disclosureExpanded | ▾(1) | ▾(1) | -(1)
+      dotHollow | ○(1) | ○(1) | o(1)
       dropdown | ▾(1) | ▾(1) | v(1)
       hairline | ─(1) | ─(1) | -(1)
       rail | │(1) | │(1) | |(1)

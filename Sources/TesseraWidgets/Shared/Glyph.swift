@@ -108,6 +108,8 @@ package enum GlyphMark: CaseIterable, Sendable {
   case disclosureCollapsed
   /// `▾`, `-` in ASCII: an open disclosure, in `secondary`.
   case disclosureExpanded
+  /// `○`, `o` in ASCII: the hollow dot of a status with no icon, beside ``selectionMember``.
+  case dotHollow
   /// `▾`, `v` in ASCII: the marker after a value that opens a menu, in `secondary`.
   case dropdown
   /// `─`, `-` in ASCII: the hairline of a rule, repeated across its width.
@@ -132,6 +134,7 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .cursor: GlyphRow(nerdFont: "\u{F054}", "❯", ascii: ">")
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")
+    case .dotHollow: GlyphRow("○", ascii: "o")
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
     case .rail: GlyphRow("│", ascii: "|")
@@ -388,7 +391,7 @@ package enum KeyGlyph {
         Key(unicode: "⌘", ascii: "cmd", spelledOut: "command")
       ),
       (["enter", "return"], Key(unicode: "⏎", ascii: "enter")),
-      (["esc", "escape"], Key(unicode: "esc", ascii: "esc")),
+      (["esc", "escape"], Key(unicode: "esc", ascii: "esc", spelledOut: "escape")),
       (["tab"], Key(unicode: "⇥", ascii: "tab")),
       (["backspace"], Key(unicode: "⌫", ascii: "bksp", spelledOut: "backspace")),
       (["delete", "del"], Key(unicode: "⌦", ascii: "del", spelledOut: "delete")),

@@ -5,7 +5,7 @@ extension LooksPages {
     LooksPage(
       id: "cardSelected", \.cardSelected, kind: "card", title: "Selected or focused",
       sentence:
-        "A selected card has a heavy ring of its own, or only the focused card does.",
+        "A selected card has a ring of its own, or only the focused card does.",
       showsModes: true
     ) {
       Col(spacing: .none) {

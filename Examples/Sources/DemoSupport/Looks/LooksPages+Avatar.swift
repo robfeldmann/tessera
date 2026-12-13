@@ -6,7 +6,8 @@ extension LooksPages {
       id: "avatarToneMarks", \.avatarToneMarks, kind: "avatar",
       title: "Dots for quiet statuses",
       sentence:
-        "Four statuses have no symbol, so the cell after the avatar stays blank, or shows a dot."
+        "Four statuses have no symbol, so the cell after the avatar stays blank, or shows a dot.",
+      showsModes: true
     ) {
       Col(spacing: .none) {
         Row(spacing: .sm) {

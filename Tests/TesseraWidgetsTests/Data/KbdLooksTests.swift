@@ -40,7 +40,7 @@ struct `Kbd kind with ASCII key words spelled out` {
        command   delete
        pageup   pagedown
        alt   shift   enter   tab
-       esc   space   home   end   ^   <
+       escape   space   home   end   ^   <
       """
     }
     let narrow = try await drawnPicture(
@@ -52,9 +52,26 @@ struct `Kbd kind with ASCII key words spelled out` {
        command   delete
        pageup   pagedown
        alt   shift   enter   tab
-       esc   space   home   end   ^   <
+       escape   space   home   end   ^   <
       """
     }
+  }
+
+  @Test
+  func `spells out every abbreviated ASCII key word and no other`() {
+    var spelled: [String: String] = [:]
+    for id in KeyGlyph.ids {
+      let short = KeyGlyph.label(id, in: .ascii)
+      let full = KeyGlyph.label(id, in: .ascii, asciiWords: .spelledOut)
+      if short != full {
+        spelled[short] = full
+      }
+    }
+    #expect(
+      spelled == [
+        "ctrl": "control", "cmd": "command", "esc": "escape", "bksp": "backspace",
+        "del": "delete", "pgup": "pageup", "pgdn": "pagedown",
+      ])
   }
 
   @Test

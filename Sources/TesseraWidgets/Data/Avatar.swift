@@ -181,12 +181,12 @@ package struct AvatarTile: View {
   }
 
   /// The dot that stands for a tone with no icon: filled for `accent` and `user`, hollow for
-  /// `neutral` and `muted`. The design catalog has no glyph token for either, so the forms
-  /// live here.
-  private static func dot(of tone: Tone) -> GlyphRow {
+  /// `neutral` and `muted`; nil for the tones that have an icon.
+  private static func dot(of tone: Tone) -> GlyphMark? {
     switch tone {
-    case .accent, .user: GlyphRow("●", ascii: "*")
-    default: GlyphRow("○", ascii: "o")
+    case .accent, .user: .selectionMember
+    case .neutral, .muted: .dotHollow
+    case .error, .info, .pending, .success, .warning: nil
     }
   }
 
@@ -255,8 +255,10 @@ package struct AvatarTile: View {
 
     if let status {
       var mark = status.mark(in: charset)
-      if mark.isNone, environment.kindLooks.avatarToneMarks == .dots {
-        mark = Self.dot(of: status).glyph(in: charset)
+      if mark.isNone, environment.kindLooks.avatarToneMarks == .dots,
+        let dot = Self.dot(of: status)
+      {
+        mark = dot.glyph(in: charset)
       }
       let markSpan =
         mark.isNone

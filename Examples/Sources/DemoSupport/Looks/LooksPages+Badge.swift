@@ -5,7 +5,8 @@ extension LooksPages {
     LooksPage(
       id: "badgeFill", \.badgeFill, kind: "badge", title: "Solid or tinted badges",
       sentence:
-        "Most badge colours fill in solid and a few are tinted, or every one is tinted."
+        "Most badge colours fill in solid and a few are tinted, or every one is tinted. Without colour, solid badges are bold and tinted ones are not.",
+      showsModes: true
     ) {
       Col(spacing: .none) {
         Row(spacing: .sm) {
@@ -27,7 +28,8 @@ extension LooksPages {
     },
     LooksPage(
       id: "badgeNeutral", \.badgeNeutral, kind: "badge", title: "Plain badge colour",
-      sentence: "A badge with no colour of its own fills bright, or in a quiet grey."
+      sentence:
+        "A badge with no colour of its own fills bright, or in a quiet grey. Without colour, the two draw alike."
     ) {
       Row(spacing: .sm) {
         Badge("plain")
