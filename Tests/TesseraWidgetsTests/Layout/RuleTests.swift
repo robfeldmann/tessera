@@ -58,6 +58,25 @@ struct `Rule drawing` {
   }
 
   @Test
+  func `a line short of room cuts its label first and keeps a cell of line each side`() {
+    let rule = Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02")
+    for (columns, line) in [
+      (40, "─ ⚠ History trimmed · 96k → 2… · 14:02 ─"),
+      (30, "─ ⚠ History trimmed… · 14:02 ─"),
+      (20, "─ ⚠ Histo… · 14:02 ─"),
+      (12, "─ ⚠ Histo… ─"),
+      (8, "─ ⚠ H… ─"),
+      (5, "─ … ─"),
+      (4, "────"),
+      (2, "──"),
+      (1, "─"),
+      (0, ""),
+    ] {
+      #expect(drawnText(rule, columns: columns, rows: 1) == line, "at \(columns) columns")
+    }
+  }
+
+  @Test
   func `a note puts the time at the right edge`() {
     let rule = Rule("Ben joined the session", time: "14:01").variant(.note)
     #expect(

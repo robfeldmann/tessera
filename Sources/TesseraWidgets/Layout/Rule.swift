@@ -41,7 +41,7 @@ import TesseraTerminalCore
         _RuleLineLayout {
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
             key: _RulePartKey.self, value: .left)
-          mark(tone: tone).layoutValue(key: _RulePartKey.self, value: .mark)
+          lineMark(tone: tone).layoutValue(key: _RulePartKey.self, value: .mark)
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
             key: _RulePartKey.self, value: .right)
           Slot("end", end).layoutValue(key: _RulePartKey.self, value: .end)
@@ -93,6 +93,30 @@ import TesseraTerminalCore
         wraps: false,
         content: marks(tone: tone)
       )
+    }
+  }
+
+  /// The icon, label and time of a line rule, which give way to the room the line leaves:
+  /// see `_RuleMarkLayout`.
+  @ViewBuilder
+  private func lineMark(tone: Tone?) -> some View {
+    if icon != nil || label != nil || time != nil {
+      _RuleMarkLayout {
+        if let icon {
+          Icon(icon).tone(tone).layoutValue(key: _RuleMarkPartKey.self, value: .icon)
+        }
+        if let label {
+          TesseraCore.Text(label.runs).lineLimit(1).secondary()
+            .layoutValue(key: _RuleMarkPartKey.self, value: .label)
+        }
+        if label != nil || icon != nil, time != nil {
+          _RuleDot().layoutValue(key: _RuleMarkPartKey.self, value: .dot)
+        }
+        if let time {
+          TesseraCore.Text(time).lineLimit(1).dim()
+            .layoutValue(key: _RuleMarkPartKey.self, value: .time)
+        }
+      }
     }
   }
 
@@ -346,6 +370,94 @@ private enum _RulePart: Equatable {
 
 private enum _RulePartKey: LayoutValueKey {
   static let defaultValue: _RulePart? = nil
+}
+
+/// The part of a line rule's mark a view is.
+private enum _RuleMarkPart: Equatable {
+  case dot
+  case icon
+  case label
+  case time
+}
+
+private enum _RuleMarkPartKey: LayoutValueKey {
+  static let defaultValue: _RuleMarkPart? = nil
+}
+
+/// A line rule's icon, label, dot and time on one row, a cell apart, that give way to the
+/// room they are offered.
+///
+/// What does not fit is cut in an order: the label, or the time when there is no label,
+/// shortens first, to an ellipsis at least; when even that does not fit, the dot and the
+/// time go, then the icon, and with no label the icon and the dot go. What remains keeps
+/// single cells between the parts, and nothing is drawn in less than a cell.
+private struct _RuleMarkLayout: Equatable, Layout {
+  /// The cells each subview takes in `width`, 0 for one that is left out.
+  private func columns(in width: Int?, subviews: Subviews) -> [Int] {
+    let natural = subviews.map { $0.sizeThatFits(.unspecified).columns }
+    let parts = subviews.map { $0[_RuleMarkPartKey.self] }
+    guard let width else {
+      return natural
+    }
+    let all = Set(subviews.indices.filter { natural[$0] > 0 })
+    func indices(of kinds: _RuleMarkPart...) -> Set<Int> {
+      Set(
+        parts.indices.filter { all.contains($0) && parts[$0].map(kinds.contains) == true }
+      )
+    }
+    let hasLabel = !indices(of: .label).isEmpty
+    var candidates = [all]
+    if hasLabel {
+      candidates.append(all.subtracting(indices(of: .dot, .time)))
+      candidates.append(all.subtracting(indices(of: .dot, .time, .icon)))
+    } else {
+      candidates.append(all.subtracting(indices(of: .dot, .icon)))
+    }
+    for kept in candidates {
+      let gaps = max(kept.count - 1, 0)
+      let shrinkable = kept.first { parts[$0] == (hasLabel ? .label : .time) }
+      let fixed = kept.reduce(gaps) { $0 + ($1 == shrinkable ? 0 : natural[$1]) }
+      let least = shrinkable == nil ? 0 : 1
+      guard fixed + least <= width else {
+        continue
+      }
+      return subviews.indices.map { index in
+        guard kept.contains(index) else {
+          return 0
+        }
+        return index == shrinkable ? min(natural[index], width - fixed) : natural[index]
+      }
+    }
+    return subviews.map { _ in 0 }
+  }
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let taken = columns(in: proposal.width, subviews: subviews).filter { $0 > 0 }
+    let rows = subviews.map { $0.sizeThatFits(.unspecified).rows }.max() ?? 0
+    return TerminalSize(
+      columns: taken.reduce(0, +) + max(taken.count - 1, 0), rows: rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let taken = columns(in: bounds.size.columns, subviews: subviews)
+    var column = 0
+    for (subview, columns) in zip(subviews, taken) {
+      let offered = ProposedSize(width: columns, height: bounds.size.rows)
+      let size = subview.sizeThatFits(offered)
+      subview.place(
+        at: TerminalPosition(
+          column: bounds.origin.column + column,
+          row: bounds.origin.row + max((bounds.size.rows - size.rows) / 2, 0)),
+        proposal: offered,
+        clip: Rect(
+          origin: TerminalPosition(
+            column: bounds.origin.column + column, row: bounds.origin.row),
+          size: TerminalSize(columns: columns, rows: bounds.size.rows)))
+      if columns > 0 {
+        column += columns + 1
+      }
+    }
+  }
 }
 
 /// A rule's line: the hairline, the mark on it with a cell clear each side, and the end
