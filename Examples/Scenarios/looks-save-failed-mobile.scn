@@ -1,0 +1,14 @@
+# A pick that cannot be saved (the file's directory cannot be made) says why on one row in
+# place of the progress line, cut to the width, and the footer stays as tall as it was.
+app looks/test-unwritable
+size 40x30
+term colors=256 theme=dark
+
+expect text "Page 1 of 3 · 0 of 2 picked"
+key b
+key p
+expect text "Not saved:"
+expect text "B · alternative  picked"
+check
+shot not-saved
+key q

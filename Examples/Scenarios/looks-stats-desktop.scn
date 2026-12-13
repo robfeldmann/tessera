@@ -1,24 +1,35 @@
-# The `stats` question at 80x24: the four tiles in one strip, both versions told apart by
-# their headings, the pick kept when the drawing is cycled.
+# The `stats` question at 80x24: it starts without colour, because that is the only place its
+# two versions differ, and says so; `c` cycles both samples to ASCII and to colour, where the
+# page says they are the same and they are, and back.
 app looks-fresh
 size 80x24
-term colors=256 theme=dark
+term colors=true theme=probe
 
 key n
-expect text 0 "stats · A warning without colour"
-expect text 3 "Both drawn without colour, the only place they differ."
-expect text 5 "A · as drawn"
-expect text 6 "Services        │  Failure rate       │  Response time   │  Deploys this week"
-expect text 7 "24              │  0.42%              │  182 ms          │  7"
-expect text 10 "B · alternative"
-expect text 12 "24              │  ⚠ 0.42%            │  182 ms          │  7"
+expect text 0 "stats · A toned value under NO_COLOR"
+expect text "Both drawn without colour, the only"
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "c no colour"
+expect text "│  0.42%"
+expect text "│  ⚠ 0.42%"
 check
 shot no-colour
 
-key b
 key c
-expect text 10 "B · alternative  picked"
-expect text 12 "24              |  [!] 0.42%          |  182 ms          |  7"
+expect text "Both drawn in ASCII, where they are"
+expect text "c ASCII"
+expect text "|  0.42%"
 check
 shot ascii
+
+key c
+expect text "Both drawn in colour, where they are"
+expect text "c colour"
+expect text "│  0.42%"
+shot colour
+
+key c
+expect text "Both drawn without colour, the only"
+expect text "│  ⚠ 0.42%"
 key q

@@ -1,10 +1,11 @@
 ── chars ──
-stats · A warning without colour
-With colour off, a value that needs
+stats · A toned value under NO_COLOR
+Under NO_COLOR, a value that needs
 attention stays bold like the rest, or
-carries a mark before it.
-Both drawn in colour. c shows where they
-differ.
+carries a mark before it. With colour
+the two are the same.
+Both drawn in colour, where they are the
+same. c shows where they differ.
 ────────────────────────────────────────
 A · as drawn
 Services        │  Failure rate
@@ -15,27 +16,27 @@ Response time   │  Deploys this week
 182 ms          │  7
                 │  1 reverted
 ────────────────────────────────────────
-B · alternative  picked
+B · alternative
 Services        │  Failure rate
-24              │  ⚠ 0.42%
+24              │  0.42%
 2 lagging       │  last quarter hour
 
 Response time   │  Deploys this week
 182 ms          │  7
                 │  1 reverted
 
-
 ────────────────────────────────────────
-Page 2 of 3 · 1 of 2 picked
-a b pick  u clear  ← → page
-c colour  ↑ ↓ scroll  q quit
+Page 2 of 3 · 0 of 2 picked
+a b pick  u clear  c colour
+space → next  p ← back  q quit
 ── style ──
-AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
 
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBB
 CCCCCCCC........D..CCCCCCCCCCCC
@@ -46,9 +47,9 @@ CCCCCCCCCCCCC...D..CCCCCCCCCCCCCCCCC
 EEEEEE..........D..E
 ................D..CCCCCCCCCC
 
-GGGGGGGGGGGGGGGBBBBBBBB
+BBBBBBBBBBBBBBB
 CCCCCCCC........D..CCCCCCCCCCCC
-EE..............D..FFFFFFF
+EE..............D..FFFFF
 CCCCCCCCC.......D..CCCCCCCCCCCCCCCCC
 
 CCCCCCCCCCCCC...D..CCCCCCCCCCCCCCCCC
@@ -57,9 +58,8 @@ EEEEEE..........D..E
 
 
 
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBAAAAA..BAAAAAA..BAAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
 ── legend ──
 .  default
 A  dim
@@ -68,4 +68,3 @@ C  fg=secondary
 D  fg=border
 E  fg=primary bold
 F  fg=warning bold
-G  bold reverse

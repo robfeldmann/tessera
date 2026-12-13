@@ -1,12 +1,12 @@
 kv · Where values start
-namespace  default
 pods       9 running
 region     eu-west-1
 ────────────────────────────────────────
 B · alternative
 context prod
 namespace default
+j k scroll  ↑ more  ↓ more
 ────────────────────────────────────────
 Page 1 of 3 · 0 of 2 picked
-a b pick  u clear  ← → page
-c colour  ↑ ↓ scroll  q quit
+a b pick  u clear
+space → next  p ← back  q quit

@@ -2,11 +2,11 @@ kv · Where values start
 Values line up in one column after the
 longest key, or each follows its own
 key.
-Both drawn in colour.
 ────────────────────────────────────────
 A · as drawn
 context    prod
+j k scroll  ↓ more
 ────────────────────────────────────────
 Page 1 of 3 · 0 of 2 picked
-a b pick  u clear  ← → page
-c colour  ↑ ↓ scroll  q quit
+a b pick  u clear
+space → next  p ← back  q quit

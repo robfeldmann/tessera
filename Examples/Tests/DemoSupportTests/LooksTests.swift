@@ -115,6 +115,19 @@ struct `Looks page list` {
   }
 
   @Test
+  func `gives every page a title that fits the list of picks at 40 columns`() {
+    for page in LooksPages.all {
+      #expect(3 + page.kind.count + 3 + page.title.count <= 40, "page \(page.id)")
+    }
+  }
+
+  @Test
+  func `names each fixture with the id in kebab-case`() {
+    #expect(LooksPages.kvPages.first?.fixtureName == "looks/kv-column")
+    #expect(LooksPages.statsPages.first?.fixtureName == "looks/stats-toned-value")
+  }
+
+  @Test
   func `has a key path that changes exactly the property its id names`() {
     let drawn = describe(KindLooks())
     for page in LooksPages.all {
@@ -151,15 +164,66 @@ struct `Looks demo` {
     let demo = LooksDemo(pages: pages, picks: LooksPicks(url: file.url))
 
     demo.apply(press("b"))
-    demo.apply(right)
-    demo.apply(press("a"))
+    demo.apply(press("A"))
     let saved = LooksPicks(url: file.url)
     #expect(saved.pick(for: pages[0].id) == "b")
     #expect(saved.pick(for: pages[1].id) == "a")
 
-    demo.apply(press("u"))
+    demo.apply(press("p"))
+    demo.apply(press("B"))
+    demo.apply(press("p"))
+    demo.apply(press("U"))
     let cleared = LooksPicks(url: file.url)
     #expect(cleared.pick(for: pages[0].id) == "b")
     #expect(cleared.pick(for: pages[1].id) == nil)
+  }
+
+  @Test
+  func `moves to the next page on a pick, even one that is already there`() {
+    let file = ScratchFile()
+    defer { file.remove() }
+    let pages = LooksPages.kvPages + LooksPages.statsPages
+    let demo = LooksDemo(pages: pages, picks: LooksPicks(url: file.url))
+
+    demo.apply(press("a"))
+    demo.apply(press("p"))
+    demo.apply(press("a"))
+    demo.apply(press("a"))
+    demo.apply(press("a"))
+
+    #expect(LooksPicks(url: file.url).pick(for: pages[1].id) == "a")
+  }
+}
+
+@Suite
+struct `Looks picks file shared by two copies` {
+  @Test
+  func `keeps the picks a second copy made for other questions`() {
+    let file = ScratchFile()
+    defer { file.remove() }
+    let first = LooksPicks(url: file.url)
+    let second = LooksPicks(url: file.url)
+
+    first.set("b", for: "kvColumn")
+    second.set("a", for: "statsTonedValue")
+
+    let saved = LooksPicks(url: file.url)
+    #expect(saved.pick(for: "kvColumn") == "b")
+    #expect(saved.pick(for: "statsTonedValue") == "a")
+  }
+
+  @Test
+  func `removes the directory of a scratch file when its last holder goes away`() {
+    var scratch: LooksPicks? = LooksPicks.scratch()
+    let directory = scratch?.url.deletingLastPathComponent()
+    scratch?.set("a", for: "kvColumn")
+    var reopened = scratch?.reopened()
+    scratch = nil
+    let exists = { directory.map { FileManager.default.fileExists(atPath: $0.path) } }
+    #expect(exists() == true)
+    #expect(reopened?.pick(for: "kvColumn") == "a")
+
+    reopened = nil
+    #expect(exists() == false)
   }
 }

@@ -1,14 +1,18 @@
-# The relaunch at 80x24: the seeded pick shows on the first page and on the last.
+# The relaunch at 80x24: a picks file that holds a pick for the first question and one for a
+# question no page has shows the pick on the first page and on the last, and the unknown one
+# is not counted.
 app looks-seeded
 size 80x24
 term colors=256 theme=dark
 
-expect text 10 "B · alternative  picked"
-expect text 21 "Page 1 of 3 · 1 of 2 picked"
+expect text "B · alternative  picked"
+expect text "Page 1 of 3 · 1 of 2 picked"
 check
+shot relaunched
+
 key Enter
 key Enter
-expect text 3 "kv · Where values start                                                        B"
-expect text 4 "stats · A warning without colour                                               –"
+expect text "B  kv · Where values start"
+expect text "–  stats · A toned value under NO_COLOR"
 shot picks
 key q

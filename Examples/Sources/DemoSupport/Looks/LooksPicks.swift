@@ -26,12 +26,24 @@ final class LooksPicks {
 
   private var picks: [String: String]
   private let now: () -> Date
+  private var ownsDirectory = false
 
   /// The picks the file at `url` holds, read now; `now` stamps each save.
   init(url: URL, now: @escaping () -> Date = Date.init) {
     self.url = url
     self.now = now
     picks = Self.read(url)
+  }
+
+  /// A picks file in a directory of its own, which no pick has written yet, and which the
+  /// value removes when it goes away.
+  static func scratch() -> LooksPicks {
+    let picks = LooksPicks(
+      url: FileManager.default.temporaryDirectory
+        .appendingPathComponent("tessera-looks-\(UUID().uuidString)")
+        .appendingPathComponent("looks-picks.json"))
+    picks.ownsDirectory = true
+    return picks
   }
 
   /// The file named by `TESSERA_LOOKS_PICKS` in `environment`, else ``defaultURL``.
@@ -53,6 +65,15 @@ final class LooksPicks {
     return file.picks
   }
 
+  /// The picks of the same file read again, as a second run of the program would; a scratch
+  /// directory passes to the new value.
+  func reopened() -> LooksPicks {
+    let reopened = LooksPicks(url: url, now: now)
+    reopened.ownsDirectory = ownsDirectory
+    ownsDirectory = false
+    return reopened
+  }
+
   /// The pick for `id`: `"a"` or `"b"`, or `nil` when there is none.
   func pick(for id: String) -> String? {
     guard let value = picks[id], value == "a" || value == "b" else {
@@ -67,7 +88,11 @@ final class LooksPicks {
   }
 
   /// Sets the pick for `id` to `side`, or clears it when `side` is `nil`, and saves.
+  ///
+  /// The file is read again first and only `id` is changed in it, so a second copy of the
+  /// program running on the same file keeps the picks the first one made.
   func set(_ side: String?, for id: String) {
+    picks = Self.read(url)
     picks[id] = side
     save()
   }
@@ -84,6 +109,12 @@ final class LooksPicks {
       saveError = nil
     } catch {
       saveError = error.localizedDescription
+    }
+  }
+
+  deinit {
+    if ownsDirectory {
+      try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
   }
 }

@@ -11,10 +11,12 @@ import TesseraHarness
 /// of the terminal: `A · as drawn` over `B · alternative`. The picked version's heading is
 /// reversed and says `picked`, so the pick shows without colour.
 ///
-/// `a` and `b` pick, `u` clears the pick, right, `n`, space or Enter turn to the next page,
-/// left or `p` to the previous, `c` cycles colour, no colour and ASCII for the two samples,
-/// up and down scroll a page whose samples are taller than the screen, and `q` quits. Every
-/// pick is saved at once to the file ``LooksPicks`` names.
+/// `a` and `b` pick and turn to the next page, the next page's first footer row saying what
+/// was picked and that `p` goes back; `u` clears the pick; space, Enter, `n` or right turn to
+/// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
+/// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
+/// screen; `q` quits. A capital letter works as its lower-case key. Every pick is saved at
+/// once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -23,25 +25,35 @@ final class LooksDemo: @MainActor Demo {
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),
   ]
 
-  /// One fixture per page, `looks/<id>`, opening on that page with picks that live in a
-  /// file of its own; and the two fixtures the scenarios use.
+  /// One fixture per page, `looks/<kebab-case id>`, opening on that page with picks that live
+  /// in a file of its own; the two fixtures the scenarios use; and the two test fixtures,
+  /// `looks/test-nineteen` (nineteen stand-in questions, for the list of picks) and
+  /// `looks/test-unwritable` (a picks file that cannot be written).
   static let fixtures: [DemoFixture<LooksDemo>] =
     LooksPages.all.map { page in
-      DemoFixture("looks/\(page.id)") {
-        LooksDemo(pages: LooksPages.all, picks: scratchPicks(), startingAt: page.id)
+      DemoFixture(page.fixtureName) {
+        LooksDemo(pages: LooksPages.all, picks: .scratch(), startingAt: page.id)
       }
     } + [
       // The scenarios' two pages, pinned so a golden does not move when a kind gains a page.
       DemoFixture("looks-fresh") {
-        LooksDemo(pages: scenarioPages, picks: scratchPicks())
+        LooksDemo(pages: scenarioPages, picks: .scratch())
       },
       // The same, relaunched on a picks file that already holds a pick for the first page and
       // one for a question no page has.
       DemoFixture("looks-seeded") {
-        let picks = scratchPicks()
+        let picks = LooksPicks.scratch()
         picks.set("b", for: scenarioPages[0].id)
         picks.set("a", for: "aQuestionNoPageHas")
-        return LooksDemo(pages: scenarioPages, picks: LooksPicks(url: picks.url))
+        return LooksDemo(pages: scenarioPages, picks: picks.reopened())
+      },
+      DemoFixture("looks/test-nineteen") {
+        LooksDemo(pages: standInPages, picks: .scratch())
+      },
+      DemoFixture("looks/test-unwritable") {
+        LooksDemo(
+          pages: scenarioPages,
+          picks: LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json")))
       },
     ]
 
@@ -49,11 +61,33 @@ final class LooksDemo: @MainActor Demo {
     LooksPages.kvPages + LooksPages.statsPages
   }
 
+  /// Nineteen questions with titles of every length up to the longest the list takes.
+  private static var standInPages: [LooksPage] {
+    let titles = [
+      "Where values start", "A toned value under NO_COLOR", "Short",
+      "The gap between tiles",
+      "How a bar is filled", "Which role a neutral fills", "Wording of a key",
+      "A mark or none",
+      "Rule above or fill", "Sizes that differ", "Round or square", "One row or two",
+      "Spelled out", "Dots or blanks", "Touching or spaced", "Tinted or solid",
+      "Ring or plain", "Stepped sizes", "Lit by row",
+    ]
+    return titles.enumerated().map { number, title in
+      LooksPage(
+        id: "standIn\(number + 1)", \.kvColumn, kind: "kv", title: title,
+        sentence: "A stand-in question for the list of picks."
+      ) {
+        Text("A sample")
+      }
+    }
+  }
+
   private let pages: [LooksPage]
   private let picks: LooksPicks
   private let extent = ScrollExtent()
   private var index = 0
   private var modes: [String: KindLooksDrawing] = [:]
+  private var note: String?
   private var scroll = 0
   private var quitRequested = false
 
@@ -72,11 +106,11 @@ final class LooksDemo: @MainActor Demo {
   }
 
   var body: some View {
-    let viewportProbe = ViewportProbe(extent: extent)
+    let frame = ScrollFrame(extent: extent, scroll: scroll)
     let contentProbe = ContentProbe(extent: extent)
     return VStack(alignment: .leading, spacing: 0) {
       head
-      viewportProbe {
+      frame {
         ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
           contentProbe {
             if isSummary {
@@ -86,6 +120,8 @@ final class LooksDemo: @MainActor Demo {
             }
           }
         }
+        scrollKeys
+        moreBelow
       }
       footer
     }
@@ -104,30 +140,24 @@ final class LooksDemo: @MainActor Demo {
     index = id.flatMap { id in pages.firstIndex { $0.id == id } } ?? 0
   }
 
-  /// A picks file in a directory of its own, which no pick has written yet.
-  private static func scratchPicks() -> LooksPicks {
-    LooksPicks(
-      url: FileManager.default.temporaryDirectory
-        .appendingPathComponent("tessera-looks-\(UUID().uuidString)")
-        .appendingPathComponent("looks-picks.json"))
-  }
-
   func apply(_ event: InputEvent) {
     guard case .key(let key) = event, key.kind != .release else {
       return
     }
-    if isQuitKey(key) {
-      quitRequested = true
+    note = nil
+    guard key.modifiers.subtracting(.shift).isEmpty else {
       return
     }
-    guard key.modifiers.isEmpty else {
-      return
+    var code = key.code
+    if case .character(let character) = code, character.isUppercase {
+      code = .character(Character(character.lowercased()))
     }
-    switch key.code {
+    switch code {
+    case .character("q"): quitRequested = true
     case .character("a") where !isSummary: pick("a")
     case .character("b") where !isSummary: pick("b")
     case .character("u") where !isSummary: picks.set(nil, for: pages[index].id)
-    case .character("c") where !isSummary: cycleDrawing()
+    case .character("c") where !isSummary && pages[index].showsModes: cycleDrawing()
     case .right, .enter, .character("n"), .character(" "): turn(to: index + 1)
     case .left, .character("p"): turn(to: index - 1)
     case .down, .character("j"): scrollBy(1)
@@ -136,8 +166,11 @@ final class LooksDemo: @MainActor Demo {
     }
   }
 
+  /// Saves the pick, turns to the next page, and leaves the note that says so there.
   private func pick(_ letter: String) {
     picks.set(letter, for: pages[index].id)
+    turn(to: index + 1)
+    note = "Picked \(letter.uppercased()) · p back"
   }
 
   private func turn(to target: Int) {
@@ -176,22 +209,53 @@ extension LooksDemo {
     .lineLimit(1)
   }
 
+  /// The footer: a divider, the progress line (or the note, or why a save failed), and the
+  /// keys, each key bold and its words dim.
   private var footer: some View {
     let ids = pages.map(\.id)
-    var progress =
-      "Page \(index + 1) of \(pages.count + 1) · \(picks.count(in: ids)) of \(ids.count) picked"
-    if picks.saveError != nil {
-      progress += " · not saved"
+    let progress: String
+    if let error = picks.saveError {
+      progress = "Not saved: \(error)"
+    } else if let note {
+      progress = note
+    } else {
+      progress =
+        "Page \(index + 1) of \(pages.count + 1) · \(picks.count(in: ids)) of \(ids.count) picked"
     }
+    let page = isSummary ? nil : pages[index]
+    var first: [(String, String)] = []
+    if let page {
+      first = [("a b", "pick"), ("u", "clear")]
+      if page.showsModes {
+        first.append(("c", modeWords(modes[page.id] ?? page.drawing)))
+      }
+    }
+    var rows: [[(String, String)]] = []
+    if !first.isEmpty {
+      rows.append(first)
+    }
+    rows.append([("space →", "next"), ("p ←", "back"), ("q", "quit")])
     return VStack(alignment: .leading, spacing: 0) {
       Divider()
-      Text(progress)
-      Text(
-        isSummary ? "← page  ↑ ↓ scroll" : "a b pick  u clear  ← → page", style: Self.dim)
-      Text(isSummary ? "q quit" : "c colour  ↑ ↓ scroll  q quit", style: Self.dim)
+      Text(progress, style: picks.saveError == nil ? Style() : Self.bold).lineLimit(1)
+      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+        self.keys(row)
+      }
     }
   }
 
+  /// The scroll keys, with a mark where more rows lie above; the frame puts them on the
+  /// last row of the viewport when the content is taller than it.
+  private var scrollKeys: some View {
+    keys([("j k", "scroll")] + (scroll > 0 ? [("↑", "more")] : []))
+  }
+
+  private var moreBelow: some View {
+    keys([("↓", "more")])
+  }
+
+  /// Each question with its pick first, in a column of its own, so a pick sits next to its
+  /// title on any width.
   private var summary: some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(
@@ -199,13 +263,32 @@ extension LooksDemo {
       )
       VStack(alignment: .leading, spacing: 0) {
         ForEach(pages, id: \.id) { page in
-          HStack(spacing: 1) {
+          HStack(spacing: 0) {
+            Text(self.verdict(for: page) + "  ", style: Self.bold)
             Text("\(page.kind) · \(page.title)").lineLimit(1)
-            Spacer()
-            Text(self.verdict(for: page), style: Self.bold)
           }
         }
       }
+    }
+  }
+
+  private func keys(_ entries: [(String, String)]) -> some View {
+    var spans: [TextSpan] = []
+    for (key, words) in entries {
+      if !spans.isEmpty {
+        spans.append(TextSpan("  "))
+      }
+      spans.append(TextSpan(key, style: Self.bold))
+      spans.append(TextSpan(" \(words)", style: Self.dim))
+    }
+    return Text(spans).lineLimit(1)
+  }
+
+  private func modeWords(_ mode: KindLooksDrawing) -> String {
+    switch mode {
+    case .terminal: "colour"
+    case .noColor: "no colour"
+    case .ascii: "ASCII"
     }
   }
 
@@ -213,7 +296,9 @@ extension LooksDemo {
     let mode = modes[page.id] ?? page.drawing
     return VStack(alignment: .leading, spacing: 0) {
       Text(page.sentence)
-      Text(modeLine(for: page, in: mode), style: Self.dim)
+      if page.drawing != .terminal {
+        Text(modeLine(for: page, in: mode), style: Self.dim)
+      }
       side(.drawn, of: page, in: mode)
       side(.alternative, of: page, in: mode)
     }
@@ -238,6 +323,8 @@ extension LooksDemo {
     }
   }
 
+  /// What the mode the samples are drawn in says about them: only a page that needs a mode
+  /// other than colour has the line.
   private func modeLine(for page: LooksPage, in mode: KindLooksDrawing) -> String {
     let words =
       switch mode {
@@ -245,12 +332,9 @@ extension LooksDemo {
       case .noColor: "without colour"
       case .ascii: "in ASCII"
       }
-    guard page.drawing != .terminal else {
-      return "Both drawn \(words)."
-    }
     return mode == page.drawing
       ? "Both drawn \(words), the only place they differ."
-      : "Both drawn \(words). c shows where they differ."
+      : "Both drawn \(words), where they are the same. c shows where they differ."
   }
 
   private func verdict(for page: LooksPage) -> String {
@@ -262,24 +346,41 @@ extension LooksDemo {
 
 /// What the last layout measured: the rows of the page's content and the rows of the
 /// viewport that shows it, so scrolling stops at the end of the content.
-final class ScrollExtent {
+private final class ScrollExtent {
   var contentRows = 0
   var viewportRows = 0
 }
 
-/// Records the rows of the area its child is placed in.
-private struct ViewportProbe: Layout {
+/// The page's scroll view and, on its last row when the content is taller than the area,
+/// the scroll keys, with `↑ more` and `↓ more` where rows lie beyond the viewport. The
+/// content's height comes from the same pass, so the keys show on the first frame.
+private struct ScrollFrame: Layout {
   let extent: ScrollExtent
+  let scroll: Int
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     subviews[0].sizeThatFits(proposal)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    extent.viewportRows = bounds.size.rows
+    let scrolls = extent.contentRows > bounds.size.rows
+    let rows = scrolls ? bounds.size.rows - 1 : bounds.size.rows
+    extent.viewportRows = rows
     subviews[0].place(
       at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+      proposal: ProposedSize(width: bounds.size.columns, height: rows))
+    guard scrolls else {
+      return
+    }
+    let origin = TerminalPosition(
+      column: bounds.origin.column, row: bounds.origin.row + rows)
+    let keys = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1))
+    subviews[1].place(at: origin, proposal: ProposedSize(width: keys.columns, height: 1))
+    if scroll < extent.contentRows - rows {
+      subviews[2].place(
+        at: TerminalPosition(column: origin.column + keys.columns + 2, row: origin.row),
+        proposal: ProposedSize(width: nil, height: 1))
+    }
   }
 }
 

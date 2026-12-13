@@ -1,9 +1,7 @@
-── chars ──
 kv · Where values start
 Values line up in one column after the
 longest key, or each follows its own
 key.
-Both drawn in colour.
 ────────────────────────────────────────
 A · as drawn
 context    prod
@@ -25,44 +23,8 @@ region eu-west-1
 
 
 
+
 ────────────────────────────────────────
 Page 1 of 3 · 1 of 2 picked
-a b pick  u clear  ← → page
-c colour  ↑ ↓ scroll  q quit
-── style ──
-AAAAABBBBBBBBBBBBBBBBBB
-
-
-
-AAAAAAAAAAAAAAAAAAAAA
-
-BBBBBBBBBBBB
-CCCCCCC
-CCCCCCCCC
-CCCC
-CCCCCC
-
-DDDDDDDDDDDDDDDBBBBBBBB
-CCCCCCC
-CCCCCCCCC
-CCCC
-CCCCCC
-
-
-
-
-
-
-
-
-
-
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAA
-── legend ──
-.  default
-A  dim
-B  bold
-C  fg=indexed(245)
-D  bold reverse
+a b pick  u clear
+space → next  p ← back  q quit

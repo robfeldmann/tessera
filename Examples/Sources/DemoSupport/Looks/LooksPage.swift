@@ -15,7 +15,14 @@ import Tessera
 /// start in, `.terminal` unless the question is only visible without colour (`.noColor`)
 /// or in ASCII (`.ascii`). The program wraps each sample in `.kindLooksDrawing(mode)`,
 /// which sets the roles or the charset for that subtree alone, says on the page that the
-/// question shows only in that mode, and lets `c` cycle the modes from there.
+/// question shows only in that mode, and lets `c` cycle the modes from there. A page whose
+/// two looks differ in more than one mode, with the same sample drawn differently in colour
+/// and out of it, sets `showsModes` so `c` works there too; on any other page `c` is not
+/// offered.
+///
+/// **How long a title may be.** The list of picks draws `B  kind · title` on one row, so
+/// `3 + kind.count + 3 + title.count` is at most 40, the narrowest screen; a test fails on
+/// a longer one. Keep a title to about 26 characters.
 @MainActor
 struct LooksPage {
   /// The `KindLooks` property this page asks about: its name is the page's id, the key of
@@ -35,6 +42,22 @@ struct LooksPage {
   /// The mode both samples start in.
   let drawing: KindLooksDrawing
 
+  /// Whether `c` cycles the drawing mode on this page.
+  let showsModes: Bool
+
+  /// The name of the page's fixture, `looks/<id>` with the id in kebab-case.
+  var fixtureName: String {
+    var name = "looks/"
+    for character in id {
+      if character.isUppercase {
+        name += "-" + character.lowercased()
+      } else {
+        name.append(character)
+      }
+    }
+    return name
+  }
+
   private let alternative: (KindLooks) -> KindLooks
   private let build: () -> AnyView
 
@@ -49,6 +72,7 @@ struct LooksPage {
     title: String,
     sentence: String,
     drawing: KindLooksDrawing = .terminal,
+    showsModes: Bool = false,
     @ViewBuilder sample: @escaping () -> Sample
   ) {
     self.id = id
@@ -56,6 +80,7 @@ struct LooksPage {
     self.title = title
     self.sentence = sentence
     self.drawing = drawing
+    self.showsModes = showsModes || drawing != .terminal
     alternative = { looks in
       var looks = looks
       looks[keyPath: look] = .alternative

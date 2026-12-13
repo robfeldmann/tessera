@@ -3,8 +3,9 @@ Each question with the version you
 picked, saved as you go in
 looks-picks.json.
 
-kv · Where values start                –
-stats · A warning without colour       A
+B  kv · Where values start
+–  stats · A toned value under NO_COLOR
+
 
 
 
@@ -26,5 +27,4 @@ stats · A warning without colour       A
 
 ────────────────────────────────────────
 Page 3 of 3 · 1 of 2 picked
-← page  ↑ ↓ scroll
-q quit
+space → next  p ← back  q quit

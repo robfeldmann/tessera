@@ -1,0 +1,15 @@
+# The list of picks with nineteen questions at 40x30, the first and the last picked: every row on
+# its own line with its pick first, and a mark where rows lie beyond the screen.
+app looks/test-nineteen
+size 40x30
+term colors=256 theme=dark
+
+key b
+type "nnnnnnnnnnnnnnnnn"
+key a
+expect text 0 "looks · Your picks"
+expect text "B  kv · Where values start"
+expect text "Picked A · p back"
+check
+shot picks
+key q

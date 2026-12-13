@@ -4,10 +4,10 @@ extension LooksPages {
   static let statsPages: [LooksPage] = [
     LooksPage(
       id: "statsTonedValue", \.statsTonedValue, kind: "stats",
-      title: "A warning without colour",
+      title: "A toned value under NO_COLOR",
       sentence:
-        "With colour off, a value that needs attention stays bold like the rest, or"
-        + " carries a mark before it.",
+        "Under NO_COLOR, a value that needs attention stays bold like the rest, or"
+        + " carries a mark before it. With colour the two are the same.",
       drawing: .noColor
     ) {
       Stats([

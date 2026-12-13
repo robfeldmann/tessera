@@ -1,0 +1,68 @@
+── chars ──
+kv · Where values start
+Values line up in one column after the
+longest key, or each follows its own
+key.
+────────────────────────────────────────
+A · as drawn
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+────────────────────────────────────────
+B · alternative  picked
+context prod
+namespace default
+pods 9 running
+region eu-west-1
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+Not saved: The file “null” couldn’t be …
+a b pick  u clear
+space → next  p ← back  q quit
+── style ──
+AAAAABBBBBBBBBBBBBBBBBB
+
+
+
+
+BBBBBBBBBBBB
+CCCCCCC
+CCCCCCCCC
+CCCC
+CCCCCC
+
+DDDDDDDDDDDDDDDBBBBBBBB
+CCCCCCC
+CCCCCCCCC
+CCCC
+CCCCCC
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBAAAAA..BAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  fg=indexed(245)
+D  bold reverse

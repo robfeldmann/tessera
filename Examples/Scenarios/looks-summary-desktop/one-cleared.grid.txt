@@ -1,0 +1,54 @@
+── chars ──
+looks · Your picks
+Each question with the version you picked, saved as you go in looks-picks.json.
+
+B  kv · Where values start
+–  stats · A toned value under NO_COLOR
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 3 of 3 · 1 of 2 picked
+space → next  p ← back  q quit
+── style ──
+AAAAAAAABBBBBBBBBB
+
+
+BBB
+BBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

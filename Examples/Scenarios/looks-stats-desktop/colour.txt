@@ -1,0 +1,24 @@
+stats · A toned value under NO_COLOR
+Under NO_COLOR, a value that needs attention stays bold like the rest, or
+carries a mark before it. With colour the two are the same.
+Both drawn in colour, where they are the same. c shows where they differ.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  0.42%              │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  0.42%              │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 2 of 3 · 0 of 2 picked
+a b pick  u clear  c colour
+space → next  p ← back  q quit
