@@ -1,0 +1,8 @@
+# The `row` kind's `preview` state, held to the wireframes of docs/design/kinds/row.md.
+app kinds/row/preview
+size 80x7
+
+expect wireframe docs/design/kinds/row.md preview-80
+
+resize 40x12
+expect wireframe docs/design/kinds/row.md preview-40

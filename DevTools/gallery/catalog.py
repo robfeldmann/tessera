@@ -156,7 +156,7 @@ def parse_styled_grid(body: list[str], line: int = 0, heading: str = "") -> Styl
 
 def _parse_header(path: Path, line: int, rest: str) -> tuple[int, int, str | None]:
     """`WxH` and an optional `id=NAME` from the text after `wireframe`; an optional
-    `waits=KIND` is the hold of a fence whose kind does not draw yet, and does not change the
+    `waits=KIND` is the hold of a fence whose kind does not draw, and does not change the
     page."""
     tokens = rest.split()
     size = SIZE.match(tokens[0]) if tokens else None

@@ -106,7 +106,7 @@ The clipped column marks nothing where it is cut; the reference fades its last t
 
 A row pushed apart by a growing empty row, one spread out, one that wraps, and a long text beside an icon. The four rows stack with no gap.
 
-```wireframe 80x7 id=preview-80 waits=button
+```wireframe 80x7 id=preview-80
 api                                                            pushed to the end
 between                                spread                                out
 wrapping item 1  wrapping item 2  wrapping item 3  wrapping item 4
@@ -124,7 +124,7 @@ Callouts (80x7, 0-based):
 4. r5-r6 c0, c3      Icon and text -- the icon, then `sm` (`row(gap: .sm)`) before a text that wraps in the 77 columns left
 ```
 
-```wireframe 40x12 id=preview-40 waits=button
+```wireframe 40x12 id=preview-40
 api                    pushed to the end
 between            spread            out
 wrapping item 1  wrapping item 2

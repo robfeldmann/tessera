@@ -6,14 +6,14 @@ import Foundation
 /// calls `Wireframe.fence("PAGE", "FENCE")` in code, not in a comment, with PAGE the page's
 /// path from the repository root and FENCE its `id` or its position. A scenario counts only
 /// when it parses, and a pin names a page by the file it resolves to, so the page may be
-/// given as an absolute path or from another directory. A fence nothing pins is held: it says how the
-/// kind will draw, and nothing yet checks that it does. A page whose `status` is
-/// `implemented` holds no fence, because it says the kind draws as its wireframes show, except
-/// a fence whose header says `waits=KIND`: it shows a kind that does not draw yet, and it is
-/// reported as waiting on that kind. A hold is valid while the page `KIND.md` beside the
-/// fence's page exists and its `cells` is not `drawn`, and while nothing pins the fence; it
-/// fails when it names no kind, a kind with no page, a kind that draws, or a fence that is
-/// pinned.
+/// given as an absolute path or from another directory. A fence nothing pins is held: it
+/// says how the kind draws, and nothing checks that it does. A page whose `status` is
+/// `implemented` holds no fence, because it says the kind draws as its wireframes show,
+/// except a fence whose header says `waits=KIND`: it shows a kind that does not draw, and it
+/// is reported as waiting on that kind. A hold is valid while the page `KIND.md` beside the
+/// fence's page exists and says `cells: fallback` or `cells: stand-in`, and while nothing
+/// pins the fence; it fails when it names no kind, a kind with no page, a kind whose page
+/// says another `cells` or none, or a fence that is pinned.
 package struct Conformance: Encodable, Equatable, Sendable {
   /// A wireframe fence and what pins it.
   package struct Fence: Encodable, Equatable, Sendable {
@@ -50,7 +50,7 @@ package struct Conformance: Encodable, Equatable, Sendable {
     }
   }
 
-  /// A held fence whose hold is valid: the kind it waits on does not draw yet.
+  /// A held fence whose hold is valid: the kind it waits on does not draw.
   package struct Waiting: Encodable, Equatable, Sendable {
     package var id: String
     package var kind: String
@@ -258,7 +258,7 @@ package struct Conformance: Encodable, Equatable, Sendable {
   // MARK: Holds
 
   /// Why a fence's `waits=kind` is not a valid hold, or `nil` when it is: the page
-  /// `kind.md` beside `page` must exist and not yet draw, and the fence must not be pinned.
+  /// `kind.md` beside `page` must exist and say `cells: fallback` or `cells: stand-in`, and the fence must not be pinned.
   private static func problem(withHold kind: String, pinned: Bool, on page: String)
     -> String?
   {
@@ -272,8 +272,15 @@ package struct Conformance: Encodable, Equatable, Sendable {
       return "waits on `\(kind)`, which is no kind: there is no page `\(kind).md` beside "
         + "this one"
     }
-    if Wireframe.parse(text, path: file.path).cells == "drawn" {
+    switch Wireframe.parse(text, path: file.path).cells {
+    case "fallback", "stand-in":
+      break
+    case "drawn":
       return "waits on `\(kind)`, which draws now: drop `waits=\(kind)` and pin the fence"
+    case let cells:
+      return "waits on `\(kind)`, whose page says "
+        + (cells.map { "`cells: \($0)`" } ?? "no `cells:`")
+        + ": a hold stands while it says `cells: fallback` or `cells: stand-in`"
     }
     if pinned {
       return "waits on `\(kind)` and is pinned: drop `waits=\(kind)`"

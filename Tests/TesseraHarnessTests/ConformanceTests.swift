@@ -133,6 +133,34 @@ struct ConformanceTests {
   }
 
   @Test
+  func `a hold on a kind whose page says another cells value fails`() throws {
+    let report = try repositoryWithHold("waits=button", kinds: ["button": "drwan"])
+      .report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("`button`, whose page says `cells: drwan`"))
+  }
+
+  @Test
+  func `a hold on a kind whose page has no cells line fails`() throws {
+    let repository = try repositoryWithHold("waits=button")
+    try repository.write("docs/design/kinds/button.md", "---\nstatus: ready\n---\n")
+
+    let report = repository.report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("`button`, whose page says no `cells:`"))
+  }
+
+  @Test
+  func `a hold on a kind that stands in passes`() throws {
+    let report = try repositoryWithHold("waits=button", kinds: ["button": "stand-in"])
+      .report()
+
+    #expect(report.exitCode == 0)
+  }
+
+  @Test
   func `a hold on a fence that is pinned fails`() throws {
     let repository = try repositoryWithHold("waits=button", kinds: ["button": "fallback"])
     try repository.write(
