@@ -83,13 +83,18 @@ import TesseraLayout
 
   private func row(in environment: EnvironmentValues) -> some View {
     let roles = environment.styleRoles
-    let tone = environment.commonProps.tone
+    let looks = environment.kindLooks
+    // A neutral segment left in `secondary` draws as one with no tone.
+    let tone = environment.commonProps.tone.flatMap { tone in
+      tone == .neutral && looks.segNeutral == .secondary ? nil : tone
+    }
     let glyph = icon?.glyph(in: environment.charset)
     let hasIcon = !(glyph?.isNone ?? true)
     let textRole: StyleRole =
       switch (tone, hasIcon) {
       case (nil, _): .secondary
       case (_?, true): .primary
+      case (_?, false) where looks.segToneNoIcon == .liftOnly: .primary
       case (let tone?, false): tone.role
       }
     let iconRole = tone?.role ?? .secondary

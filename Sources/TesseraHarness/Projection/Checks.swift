@@ -87,10 +87,10 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
 /// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates.
+/// decorates, and a row's cut column draws its mark over the column's last cell.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
-  "TesseraLayout._LayeredLayout",
+  "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
 ]
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified

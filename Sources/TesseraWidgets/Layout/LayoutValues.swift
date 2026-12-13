@@ -148,6 +148,29 @@ extension Spacing {
     case .vertical: return columns / 2
     }
   }
+
+  /// The rows this named space leaves between a column's children under `looks`: the
+  /// table above, with `xs` one row when the look rounds it up.
+  func columnGapRows(given looks: KindLooks) -> Int {
+    guard self == .xs, looks.colXs == .oneRow else {
+      return cells(along: .vertical)
+    }
+    return 1
+  }
+
+  /// The rows a spacer of this size takes under `looks`: the table above, or one row for
+  /// `sm`, two for `md` and three for `lg` when the look tells the sizes apart.
+  func spacerRows(given looks: KindLooks) -> Int {
+    guard looks.spacerSizes == .stepped else {
+      return cells(along: .vertical)
+    }
+    switch self {
+    case .none, .xs: return 0
+    case .sm: return 1
+    case .md: return 2
+    case .lg: return 3
+    }
+  }
 }
 
 /// The direction a split lays its panes out in.

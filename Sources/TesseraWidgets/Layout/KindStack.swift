@@ -60,7 +60,7 @@ package struct KindStack<Content: View>: View {
 
   package var body: some View {
     EnvironmentReader { environment in
-      stack(given: environment)
+      marked(stack(given: environment), given: environment)
         .environment(\.kindStackContext, context)
     }
   }
@@ -107,7 +107,7 @@ package struct KindStack<Content: View>: View {
   private func stack(given environment: EnvironmentValues) -> some View {
     _LineLayout(
       axis: axis,
-      gap: gap(along: axis),
+      gap: gap(given: environment),
       lineGap: wraps && axis == .horizontal ? gap(along: crossAxis) : nil,
       alignment: crossAlignment,
       stretches: alignment == .stretch,
@@ -115,6 +115,26 @@ package struct KindStack<Content: View>: View {
       fill: fill(given: environment)
     ) {
       content
+    }
+  }
+
+  /// `stack`, with the mark of a cut at the end of its last row when it is a column in a
+  /// row and the looks ask for one.
+  @ViewBuilder
+  private func marked(_ stack: some View, given environment: EnvironmentValues)
+    -> some View
+  {
+    if axis == .vertical, environment.kindLooks.rowCutMark == .ellipsis,
+      case .row = environment.kindStackContext
+    {
+      _CutMarkLayout {
+        stack
+        EnvironmentReader { environment in
+          TesseraCore.Text(environment.charset == .ascii ? "~" : "…")
+        }
+      }
+    } else {
+      stack
     }
   }
 
@@ -136,6 +156,14 @@ package struct KindStack<Content: View>: View {
 
   private func gap(along axis: Axis) -> Int {
     (spacing ?? Spacing.none).cells(along: axis)
+  }
+
+  /// The gap between the children along the stack's axis.
+  private func gap(given environment: EnvironmentValues) -> Int {
+    guard axis == .vertical else {
+      return gap(along: axis)
+    }
+    return (spacing ?? Spacing.none).columnGapRows(given: environment.kindLooks)
   }
 }
 
@@ -729,5 +757,30 @@ private struct _LineLayout: Equatable, Layout {
         column: bounds.origin.column + main, row: bounds.origin.row + cross)
       : TerminalPosition(
         column: bounds.origin.column + cross, row: bounds.origin.row + main)
+  }
+}
+
+/// A column and the mark of a cut: its second child, placed on the last cell of the
+/// column's last row when its first child takes more rows than the column is given, and
+/// nowhere otherwise.
+private struct _CutMarkLayout: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews[0].sizeThatFits(proposal)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews[0].place(at: bounds.origin, proposal: proposal)
+    let natural = subviews[0].sizeThatFits(
+      ProposedSize(width: bounds.size.columns, height: nil))
+    let cut = natural.rows > bounds.size.rows && !bounds.isEmpty
+    let cell = Rect(
+      origin: TerminalPosition(column: bounds.maxColumn - 1, row: bounds.maxRow - 1),
+      size: TerminalSize(columns: 1, rows: 1))
+    subviews[1].place(
+      at: cell.origin,
+      proposal: ProposedSize(width: 1, height: 1),
+      clip: cut
+        ? cell : Rect(origin: cell.origin, size: TerminalSize(columns: 0, rows: 0))
+    )
   }
 }
