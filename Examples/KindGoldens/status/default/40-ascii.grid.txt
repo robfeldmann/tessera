@@ -2,12 +2,12 @@
 Deployments: api-gateway, billing,
 search
 ----------------------------------------
- git: main  src/server.~  ready   [!] 2
+ git: main  src/server.l~  ready  [!] 2
 ── style ──
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.AAAA.AAAA..AAAAAAAAAAAA
+.AAAA.AAAA..AAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

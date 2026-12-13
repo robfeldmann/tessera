@@ -4,12 +4,14 @@ import TesseraLayout
 /// One segment of a `Status`: an icon, text and a tone, which draws as one segment on its
 /// own outside a status (`seg`).
 ///
-/// A segment is one row: a blank cell, the icon and a blank cell when there is an icon, its
-/// children and a blank cell when it has any, the text, and a blank cell. The text is in
+/// A segment is one row: a blank cell, the icon when there is one, a blank cell after the
+/// icon when children or text follow it, the children and a blank cell when it has any, the
+/// text, and a blank cell. An icon alone is three cells: blank, icon, blank. The text is in
 /// `secondary`. A tone colours the icon in the tone's role and lifts the text to `primary`;
 /// a tone with no icon colours the text instead. A text run with a look of its own keeps it.
-/// A `Status` reads the segment's side,
-/// priority and least width to fit it.
+/// A `Status` reads the segment's side, priority and least width to fit it; the least width
+/// counts the text alone, so a segment truncates to its least width of text and what
+/// surrounds the text, padding, icon and children, stays.
 ///
 /// Its children sit between the icon and the text.
 @_spi(Kinds) public struct Seg<Content: View>: KindView {
@@ -43,7 +45,8 @@ import TesseraLayout
         .layoutValue(
           key: SegFitKey.self,
           value: SegFit(
-            side: side, priority: priority, least: environment.commonProps.minWidth)
+            side: side, priority: priority, least: environment.commonProps.minWidth,
+            textWidth: textWidth(in: environment))
         )
     }
   }
@@ -90,11 +93,13 @@ import TesseraLayout
       case (let tone?, false): tone.role
       }
     let iconRole = tone?.role ?? .secondary
+    let followsIcon = Content.self != EmptyView.self || text != nil
     return HStack(spacing: 0) {
       TesseraCore.Text(" ")
       if let glyph, hasIcon {
-        TesseraCore.Text(glyph.text).style(roles[iconRole])
-        if !glyph.endsInGap {
+        TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+          .style(roles[iconRole])
+        if followsIcon {
           TesseraCore.Text(" ")
         }
       }
@@ -103,12 +108,28 @@ import TesseraLayout
         TesseraCore.Text(" ")
       }
       if let text {
-        TextLeaf(
-          spans: styled(text, in: roles, role: textRole), wrap: nil, truncation: .end,
-          lineLimit: 1, measure: nil)
+        textLeaf(text, role: textRole, in: roles)
       }
       TesseraCore.Text(" ")
     }
+  }
+
+  /// The cells the text takes on one row, which are not the cells of the rest of the segment.
+  private func textWidth(in environment: EnvironmentValues) -> Int {
+    guard let text else {
+      return 0
+    }
+    var state: Void = ()
+    return textLeaf(text, role: .secondary, in: environment.styleRoles).sizeThatFits(
+      ProposedSize(width: nil, height: 1), state: &state, environment: environment
+    ).columns
+  }
+
+  private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> TextLeaf
+  {
+    TextLeaf(
+      spans: styled(text, in: roles, role: role), wrap: nil, truncation: .end,
+      lineLimit: 1, measure: nil)
   }
 
   /// The runs of `text` that have no look of their own in `role`.
@@ -155,6 +176,8 @@ struct SegFit: Equatable {
   var priority: Double?
   /// The text width the segment truncates down to before it drops.
   var least: Extent?
+  /// The cells the segment's text takes at its natural width.
+  var textWidth = 0
 }
 
 /// The key a segment supplies its ``SegFit`` under, nil for any other view.

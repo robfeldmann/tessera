@@ -491,6 +491,6 @@ struct `Seg kind` {
     let picture = try await drawnPicture(Seg(icon: .warn), columns: 20, rows: 1)
     #expect(picture.rows == [" ⚠"])
     #expect(
-      measuredSize(Seg(icon: .warn), ProposedSize(width: nil, height: nil)).columns == 4)
+      measuredSize(Seg(icon: .warn), ProposedSize(width: nil, height: nil)).columns == 3)
   }
 }

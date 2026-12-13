@@ -1,4 +1,4 @@
 Deployments: api-gateway, billing,
 search
 ----------------------------------------
- git: main  src/server.~  ready   [!] 2
+ git: main  src/server.l~  ready  [!] 2

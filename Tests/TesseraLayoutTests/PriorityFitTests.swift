@@ -124,18 +124,42 @@ private let fitCases = [
     widths: [8, 5], total: 13
   ),
   FitCase(
-    testDescription: "every kept item with a least width truncates down to it",
+    testDescription: "an overflow of one cell cuts one cell",
+    items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 2, rank: 1)],
+    spacing: 0, available: 12,
+    widths: [7, 5], total: 12
+  ),
+  FitCase(
+    testDescription:
+      "an overflow cuts the spacer's neighbour and leaves the spacer nothing",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0), spacer(), item(5, priority: 2, rank: 1),
+    ],
+    spacing: 0, available: 12,
+    widths: [7, 0, 5], total: 12
+  ),
+  FitCase(
+    testDescription: "an overflow past the slack of the first item reaches the second",
+    items: [
+      item(8, least: 6, priority: 1, rank: 0), item(6, least: 3, priority: 2, rank: 1),
+      item(5, priority: 3, rank: 2),
+    ],
+    spacing: 0, available: 15,
+    widths: [6, 4, 5], total: 15
+  ),
+  FitCase(
+    testDescription: "the item of the larger rank gives way first on a tie of priority",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0), item(8, least: 4, priority: 1, rank: 1),
+    ],
+    spacing: 0, available: 14,
+    widths: [8, 6], total: 14
+  ),
+  FitCase(
+    testDescription: "every least width is reached when the counted widths just fit",
     items: [
       item(8, least: 4, priority: 1, rank: 0), item(6, least: 3, priority: 2, rank: 1),
       item(5, priority: 3, rank: 2),
-    ],
-    spacing: 0, available: 12,
-    widths: [4, 3, 5], total: 12
-  ),
-  FitCase(
-    testDescription: "what truncation frees goes to the item that grows",
-    items: [
-      item(8, least: 4, priority: 1, rank: 0), spacer(), item(5, priority: 2, rank: 1),
     ],
     spacing: 0, available: 12,
     widths: [4, 3, 5], total: 12
@@ -147,7 +171,7 @@ private let fitCases = [
       item(5, least: 5, priority: 3, rank: 2),
     ],
     spacing: 0, available: 10,
-    widths: [4, nil, 5], total: 9
+    widths: [5, nil, 5], total: 10
   ),
   FitCase(
     testDescription: "the last item standing truncates past its least width",

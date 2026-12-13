@@ -194,12 +194,12 @@ struct `Status kind` {
       Deployments: api-gateway, billing,
       search
       ----------------------------------------
-       git: main  src/server.~  ready   [!] 2
+       git: main  src/server.l~  ready  [!] 2
       ── style ──
 
 
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      .BBBB.BBBB..BBBBBBBBBBBB..CCCCC...DDD.E
+      .BBBB.BBBB..BBBBBBBBBBBBB..CCCCC..DDD.E
       ── legend ──
       .  default
       A  fg=border
@@ -363,8 +363,45 @@ struct `Status kind` {
     }
     // Natural 8 + 16 + 7 = 31, and the path counts 6 + 2 cells while it can truncate.
     #expect(try await row(of: strip, columns: 31) == " ⎇ main  src/server.lua  ready")
-    #expect(try await row(of: strip, columns: 30) == " ⎇ main  src/s…         ready")
+    #expect(try await row(of: strip, columns: 30) == " ⎇ main  src/server.l…  ready")
     #expect(try await row(of: strip, columns: 23) == " ⎇ main  src/s…  ready")
+  }
+
+  @Test
+  func `cuts only what the row needs from a segment with a minimum`() async throws {
+    // The default state at 35 columns is one cell over: the path gives up one cell, and no
+    // blank cell opens beside the ellipsis.
+    let rows = try await drawnPicture(defaultState(), columns: 35, rows: 4).rows
+    #expect(rows[2] == String(repeating: "─", count: 35))
+    #expect(rows[3] == " ⎇ main  src/server.l…  ready  ⚠ 2")
+  }
+
+  @Test
+  func `gives way from the lowest priority when several segments have a minimum`()
+    async throws
+  {
+    let strip = Status {
+      Seg("aaaaaaaa", priority: 2)
+        .frame(minWidth: .characters(3))
+      Seg("bbbbbbbb", priority: 1)
+        .frame(minWidth: .characters(3))
+    }
+    // Natural 10 + 10 = 20, and each counts 5. The lower priority gives up the overflow,
+    // down to 5 at most, before the other gives up any.
+    #expect(try await row(of: strip, columns: 17) == " aaaaaaaa  bbbb…")
+    #expect(try await row(of: strip, columns: 12) == " aaaa…  bb…")
+  }
+
+  @Test
+  func `truncates a segment with an icon to the minimum of its text`() async throws {
+    let strip = Status {
+      Seg("src/server.lua", icon: .branch, priority: 2)
+        .frame(minWidth: .characters(6))
+      Seg("ready", side: .right, priority: 3)
+    }
+    // Natural 18 + 7 = 25. The segment counts 10 cells: the padding, the icon and its gap
+    // stay and the text is 6 cells.
+    #expect(try await row(of: strip, columns: 17) == " ⎇ src/s…  ready")
   }
 
   @Test
@@ -374,8 +411,9 @@ struct `Status kind` {
       Seg("abcdefghijklmnopqrstuvwxyz", priority: 2)
         .frame(minWidth: .fraction(0.5))
     }
-    // Half of 20 is 10 cells of text, and the padding is two more.
-    #expect(try await row(of: strip, columns: 20) == " main  abcdefghi…")
+    // Half of 20 is 10 cells of text at least, and the overflow of 14 takes the segment
+    // from 28 to 14 cells.
+    #expect(try await row(of: strip, columns: 20) == " main  abcdefghijk…")
   }
 
   @Test
@@ -459,8 +497,9 @@ struct `Status kind` {
 
   @Test
   func `draws the transparent strip over text as its wireframe`() async throws {
-    let f = try Wireframe.fence("docs/design/kinds/status.md", "over-text-transparent-80")
-    try await expectDrawing(overText(transparent: true), is: f)
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/status.md", "over-text-transparent-80")
+    try await expectDrawing(overText(transparent: true), is: wireframe)
   }
 
   @Test

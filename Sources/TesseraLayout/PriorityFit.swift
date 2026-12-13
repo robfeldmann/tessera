@@ -60,8 +60,9 @@ package struct PriorityFitResolution: Equatable, Sendable {
 /// While the kept items and the spacing between them exceed the available width, the
 /// content item with the lowest priority is dropped whole; on a tie the one with the
 /// larger rank goes first. Dropping stops when the rest fit or one content item is left.
-/// If the kept items' natural widths still exceed the available width, each kept item with
-/// a least width truncates down to it. The last content item standing keeps its place and
+/// If the kept items' natural widths still exceed the available width, the kept items with
+/// a least width give up the overflow, one after the other in the order they would drop,
+/// each down to its least width at most. The last content item standing keeps its place and
 /// gives up what overflows, down to zero. The width left over is shared among the kept
 /// items that grow, by their growth, and a cell that does not divide evenly goes to the
 /// earliest of them. With no available width nothing is dropped, nothing truncates, and
@@ -104,10 +105,17 @@ package enum PriorityFit {
     total = keptTotal(widths, spacing: spacing, contentCount: contentCount)
 
     if total > available, contentCount > 1 {
-      for index in items.indices where kept[index] && items[index].least != nil {
-        widths[index] = counted[index]
+      let giving = items.indices
+        .filter { kept[$0] && items[$0].least != nil }
+        .sorted { lhs, rhs in
+          (items[lhs].priority, -items[lhs].rank, -lhs)
+            < (items[rhs].priority, -items[rhs].rank, -rhs)
+        }
+      for index in giving where total > available {
+        let cut = min((widths[index] ?? 0) - counted[index], total - available)
+        widths[index] = (widths[index] ?? 0) - cut
+        total -= cut
       }
-      total = countedTotal
     }
 
     if total > available {

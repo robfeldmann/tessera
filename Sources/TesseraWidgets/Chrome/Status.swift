@@ -11,12 +11,14 @@ import TesseraTerminalCore
 /// strip fills the row's cells with the page's background unless it is transparent.
 ///
 /// The row fits its segments to its width in four steps. Each segment counts its natural
-/// width, or its `minWidth` plus its padding when that is less. While the counted widths
-/// exceed the row, the segment with the lowest priority drops, and on a tie the later of
-/// the two groups' segments interleaved from their edges inward (left 1st, right 1st, left
-/// 2nd, ...). If the survivors' natural widths still exceed the row, those with a
-/// `minWidth` truncate down to it, and the last segment standing truncates to the row. The
-/// gap takes what is left. A child that is not a `Seg` never drops or shrinks.
+/// width, or, when that is less, its `minWidth` of text and what surrounds the text:
+/// padding, icon and children. While the counted widths exceed the row, the segment with
+/// the lowest priority drops, and on a tie the later of the two groups' segments
+/// interleaved from their edges inward (left 1st, right 1st, left 2nd, ...). If the
+/// survivors' natural widths still exceed the row, those with a `minWidth` give up the
+/// overflow in the order they would drop, each down to its `minWidth` of text at most, and
+/// the last segment standing truncates to the row. The gap takes what is left. A child that
+/// is not a `Seg` never drops or shrinks.
 @_spi(Kinds) public struct Status<Content: View>: KindView {
   package static var role: String { "status" }
 
@@ -137,7 +139,7 @@ private struct StatusRowLayout: Layout, Equatable {
       items.append(
         PriorityFitItem(
           width: width,
-          least: fit.least?.cells(of: proposal.width).map { $0 + 2 },
+          least: fit.least?.cells(of: proposal.width).map { $0 + width - fit.textWidth },
           priority: priorities.firstIndex(of: fit.priority ?? 0) ?? 0,
           rank: rank
         ))
