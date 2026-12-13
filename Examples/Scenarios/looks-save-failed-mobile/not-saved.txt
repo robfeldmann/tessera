@@ -1,11 +1,9 @@
 looks · Your picks
-Picked A: stats · A warning, w…   p back
 Each question with the version you
 picked.
 
-B  kv · Where values start
-A  stats · A warning, without colour
-
+B  test · A tall sample
+A  test · A ring in every mode
 
 
 
@@ -26,5 +24,7 @@ A  stats · A warning, without colour
 
 
 ────────────────────────────────────────
+Last pick: A · test · A ring in every
+mode
 Not saved: …/picks.json: The file “null…
 p ← back  q quit

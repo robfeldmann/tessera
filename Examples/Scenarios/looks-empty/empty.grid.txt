@@ -1,0 +1,54 @@
+── chars ──
+looks · No look is open
+Every kind draws the one look its design
+page draws.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+q quit
+── style ──
+AAAAAAAABBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

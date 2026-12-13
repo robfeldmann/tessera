@@ -1,0 +1,33 @@
+# A page that starts without colour at 40x30: it says that is the only place its two versions
+# differ, and `c` cycles both samples to ASCII and to colour, where the page says they are the
+# same, and back.
+app looks/test-fresh
+size 40x30
+term colors=true theme=probe
+
+key n
+expect text 0 "test · A ring in every mode"
+expect text "Drawn without colour, the only"
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "c mode: no colour"
+expect text "│! 0.42%│"
+check
+shot no-colour
+
+key c
+expect text "Drawn in ASCII, where they are"
+expect text "c mode: ASCII"
+expect text "|! 0.42%|"
+check
+shot ascii
+
+key c
+expect text "Drawn in colour, where they are"
+expect text "c mode: colour"
+expect text "│! 0.42%│"
+shot colour
+
+key c
+expect text "Drawn without colour, the only"
+key q

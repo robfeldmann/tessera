@@ -1,10 +1,10 @@
-kv · Where values start
-Values line up in one column after the
-longest key, or each follows its own
-key.
+test · A tall sample
+A stand-in with values in one column, or
+each one after its own name.
 ────────────────────────────────────────
 A · as drawn
-context    prod
+name     tessera
+kind     library
 j k scroll  ↓ more
 ────────────────────────────────────────
 Page 1 of 3 · 0 of 2 picked

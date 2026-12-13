@@ -1,0 +1,66 @@
+── chars ──
+looks · Your picks
+Each question with the version you
+picked, saved as you go in
+looks-picks.json.
+
+B  test · Short
+A  test · A title thirty characters long
+–  test · A middling title
+–  test · Stand-in 4
+–  test · Stand-in 5
+–  test · Stand-in 6
+–  test · Stand-in 7
+–  test · Stand-in 8
+–  test · Stand-in 9
+–  test · Stand-in 10
+–  test · Stand-in 11
+–  test · Stand-in 12
+–  test · Stand-in 13
+–  test · Stand-in 14
+–  test · Stand-in 15
+–  test · Stand-in 16
+–  test · Stand-in 17
+–  test · Stand-in 18
+–  test · Stand-in 19
+–  test · Stand-in 20
+j k scroll  ↓ more
+────────────────────────────────────────
+Last pick: A · test · Stand-in 24
+Page 25 of 25 · 3 of 24 picked
+p ← back  q quit
+── style ──
+AAAAAAAABBBBBBBBBB
+
+
+
+
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBB
+BBBAAAAAAA..BAAAAA
+
+AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAA
+
+BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

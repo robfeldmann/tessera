@@ -1,9 +1,9 @@
-kv · Where values start
+test · A tall sample
 ────────────────────────────────────────
 B · alternative
-context prod
-namespace default
-pods 9 running
+name tessera
+kind library
+width 40 columns
 region eu-west-1
 j k scroll  ↑ more
 ────────────────────────────────────────

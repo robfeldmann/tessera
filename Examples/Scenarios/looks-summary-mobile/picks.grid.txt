@@ -1,13 +1,11 @@
 ── chars ──
 looks · Your picks
-Picked A: stats · A warning, w…   p back
 Each question with the version you
 picked, saved as you go in
 looks-picks.json.
 
-B  kv · Where values start
-A  stats · A warning, without colour
-
+B  test · A tall sample
+A  test · A ring in every mode
 
 
 
@@ -27,11 +25,12 @@ A  stats · A warning, without colour
 
 
 ────────────────────────────────────────
+Last pick: A · test · A ring in every
+mode
 Page 3 of 3 · 2 of 2 picked
 p ← back  q quit
 ── style ──
 AAAAAAAABBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
@@ -57,7 +56,8 @@ BBB
 
 
 
-
+AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAA
 
 BBBAAAAA..BAAAAA
 ── legend ──

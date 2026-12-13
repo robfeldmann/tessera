@@ -8,9 +8,9 @@ key b
 key a
 expect text 0 "looks · Your picks"
 expect text "looks-picks.json."
-expect text "B  kv · Where values start"
-expect text "A  stats · A warning, without colour"
-expect text "Picked A: stats · A warning, w…   p back"
+expect text "B  test · A tall sample"
+expect text "A  test · A ring in every mode"
+expect text "Last pick: A · test · A ring in every"
 check
 shot picks
 
@@ -20,11 +20,11 @@ expect text 0 "looks · Your picks"
 expect text "Page 3 of 3 · 2 of 2 picked"
 
 key p
-expect text 0 "stats · A warning, without colour"
+expect text 0 "test · A ring in every mode"
 key u
 key n
-expect text "B  kv · Where values start"
-expect text "–  stats · A warning, without colour"
+expect text "B  test · A tall sample"
+expect text "–  test · A ring in every mode"
 expect text "Page 3 of 3 · 1 of 2 picked"
 shot one-cleared
 key q

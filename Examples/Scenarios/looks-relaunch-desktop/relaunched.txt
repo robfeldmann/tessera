@@ -1,16 +1,16 @@
-kv · Where values start
-Values line up in one column after the longest key, or each follows its own key.
+test · A tall sample
+A stand-in with values in one column, or each one after its own name.
 ────────────────────────────────────────────────────────────────────────────────
 A · as drawn
-context    prod
-namespace  default
-pods       9 running
-region     eu-west-1
+name     tessera
+kind     library
+width    40 columns
+region   eu-west-1
 ────────────────────────────────────────────────────────────────────────────────
 B · alternative  picked
-context prod
-namespace default
-pods 9 running
+name tessera
+kind library
+width 40 columns
 region eu-west-1
 
 

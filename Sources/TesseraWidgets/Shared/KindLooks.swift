@@ -4,8 +4,9 @@ import TesseraTerminalANSI
 // swiftlint:disable sorted_enum_cases
 // The first case of each question is the look the page draws, so the order is the meaning.
 
-/// A question with two looks: the first case is the look the kind's design page draws, the
-/// second is its alternative.
+/// An open look: a question with two answers, where the first case is the look the kind's
+/// design page draws and the second is its alternative. Once the owner picks, the picked
+/// look becomes the kind's only drawing and the question's type is deleted.
 @_spi(Looks) public protocol KindLook: CaseIterable, Equatable, Sendable {}
 
 extension KindLook {
@@ -18,9 +19,10 @@ extension KindLook {
   }
 }
 
-/// The looks of the kinds' open questions, one property for each: every kind that has a
-/// question reads its property and draws the one look or the other, so both can be tried
-/// side by side on the same data.
+/// The kinds' open looks, one property for each: every kind with an open look reads its
+/// property and draws the one look or the other, so the `looks` program can draw both side
+/// by side on the same data. A look is added here when a design page leaves it undecided
+/// and removed when it is settled; with none open the struct has no properties.
 ///
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
@@ -68,7 +70,7 @@ extension KindLook {
   public init() {}
 }
 
-// MARK: - The questions
+// MARK: - The open looks
 
 /// The status cell of an avatar whose tone is `neutral`, `accent`, `muted` or `user`: blank,
 /// or a dot (`●` for `accent` and `user`, `○` for `neutral` and `muted`).

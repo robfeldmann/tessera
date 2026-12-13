@@ -1,24 +1,24 @@
 ── chars ──
-kv · Where values start
-pods       9 running
-region     eu-west-1
+test · A tall sample
+width    40 columns
+region   eu-west-1
 ────────────────────────────────────────
 B · alternative
-context prod
-namespace default
+name tessera
+kind library
 j k scroll  ↑ more  ↓ more
 ────────────────────────────────────────
 Page 1 of 3 · 0 of 2 picked
 a b pick  u clear
 space → next  p ← back  q quit
 ── style ──
-AAAAABBBBBBBBBBBBBBBBBB
-CCCC
-CCCCCC
+AAAAAAABBBBBBBBBBBBB
+
+
 
 BBBBBBBBBBBBBBB
-CCCCCCC
-CCCCCCCCC
+
+
 BBBAAAAAAA..BAAAAA..BAAAAA
 
 
@@ -28,4 +28,3 @@ BBBBBBBAAAAA..BBBAAAAA..BAAAAA
 .  default
 A  dim
 B  bold
-C  fg=indexed(245)

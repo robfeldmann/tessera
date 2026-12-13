@@ -12,7 +12,7 @@ shot relaunched
 
 key Enter
 key Enter
-expect text "B  kv · Where values start"
-expect text "–  stats · A warning, without colour"
+expect text "B  test · A tall sample"
+expect text "–  test · A ring in every mode"
 shot picks
 key q

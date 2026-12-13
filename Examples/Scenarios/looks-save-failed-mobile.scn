@@ -1,20 +1,20 @@
 # Picks that cannot be saved (the file's directory cannot be made) say why on one row in place
 # of the progress line, with the end of the path, cut to the width; the footer stays as tall as
-# it was, the note of the pick stays at the top of the next page, and every pick is kept in
-# memory, so the list shows both, and the list no longer says they are saved.
+# it was, the last pick still shows, and every pick is kept in memory, so the list shows both,
+# and the list no longer says they are saved.
 app looks/test-unwritable
 size 40x30
 term colors=256 theme=dark
 
 expect text "Page 1 of 3 · 0 of 2 picked"
 key b
-expect text "Picked B: kv · Where values st…   p back"
+expect text "Last pick: B · test · A tall sample"
 expect text "Not saved: …/picks.json"
 key a
 expect text 0 "looks · Your picks"
-expect text "Picked A: stats · A warning, w…   p back"
-expect text "B  kv · Where values start"
-expect text "A  stats · A warning, without colour"
+expect text "Last pick: A · test · A ring in every"
+expect text "B  test · A tall sample"
+expect text "A  test · A ring in every mode"
 expect text "Each question with the version you"
 expect text "Not saved: …/picks.json"
 check

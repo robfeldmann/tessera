@@ -39,7 +39,7 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 
 ## Pick between two looks
 
-`mise run dev:launch looks` shows each kind's undecided look twice, drawn by the kind itself, as `A · as drawn` over `B · alternative`; `a` and `b` pick and move on to the next page (`p` goes back), `space` turns the page, `c` cycles colour, no colour and ASCII where that matters, and the last page lists every pick. Picks are saved on every change to the JSON file named by `TESSERA_LOOKS_PICKS`, `~/.local/state/tessera/looks-picks.json` by default. A page for a new question is one entry in `Examples/Sources/DemoSupport/Looks/LooksPages+<Kind>.swift`, and the kind must read `kindLooks` at the one place the look differs; the comment on `LooksPage` gives the entry's fields and the longest title that fits the list of picks at 40 columns, and a test fails on a longer one.
+When a design page leaves a look undecided and the owner will see it, put it to him in the `looks` program instead of describing the options: each open look is drawn twice by the kind itself, `A · as drawn` over `B · alternative`, on the same data, and his picks are saved to `~/.local/state/tessera/looks-picks.json` (or the file `TESSERA_LOOKS_PICKS` names) as he goes. `mise run dev:launch looks` runs it. [Choosing between looks](../../../docs/guides/choosing-between-looks.md) says when to use it, how to add a question, and how to apply the picks. The program's own tests and `looks-*` scenarios turn `LooksTestPages`, so adding or settling a look changes none of them.
 
 ## Replay a recording
 

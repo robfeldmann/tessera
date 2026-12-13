@@ -1,10 +1,9 @@
 ── chars ──
 looks · Your picks
-Picked A: stats · A warning, without colour   p back
 Each question with the version you picked.
 
-B  kv · Where values start
-A  stats · A warning, without colour
+B  test · A tall sample
+A  test · A ring in every mode
 
 
 
@@ -21,11 +20,11 @@ A  stats · A warning, without colour
 
 
 ────────────────────────────────────────────────────────────────────────────────
+Last pick: A · test · A ring in every mode
 Not saved: …/picks.json: The file “null” couldn’t be saved in the folder “dev”.
 p ← back  q quit
 ── style ──
 AAAAAAAABBBBBBBBBB
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 BBB
@@ -46,6 +45,7 @@ BBB
 
 
 
+AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBAAAAA..BAAAAA
 ── legend ──

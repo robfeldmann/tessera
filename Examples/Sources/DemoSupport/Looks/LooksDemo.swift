@@ -3,16 +3,17 @@ import Tessera
 import TesseraHarness
 @_spi(Looks) import TesseraWidgets
 
-/// `looks`: the this-or-that program for the kinds' undecided looks.
+/// `looks`: the this-or-that program for the kinds' open looks.
 ///
-/// One page per question, in the order of ``LooksPages/all``, then a last page that lists
+/// One page per open look, in the order of ``LooksPages/all``, then a last page that lists
 /// every question with its pick. A page shows the question's sentence and the two versions of
 /// its sample one above the other, drawn by the kind itself under each look and at the width
 /// of the terminal: `A · as drawn` over `B · alternative`. The picked version's heading is
-/// reversed and says `picked`, so the pick shows without colour.
+/// reversed and says `picked`, so the pick shows without colour. With no open look the
+/// program has one page that says so.
 ///
-/// `a` and `b` pick and turn to the next page, whose top row says which question got which
-/// pick and that `p` goes back; `u` clears the pick; space, Enter, `n` or right turn to
+/// `a` and `b` pick and turn to the next page, whose bottom block says which question got
+/// which pick until the next key; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
 /// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
 /// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. Every
@@ -25,72 +26,50 @@ final class LooksDemo: @MainActor Demo {
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),
   ]
 
-  /// One fixture per page, `looks/<kebab-case id>`, opening on that page with picks that live
-  /// in a file of its own; and the test fixtures, all `looks/test-…`: `test-fresh` and
-  /// `test-seeded` (the scenarios' two pages, the second relaunched on a picks file that
-  /// holds picks), `test-nineteen` (nineteen stand-in questions, for the list of picks) and
-  /// `test-unwritable` (a picks file that cannot be written).
+  /// One fixture per open look, `looks/<kebab-case id>`, opening on its page with picks that
+  /// live in a file of their own; and the program's test fixtures, all `looks/test-…`, which
+  /// turn ``LooksTestPages`` so no golden of the program moves when a look is added or
+  /// settled: `test-fresh` and `test-seeded` (the scenarios' two pages, the second relaunched
+  /// on a picks file that holds picks), `test-list` (more questions than a screen holds, for
+  /// the list of picks), `test-unwritable` (a picks file that cannot be written) and
+  /// `test-empty` (no open look).
   static let fixtures: [DemoFixture<LooksDemo>] =
     LooksPages.all.map { page in
       DemoFixture(page.fixtureName) {
         LooksDemo(pages: LooksPages.all, picks: .scratch(), startingAt: page.id)
       }
     } + [
-      // The scenarios' two pages, pinned so a golden does not move when a kind gains a page.
       DemoFixture("looks/test-fresh") {
-        LooksDemo(pages: scenarioPages, picks: .scratch())
+        LooksDemo(pages: LooksTestPages.pair, picks: .scratch())
       },
-      // The same, relaunched on a picks file that already holds a pick for the first page and
-      // one for a question no page has.
+      // Relaunched on a picks file that already holds a pick for the first page and one for
+      // a question no page has.
       DemoFixture("looks/test-seeded") {
         let picks = LooksPicks.scratch()
-        picks.set("b", for: scenarioPages[0].id)
+        picks.set("b", for: LooksTestPages.tall.id)
         picks.set("a", for: "aQuestionNoPageHas")
-        return LooksDemo(pages: scenarioPages, picks: picks.reopened())
+        return LooksDemo(pages: LooksTestPages.pair, picks: picks.reopened())
       },
-      DemoFixture("looks/test-nineteen") {
-        LooksDemo(pages: standInPages, picks: .scratch())
+      DemoFixture("looks/test-list") {
+        LooksDemo(pages: LooksTestPages.list, picks: .scratch())
       },
       DemoFixture("looks/test-unwritable") {
         LooksDemo(
-          pages: scenarioPages,
+          pages: LooksTestPages.pair,
           picks: LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json")))
       },
+      DemoFixture("looks/test-empty") {
+        LooksDemo(pages: [], picks: .scratch())
+      },
     ]
-
-  private static var scenarioPages: [LooksPage] {
-    LooksPages.kvPages + LooksPages.statsPages
-  }
-
-  /// Nineteen questions with titles of every length up to the longest the list takes.
-  private static var standInPages: [LooksPage] {
-    let titles = [
-      "Where values start", "A toned value under NO_COLOR", "Short",
-      "The gap between tiles",
-      "How a bar is filled", "Which role a neutral fills", "Wording of a key",
-      "A mark or none",
-      "Rule above or fill", "Sizes that differ", "Round or square", "One row or two",
-      "Spelled out", "Dots or blanks", "Touching or spaced", "Tinted or solid",
-      "Ring or plain", "Stepped sizes", "Lit by row",
-    ]
-    return titles.enumerated().map { number, title in
-      LooksPage(
-        id: "standIn\(number + 1)", \.kvColumn, kind: "kv", title: title,
-        sentence: "A stand-in question for the list of picks."
-      ) {
-        Text("A sample")
-      }
-    }
-  }
 
   private let pages: [LooksPage]
   private let picks: LooksPicks
   private let extent = ScrollExtent()
   private var index = 0
   private var modes: [String: KindLooksDrawing] = [:]
-  /// What the last pick says, on a row at the top of the page it turned to, until the next
-  /// key.
-  private var note: String?
+  /// The pick just made, in the bottom block of the page it turned to until the next key.
+  private var lastPick: (letter: String, kind: String, title: String)?
   private var scroll = 0
   private var quitRequested = false
 
@@ -104,6 +83,11 @@ final class LooksDemo: @MainActor Demo {
     index >= pages.count
   }
 
+  /// Whether there is no open look, so the one page says so in place of the list of picks.
+  private var isEmpty: Bool {
+    pages.isEmpty
+  }
+
   private var offset: TerminalPosition {
     TerminalPosition(column: 0, row: scroll)
   }
@@ -113,11 +97,12 @@ final class LooksDemo: @MainActor Demo {
     let contentProbe = ContentProbe(extent: extent)
     return VStack(alignment: .leading, spacing: 0) {
       head
-      noteRow
       frame {
         ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
           contentProbe {
-            if isSummary {
+            if isEmpty {
+              Text("Every kind draws the one look its design page draws.")
+            } else if isSummary {
               summary
             } else {
               page(pages[index])
@@ -148,7 +133,7 @@ final class LooksDemo: @MainActor Demo {
     guard case .key(let key) = event, key.kind != .release else {
       return
     }
-    note = nil
+    lastPick = nil
     if isQuitKey(key) {
       quitRequested = true
       return
@@ -173,13 +158,12 @@ final class LooksDemo: @MainActor Demo {
     }
   }
 
-  /// Saves the pick, turns to the next page, and leaves the note at its top that names the
-  /// question and says how to go back.
+  /// Saves the pick, turns to the next page, and says on it which question got which pick.
   private func pick(_ letter: String) {
     let page = pages[index]
     picks.set(letter, for: page.id)
     turn(to: index + 1)
-    note = "Picked \(letter.uppercased()): \(page.kind) · \(page.title)"
+    lastPick = (letter.uppercased(), page.kind, page.title)
   }
 
   private func turn(to target: Int) {
@@ -209,30 +193,47 @@ extension LooksDemo {
   private static let dim = Style(attributes: [.dim])
   private static let chip = Style(attributes: [.bold, .reverse])
 
+  /// The current question alone, kind and title, so nothing about another question is read
+  /// as part of it.
   private var head: some View {
     let shown = isSummary ? "looks" : pages[index].kind
-    let title = isSummary ? "Your picks" : pages[index].title
+    let title =
+      isEmpty ? "No look is open" : isSummary ? "Your picks" : pages[index].title
     return Text(
       TextSpan("\(shown) · ", style: Self.dim), TextSpan(title, style: Self.bold)
     )
     .lineLimit(1)
   }
 
-  /// What the last pick said, bold, on a row of its own under the head until the next key,
-  /// cut to the width with the way back kept.
+  /// The footer: a divider, the last pick while it is fresh, the progress line (or why a
+  /// save failed), and the keys, each key bold and its words dim. With no open look it holds
+  /// the divider and the key that quits.
   @ViewBuilder
-  private var noteRow: some View {
-    if let note {
-      HStack(spacing: 0) {
-        Text(note, style: Self.bold).lineLimit(1)
-        Text("   p back", style: Self.bold)
+  private var footer: some View {
+    if isEmpty {
+      VStack(alignment: .leading, spacing: 0) {
+        Divider()
+        keys([("q", "quit")])
       }
+    } else {
+      pagesFooter
     }
   }
 
-  /// The footer: a divider, the progress line (or why a save failed), and the keys, each key
-  /// bold and its words dim.
-  private var footer: some View {
+  /// The last pick, wrapped at spaces where it is wider than the screen, so a narrow screen
+  /// cuts no word.
+  @ViewBuilder
+  private var lastPickLine: some View {
+    if let lastPick {
+      Text(
+        TextSpan("Last pick: ", style: Self.dim),
+        TextSpan(lastPick.letter, style: Self.bold),
+        TextSpan(" · \(lastPick.kind) · \(lastPick.title)", style: Self.dim)
+      )
+    }
+  }
+
+  private var pagesFooter: some View {
     let ids = pages.map(\.id)
     let progress: String
     if let error = picks.saveError {
@@ -256,6 +257,7 @@ extension LooksDemo {
         : [("space →", "next"), ("p ←", "back"), ("q", "quit")])
     return VStack(alignment: .leading, spacing: 0) {
       Divider()
+      lastPickLine
       Text(progress, style: picks.saveError == nil ? Style() : Self.bold).lineLimit(1)
       ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
         self.keys(row)

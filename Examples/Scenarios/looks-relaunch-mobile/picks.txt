@@ -3,8 +3,8 @@ Each question with the version you
 picked, saved as you go in
 looks-picks.json.
 
-B  kv · Where values start
-–  stats · A warning, without colour
+B  test · A tall sample
+–  test · A ring in every mode
 
 
 
