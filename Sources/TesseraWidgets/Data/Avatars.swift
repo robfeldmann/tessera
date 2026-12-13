@@ -51,9 +51,7 @@ import TesseraLayout
   @ViewBuilder
   private func stack(in environment: EnvironmentValues) -> some View {
     // An `xs` tile has no caps, so one blank cell stands for the ring between tiles.
-    let ring =
-      environment.kindLooks.avatarsGap == .spaced
-        || (size == .xs && environment.charset != .ascii) ? 1 : 0
+    let ring = size == .xs && environment.charset != .ascii ? 1 : 0
     let tiles = shownTiles()
     HStack(spacing: ring) {
       ForEach(tiles.indices, id: \.self) { index in

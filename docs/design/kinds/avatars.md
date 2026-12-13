@@ -120,11 +120,3 @@ Callouts (40x6, 0-based):
 3. r4       Repositories -- five squares, `max: 3`, `sm`: three tiles and a `+2` chip, then the label
 4. r5       Pictures -- `xs`, `max: 2`: a picture cannot be drawn in cells, so `Ada`'s shows her initials; `xs` tiles have no caps, so one blank cell is the ring
 ```
-
-## Open questions
-
-- **Tiles that touch.** The stack draws tiles edge to edge, so each pair of caps `▌▐` stands in for the reference's ring, and one hidden avatar is drawn in place of a `+1` chip. The alternative puts one blank cell between tiles, which reads more clearly and costs a cell per person:
-
-```text
-▐AD▌ ▐GR▌ ▐KL▌ ▐MN▌ +2
-```

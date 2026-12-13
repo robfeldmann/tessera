@@ -29,8 +29,6 @@ extension KindLook {
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// Whether the status cell of an avatar tone with no mark of its own stays blank.
   public var avatarToneMarks: AvatarToneMarks = .drawn
-  /// Whether the tiles of an avatar group touch or have a blank cell between them.
-  public var avatarsGap: AvatarsGap = .drawn
   /// Whether every tone of a badge is tinted or only three of them.
   public var badgeFill: BadgeFill = .drawn
   /// The role a neutral badge fills in.
@@ -77,12 +75,6 @@ extension KindLook {
 @_spi(Looks) public enum AvatarToneMarks: KindLook {
   case blank
   case dots
-}
-
-/// The tiles of an avatar group: touching, or one blank cell between them.
-@_spi(Looks) public enum AvatarsGap: KindLook {
-  case touching
-  case spaced
 }
 
 /// The fill of a badge: five tones solid and three tinted, or every tone tinted.
