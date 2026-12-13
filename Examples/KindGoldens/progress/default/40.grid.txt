@@ -1,20 +1,22 @@
 ── chars ──
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
+███████████████████████████████░░░░░ 85%
+█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████░░░░░░░░░░░░░ neutral
+███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████░░░░ 90%
+████████████████████░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ── style ──
+AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.AAAABBBBB
+...............................BBBBB.BBB
+AAAAAAAAABBBBBBBBBBBBBBBBBBBB.BBBBBBBBBB
+AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.BBBBBBB
+...........BBBBBBBBBBBBBBBBBBBBBBBBB.BBB
+................................BBBB.BBB
+....................BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim

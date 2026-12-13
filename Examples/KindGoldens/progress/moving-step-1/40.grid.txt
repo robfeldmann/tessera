@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+████████████████████░░░░░░░░░ Uploading…
 ── style ──
+AAAAAAAAAAAAAAAAAAAABBBBBBBBB.BBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim

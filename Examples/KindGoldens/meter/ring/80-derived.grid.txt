@@ -1,0 +1,14 @@
+── chars ──
+◑
+◑ 50%
+◕ ⚠ 75%
+── style ──
+A
+B.CCC
+D.D.CCC
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#9d9dff
+C  fg=#8b8b8b
+D  fg=indexed(11)

@@ -1,0 +1,7 @@
+── chars ──
+-------------------------------- context
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,28 @@
+── chars ──
+████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
+███████████████████████████████░░░░░ 85%
+█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+███████████████████░░░░░░░░░░░░░ neutral
+███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
+████████████████████████████████░░░░ 90%
+████████████████████░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+── style ──
+AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.CCCCDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBB.DDD
+AAAAAAAAABBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.DDDDDDD
+FFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBB.DDD
+HHHHHHHHHHHHHHHHHHHHBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#707070
+C  bold
+D  fg=#8b8b8b
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  fg=#ff8080
+H  fg=#9d9dff

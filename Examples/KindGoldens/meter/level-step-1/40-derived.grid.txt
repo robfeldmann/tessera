@@ -1,0 +1,10 @@
+── chars ──
+██████████████████████████│█░ ✘ 97% 512G
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAABAC.A.DDD.DDDD
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=indexed(11)
+C  fg=#707070
+D  fg=#8b8b8b

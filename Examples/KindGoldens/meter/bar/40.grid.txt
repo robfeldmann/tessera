@@ -1,18 +1,22 @@
 ── chars ──
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ meter ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+█████████████ ϟ ████████░░│░░ ⚠ 84% 512G
+━━━━━━━━━━━━━━━━━━━────────────────── sm
+███████████████████░░░░░░░░░░░░░░░░░░ md
+███████████████████░░░░░░░░░░░░░░░░░░ lg
+███████████████████░░░░░░░░░░░░░░░░░░
+██████████████████████░░░░░░░░░░░░░░ 60%
+███████████████▒▒▒░░░░██████████████ 50%
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ waiting
 ── style ──
+..............A.........AA.AA...AAA.AAAA
+BBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.AA
+BBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.AA
+BBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.AA
+BBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA
+......................AAAAAAAAAAAAAA.AAA
+...............AAAAAAABBBBBBBBBBBBBB.AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

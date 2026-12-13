@@ -1,0 +1,8 @@
+── chars ──
+################################### Done
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB
+── legend ──
+.  default
+A  bold
+B  dim
