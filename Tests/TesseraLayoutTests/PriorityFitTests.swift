@@ -21,10 +21,12 @@ private func item(
   least: Int? = nil,
   priority: Int = 0,
   rank: Int,
-  growth: Int = 0
+  growth: Int = 0,
+  holds: Bool = false
 ) -> PriorityFitItem {
   PriorityFitItem(
-    width: width, least: least, priority: priority, rank: rank, growth: growth)
+    width: width, least: least, priority: priority, rank: rank, growth: growth,
+    holds: holds)
 }
 
 private func spacer(_ width: Int = 0) -> PriorityFitItem {
@@ -186,6 +188,48 @@ private let fitCases = [
     widths: [6], total: 6
   ),
   FitCase(
+    testDescription: "a holding item truncates like any other while every item is kept",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0, holds: true), item(5, priority: 0, rank: 1),
+    ],
+    spacing: 0, available: 12,
+    widths: [7, 5], total: 12
+  ),
+  FitCase(
+    testDescription: "a holding item is cut back to its least width once another drops",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0, holds: true), item(5, priority: 0, rank: 1),
+    ],
+    spacing: 0, available: 8,
+    widths: [4, nil], total: 4
+  ),
+  FitCase(
+    testDescription: "an item that does not hold takes the room a drop frees",
+    items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 0, rank: 1)],
+    spacing: 0, available: 8,
+    widths: [8, nil], total: 8
+  ),
+  FitCase(
+    testDescription: "the last holding item standing drops whole under its least width",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0, holds: true), item(5, priority: 0, rank: 1),
+    ],
+    spacing: 0, available: 3,
+    widths: [nil, nil], total: 0
+  ),
+  FitCase(
+    testDescription: "a holding item with no least width drops whole rather than cut",
+    items: [item(5, rank: 0, holds: true)],
+    spacing: 0, available: 4,
+    widths: [nil], total: 0
+  ),
+  FitCase(
+    testDescription: "a lone holding item fills what it is offered above its least width",
+    items: [item(8, least: 4, rank: 0, holds: true)],
+    spacing: 0, available: 6,
+    widths: [6], total: 6
+  ),
+  FitCase(
     testDescription: "no items take no width",
     items: [], spacing: 1, available: 5,
     widths: [], total: 0
@@ -313,6 +357,35 @@ func `priority row drops the lowest priority child whole at every width`() {
       10: AAAA CC | zero B
       11: AAAA BBB CC
       12: AAAA BBB CC
+      """
+  )
+}
+
+@Test
+@MainActor
+func `priority row bounds a child by its least width and its hold`() {
+  let drawing = table("AB", widths: 0...13) {
+    PriorityRow(spacing: 1) {
+      Bar("A", 8).layoutPriority(2).priorityFitBound(least: 3, holds: true)
+      Bar("B", 4).layoutPriority(1).priorityFitBound(holds: true)
+    }
+  }
+  #expect(
+    drawing == """
+      0: | zero A B
+      1: | zero A B
+      2: | zero A B
+      3: AAA | zero B
+      4: AAA | zero B
+      5: AAA | zero B
+      6: AAA | zero B
+      7: AAA | zero B
+      8: AAA BBBB
+      9: AAAA BBBB
+      10: AAAAA BBBB
+      11: AAAAAA BBBB
+      12: AAAAAAA BBBB
+      13: AAAAAAAA BBBB
       """
   )
 }

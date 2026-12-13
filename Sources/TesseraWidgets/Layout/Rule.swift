@@ -41,7 +41,8 @@ import TesseraTerminalCore
         _RuleLineLayout {
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
             key: _RulePartKey.self, value: .left)
-          lineMark(tone: tone).layoutValue(key: _RulePartKey.self, value: .mark)
+          lineMark(tone: tone, charset: environment.charset)
+            .layoutValue(key: _RulePartKey.self, value: .mark)
           _RuleHairline(role: tone?.role ?? .border).layoutValue(
             key: _RulePartKey.self, value: .right)
           Slot("end", end).layoutValue(key: _RulePartKey.self, value: .end)
@@ -96,28 +97,43 @@ import TesseraTerminalCore
     }
   }
 
-  /// The icon, label and time of a line rule, which give way to the room the line leaves:
-  /// see `_RuleMarkLayout`.
+  /// The icon, label and time of a line rule, which give way to the room the line leaves
+  /// in a ``PriorityRow``: the label cuts down to eight cells first, then `· time` drops
+  /// whole, then the icon, then the label.
   @ViewBuilder
-  private func lineMark(tone: Tone?) -> some View {
+  private func lineMark(tone: Tone?, charset: Charset) -> some View {
+    let icon = icon.flatMap { $0.glyph(in: charset).isNone ? nil : $0 }
     if icon != nil || label != nil || time != nil {
-      _RuleMarkLayout {
+      PriorityRow(spacing: 1) {
         if let icon {
-          Icon(icon).tone(tone).layoutValue(key: _RuleMarkPartKey.self, value: .icon)
+          Icon(icon).tone(tone).layoutPriority(1).priorityFitBound(holds: true)
         }
         if let label {
-          TesseraCore.Text(label.runs).lineLimit(1).secondary()
-            .layoutValue(key: _RuleMarkPartKey.self, value: .label)
-        }
-        if label != nil || icon != nil, time != nil {
-          _RuleDot().layoutValue(key: _RuleMarkPartKey.self, value: .dot)
+          TesseraCore.Text(label.runs).lineLimit(1).secondary().layoutPriority(2)
+            .priorityFitBound(least: 8, holds: true)
         }
         if let time {
-          TesseraCore.Text(time).lineLimit(1).dim()
-            .layoutValue(key: _RuleMarkPartKey.self, value: .time)
+          KindStack(
+            .horizontal,
+            spacing: .xs,
+            alignment: nil,
+            justification: nil,
+            wraps: false,
+            content: lineTime(time, after: label != nil || self.icon != nil)
+          )
+          .layoutPriority(0).priorityFitBound(holds: true)
         }
       }
     }
+  }
+
+  /// A line rule's `time`, after a dot when something precedes it.
+  @ViewBuilder
+  private func lineTime(_ time: String, after: Bool) -> some View {
+    if after {
+      _RuleDot().shrink(0)
+    }
+    TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
   }
 
   @ViewBuilder
@@ -372,100 +388,13 @@ private enum _RulePartKey: LayoutValueKey {
   static let defaultValue: _RulePart? = nil
 }
 
-/// The part of a line rule's mark a view is.
-private enum _RuleMarkPart: Equatable {
-  case dot
-  case icon
-  case label
-  case time
-}
-
-private enum _RuleMarkPartKey: LayoutValueKey {
-  static let defaultValue: _RuleMarkPart? = nil
-}
-
-/// A line rule's icon, label, dot and time on one row, a cell apart, that give way to the
-/// room they are offered.
-///
-/// What does not fit is cut in an order: the label, or the time when there is no label,
-/// shortens first, to an ellipsis at least; when even that does not fit, the dot and the
-/// time go, then the icon, and with no label the icon and the dot go. What remains keeps
-/// single cells between the parts, and nothing is drawn in less than a cell.
-private struct _RuleMarkLayout: Equatable, Layout {
-  /// The cells each subview takes in `width`, 0 for one that is left out.
-  private func columns(in width: Int?, subviews: Subviews) -> [Int] {
-    let natural = subviews.map { $0.sizeThatFits(.unspecified).columns }
-    let parts = subviews.map { $0[_RuleMarkPartKey.self] }
-    guard let width else {
-      return natural
-    }
-    let all = Set(subviews.indices.filter { natural[$0] > 0 })
-    func indices(of kinds: _RuleMarkPart...) -> Set<Int> {
-      Set(
-        parts.indices.filter { all.contains($0) && parts[$0].map(kinds.contains) == true }
-      )
-    }
-    let hasLabel = !indices(of: .label).isEmpty
-    var candidates = [all]
-    if hasLabel {
-      candidates.append(all.subtracting(indices(of: .dot, .time)))
-      candidates.append(all.subtracting(indices(of: .dot, .time, .icon)))
-    } else {
-      candidates.append(all.subtracting(indices(of: .dot, .icon)))
-    }
-    for kept in candidates {
-      let gaps = max(kept.count - 1, 0)
-      let shrinkable = kept.first { parts[$0] == (hasLabel ? .label : .time) }
-      let fixed = kept.reduce(gaps) { $0 + ($1 == shrinkable ? 0 : natural[$1]) }
-      let least = shrinkable == nil ? 0 : 1
-      guard fixed + least <= width else {
-        continue
-      }
-      return subviews.indices.map { index in
-        guard kept.contains(index) else {
-          return 0
-        }
-        return index == shrinkable ? min(natural[index], width - fixed) : natural[index]
-      }
-    }
-    return subviews.map { _ in 0 }
-  }
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let taken = columns(in: proposal.width, subviews: subviews).filter { $0 > 0 }
-    let rows = subviews.map { $0.sizeThatFits(.unspecified).rows }.max() ?? 0
-    return TerminalSize(
-      columns: taken.reduce(0, +) + max(taken.count - 1, 0), rows: rows)
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let taken = columns(in: bounds.size.columns, subviews: subviews)
-    var column = 0
-    for (subview, columns) in zip(subviews, taken) {
-      let offered = ProposedSize(width: columns, height: bounds.size.rows)
-      let size = subview.sizeThatFits(offered)
-      subview.place(
-        at: TerminalPosition(
-          column: bounds.origin.column + column,
-          row: bounds.origin.row + max((bounds.size.rows - size.rows) / 2, 0)),
-        proposal: offered,
-        clip: Rect(
-          origin: TerminalPosition(
-            column: bounds.origin.column + column, row: bounds.origin.row),
-          size: TerminalSize(columns: columns, rows: bounds.size.rows)))
-      if columns > 0 {
-        column += columns + 1
-      }
-    }
-  }
-}
-
 /// A rule's line: the hairline, the mark on it with a cell clear each side, and the end
 /// after it. Its subviews are tagged with their `_RulePart`; one that is missing is empty.
 ///
 /// The mark is centered in the room the end leaves, `floor((room - mark) / 2)` cells of
-/// hairline before it. A mark wider than the room less one cell of hairline each side is
-/// cut to fit. Without a mark the left hairline takes the room.
+/// hairline before it. A mark wider than the room less a cell of hairline and a cell clear
+/// each side is offered what remains, and gives way as its fit does; a mark that gives way
+/// entirely leaves the hairline alone. Without a mark the left hairline takes the room.
 private struct _RuleLineLayout: Equatable, Layout {
   private func part(_ part: _RulePart, in subviews: Subviews) -> Subviews.Subview? {
     subviews.first { $0[_RulePartKey.self] == part }
@@ -515,8 +444,10 @@ private struct _RuleLineLayout: Equatable, Layout {
     let width = bounds.size.columns
     let room = max(width - (endColumns > 0 ? endColumns + 1 : 0), 0)
     let shown = min(columns(of: mark), max(room - 4, 0))
-    if shown > 0, let mark {
-      let fitted = mark.sizeThatFits(ProposedSize(width: shown, height: rows)).columns
+    let fitted =
+      shown > 0
+      ? mark?.sizeThatFits(ProposedSize(width: shown, height: rows)).columns ?? 0 : 0
+    if fitted > 0, let mark {
       let left = (room - fitted - 2) / 2
       place(part(.left, in: subviews), column: 0, columns: left)
       place(mark, column: left + 1, columns: fitted)

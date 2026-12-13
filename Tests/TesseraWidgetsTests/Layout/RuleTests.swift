@@ -57,22 +57,269 @@ struct `Rule drawing` {
     #expect(drawn.hasPrefix("─ History trimmed"))
   }
 
+  /// The rule drawn in each width from 0 to 40 columns, one row of text each.
+  private func rows(of rule: Rule<EmptyView>) -> String {
+    (0...40).map { "\($0): |\(drawnText(rule, columns: $0, rows: 1))|" }.joined(
+      separator: "\n")
+  }
+
+  /// What a line rule shows besides its hairline, its blanks and its ellipsis, in each
+  /// width from 0 to 40 columns.
+  private func shown(of rule: Rule<EmptyView>) -> [String] {
+    (0...40).map { columns in
+      drawnText(rule, columns: columns, rows: 1).filter { !"─ …".contains($0) }
+    }
+  }
+
+  /// Whether `short` is `long` with characters left out.
+  private func isSubsequence(_ short: String, of long: String) -> Bool {
+    var rest = long[...]
+    for character in short {
+      guard let found = rest.firstIndex(of: character) else {
+        return false
+      }
+      rest = rest[rest.index(after: found)...]
+    }
+    return true
+  }
+
   @Test
-  func `a line short of room cuts its label first and keeps a cell of line each side`() {
+  func `a line with an icon, a label and a time gives way from the label to the icon`() {
     let rule = Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02")
-    for (columns, line) in [
-      (40, "─ ⚠ History trimmed · 96k → 2… · 14:02 ─"),
-      (30, "─ ⚠ History trimmed… · 14:02 ─"),
-      (20, "─ ⚠ Histo… · 14:02 ─"),
-      (12, "─ ⚠ Histo… ─"),
-      (8, "─ ⚠ H… ─"),
-      (5, "─ … ─"),
-      (4, "────"),
-      (2, "──"),
-      (1, "─"),
-      (0, ""),
+    assertInlineSnapshot(of: rows(of: rule), as: .lines) {
+      """
+      0: ||
+      1: |─|
+      2: |──|
+      3: |───|
+      4: |────|
+      5: |─────|
+      6: |──────|
+      7: |───────|
+      8: |────────|
+      9: |─────────|
+      10: |──────────|
+      11: |───────────|
+      12: |─ History… ─|
+      13: |─ History… ──|
+      14: |─ ⚠ History… ─|
+      15: |─ ⚠ History… ──|
+      16: |── ⚠ History… ──|
+      17: |── ⚠ History… ───|
+      18: |─── ⚠ History… ───|
+      19: |─── ⚠ History… ────|
+      20: |──── ⚠ History… ────|
+      21: |──── ⚠ History… ─────|
+      22: |─ ⚠ History… · 14:02 ─|
+      23: |─ ⚠ History … · 14:02 ─|
+      24: |─ ⚠ History t… · 14:02 ─|
+      25: |─ ⚠ History tr… · 14:02 ─|
+      26: |─ ⚠ History tri… · 14:02 ─|
+      27: |─ ⚠ History trim… · 14:02 ─|
+      28: |─ ⚠ History trimm… · 14:02 ─|
+      29: |─ ⚠ History trimme… · 14:02 ─|
+      30: |─ ⚠ History trimmed… · 14:02 ─|
+      31: |─ ⚠ History trimmed … · 14:02 ─|
+      32: |─ ⚠ History trimmed ·… · 14:02 ─|
+      33: |─ ⚠ History trimmed · … · 14:02 ─|
+      34: |─ ⚠ History trimmed · 9… · 14:02 ─|
+      35: |─ ⚠ History trimmed · 96… · 14:02 ─|
+      36: |─ ⚠ History trimmed · 96k… · 14:02 ─|
+      37: |─ ⚠ History trimmed · 96k … · 14:02 ─|
+      38: |─ ⚠ History trimmed · 96k →… · 14:02 ─|
+      39: |─ ⚠ History trimmed · 96k → … · 14:02 ─|
+      40: |─ ⚠ History trimmed · 96k → 2… · 14:02 ─|
+      """
+    }
+  }
+
+  @Test
+  func `a line with no label gives up its time whole and then its icon`() {
+    let rule = Rule(icon: .warn, time: "14:02")
+    assertInlineSnapshot(of: rows(of: rule), as: .lines) {
+      """
+      0: ||
+      1: |─|
+      2: |──|
+      3: |───|
+      4: |────|
+      5: |─ ⚠ ─|
+      6: |─ ⚠ ──|
+      7: |── ⚠ ──|
+      8: |── ⚠ ───|
+      9: |─── ⚠ ───|
+      10: |─── ⚠ ────|
+      11: |──── ⚠ ────|
+      12: |──── ⚠ ─────|
+      13: |─ ⚠ · 14:02 ─|
+      14: |─ ⚠ · 14:02 ──|
+      15: |── ⚠ · 14:02 ──|
+      16: |── ⚠ · 14:02 ───|
+      17: |─── ⚠ · 14:02 ───|
+      18: |─── ⚠ · 14:02 ────|
+      19: |──── ⚠ · 14:02 ────|
+      20: |──── ⚠ · 14:02 ─────|
+      21: |───── ⚠ · 14:02 ─────|
+      22: |───── ⚠ · 14:02 ──────|
+      23: |────── ⚠ · 14:02 ──────|
+      24: |────── ⚠ · 14:02 ───────|
+      25: |─────── ⚠ · 14:02 ───────|
+      26: |─────── ⚠ · 14:02 ────────|
+      27: |──────── ⚠ · 14:02 ────────|
+      28: |──────── ⚠ · 14:02 ─────────|
+      29: |───────── ⚠ · 14:02 ─────────|
+      30: |───────── ⚠ · 14:02 ──────────|
+      31: |────────── ⚠ · 14:02 ──────────|
+      32: |────────── ⚠ · 14:02 ───────────|
+      33: |─────────── ⚠ · 14:02 ───────────|
+      34: |─────────── ⚠ · 14:02 ────────────|
+      35: |──────────── ⚠ · 14:02 ────────────|
+      36: |──────────── ⚠ · 14:02 ─────────────|
+      37: |───────────── ⚠ · 14:02 ─────────────|
+      38: |───────────── ⚠ · 14:02 ──────────────|
+      39: |────────────── ⚠ · 14:02 ──────────────|
+      40: |────────────── ⚠ · 14:02 ───────────────|
+      """
+    }
+  }
+
+  @Test
+  func `a line with only a label cuts it to eight cells and then drops it`() {
+    let rule = Rule("History trimmed · 96k → 22k")
+    assertInlineSnapshot(of: rows(of: rule), as: .lines) {
+      """
+      0: ||
+      1: |─|
+      2: |──|
+      3: |───|
+      4: |────|
+      5: |─────|
+      6: |──────|
+      7: |───────|
+      8: |────────|
+      9: |─────────|
+      10: |──────────|
+      11: |───────────|
+      12: |─ History… ─|
+      13: |─ History … ─|
+      14: |─ History t… ─|
+      15: |─ History tr… ─|
+      16: |─ History tri… ─|
+      17: |─ History trim… ─|
+      18: |─ History trimm… ─|
+      19: |─ History trimme… ─|
+      20: |─ History trimmed… ─|
+      21: |─ History trimmed … ─|
+      22: |─ History trimmed ·… ─|
+      23: |─ History trimmed · … ─|
+      24: |─ History trimmed · 9… ─|
+      25: |─ History trimmed · 96… ─|
+      26: |─ History trimmed · 96k… ─|
+      27: |─ History trimmed · 96k … ─|
+      28: |─ History trimmed · 96k →… ─|
+      29: |─ History trimmed · 96k → … ─|
+      30: |─ History trimmed · 96k → 2… ─|
+      31: |─ History trimmed · 96k → 22k ─|
+      32: |─ History trimmed · 96k → 22k ──|
+      33: |── History trimmed · 96k → 22k ──|
+      34: |── History trimmed · 96k → 22k ───|
+      35: |─── History trimmed · 96k → 22k ───|
+      36: |─── History trimmed · 96k → 22k ────|
+      37: |──── History trimmed · 96k → 22k ────|
+      38: |──── History trimmed · 96k → 22k ─────|
+      39: |───── History trimmed · 96k → 22k ─────|
+      40: |───── History trimmed · 96k → 22k ──────|
+      """
+    }
+  }
+
+  @Test
+  func `a label shorter than eight cells is never cut before the rest drops`() {
+    let rule = Rule("Done", icon: .warn, time: "14:02")
+    assertInlineSnapshot(of: rows(of: rule), as: .lines) {
+      """
+      0: ||
+      1: |─|
+      2: |──|
+      3: |───|
+      4: |────|
+      5: |─────|
+      6: |──────|
+      7: |───────|
+      8: |─ Done ─|
+      9: |─ Done ──|
+      10: |─ ⚠ Done ─|
+      11: |─ ⚠ Done ──|
+      12: |── ⚠ Done ──|
+      13: |── ⚠ Done ───|
+      14: |─── ⚠ Done ───|
+      15: |─── ⚠ Done ────|
+      16: |──── ⚠ Done ────|
+      17: |──── ⚠ Done ─────|
+      18: |─ ⚠ Done · 14:02 ─|
+      19: |─ ⚠ Done · 14:02 ──|
+      20: |── ⚠ Done · 14:02 ──|
+      21: |── ⚠ Done · 14:02 ───|
+      22: |─── ⚠ Done · 14:02 ───|
+      23: |─── ⚠ Done · 14:02 ────|
+      24: |──── ⚠ Done · 14:02 ────|
+      25: |──── ⚠ Done · 14:02 ─────|
+      26: |───── ⚠ Done · 14:02 ─────|
+      27: |───── ⚠ Done · 14:02 ──────|
+      28: |────── ⚠ Done · 14:02 ──────|
+      29: |────── ⚠ Done · 14:02 ───────|
+      30: |─────── ⚠ Done · 14:02 ───────|
+      31: |─────── ⚠ Done · 14:02 ────────|
+      32: |──────── ⚠ Done · 14:02 ────────|
+      33: |──────── ⚠ Done · 14:02 ─────────|
+      34: |───────── ⚠ Done · 14:02 ─────────|
+      35: |───────── ⚠ Done · 14:02 ──────────|
+      36: |────────── ⚠ Done · 14:02 ──────────|
+      37: |────────── ⚠ Done · 14:02 ───────────|
+      38: |─────────── ⚠ Done · 14:02 ───────────|
+      39: |─────────── ⚠ Done · 14:02 ────────────|
+      40: |──────────── ⚠ Done · 14:02 ────────────|
+      """
+    }
+  }
+
+  @Test
+  func `widening a line never removes a character that was showing`() {
+    for rule in [
+      Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02"),
+      Rule(icon: .warn, time: "14:02"),
+      Rule("History trimmed · 96k → 22k"),
+      Rule("History trimmed · 96k → 22k", time: "14:02"),
+      Rule("Done", icon: .warn, time: "14:02"),
+      Rule(time: "14:02"),
     ] {
-      #expect(drawnText(rule, columns: columns, rows: 1) == line, "at \(columns) columns")
+      let marks = shown(of: rule)
+      for columns in 1...40 {
+        #expect(
+          isSubsequence(marks[columns - 1], of: marks[columns]),
+          "\(marks[columns - 1]) → \(marks[columns]) at \(columns) columns")
+      }
+    }
+  }
+
+  @Test
+  func `a time is shown whole or not at all and a label is never a bare ellipsis`() {
+    let time = "14:02"
+    for rule in [
+      Rule("History trimmed · 96k → 22k", icon: .warn, time: time),
+      Rule(icon: .warn, time: time),
+      Rule(time: time),
+    ] {
+      for columns in 0...40 {
+        let line = drawnText(rule, columns: columns, rows: 1)
+        #expect(
+          line.contains(time) || !line.contains("14"), "\(line) at \(columns) columns")
+      }
+    }
+    let label = Rule("History trimmed · 96k → 22k", icon: .warn)
+    for columns in 0...40 {
+      let line = drawnText(label, columns: columns, rows: 1).filter { !"─ ".contains($0) }
+      #expect(line != "…" && line != "⚠…", "\(line) at \(columns) columns")
     }
   }
 

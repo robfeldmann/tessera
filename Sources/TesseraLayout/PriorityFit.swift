@@ -24,6 +24,11 @@ package struct PriorityFitItem: Equatable, Sendable {
   package let rank: Int
   /// The item's share of the width left over; zero for an item that does not grow.
   package let growth: Int
+  /// Whether the item holds its least width, which is its width when it has no least. Once
+  /// an item has dropped, a holding item is cut back to its least width and takes none of
+  /// the room the drop frees; as the last item standing it drops whole when less than its
+  /// least width is left, rather than giving up the overflow.
+  package let holds: Bool
   package let role: Role
 
   package init(
@@ -32,6 +37,7 @@ package struct PriorityFitItem: Equatable, Sendable {
     priority: Int = 0,
     rank: Int,
     growth: Int = 0,
+    holds: Bool = false,
     role: Role = .content
   ) {
     precondition(width >= 0, "A priority fit width must be nonnegative.")
@@ -42,6 +48,7 @@ package struct PriorityFitItem: Equatable, Sendable {
     self.priority = priority
     self.rank = rank
     self.growth = growth
+    self.holds = holds
     self.role = role
   }
 }
@@ -60,10 +67,12 @@ package struct PriorityFitResolution: Equatable, Sendable {
 /// While the kept items and the spacing between them exceed the available width, the
 /// content item with the lowest priority is dropped whole; on a tie the one with the
 /// larger rank goes first. Dropping stops when the rest fit or one content item is left.
+/// Once an item has dropped, the kept items that hold their least width are cut back to it.
 /// If the kept items' natural widths still exceed the available width, the kept items with
 /// a least width give up the overflow, one after the other in the order they would drop,
 /// each down to its least width at most. The last content item standing keeps its place and
-/// gives up what overflows, down to zero. The width left over is shared among the kept
+/// gives up what overflows, down to zero, or drops whole if it holds its least width and
+/// less than that is left. The width left over is shared among the kept
 /// items that grow, by their growth, and a cell that does not divide evenly goes to the
 /// earliest of them. With no available width nothing is dropped, nothing truncates, and
 /// nothing grows.
@@ -102,6 +111,11 @@ package enum PriorityFit {
         items.indices.map { kept[$0] ? counted[$0] : nil }, spacing: spacing,
         contentCount: contentCount)
     }
+    if contentCount < items.count(where: { $0.role == .content }) {
+      for index in items.indices where kept[index] && items[index].holds {
+        widths[index] = counted[index]
+      }
+    }
     total = keptTotal(widths, spacing: spacing, contentCount: contentCount)
 
     if total > available, contentCount > 1 {
@@ -122,8 +136,13 @@ package enum PriorityFit {
       if let last = items.indices.first(where: { kept[$0] && items[$0].role == .content })
       {
         let width = max((widths[last] ?? 0) - (total - available), 0)
-        total -= (widths[last] ?? 0) - width
-        widths[last] = width
+        if items[last].holds, width < counted[last] {
+          total -= widths[last] ?? 0
+          widths[last] = nil
+        } else {
+          total -= (widths[last] ?? 0) - width
+          widths[last] = width
+        }
       }
       return PriorityFitResolution(widths: widths, total: total)
     }
@@ -161,6 +180,26 @@ package enum PriorityFit {
   }
 }
 
+/// The least width and the hold a child gives its enclosing ``PriorityRow``.
+package struct _PriorityFitBound: Equatable {
+  package var least: Int?
+  package var holds: Bool
+}
+
+package enum _PriorityFitBoundKey: LayoutValueKey {
+  package static let defaultValue = _PriorityFitBound(least: nil, holds: false)
+}
+
+extension View {
+  /// Gives an enclosing ``PriorityRow`` this child's ``PriorityFitItem/least`` and
+  /// ``PriorityFitItem/holds``.
+  package func priorityFitBound(least: Int? = nil, holds: Bool = false) -> some View {
+    layoutValue(
+      key: _PriorityFitBoundKey.self, value: _PriorityFitBound(least: least, holds: holds)
+    )
+  }
+}
+
 /// A row that keeps its children one line wide by dropping the least important.
 ///
 /// Each child reads its priority from ``View/layoutPriority(_:)``. While the children's
@@ -173,7 +212,8 @@ package enum PriorityFit {
 /// trailing one first on an exact tie. Children sit on the row's top edge. The width left
 /// over goes to the children that grow: a ``Spacer``, which takes no spacing and never
 /// drops, and a child marked ``View/flex(_:)`` with ``FlexConstraint/fill(_:)``, by its
-/// weight. The row reads no other ``FlexConstraint``.
+/// weight. A child may bound how far it gives way with ``View/priorityFitBound(least:holds:)``.
+/// The row reads no other ``FlexConstraint``.
 package struct PriorityRow<Content: View>: View, _LayoutView {
   package typealias Body = Never
 
@@ -293,9 +333,11 @@ private struct _PriorityRowLayout: Equatable, Layout {
       if case .fill(let weight) = subview[FlexConstraint.self] {
         growth = weight
       }
+      let bound = subview[_PriorityFitBoundKey.self]
       items.append(
         PriorityFitItem(
-          width: width, priority: subview.priority, rank: rank, growth: growth)
+          width: width, least: bound.least, priority: subview.priority, rank: rank,
+          growth: growth, holds: bound.holds)
       )
     }
     return PriorityFit.resolve(items, spacing: spacing, available: proposal.width)
