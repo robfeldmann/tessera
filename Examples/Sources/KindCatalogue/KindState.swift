@@ -20,6 +20,11 @@ public struct KindState: Sendable {
   /// as the nodes of a surface's main region are.
   public let view: @Sendable () -> AnyView
 
+  /// The non-ASCII characters the state's own content carries, which an ASCII cell may
+  /// show as written; empty when the content is ASCII. A character a kind draws of its own
+  /// is never listed here, so the ASCII cell still holds a kind to its ASCII form.
+  public let contentCharacters: String
+
   /// The name the state is registered under.
   public var appName: String {
     "kinds/\(kind)/\(name)"
@@ -27,16 +32,20 @@ public struct KindState: Sendable {
 
   /// The state `name` of `kind`, showing `content`.
   ///
-  /// - Parameter rows: The rows to draw the state in, for a view that fills any height.
+  /// - Parameters:
+  ///   - rows: The rows to draw the state in, for a view that fills any height.
+  ///   - contentCharacters: The non-ASCII characters of the state's own content.
   public init<Content: View & SendableMetatype>(
     _ kind: String,
     _ name: String,
     rows: Int? = nil,
+    contentCharacters: String = "",
     @ViewBuilder content: @escaping @Sendable () -> Content
   ) {
     self.kind = kind
     self.name = name
     self.rows = rows
+    self.contentCharacters = contentCharacters
     self.view = { AnyView(VStack(alignment: .leading, spacing: 0) { content() }) }
   }
 }

@@ -22,7 +22,7 @@ extension LayoutPage {
       KindState("card", "preview-selected") { cardPreview(selected: true) },
 
       KindState("section", "default") { section() },
-      KindState("section", "preview") { sectionPreview() },
+      KindState("section", "preview", contentCharacters: "…") { sectionPreview() },
 
       KindState("split", "default") { split() },
       KindState("split", "drag") { splitDrag(sizes: [0.36, 0.64], active: nil) },
@@ -44,7 +44,7 @@ extension LayoutPage {
       KindState("empty", "blank-pane") { blankPane() },
       KindState("empty", "preview") { emptyPreview() },
 
-      KindState("rule", "default") { rule() },
+      KindState("rule", "default", contentCharacters: "·→") { rule() },
 
       KindState("spacer", "default") { spacer() },
       KindState("spacer", "preview") { spacerPreview() },

@@ -64,13 +64,18 @@ enum GoldenMatrix {
   /// - Parameters:
   ///   - textRows: The text of each row of the screen.
   ///   - styles: The style of each run of styled cells, as a grid's legend spells it.
-  static func problems(textRows: [String], styles: [String], in shot: GoldenShot)
-    -> [String]
-  {
+  ///   - contentCharacters: The non-ASCII characters an ASCII cell may hold, those of the
+  ///     state's own content.
+  static func problems(
+    textRows: [String], styles: [String], contentCharacters: String = "",
+    in shot: GoldenShot
+  ) -> [String] {
     var problems: [String] = []
     if shot.axis == .ascii {
       for (row, text) in textRows.enumerated()
-      where text.unicodeScalars.contains(where: { $0.value > 0x7E }) {
+      where text.unicodeScalars.contains(where: {
+        $0.value > 0x7E && !contentCharacters.unicodeScalars.contains($0)
+      }) {
         problems.append(
           "row \(row) of an ascii cell holds a character above `~`: \(text)")
       }
@@ -84,8 +89,12 @@ enum GoldenMatrix {
   }
 
   /// A line for each way `screen` breaks the promise of the cell `shot` names.
-  static func problems(of screen: ScreenGrid, in shot: GoldenShot) -> [String] {
-    problems(textRows: screen.textRows, styles: screen.styleRuns.map(\.style), in: shot)
+  static func problems(
+    of screen: ScreenGrid, contentCharacters: String = "", in shot: GoldenShot
+  ) -> [String] {
+    problems(
+      textRows: screen.textRows, styles: screen.styleRuns.map(\.style),
+      contentCharacters: contentCharacters, in: shot)
   }
 
   /// The shots of `state`, by the `cells` value its kind's page gives.

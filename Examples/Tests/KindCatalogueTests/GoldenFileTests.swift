@@ -125,6 +125,20 @@ struct GoldenFileTests {
   }
 
   @Test
+  func `an ascii cell allows the characters the state's content declares and no others`()
+  {
+    let rows = ["a · b → c", "┌╌ card ╌┐", "x…"]
+    expectNoDifference(
+      GoldenMatrix.problems(
+        textRows: rows, styles: [], contentCharacters: "·→",
+        in: GoldenShot(width: 40, axis: .ascii)),
+      [
+        "row 1 of an ascii cell holds a character above `~`: ┌╌ card ╌┐",
+        "row 2 of an ascii cell holds a character above `~`: x…",
+      ])
+  }
+
+  @Test
   func `a cell other than the colour tier is checked for colour`() {
     let styles = ["bold", "fg=#ff0000", "bold bg=#00ff00"]
     for axis in [nil, GoldenAxis.ascii] {

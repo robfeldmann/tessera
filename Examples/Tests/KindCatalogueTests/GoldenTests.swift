@@ -71,7 +71,8 @@ struct GoldenTests {
       try await registry.withHeadlessHost(
         name, at: .custom(size), terminal: shot.profile
       ) { host in
-        let problems = GoldenMatrix.problems(of: host.screen, in: shot)
+        let problems = GoldenMatrix.problems(
+          of: host.screen, contentCharacters: state.contentCharacters, in: shot)
         #expect(problems.isEmpty, "\(name) at \(shot.name): \(problems)")
         let outcome = store.check(shot: shot.name, screen: host.screen)
         switch outcome {
