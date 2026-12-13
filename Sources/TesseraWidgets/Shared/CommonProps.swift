@@ -51,7 +51,8 @@ package struct CommonProps: Hashable, NodeProps {
   package var grow: Double?
   /// The shares of missing space the view gives up along its row or column.
   package var shrink: Double?
-  /// The view's size along a wrapping row before it grows or shrinks.
+  /// The view's size along its row or column before it grows or shrinks: its own size,
+  /// kept without shrinking for `content`, or a fraction of the row's or column's length.
   package var basis: Basis?
   /// The view's least width.
   package var minWidth: Extent?
