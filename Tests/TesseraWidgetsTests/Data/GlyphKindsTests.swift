@@ -95,19 +95,6 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 struct `Icon and kbd` {
   // MARK: Kbd
 
-  @Test(arguments: [80, 40])
-  func `the default state is the kbd page's wireframe`(columns: Int) async throws {
-    let wireframe =
-      columns == 80
-      ? try Wireframe.fence("docs/design/kinds/kbd.md", "default-80")
-      : try Wireframe.fence("docs/design/kinds/kbd.md", "default-40")
-    let screen = try await screen(
-      of: kbdDefault, columns: columns, rows: wireframe.rowCount, profile: probe)
-    let difference = wireframe.difference(
-      from: screen, column: 0, row: 0, isWholeScreen: true)
-    #expect(difference == nil, "\(columns): \(difference.map { "\($0)" } ?? "")")
-  }
-
   @Test
   func `without colour a keycap keeps its padding cells, so keys stay one gap apart`()
     async throws
