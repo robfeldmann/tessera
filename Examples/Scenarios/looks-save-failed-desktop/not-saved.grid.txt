@@ -21,7 +21,7 @@ A  test · A ring in every mode
 
 ────────────────────────────────────────────────────────────────────────────────
 Last pick: A · test · A ring in every mode
-Not saved: …/picks.json: The file “null” couldn’t be saved in the folder “dev”.
+Not saved: cannot write …/picks.json
 p ← back  q quit
 ── style ──
 AAAAAAAABBBBBBBBBB
@@ -46,7 +46,7 @@ BBB
 
 
 AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBAAAAA..BAAAAA
 ── legend ──
 .  default

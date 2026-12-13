@@ -448,7 +448,7 @@ struct `Looks picks file shared by two copies` {
     picks.set("a", for: "firstQuestion")
     picks.set("b", for: "secondQuestion")
 
-    #expect(picks.notice?.hasPrefix("Not saved: …/picks.json: ") == true)
+    #expect(picks.notice == "Not saved: cannot write …/picks.json")
     #expect(picks.shortPath == "…/picks.json")
     #expect(picks.pick(for: "firstQuestion") == "a")
     #expect(picks.pick(for: "secondQuestion") == "b")

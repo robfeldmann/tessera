@@ -200,7 +200,7 @@ final class LooksPicks {
       changes = [:]
       notice = nil
     } catch {
-      notice = "Not saved: \(shortPath): \(error.localizedDescription)"
+      notice = "Not saved: cannot write \(shortPath)"
     }
   }
 
