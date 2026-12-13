@@ -169,7 +169,7 @@ struct FenceCallScanner {
       return
     }
     var position = index + Self.callPrefix.count
-    guard let page = plainString(at: &position),
+    guard skipSpace(&position), let page = plainString(at: &position),
       skipSpace(&position), position < bytes.count, bytes[position] == UInt8(ascii: ","),
       skip(&position, by: 1), skipSpace(&position),
       let fence = plainString(at: &position)

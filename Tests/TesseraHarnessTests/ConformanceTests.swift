@@ -329,6 +329,18 @@ struct ConformanceTests {
   }
 
   @Test
+  func `a call whose first argument is on the next line is a pin`() throws {
+    let repository = try Repository()
+    try repository.write(
+      "Tests/Wrapped.swift",
+      "let wireframe = try Wireframe.fence(\n  \"docs/design/kinds/row.md\", \"one\")\n")
+    let pages = repository.report().pages
+    #expect(pages.first?.pinned == ["one"])
+    let file = "\(repository.root.path)/Tests/Wrapped.swift"
+    #expect(pages.first?.fences.first?.pinnedBy == ["\(file):1"])
+  }
+
+  @Test
   func `pins repeat over several directories and count a file once`() throws {
     let repository = try Repository()
     try repository.write("Tests/A.swift", "try \(call("one"))\n")
