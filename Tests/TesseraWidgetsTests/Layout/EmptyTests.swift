@@ -448,7 +448,7 @@ struct `Empty kind` {
       ........CCCCCCCCCCCCCCCCCCCCCCC
       ── legend ──
       .  default
-      A  fg=error
+      A  fg=warning
       B  fg=primary bold
       C  fg=secondary
 

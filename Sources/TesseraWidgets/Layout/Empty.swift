@@ -79,8 +79,9 @@ import TesseraTerminalCore
     let roles = environment.styleRoles
     let charset = environment.charset
     let tone = environment.commonProps.tone
-    let glyph = (icon ?? defaultIcon(look, tone: tone))?.glyph(in: charset) ?? .none
-    let iconRole = tone?.role ?? .secondary
+    let shown = icon ?? defaultIcon(look, tone: tone)
+    let glyph = shown?.glyph(in: charset) ?? .none
+    let iconRole = iconRole(of: shown, tone: tone)
     let titleSpans = styled(title?.runs ?? [], role: .primary, bold: true)
     let textSpans = styled(text?.runs ?? [], role: .secondary, bold: false)
     let actions = _Clamped(forwardsHeight: true) {
@@ -135,6 +136,15 @@ import TesseraTerminalCore
       _Clamped(forwardsHeight: true) { _EmptyLines(spans: text) }
       actions
     }
+  }
+
+  /// The role the icon draws in: a tone icon (`check`, `x`, `warn`, `info`) keeps its catalog
+  /// role, any other icon takes the tone's, and with no tone it is `secondary`.
+  private func iconRole(of icon: IconName?, tone: Tone?) -> StyleRole {
+    if let role = icon?.defaultRole, [.success, .error, .warning, .info].contains(role) {
+      return role
+    }
+    return tone?.role ?? .secondary
   }
 
   /// The icon the look draws where none is named: the mark of a warning or an error tone,

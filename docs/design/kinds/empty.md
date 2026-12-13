@@ -476,7 +476,7 @@ An unavailable state with two actions and a `warn` icon in the error tone.
 
 ```text
 Callouts (40x12, 0-based):
-1. r2 c19          Icon -- `warn` icon, `error` tone; chrome, one row
+1. r2 c19          Icon -- `warn` icon, `error` tone, drawn in `warning` (its catalog role); chrome, one row
 2. r4 c9-c30       Title -- Text, `primary` bold; content, wraps
 3. r5-r6 c2-c37    Description -- Text, `secondary`; content, wraps at 36 cells (the 38-cell column less 2); two centred lines
 4. r8 c11-c17      Action -- Button, first action, `.filled` as the default action; chrome, one row
@@ -516,7 +516,7 @@ T  fg=primary bold
 D  fg=secondary
 p  fg=contrast bg=accent bold
 P  fg=accent
-W  fg=error
+W  fg=warning
 R  fg=border
 ```
 

@@ -17,6 +17,6 @@
 ......................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 ── legend ──
 .  default
-A  fg=#ff8080
+A  fg=indexed(11)
 B  bold
 C  fg=#8b8b8b
