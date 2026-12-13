@@ -771,20 +771,21 @@ struct KindFrameFractions: Equatable, LayoutValueKey {
   struct Axis: Equatable {
     /// Whether the least or the greatest bound is a fraction.
     var isFraction = false
+    /// The least bound's fraction, when it is one.
+    var least: Double?
     /// The greatest bound's fraction, when it is one.
     var greatest: Double?
 
     init() {}
 
     init(least: Extent?, greatest: Extent?) {
+      if case .fraction(let fraction) = least {
+        self.least = fraction
+      }
       if case .fraction(let fraction) = greatest {
         self.greatest = fraction
       }
-      if case .fraction = least {
-        isFraction = true
-      } else {
-        isFraction = self.greatest != nil
-      }
+      isFraction = self.least != nil || self.greatest != nil
     }
   }
 

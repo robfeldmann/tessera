@@ -8,6 +8,18 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
+/// Two cards side by side where a line holds both, each at least 36 columns wide.
+@MainActor
+private func cards() -> some View {
+  Row(alignment: .start, spacing: .sm) {
+    Card("Deploys") { Text("Three today, all green.") }
+      .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+    Card("Incidents") { Text("None open.") }
+      .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+  }
+  .wrap()
+}
+
 @MainActor
 @Suite
 struct `Wrapping row` {
@@ -137,6 +149,55 @@ struct `Wrapping row` {
     }
     .wrap()
     #expect(measuredSize(fractional, proposal) == TerminalSize(columns: 20, rows: 2))
+  }
+
+  @Test
+  func `a fractional basis starts no lower than the child's least width`() {
+    let row = Row(alignment: .start, spacing: .sm) {
+      Text("a").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+      Text("b").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+    }
+    .wrap()
+    // At 40 columns 0.45 is 18 cells, below the least width of 36, so the second child
+    // starts the next line; at 80, 36 and 36 fit a line and share the 6 left.
+    #expect(drawnText(row, columns: 40, rows: 3) == "a\n\nb")
+    #expect(
+      drawnText(row, columns: 80, rows: 1) == "a\(String(repeating: " ", count: 40))b")
+  }
+
+  @Test
+  func `a child whose least width passes the row is offered its least width`() {
+    let row = Row(spacing: .none) {
+      Text("abcdefghijkl").frame(minWidth: .characters(6))
+    }
+    .wrap()
+    // Offered its least width, the text wraps in 6 columns, and the row cuts it at 4.
+    #expect(drawnText(row, columns: 4, rows: 2) == "abcd\nghij")
+    #expect(
+      measuredSize(row, ProposedSize(width: 4, height: nil))
+        == TerminalSize(columns: 4, rows: 2))
+  }
+
+  @Test
+  func `side-by-side cards that stack break no invariant at any width`() async throws {
+    for columns in [80, 40, 20] {
+      let found = try await violations(of: cards, columns: columns, rows: 10)
+      #expect(errors(in: found).isEmpty, "\(columns) columns: \(found)")
+    }
+  }
+
+  @Test
+  func `a fractional basis starts no lower than a fractional least width`() {
+    let row = Row(spacing: .sm) {
+      Text("a").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+      Text("b").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+      Text("c").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+    }
+    .wrap()
+    // 0.2 of 40 is 8 cells, but 0.45 is 18, so two children fill a line.
+    #expect(
+      drawnText(row, columns: 40, rows: 3)
+        == "a\(String(repeating: " ", count: 19))b\n\nc")
   }
 
   @Test
