@@ -1,8 +1,17 @@
 # The status page at 80x24 with no colour: the badges, the bars and the tones keep
 # their glyphs and lean on bold, dim and reverse.
+# `End` jumps to the end of the page, where the Memory meter warns and the incidents
+# section says none is open.
 app status-page
 size desktop
 term colors=none
 
 check
 shot desktop
+
+key End
+expect text "None open"
+check
+shot bottom
+
+key q

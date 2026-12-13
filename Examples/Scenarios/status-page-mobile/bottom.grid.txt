@@ -1,24 +1,24 @@
 ── chars ──
-│    v2.13.1 · 09:15
-│ ───────────── Yesterday ──────────────
-│ KJ Split the cart service       ▐done▌
-│    v2.13.0 · 16:20
-│ GH Bump the TLS library         ▐done▌
-│    v2.12.9 · 10:05
-│
-│ Older deploys are in the deploy log.
-
-╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
-│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
-│ commit   a1b9f3e                     │
-│ author   Ada Lovelace                │
-│ started  14:02 UTC                   │
-│ next     50% at 14:32                │
+│                                      │
 │ ✔ Smoke tests               ▐passed▌ │
 │ ✔ Contract tests            ▐passed▌ │
 │ ✔ Migrations                ▐passed▌ │
 │ ◷ Soak, 30 min             ▐running▌ │
 ╰──────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+│    v2.13.2  11:40
+│ AL Retry payment webhooks   ▐reverted▌
+│    v2.13.1  09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service   ▐replaced▌
+│    v2.13.0  16:20
+│ GH Bump the TLS library     ▐replaced▌
+│    v2.12.9  10:05
+│
+│ Older deploys are in the deploy log.
 
 ▾ Resources
 │ ███████████░░░░░░░ CPU 62% of 24 cores
@@ -30,47 +30,49 @@
 ────────────────────────────────────────
  ⎇ main         J   K  scroll   Q  quit
 ── style ──
-A...........BBBBBBBB
-A.AAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAA
-A.CC...............................DDDD
-A...........BBBBBBBB
-A.CC...............................DDDD
-A...........BBBBBBBB
+A......................................A
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A............................DEEEEEEED.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+F
+A.AAAAAAAAAAAAAAA.FFFFF.AAAAAAAAAAAAAAAA
+A.GG..............................BCCCCB
+A.............FFFFF
+A.GG..........................HIIIIIIIIH
+A.............FFFFF
+A.AAAAAAAAAAAAA.FFFFFFFFF.AAAAAAAAAAAAAA
+A.GG...........................JJJJJJJJ
+A.............FFFFF
+A.GG...........................JJJJJJJJ
+A.............FFFFF
 A
-A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
-AA...EEEEEEE..BBBBBB.AAAAAA.FFFFFFFFF.AA
-A.FFFFFFAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.A
-A.BBBBBB...............................A
-A.BBBBBB...............................A
-A.BBBBBBB..............................A
-A.BBBB.................................A
-A.............................GHHHHHHG.A
-A.............................GHHHHHHG.A
-A.............................GHHHHHHG.A
-A............................IJJJJJJJI.A
+F
+A.KKKKKKKKKKKAAAAAAA.FFF.FFFFFFFFFFFFFFF
+A.LLLLLLLLLLLLAAA.L.FFFFFF.FFFFFFFFFFFFF
+A.KKKKKKAAAAAAAAAAAA.FFFF.FFFFFFFFFFFFFF
+
+F
+A.BBMMMMMMMMM..FFFFFFFFFFFFFFFFFFFFFFF
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
-B
-A.FFFFFFFFFFFAAAAAAA.BBB.BBBBBBBBBBBBBBB
-A.KKKKKKKKKKKKAAA.K.BBBBBB.BBBBBBBBBBBBB
-A.FFFFFFAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
-
-B
-A.GGEEEEEEEEE..BBBBBBBBBBBBBBBBBBBBBBB
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.B.BBBB........LLL.LLL.BBBBBB..LLL.BBBB
+.F.FFFF........NNN.NNN.FFFFFF..NNN.FFFF
 ── legend ──
 .  default
 A  fg=#707070
-B  fg=#8b8b8b
-C  bg=#2f2f2f bold
-D  bold reverse
-E  bold
-F  fg=indexed(14)
-G  fg=indexed(10)
-H  fg=#1e1e1e bg=indexed(10) bold
-I  fg=#422a42
-J  fg=#ff66ff bg=#422a42
-K  fg=indexed(11)
-L  bg=#2d2d2d
+B  fg=indexed(10)
+C  fg=#1e1e1e bg=indexed(10) bold
+D  fg=#9d9dff
+E  fg=#1e1e1e bg=#9d9dff bold
+F  fg=#8b8b8b
+G  bg=#2f2f2f bold
+H  fg=#ff8080
+I  fg=#1e1e1e bg=#ff8080 bold
+J  bold reverse
+K  fg=indexed(14)
+L  fg=indexed(11)
+M  bold
+N  bg=#2d2d2d

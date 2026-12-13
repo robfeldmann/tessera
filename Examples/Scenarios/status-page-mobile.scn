@@ -1,20 +1,25 @@
 # The status page at 40x30, a phone's screen, in a dark terminal: the head row wraps its
 # badges under the name, the stats strip wraps into two rows of two tiles, and the card of
-# the deploy in flight goes under the recent deploys. The dock keeps its key legend and drops
-# the facts. `j` scrolls to the end, where the resources and the incidents show; `q` quits.
+# the deploy in flight stacks its facts over its checks, all on the first screen. The dock
+# keeps its key legend and drops the facts. `G` jumps to the end, where a recent deploy
+# takes two lines and the resources and the incidents show; `g` jumps back; `q` quits.
 app status-page
 size 40x30
 term colors=true theme=dark
 
-expect text 0 "▤ checkout-api  production · eu-west-1"
+expect text 0 "▤ checkout-api  production, eu-west-1"
 expect text 2 "▐canary running▌  AL GH  on call"
+expect text "│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │"
+expect text "│ ✔ Smoke tests               ▐passed▌ │"
 expect text "↓ more"
 check
 shot mobile
 
-type "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj"
+key G
 expect text "▾ Incidents"
 check
 shot bottom
 
+key g
+expect text 0 "▤ checkout-api  production, eu-west-1"
 key q

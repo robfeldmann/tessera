@@ -4,9 +4,10 @@ import Tessera
 /// The status page of the service `checkout-api` in production: everything above the dock.
 ///
 /// It follows the guide's page shape: the head row and the stats strip directly on the
-/// page, then the view, the recent deploys with the deploy in flight as the one card beside
-/// them, then the service's resources and its incidents, each a section on the page. At 40
-/// columns the card goes under the deploys and the stats strip wraps its tiles.
+/// page, then the deploy in flight as the page's one card, at the full width, then the
+/// recent deploys, the service's resources and its incidents, each a section on the page.
+/// At 40 columns the head row and the stats strip wrap, the card stacks its facts over its
+/// checks, and a recent deploy puts its version and time under its change.
 struct StatusPageContent: View {
   var body: some View {
     Col(alignment: .stretch, spacing: .sm) {
@@ -17,11 +18,8 @@ struct StatusPageContent: View {
         StatsItem("p95 latency", value: "182 ms", sub: "target 250 ms"),
         StatsItem("Deploys today", value: "3", sub: [span("1 reverted", .error)]),
       ])
-      Row(alignment: .start, spacing: .sm) {
-        recentDeploys.basis(.fraction(0.5)).grow()
-        inFlight.grow()
-      }
-      .wrap()
+      inFlight
+      recentDeploys
       resources
       incidents
     }
@@ -33,10 +31,10 @@ struct StatusPageContent: View {
     Row(alignment: .center, spacing: .sm) {
       Row(alignment: .start, spacing: .xs) {
         Icon(.server)
-        TesseraWidgets.Text([
-          span("checkout-api", .title), TextSpan("  "),
-          span("production · eu-west-1", .muted),
-        ])
+        Row(alignment: .start, spacing: .sm) {
+          TesseraWidgets.Text([span("checkout-api", .title)])
+          TesseraWidgets.Text([span("production, eu-west-1", .muted)])
+        }
       }
       Row(alignment: .center, spacing: .sm) {
         Badge("canary running").tone(.accent)
@@ -52,18 +50,52 @@ struct StatusPageContent: View {
     .wrap()
   }
 
+  /// The deploy in flight, the page's one object: its rollout across the top, then its
+  /// facts beside the checks it has to pass, which go under the facts when the card is too
+  /// narrow for both.
+  private var inFlight: some View {
+    Card("v2.14.0", icon: .rocket, meta: "canary") {
+      Col(alignment: .stretch, spacing: .xs) {
+        ProgressView(0.25, label: "3 of 12 pods")
+        Row(alignment: .start, spacing: .md) {
+          KV([
+            KVItem("commit", [span("a1b9f3e", .mono)]),
+            KVItem("author", "Ada Lovelace"),
+            KVItem("started", "14:02 UTC"),
+            KVItem("next", "50% at 14:32"),
+          ])
+          .grow()
+          Col(alignment: .stretch, spacing: .none) {
+            check(.check, .success, "Smoke tests", "passed")
+            check(.check, .success, "Contract tests", "passed")
+            check(.check, .success, "Migrations", "passed")
+            check(.clock, .info, "Soak, 30 min", "running")
+          }
+          .grow()
+        }
+        .wrap()
+      }
+    }
+    .status(.running)
+  }
+
   /// The deploys before the one in flight, by day, each with who shipped it and how it
   /// went.
+  ///
+  /// A section's body is as wide as its content, so the column of deploys grows to the
+  /// section's width: the rules then run across it and the verdicts line up at its right
+  /// edge.
   private var recentDeploys: some View {
     Section("Recent deploys") {
       Col(alignment: .stretch, spacing: .none) {
         Rule("Today")
-        deployRow(
-          "GH", "grace", "v2.13.2", "Fix tax rounding on refunds", "11:40", "live")
-        deployRow("AL", "ada", "v2.13.1", "Retry payment webhooks", "09:15", "reverted")
+        ForEach(Deploy.today, id: \.version) { deploy in
+          deployRow(deploy)
+        }
         Rule("Yesterday")
-        deployRow("KJ", "katherine", "v2.13.0", "Split the cart service", "16:20", "done")
-        deployRow("GH", "grace", "v2.12.9", "Bump the TLS library", "10:05", "done")
+        ForEach(Deploy.yesterday, id: \.version) { deploy in
+          deployRow(deploy)
+        }
         SpacerView(.sm)
         TesseraWidgets.Text([span("Older deploys are in the deploy log.", .muted)])
       }
@@ -71,30 +103,8 @@ struct StatusPageContent: View {
     }
   }
 
-  /// The deploy in flight, the page's one object: its rollout, its facts, and the checks it
-  /// has to pass before it goes further.
-  private var inFlight: some View {
-    Card("v2.14.0", icon: .rocket, meta: "canary") {
-      Col(spacing: .xs) {
-        ProgressView(0.25, label: "3 of 12 pods")
-        KV([
-          KVItem("commit", [span("a1b9f3e", .mono)]),
-          KVItem("author", "Ada Lovelace"),
-          KVItem("started", "14:02 UTC"),
-          KVItem("next", "50% at 14:32"),
-        ])
-        Col(spacing: .none) {
-          check(.check, .success, "Smoke tests", "passed")
-          check(.check, .success, "Contract tests", "passed")
-          check(.check, .success, "Migrations", "passed")
-          check(.clock, .pending, "Soak, 30 min", "running")
-        }
-      }
-    }
-    .status(.running)
-  }
-
   /// How much of each resource the service's twelve pods use, against its warning levels.
+  /// The column grows to the section's width, so the bars take the width the page has.
   private var resources: some View {
     Section("Resources") {
       Col(spacing: .none) {
@@ -118,29 +128,25 @@ struct StatusPageContent: View {
     Thresholds(warn: 0.75, bad: 0.9)
   }
 
-  private static func tone(of verdict: String) -> Tone? {
-    switch verdict {
-    case "live": .success
-    case "reverted": .error
-    default: nil
-    }
-  }
-
-  /// One earlier deploy: who shipped it, the change on top, its version and time under it,
-  /// and how it went on the right.
-  private func deployRow(
-    _ initials: String, _ seed: String, _ version: String, _ change: String,
-    _ time: String,
-    _ verdict: String
-  ) -> some View {
+  /// One earlier deploy: who shipped it, its change and how it went, then its version and
+  /// time at the right edge, where they line up from row to row. The version and time go
+  /// under the change when the row is too narrow for both on one line.
+  private func deployRow(_ deploy: Deploy) -> some View {
     Row(alignment: .start, spacing: .xs) {
-      Avatar(initials, seed: seed).size(.xs)
-      Col(spacing: .none) {
-        TesseraWidgets.Text(change)
-        TesseraWidgets.Text([span(version, .mono), span(" · \(time)", .muted)])
+      Avatar(deploy.initials, seed: deploy.seed).size(.xs)
+      Row(alignment: .start, spacing: .xs) {
+        Row(alignment: .start, spacing: .xs) {
+          TesseraWidgets.Text(deploy.change).grow()
+          Badge(deploy.verdict.label).tone(deploy.verdict.tone).shrink(0)
+        }
+        .grow()
+        Row(alignment: .start, spacing: .sm) {
+          TesseraWidgets.Text([span(deploy.version, .mono)])
+          TesseraWidgets.Text([span(deploy.time, .muted)])
+        }
       }
+      .wrap()
       .grow()
-      Badge(verdict).tone(Self.tone(of: verdict))
     }
   }
 
@@ -152,6 +158,66 @@ struct StatusPageContent: View {
       Icon(icon).tone(tone)
       TesseraWidgets.Text(name).grow()
       Badge(verdict).tone(tone)
+    }
+  }
+}
+
+/// An earlier deploy of the service.
+struct Deploy {
+  static let today = [
+    Self(
+      initials: "GH", seed: "grace", version: "v2.13.2",
+      change: "Fix tax rounding on refunds",
+      time: "11:40", verdict: .live),
+    Self(
+      initials: "AL", seed: "ada", version: "v2.13.1", change: "Retry payment webhooks",
+      time: "09:15", verdict: .reverted),
+  ]
+
+  static let yesterday = [
+    Self(
+      initials: "KJ", seed: "katherine", version: "v2.13.0",
+      change: "Split the cart service",
+      time: "16:20", verdict: .replaced),
+    Self(
+      initials: "GH", seed: "grace", version: "v2.12.9", change: "Bump the TLS library",
+      time: "10:05", verdict: .replaced),
+  ]
+
+  /// The initials of the person who shipped it, and the seed that picks their colour.
+  let initials: String
+  let seed: String
+  let version: String
+  let change: String
+  /// When it went out, as the page shows it.
+  let time: String
+  let verdict: Verdict
+}
+
+/// How a deploy went, as its badge says it.
+enum Verdict {
+  /// It is what production runs now.
+  case live
+  /// A later deploy took its place.
+  case replaced
+  /// It was rolled back.
+  case reverted
+
+  var label: String {
+    switch self {
+    case .live: "live"
+    case .replaced: "replaced"
+    case .reverted: "reverted"
+    }
+  }
+
+  /// The guide's tone for the state: healthy, failed, or neutral for a deploy that simply
+  /// gave way to the next.
+  var tone: Tone? {
+    switch self {
+    case .live: .success
+    case .replaced: nil
+    case .reverted: .error
     }
   }
 }

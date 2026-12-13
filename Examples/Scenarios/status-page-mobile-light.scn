@@ -1,7 +1,16 @@
 # The status page at 40x30 in a light terminal.
+# `End` jumps to the end of the page, where the Memory meter warns and the incidents
+# section says none is open.
 app status-page
 size 40x30
 term colors=true theme=light
 
 check
 shot mobile
+
+key End
+expect text "None open"
+check
+shot bottom
+
+key q

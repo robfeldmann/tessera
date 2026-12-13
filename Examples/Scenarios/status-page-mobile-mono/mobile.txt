@@ -1,4 +1,4 @@
-▤ checkout-api  production · eu-west-1
+▤ checkout-api  production, eu-west-1
 
 ▐canary running▌  AL GH  on call
 
@@ -10,21 +10,21 @@ p95 latency     │  Deploys today
 182 ms          │  3
 target 250 ms   │  1 reverted
 
+╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
+│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
+│ commit   a1b9f3e                     │
+│ author   Ada Lovelace                │
+│ started  14:02 UTC                   │
+│ next     50% at 14:32                │
+│                                      │
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
 ▾ Recent deploys
 │ ─────────────── Today ────────────────
 │ GH Fix tax rounding on refunds  ▐live▌
-│    v2.13.2 · 11:40
-│ AL Retry payment webhooks   ▐reverted▌
-│    v2.13.1 · 09:15
-│ ───────────── Yesterday ──────────────
-│ KJ Split the cart service       ▐done▌
-│    v2.13.0 · 16:20
-│ GH Bump the TLS library         ▐done▌
-│    v2.12.9 · 10:05
-│
-│ Older deploys are in the deploy log.
-
-╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
-│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
 ────────────────────────────────────────
        ↓ more   J   K  scroll   Q  quit

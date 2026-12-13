@@ -1,0 +1,67 @@
+── chars ──
+│                                      │
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+│    v2.13.2  11:40
+│ AL Retry payment webhooks   ▐reverted▌
+│    v2.13.1  09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service   ▐replaced▌
+│    v2.13.0  16:20
+│ GH Bump the TLS library     ▐replaced▌
+│    v2.12.9  10:05
+│
+│ Older deploys are in the deploy log.
+
+▾ Resources
+│ ███████████░░░░░░░ CPU 62% of 24 cores
+│ ████████████░░░ ⚠ Memory 81% of 48 GiB
+│ ██████░░░░░░░░░░░░ Disk 34% of 600 GiB
+
+▾ Incidents
+│ ✔ None open  Last closed 6 days ago.
+────────────────────────────────────────
+ ⎇ main         J   K  scroll   Q  quit
+── style ──
+A......................................A
+A..............................BBBBBB..A
+A..............................BBBBBB..A
+A..............................BBBBBB..A
+A.............................BBBBBBB..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+A
+A.AAAAAAAAAAAAAAA.AAAAA.AAAAAAAAAAAAAAAA
+A.BB...............................BBBB
+A.............AAAAA
+A.BB...........................BBBBBBBB
+A.............AAAAA
+A.AAAAAAAAAAAAA.AAAAAAAAA.AAAAAAAAAAAAAA
+A.BB...........................BBBBBBBB
+A.............AAAAA
+A.BB...........................BBBBBBBB
+A.............AAAAA
+A
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+A
+A.CCCCCCCCCCCAAAAAAA.AAA.AAAAAAAAAAAAAAA
+A.............AAA...AAAAAA.AAAAAAAAAAAAA
+A.CCCCCCAAAAAAAAAAAA.AAAA.AAAAAAAAAAAAAA
+
+A
+A...CCCCCCCCC..AAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A.AAAA................AAAAAA......AAAA
+── legend ──
+.  default
+A  dim
+B  bold reverse
+C  bold

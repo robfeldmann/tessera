@@ -2,14 +2,16 @@ import Tessera
 import TesseraHarness
 @_spi(Kinds) import TesseraWidgets
 
-/// `status-page`: a service's deploy status, read-only, built from the nineteen kinds of
-/// milestone 1 the way an app author writes a page.
+/// `status-page`: a service's deploy status, read-only, built only from Tessera's kinds, the
+/// way an app author writes a page.
 ///
 /// The page has the guide's shape: a head row (the service, its environment and region, the
-/// rollout's badge, the people on call), the stats strip, the recent deploys beside the card
-/// of the deploy in flight, the resources and the incidents, and the status strip in the dock
+/// rollout's badge, the people on call), the stats strip, the card of the deploy in flight,
+/// the recent deploys, the resources and the incidents, and the status strip in the dock
 /// with the facts on the left and the key legend on the right. `j` and `k` or down and up
-/// scroll a page taller than the screen, and the dock says when more lies below; `q` quits.
+/// scroll a page taller than the screen, as does the mouse wheel when the terminal reports
+/// it; space or page down and page up scroll a screen, home or `g` and end or `G` jump to
+/// the top and the end. The dock says when more lies below; `q` quits.
 /// Its second viewport is a phone's screen, 40 by 30: the page fills any height, so it has
 /// no natural height for `mobile`.
 @MainActor
@@ -20,6 +22,9 @@ final class StatusPageDemo: @MainActor Demo {
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),
   ]
   static let fixtures: [DemoFixture<StatusPageDemo>] = []
+
+  /// The rows one notch of a mouse wheel, or a step of a swipe, scrolls.
+  private static let wheelRows = 3
 
   private let extent = StatusPageExtent()
   private var scroll = 0
@@ -49,19 +54,37 @@ final class StatusPageDemo: @MainActor Demo {
   init() {}
 
   func apply(_ event: InputEvent) {
-    guard case .key(let key) = event, key.kind != .release else {
-      return
+    switch event {
+    case .key(let key) where key.kind != .release:
+      apply(key)
+    case .mouse(let mouse):
+      switch mouse.kind {
+      case .scroll(.down): scrollBy(Self.wheelRows)
+      case .scroll(.up): scrollBy(-Self.wheelRows)
+      default: break
+      }
+    default:
+      break
     }
+  }
+
+  private func apply(_ key: Key) {
     if isQuitKey(key) {
       quitRequested = true
       return
     }
-    guard key.modifiers.isEmpty else {
+    // `G` comes with shift on a terminal that reports it.
+    guard key.modifiers.isEmpty || key.modifiers == .shift else {
       return
     }
+    let page = max(extent.viewportRows - 1, 1)
     switch key.code {
     case .down, .character("j"): scrollBy(1)
     case .up, .character("k"): scrollBy(-1)
+    case .pageDown, .character(" "): scrollBy(page)
+    case .pageUp: scrollBy(-page)
+    case .home, .character("g"): scroll = 0
+    case .end, .character("G"): scroll = extent.lastOffset
     default: break
     }
   }
@@ -75,6 +98,9 @@ final class StatusPageDemo: @MainActor Demo {
 
 /// What the last layout measured: the rows of the page and the rows the screen shows of
 /// it, so scrolling stops at the end of the page and the dock knows whether more is below.
+///
+/// `ScrollView` reports neither the height of its content nor the offset it can reach, and
+/// does not clamp the offset it is given, so the page measures both itself.
 final class StatusPageExtent {
   var contentRows = 0
   var viewportRows = 0

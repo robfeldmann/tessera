@@ -1,0 +1,73 @@
+── chars ──
+| [ok] Smoke tests            [passed] |
+| [ok] Contract tests         [passed] |
+| [ok] Migrations             [passed] |
+| [*] Soak, 30 min           [running] |
++--------------------------------------+
+
+- Recent deploys
+| --------------- Today ----------------
+| [GH] Fix tax rounding on        [live]
+|      refunds
+|      v2.13.2  11:40
+| [AL] Retry payment webhooks [reverted]
+|      v2.13.1  09:15
+| ------------- Yesterday --------------
+| [KJ] Split the cart service [replaced]
+|      v2.13.0  16:20
+| [GH] Bump the TLS library   [replaced]
+|      v2.12.9  10:05
+|
+| Older deploys are in the deploy log.
+
+- Resources
+| ###########....... CPU 62% of 24 cores
+| ###########.. [!] Memory 81% of 48 GiB
+| ######............ Disk 34% of 600 GiB
+
+- Incidents
+| [ok] None open  Last closed 6 days ag~
+----------------------------------------
+ git: main      J   K  scroll   Q  quit
+── style ──
+A.............................BBBBBBBB.A
+A.............................BBBBBBBB.A
+A.............................BBBBBBBB.A
+A............................CCCCCCCCC.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+D
+A.AAAAAAAAAAAAAAA.DDDDD.AAAAAAAAAAAAAAAA
+A..EE.............................BBBBBB
+A
+A...............DDDDD
+A..EE.........................FFFFFFFFFF
+A...............DDDDD
+A.AAAAAAAAAAAAA.DDDDDDDDD.AAAAAAAAAAAAAA
+A..EE
+A...............DDDDD
+A..EE
+A...............DDDDD
+A
+A.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+D
+A.GGGGGGGGGGGAAAAAAA.DDD.DDDDDDDDDDDDDDD
+A.HHHHHHHHHHHAA.HHH.DDDDDD.DDDDDDDDDDDDD
+A.GGGGGGAAAAAAAAAAAA.DDDD.DDDDDDDDDDDDDD
+
+D
+A.BBBBBEEEEEEEEE..DDDDDDDDDDDDDDDDDDDDD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.DDDD.DDDD.....III.III.DDDDDD..III.DDDD
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(10)
+C  fg=#9d9dff
+D  fg=#8b8b8b
+E  bold
+F  fg=#ff8080
+G  fg=indexed(14)
+H  fg=indexed(11)
+I  bg=#2d2d2d

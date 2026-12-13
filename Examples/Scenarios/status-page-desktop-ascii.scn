@@ -1,8 +1,17 @@
 # The status page at 80x24 in ASCII: every frame, rule, bar and icon in its ASCII
 # form.
+# `End` jumps to the end of the page, where the Memory meter warns and the incidents
+# section says none is open.
 app status-page
 size desktop
 term colors=true glyphs=ascii theme=dark
 
 check
 shot desktop
+
+key End
+expect text "None open"
+check
+shot bottom
+
+key q
