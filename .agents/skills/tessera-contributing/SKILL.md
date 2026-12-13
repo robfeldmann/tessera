@@ -39,7 +39,7 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 
 ## Pick between two looks
 
-`mise run dev:launch looks` shows each kind's undecided look twice, drawn by the kind itself, as `A · as drawn` over `B · alternative`; `a` and `b` pick, the arrows turn pages, and the last page lists every pick. Picks are saved on every change to the JSON file named by `TESSERA_LOOKS_PICKS`, `~/.local/state/tessera/looks-picks.json` by default, and a page for a new question is one entry in `Examples/Sources/DemoSupport/Looks/LooksPages+<Kind>.swift`.
+`mise run dev:launch looks` shows each kind's undecided look twice, drawn by the kind itself, as `A · as drawn` over `B · alternative`; `a` and `b` pick and move on to the next page (`p` goes back), `space` turns the page, `c` cycles colour, no colour and ASCII where that matters, and the last page lists every pick. Picks are saved on every change to the JSON file named by `TESSERA_LOOKS_PICKS`, `~/.local/state/tessera/looks-picks.json` by default. A page for a new question is one entry in `Examples/Sources/DemoSupport/Looks/LooksPages+<Kind>.swift`, and the kind must read `kindLooks` at the one place the look differs; the comment on `LooksPage` gives the entry's fields and the longest title that fits the list of picks at 40 columns, and a test fails on a longer one.
 
 ## Replay a recording
 
