@@ -25,9 +25,10 @@ package struct PriorityFitItem: Equatable, Sendable {
   /// The item's share of the width left over; zero for an item that does not grow.
   package let growth: Int
   /// Whether the item holds its least width, which is its width when it has no least. Once
-  /// an item has dropped, a holding item is cut back to its least width and takes none of
-  /// the room the drop frees; as the last item standing it drops whole when less than its
-  /// least width is left, rather than giving up the overflow.
+  /// an item has dropped, a holding item is cut back to its least width, so the room the
+  /// drop frees does not return to it as width it had before; it takes a share of that room
+  /// only by its growth. As the last item standing it drops whole when less than its least
+  /// width is left, rather than giving up the overflow.
   package let holds: Bool
   package let role: Role
 

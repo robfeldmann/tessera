@@ -204,6 +204,16 @@ private let fitCases = [
     widths: [4, nil], total: 4
   ),
   FitCase(
+    testDescription:
+      "a holding item that grows takes the room a drop frees by its growth",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0, growth: 1, holds: true),
+      item(5, priority: 0, rank: 1),
+    ],
+    spacing: 0, available: 8,
+    widths: [8, nil], total: 8
+  ),
+  FitCase(
     testDescription: "an item that does not hold takes the room a drop frees",
     items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 0, rank: 1)],
     spacing: 0, available: 8,

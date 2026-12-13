@@ -119,7 +119,7 @@ import TesseraTerminalCore
             alignment: nil,
             justification: nil,
             wraps: false,
-            content: lineTime(time, after: label != nil || self.icon != nil)
+            content: lineTime(time, after: label != nil || icon != nil)
           )
           .layoutPriority(0).priorityFitBound(holds: true)
         }

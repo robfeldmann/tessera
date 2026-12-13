@@ -1,6 +1,10 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraHarness
 import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -350,6 +354,79 @@ struct `Rule drawing` {
   func `a pin is a tee and a label on a raised pill with the end after it`() {
     let rule = Rule("Joined", time: "14:05") { Text("Restore") }.variant(.pin)
     #expect(drawnText(rule, columns: 40, rows: 1) == "├─ Joined · 14:05  Restore")
+  }
+
+  /// The rule drawn in each width from 1 to 40 columns on an ASCII terminal, which has no
+  /// terminal of no columns.
+  private func asciiRows(of rule: Rule<EmptyView>) async throws -> String {
+    var lines: [String] = []
+    for columns in 1...40 {
+      let screen = try await screen(
+        of: { rule }, columns: columns, rows: 1, profile: TerminalProfile(glyphs: .ascii))
+      lines.append("\(columns): |\(screen.textRows.joined())|")
+    }
+    return lines.joined(separator: "\n")
+  }
+
+  @Test
+  func `in ascii a three cell icon and the cut mark give way in the same order`()
+    async throws
+  {
+    let rule = Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02")
+    let rows = try await asciiRows(of: rule)
+    assertInlineSnapshot(of: rows, as: .lines) {
+      """
+      1: |-|
+      2: |--|
+      3: |---|
+      4: |----|
+      5: |-----|
+      6: |------|
+      7: |-------|
+      8: |--------|
+      9: |---------|
+      10: |----------|
+      11: |-----------|
+      12: |- History~ -|
+      13: |- History~ --|
+      14: |-- History~ --|
+      15: |-- History~ ---|
+      16: |- [!] History~ -|
+      17: |- [!] History~ --|
+      18: |-- [!] History~ --|
+      19: |-- [!] History~ ---|
+      20: |--- [!] History~ ---|
+      21: |--- [!] History~ ----|
+      22: |---- [!] History~ ----|
+      23: |---- [!] History~ -----|
+      24: |- [!] History~ | 14:02 -|
+      25: |- [!] History ~ | 14:02 -|
+      26: |- [!] History t~ | 14:02 -|
+      27: |- [!] History tr~ | 14:02 -|
+      28: |- [!] History tri~ | 14:02 -|
+      29: |- [!] History trim~ | 14:02 -|
+      30: |- [!] History trimm~ | 14:02 -|
+      31: |- [!] History trimme~ | 14:02 -|
+      32: |- [!] History trimmed~ | 14:02 -|
+      33: |- [!] History trimmed ~ | 14:02 -|
+      34: |- [!] History trimmed ·~ | 14:02 -|
+      35: |- [!] History trimmed · ~ | 14:02 -|
+      36: |- [!] History trimmed · 9~ | 14:02 -|
+      37: |- [!] History trimmed · 96~ | 14:02 -|
+      38: |- [!] History trimmed · 96k~ | 14:02 -|
+      39: |- [!] History trimmed · 96k ~ | 14:02 -|
+      40: |- [!] History trimmed · 96k →~ | 14:02 -|
+      """
+    }
+  }
+
+  @Test
+  func `in ascii an icon with no glyph leaves no separator before the time`() async throws
+  {
+    let rule = Rule(icon: .lock, time: "14:02")
+    let screen = try await screen(
+      of: { rule }, columns: 20, rows: 1, profile: TerminalProfile(glyphs: .ascii))
+    #expect(screen.textRows == ["------ 14:02 -------"])
   }
 
   @Test
