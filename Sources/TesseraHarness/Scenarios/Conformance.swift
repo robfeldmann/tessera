@@ -8,12 +8,17 @@ import Foundation
 /// when it parses, and a pin names a page by the file it resolves to, so the page may be
 /// given as an absolute path or from another directory. A fence nothing pins is held: it says how the
 /// kind will draw, and nothing yet checks that it does. A page whose `status` is
-/// `implemented` holds no fence, because it says the kind draws as its wireframes show.
+/// `implemented` holds no fence, because it says the kind draws as its wireframes show, except
+/// a fence whose header says `waits=KIND`: it shows a kind that does not draw yet, and it is
+/// reported as waiting on that kind. A hold is valid while the page `KIND.md` beside the
+/// fence's page exists and its `cells` is not `drawn`, and while nothing pins the fence; it
+/// fails when it names no kind, a kind with no page, a kind that draws, or a fence that is
+/// pinned.
 package struct Conformance: Encodable, Equatable, Sendable {
   /// A wireframe fence and what pins it.
   package struct Fence: Encodable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
-      case columns, id, index, line, pinnedBy, rows
+      case columns, id, index, line, pinnedBy, rows, waitsOn
     }
 
     package var columns: Int
@@ -22,6 +27,12 @@ package struct Conformance: Encodable, Equatable, Sendable {
     package var line: Int
     package var pinnedBy: [String]
     package var rows: Int
+
+    /// The kind the fence's `waits=KIND` names, `nil` without one.
+    package var waitsOn: String?
+
+    /// What a fence is called in a report: its `id`, or its position.
+    package var reference: String { id ?? String(index) }
 
     /// Whether anything pins the fence.
     package var isPinned: Bool { !pinnedBy.isEmpty }
@@ -35,24 +46,46 @@ package struct Conformance: Encodable, Equatable, Sendable {
       try container.encode(line, forKey: .line)
       try container.encode(pinnedBy, forKey: .pinnedBy)
       try container.encode(rows, forKey: .rows)
+      try container.encode(waitsOn, forKey: .waitsOn)
     }
+  }
+
+  /// A held fence whose hold is valid: the kind it waits on does not draw yet.
+  package struct Waiting: Encodable, Equatable, Sendable {
+    package var id: String
+    package var kind: String
+  }
+
+  /// A fence whose `waits=KIND` is not valid, and why.
+  package struct InvalidHold: Encodable, Equatable, Sendable {
+    package var id: String
+    package var message: String
   }
 
   /// One design page that has wireframe fences.
   package struct PageReport: Encodable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
-      case fences, held, path, pinned, status
+      case fences, held, invalid, path, pinned, status, waiting
     }
 
     package var held: [String]
+    package var invalid: [InvalidHold] = []
+    package var waiting: [Waiting] = []
     package var path: String
     package var pinned: [String]
     package var status: String?
     package var fences: [Fence]
 
-    /// Whether the page breaks the rule: `implemented` with a held fence.
+    /// The held fences nothing explains: those that wait on no valid kind.
+    package var unexplained: [String] {
+      let explained = Set(waiting.map(\.id)).union(invalid.map(\.id))
+      return held.filter { !explained.contains($0) }
+    }
+
+    /// Whether the page breaks the rule: `implemented` with a held fence that waits on no
+    /// kind, or any fence whose hold is not valid.
     package var violates: Bool {
-      status == "implemented" && !held.isEmpty
+      (status == "implemented" && !unexplained.isEmpty) || !invalid.isEmpty
     }
 
     /// The fields as the JSON form promises them: `status` is `null` for a page without one.
@@ -60,9 +93,11 @@ package struct Conformance: Encodable, Equatable, Sendable {
       var container = encoder.container(keyedBy: CodingKeys.self)
       try container.encode(fences, forKey: .fences)
       try container.encode(held, forKey: .held)
+      try container.encode(invalid, forKey: .invalid)
       try container.encode(path, forKey: .path)
       try container.encode(pinned, forKey: .pinned)
       try container.encode(status, forKey: .status)
+      try container.encode(waiting, forKey: .waiting)
     }
   }
 
@@ -100,11 +135,25 @@ package struct Conformance: Encodable, Equatable, Sendable {
     var lines: [String] = []
     for page in pages {
       let status = page.status ?? "no status"
-      lines.append(
+      var summary =
         "\(page.violates ? "FAIL" : "ok  ") \(page.path) (\(status)): "
-          + "\(page.pinned.count) pinned, \(page.held.count) held")
-      if page.violates {
-        for id in page.held {
+        + "\(page.pinned.count) pinned, \(page.held.count) held"
+      var kinds: [String] = []
+      for waiting in page.waiting where !kinds.contains(waiting.kind) {
+        kinds.append(waiting.kind)
+      }
+      for kind in kinds {
+        summary += ", \(page.waiting.filter { $0.kind == kind }.count) waiting on \(kind)"
+      }
+      lines.append(summary)
+      for waiting in page.waiting {
+        lines.append("  `\(waiting.id)` waiting on `\(waiting.kind)`")
+      }
+      for hold in page.invalid {
+        lines.append("  held `\(hold.id)`: \(hold.message)")
+      }
+      if page.status == "implemented" {
+        for id in page.unexplained {
           lines.append("  held `\(id)` on an `implemented` page: pin it with a scenario")
         }
       }
@@ -175,13 +224,28 @@ package struct Conformance: Encodable, Equatable, Sendable {
         Fence(
           columns: wireframe.columns, id: wireframe.id, index: wireframe.index,
           line: wireframe.line, pinnedBy: pinnedBy[wireframe.index].sorted(),
-          rows: wireframe.rowCount)
+          rows: wireframe.rowCount, waitsOn: wireframe.waits)
+      }
+      var waiting: [Waiting] = []
+      var invalid: [InvalidHold] = []
+      for fence in fences {
+        guard let kind = fence.waitsOn else {
+          continue
+        }
+        if let message = Self.problem(
+          withHold: kind, pinned: fence.isPinned, on: page.path)
+        {
+          invalid.append(InvalidHold(id: fence.reference, message: message))
+        } else {
+          waiting.append(Waiting(id: fence.reference, kind: kind))
+        }
       }
       reports.append(
         PageReport(
-          held: fences.filter { !$0.isPinned }.map { $0.id ?? String($0.index) },
+          held: fences.filter { !$0.isPinned }.map(\.reference),
+          invalid: invalid, waiting: waiting,
           path: page.path,
-          pinned: fences.filter(\.isPinned).map { $0.id ?? String($0.index) },
+          pinned: fences.filter(\.isPinned).map(\.reference),
           status: page.status, fences: fences))
     }
     let failing =
@@ -189,6 +253,32 @@ package struct Conformance: Encodable, Equatable, Sendable {
     return Self(
       dangling: dangling, exitCode: failing ? 1 : 0, pages: reports,
       unreadable: unreadable)
+  }
+
+  // MARK: Holds
+
+  /// Why a fence's `waits=kind` is not a valid hold, or `nil` when it is: the page
+  /// `kind.md` beside `page` must exist and not yet draw, and the fence must not be pinned.
+  private static func problem(withHold kind: String, pinned: Bool, on page: String)
+    -> String?
+  {
+    guard !kind.isEmpty else {
+      return "`waits=` names no kind: write `waits=KIND`"
+    }
+    let isName = kind.allSatisfy { $0.isLowercase || $0.isNumber || $0 == "-" }
+    let file = URL(fileURLWithPath: page).deletingLastPathComponent()
+      .appendingPathComponent("\(kind).md")
+    guard isName, let text = try? String(contentsOf: file, encoding: .utf8) else {
+      return "waits on `\(kind)`, which is no kind: there is no page `\(kind).md` beside "
+        + "this one"
+    }
+    if Wireframe.parse(text, path: file.path).cells == "drawn" {
+      return "waits on `\(kind)`, which draws now: drop `waits=\(kind)` and pin the fence"
+    }
+    if pinned {
+      return "waits on `\(kind)` and is pinned: drop `waits=\(kind)`"
+    }
+    return nil
   }
 
   // MARK: Finding pins

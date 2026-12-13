@@ -1,5 +1,5 @@
 """Reads the design catalog: one `Doc` per component doc, one `Wireframe` per
-```` ```wireframe WxH[ id=NAME] ```` fence in document order.
+```` ```wireframe WxH[ id=NAME][ waits=KIND] ```` fence in document order.
 
 The catalog (`docs/design/kinds/*.md`, `docs/design/primitives/*.md`,
 `docs/design/widgets/*.md`) is the only source of wireframes. A wireframe's identity is
@@ -155,18 +155,23 @@ def parse_styled_grid(body: list[str], line: int = 0, heading: str = "") -> Styl
 
 
 def _parse_header(path: Path, line: int, rest: str) -> tuple[int, int, str | None]:
-    """`WxH` and an optional `id=NAME` from the text after `wireframe`."""
+    """`WxH` and an optional `id=NAME` from the text after `wireframe`; an optional
+    `waits=KIND` is the hold of a fence whose kind does not draw yet, and does not change the
+    page."""
     tokens = rest.split()
     size = SIZE.match(tokens[0]) if tokens else None
     if size is None:
         raise ValueError(f"{path}:{line}: wireframe fence needs a WxH size")
     wire_id = None
+    waits = False
     for token in tokens[1:]:
         if wire_id is None and token.startswith("id=") and ID.fullmatch(token[3:]):
             wire_id = token[3:]
+        elif not waits and token.startswith("waits=") and ID.fullmatch(token[6:]):
+            waits = True
         else:
             raise ValueError(
-                f"{path}:{line}: wireframe fence header is `WxH` or `WxH id=NAME`; "
+                f"{path}:{line}: wireframe fence header is `WxH[ id=NAME][ waits=KIND]`; "
                 f"found `{token}`"
             )
     return int(size.group(1)), int(size.group(2)), wire_id

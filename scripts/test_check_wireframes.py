@@ -287,6 +287,7 @@ class FenceHeaderTests(LintTestCase):
 
     def test_id_is_optional_and_accepted(self) -> None:
         self.assert_clean(self.wireframes("2x1", "2x1 id=anatomy", "2x1 id=min-80"))
+        self.assert_clean(self.wireframes("2x1 waits=button", "2x1 id=a waits=text-field"))
 
     def test_malformed_ids_are_rejected(self) -> None:
         for name in ("Anatomy", "a_b", "", "-a", "a-", "a--b", "a.b"):
@@ -304,6 +305,9 @@ class FenceHeaderTests(LintTestCase):
         self.assert_error(self.wireframes("2x1 anatomy"), 1, "unexpected `anatomy`")
         self.assert_error(self.wireframes("2x1 id=a mobile"), 1, "unexpected `mobile`")
         self.assert_error(self.wireframes("2x1 id=a id=b"), 1, "more than one `id=`")
+        self.assert_error(self.wireframes("2x1 waits=a waits=b"), 1, "more than one `waits=`")
+        self.assert_error(self.wireframes("2x1 waits="), 1, "invalid hold `waits=`")
+        self.assert_error(self.wireframes("2x1 waits=Button"), 1, "invalid hold")
         self.assert_error(self.wireframes("id=a"), 1, "needs a WxH size")
 
     def test_id_must_not_shadow_the_position_of_an_id_less_wireframe(self) -> None:

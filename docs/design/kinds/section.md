@@ -139,7 +139,7 @@ Callouts (40x4, 0-based):
 
 Two adjacent sections inside a List (gutter column and selection rendered by the host List): an expanded collapsible section with a badge row, then a collapsed one. Grouped rows indent two columns past the gutter -- Section geometry, applied uniformly whether or not the section has a header; sectionless List rows stay flush.
 
-```wireframe 24x6
+```wireframe 24x6 waits=list
 ▾ Mailboxes
    Inbox            12
 ▌  Drafts            3
@@ -175,7 +175,7 @@ Region names for the mouse table: header, grouped rows.
 
 Mobile (40x16): grouped settings-style sections at the mobile viewport; a headerless section contributes rows only, and an empty section renders its header and reserves no body space.
 
-```wireframe 40x16
+```wireframe 40x16 waits=list
 ▾ Appearance
    Theme                        System
    Density                       Dense
@@ -205,7 +205,7 @@ Callouts (40x16, 0-based):
 
 Min (8x2, the declared floor): a truncated header above one row. The floor is derived from the primary content, the grouped rows: indent 3 plus the widest row word `Inbox` (5) is 8 cells, so every row word shows whole at 8. The header is chrome and does not set the floor; it tail-truncates with `truncation.mark` (`▾ Mailboxes` needs 11). The row is content and wraps in the cells after the indent.
 
-```wireframe 8x2
+```wireframe 8x2 waits=list
 ▾ Mailb…
    Inbox
 ```

@@ -4,7 +4,8 @@ import TesseraTerminal
 /// One `wireframe` fence of a design page, with the styled grid that belongs to it.
 ///
 /// The page format is the one `docs/design.md` ("Wireframe conventions") fixes: a fence
-/// headed `wireframe WxH` or `wireframe WxH id=NAME`, and after it, optionally, a `text`
+/// headed `wireframe WxH`, optionally followed by `id=NAME` and `waits=KIND` (the kind a held
+/// fence waits on to draw), and after it, optionally, a `text`
 /// fence of three sections (`── chars ──`, `── style ──`, `── legend ──`) that colours it, and
 /// then, optionally, a second one whose legend names attributes only: the same wireframe under
 /// `NO_COLOR`. The first colour grid and the first monochrome grid after a wireframe belong to
@@ -49,10 +50,12 @@ package struct Wireframe: Equatable, Sendable {
     package var actual: String
   }
 
-  /// A design page: its status and its wireframes in page order.
+  /// A design page: its status, its `cells` when it is a kind page, and its wireframes in
+  /// page order.
   package struct Page: Equatable, Sendable {
     package var path: String
     package var status: String?
+    package var cells: String?
     package var wireframes: [Wireframe]
 
     /// The wireframe `reference` names, by `id` or by 0-based position.
@@ -80,6 +83,10 @@ package struct Wireframe: Equatable, Sendable {
 
   /// The fence's `id=NAME`, when it has one.
   package var id: String?
+
+  /// The kind the fence's `waits=KIND` names: the kind whose drawing the fence waits on. It is
+  /// the empty string for `waits=` alone, and `nil` for a fence that waits on nothing.
+  package var waits: String?
 
   /// The fence's 0-based position among the page's `wireframe` fences.
   package var index: Int
@@ -153,12 +160,15 @@ package struct Wireframe: Equatable, Sendable {
     ).map { String($0).trimmingCharacters(in: CharacterSet(charactersIn: "\r")) }
 
     var status: String?
+    var cells: String?
     var start = 0
     if lines.first == "---", let end = lines.dropFirst().firstIndex(of: "---") {
-      for line in lines[1..<end] where line.hasPrefix("status:") {
-        status = line.dropFirst("status:".count)
-          .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
-          .trimmingCharacters(in: .whitespaces)
+      for line in lines[1..<end] {
+        if line.hasPrefix("status:") {
+          status = value(of: line, after: "status:")
+        } else if line.hasPrefix("cells:") {
+          cells = value(of: line, after: "cells:")
+        }
       }
       start = end + 1
     }
@@ -182,9 +192,11 @@ package struct Wireframe: Equatable, Sendable {
         let size = header.first.flatMap { ScenarioParser.parseDimensions($0) }
         let id = header.dropFirst().first { $0.hasPrefix("id=") }
           .map { String($0.dropFirst(3)) }
+        let waits = header.dropFirst().first { $0.hasPrefix("waits=") }
+          .map { String($0.dropFirst(6)) }
         wireframes.append(
           Self(
-            path: path, id: id, index: wireframes.count, line: offset + 1,
+            path: path, id: id, waits: waits, index: wireframes.count, line: offset + 1,
             columns: size?.0 ?? 0,
             rows: content.map(trimmedTrailing), styled: nil, monochrome: nil))
       } else if words.first == "text", !words.contains("standalone"),
@@ -200,7 +212,14 @@ package struct Wireframe: Equatable, Sendable {
       }
       offset = close + 1
     }
-    return Page(path: path, status: status, wireframes: wireframes)
+    return Page(path: path, status: status, cells: cells, wireframes: wireframes)
+  }
+
+  /// A frontmatter line's value after `key`, without a trailing `#` comment.
+  private static func value(of line: String, after key: String) -> String {
+    line.dropFirst(key.count)
+      .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
+      .trimmingCharacters(in: .whitespaces)
   }
 
   private static func openFence(_ line: String) -> (ticks: Int, info: String)? {

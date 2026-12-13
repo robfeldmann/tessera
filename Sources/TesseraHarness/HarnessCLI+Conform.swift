@@ -12,9 +12,13 @@ struct ConformCommand: HarnessCommand {
       "FENCE")` in code (a call in a comment or a string literal pins nothing), under a \
       pin directory; PAGE is the page's path from the repository root, FENCE its `id` or \
       its position, and a page is matched by the file the path resolves to. A fence \
-      nothing pins is held. A page whose `status` is `implemented` may hold none: the \
-      command exits 1 when one does, when a pin names a fence its page does not have, \
-      and when a scenario under a pin directory does not parse. Pins are searched for \
+      nothing pins is held. A page whose `status` is `implemented` may hold none, except \
+      a fence whose header says `waits=KIND`, which is reported as waiting on KIND while \
+      the page KIND.md beside it does not say `cells: drawn`. The command exits 1 when \
+      an `implemented` page holds a fence that waits on nothing, when a hold names no \
+      kind, a kind with no page, a kind that draws, or a fence that is pinned, when a \
+      pin names a fence its page does not have, and when a scenario under a pin \
+      directory does not parse. Pins are searched for \
       under the current directory unless --pins names directories, and it may repeat. \
       --scenarios names the directory of the scenarios the runner runs; the .scn files \
       under it count, and those under the pin directories do not.
@@ -22,8 +26,9 @@ struct ConformCommand: HarnessCommand {
       The JSON form is {"command": "conform", "dangling": [{"file", "fence", "line", \
       "page"}], "exitCode", "pages": [PAGE...], "unreadable": [{"file", "line", \
       "message"}]}, a PAGE being {"fences": [{"columns", "id" (null without one), "index", \
-      "line", "pinnedBy": ["FILE:LINE"...], "rows"}], "held": [ID...], "path", "pinned": \
-      [ID...], "status" (null without one)}. Only pages with wireframe fences are listed. \
+      "line", "pinnedBy": ["FILE:LINE"...], "rows", "waitsOn" (null without a hold)}], \
+      "held": [ID...], "invalid": [{"id", "message"}], "path", "pinned": [ID...], \
+      "status" (null without one), "waiting": [{"id", "kind"}]}. Only pages with wireframe fences are listed. \
       Fields are added, never removed or renamed.
       """)
 

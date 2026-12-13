@@ -93,7 +93,7 @@ Rules, enforced by `scripts/check-wireframes.py`:
 3. The grid is pristine: no markers, arrows, or prose inside or beside it. Anything you would diff lives in the grid; anything you would explain lives in the callouts.
 4. Coordinates are 0-based, `rN` / `cN`, matching the harness `cell(row:column:)`.
 5. Grapheme width follows the geometry rule above; CJK, emoji-presentation, keycap, and ZWJ clusters count 2 columns, while combining-only additions count 0.
-6. **Header:** the fence header is `WxH` or `WxH id=NAME` and nothing else; `NAME` is valid and unique as described above, and does not equal the position of an id-less wireframe in the same doc.
+6. **Header:** the fence header is `WxH`, optionally followed by `id=NAME` and `waits=KIND`, and nothing else; `NAME` is valid and unique as described above, and does not equal the position of an id-less wireframe in the same doc. `KIND` has the same form as `NAME`; the hold it names is described under conformance below.
 
 Each wireframe is followed by a callout list in a `text` fence. Callouts name the regions of the component and cite the primitive or token responsible:
 
@@ -139,7 +139,9 @@ Rules, enforced by `scripts/check-wireframes.py` (it reports `file:line` for eac
 4. **Prose:** free text goes only in the description after the `--` divider (a space on each side), never in the spec. A word the grammar does not know (`tinted fill`, `fg=focus: cursor`, `fg=focus, bold`) is an error.
 5. **Letters:** every style letter used is defined in the legend, and every legend letter other than `.` is used.
 
-A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not inside a comment or a string literal), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario does not parse.
+A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not inside a comment or a string literal), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence that waits on no kind, when a pin names a fence its page lacks, or when a scenario does not parse.
+
+A held fence on an `implemented` page is allowed when its header says `waits=KIND`: the fence draws a kind that does not draw yet, such as the `button` of a row's preview. `KIND` names the page `KIND.md` in the same directory, and the hold stands while that page says `cells: fallback` or `cells: stand-in`. `tessera conform` reports such a fence as waiting on the kind, with a count per kind, and fails when the hold names no kind (`waits=`), names a kind with no page beside this one, names a kind whose page says `cells: drawn`, or is on a fence that something pins, so a hold ends when its reason does. A fence without a hold on an `implemented` page still fails.
 
 ## Linking and portability
 

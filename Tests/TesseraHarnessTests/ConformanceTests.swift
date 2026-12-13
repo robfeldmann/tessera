@@ -73,6 +73,94 @@ struct ConformanceTests {
     #expect(pinned.pages.first?.fences.first?.pinnedBy.count == 1)
   }
 
+  /// The row page with its first fence holding `waits=` the way `hold` spells it, and a
+  /// page for each kind in `kinds`, beside it, saying `cells:` what the kind maps to.
+  private func repositoryWithHold(
+    _ hold: String, kinds: [String: String] = [:]
+  ) throws -> Repository {
+    let repository = try Repository()
+    try repository.write(
+      "docs/design/kinds/row.md",
+      Repository.pageText.replacingOccurrences(
+        of: "```wireframe 4x1 id=one", with: "```wireframe 4x1 id=one \(hold)"))
+    for (kind, cells) in kinds {
+      try repository.write("docs/design/kinds/\(kind).md", "---\ncells: \(cells)\n---\n")
+    }
+    try repository.write(
+      "Examples/Scenarios/a.scn",
+      scenarioHeader + "expect wireframe docs/design/kinds/row.md 1\n")
+    return repository
+  }
+
+  @Test
+  func `a held fence waiting on a kind that does not draw passes and is counted`() throws
+  {
+    let repository = try repositoryWithHold("waits=button", kinds: ["button": "fallback"])
+
+    let report = repository.report()
+
+    #expect(report.exitCode == 0)
+    #expect(report.pages.first?.waiting == [.init(id: "one", kind: "button")])
+    #expect(report.pages.first?.fences.first?.waitsOn == "button")
+    #expect(report.text.contains("1 pinned, 1 held, 1 waiting on button"))
+    #expect(report.text.contains("`one` waiting on `button`"))
+  }
+
+  @Test
+  func `a hold that names no kind fails`() throws {
+    let report = try repositoryWithHold("waits=").report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("`waits=` names no kind"))
+  }
+
+  @Test
+  func `a hold that names a kind with no page fails`() throws {
+    let report = try repositoryWithHold("waits=butt", kinds: ["button": "fallback"])
+      .report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("`butt`, which is no kind"))
+  }
+
+  @Test
+  func `a hold that names a kind that draws now fails`() throws {
+    let report = try repositoryWithHold("waits=button", kinds: ["button": "drawn"])
+      .report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("`button`, which draws now"))
+  }
+
+  @Test
+  func `a hold on a fence that is pinned fails`() throws {
+    let repository = try repositoryWithHold("waits=button", kinds: ["button": "fallback"])
+    try repository.write(
+      "Examples/Scenarios/b.scn",
+      scenarioHeader + "expect wireframe docs/design/kinds/row.md one\n")
+
+    let report = repository.report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.text.contains("is pinned: drop `waits=button`"))
+  }
+
+  @Test
+  func `a hold excuses only its own fence on an implemented page`() throws {
+    let repository = try Repository()
+    try repository.write(
+      "docs/design/kinds/row.md",
+      Repository.pageText.replacingOccurrences(
+        of: "```wireframe 4x1\n", with: "```wireframe 4x1 waits=button\n"))
+    try repository.write("docs/design/kinds/button.md", "---\ncells: fallback\n---\n")
+
+    let report = repository.report()
+
+    #expect(report.exitCode == 1)
+    #expect(report.pages.first?.unexplained == ["one"])
+    #expect(report.pages.first?.waiting == [.init(id: "1", kind: "button")])
+  }
+
   @Test
   func `a pin that names a fence the page lacks is dangling and fails`() throws {
     let repository = try Repository(status: "wireframed")
