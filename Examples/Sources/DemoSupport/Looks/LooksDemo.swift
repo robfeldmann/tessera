@@ -31,8 +31,8 @@ final class LooksDemo: @MainActor Demo {
   /// turn ``LooksTestPages`` so no golden of the program moves when a look is added or
   /// settled: `test-fresh` and `test-seeded` (the scenarios' two pages, the second relaunched
   /// on a picks file that holds picks), `test-list` (more questions than a screen holds, for
-  /// the list of picks), `test-unwritable` (a picks file that cannot be written) and
-  /// `test-empty` (no open look).
+  /// the list of picks), `test-unwritable` (a picks file that cannot be written),
+  /// `test-unreadable` (a picks file that cannot be decoded) and `test-empty` (no open look).
   static let fixtures: [DemoFixture<LooksDemo>] =
     LooksPages.all.map { page in
       DemoFixture(page.fixtureName) {
@@ -57,6 +57,15 @@ final class LooksDemo: @MainActor Demo {
         LooksDemo(
           pages: LooksTestPages.pair,
           picks: LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json")))
+      },
+      // Relaunched on a picks file cut off part-way through.
+      DemoFixture("looks/test-unreadable") {
+        let picks = LooksPicks.scratch()
+        let directory = picks.url.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(
+          at: directory, withIntermediateDirectories: true)
+        try? Data(#"{"picks": {"tallSample": "b""#.utf8).write(to: picks.url)
+        return LooksDemo(pages: LooksTestPages.pair, picks: picks.reopened())
       },
       DemoFixture("looks/test-empty") {
         LooksDemo(pages: [], picks: .scratch())
@@ -133,6 +142,8 @@ final class LooksDemo: @MainActor Demo {
     guard case .key(let key) = event, key.kind != .release else {
       return
     }
+    // A resize or a mode since the last key can have made the page shorter.
+    scroll = min(scroll, extent.lastOffset)
     lastPick = nil
     if isQuitKey(key) {
       quitRequested = true
@@ -175,7 +186,7 @@ final class LooksDemo: @MainActor Demo {
   }
 
   private func scrollBy(_ rows: Int) {
-    scroll = min(max(scroll + rows, 0), max(extent.contentRows - extent.viewportRows, 0))
+    scroll = min(max(scroll + rows, 0), extent.lastOffset)
   }
 
   private func cycleDrawing() {
@@ -205,9 +216,10 @@ extension LooksDemo {
     .lineLimit(1)
   }
 
-  /// The footer: a divider, the last pick while it is fresh, the progress line (or why a
-  /// save failed), and the keys, each key bold and its words dim. With no open look it holds
-  /// the divider and the key that quits.
+  /// The footer: a divider, the last pick while it is fresh, the progress line (or the
+  /// picks' notice: why a save failed, or what became of a file that could not be read),
+  /// and the keys, each key bold and its words dim. With no open look it holds the divider
+  /// and the key that quits.
   @ViewBuilder
   private var footer: some View {
     if isEmpty {
@@ -235,13 +247,9 @@ extension LooksDemo {
 
   private var pagesFooter: some View {
     let ids = pages.map(\.id)
-    let progress: String
-    if let error = picks.saveError {
-      progress = "Not saved: \(picks.shortPath): \(error)"
-    } else {
-      progress =
-        "Page \(index + 1) of \(pages.count + 1) · \(picks.count(in: ids)) of \(ids.count) picked"
-    }
+    let progress =
+      picks.notice
+      ?? "Page \(index + 1) of \(pages.count + 1) · \(picks.count(in: ids)) of \(ids.count) picked"
     var rows: [[(String, String)]] = []
     if !isSummary {
       var first = [("a b", "pick"), ("u", "clear")]
@@ -258,7 +266,7 @@ extension LooksDemo {
     return VStack(alignment: .leading, spacing: 0) {
       Divider()
       lastPickLine
-      Text(progress, style: picks.saveError == nil ? Style() : Self.bold).lineLimit(1)
+      Text(progress, style: picks.notice == nil ? Style() : Self.bold).lineLimit(1)
       ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
         self.keys(row)
       }
@@ -280,7 +288,7 @@ extension LooksDemo {
   private var summary: some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(
-        picks.saveError == nil
+        picks.isSaved
           ? "Each question with the version you picked, saved as you go in"
             + " \(picks.url.lastPathComponent)."
           : "Each question with the version you picked."
@@ -373,6 +381,11 @@ extension LooksDemo {
 private final class ScrollExtent {
   var contentRows = 0
   var viewportRows = 0
+
+  /// The greatest offset that still fills the viewport.
+  var lastOffset: Int {
+    max(contentRows - viewportRows, 0)
+  }
 }
 
 /// The page's scroll view and, on its last row when the content is taller than the area,

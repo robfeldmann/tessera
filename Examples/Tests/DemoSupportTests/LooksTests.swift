@@ -21,11 +21,29 @@ private struct ScratchFile {
     try text.write(to: url, atomically: true, encoding: .utf8)
   }
 
-  func read() throws -> String {
-    try String(contentsOf: url, encoding: .utf8)
+  func read(_ name: String = "picks.json") throws -> String {
+    try String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8)
   }
 
+  /// The names of the files in the directory, sorted.
+  func names() throws -> [String] {
+    try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+  }
+
+  /// The picks the file holds, each value as JSON decodes it.
+  func picks() throws -> [String: Any] {
+    let json = try JSONSerialization.jsonObject(with: Data(read().utf8)) as? [String: Any]
+    return try #require(json?["picks"] as? [String: Any])
+  }
+
+  func setMode(_ mode: Int, of name: String? = nil) throws {
+    let path = name.map { directory.appendingPathComponent($0).path } ?? directory.path
+    try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
+  }
+
+  /// Makes the directory writable again and removes it.
   func remove() {
+    try? setMode(0o755)
     try? FileManager.default.removeItem(at: directory)
   }
 }
@@ -52,27 +70,140 @@ struct `Looks picks file` {
     #expect(json["updated"] as? String == "2027-01-15T08:00:00Z")
   }
 
-  @Test(
-    arguments: [
-      ("a missing file", nil),
-      ("an empty file", ""),
-      ("a file that is not JSON", "picks: firstQuestion=b"),
-    ] as [(String, String?)])
-  func `starts with no picks from a bad file and replaces it on the first pick`(
-    _ name: String, _ contents: String?
-  ) throws {
+  @Test
+  func `starts with no picks from a missing file and says nothing`() throws {
     let file = ScratchFile()
     defer { file.remove() }
-    if let contents {
-      try file.write(contents)
-    }
 
     let picks = LooksPicks(url: file.url)
     #expect(picks.pick(for: "firstQuestion") == nil)
+    #expect(picks.notice == nil)
     picks.set("a", for: "firstQuestion")
 
     #expect(LooksPicks(url: file.url).pick(for: "firstQuestion") == "a")
-    #expect(picks.saveError == nil)
+    #expect(picks.notice == nil)
+    #expect(try file.names() == ["picks.json"])
+  }
+
+  @Test(
+    arguments: [
+      ("a number", #"{"picks": {"old": "a", "x": 1}}"#, "1"),
+      ("null", #"{"picks": {"old": "a", "x": null}}"#, "<null>"),
+      ("another letter", #"{"picks": {"old": "a", "x": "c"}}"#, "c"),
+    ])
+  func `keeps an entry that is not a pick as written, and does not count it`(
+    _ name: String, _ contents: String, _ written: String
+  ) throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(contents)
+
+    let picks = LooksPicks(url: file.url)
+    #expect(picks.notice == nil)
+    #expect(picks.pick(for: "old") == "a")
+    #expect(picks.pick(for: "x") == nil)
+    #expect(picks.count(in: ["old", "x"]) == 1)
+    picks.set("b", for: "new")
+
+    let saved = try file.picks()
+    #expect(saved["old"] as? String == "a")
+    #expect(saved["new"] as? String == "b")
+    #expect(saved["x"].map { "\($0)" } == written)
+    #expect(try file.names() == ["picks.json"])
+  }
+
+  @Test
+  func `ignores an updated stamp that is not a string`() throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(#"{"picks": {"old": "a"}, "updated": 5}"#)
+
+    let picks = LooksPicks(url: file.url)
+    #expect(picks.notice == nil)
+    #expect(picks.pick(for: "old") == "a")
+    picks.set("b", for: "new")
+
+    #expect(try file.picks() as? [String: String] == ["old": "a", "new": "b"])
+  }
+
+  @Test(
+    arguments: [
+      ("an empty file", ""),
+      ("a file that is not JSON", "picks: firstQuestion=b"),
+      ("a truncated file", #"{"picks": {"old": "a""#),
+      ("a file whose picks are not an object", #"{"picks": ["old"]}"#),
+    ])
+  func `sets a file it cannot decode aside before the first save and says so`(
+    _ name: String, _ contents: String
+  ) throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(contents)
+
+    let picks = LooksPicks(url: file.url)
+    #expect(picks.pick(for: "old") == nil)
+    #expect(picks.notice == "Unreadable: …/picks.json")
+    picks.set("a", for: "firstQuestion")
+
+    #expect(picks.notice == "Set aside: picks.json.unreadable")
+    #expect(try file.read("picks.json.unreadable") == contents)
+    #expect(try file.picks() as? [String: String] == ["firstQuestion": "a"])
+    picks.set("b", for: "secondQuestion")
+    #expect(picks.notice == nil)
+  }
+
+  @Test
+  func `sets a file it cannot read aside before the first save`() throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(#"{"picks": {"old": "a"}}"#)
+    try file.setMode(0o000, of: "picks.json")
+
+    let picks = LooksPicks(url: file.url)
+    #expect(picks.pick(for: "old") == nil)
+    #expect(picks.notice == "Unreadable: …/picks.json")
+    picks.set("a", for: "firstQuestion")
+
+    #expect(picks.notice == "Set aside: picks.json.unreadable")
+    #expect(try file.picks() as? [String: String] == ["firstQuestion": "a"])
+    try file.setMode(0o644, of: "picks.json.unreadable")
+    #expect(try file.read("picks.json.unreadable") == #"{"picks": {"old": "a"}}"#)
+  }
+
+  @Test
+  func `numbers a file set aside rather than replace an earlier one`() throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write("first")
+    LooksPicks(url: file.url).set("a", for: "firstQuestion")
+    try file.write("second")
+    LooksPicks(url: file.url).set("a", for: "firstQuestion")
+    try file.write("third")
+
+    let picks = LooksPicks(url: file.url)
+    picks.set("a", for: "firstQuestion")
+
+    #expect(picks.notice == "Set aside: picks.json.unreadable-3")
+    #expect(try file.read("picks.json.unreadable") == "first")
+    #expect(try file.read("picks.json.unreadable-2") == "second")
+    #expect(try file.read("picks.json.unreadable-3") == "third")
+  }
+
+  @Test
+  func `saves nothing when a file it cannot decode cannot be set aside`() throws {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(#"{"picks": {"old": "a""#)
+    try file.setMode(0o555)
+
+    let picks = LooksPicks(url: file.url)
+    picks.set("a", for: "firstQuestion")
+
+    #expect(picks.notice == "Not saved: cannot move …/picks.json")
+    #expect(picks.pick(for: "firstQuestion") == "a")
+    #expect(!picks.isSaved)
+    #expect(try file.names() == ["picks.json"])
+    #expect(try file.read() == #"{"picks": {"old": "a""#)
   }
 
   @Test
@@ -239,6 +370,32 @@ struct `Looks demo` {
   }
 
   @Test
+  func `k at the end of a page goes up a row after a taller resize`() async throws {
+    let taller = TerminalSize(columns: 40, rows: 16)
+    let down = Array(repeating: press("j"), count: 30)
+    let resized = try await screen(
+      at: TerminalSize(columns: 40, rows: 12),
+      after: down + [.resize(taller), press("k")])
+    let fresh = try await screen(at: taller, after: down + [press("k")])
+    #expect(resized == fresh)
+  }
+
+  /// The screen a fresh `looks/test-fresh` at `size` shows after `events`.
+  private func screen(at size: TerminalSize, after events: [InputEvent]) async throws
+    -> [String]
+  {
+    let rows = LooksScreenRows()
+    let registry = Demos.registry()
+    try await registry.withHeadlessHost("looks/test-fresh", at: .custom(size)) { host in
+      for event in events {
+        try await host.send(event)
+      }
+      rows.value = host.screenRows
+    }
+    return rows.value
+  }
+
+  @Test
   func `with no open look says so, picks nothing, and quits on q`() async throws {
     let file = ScratchFile()
     defer { file.remove() }
@@ -259,6 +416,12 @@ struct `Looks demo` {
       #expect(host.screenRows.last == "q quit")
     }
   }
+}
+
+/// The rows a host's screen showed, kept past the host's closure.
+@MainActor
+private final class LooksScreenRows {
+  var value: [String] = []
 }
 
 @Suite
@@ -285,10 +448,39 @@ struct `Looks picks file shared by two copies` {
     picks.set("a", for: "firstQuestion")
     picks.set("b", for: "secondQuestion")
 
-    #expect(picks.saveError != nil)
+    #expect(picks.notice?.hasPrefix("Not saved: …/picks.json: ") == true)
     #expect(picks.shortPath == "…/picks.json")
     #expect(picks.pick(for: "firstQuestion") == "a")
     #expect(picks.pick(for: "secondQuestion") == "b")
+  }
+
+  /// The directory refuses the temporary file an atomic write needs, so the file stays
+  /// readable while every save fails.
+  @Test
+  func `keeps the picks that failed to save over each read and saves them once it can`()
+    throws
+  {
+    let file = ScratchFile()
+    defer { file.remove() }
+    try file.write(#"{"picks": {"old": "a"}}"#)
+    try file.setMode(0o555)
+
+    let picks = LooksPicks(url: file.url)
+    picks.set("a", for: "first")
+    picks.set("b", for: "second")
+    #expect(picks.notice?.hasPrefix("Not saved: ") == true)
+    #expect(picks.pick(for: "old") == "a")
+    #expect(picks.pick(for: "first") == "a")
+    #expect(picks.pick(for: "second") == "b")
+
+    try file.setMode(0o755)
+    picks.set("a", for: "third")
+
+    #expect(picks.notice == nil)
+    #expect(
+      try file.picks() as? [String: String] == [
+        "old": "a", "first": "a", "second": "b", "third": "a",
+      ])
   }
 
   @Test

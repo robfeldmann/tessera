@@ -1,0 +1,21 @@
+# A picks file that exists but cannot be decoded (here cut off part-way through) is never
+# written over: the footer says it is unreadable in place of the progress line, the page
+# shows no pick from it, and the first pick moves it aside to `<name>.unreadable` before
+# saving, which the footer says on one row at 40 columns. The next pick that saves brings
+# the progress line back.
+app looks/test-unreadable
+size 40x30
+term colors=256 theme=dark
+
+expect text "Unreadable: …/looks-picks.json"
+expect text 10 "B · alternative"
+check
+shot unreadable
+key b
+expect text "Last pick: B · test · A tall sample"
+expect text "Set aside: looks-picks.json.unreadable"
+check
+shot set-aside
+key a
+expect text "Page 3 of 3 · 2 of 2 picked"
+key q
