@@ -408,7 +408,7 @@ struct `Avatar kind` {
 
   @Test
   func
-    `a status mark follows the tile in its tone, and the tones that have no mark draw none`()
+    `a status mark follows the tile in its tone, and the tones with no icon draw a dot`()
     async throws
   {
     let screen = try await screen(
@@ -417,22 +417,26 @@ struct `Avatar kind` {
       """
       ── chars ──
                                                                                        ▗▄▄▄▄▖
-      ▐ GR ▌   ▐ GR ▌   ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌   ▐ GR ▌   ▐ k8 ▌
+      ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●  ▐ k8 ▌
                                                                                        ▝▀▀▀▀▘✘
       ── style ──
       .................................................................................AAAAAA
-      ABBBBA...ABBBBA...ABBBBAC..ABBBBAD..ABBBBAE..ABBBBAF..ABBBBAG..ABBBBA...ABBBBA...AHHHHA
-      .................................................................................AAAAAAF
+      ABBBBAC..ABBBBAD..ABBBBAE..ABBBBAF..ABBBBAG..ABBBBAH..ABBBBAI..ABBBBAJ..ABBBBAK..ALLLLA
+      .................................................................................AAAAAAH
       ── legend ──
       .  default
       A  fg=faint(secondary)
       B  fg=primary bg=faint(secondary) bold
-      C  fg=info
-      D  fg=success
-      E  fg=warning
-      F  fg=error
-      G  fg=pending
-      H  fg=primary bg=faint(secondary)
+      C  fg=primary
+      D  fg=accent
+      E  fg=info
+      F  fg=success
+      G  fg=warning
+      H  fg=error
+      I  fg=pending
+      J  fg=secondary
+      K  fg=user
+      L  fg=primary bg=faint(secondary)
 
       """
     }
@@ -444,16 +448,18 @@ struct `Avatar kind` {
   {
     let screen = try await screen(
       of: avatarsWithStatus, columns: 40, rows: 3, profile: mono)
-    #expect(screen.textRows[1] == "▐ GR ▌   ▐ GR ▌   ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR")
+    #expect(screen.textRows[1] == "▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR")
   }
 
   @Test
-  func `in ASCII the status marks are the icon catalog's words`() async throws {
+  func `in ASCII the status marks are the icon catalog's words and the dots o and *`()
+    async throws
+  {
     let screen = try await screen(
       of: avatarsWithStatus, columns: 100, rows: 1, profile: ascii)
     #expect(
       screen.textRows == [
-        "[GR]   [GR]   [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR]   [GR]   [k8][!!]"
+        "[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR]o  [GR]*  [k8][!!]"
       ])
     #expect(isPrintableASCII(screen.textRows))
   }

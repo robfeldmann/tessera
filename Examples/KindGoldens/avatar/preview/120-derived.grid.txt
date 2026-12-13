@@ -5,7 +5,7 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
           ▝▀▀▀▀▘
-▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
@@ -17,11 +17,11 @@ BB...ABBA...ABBBBA...ABBBBA
 ..........AAAAAA
 ACCCCAD...ACCCCA...ACCCCA
 ..........AAAAAA
-ABBBBAD...ABBBBAE...ABBBBAF...ABBBBAG...ABBBBAH...ABBBBA
+ABBBBAD...ABBBBAE...ABBBBAF...ABBBBAG...ABBBBAH...ABBBBAI
 .........AAAAAA
 ACCCCA...ABBBBA
 .........AAAAAA
-ABBBBAABBBBAABBBBAABBBBAAIIIIA..JJJJJJJJJJJ
+ABBBBAABBBBAABBBBAABBBBAAJJJJA..IIIIIIIIIII
 ── legend ──
 .  default
 A  fg=#2f2f2f
@@ -32,5 +32,5 @@ E  fg=indexed(11)
 F  fg=#ff8080
 G  fg=#ff66ff
 H  fg=#9d9dff
-I  fg=#8b8b8b bg=#2f2f2f
-J  fg=#8b8b8b
+I  fg=#8b8b8b
+J  fg=#8b8b8b bg=#2f2f2f

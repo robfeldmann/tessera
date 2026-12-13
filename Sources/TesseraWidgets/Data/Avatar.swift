@@ -8,8 +8,9 @@ import TesseraTerminalBuffer
 /// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
 /// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
 /// the fill. A picture and a logo that has no glyph show the initials of the name or the id.
-/// The status mark follows the tile, on its middle row, or its bottom row at `lg`. Under the
-/// ASCII charset a tile is `[AD]` at every size.
+/// The status mark follows the tile, on its middle row, or its bottom row at `lg`: the
+/// tone's icon, or a dot for a tone that has none. Under the ASCII charset a tile is `[AD]`
+/// at every size.
 @_spi(Kinds) public struct Avatar: KindView {
   package static var role: String { "avatar" }
 
@@ -254,16 +255,8 @@ package struct AvatarTile: View {
     }
 
     if let status {
-      var mark = status.mark(in: charset)
-      if mark.isNone, environment.kindLooks.avatarToneMarks == .dots,
-        let dot = Self.dot(of: status)
-      {
-        mark = dot.glyph(in: charset)
-      }
-      let markSpan =
-        mark.isNone
-        ? TextSpan(" ") : TextSpan(mark.text, style: roles[status.role])
-      rows[rows.count == 3 ? 2 : 0].append(markSpan)
+      let mark = Self.dot(of: status)?.glyph(in: charset) ?? status.mark(in: charset)
+      rows[rows.count == 3 ? 2 : 0].append(TextSpan(mark.text, style: roles[status.role]))
     }
     return rows.map { spans in
       (

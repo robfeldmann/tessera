@@ -1,2 +1,2 @@
-[GR]   [GR]   [GR](i)  [GR][ok]  [GR][!]
+[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]
 [ci][ok]  [k8][!!]

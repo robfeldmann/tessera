@@ -1,13 +1,13 @@
 ── chars ──
 [AD]   [AD]   [AD]   [AD]
 [ci][ok]   [k8]   [ma]
-[GR][ok]   [GR][!]   [GR][!!]   [GR][*]   [GR](i)   [GR]
+[GR][ok]   [GR][!]   [GR][!!]   [GR][*]   [GR](i)   [GR]o
 [@ ]   [AN]
 [AD][GR][LI][EV][+3]  7 reviewers
 ── style ──
 .AA.....AA.....AA.....AA
 
-.AA.........AA........AA.........AA........AA........AA
+.AA.........AA........AA.........AA........AA........AA.B
 ........AA
 .AA..AA..AA..AA.BBBB..BBBBBBBBBBB
 ── legend ──

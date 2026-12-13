@@ -5,7 +5,7 @@ AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
           ▝▀▀▀▀▘
-▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
@@ -17,7 +17,7 @@ AA....AA.....AAAA.....AAAA
 
 .BBBB......BBBB.....BBBB
 
-.AAAA......AAAA......AAAA......AAAA......AAAA......AAAA
+.AAAA......AAAA......AAAA......AAAA......AAAA......AAAA.C
 
 .BBBB.....AAAA
 

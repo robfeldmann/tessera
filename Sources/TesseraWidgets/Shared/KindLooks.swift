@@ -27,8 +27,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// Whether the status cell of an avatar tone with no mark of its own stays blank.
-  public var avatarToneMarks: AvatarToneMarks = .drawn
   /// What a selected card is drawn with.
   public var cardSelected: CardSelected = .drawn
   /// How many rows the `xs` size of a column gap takes.
@@ -63,13 +61,6 @@ extension KindLook {
 }
 
 // MARK: - The open looks
-
-/// The status cell of an avatar whose tone is `neutral`, `accent`, `muted` or `user`: blank,
-/// or a dot (`●` for `accent` and `user`, `○` for `neutral` and `muted`).
-@_spi(Looks) public enum AvatarToneMarks: KindLook {
-  case blank
-  case dots
-}
 
 /// A selected card: a heavy ring in `accent`, or no ring of its own, so that only a focused
 /// card takes the heavy ring, in `focus`.
