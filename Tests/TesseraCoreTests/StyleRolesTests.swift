@@ -565,6 +565,44 @@ struct StyleModifierTests {
   }
 
   @Test
+  func
+    `a span's fill stays beside its role in every tier and where a tier has none it is reverse`()
+  {
+    let derived = StyleRoles(
+      TerminalColorInputs(
+        depth: .truecolor,
+        foreground: rgb(0xD4, 0xD4, 0xD4),
+        background: rgb(0x1E, 0x1E, 0x1E),
+        slots: xtermSlots
+      ))
+    let dark = StyleRoles(TerminalColorInputs(depth: .ansi16))
+    let light = StyleRoles(TerminalColorInputs(depth: .ansi16, colorFGBG: "0;15"))
+    let monochrome = StyleRoles(TerminalColorInputs(depth: .noColor))
+    let mark = SpanLook(fill: .faint(.accent))
+    let toned = SpanLook(role: .error, fill: .faint(.accent))
+    let code = SpanLook(role: .warning, fill: .surface)
+
+    #expect(
+      mark.style(in: derived) == Style(background: derived.faint(.accent).background))
+    #expect(derived.faint(.accent).background != .default)
+    #expect(toned.style(in: derived).foreground == derived[.error].foreground)
+    #expect(toned.style(in: derived).background == derived.faint(.accent).background)
+    #expect(code.style(in: derived).background == derived[.surface].background)
+    #expect(code.style(in: derived).foreground == derived[.warning].foreground)
+
+    #expect(mark.style(in: dark) == Style(background: .ansi(.brightBlack)))
+    #expect(code.style(in: dark).background == .ansi(.brightBlack))
+
+    #expect(mark.style(in: light) == Style(attributes: .reverse))
+    #expect(toned.style(in: light).attributes == .reverse)
+    #expect(toned.style(in: light).foreground == light[.error].foreground)
+    #expect(code.style(in: light) == light[.warning])
+
+    #expect(mark.style(in: monochrome) == Style(attributes: .reverse))
+    #expect(code.style(in: monochrome) == monochrome[.warning])
+  }
+
+  @Test
   func `a span's look resolves from the environment under the span's own style`() {
     let size = TerminalSize(columns: 4, rows: 1)
     let graph = ViewGraph(

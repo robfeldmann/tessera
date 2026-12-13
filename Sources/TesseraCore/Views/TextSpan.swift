@@ -50,29 +50,56 @@ extension TextSpan {
   }
 }
 
-/// A role a span draws in, resolved from the environment's roles.
-package enum SpanLook: Equatable, Sendable {
-  /// The tinted fill of the role, with no foreground.
-  case faint(StyleRole)
-  /// The foreground and attributes of the first role on the background of the second.
-  case on(StyleRole, fill: StyleRole)
+/// A role a span draws in, resolved from the environment's roles: a role's style, a fill,
+/// or both, the fill kept whatever role the foreground takes.
+package struct SpanLook: Equatable, Sendable {
+  /// A fill behind a span's content.
+  package enum Fill: Equatable, Sendable {
+    /// The `surface` role's fill, where the tier has one.
+    case surface
+    /// The tinted fill of the role: a background where the tier paints one, and reverse
+    /// video where it paints none.
+    case faint(StyleRole)
+  }
+
+  /// The role whose foreground and attributes the span takes.
+  package var role: StyleRole?
+
+  /// The fill behind the span, kept beside any role.
+  package var fill: Fill?
+
+  /// Whether the look sets nothing.
+  package var isPlain: Bool {
+    role == nil && fill == nil
+  }
+
+  package init(role: StyleRole? = nil, fill: Fill? = nil) {
+    self.role = role
+    self.fill = fill
+  }
+
   /// The role's whole style.
-  case role(StyleRole)
+  package static func role(_ role: StyleRole) -> Self {
+    Self(role: role)
+  }
 
   /// This look's style in `roles`.
   package func style(in roles: StyleRoles) -> Style {
-    switch self {
-    case .role(let role):
-      return roles[role]
-    case .faint(let role):
-      var style = roles.faint(role)
-      style.foreground = .default
-      return style
-    case .on(let role, let fill):
-      var style = roles[role]
-      style.background = roles[fill].background
-      return style
+    var style = role.map { roles[$0] } ?? Style()
+    switch fill {
+    case nil:
+      break
+    case .surface:
+      style = style.merging(roles[.surface])
+    case .faint(let tint):
+      let faint = roles.faint(tint)
+      var fill = Style(background: faint.background, attributes: faint.attributes)
+      if faint.background == .default, !faint.attributes.contains(.reverse) {
+        fill.attributes.insert(.reverse)
+      }
+      style = style.merging(fill)
     }
+    return style
   }
 }
 

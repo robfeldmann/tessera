@@ -602,34 +602,228 @@ struct TextWrappingTests {
     }
   }
 
-  /// Requirement: a text that drops the spaces beside its cut mark draws the mark against the
-  /// words it joins.
+  /// Requirement: a text that cuts at words draws the mark against the words it joins, and its
+  /// row measures the cells it draws.
   @Test
-  func `a cut drops the spaces beside its mark`() {
+  func `a cut drops the spaces beside its mark and the row measures what it draws`() {
     var text = Text("one two three four")
-    text.dropsSpacesBesideMark = true
+    text.cutsAtWords = true
     let tables = [TruncationMode.tail, .head, .middle].map { mode in
-      textTable(text, widths: 5...9, environment: environment(lineLimit: 1, mode: mode))
+      textTable(text, widths: 1...9, environment: environment(lineLimit: 1, mode: mode))
     }
     assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
       """
-       5 5x1  |one…·|  |.....|
-       6 6x1  |one t…|  |......|
-       7 7x1  |one tw…|  |.......|
+       1 1x1  |…|  |.|
+       2 2x1  |o…|  |..|
+       3 3x1  |on…|  |...|
+       4 4x1  |one…|  |....|
+       5 4x1  |one…·|  |.....|
+       6 4x1  |one…··|  |......|
+       7 4x1  |one…···|  |.......|
        8 8x1  |one two…|  |........|
-       9 9x1  |one two…·|  |.........|
+       9 8x1  |one two…·|  |.........|
 
+       1 1x1  |…|  |.|
+       2 2x1  |…r|  |..|
+       3 3x1  |…ur|  |...|
+       4 4x1  |…our|  |....|
        5 5x1  |…four|  |.....|
-       6 6x1  |…four·|  |......|
+       6 5x1  |…four·|  |......|
        7 7x1  |…e four|  |.......|
        8 8x1  |…ee four|  |........|
        9 9x1  |…ree four|  |.........|
 
+       1 1x1  |…|  |.|
+       2 2x1  |o…|  |..|
+       3 3x1  |o…r|  |...|
+       4 4x1  |on…r|  |....|
        5 5x1  |on…ur|  |.....|
        6 6x1  |one…ur|  |......|
        7 7x1  |one…our|  |.......|
-       8 8x1  |one…our·|  |........|
-       9 9x1  |one…four·|  |.........|
+       8 8x1  |one…four|  |........|
+       9 8x1  |one…four·|  |.........|
+      """
+    }
+  }
+
+  /// Requirement: a text that cuts at words keeps the wide grapheme that would straddle the
+  /// cut out of the row, with the mark against what is left.
+  @Test
+  func `a wide grapheme at the cut moves behind the mark`() {
+    var text = Text("a 界界 b")
+    text.cutsAtWords = true
+    let tables = [TruncationMode.tail, .head, .middle].map { mode in
+      textTable(text, widths: 1...7, environment: environment(lineLimit: 1, mode: mode))
+    }
+    assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
+      """
+       1 1x1  |…|  |.|
+       2 2x1  |a…|  |..|
+       3 2x1  |a…·|  |...|
+       4 2x1  |a…··|  |....|
+       5 2x1  |a…···|  |.....|
+       6 2x1  |a…····|  |......|
+       7 7x1  |a 界界…|  |.......|
+
+       1 1x1  |…|  |.|
+       2 2x1  |…b|  |..|
+       3 2x1  |…b·|  |...|
+       4 2x1  |…b··|  |....|
+       5 5x1  |…界 b|  |.....|
+       6 5x1  |…界 b·|  |......|
+       7 7x1  |…界界 b|  |.......|
+
+       1 1x1  |…|  |.|
+       2 2x1  |a…|  |..|
+       3 3x1  |a…b|  |...|
+       4 3x1  |a…b·|  |....|
+       5 3x1  |a…b··|  |.....|
+       6 6x1  |a…界 b|  |......|
+       7 6x1  |a…界 b·|  |.......|
+      """
+    }
+  }
+
+  /// Requirement: a text that cuts at words ends its last row after the last whole word that
+  /// fits, also when the offered height is below its line limit; a word wider than a row, or
+  /// the only word, is cut where the cells run out.
+  @Test
+  func `a tail cut inside a word ends after the word before it`() {
+    var text = Text("one two three four five")
+    text.cutsAtWords = true
+    let tables = [1, 2, 3].map { lines in
+      textTable(
+        text, widths: 6...14, environment: environment(lineLimit: lines, mode: .tail))
+    }
+    var single = Text("one extraordinarily")
+    single.cutsAtWords = true
+    let wide = textTable(
+      single, widths: 4...10, environment: environment(lineLimit: 1, mode: .tail))
+    var plain = Text("one two three four five")
+    plain.cutsAtWords = false
+    let unchanged = textTable(
+      plain, widths: 6...14, environment: environment(lineLimit: 2, mode: .tail))
+    assertInlineSnapshot(
+      of: (tables + [wide, unchanged]).joined(separator: "\n\n"), as: .lines
+    ) {
+      """
+       6 4x1  |one…··|  |......|
+       7 4x1  |one…···|  |.......|
+       8 8x1  |one two…|  |........|
+       9 8x1  |one two…·|  |.........|
+      10 8x1  |one two…··|  |..........|
+      11 8x1  |one two…···|  |...........|
+      12 8x1  |one two…····|  |............|
+      13 8x1  |one two…·····|  |.............|
+      14 14x1  |one two three…|  |..............|
+
+       6 4x2  |one···|  |......|
+              |two…··|  |......|
+       7 7x2  |one two|  |.......|
+              |three…·|  |.......|
+       8 7x2  |one two·|  |........|
+              |three…··|  |........|
+       9 7x2  |one two··|  |.........|
+              |three…···|  |.........|
+      10 7x2  |one two···|  |..........|
+              |three…····|  |..........|
+      11 11x2  |one two····|  |...........|
+              |three four…|  |...........|
+      12 11x2  |one two·····|  |............|
+              |three four…·|  |............|
+      13 13x2  |one two three|  |.............|
+              |four five····|  |.............|
+      14 13x2  |one two three·|  |..............|
+              |four five·····|  |..............|
+
+       6 6x3  |one···|  |......|
+              |two···|  |......|
+              |three…|  |......|
+       7 7x3  |one two|  |.......|
+              |three··|  |.......|
+              |four…··|  |.......|
+       8 7x3  |one two·|  |........|
+              |three···|  |........|
+              |four…···|  |........|
+       9 9x3  |one two··|  |.........|
+              |three····|  |.........|
+              |four five|  |.........|
+      10 10x3  |one two···|  |..........|
+              |three four|  |..........|
+              |five······|  |..........|
+      11 10x3  |one two····|  |...........|
+              |three four·|  |...........|
+              |five·······|  |...........|
+      12 10x3  |one two·····|  |............|
+              |three four··|  |............|
+              |five········|  |............|
+      13 13x2  |one two three|  |.............|
+              |four five····|  |.............|
+      14 13x2  |one two three·|  |..............|
+              |four five·····|  |..............|
+
+       4 4x1  |one…|  |....|
+       5 4x1  |one…·|  |.....|
+       6 6x1  |one e…|  |......|
+       7 7x1  |one ex…|  |.......|
+       8 8x1  |one ext…|  |........|
+       9 9x1  |one extr…|  |.........|
+      10 10x1  |one extra…|  |..........|
+
+       6 6x2  |one···|  |......|
+              |two t…|  |......|
+       7 7x2  |one two|  |.......|
+              |three …|  |.......|
+       8 8x2  |one two·|  |........|
+              |three f…|  |........|
+       9 9x2  |one two··|  |.........|
+              |three fo…|  |.........|
+      10 10x2  |one two···|  |..........|
+              |three fou…|  |..........|
+      11 11x2  |one two····|  |...........|
+              |three four…|  |...........|
+      12 12x2  |one two·····|  |............|
+              |three four …|  |............|
+      13 13x2  |one two three|  |.............|
+              |four five····|  |.............|
+      14 13x2  |one two three·|  |..............|
+              |four five·····|  |..............|
+      """
+    }
+  }
+
+  /// Requirement: a text that cuts at words draws the mark in the style of the span that holds
+  /// the first glyph the cut hides, or for a cut at the start the last glyph it hides, the one
+  /// beside the mark; any other text draws it in the style the spans share.
+  @Test
+  func `the mark takes the style of the span the cut falls in`() {
+    let spans = [
+      TextSpan("ok ", style: Style(attributes: .italic)),
+      TextSpan("error text here", style: Style(attributes: .bold)),
+    ]
+    var cutting = Text(spans)
+    cutting.cutsAtWords = true
+    let plain = Text(spans)
+    let environments = [TruncationMode.tail, .head, .middle].map {
+      environment(lineLimit: 1, mode: $0)
+    }
+    let tables =
+      environments.map {
+        textTable(cutting, widths: 8...9, environment: $0)
+      } + [textTable(plain, widths: 8...9, environment: environments[0])]
+    assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
+      """
+       8 3x1  |ok…·····|  |III.....|
+       9 9x1  |ok error…|  |IIIBBBBBB|
+
+       8 8x1  |…xt here|  |BBBBBBBB|
+       9 9x1  |…ext here|  |BBBBBBBBB|
+
+       8 8x1  |ok e…ere|  |IIIBBBBB|
+       9 9x1  |ok e…here|  |IIIBBBBBB|
+
+       8 8x1  |ok erro…|  |IIIBBBB.|
+       9 9x1  |ok error…|  |IIIBBBBB.|
       """
     }
   }
