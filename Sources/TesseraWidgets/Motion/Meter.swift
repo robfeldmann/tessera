@@ -51,7 +51,7 @@ import TesseraLayout
       let level = tone == nil ? level : nil
       let looks = environment.kindLooks
       barRow {
-        BarLeaf(shape: shape(tone: tone, level: level, in: environment)).inRow
+        BarLeaf(shape: shape(tone: tone, level: level)).inRow
         if let level, looks.meterLevelMark == .marked {
           TesseraCore.Text(levelMark(level, in: environment.charset))
             .style(roles[level.role])
@@ -155,14 +155,12 @@ extension Meter {
   }
 
   /// The shape the meter's `style` asks for.
-  private func shape(tone: Tone?, level: Tone?, in environment: EnvironmentValues)
-    -> BarShape
-  {
+  private func shape(tone: Tone?, level: Tone?) -> BarShape {
     let fill = tone?.role ?? level?.role ?? .accent
     let parts = barParts(fill: fill)
     switch style ?? .bar {
     case .bar:
-      return .bar(bar(parts: parts, sizes: environment.kindLooks.meterBarSizes))
+      return .bar(bar(parts: parts))
     case .blocks:
       return .grid(grid(parts: parts))
     case .ring:
@@ -194,16 +192,13 @@ extension Meter {
     }
   }
 
-  private func bar(parts: [BarPart], sizes: MeterBarSizes) -> Bar {
+  private func bar(parts: [BarPart]) -> Bar {
     var bar = Bar(
       minimum: Self.minimumTrack,
       content: value == nil && self.parts.isEmpty ? .unknown : .parts(parts),
       marks: marks.map {
         BarMark(at: $0.at, role: $0.tone?.role ?? .secondary, icon: $0.icon)
       })
-    guard sizes == .byGlyphAndHeight else {
-      return bar
-    }
     switch size ?? .md {
     case .sm: bar.slim = true
     case .md: break
