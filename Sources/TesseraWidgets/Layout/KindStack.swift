@@ -8,13 +8,14 @@ import TesseraTerminalCore
 /// - Each child takes the size it would take alone along the axis, or its `basis` when
 ///   that is a fraction of the stack's length; a child whose `frame` bound is a fraction
 ///   takes it of the stack's length. When there is room to spare, a child with `grow`
-///   takes its share of it, by its `grow` against its siblings'. When a row's children do
-///   not fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up
-///   room in proportion to their `shrink` times their size, none below the size it takes
-///   when offered none; the others keep theirs, and the cells rounding leaves go to the
-///   largest fractions. A column's children keep their heights, as the reference's
-///   column items are as tall as their content. The stack takes at most the length it is
-///   offered, and what still does not fit is cut at each child's edge.
+///   takes its share of it, by its `grow` against its siblings'. When the children do not
+///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room
+///   in proportion to their `shrink` times their size, none below the size a row's child
+///   takes when offered none and a column's takes alone; the others keep theirs, and the
+///   cells rounding leaves go to the largest fractions. A column's children keep at least their content's height, as the
+///   reference's column items are as tall as their content; only a child whose `basis`
+///   makes it taller gives rows back. The stack takes at most the length it is offered,
+///   and what still does not fit is cut at each child's edge.
 /// - A child that shows nothing when offered nothing, or the stack's length when its
 ///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
 ///   justified or not, takes no room and no gap.
@@ -488,10 +489,13 @@ private struct _LineLayout: Equatable, Layout {
     let used = allocations.reduce(0, +)
     if let room, used <= max(room - gaps, 0) {
       grow(&allocations, in: subviews.indices, by: room - gaps - used, children.flexes)
-    } else if axis == .horizontal, let offered, used > max(offered - gaps, 0) {
-      let minimums = subviews.map {
-        mainOf($0.sizeThatFits(sized(main: 0, cross: cross)))
-      }
+    } else if let offered, used > max(offered - gaps, 0) {
+      // A row's child gives up room down to what it takes when offered none; a column's
+      // item is as tall as its content at least.
+      let minimums =
+        axis == .horizontal
+        ? subviews.map { mainOf($0.sizeThatFits(sized(main: 0, cross: cross))) }
+        : children.ideals
       shrink(
         &allocations,
         to: max(offered - gaps, 0),

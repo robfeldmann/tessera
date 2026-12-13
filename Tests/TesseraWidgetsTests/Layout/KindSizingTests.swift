@@ -371,4 +371,46 @@ struct `Layout kinds sizing` {
     .justify(.between)
     #expect(drawnText(row, columns: 10, rows: 1) == "a   b    c")
   }
+
+  @Test
+  func `a column's child whose basis is taller than its content gives rows back`() {
+    let row = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(1))
+        Text("B1\nB2")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 4), as: .lines) {
+      """
+      1  A
+      2
+      3  B1
+      4  B2
+      """
+    }
+  }
+
+  @Test
+  func `a column that fits moves none of its children for their basis`() {
+    let row = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5\n6\n7\n8")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.5))
+        Text("B1\nB2")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 8), as: .lines) {
+      """
+      1  A
+      2
+      3
+      4
+      5  B1
+      6  B2
+      7
+      8
+      """
+    }
+  }
 }
