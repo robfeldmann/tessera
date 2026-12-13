@@ -177,7 +177,7 @@ extension Meter {
       }
       if token.name == "track" {
         drawn.gap = true
-      } else if case .role(let role)? = TextSpan("", tokens: [token]).look {
+      } else if let role = TextSpan("", tokens: [token]).look?.role {
         drawn.role = role
       }
       return drawn
