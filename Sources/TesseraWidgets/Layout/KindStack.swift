@@ -843,18 +843,12 @@ private struct _CutMark: Equatable, LeafView {
     let size = region.bounds.size
     for row in stride(from: size.rows - 1, through: 0, by: -1) {
       guard
-        var column = (0..<size.columns).last(where: {
+        let column = (0..<size.columns).last(where: {
           region.cell(at: TerminalPosition(column: $0, row: row)).map(Self.isText)
             ?? false
         })
       else {
         continue
-      }
-      while column > 0,
-        region.cell(at: TerminalPosition(column: column, row: row))?.content
-          == .continuation
-      {
-        column -= 1
       }
       let last = region.cell(at: TerminalPosition(column: column, row: row))
       let after = column + (last?.width ?? 1)

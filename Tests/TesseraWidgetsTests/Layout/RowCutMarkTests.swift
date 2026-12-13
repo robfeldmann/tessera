@@ -82,6 +82,28 @@ struct `Row kind's mark on a cut column` {
   }
 
   @Test
+  func `counts glyphs drawn behind the column as its text`() async throws {
+    let picture = try await drawnPicture(
+      Row(alignment: .start, spacing: .sm) {
+        Col(spacing: .none) {
+          Text("alpha bravo")
+          Text("cd")
+          Text("ef")
+        }
+        .frame(maxHeight: .lines(2))
+        .background {
+          VStack(spacing: 0) {
+            Text("··········")
+            Text("··········")
+          }
+        }
+        Text("beside")
+      },
+      columns: 40, rows: 2)
+    #expect(picture.rows == ["alpha bravo  beside", "cd········…"])
+  }
+
+  @Test
   func `marks nothing of a column that fits`() async throws {
     for columns in [80, 40] {
       let whole = try await drawnPicture(cutColumn(rows: 5), columns: columns, rows: 5)
