@@ -92,7 +92,7 @@ The row draws nothing of its own, so it has no glyphs to degrade. At any width i
 
 ## Open questions
 
-- The public name, and whether the row is public in 1.0, are the owner's to decide. Until then it is `package` in `TesseraLayout`.
+- Whether the row is public in 1.0 is the owner's to decide. Its name is `PriorityRow`, and until then it is `package` in `TesseraLayout`.
 
 ## Inspiration
 
