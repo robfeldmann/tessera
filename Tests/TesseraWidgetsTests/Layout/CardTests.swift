@@ -564,6 +564,71 @@ struct `Card kind` {
     }
   }
 
+  @Test
+  func `in ASCII a selected card's ring is bold, so selection never rests on colour`()
+    async throws
+  {
+    func cards() -> some View {
+      Col(spacing: .none) {
+        Card("one") { TesseraCore.Text("plain") }
+        Card("two") { TesseraCore.Text("chosen") }.selected()
+      }
+    }
+    let coloured = try await screen(
+      of: cards, columns: 14, rows: 6,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe))
+    assertInlineSnapshot(of: try coloured.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      +- one ------+
+      | plain      |
+      +------------+
+      +- two ------+
+      | chosen     |
+      +------------+
+      ── style ──
+      AA.BBB.AAAAAAA
+      A............A
+      AAAAAAAAAAAAAA
+      CC.BBB.CCCCCCC
+      C............C
+      CCCCCCCCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary bold
+      C  fg=accent bold
+
+      """
+    }
+    let plain = try await screen(
+      of: cards, columns: 14, rows: 6,
+      profile: TerminalProfile(colors: .none, glyphs: .ascii))
+    assertInlineSnapshot(of: try plain.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      +- one ------+
+      | plain      |
+      +------------+
+      +- two ------+
+      | chosen     |
+      +------------+
+      ── style ──
+      AA.BBB.AAAAAAA
+      A............A
+      AAAAAAAAAAAAAA
+      BB.BBB.BBBBBBB
+      B............B
+      BBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  bold
+
+      """
+    }
+  }
+
   // MARK: Degradation
 
   @Test

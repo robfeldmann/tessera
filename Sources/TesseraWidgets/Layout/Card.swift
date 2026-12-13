@@ -116,10 +116,7 @@ import TesseraTerminalCore
     let isBare = variant == .bare
     let isFolded = isCollapsible && isCollapsed
     let border: BorderStyle = isSelected ? .heavy : .rounded
-    let ring: Style =
-      isSelected
-      ? roles[.accent]
-      : environment.commonProps.tone.map { roles[$0.role] } ?? Style()
+    let ring = ringStyle(in: environment)
     let chip = _CardChip(status, in: charset)
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
     let head = _CardHead(
@@ -150,6 +147,21 @@ import TesseraTerminalCore
         border: border, ring: ring, isInset: isInset, heading: head,
         interior: _Clamped { body })
     }
+  }
+
+  /// The ring's style: `accent` when selected, else the tone's role.
+  ///
+  /// ASCII has no heavy set, so a selected ring is bold there, as a heavy ring is in ASCII.
+  private func ringStyle(in environment: EnvironmentValues) -> Style {
+    let roles = environment.styleRoles
+    guard isSelected else {
+      return environment.commonProps.tone.map { roles[$0.role] } ?? Style()
+    }
+    var ring = roles[.accent]
+    if environment.charset == .ascii {
+      ring.attributes.insert(.bold)
+    }
+    return ring
   }
 
   /// `title` as the bare head draws it: bold in `primary`, as the ring's own title is.
