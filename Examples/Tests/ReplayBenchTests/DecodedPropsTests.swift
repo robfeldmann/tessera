@@ -28,11 +28,9 @@ private func describedProps(_ children: [String]) async throws -> (
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
-    // A `col` is the root the children sit in or the body of the kind above it, and the
-    // stacks a kind draws with come from the layout module, not from the kind layer.
+    // A `col` is the root the children sit in or the body of the kind above it.
     lines = host.projection.nodes.compactMap { node in
-      guard let props = node.props, node.role != "col", node.module == "TesseraWidgets"
-      else {
+      guard let props = node.props, node.role != "col" else {
         return nil
       }
       let fields = props.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
@@ -189,7 +187,8 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
+        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
+        [2]: "row {alignment: name(top), spacing: cells(0)}"
       ]
       """
     }

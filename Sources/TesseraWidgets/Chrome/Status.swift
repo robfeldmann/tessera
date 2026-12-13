@@ -38,10 +38,8 @@ import TesseraTerminalCore
         if isTransparent {
           StatusRow { Slot(content) }
         } else {
-          ZStack {
-            StatusFill()
-            StatusRow { Slot(content) }
-          }
+          StatusRow { Slot(content) }
+            .background { StatusFill() }
         }
       }
     }
