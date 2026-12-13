@@ -155,6 +155,22 @@ struct `Icon and kbd` {
   // MARK: Icon
 
   @Test
+  func `an icon is never shrunk below its glyph in a row short of room`() async throws {
+    let none = ProposedSize(width: 0, height: nil)
+    #expect(measuredSize(Icon(.lightbulb), none).columns == 1)
+    #expect(measuredSize(Icon(.check), .unspecified).columns == 1)
+
+    let screen = try await screen(
+      of: {
+        Row(alignment: .start, spacing: .sm) {
+          Icon(.lightbulb)
+          Text("a long text that wraps in the room the icon leaves it").wrap(.word)
+        }
+      }, columns: 20, rows: 4)
+    #expect(screen.textRows[0].hasPrefix("☀  a long text"))
+  }
+
+  @Test
   func `an icon draws its glyph in the current text colour`() async throws {
     let screen = try await screen(
       of: { InRole(role: .success) { Icon(.check) } }, columns: 4, rows: 1, profile: probe

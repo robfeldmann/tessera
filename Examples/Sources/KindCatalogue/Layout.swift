@@ -246,7 +246,7 @@ extension LayoutPage {
     }
     .wrap()
     Row(alignment: .start, spacing: .sm) {
-      Icon(.lightbulb).shrink(0)
+      Icon(.lightbulb)
       Text(
         "A long text beside a kind with no view yet wraps in the room the box leaves it."
       )
