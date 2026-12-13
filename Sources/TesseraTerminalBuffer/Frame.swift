@@ -245,7 +245,7 @@ public struct FrameRegion: ~Copyable, ~Escapable {
 
   /// The cell drawn so far at a local position, or `nil` when the position lies outside
   /// this region or its clip.
-  public func cell(at position: TerminalPosition) -> Cell? {
+  package func cell(at position: TerminalPosition) -> Cell? {
     guard containsLocal(position),
       let absolutePosition = absolutePosition(for: position),
       let clip,

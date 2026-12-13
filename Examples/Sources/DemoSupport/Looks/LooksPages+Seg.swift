@@ -6,7 +6,7 @@ extension LooksPages {
       id: "segNeutral", \.segNeutral, kind: "seg", title: "A neutral segment",
       sentence:
         "A neutral segment is brighter than a plain one, or looks just like it. "
-        + "Without colour, both are dim either way.",
+        + "Without colour, a neutral segment stays bright, or turns dim like a plain one.",
       showsModes: true
     ) {
       Row(spacing: .none) {

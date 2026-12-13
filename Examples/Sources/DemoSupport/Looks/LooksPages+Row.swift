@@ -5,7 +5,7 @@ extension LooksPages {
     LooksPage(
       id: "rowCutMark", \.rowCutMark, kind: "row", title: "A column cut short",
       sentence:
-        "Where a column beside other text is cut short, nothing shows the cut, or a … does."
+        "Where a column beside other text is cut short, nothing marks the cut, or a … follows the last line."
     ) {
       Row(alignment: .start, spacing: .sm) {
         Col(spacing: .none) {

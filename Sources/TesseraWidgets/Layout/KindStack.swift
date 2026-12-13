@@ -795,7 +795,9 @@ private struct _CutMarkLayout: Equatable, Layout {
 /// ASCII charset) right after the text of the last row that has text, as `Text` marks a
 /// cut. When that text fills the row, the mark replaces its last grapheme, and a wide
 /// grapheme at the cut gives up both its cells to it. It takes the style of the cell it
-/// follows and is never drawn alone in a gap row.
+/// follows and is never drawn alone in a gap row. It reads the cells of the column's bounds
+/// as they stand, so glyphs drawn behind the column count as its text, and a cut column
+/// inside another cut column draws a mark of its own beside the outer one's.
 private struct _CutMark: Equatable, LeafView {
   private static func isText(_ cell: Cell) -> Bool {
     switch cell.content {

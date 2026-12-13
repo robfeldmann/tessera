@@ -14,7 +14,7 @@ extension LooksPages {
         spacerColumn("sm", SpacerView(.sm))
         spacerColumn("md", SpacerView(.md))
         spacerColumn("lg", SpacerView(.lg))
-        spacerColumn("auto", SpacerView())
+        spacerColumn("default", SpacerView())
       }
     }
   ]
