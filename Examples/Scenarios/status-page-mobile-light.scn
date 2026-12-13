@@ -1,0 +1,7 @@
+# The status page at 40x30 in a light terminal.
+app status-page
+size 40x30
+term colors=true theme=light
+
+check
+shot mobile

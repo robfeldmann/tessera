@@ -1,0 +1,67 @@
+── chars ──
+▤ checkout-api  production · eu-west-1          ▐canary running▌  AL GH  on call
+
+Requests          │  Error rate      │  p95 latency     │  Deploys today
+1.2k/s            │  0.42%           │  182 ms          │  3
++4% on last hour  │  SLO 0.50%       │  target 250 ms   │  1 reverted
+
+▾ Recent deploys                            ╭─ ⇑ v2.14.0  canary ── ⠋ Running ─╮
+│ ──────────────── Today ─────────────────  │ █████░░░░░░░░░░░░░░ 3 of 12 pods │
+│ GH Fix tax rounding on refunds    ▐live▌  │ commit   a1b9f3e                 │
+│    v2.13.2 · 11:40                        │ author   Ada Lovelace            │
+│ AL Retry payment webhooks     ▐reverted▌  │ started  14:02 UTC               │
+│    v2.13.1 · 09:15                        │ next     50% at 14:32            │
+│ ────────────── Yesterday ───────────────  │ ✔ Smoke tests           ▐passed▌ │
+│ KJ Split the cart service         ▐done▌  │ ✔ Contract tests        ▐passed▌ │
+│    v2.13.0 · 16:20                        │ ✔ Migrations            ▐passed▌ │
+│ GH Bump the TLS library           ▐done▌  │ ◷ Soak, 30 min         ▐running▌ │
+│    v2.12.9 · 10:05                        ╰──────────────────────────────────╯
+│
+│ Older deploys are in the deploy log.
+
+▾ Resources
+│ ████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░ CPU 62% of 24 cores
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  ◷ updated 14:08                       ↓ more   J   K  scroll   Q  quit
+── style ──
+..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBBB..........CDDDDDDDDDDDDDDC..EE.EE..BBBBBBB
+
+BBBBBBBB..........F..BBBBBBBBBB......F..BBBBBBBBBBB.....F..BBBBBBBBBBBBB
+AAAAAA............F..GGGGG...........F..AAAAAA..........F..A
+BBBBBBBBBBBBBBBB..F..BBBBBBBBB.......F..BBBBBBBBBBBBB...F..HHHHHHHHHH
+
+B...........................................FF...AAAAAAA..BBBBBB.FF.CCCCCCCCC.FF
+F.FFFFFFFFFFFFFFFF.BBBBB.FFFFFFFFFFFFFFFFF..F.CCCCCFFFFFFFFFFFFFF.BBBBBBBBBBBB.F
+F.EE................................IJJJJI..F.BBBBBB...........................F
+F...........BBBBBBBB........................F.BBBBBB...........................F
+F.EE............................HKKKKKKKKH..F.BBBBBBB..........................F
+F...........BBBBBBBB........................F.BBBB.............................F
+F.FFFFFFFFFFFFFF.BBBBBBBBB.FFFFFFFFFFFFFFF..F.........................IJJJJJJI.F
+F.EE.................................LLLL...F.........................IJJJJJJI.F
+F...........BBBBBBBB........................F.........................IJJJJJJI.F
+F.EE.................................LLLL...F........................MNNNNNNNM.F
+F...........BBBBBBBB........................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F
+F.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+B
+F.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFF.BBB.BBBBBBBBBBBBBBB
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+.B.BBBB..B.BBBBBBBBBBBBB.......................C.......OOO.OOO.BBBBBB..OOO.BBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14) bold
+E  bg=#2f2f2f bold
+F  fg=#707070
+G  fg=indexed(11) bold
+H  fg=#ff8080
+I  fg=indexed(10)
+J  fg=#1e1e1e bg=indexed(10) bold
+K  fg=#1e1e1e bg=#ff8080 bold
+L  bold reverse
+M  fg=#422a42
+N  fg=#ff66ff bg=#422a42
+O  bg=#2d2d2d

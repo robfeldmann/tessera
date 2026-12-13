@@ -1,0 +1,8 @@
+# The status page at 40x30 with no colour: the badges, the bars and the tones keep
+# their glyphs and lean on bold, dim and reverse.
+app status-page
+size 40x30
+term colors=none
+
+check
+shot mobile

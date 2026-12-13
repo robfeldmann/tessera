@@ -1,0 +1,8 @@
+# The status page at 80x24 in ASCII: every frame, rule, bar and icon in its ASCII
+# form.
+app status-page
+size desktop
+term colors=true glyphs=ascii theme=dark
+
+check
+shot desktop

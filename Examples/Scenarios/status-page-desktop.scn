@@ -1,0 +1,19 @@
+# The status page at 80x24 in a dark terminal: the head row, the stats strip, the recent
+# deploys beside the card of the deploy in flight, and the status strip in the dock with
+# the key legend, which says more lies below. `j` scrolls to the end, where the resources
+# and the incidents show and the dock drops its `more`; `q` quits.
+app status-page
+size desktop
+term colors=true theme=dark
+
+expect text 0 "▤ checkout-api  production · eu-west-1          ▐canary running▌  AL GH  on call"
+expect text "↓ more"
+check
+shot desktop
+
+type "jjjjjjjjjjjj"
+expect text "▾ Incidents"
+check
+shot bottom
+
+key q

@@ -1,0 +1,8 @@
+# The status page at 80x24 with no colour: the badges, the bars and the tones keep
+# their glyphs and lean on bold, dim and reverse.
+app status-page
+size desktop
+term colors=none
+
+check
+shot desktop

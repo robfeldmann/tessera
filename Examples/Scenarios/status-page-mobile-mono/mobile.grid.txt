@@ -1,0 +1,67 @@
+── chars ──
+▤ checkout-api  production · eu-west-1
+
+▐canary running▌  AL GH  on call
+
+Requests          │  Error rate
+1.2k/s            │  0.42%
++4% on last hour  │  SLO 0.50%
+
+p95 latency     │  Deploys today
+182 ms          │  3
+target 250 ms   │  1 reverted
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+│    v2.13.2 · 11:40
+│ AL Retry payment webhooks   ▐reverted▌
+│    v2.13.1 · 09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service       ▐done▌
+│    v2.13.0 · 16:20
+│ GH Bump the TLS library         ▐done▌
+│    v2.12.9 · 10:05
+│
+│ Older deploys are in the deploy log.
+
+╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
+│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
+────────────────────────────────────────
+       ↓ more   J   K  scroll   Q  quit
+── style ──
+..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBBB
+
+.CCCCCCCCCCCCCC...CC.CC..BBBBBBB
+
+BBBBBBBB..........B..BBBBBBBBBB
+AAAAAA............B..AAAAA
+BBBBBBBBBBBBBBBB..B..BBBBBBBBB
+
+BBBBBBBBBBB.....B..BBBBBBBBBBBBB
+AAAAAA..........B..A
+BBBBBBBBBBBBB...B..BBBBBBBBBB
+
+B
+B.BBBBBBBBBBBBBBB.BBBBB.BBBBBBBBBBBBBBBB
+B.CC...............................CCCC
+B...........BBBBBBBB
+B.CC...........................CCCCCCCC
+B...........BBBBBBBB
+B.BBBBBBBBBBBBB.BBBBBBBBB.BBBBBBBBBBBBBB
+B.CC...............................CCCC
+B...........BBBBBBBB
+B.CC...............................CCCC
+B...........BBBBBBBB
+B
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BB...AAAAAAA..BBBBBB.BBBBBB.AAAAAAAAA.BB
+B.AAAAAABBBBBBBBBBBBBBBBB.BBBBBBBBBBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......A...............BBBBBB......BBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

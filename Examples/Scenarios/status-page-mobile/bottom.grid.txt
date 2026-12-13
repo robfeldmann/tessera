@@ -1,0 +1,76 @@
+── chars ──
+│    v2.13.1 · 09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service       ▐done▌
+│    v2.13.0 · 16:20
+│ GH Bump the TLS library         ▐done▌
+│    v2.12.9 · 10:05
+│
+│ Older deploys are in the deploy log.
+
+╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
+│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
+│ commit   a1b9f3e                     │
+│ author   Ada Lovelace                │
+│ started  14:02 UTC                   │
+│ next     50% at 14:32                │
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
+▾ Resources
+│ ███████████░░░░░░░ CPU 62% of 24 cores
+│ ████████████░░░ ⚠ Memory 81% of 48 GiB
+│ ██████░░░░░░░░░░░░ Disk 34% of 600 GiB
+
+▾ Incidents
+│ ✔ None open  Last closed 6 days ago.
+────────────────────────────────────────
+ ⎇ main         J   K  scroll   Q  quit
+── style ──
+A...........BBBBBBBB
+A.AAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAA
+A.CC...............................DDDD
+A...........BBBBBBBB
+A.CC...............................DDDD
+A...........BBBBBBBB
+A
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+AA...EEEEEEE..BBBBBB.AAAAAA.FFFFFFFFF.AA
+A.FFFFFFAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.A
+A.BBBBBB...............................A
+A.BBBBBB...............................A
+A.BBBBBBB..............................A
+A.BBBB.................................A
+A.............................GHHHHHHG.A
+A.............................GHHHHHHG.A
+A.............................GHHHHHHG.A
+A............................IJJJJJJJI.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B
+A.FFFFFFFFFFFAAAAAAA.BBB.BBBBBBBBBBBBBBB
+A.KKKKKKKKKKKKAAA.K.BBBBBB.BBBBBBBBBBBBB
+A.FFFFFFAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
+
+B
+A.GGEEEEEEEEE..BBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB........LLL.LLL.BBBBBB..LLL.BBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bg=#2f2f2f bold
+D  bold reverse
+E  bold
+F  fg=indexed(14)
+G  fg=indexed(10)
+H  fg=#1e1e1e bg=indexed(10) bold
+I  fg=#422a42
+J  fg=#ff66ff bg=#422a42
+K  fg=indexed(11)
+L  bg=#2d2d2d
