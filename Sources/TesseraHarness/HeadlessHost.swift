@@ -57,8 +57,9 @@ package protocol ScenarioHost: AnyObject {
   /// sequences included.
   func writtenBytes() async -> [UInt8]
 
-  /// Delivers one event and returns once the resulting frame is committed.
-  func send(_ event: InputEvent) async throws
+  /// Delivers `event`, then each event of `queued` as though it had been waiting behind
+  /// it, and returns once the one frame drawn for them is committed.
+  func send(_ event: InputEvent, queued: [InputEvent]) async throws
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -68,6 +69,13 @@ package protocol ScenarioHost: AnyObject {
   @discardableResult
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
+}
+
+extension ScenarioHost {
+  /// Delivers one event and returns once the resulting frame is committed.
+  func send(_ event: InputEvent) async throws {
+    try await send(event, queued: [])
+  }
 }
 
 extension ScreenSnapshot {
@@ -222,12 +230,12 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     await device.bytes
   }
 
-  func send(_ event: InputEvent) async throws {
-    if case .resize(let newSize) = event {
+  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+    for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event)
+    try await driver.step(event, queued: queued)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws

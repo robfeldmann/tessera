@@ -120,6 +120,53 @@ struct DriverTests {
   }
 
   @Test
+  func `events queued behind a step are all applied, in order, and drawn as one frame`()
+    async throws
+  {
+    var records: [TraceRecord] = []
+    var frameBytes = 0
+    var rows: [String] = []
+
+    try await Fixtures.registry().withHeadlessHost("workspace", at: .desktop) { host in
+      let before = await host.writtenBytes().count
+      let keys = "scroll".map { InputEvent.key(Key(code: .character($0))) }
+      try await host.send(keys[0], queued: Array(keys.dropFirst()))
+      frameBytes = await host.writtenBytes().count - before
+      rows = host.screenRows
+      records = host.records
+    }
+
+    #expect(rows.contains { $0.hasSuffix("Typed: scroll") })
+    expectNoDifference(records.map(\.seq), [0, 1])
+    expectNoDifference(records.last?.event.key, "s")
+    expectNoDifference(
+      records.last?.queued?.compactMap(\.key), ["c", "r", "o", "l", "l"])
+    #expect(records.last?.drew == true)
+    #expect(frameBytes > 0)
+    #expect(frameBytes == records.last?.cost.bytes)
+  }
+
+  @Test
+  func `events queued behind the one that finishes the app are not delivered`()
+    async throws
+  {
+    let size = TerminalSize(columns: 12, rows: 2)
+    let app = CounterApp()
+    var records: [TraceRecord] = []
+
+    try await inSession(over: makeDevice(size)) { session in
+      let driver = Driver(app: app, size: size, session: session) { records.append($0) }
+      try await driver.start()
+      let plus = InputEvent.key(Key(code: .character("+")))
+      try await driver.step(plus, queued: [.key(Key(code: .character("q"))), plus, plus])
+      #expect(driver.isFinished)
+    }
+
+    expectNoDifference(app.count, 1)
+    expectNoDifference(records.last?.queued?.compactMap(\.key), ["q"])
+  }
+
+  @Test
   func `a resize event resizes the graph and reaches the app`() async throws {
     var rows: [String] = []
     var size = TerminalSize(columns: 1, rows: 1)

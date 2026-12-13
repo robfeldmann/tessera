@@ -397,6 +397,7 @@ struct NewStatementPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -478,6 +479,7 @@ struct NewStatementPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",

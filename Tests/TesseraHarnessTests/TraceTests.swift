@@ -60,6 +60,7 @@ struct TraceTests {
             name: nil,
             value: nil
           ),
+          queued: nil,
           drew: true,
           reasons: [
             [0]: "renderRequested",

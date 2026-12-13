@@ -235,6 +235,26 @@ struct ReplayTests {
   }
 
   @Test
+  func `a step that took queued events replays them in one step`() async throws {
+    // A live session takes the events queued behind each one into the same step; replaying
+    // them one step each would draw frames the recording never drew.
+    var records: [TraceRecord] = []
+    try await registry.withHeadlessHost(
+      "growing", at: .custom(TerminalSize(columns: 40, rows: 12))
+    ) { host in
+      try await host.send(key("+"), queued: [key("+"), key("-"), key("+")])
+      records = host.records
+    }
+
+    let report = await replay(records, app: "growing")
+
+    expectNoDifference(report.failures, [])
+    expectNoDifference(report.trace.map(\.seq), [0, 1])
+    expectNoDifference(report.trace.last?.queued, records.last?.queued)
+    expectNoDifference(report.observations.first?.lines, ["a", "b", "c"])
+  }
+
+  @Test
   func `an app that finishes before the trace does is a failure that says so`()
     async throws
   {

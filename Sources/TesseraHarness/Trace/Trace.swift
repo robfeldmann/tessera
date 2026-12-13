@@ -194,11 +194,18 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 
   package var version: Int
 
-  /// The step's number: 0 is the first frame, and every event adds one.
+  /// The step's number: 0 is the first frame, and every step adds one.
   package var seq: Int
 
   /// The event the step delivered.
   package var event: TraceEvent
+
+  // swiftlint:disable discouraged_optional_collection
+  /// The events that were already queued behind ``event`` and that the step delivered after
+  /// it, in order, before drawing its one frame; `nil` when there were none, so the line of
+  /// a step that delivered one event leaves the key out.
+  package var queued: [TraceEvent]?
+  // swiftlint:enable discouraged_optional_collection
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
   package var drew: Bool

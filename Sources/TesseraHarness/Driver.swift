@@ -14,10 +14,16 @@ import TesseraTerminalInput
 /// shows. The session is an actor that receives finished frames; the frame itself is drawn
 /// here, in the main actor's isolation, because the graph lives here.
 ///
-/// After every step the driver records one ``TraceRecord``: the event, why the frame was drawn,
-/// which nodes and rows changed, and what the step cost. It hands the record to `onRecord` and
-/// keeps the latest, so a host decides whether to keep every record (a scenario run), write
-/// each to a file (a live session), or drop them.
+/// A step can carry the events that were already queued behind its event. The driver applies
+/// each of them in order, exactly as it applies the first, and draws one frame for all of
+/// them, so a host that falls behind its input (a held key on a slow link) catches up in one
+/// frame instead of drawing every event it has missed.
+///
+/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, why
+/// the frame was drawn, which nodes and rows changed, and what the step cost. It hands the
+/// record to `onRecord` and keeps the latest, so a host decides whether to keep every record
+/// (a scenario run) or write each to a file (a traced live session). A driver with no
+/// `onRecord` records nothing, so a live session that keeps no trace does not pay for it.
 ///
 /// Before every step the driver reads the session's colour depth and colour report, and when
 /// either changed it resolves the style roles again and hands them to the graph, so a view
@@ -36,7 +42,8 @@ final class Driver<App: Application> {
   /// The size the graph was last laid out at.
   private(set) var size: TerminalSize
 
-  /// The record of the latest step, or `nil` before ``start()`` has drawn the first frame.
+  /// The record of the latest step, or `nil` before ``start()`` has drawn the first frame
+  /// and in a driver that has no `onRecord`.
   private(set) var lastRecord: TraceRecord?
 
   private let session: TerminalSession
@@ -114,24 +121,40 @@ final class Driver<App: Application> {
     await record(TraceEvent(event), drew: true)
   }
 
-  /// Delivers one event, then draws a frame if anything changed.
+  /// Delivers `event` and then each event in `queued`, in order, then draws one frame if
+  /// anything changed.
   ///
-  /// When this returns, the application has applied the event, the graph is updated, and the
-  /// frame is committed to the session.
+  /// Every event takes a whole ``Step``, so the application and the graph see each one as
+  /// they would alone; only the frame is shared. Once the application reports
+  /// ``isFinished``, the rest of `queued` is not delivered. When this returns, the application
+  /// has applied the events, the graph is updated, and the frame is committed to the session.
+  ///
+  /// - Returns: How the graph disposed of `event`.
   @discardableResult
-  func step(_ event: InputEvent) async throws -> EventDisposition {
-    if case .resize(let newSize) = event {
-      size = newSize
-    }
+  func step(_ event: InputEvent, queued: [InputEvent] = []) async throws
+    -> EventDisposition
+  {
     await refreshColors()
-    let disposition = Step.run(
-      app, graph: graph, event: event, isolation: MainActor.shared)
+    let disposition = apply(event)
+    var delivered = 0
+    for event in queued where !isFinished {
+      apply(event)
+      delivered += 1
+    }
     let drew = graph.needsRender
     if drew {
       try await present()
     }
-    await record(TraceEvent(event), drew: drew)
+    await record(TraceEvent(event), queued: queued.prefix(delivered), drew: drew)
     return disposition
+  }
+
+  @discardableResult
+  private func apply(_ event: InputEvent) -> EventDisposition {
+    if case .resize(let newSize) = event {
+      size = newSize
+    }
+    return Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything
@@ -176,15 +199,21 @@ final class Driver<App: Application> {
   }
 
   /// Records the step that has just finished: its statistics are the pass's, since the graph
-  /// resets them at every update.
-  private func record(_ event: TraceEvent, drew: Bool) async {
+  /// resets them at every update, so a step that delivered queued events counts the update
+  /// of its last event and the one frame drawn for all of them.
+  private func record(
+    _ event: TraceEvent, queued: ArraySlice<InputEvent> = [], drew: Bool
+  ) async {
+    guard let onRecord else {
+      return
+    }
     let nodes = graph.diagnostics.nodes
     var rows = rowsBefore
     if drew, let frame = await session.lastDrawn {
       rows = frame.buffer.textRows
     }
     let bytesDrawn = await session.bytesDrawn
-    let record = TraceRecord(
+    var record = TraceRecord(
       seq: steps,
       event: event,
       drew: drew,
@@ -193,12 +222,13 @@ final class Driver<App: Application> {
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
       rowsAfter: rows)
+    record.queued = queued.isEmpty ? nil : queued.map(TraceEvent.init)
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn
     steps += 1
     lastRecord = record
-    onRecord?(record)
+    onRecord(record)
   }
 }
 

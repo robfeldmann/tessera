@@ -627,6 +627,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "layoutViewChanged",
@@ -994,6 +995,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "layoutViewChanged",
@@ -1123,6 +1125,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -1161,6 +1164,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1243,6 +1247,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -1281,6 +1286,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1313,6 +1319,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1345,6 +1352,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1415,6 +1423,7 @@ struct ScenarioPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
