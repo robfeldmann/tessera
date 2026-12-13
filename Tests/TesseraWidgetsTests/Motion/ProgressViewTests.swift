@@ -128,19 +128,86 @@ struct `Progress kind` {
   }
 
   @Test
-  func `draws without a value a fill 30% of the track wide from the left edge`()
+  func `draws without a value the first spinner frame before the label`() async throws {
+    for columns in [80, 40] {
+      let picture = try await drawnPicture(
+        ProgressView(nil, label: "Preparing…"), columns: columns, rows: 1)
+      #expect(picture.text == "⠋ Preparing…", "\(columns) columns")
+    }
+  }
+
+  @Test
+  func `draws the spinner in accent and the label in secondary, and a line in ASCII`()
     async throws
   {
+    let picture = try await drawnPicture(
+      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ⠋ Preparing…
+      ── style ──
+      A.BBBBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=secondary
+
+      """
+    }
+    let plain = try await drawnPicture(
+      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1, profile: .noColor)
+    assertInlineSnapshot(of: plain.styles, as: .lines) {
+      """
+      ── chars ──
+      ⠋ Preparing…
+      ── style ──
+      A.BBBBBBBBBB
+      ── legend ──
+      .  default
+      A  bold
+      B  dim
+
+      """
+    }
+    let ascii = try await drawnPicture(
+      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1, profile: .ascii)
+    #expect(ascii.text == "| Preparing…")
+  }
+
+  @Test
+  func
+    `starts a wrapped label two cells in, keeps the spinner when the label does not fit, and draws the spinner alone with no label`()
+    async throws
+  {
+    let wrapped = try await drawnPicture(
+      ProgressView(nil, label: "Preparing the backup archive"), columns: 16, rows: 3)
+    assertInlineSnapshot(of: wrapped.text, as: .lines) {
+      """
+      ⠋ Preparing the
+        backup archive
+
+      """
+    }
+    let narrow = try await drawnPicture(
+      ProgressView(nil, label: "Preparing…"), columns: 6, rows: 3)
+    assertInlineSnapshot(of: narrow.text, as: .lines) {
+      """
+      ⠋ Prep
+        arin
+        g…
+      """
+    }
+    let bare = try await drawnPicture(ProgressView(), columns: 40, rows: 1)
+    #expect(bare.text == "⠋")
+  }
+
+  @Test
+  func `breaks no invariant without a value at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
-      for (profile, fill, track) in profiles {
-        let picture = try await drawnPicture(
-          ProgressView(nil, label: "wait"), columns: columns, rows: 1, profile: profile)
-        #expect(
-          picture.text
-            == expectedRow(
-              columns: columns, fraction: 0.3, label: "wait", fill: fill, track: track),
-          "\(columns) columns")
-      }
+      let found = try await violations(
+        of: { ProgressView(nil, label: "Preparing…") }, columns: columns, rows: 1)
+      #expect(errors(in: found).isEmpty, "\(found)")
     }
   }
 

@@ -212,8 +212,8 @@ extension MotionPage {
 // MARK: - Progress
 
 extension MotionPage {
-  /// The section `progress`: a label of spans, every tone, an indeterminate bar, no label,
-  /// and an empty bar.
+  /// The section `progress`: a label of spans, every tone, no value, no label, and an empty
+  /// bar.
   @ViewBuilder
   private static func progress() -> some View {
     ProgressView(0.4, label: [span("40% ", .strong), span("12 MB", .muted)])

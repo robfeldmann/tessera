@@ -15,35 +15,36 @@ props:
 
 # ProgressView
 
-`progress` (`ProgressView`) shows progress in one row: a bar that fills to the value, with the label after it. Without a value it draws an indeterminate bar that slides, and the label is optional. The label is content and wraps in its column. The app owns every number and string: value, label and tone come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement while indeterminate (key L2; see State model).
+`progress` (`ProgressView`) shows progress in one row: a bar that fills to the value, with the label after it. Without a value it is indeterminate: a spinner glyph stands where the bar would be, and the label is optional. The label is content and wraps in its column. The app owns every number and string: value, label and tone come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement while indeterminate (key L2; see State model). The core supplies no clock, so the spinner does not turn: it shows the first frame of its set.
 
-The determinate and indeterminate forms share one doc because they share a row, a label, and the same width rules.
+The determinate and indeterminate forms share one doc because they share a row and a label.
 
 ## Kind states
 
-The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it (see Open questions).
+The row is the reference's: the bar comes first and grows to fill the row; the label follows it after one blank cell, in `secondary`, its spans keeping their own tokens; a bar with no label takes the whole row. The track keeps at least 4 cells. Filled cells are `round(value × cells)`, with the value clamped to 0 through 1. `tone` colours the fill; `neutral` and no tone fill in `accent`. This departs from the [tone marks](../tokens.md#tone-marks), which map `neutral` to `primary`: the reference fills a neutral bar in its accent, and a `primary` fill would draw a neutral bar as bright as the label beside it.
 
-Without a value the bar is indeterminate: a fill 30% of the track wide slides from the left edge to the right and starts again, every 1.3 s, frames derived from the clock like a spinner's. The drawings show the frame at the clock's zero, with the fill at the start of the track. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
+Without a value there is no bar: the row is the first frame of the `braille` [spinner](../tokens.md#spinners), `⠋`, in `accent`, then the label after one blank cell in `secondary`. A label that wraps starts its next lines at column 2, under its first line, and with no label the glyph stands alone. The glyph does not move, because the core supplies no clock: every drawing shows the first frame. A determinate bar draws a new value at once; the reference's 0.3 s ease has no counterpart in cells.
 
-| Part  | Unicode | ASCII | Role                         |
-| ----- | ------- | ----- | ---------------------------- |
-| Fill  | `█`     | `#`   | `accent`, or the tone's role |
-| Track | `░`     | `.`   | `border`                     |
+| Part    | Unicode | ASCII | Role                         |
+| ------- | ------- | ----- | ---------------------------- |
+| Fill    | `█`     | `#`   | `accent`, or the tone's role |
+| Track   | `░`     | `.`   | `border`                     |
+| Spinner | `⠋`     | `\|`  | `accent`                     |
 
-Under `NO_COLOR` the fill and the track still differ by glyph, and `accent` turns bold; the other tones lose their hue and draw like the plain fill, so a toned bar says what its tone means in its label (`90%` over a limit, `Failed`), never by colour alone.
+Under `NO_COLOR` the fill and the track still differ by glyph, and `accent` turns bold; the other tones lose their hue and draw like the plain fill, so a toned bar says what its tone means in its label (`90%` over a limit, `Failed`), never by colour alone. Without a value the bold `⠋` comes before the dim label; in ASCII it is the `line` set's `|`.
 
 The catalogue has two states, `default` and `moving`, which has two further steps.
 
 ### Default
 
-Eight bars in a column, one per row: a label of spans, each tone, the indeterminate bar, a bar without a label, and an empty one.
+Eight rows in a column: a bar with a label of spans, each tone, the spinner of a progress with no value, a bar without a label, and an empty one.
 
 #### 80 columns
 
 ```wireframe 80x8 id=default-80
 ████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 40% 12 MB
 █████████████████████████████████████████████████████████████████░░░░░░░░░░░ 85%
-█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Preparing…
+⠋ Preparing…
 ███████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ neutral
 ███████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
 ████████████████████████████████████████████████████████████████████░░░░░░░░ 90%
@@ -55,7 +56,7 @@ Eight bars in a column, one per row: a label of spans, each tone, the indetermin
 Callouts (80x8, 0-based):
 1. r0 c0-c69  0.4 -- a label of spans: `40% ` with the strong token, then `12 MB` muted; 28 of 70 cells filled
 2. r1 c0-c75  0.85 -- the `success` tone; 65 of 76 cells filled
-3. r2 c0-c68  No value -- indeterminate: no value, a fill 30% of the track wide at the start of its slide; 21 of 69 cells filled
+3. r2 c0-c11  No value -- the first frame of the braille spinner, `⠋`, in `accent`, then the label; no bar
 4. r3 c0-c71  0.6 -- the `neutral` tone, which fills in the accent as no tone does; 43 of 72 cells filled
 5. r4 c0-c75  0.3 -- the `warning` tone; 23 of 76 cells filled
 6. r5 c0-c75  0.9 -- the `error` tone; 68 of 76 cells filled
@@ -67,7 +68,7 @@ Callouts (80x8, 0-based):
 ── chars ──
 ████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 40% 12 MB
 █████████████████████████████████████████████████████████████████░░░░░░░░░░░ 85%
-█████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Preparing…
+⠋ Preparing…
 ███████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ neutral
 ███████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
 ████████████████████████████████████████████████████████████████████░░░░░░░░ 90%
@@ -76,7 +77,7 @@ Callouts (80x8, 0-based):
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.CCCCDDDDD
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBBBBBBBB.DDD
-AAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+A.DDDDDDDDDD
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDDDDDD
 FFFFFFFFFFFFFFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBBBBBB.DDD
@@ -99,7 +100,7 @@ H  fg=info -- fill, info tone
 ```wireframe 40x8 id=default-40
 ████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
 ███████████████████████████████░░░░░ 85%
-█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+⠋ Preparing…
 ███████████████████░░░░░░░░░░░░░ neutral
 ███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
 ████████████████████████████████░░░░ 90%
@@ -111,7 +112,7 @@ H  fg=info -- fill, info tone
 Callouts (40x8, 0-based):
 1. r0 c0-c29  0.4 -- a label of spans: `40% ` with the strong token, then `12 MB` muted; 12 of 30 cells filled
 2. r1 c0-c35  0.85 -- the `success` tone; 31 of 36 cells filled
-3. r2 c0-c28  No value -- indeterminate: no value, a fill 30% of the track wide at the start of its slide; 9 of 29 cells filled
+3. r2 c0-c11  No value -- the first frame of the braille spinner, `⠋`, in `accent`, then the label; no bar
 4. r3 c0-c31  0.6 -- the `neutral` tone, which fills in the accent as no tone does; 19 of 32 cells filled
 5. r4 c0-c35  0.3 -- the `warning` tone; 11 of 36 cells filled
 6. r5 c0-c35  0.9 -- the `error` tone; 32 of 36 cells filled
@@ -123,7 +124,7 @@ Callouts (40x8, 0-based):
 ── chars ──
 ████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
 ███████████████████████████████░░░░░ 85%
-█████████░░░░░░░░░░░░░░░░░░░░ Preparing…
+⠋ Preparing…
 ███████████████████░░░░░░░░░░░░░ neutral
 ███████████░░░░░░░░░░░░░░░░░░░░░░░░░ 30%
 ████████████████████████████████░░░░ 90%
@@ -132,7 +133,7 @@ Callouts (40x8, 0-based):
 ── style ──
 AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.CCCCDDDDD
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBB.DDD
-AAAAAAAAABBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+A.DDDDDDDDDD
 AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.DDDDDDD
 FFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBB.DDD
@@ -155,7 +156,7 @@ H  fg=info -- fill, info tone
 ```wireframe 40x8 id=default-ascii-40
 ############.................. 40% 12 MB
 ###############################..... 85%
-#########.................... Preparing…
+| Preparing…
 ###################............. neutral
 ###########......................... 30%
 ################################.... 90%
@@ -165,14 +166,14 @@ H  fg=info -- fill, info tone
 
 ```text
 Callouts (40x8, 0-based):
-1. every row as in the Unicode drawing, with `#` for the fill and `.` for the track
+1. every row as in the Unicode drawing, with `#` for the fill, `.` for the track, and `|` for the spinner
 ```
 
 ```text
 ── chars ──
 ############.................. 40% 12 MB
 ###############################..... 85%
-#########.................... Preparing…
+| Preparing…
 ###################............. neutral
 ###########......................... 30%
 ################################.... 90%
@@ -181,7 +182,7 @@ Callouts (40x8, 0-based):
 ── style ──
 AAAAAAAAAAAABBBBBBBBBBBBBBBBBB.CCCCDDDDD
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEBBBBB.DDD
-AAAAAAAAABBBBBBBBBBBBBBBBBBBB.DDDDDDDDDD
+A.DDDDDDDDDD
 AAAAAAAAAAAAAAAAAAABBBBBBBBBBBBB.DDDDDDD
 FFFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBB.DDD
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBB.DDD
@@ -338,7 +339,7 @@ B  fg=secondary -- label
 ## Prior art
 
 - omp2 `Progress` ([progress.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12-L111)): copy the value clamped to `[0, max]`. Its one-row form is the label, the bar, then the percent; the kind takes the reference's bar-first row instead. omp2's `value` and `max` attributes become plain initializer parameters (keys D2, A8).
-- omp2 `Spinner` ([spinner.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L16-L139)): the glyph-then-label row and the braille default are the alternative to the sliding bar (see Open questions). Reject its markup path: `<spinner>` renders no label from `label=` or from its body, so markup puts a sibling `Text` in a row. Tessera's label is an initializer argument, so the label is always drawn.
+- omp2 `Spinner` ([spinner.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L16-L139)): copy the glyph-then-label row and the braille default for the indeterminate form. Reject its markup path: `<spinner>` renders no label from `label=` or from its body, so markup puts a sibling `Text` in a row. Tessera's label is an initializer argument, so the label is always drawn.
 - omp2 frame timing ([context.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L288-L306), [anim.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L222-L241)): copy the frame choice from elapsed time: `(now / interval) mod frames.count` (key L3). The clock itself is supplied by the environment (key L1). Reject the per-node wake deadline ([`PaintCtx::wake`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458)): the view declares a tick requirement that the graph aggregates instead (key L2).
 - SwiftUI [`ProgressView`](https://developer.apple.com/documentation/swiftui/progressview) and [`ProgressViewStyle`](https://developer.apple.com/documentation/swiftui/progressviewstyle) supply the vocabulary: `value` and `total`, a label, a `currentValueLabel`, and styles chosen with `progressViewStyle(_:)`.
 
@@ -359,14 +360,14 @@ The value is clamped to 0 through 1. The label is a string or spans, and `tone(_
 
 Schema: [README](../../design.md#state-model-table). The `Binding` rows are app-owned display data, plain initializer parameters redeclared on every update (key D2); the view writes none of them.
 
-| State            | Owner       | Type                    | Reset or clamp rule                                                                                                                                        |
-| ---------------- | ----------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the indeterminate bar                                                                                    |
-| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                                                           |
-| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                                                      |
-| clock            | Environment | instant                 | graph-owned (key L1): the app or the runtime supplies it; the view stores none                                                                             |
-| slide position   | derived     | fraction of the track   | recomputed each render from the clock, as a spinner's frame is; never stored (key L3)                                                                      |
-| tick requirement | derived     | frame interval, or none | while indeterminate, the interval of the animation; none when determinate; recomputed on every update and aggregated by the graph over live nodes (key L2) |
+| State            | Owner       | Type                    | Reset or clamp rule                                                                                                                                     |
+| ---------------- | ----------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value            | Binding     | `Double?`               | clamped to 0 through 1 each render; `nil` selects the spinner                                                                                           |
+| label            | Binding     | `Text` spans            | app content; wraps in its column                                                                                                                        |
+| tone             | Binding     | `tone(_:)` role         | colours the fill; none or `neutral` draws in `accent`                                                                                                   |
+| clock            | Environment | instant                 | graph-owned (key L1): the app or the runtime supplies it; the view stores none; the core supplies none, so the spinner shows its first frame            |
+| spinner frame    | derived     | frame of the set        | recomputed each render from the clock as `(now / interval) mod frames`; never stored (key L3)                                                           |
+| tick requirement | derived     | frame interval, or none | while indeterminate, the spinner set's interval; none when determinate; recomputed on every update and aggregated by the graph over live nodes (key L2) |
 
 The view stores no state, so it has no `NodeState` row and no responder.
 
@@ -393,14 +394,17 @@ Schema: [README](../../design.md#sizing-table). The fixture is the `40% 12 MB` r
 | 40 x nil  | 40x1   | The track takes what the label and the gap leave: 30 cells.      |
 | 80 x nil  | 80x1   | Over maximum: no cap; the track takes the extra width, 70 cells. |
 
+Without a value the row is the spinner glyph, one blank cell, and the label: its ideal width is 2 plus the label's, and the glyph never gives way, so a row narrower than the label wraps the label in the columns after the glyph.
+
 Below the 4-cell track floor the catalogue draws no state; the label is content and wraps by the [Text](../primitives/text.md) rules.
 
 ## Environment
 
 - `secondary`: the label ([text roles](../tokens.md#text-roles)).
-- `accent`: the fill with no tone and with `neutral`. Tones `success`, `warning`, `error`, `info`: [hue roles](../tokens.md#hue-roles).
+- `accent`: the fill with no tone and with `neutral`, and the spinner glyph. Tones `success`, `warning`, `error`, `info`: [hue roles](../tokens.md#hue-roles).
 - `border`: the bar track.
 - `bar.fill` and `bar.track`: the bar glyphs ([bars and ramps](../tokens.md#bars-and-ramps); key K9).
+- `braille`: the spinner set of a progress with no value, `line` in ASCII ([spinners](../tokens.md#spinners)).
 
 ## Primitive dependencies
 
@@ -413,7 +417,8 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 - `progress fills round(value × cells) cells and clamps the value to 0 through 1` (Kind states)
 - `progress keeps at least four track cells` (Kind states)
 - `progress draws a bar with no label across the whole row` (Kind states: Default)
-- `progress without a value draws a fill 30% of the track wide, sliding from the left edge` (Kind states: Default)
+- `progress without a value draws the first spinner frame in accent before the label` (Kind states: Default)
+- `progress without a value starts a wrapped label two cells in and draws the spinner alone with no label` (Kind states)
 - `progress tone colours the fill, and neutral and no tone fill in accent` (Kind states: Default)
 - `progress fill and track differ by glyph under NO_COLOR` (Degradation)
 
@@ -423,29 +428,15 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 
 ### Clock
 
-- `progress frame derives from the supplied clock and stores no state` (State model: slide position)
+- `progress frame derives from the supplied clock and stores no state` (State model: spinner frame)
 - `progress declares a tick requirement only while indeterminate` (State model: tick requirement)
 
 ## Degradation
 
-- ASCII-only: the bar draws `#` for fill and `.` for track.
+- ASCII-only: the bar draws `#` for fill and `.` for track, and the spinner the `line` set's `|`.
 - `NO_COLOR` and 16-colour: roles resolve to their fallbacks per the [roles](../tokens.md#roles) rules. The fill and track differ by glyph, and a toned bar says what its tone means in its label.
 - A label wraps by the [Text](../primitives/text.md) rules at any width; nothing is truncated or dropped.
 
 ## Open questions
-
-- **The indeterminate form.** The kind draws a bar with a fill 30% of the track wide, sliding from the left edge. The alternative is a spinner glyph before the label, with its frames in [spinners](../tokens.md#spinners); the label starts at column 2 for every frame set.
-
-  Sliding bar at its first frame (drawn on this page):
-
-  ```text
-  █████████░░░░░░░░░░░░░░░░░░░░ Preparing…
-  ```
-
-  Spinner (alternative):
-
-  ```text
-  ⠋ Preparing…
-  ```
 
 - **Shimmer and elapsed time (key L5).** The omp2 review puts shimmer, omp2's brightness crest sweeping across text ([anim.rs#L252-L262](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L252-L262)), and elapsed time, a running count since a start instant, into 1.0 beside the indeterminate form. [Spinners](../tokens.md#spinners) names the spinner as the catalogue's only animation, and no catalogue doc defines shimmer or elapsed time. The open part is whether shimmer and elapsed time ship in 1.0, and whether each is a style of this kind or a separate kind; the drawings above show the kind without either.

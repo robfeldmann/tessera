@@ -162,7 +162,6 @@ enum LooksSide: Sendable {
 enum LooksPages {
   static let all: [LooksPage] =
     meterPages
-    + progressPages
     + segPages
     + statsPages
     + statusPages

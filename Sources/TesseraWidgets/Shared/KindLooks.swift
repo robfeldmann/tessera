@@ -31,8 +31,6 @@ extension KindLook {
   public var meterBarSizes: MeterBarSizes = .drawn
   /// Whether a meter's level is marked before its label or told by colour alone.
   public var meterLevelMark: MeterLevelMark = .drawn
-  /// What a progress bar with no known fraction shows.
-  public var progressIndeterminate: ProgressIndeterminate = .drawn
   /// The role a neutral segment takes.
   public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
@@ -58,12 +56,6 @@ extension KindLook {
 @_spi(Looks) public enum MeterLevelMark: KindLook {
   case marked
   case colourOnly
-}
-
-/// A progress bar with no known fraction: a sliding bar, or a spinner glyph before the label.
-@_spi(Looks) public enum ProgressIndeterminate: KindLook {
-  case slidingBar
-  case spinner
 }
 
 /// A neutral segment: lifted to `primary`, or left in `secondary`.
