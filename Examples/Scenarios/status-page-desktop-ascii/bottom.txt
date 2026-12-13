@@ -19,6 +19,6 @@
 | ####################...................................... Disk 34% of 600 GiB
 
 - Incidents
-| [ok] None open  Last closed 6 days ago.
+| [ok] No open incidents  Last one closed 6 days ago.
 --------------------------------------------------------------------------------
  git: main  [*] updated 14:08                           J   K  scroll   Q  quit

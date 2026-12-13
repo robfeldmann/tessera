@@ -81,10 +81,6 @@ struct StatusPageContent: View {
 
   /// The deploys before the one in flight, by day, each with who shipped it and how it
   /// went.
-  ///
-  /// A section's body is as wide as its content, so the column of deploys grows to the
-  /// section's width: the rules then run across it and the verdicts line up at its right
-  /// edge.
   private var recentDeploys: some View {
     Section("Recent deploys") {
       Col(alignment: .stretch, spacing: .none) {
@@ -99,27 +95,24 @@ struct StatusPageContent: View {
         SpacerView(.sm)
         TesseraWidgets.Text([span("Older deploys are in the deploy log.", .muted)])
       }
-      .grow()
     }
   }
 
   /// How much of each resource the service's twelve pods use, against its warning levels.
-  /// The column grows to the section's width, so the bars take the width the page has.
   private var resources: some View {
     Section("Resources") {
-      Col(spacing: .none) {
+      Col(alignment: .stretch, spacing: .none) {
         Meter(0.62).thresholds(usage).label("CPU").total("62% of 24 cores")
         Meter(0.81).thresholds(usage).label("Memory").total("81% of 48 GiB")
         Meter(0.34).thresholds(usage).label("Disk").total("34% of 600 GiB")
       }
-      .grow()
     }
   }
 
   /// No incident is open, which the page says where the incidents would be.
   private var incidents: some View {
     Section("Incidents") {
-      Empty("None open", icon: .check, text: "Last closed 6 days ago.")
+      Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
         .variant(.inline)
     }
   }

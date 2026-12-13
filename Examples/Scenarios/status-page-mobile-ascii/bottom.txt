@@ -1,4 +1,3 @@
-| [ok] Smoke tests            [passed] |
 | [ok] Contract tests         [passed] |
 | [ok] Migrations             [passed] |
 | [*] Soak, 30 min           [running] |
@@ -25,6 +24,7 @@
 | ######............ Disk 34% of 600 GiB
 
 - Incidents
-| [ok] None open  Last closed 6 days ag~
+| [ok] No open incidents  Last one
+|      closed 6 days ago.
 ----------------------------------------
  git: main      J   K  scroll   Q  quit

@@ -1,5 +1,4 @@
 ── chars ──
-| [ok] Smoke tests            [passed] |
 | [ok] Contract tests         [passed] |
 | [ok] Migrations             [passed] |
 | [*] Soak, 30 min           [running] |
@@ -26,11 +25,11 @@
 | ######............ Disk 34% of 600 GiB
 
 - Incidents
-| [ok] None open  Last closed 6 days ag~
+| [ok] No open incidents  Last one
+|      closed 6 days ago.
 ----------------------------------------
  git: main      J   K  scroll   Q  quit
 ── style ──
-A.............................BBBBBBBB.A
 A.............................BBBBBBBB.A
 A.............................BBBBBBBB.A
 A............................CCCCCCCCC.A
@@ -57,7 +56,8 @@ A.HHHHHHHHHHHAA.HHH.DDDDDD.DDDDDDDDDDDDD
 A.GGGGGGAAAAAAAAAAAA.DDDD.DDDDDDDDDDDDDD
 
 D
-A.BBBBBEEEEEEEEE..DDDDDDDDDDDDDDDDDDDDD
+A.BBBBBEEEEEEEEEEEEEEEEE..DDDDDDDD
+A......DDDDDDDDDDDDDDDDDD
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .DDDD.DDDD.....III.III.DDDDDD..III.DDDD
 ── legend ──

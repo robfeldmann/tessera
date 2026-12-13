@@ -29,7 +29,7 @@ struct StatusPageDemoTests {
         try await host.send(key(" "))
       }
       let end = host.screenRows
-      #expect(end.contains { $0.contains("Last closed 6 days ago.") })
+      #expect(end.contains { $0.contains("No open incidents") })
       #expect(end.last?.contains("more") == false)
 
       try await host.send(key("j"))

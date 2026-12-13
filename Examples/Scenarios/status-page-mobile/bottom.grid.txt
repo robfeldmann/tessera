@@ -1,5 +1,4 @@
 ── chars ──
-│                                      │
 │ ✔ Smoke tests               ▐passed▌ │
 │ ✔ Contract tests            ▐passed▌ │
 │ ✔ Migrations                ▐passed▌ │
@@ -26,11 +25,11 @@
 │ ██████░░░░░░░░░░░░ Disk 34% of 600 GiB
 
 ▾ Incidents
-│ ✔ None open  Last closed 6 days ago.
+│ ✔ No open incidents  Last one closed 6
+│   days ago.
 ────────────────────────────────────────
  ⎇ main         J   K  scroll   Q  quit
 ── style ──
-A......................................A
 A.............................BCCCCCCB.A
 A.............................BCCCCCCB.A
 A.............................BCCCCCCB.A
@@ -57,7 +56,8 @@ A.LLLLLLLLLLLLAAA.L.FFFFFF.FFFFFFFFFFFFF
 A.KKKKKKAAAAAAAAAAAA.FFFF.FFFFFFFFFFFFFF
 
 F
-A.BBMMMMMMMMM..FFFFFFFFFFFFFFFFFFFFFFF
+A.BBMMMMMMMMMMMMMMMMM..FFFFFFFFFFFFFFFFF
+A...FFFFFFFFF
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .F.FFFF........NNN.NNN.FFFFFF..NNN.FFFF
 ── legend ──

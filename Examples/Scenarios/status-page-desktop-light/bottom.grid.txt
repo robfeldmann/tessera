@@ -20,7 +20,7 @@
 │ ████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ Disk 34% of 600 GiB
 
 ▾ Incidents
-│ ✔ None open  Last closed 6 days ago.
+│ ✔ No open incidents  Last one closed 6 days ago.
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  ◷ updated 14:08                                J   K  scroll   Q  quit
 ── style ──
@@ -45,7 +45,7 @@ A.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLAAAAAAAAAA.L.BBBBBB.BBBBBBBBBBBBB
 A.KKKKKKKKKKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
 
 B
-A.CCMMMMMMMMM..BBBBBBBBBBBBBBBBBBBBBBB
+A.CCMMMMMMMMMMMMMMMMM..BBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .B.BBBB..B.BBBBBBBBBBBBB...............................NNN.NNN.BBBBBB..NNN.BBBB
 ── legend ──

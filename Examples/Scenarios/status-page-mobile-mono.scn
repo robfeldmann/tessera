@@ -10,7 +10,7 @@ check
 shot mobile
 
 key End
-expect text "None open"
+expect text "No open incidents"
 check
 shot bottom
 
