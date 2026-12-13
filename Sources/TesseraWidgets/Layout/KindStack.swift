@@ -554,29 +554,26 @@ private struct _LineLayout: Equatable, Layout {
       }
       return min(children.ideals[index], capacity)
     }
+    let present = subviews.indices.filter { shown[$0] }
+    let broken = LineBreaking.ranges(
+      widths: present.map { allocations[$0] }, spacing: gap, available: capacity)
+    // A hidden child goes with the line before it, the first line from the first child.
+    let starts = broken.indices.map { line in
+      line == 0 ? subviews.startIndex : present[broken[line].lowerBound]
+    }
     var lines: [Line] = []
-    func close(_ indices: Range<Int>, used: Int) {
-      var used = used
+    for (line, range) in broken.enumerated() {
+      let end = line + 1 < starts.count ? starts[line + 1] : subviews.endIndex
+      let indices = starts[line]..<end
+      let widths = range.map { allocations[present[$0]] }
+      var used = widths.reduce(0, +) + gap * max(widths.count - 1, 0)
       if let capacity, used < capacity {
         used += grow(&allocations, in: indices, by: capacity - used, children.flexes)
       }
       lines.append(Line(indices: indices, used: used))
     }
-    var start = subviews.startIndex
-    var used = 0
-    var holds = false
-    for index in subviews.indices where shown[index] {
-      if holds, let capacity, used + gap + allocations[index] > capacity {
-        close(start..<index, used: used)
-        start = index
-        used = allocations[index]
-      } else {
-        used += (holds ? gap : 0) + allocations[index]
-        holds = true
-      }
-    }
-    if start < subviews.endIndex {
-      close(start..<subviews.endIndex, used: used)
+    if lines.isEmpty, !subviews.isEmpty {
+      lines = [Line(indices: subviews.startIndex..<subviews.endIndex, used: 0)]
     }
     let grows = subviews.indices.contains { shown[$0] && children.flexes[$0].grow > 0 }
     let longest = lines.map(\.used).max() ?? 0

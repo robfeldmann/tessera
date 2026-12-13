@@ -102,15 +102,15 @@ struct `Section drawing` {
 
   @Test
   func `no colour keeps the glyphs and the styles carry the roles`() async throws {
-    let grid = try await drawnGrid(.none, columns: 30, rows: 3) {
+    let picture = try await drawnPicture(
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
         Text("PATH /usr/bin")
       }
-      .collapsible()
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      .collapsible(),
+      columns: 30, rows: 3, profile: .noColor)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       ▾ Environment 2
@@ -131,15 +131,15 @@ struct `Section drawing` {
   func `the colour tier draws the chevron muted and the rule in the border role`()
     async throws
   {
-    let grid = try await drawnGrid(.colors, columns: 30, rows: 3) {
+    let picture = try await drawnPicture(
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
         Text("PATH /usr/bin")
       }
-      .collapsible()
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      .collapsible(),
+      columns: 30, rows: 3, profile: .roles)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       ▾ Environment 2
@@ -149,9 +149,9 @@ struct `Section drawing` {
       C
       ── legend ──
       .  default
-      A  fg=#8b8b8b
-      B  bold
-      C  fg=#707070
+      A  fg=secondary
+      B  fg=primary bold
+      C  fg=border
 
       """
     }
@@ -159,13 +159,13 @@ struct `Section drawing` {
 
   @Test
   func `ascii folds the chevron to a sign and the rule to a bar`() async throws {
-    let grid = try await drawnGrid(.ascii, columns: 30, rows: 4) {
+    let picture = try await drawnPicture(
       Col(spacing: .none) {
         Section("Open") { Text("body") }.collapsible()
         Section("Folded") { Text("hidden") }.collapsible().collapsed()
-      }
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      },
+      columns: 30, rows: 4, profile: .ascii)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       - Open
@@ -173,11 +173,12 @@ struct `Section drawing` {
       + Folded
       ── style ──
       A
-      A
+      B
       A
       ── legend ──
       .  default
-      A  dim
+      A  fg=secondary
+      B  fg=border
 
       """
     }

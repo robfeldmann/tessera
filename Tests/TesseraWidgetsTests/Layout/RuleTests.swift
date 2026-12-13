@@ -88,23 +88,27 @@ struct `Rule drawing` {
 
   @Test
   func `ascii folds the hairline and the tee`() async throws {
-    let grid = try await drawnGrid(.ascii, columns: 30, rows: 2) {
+    let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday")
         Rule("Save point", time: "14:02").variant(.pin)
-      }
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      },
+      columns: 30, rows: 2, profile: .ascii)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       --------- Yesterday ----------
-      +- Save point - 14:02
+      +- Save point | 14:02
       ── style ──
-      AAAAAAAAA.AAAAAAAAA.AAAAAAAAAA
-      AA.AAAAAAAAAA.A.AAAAA
+      AAAAAAAAA.BBBBBBBBB.AAAAAAAAAA
+      AACDDDDDDDDDDCDCEEEEEC
       ── legend ──
       .  default
-      A  dim
+      A  fg=border
+      B  fg=secondary
+      C  bg=surface
+      D  fg=secondary bg=surface
+      E  fg=secondary bg=surface dim
 
       """
     }
@@ -114,13 +118,13 @@ struct `Rule drawing` {
   func `with no colour a toned pin is marked by its tee and its pill in reverse`()
     async throws
   {
-    let grid = try await drawnGrid(.none, columns: 30, rows: 2) {
+    let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday").tone(.warning)
         Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
-      }
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      },
+      columns: 30, rows: 2, profile: .noColor)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       ───────── Yesterday ──────────
@@ -140,14 +144,14 @@ struct `Rule drawing` {
 
   @Test
   func `a tone colours the line and the pill`() async throws {
-    let grid = try await drawnGrid(.colors, columns: 30, rows: 3) {
+    let picture = try await drawnPicture(
       Col(spacing: .none) {
         Rule("Yesterday", time: "12:00").tone(.warning)
         Rule("Save point", time: "14:02").variant(.pin).tone(.warning)
         Rule("Plain", time: "14:03").variant(.pin)
-      }
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      },
+      columns: 30, rows: 3, profile: .roles)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       ───── Yesterday · 12:00 ──────
@@ -159,16 +163,16 @@ struct `Rule drawing` {
       GGHIIIIIHIHJJJJJH
       ── legend ──
       .  default
-      A  fg=indexed(11)
-      B  fg=#8b8b8b
-      C  fg=#8b8b8b dim
-      D  fg=indexed(11) bg=#424219
-      E  fg=#8b8b8b bg=#424219
-      F  fg=#8b8b8b bg=#424219 dim
-      G  fg=#707070
-      H  bg=#2d2d2d
-      I  fg=#8b8b8b bg=#2d2d2d
-      J  fg=#8b8b8b bg=#2d2d2d dim
+      A  fg=warning
+      B  fg=secondary
+      C  fg=secondary dim
+      D  fg=warning bg=faint(warning)
+      E  fg=secondary bg=faint(warning)
+      F  fg=secondary bg=faint(warning) dim
+      G  fg=border
+      H  bg=surface
+      I  fg=secondary bg=surface
+      J  fg=secondary bg=surface dim
 
       """
     }

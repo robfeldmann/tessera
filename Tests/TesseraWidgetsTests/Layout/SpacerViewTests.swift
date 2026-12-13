@@ -42,14 +42,14 @@ struct `SpacerView drawing` {
 
   @Test
   func `a spacer draws no cell`() async throws {
-    let grid = try await drawnGrid(.colors, columns: 12, rows: 5) {
+    let picture = try await drawnPicture(
       Col(spacing: .none) {
         Text("above")
         SpacerView(.lg)
         Text("below")
-      }
-    }
-    assertInlineSnapshot(of: grid, as: .lines) {
+      },
+      columns: 12, rows: 5, profile: .roles)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       above

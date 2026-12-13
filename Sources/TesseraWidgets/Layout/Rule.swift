@@ -307,8 +307,9 @@ private struct _RuleFiller: Equatable, LeafView {
 private struct _RuleDot: View {
   var body: some View {
     EnvironmentReader { environment in
-      let glyph = environment.charset == .ascii ? "-" : "·"
-      TesseraCore.Text(glyph, style: environment.styleRoles[.secondary])
+      TesseraCore.Text(
+        GlyphMark.separator.glyph(in: environment.charset).text,
+        style: environment.styleRoles[.secondary])
     }
   }
 }
@@ -374,10 +375,13 @@ private struct _RuleLineLayout: Equatable, Layout {
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let rows = bounds.size.rows
+    // A part with no room is still placed, with an empty clip, so the graph mounts and
+    // describes it.
     func place(_ subview: Subviews.Subview?, column: Int, columns: Int) {
-      guard let subview, columns > 0 else {
+      guard let subview else {
         return
       }
+      let columns = max(columns, 0)
       let offered = ProposedSize(width: columns, height: rows)
       let size = subview.sizeThatFits(offered)
       subview.place(
@@ -409,6 +413,8 @@ private struct _RuleLineLayout: Equatable, Layout {
         columns: room - left - fitted - 2)
     } else {
       place(part(.left, in: subviews), column: 0, columns: room)
+      place(mark, column: room, columns: 0)
+      place(part(.right, in: subviews), column: room, columns: 0)
     }
     place(end, column: width - endColumns, columns: endColumns)
   }

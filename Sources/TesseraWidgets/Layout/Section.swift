@@ -123,9 +123,10 @@ private struct SectionChevron: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      let ascii = environment.charset == .ascii
-      let glyph = isFolded ? (ascii ? "+" : "▸") : (ascii ? "-" : "▾")
-      TesseraCore.Text(glyph, style: environment.styleRoles[.secondary])
+      let mark = isFolded ? GlyphMark.disclosureCollapsed : .disclosureExpanded
+      TesseraCore.Text(
+        mark.glyph(in: environment.charset).text,
+        style: environment.styleRoles[.secondary])
     }
   }
 }

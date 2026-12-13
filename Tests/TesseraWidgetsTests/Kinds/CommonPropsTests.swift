@@ -660,14 +660,14 @@ struct CommonPropsTests {
         "nearest frame described",
         AnyView(
           Row {
-            Rule("a").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
-            Rule("b").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
-            Rule("c").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+            Item("a").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+            Item("b").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
+            Item("c").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
           }),
         AnyView(
           Row {
             ForEach(["a", "b", "c"], id: \.self) {
-              Rule($0).frame(minWidth: .characters(2))
+              Item($0).frame(minWidth: .characters(2))
             }
             .frame(minWidth: .characters(6))
           })
@@ -722,12 +722,12 @@ struct CommonPropsTests {
         cells hidden=bool(false)
         cells
       nearest frame described:
-      ┌╌ rule · a ╌┐┌╌ rule · b╌┐┌╌ rule · c╌┐
+      ┌╌ item · a ╌┐┌╌ item · b╌┐┌╌ item · c╌┐
       └╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌┘
       row
-        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       fallback box:
       ┌╌ button ╌┐┌╌ button ╌┐┌╌ button ╌┐
       └╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘
