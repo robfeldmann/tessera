@@ -9,68 +9,6 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// An application whose root view is `root`, to draw a view on the harness's terminal.
-@MainActor
-private final class ViewApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-/// The screen a host's closure saw, handed out of it.
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
-/// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
-@MainActor
-private func screen<Root: View>(
-  of root: @escaping @MainActor () -> Root,
-  columns: Int,
-  rows: Int,
-  profile: TerminalProfile = TerminalProfile()
-) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
-  ) { host in
-    shot.screen = host.screen
-  }
-  return try #require(shot.screen)
-}
-
-/// The error-severity violations of every invariant rule on what `root` draws at `columns`
-/// by `rows`.
-@MainActor
-private func errors<Root: View>(
-  of root: @escaping @MainActor () -> Root, columns: Int, rows: Int
-) async throws -> [String] {
-  var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
-  let found = Violations()
-  try await registry.withHeadlessHost(
-    "view", at: .custom(TerminalSize(columns: columns, rows: rows))
-  ) { host in
-    found.errors = Checker.run(CheckRule.allCases, on: host.projection)
-      .filter { $0.severity == CheckRule.Severity.error.rawValue }.map(\.text)
-  }
-  return found.errors
-}
-
-@MainActor
-private final class Violations {
-  var errors: [String] = []
-}
-
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
@@ -319,13 +257,28 @@ struct `Empty kind` {
     ]
     for (name, look) in looks {
       for (columns, rows) in [(80, 12), (40, 12), (40, 3), (13, 3), (12, 2), (6, 1)] {
-        let found = try await errors(of: { look() }, columns: columns, rows: rows)
+        let found = errors(
+          in: try await violations(of: { look() }, columns: columns, rows: rows))
         #expect(found.isEmpty, "\(name) at \(columns)x\(rows): \(found)")
       }
     }
   }
 
   // MARK: States
+
+  @Test
+  func `the search state is the page's wireframe`()
+    async throws
+  {
+    let wireframe = try Wireframe.fence("docs/design/kinds/empty.md", "11")
+    let screen = try await screen(
+      of: { Empty.search(text: "deploy").border() }, columns: 40,
+      rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .unicode, theme: .probe))
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
 
   @Test
   func `search state shows the framework no-results title and description`()
@@ -535,7 +488,7 @@ struct `Empty kind` {
     `the drop look is a dashed ring and a heavy dashed one when a file is over it at 40 columns`()
     async throws
   {
-    let rows = try await draw(dropLooks, columns: 40, rows: 16)
+    let rows = try await draw(dropLooks, columns: 40, rows: 17)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -543,6 +496,7 @@ struct `Empty kind` {
       ╎                  ▯                   ╎
       ╎                                      ╎
       ╎            No config yet             ╎
+      ╎      Drop a .toml file here, or      ╎
       ╎             ▐Create  n▌              ╎
       ╎                                      ╎
       ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -568,20 +522,24 @@ struct `Empty kind` {
           Empty("a", text: "b").variant(.drop)
           Empty("a", text: "b").variant(.drop).over()
         }
-      }, columns: 12, rows: 12, profile: probe)
+      }, columns: 12, rows: 16, profile: probe)
     assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
       """
       ── chars ──
       ╌╌╌╌╌╌╌╌╌╌╌╌
       ╎          ╎
-      ╎    a     ╎
+      ╎    ▯     ╎
       ╎          ╎
+      ╎    a     ╎
+      ╎    b     ╎
       ╎          ╎
       ╌╌╌╌╌╌╌╌╌╌╌╌
       ╍╍╍╍╍╍╍╍╍╍╍╍
       ╏          ╏
-      ╏    a     ╏
+      ╏    ▯     ╏
       ╏          ╏
+      ╏    a     ╏
+      ╏    b     ╏
       ╏          ╏
       ╍╍╍╍╍╍╍╍╍╍╍╍
       ── style ──
@@ -589,19 +547,24 @@ struct `Empty kind` {
       A..........A
       A....B.....A
       A..........A
+      A....C.....A
+      A....B.....A
       A..........A
       AAAAAAAAAAAA
-      CCCCCCCCCCCC
-      C..........C
-      C....B.....C
-      C..........C
-      C..........C
-      CCCCCCCCCCCC
+      DDDDDDDDDDDD
+      D..........D
+      D....B.....D
+      D..........D
+      D....C.....D
+      D....B.....D
+      D..........D
+      DDDDDDDDDDDD
       ── legend ──
       .  default
       A  fg=border
-      B  fg=primary bold
-      C  fg=accent
+      B  fg=secondary
+      C  fg=primary bold
+      D  fg=accent
 
       """
     }

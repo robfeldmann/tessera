@@ -1,30 +1,50 @@
 ── chars ──
-┌╌ card · Open ╌┐
-╎check 1: ok    ╎
-╎check 2: ok    ╎
-╎check 3: ok    ╎
-╎check 4: ok    ╎
-╎check 5: ok    ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ▾ Open ──────────────────────────────────────────────────────────── ✔ Done ─╮
+│ check 1: ok                                                                  │
+│ check 2: ok                                                                  │
+│ check 3: ok                                                                  │
+│ check 4: ok                                                                  │
+│ check 5: ok                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Collapsed ╌┐
-╎check 1: ok         ╎
-╎check 2: ok         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ▸ Collapsed ─────────────────────────────────────────────────────── ✔ Done ─╮
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Collapsed, showing 2 lines ╌┐
-╎check 1: ok                          ╎
-╎check 2: ok                          ╎
-╎step 3: failed                       ╎
-╎step 4: skipped                      ╎
-╎step 5: skipped                      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ▸ Collapsed, showing 2 lines ──────────────────────────────────── ✘ Failed ─╮
+│ check 1: ok                                                                  │
+│ check 2: ok                                                                  │
+│ ▸ 3 more lines                                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Collapsed, preview auto ╌┐
-╎line one                          ╎
-╎line two                          ╎
-╎line three                        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ▸ Collapsed, preview auto ──────────────────────────────────────────────────╮
+│ line one                                                                     │
+│ line two                                                                     │
+│ line three                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
+AA.AABBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........AA
+A..............................................................................A
+A..............................................................................A
+A.AAAAAAAAAAAAAA...............................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

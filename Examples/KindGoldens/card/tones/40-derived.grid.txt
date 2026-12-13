@@ -1,61 +1,41 @@
 ── chars ──
 ╭─ untoned ─── ⠋ ─╮  ╭─ neutral ───────╮
-│ ┌╌ text ╌┐      │  │ ┌╌ text ╌┐      │
-│ ╎Body    ╎      │  │ ╎Body    ╎      │
-│ └╌╌╌╌╌╌╌╌┘      │  │ └╌╌╌╌╌╌╌╌┘      │
+│ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
 ╭─ accent ────────╮  ╭─ info ──────────╮
-│ ┌╌ text ╌┐      │  │ ┌╌ text ╌┐      │
-│ ╎Body    ╎      │  │ ╎Body    ╎      │
-│ └╌╌╌╌╌╌╌╌┘      │  │ └╌╌╌╌╌╌╌╌┘      │
+│ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
 ╭─ success ─── ✔ ─╮  ╭─ warning ───────╮
-│ ┌╌ text ╌┐      │  │ ┌╌ text ╌┐      │
-│ ╎Body    ╎      │  │ ╎Body    ╎      │
-│ └╌╌╌╌╌╌╌╌┘      │  │ └╌╌╌╌╌╌╌╌┘      │
+│ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
 ╭─ error ───── ✘ ─╮  ╭─ pending ─── ◷ ─╮
-│ ┌╌ text ╌┐      │  │ ┌╌ text ╌┐      │
-│ ╎Body    ╎      │  │ ╎Body    ╎      │
-│ └╌╌╌╌╌╌╌╌┘      │  │ └╌╌╌╌╌╌╌╌┘      │
+│ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 
 ╭─ muted ───── ■ ─╮  ╭─ user ──────────╮
-│ ┌╌ text ╌┐      │  │ ┌╌ text ╌┐      │
-│ ╎Body    ╎      │  │ ╎Body    ╎      │
-│ └╌╌╌╌╌╌╌╌┘      │  │ └╌╌╌╌╌╌╌╌┘      │
+│ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 ── style ──
 AA.BBBBBBB.AAA.C.AA..AA.BBBBBBB.AAAAAAAA
-A.................A..A.................A
-A.................A..A.................A
 A.................A..A.................A
 AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
 
 CC.BBBBBB.CCCCCCCCC..DD.BBBB.DDDDDDDDDDD
 C.................C..D.................D
-C.................C..D.................D
-C.................C..D.................D
 CCCCCCCCCCCCCCCCCCC..DDDDDDDDDDDDDDDDDDD
 
 EE.BBBBBBB.EEE.E.EE..FF.BBBBBBB.FFFFFFFF
-E.................E..F.................F
-E.................E..F.................F
 E.................E..F.................F
 EEEEEEEEEEEEEEEEEEE..FFFFFFFFFFFFFFFFFFF
 
 GG.BBBBB.GGGGG.G.GG..HH.BBBBBBB.HHH.H.HH
 G.................G..H.................H
-G.................G..H.................H
-G.................G..H.................H
 GGGGGGGGGGGGGGGGGGG..HHHHHHHHHHHHHHHHHHH
 
 II.BBBBB.IIIII.I.II..AA.BBBB.AAAAAAAAAAA
-I.................I..A.................A
-I.................I..A.................A
 I.................I..A.................A
 IIIIIIIIIIIIIIIIIII..AAAAAAAAAAAAAAAAAAA
 ── legend ──

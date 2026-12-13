@@ -1,58 +1,67 @@
 ── chars ──
-┌╌ card · Services ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎queue, mailer, cache and 15 more╎
-╎end:                            ╎
-╎┌╌ button ╌┐  ┌╌ button ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ▤ Services  18 · 3 slow ─────────────────────── ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
+│ queue, mailer, cache and 15 more                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Notes  draft ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Body text sits beneath the head text.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Notes  draft  updated 5 min ago ────────────────────────────────────────────╮
+│ Body text sits beneath the head text.                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · git log ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎role lens.git.log implies a branch icon╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ⎇ git log ──────────────────────────────────────────────────────────────────╮
+│ role lens.git.log implies a branch icon                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎header:                           ╎
-╎Head as a node                    ╎
-╎the head child is a node, not text╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Head as a node ─────────────────────────────────────────────────────────────╮
+│ the head child is a node, not text                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · selected ╌╌╌╌╌┐
-╎an accent ring and halo╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┏━ selected ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ an accent ring and halo                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-┌╌ card · inset ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎the body is flush with the edges╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ inset ──────────────────────────────────────────────────────────────────────╮
+│the body is flush with the edges                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · the bare variant ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎a plain head row over an indented body╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ the bare variant                                                        ✔ Done
+  a plain head row over an indented body
 
-┌╌ card ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎No head: nothing above the body.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ No head: nothing above the body.                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
+AA...BBBBBBBB..AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBB.....BBBBBBBBB...AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBCCCCCCC..AAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA...BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..............................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA
 
 
-.AAAA
-
-
-
-
-
-
-
-
-
-
-
-
-
-.AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold
+C  bold dim

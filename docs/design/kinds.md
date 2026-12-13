@@ -32,9 +32,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Kind                                  | Swift          | Page   | Group                | Milestone | Cells    | Described | Status      |
 | ------------------------------------- | -------------- | ------ | -------------------- | --------- | -------- | --------- | ----------- |
-| [`card`](kinds/card.md)               | `Card`         | Layout | layout               | 1         | fallback | yes       | ready       |
+| [`card`](kinds/card.md)               | `Card`         | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`col`](kinds/col.md)                 | `Col`          | Layout | layout               | 1         | drawn    | yes       | implemented |
-| [`empty`](kinds/empty.md)             | `Empty`        | Layout | layout               | 1         | fallback | yes       | ready       |
+| [`empty`](kinds/empty.md)             | `Empty`        | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`row`](kinds/row.md)                 | `Row`          | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`rule`](kinds/rule.md)               | `Rule`         | Layout | layout               | 1         | drawn    | yes       | implemented |
 | [`scroll`](kinds/scroll.md)           | `Scroll`       | Layout | panes                | 4         | fallback | yes       | wireframed  |

@@ -1,60 +1,40 @@
 ── chars ──
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│               ┌╌ text ╌┐                                                     │
-│               ╎omp     ╎                                                     │
-│ ┌╌ image ╌┐   └╌╌╌╌╌╌╌╌┘                                                     │
-│ └╌╌╌╌╌╌╌╌╌┘   ┌╌ text ╌┐                                                     │
-│               ╎v19.0.1 ╎                                                     │
-│               └╌╌╌╌╌╌╌╌┘                                                     │
-│ ☀  ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐                            │
-│    ╎Start your prompt with `!` to run it as bash╎                            │
-│    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                            │
+│ ┌╌ image ╌┐   omp                                                            │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                                                        │
+│ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ ┌╌ md ╌┐                                                                     ┃
 ┃ └╌╌╌╌╌╌┘                                                                     ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ╭─ ▾ Build  3 steps ────────────────────────────────────────────────── ✔ Done ─╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐                                                         │
-│ ╎Every step passed.╎                                                         │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                         │
+│ Every step passed.                                                           │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭─ Failed run ────────────────────────────────────────────────────── ✘ Failed ─╮
-│ ┌╌ text ╌┐                                                                   │
-│ ╎exit 1  ╎                                                                   │
-│ └╌╌╌╌╌╌╌╌┘                                                                   │
+│ exit 1                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
+A...............BBB............................................................A
+A...............AAAAAAA........................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-B..............................................................................B
-B..............................................................................B
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-AA.CCDDDDD..CCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
-A..............................................................................A
-A..............................................................................A
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C..............................................................................C
+C..............................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+AA.DDBBBBB..DDDDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-FF.DDDDDDDDDD.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
-F..............................................................................F
-F..............................................................................F
+FF.BBBBBBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
 F..............................................................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=#707070
-B  fg=indexed(14)
-C  fg=#8b8b8b
-D  bold
+B  bold
+C  fg=indexed(14)
+D  fg=#8b8b8b
 E  fg=indexed(10)
 F  fg=#ff8080

@@ -1,46 +1,32 @@
 ╭─ ▤ Se… ─ ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐   │
-│ ╎queue, mailer, cache and 15 more╎   │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   │
+│ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 
 ╭─ Notes  draft  updated 5 min ago ────╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐ │
-│ ╎Body text sits beneath the head t…╎ │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │
+│ Body text sits beneath the head      │
+│ text.                                │
 ╰──────────────────────────────────────╯
 
 ╭─ ⎇ git log ──────────────────────────╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐ │
-│ ╎role lens.git.log implies a branc…╎ │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │
+│ role lens.git.log implies a branch   │
+│ icon                                 │
 ╰──────────────────────────────────────╯
 
-╭─ ┌╌ text ╌╌╌╌╌╌╌┐ ───────────────────╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐ │
-│ ╎the head child is a node, not text╎ │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ │
+╭─ Head as a node ─────────────────────╮
+│ the head child is a node, not text   │
 ╰──────────────────────────────────────╯
 
 ┏━ selected ━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐            ┃
-┃ ╎an accent ring and halo╎            ┃
-┃ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘            ┃
+┃ an accent ring and halo              ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ╭─ inset ──────────────────────────────╮
-│┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐    │
-│╎the body is flush with the edges╎    │
-│└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    │
+│the body is flush with the edges      │
 ╰──────────────────────────────────────╯
 
 ▾ the bare variant                ✔ Done
-  ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-  ╎a plain head row over an indented b…╎
-  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+  a plain head row over an indented body
 
 ╭──────────────────────────────────────╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐   │
-│ ╎No head: nothing above the body.╎   │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   │
+│ No head: nothing above the body.     │
 ╰──────────────────────────────────────╯

@@ -1,61 +1,41 @@
 ── chars ──
 ╭─ Pending ──────────────────────────────────────────────────────── ◷ Pending ─╮
-│ ┌╌ text ╌┐                                                                   │
-│ ╎queued  ╎                                                                   │
-│ └╌╌╌╌╌╌╌╌┘                                                                   │
+│ queued                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Running ──────────────────────────────────────────────────────── ⠋ Running ─╮
-│ ┌╌ text ╌╌╌╌╌┐                                                               │
-│ ╎building now╎                                                               │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌┘                                                               │
+│ building now                                                                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Done ────────────────────────────────────────────────────────────── ✔ Done ─╮
-│ ┌╌ text ╌┐                                                                   │
-│ ╎finished╎                                                                   │
-│ └╌╌╌╌╌╌╌╌┘                                                                   │
+│ finished                                                                     │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Failed ────────────────────────────────────────────────────────── ✘ Failed ─╮
-│ ┌╌ text ╌┐                                                                   │
-│ ╎exit 2  ╎                                                                   │
-│ └╌╌╌╌╌╌╌╌┘                                                                   │
+│ exit 2                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Canceled ────────────────────────────────────────────────────── ■ Canceled ─╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐                                                        │
-│ ╎stopped by the user╎                                                        │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                        │
+│ stopped by the user                                                          │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCC.AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDDDDD.AA
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
 F..............................................................................F
-F..............................................................................F
-F..............................................................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
 AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGGGGGGGGG.AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──

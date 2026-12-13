@@ -284,6 +284,8 @@ struct ChecksTests {
 
     #expect(found(layout: "_BorderLayout", module: "TesseraLayout").isEmpty)
     #expect(found(layout: "_LayeredLayout", module: "TesseraLayout").isEmpty)
+    #expect(found(layout: "_BoxLayout", module: "TesseraLayout").isEmpty)
+    #expect(found(layout: "_BoxLayout", module: "Notes") == ["root/b"])
     #expect(found(layout: "_BorderLayout", module: "Notes") == ["root/b"])
     #expect(found(layout: "_StackedLayout", module: "TesseraLayout") == ["root/b"])
   }

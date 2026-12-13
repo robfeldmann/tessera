@@ -1,23 +1,44 @@
 ── chars ──
-┌╌ card · Pending ╌┐
-╎queued            ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Pending ──────────────── ◷ Pending ─╮
+│ queued                               │
+╰──────────────────────────────────────╯
 
-┌╌ card · Running ╌┐
-╎building now      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Running ──────────────── ⠋ Running ─╮
+│ building now                         │
+╰──────────────────────────────────────╯
 
-┌╌ card · Done ╌┐
-╎finished       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Done ────────────────────── ✔ Done ─╮
+│ finished                             │
+╰──────────────────────────────────────╯
 
-┌╌ card · Failed ╌┐
-╎exit 2           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Failed ────────────────── ✘ Failed ─╮
+│ exit 2                               │
+╰──────────────────────────────────────╯
 
-┌╌ card · Canceled ╌┐
-╎stopped by the user╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Canceled ────────────── ■ Canceled ─╮
+│ stopped by the user                  │
+╰──────────────────────────────────────╯
 ── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAA...........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAA.BBBBBBBBB.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAA........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.AAAAAAAAAAAAAAAAAA..........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBB.AAAAAAAAAAAAAA.AAAAAAAAAA.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

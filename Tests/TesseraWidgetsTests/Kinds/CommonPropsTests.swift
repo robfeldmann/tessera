@@ -499,22 +499,22 @@ struct CommonPropsTests {
   @Test
   func `only the kind's own node records the common props among its overrides`() {
     let graph = ViewGraph(
-      root: { Card("Deploys") { Rule("today") }.tone(.warning) },
+      root: { Overlay("Deploys") { Rule("today") }.tone(.warning) },
       size: TerminalSize(columns: 40, rows: 6)
     )
     graph.layoutIfNeeded()
     let overrides = graph.diagnostics.nodes.compactMap { node in
       node.viewDescription.flatMap { description in
-        ["card", "rule"].contains(description.role)
+        ["overlay", "rule"].contains(description.role)
           ? "\(description.role): \(node.environmentOverrides)" : nil
       }
     }
     // The names are the key paths as Swift prints them, which differ by platform. The
-    // card's box sets the stack context back to none for its content.
+    // overlay's box sets the stack context back to none for its content.
     let nodeProps = [EnvironmentValues.nodePropsOverrideName]
     let context = String(reflecting: \EnvironmentValues.kindStackContext)
     let ruleOverrides = [context, "stackAxis"]
-    #expect(overrides == ["card: \(nodeProps)", "rule: \(ruleOverrides)"])
+    #expect(overrides == ["overlay: \(nodeProps)", "rule: \(ruleOverrides)"])
   }
 
   @Test

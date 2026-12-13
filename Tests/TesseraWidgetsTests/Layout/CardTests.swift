@@ -9,68 +9,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// An application whose root view is `root`, to draw a view on the harness's terminal.
-@MainActor
-private final class ViewApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-/// The screen a host's closure saw, handed out of it.
-@MainActor
-private final class Shot {
-  var screen: ScreenGrid?
-}
-
-/// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
-@MainActor
-private func screen<Root: View>(
-  of root: @escaping @MainActor () -> Root,
-  columns: Int,
-  rows: Int,
-  profile: TerminalProfile = TerminalProfile()
-) async throws -> ScreenGrid {
-  var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
-  let shot = Shot()
-  try await registry.withHeadlessHost(
-    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
-  ) { host in
-    shot.screen = host.screen
-  }
-  return try #require(shot.screen)
-}
-
-/// The error-severity violations of every invariant rule on what `root` draws at `columns`
-/// by `rows`.
-@MainActor
-private func errors<Root: View>(
-  of root: @escaping @MainActor () -> Root, columns: Int, rows: Int
-) async throws -> [String] {
-  var registry = ApplicationRegistry()
-  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
-  let found = Violations()
-  try await registry.withHeadlessHost(
-    "view", at: .custom(TerminalSize(columns: columns, rows: rows))
-  ) { host in
-    found.errors = Checker.run(CheckRule.allCases, on: host.projection)
-      .filter { $0.severity == CheckRule.Severity.error.rawValue }.map(\.text)
-  }
-  return found.errors
-}
-
-@MainActor
-private final class Violations {
-  var errors: [String] = []
-}
-
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
@@ -562,12 +500,13 @@ struct `Card kind` {
   {
     for columns in [40, 80] {
       for rows in [1, 2, 3, 4, 6, 20] {
-        let found = try await errors(
-          of: {
-            Card("Long", meta: "ten lines") {
-              ForEach(1...10, id: \.self) { TesseraCore.Text("line \($0)") }
-            }.status(.running)
-          }, columns: columns, rows: rows)
+        let found = errors(
+          in: try await violations(
+            of: {
+              Card("Long", meta: "ten lines") {
+                ForEach(1...10, id: \.self) { TesseraCore.Text("line \($0)") }
+              }.status(.running)
+            }, columns: columns, rows: rows))
         #expect(found.isEmpty, "at \(columns)x\(rows): \(found)")
       }
     }

@@ -1,61 +1,41 @@
 ── chars ──
 +- Pending ------------------------------------------------------ [*] Pending -+
-| +- text -+                                                                   |
-| :queued  :                                                                   |
-| +--------+                                                                   |
+| queued                                                                       |
 +------------------------------------------------------------------------------+
 
 +- Running -------------------------------------------------------- | Running -+
-| +- text -----+                                                               |
-| :building now:                                                               |
-| +------------+                                                               |
+| building now                                                                 |
 +------------------------------------------------------------------------------+
 
 +- Done ----------------------------------------------------------- [ok] Done -+
-| +- text -+                                                                   |
-| :finished:                                                                   |
-| +--------+                                                                   |
+| finished                                                                     |
 +------------------------------------------------------------------------------+
 
 +- Failed ------------------------------------------------------- [!!] Failed -+
-| +- text -+                                                                   |
-| :exit 2  :                                                                   |
-| +--------+                                                                   |
+| exit 2                                                                       |
 +------------------------------------------------------------------------------+
 
 +- Canceled ---------------------------------------------------- [#] Canceled -+
-| +- text ------------+                                                        |
-| :stopped by the user:                                                        |
-| +-------------------+                                                        |
+| stopped by the user                                                          |
 +------------------------------------------------------------------------------+
 ── style ──
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AA
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............AA
 A..............................................................................A
-A..............................................................................A
-A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.AA
-A..............................................................................A
-A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──

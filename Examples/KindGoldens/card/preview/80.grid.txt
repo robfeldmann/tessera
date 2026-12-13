@@ -1,24 +1,36 @@
 ── chars ──
-┌╌ card ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ image ╌┐   omp                              ╎
-╎└╌╌╌╌╌╌╌╌╌┘   v19.0.1                          ╎
-╎☀  Start your prompt with `!` to run it as bash╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card ╌┐
-╎┌╌ md ╌┐╎
-╎└╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌┘
-┌╌ card · Build ╌╌╌┐
-╎Every step passed.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card · Failed run ╌┐
-╎exit 1               ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ┌╌ image ╌┐   omp                                                            │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                                                        │
+│ ☀  Start your prompt with `!` to run it as bash                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ┌╌ md ╌┐                                                                     │
+│ └╌╌╌╌╌╌┘                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ ▾ Build  3 steps ────────────────────────────────────────────────── ✔ Done ─╮
+│ Every step passed.                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Failed run ────────────────────────────────────────────────────── ✘ Failed ─╮
+│ exit 1                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-
-...............AAA
-...............BBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB............................................................A
+A...............AAAAAAA........................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AABBBBB..AAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
-A  bold
-B  dim
+A  dim
+B  bold

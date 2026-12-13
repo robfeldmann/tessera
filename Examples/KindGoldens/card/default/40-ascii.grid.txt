@@ -1,59 +1,42 @@
 ── chars ──
 +- Serv~ - +- button -+  +- button -+ -+
-| +- text -------------------------+   |
-| :queue, mailer, cache and 15 more:   |
-| +--------------------------------+   |
+| queue, mailer, cache and 15 more     |
 +--------------------------------------+
 
 +- Notes  draft  updated 5 min ago ----+
-| +- text ---------------------------+ |
-| :Body text sits beneath the head t~: |
-| +----------------------------------+ |
+| Body text sits beneath the head      |
+| text.                                |
 +--------------------------------------+
 
 +- git: git log -----------------------+
-| +- text ---------------------------+ |
-| :role lens.git.log implies a branc~: |
-| +----------------------------------+ |
+| role lens.git.log implies a branch   |
+| icon                                 |
 +--------------------------------------+
 
-+- +- text -------+ -------------------+
-| +- text ---------------------------+ |
-| :the head child is a node, not text: |
-| +----------------------------------+ |
++- Head as a node ---------------------+
+| the head child is a node, not text   |
 +--------------------------------------+
 
 +- selected ---------------------------+
-| +- text ----------------+            |
-| :an accent ring and halo:            |
-| +-----------------------+            |
+| an accent ring and halo              |
 +--------------------------------------+
 
 +- inset ------------------------------+
-|+- text -------------------------+    |
-|:the body is flush with the edges:    |
-|+--------------------------------+    |
+|the body is flush with the edges      |
 +--------------------------------------+
 
 - the bare variant             [ok] Done
-  +- text -----------------------------+
-  :a plain head row over an indented b~:
-  +------------------------------------+
+  a plain head row over an indented body
 
 +--------------------------------------+
-| +- text -------------------------+   |
-| :No head: nothing above the body.:   |
-| +--------------------------------+   |
+| No head: nothing above the body.     |
 +--------------------------------------+
 ── style ──
 AA.BBBBB.A..BBBBBBBBB.....BBBBBBBBB...AA
 A......................................A
-A......................................A
-A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBCCCCCCC..AAAAAAAAAAAAAAAAA.AAAAA
-A......................................A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -61,35 +44,24 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA......BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAA
 A......................................A
 A......................................A
-A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AA..BBBBBBB.........AAAAAAAAAAAAAAAAAAAA
-A......................................A
-A......................................A
+AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B......................................B
-B......................................B
-B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................A
-A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA
 
 
-
-
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................A
-A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──

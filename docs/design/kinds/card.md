@@ -41,7 +41,7 @@ The tone colours the ring and the status colours the chip; the [Colour](#colour)
 
 A head with an icon, meta and end buttons; styled heads; the common props; a head given as a view; the selected, inset and bare looks; and no head. The cards are `md` apart, on the [spacing scale](../tokens.md#spacing-scale).
 
-```wireframe 80x30 id=default-80
+```wireframe 80x30 id=default-80 waits=button
 ╭─ ▤ Services  18 · 3 slow ───────────────────────────── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more                                             │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -87,7 +87,7 @@ Callouts (80x30, 0-based):
 9. r27-r29           No head -- an empty head slot leaves a plain top edge
 ```
 
-```wireframe 40x32 id=default-40
+```wireframe 40x32 id=default-40 waits=button
 ╭─ ▤ Services ── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
@@ -324,7 +324,7 @@ Callouts (40x22, 0-based):
 
 omp's welcome card and user message, a collapsible card with a status, and a card in the error tone, with no gap: Tern spaces blocks itself, and these cards stack as the transcript stacks them.
 
-```wireframe 80x14 id=preview-80
+```wireframe 80x14 id=preview-80 waits=image
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ omp                                                                          │
 │ v19.0.1                                                                      │
@@ -349,7 +349,7 @@ Callouts (80x14, 0-based):
 4. r11-r13           Failed run -- error tone and status: `✘` and the word in `error`
 ```
 
-```wireframe 40x15 id=preview-40
+```wireframe 40x15 id=preview-40 waits=image
 ╭──────────────────────────────────────╮
 │ omp                                  │
 │ v19.0.1                              │
@@ -376,7 +376,7 @@ Callouts (40x15, 0-based):
 
 The same cards with the user message selected.
 
-```wireframe 80x14 id=preview-selected-80
+```wireframe 80x14 id=preview-selected-80 waits=image
 ╭──────────────────────────────────────────────────────────────────────────────╮
 │ omp                                                                          │
 │ v19.0.1                                                                      │
@@ -398,7 +398,7 @@ Callouts (80x14, 0-based):
 1. r5-r7             Selected user message -- the heavy ring in `accent`; with colour off, the heavy ring alone marks it
 ```
 
-```wireframe 40x15 id=preview-selected-40
+```wireframe 40x15 id=preview-selected-40 waits=image
 ╭──────────────────────────────────────╮
 │ omp                                  │
 │ v19.0.1                              │

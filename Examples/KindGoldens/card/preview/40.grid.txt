@@ -1,25 +1,38 @@
 ── chars ──
-┌╌ card ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ image ╌┐   omp                     ╎
-╎└╌╌╌╌╌╌╌╌╌┘   v19.0.1                 ╎
-╎☀  Start your prompt with `!` to run  ╎
-╎   it as bash                         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card ╌┐
-╎┌╌ md ╌┐╎
-╎└╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌┘
-┌╌ card · Build ╌╌╌┐
-╎Every step passed.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card · Failed run ╌┐
-╎exit 1               ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────╮
+│ ┌╌ image ╌┐   omp                    │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                │
+│ ☀  Start your prompt with `!` to run │
+│    it as bash                        │
+╰──────────────────────────────────────╯
+╭──────────────────────────────────────╮
+│ ┌╌ md ╌┐                             │
+│ └╌╌╌╌╌╌┘                             │
+╰──────────────────────────────────────╯
+╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
+│ Every step passed.                   │
+╰──────────────────────────────────────╯
+╭─ Failed run ────────────── ✘ Failed ─╮
+│ exit 1                               │
+╰──────────────────────────────────────╯
 ── style ──
-
-...............AAA
-...............BBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB....................A
+A...............AAAAAAA................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AABBBBB..AAAAAAA.AAAAAAAAAA........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBB.AAAAAAAAAAAAAA..........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
-A  bold
-B  dim
+A  dim
+B  bold

@@ -1,23 +1,44 @@
 ── chars ──
-┌╌ card · untoned ╌┐                     ┌╌ card · neutral ╌┐
-╎Body              ╎                     ╎Body              ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                     └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ untoned ─────────────── ⠋ Running ─╮  ╭─ neutral ───────────────────────────╮
+│ Body                                │  │ Body                                │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-┌╌ card · accent ╌┐                      ┌╌ card · info ╌┐
-╎Body             ╎                      ╎Body           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ accent ────────────────────────────╮  ╭─ info ──────────────────────────────╮
+│ Body                                │  │ Body                                │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-┌╌ card · success ╌┐                     ┌╌ card · warning ╌┐
-╎Body              ╎                     ╎Body              ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                     └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ success ────────────────── ✔ Done ─╮  ╭─ warning ───────────────────────────╮
+│ Body                                │  │ Body                                │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-┌╌ card · error ╌┐                       ┌╌ card · pending ╌┐
-╎Body            ╎                       ╎Body              ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ error ────────────────── ✘ Failed ─╮  ╭─ pending ─────────────── ◷ Pending ─╮
+│ Body                                │  │ Body                                │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 
-┌╌ card · muted ╌┐                       ┌╌ card · user ╌┐
-╎Body            ╎                       ╎Body           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ muted ──────────────── ■ Canceled ─╮  ╭─ user ──────────────────────────────╮
+│ Body                                │  │ Body                                │
+╰─────────────────────────────────────╯  ╰─────────────────────────────────────╯
 ── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAA.BBBBBBBBB.AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B.....................................B..A.....................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAA........AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAA..........AA..AA.BBBBBBB.AAAAAAAAAAAAAAA...........AA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAAAA.AAAAAAAAAA.AA..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

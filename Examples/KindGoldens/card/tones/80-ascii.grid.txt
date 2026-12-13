@@ -1,61 +1,41 @@
 ── chars ──
 +- untoned --------------- | Running -+  +- neutral ---------------------------+
-| +- text -+                          |  | +- text -+                          |
-| :Body    :                          |  | :Body    :                          |
-| +--------+                          |  | +--------+                          |
+| Body                                |  | Body                                |
 +-------------------------------------+  +-------------------------------------+
 
 +- accent ----------------------------+  +- info ------------------------------+
-| +- text -+                          |  | +- text -+                          |
-| :Body    :                          |  | :Body    :                          |
-| +--------+                          |  | +--------+                          |
+| Body                                |  | Body                                |
 +-------------------------------------+  +-------------------------------------+
 
 +- success --------------- [ok] Done -+  +- warning ---------------------------+
-| +- text -+                          |  | +- text -+                          |
-| :Body    :                          |  | :Body    :                          |
-| +--------+                          |  | +--------+                          |
+| Body                                |  | Body                                |
 +-------------------------------------+  +-------------------------------------+
 
 +- error --------------- [!!] Failed -+  +- pending ------------- [*] Pending -+
-| +- text -+                          |  | +- text -+                          |
-| :Body    :                          |  | :Body    :                          |
-| +--------+                          |  | +--------+                          |
+| Body                                |  | Body                                |
 +-------------------------------------+  +-------------------------------------+
 
 +- muted -------------- [#] Canceled -+  +- user ------------------------------+
-| +- text -+                          |  | +- text -+                          |
-| :Body    :                          |  | :Body    :                          |
-| +--------+                          |  | +--------+                          |
+| Body                                |  | Body                                |
 +-------------------------------------+  +-------------------------------------+
 ── style ──
 AA.BBBBBBB.AAAAAAAAAAAAAAA.BBBBBBBBB.AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.....................................A..A.....................................A
-A.....................................A..A.....................................A
 A.....................................A..A.....................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BB.BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 B.....................................B..A.....................................A
-B.....................................B..A.....................................A
-B.....................................B..A.....................................A
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBBB.AAAAAAAAAAAAAAA...........AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.....................................A..A.....................................A
-A.....................................A..A.....................................A
 A.....................................A..A.....................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBB.AAAAAAAAAAAAAAA.............AA..AA.BBBBBBB.AAAAAAAAAAAAA.............AA
 A.....................................A..A.....................................A
-A.....................................A..A.....................................A
-A.....................................A..A.....................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBB.AAAAAAAAAAAAAA.AAAAAAAAAAAA.AA..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.....................................A..A.....................................A
-A.....................................A..A.....................................A
 A.....................................A..A.....................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──

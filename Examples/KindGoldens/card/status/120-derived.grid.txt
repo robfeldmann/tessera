@@ -1,61 +1,41 @@
 ── chars ──
 ╭─ Pending ──────────────────────────────────────────────────────────────────────────────────────────────── ◷ Pending ─╮
-│ ┌╌ text ╌┐                                                                                                           │
-│ ╎queued  ╎                                                                                                           │
-│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+│ queued                                                                                                               │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Running ──────────────────────────────────────────────────────────────────────────────────────────────── ⠋ Running ─╮
-│ ┌╌ text ╌╌╌╌╌┐                                                                                                       │
-│ ╎building now╎                                                                                                       │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                                       │
+│ building now                                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Done ────────────────────────────────────────────────────────────────────────────────────────────────────── ✔ Done ─╮
-│ ┌╌ text ╌┐                                                                                                           │
-│ ╎finished╎                                                                                                           │
-│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+│ finished                                                                                                             │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Failed ────────────────────────────────────────────────────────────────────────────────────────────────── ✘ Failed ─╮
-│ ┌╌ text ╌┐                                                                                                           │
-│ ╎exit 2  ╎                                                                                                           │
-│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+│ exit 2                                                                                                               │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 ╭─ Canceled ────────────────────────────────────────────────────────────────────────────────────────────── ■ Canceled ─╮
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐                                                                                                │
-│ ╎stopped by the user╎                                                                                                │
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                                │
+│ stopped by the user                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ── style ──
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCC.AA
-A......................................................................................................................A
-A......................................................................................................................A
 A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDDDDD.AA
 A......................................................................................................................A
-A......................................................................................................................A
-A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
-A......................................................................................................................A
-A......................................................................................................................A
 A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
 F......................................................................................................................F
-F......................................................................................................................F
-F......................................................................................................................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
 AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGGGGGGGGG.AA
-A......................................................................................................................A
-A......................................................................................................................A
 A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
