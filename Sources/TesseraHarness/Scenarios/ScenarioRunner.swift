@@ -192,10 +192,12 @@ public struct ScenarioRunner {
       do {
         try SVGFiles.write(pictures.all, forScenario: path, into: svgDirectory)
       } catch {
-        traceFailure = ScenarioFailure(
-          line: 0, statement: "", verb: "harness",
-          message:
-            "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)")
+        traceFailure =
+          traceFailure
+          ?? ScenarioFailure(
+            line: 0, statement: "", verb: "harness",
+            message:
+              "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)")
       }
     }
     return combined(reports, seconds: seconds, traceFailure: traceFailure)
