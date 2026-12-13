@@ -1,11 +1,19 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
 
 /// A small mark for a person, a bot, an organization, a repository or a model provider:
 /// initials, an icon, or a picture (`avatar`).
+///
+/// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
+/// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
+/// the fill. A picture and a logo that has no glyph show the initials of the name or the id.
+/// The status mark follows the tile, on its middle row, or its bottom row at `lg`. Under the
+/// ASCII charset a tile is `[AD]` at every size.
 @_spi(Kinds) public struct Avatar: KindView {
   package static var role: String { "avatar" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -35,7 +43,9 @@ import TesseraCore
   public var status: Tone?
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    AvatarTile(
+      face: .person(text: text, icon: icon), variant: variant ?? .circle,
+      size: size ?? .md, status: status)
   }
 
   /// An avatar standing for `text`, whose colors `seed` picks (by default `text`: pass a
@@ -66,5 +76,179 @@ import TesseraCore
   /// This avatar with a small dot at its bottom right in `status`'s color.
   public func status(_ status: Tone?) -> Self {
     setting(\.status, status)
+  }
+}
+
+/// What a tile shows on its fill.
+package enum AvatarFace: Equatable, Sendable {
+  /// The `+N` of the avatars a stack leaves out.
+  case overflow(Int)
+  /// The icon, else the initials of `text`, else the initials of the icon's name, else the
+  /// `user` icon.
+  case person(text: String?, icon: IconName?)
+
+  /// The first two characters of `name` that are not spaces, nil when it has none.
+  private static func initials(of name: String) -> String? {
+    let initials = String(name.filter { !$0.isWhitespace }.prefix(2))
+    return initials.isEmpty ? nil : initials
+  }
+
+  /// The face's text in `charset` and whether it is initials, which a circle upper-cases.
+  fileprivate func content(in charset: Charset) -> (text: String, isInitials: Bool) {
+    switch self {
+    case .overflow(let count):
+      return ("+\(count)", false)
+    case .person(let text, let icon):
+      if let icon {
+        let glyph = icon.glyph(in: charset)
+        // Under ASCII a tile is `[xx]`: an icon whose glyph is wider than two cells gives way
+        // to initials.
+        if !glyph.isNone, charset != .ascii || glyph.beforeLabel.count <= 2 {
+          return (glyph.beforeLabel, false)
+        }
+      }
+      if let initials = text.flatMap(Self.initials(of:)) {
+        return (initials, true)
+      }
+      if let initials = icon.flatMap({ Self.initials(of: $0.nameForInitials) }) {
+        return (initials, true)
+      }
+      return (IconName.user.glyph(in: charset).beforeLabel, false)
+    }
+  }
+}
+
+extension IconName {
+  /// The name a tile with no glyph for this icon takes its initials from: the id of a
+  /// provider or a Material icon, else the name of the icon.
+  fileprivate var nameForInitials: String {
+    switch self {
+    case .provider(let id), .material(let id): id
+    default: String(describing: self)
+    }
+  }
+}
+
+/// A tile of an avatar or an avatar stack: a face on a `faint(secondary)` fill between
+/// half-block caps, with the status mark after it.
+package struct AvatarTile: View {
+  /// What the tile shows.
+  package var face: AvatarFace
+  /// Whether the initials are a circle's, upper-cased and bold.
+  package var variant: AvatarVariant
+  /// The tile's size.
+  package var size: AvatarSize
+  /// The tone of the status mark after the tile, `nil` for none.
+  package var status: Tone?
+
+  package var body: some View {
+    EnvironmentReader { environment in
+      let rows = rows(in: environment)
+      let width = rows.map(\.width).max() ?? 0
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(rows.indices, id: \.self) { index in
+          TesseraCore.Text(rows[index].spans)
+            .lineLimit(1)
+            .truncationMode(.clip)
+        }
+      }
+      .frame(minWidth: width)
+    }
+  }
+
+  package init(
+    face: AvatarFace, variant: AvatarVariant, size: AvatarSize, status: Tone? = nil
+  ) {
+    self.face = face
+    self.variant = variant
+    self.size = size
+    self.status = status
+  }
+
+  /// The rows of the tile and its mark, in the spans they draw.
+  private func rows(in environment: EnvironmentValues) -> [(
+    spans: [TextSpan], width: Int
+  )] {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let caps = CapShape.squared.caps(in: charset)
+    let content = face.content(in: charset)
+    let isOverflow = if case .overflow = face { true } else { false }
+    let faceRole: StyleRole = isOverflow ? .secondary : .primary
+    let isBold = variant == .circle && content.isInitials
+    let text = isBold ? content.text.uppercased() : content.text
+    let cells = text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+
+    var rows: [[TextSpan]]
+    if caps.inFill {
+      let fill = roles.faint(.secondary)
+      let capStyle = fill.chipCaps
+      var faceStyle = Style(
+        foreground: roles[faceRole].foreground, background: fill.background,
+        attributes: fill.attributes.intersection(.reverse))
+      if isBold {
+        faceStyle.attributes.insert(.bold)
+      }
+      let cap = { (glyph: String) in capText(glyph, style: capStyle) }
+      switch size {
+      case .xs:
+        rows = [[TextSpan(text, style: faceStyle)]]
+      case .sm:
+        rows = [
+          [cap(caps.leading), TextSpan(text, style: faceStyle), cap(caps.trailing)]
+        ]
+      case .md:
+        rows = [
+          [
+            cap(caps.leading), TextSpan(" \(text) ", style: faceStyle),
+            cap(caps.trailing),
+          ]
+        ]
+      case .lg:
+        let bar = { (parts: (leading: String, edge: String, trailing: String)) in
+          [
+            cap(
+              parts.leading + String(repeating: parts.edge, count: cells + 2)
+                + parts.trailing)
+          ]
+        }
+        rows = [
+          bar(TileEdges.top),
+          [
+            cap(caps.leading), TextSpan(" \(text) ", style: faceStyle),
+            cap(caps.trailing),
+          ],
+          bar(TileEdges.bottom),
+        ]
+      }
+    } else {
+      var faceStyle = roles[faceRole]
+      if isBold {
+        faceStyle.attributes.insert(.bold)
+      }
+      let bracket = roles[faceRole]
+      rows = [
+        [
+          TextSpan(caps.leading, style: bracket), TextSpan(text, style: faceStyle),
+          TextSpan(caps.trailing, style: bracket),
+        ]
+      ]
+    }
+
+    if let status {
+      let mark = status.mark(in: charset)
+      let markSpan =
+        mark.isNone
+        ? TextSpan(" ") : TextSpan(mark.text, style: roles[status.role])
+      rows[rows.count == 3 ? 2 : 0].append(markSpan)
+    }
+    return rows.map { spans in
+      (
+        spans,
+        spans.reduce(0) {
+          $0 + $1.content.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+        }
+      )
+    }
   }
 }

@@ -1,0 +1,35 @@
+── chars ──
+                     ▗▄▄▄▄▖
+AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+                     ▝▀▀▀▀▘
+          ▗▄▄▄▄▖
+▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
+          ▝▀▀▀▀▘
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷
+         ▗▄▄▄▄▖
+▐ ◯  ▌   ▐ AN ▌
+         ▝▀▀▀▀▘
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 revie…
+── style ──
+.....................AAAAAA
+BB...ABBA...ABBBBA...ABBBBA
+.....................AAAAAA
+..........AAAAAA
+ACCCCAD...ACCCCA...ACCCCA
+..........AAAAAA
+ABBBBAD...ABBBBAE...ABBBBAF...ABBBBAG
+.........AAAAAA
+ACCCCA...ABBBBA
+.........AAAAAA
+ABBBBAABBBBAABBBBAABBBBAAHHHHA..IIIIIIII
+── legend ──
+.  default
+A  fg=#2f2f2f
+B  bg=#2f2f2f bold
+C  bg=#2f2f2f
+D  fg=indexed(10)
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#ff66ff
+H  fg=#8b8b8b bg=#2f2f2f
+I  fg=#8b8b8b

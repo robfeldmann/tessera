@@ -81,7 +81,7 @@ private func charsetReaders() -> some View {
     Text("ring").border(.rounded)
     Divider()
     Text("a line too long to fit").lineLimit(1)
-    Badge("new")
+    Button("new")
   }
 }
 
@@ -207,8 +207,8 @@ struct `Icon and kbd` {
       ╰────╯
       ──────────────
       a line too…
-      ┌╌ badge ╌┐
-      └╌╌╌╌╌╌╌╌╌┘
+      ┌╌ button ╌┐
+      └╌╌╌╌╌╌╌╌╌╌┘
 
       """
     }

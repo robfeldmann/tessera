@@ -1,9 +1,12 @@
 ── chars ──
-┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+▐untoned▌  ▐neutral▌  ▐accent▌  ▐info▌  ▐passed▌  ▐warning▌  ▐failed▌  ▐pending▌
 
-┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+▐muted▌  ▐user▌
 ── style ──
+.AAAAAAA....AAAAAAA....AAAAAA....AAAA....AAAAAA....AAAAAAA....AAAAAA....BBBBBBB
+
+.BBBBB....BBBB
 ── legend ──
 .  default
+A  bold reverse
+B  reverse

@@ -1,0 +1,27 @@
+── chars ──
+▐untoned▌  ▐neutral▌  ▐accent▌  ▐info▌  ▐passed▌  ▐warning▌  ▐failed▌  ▐pending▌
+
+▐muted▌  ▐user▌
+── style ──
+.AAAAAAA....AAAAAAA...BCCCCCCB..DEEEED..FGGGGGGF..HIIIIIIIH..JKKKKKKJ..LMMMMMMML
+
+NOOOOON..PQQQQP
+── legend ──
+.  default
+A  bold reverse
+B  fg=indexed(14)
+C  fg=#1e1e1e bg=indexed(14) bold
+D  fg=#9d9dff
+E  fg=#1e1e1e bg=#9d9dff bold
+F  fg=indexed(10)
+G  fg=#1e1e1e bg=indexed(10) bold
+H  fg=indexed(11)
+I  fg=#1e1e1e bg=indexed(11) bold
+J  fg=#ff8080
+K  fg=#1e1e1e bg=#ff8080 bold
+L  fg=#422a42
+M  fg=#ff66ff bg=#422a42
+N  fg=#2f2f2f
+O  fg=#8b8b8b bg=#2f2f2f
+P  fg=#3b3b3b
+Q  bg=#3b3b3b

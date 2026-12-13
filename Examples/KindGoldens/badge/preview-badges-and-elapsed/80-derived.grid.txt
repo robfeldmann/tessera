@@ -1,0 +1,9 @@
+── chars ──
+▐passed▌  ▐untoned▌
+── style ──
+ABBBBBBA...CCCCCCC
+── legend ──
+.  default
+A  fg=indexed(10)
+B  fg=#1e1e1e bg=indexed(10) bold
+C  bold reverse

@@ -1,8 +1,7 @@
 ── chars ──
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎avatar:                  ╎
-╎┌╌ avatar ╌┐             ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘             ╎
+╎▐ OM ▌✔                  ╎
 ╎Ship it after the review?╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
@@ -17,6 +16,8 @@
 ── style ──
 
 .AAAAAAA
+..BBBB
 ── legend ──
 .  default
 A  dim
+B  bold reverse

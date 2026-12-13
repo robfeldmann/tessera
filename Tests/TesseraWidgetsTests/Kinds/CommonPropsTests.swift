@@ -676,13 +676,13 @@ struct CommonPropsTests {
         "fallback box",
         AnyView(
           Row {
-            Badge("xyz").frame(maxWidth: .characters(2))
-            Badge("xyz").frame(maxWidth: .characters(2))
-            Badge("xyz").frame(maxWidth: .characters(2))
+            Button("xyz").frame(maxWidth: .characters(2))
+            Button("xyz").frame(maxWidth: .characters(2))
+            Button("xyz").frame(maxWidth: .characters(2))
           }),
         AnyView(
           Row {
-            ForEach(0..<3, id: \.self) { _ in Badge("xyz") }.frame(
+            ForEach(0..<3, id: \.self) { _ in Button("xyz") }.frame(
               maxWidth: .characters(2))
           })
       ),
@@ -729,12 +729,12 @@ struct CommonPropsTests {
         rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         rule minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       fallback box:
-      ┌╌ badge ╌┐┌╌ badge ╌┐┌╌ badge ╌┐
-      └╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌┘
+      ┌╌ button ╌┐┌╌ button ╌┐┌╌ button ╌┐
+      └╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘
       row
-        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
-        badge maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
+        button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       """
     }
   }

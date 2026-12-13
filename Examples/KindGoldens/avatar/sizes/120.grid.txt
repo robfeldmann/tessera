@@ -1,8 +1,17 @@
 ── chars ──
-┌╌ avatar ╌┐  ┌╌ avatar ╌┐  ┌╌ avatar ╌┐  ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatar ╌┐  ┌╌ avatar ╌┐  ┌╌ avatar ╌┐  ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+                  ▗▄▄▄▄▖
+AD  ▐AD▌  ▐ AD ▌  ▐ AD ▌
+                  ▝▀▀▀▀▘
+                  ▗▄▄▄▄▖
+ci  ▐ci▌  ▐ ci ▌  ▐ ci ▌
+                  ▝▀▀▀▀▘
 ── style ──
+
+AA...AA....AAAA....AAAA
+
+
+BB...BB....BBBB....BBBB
 ── legend ──
 .  default
+A  bold reverse
+B  reverse

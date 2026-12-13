@@ -1,8 +1,6 @@
-┌╌ avatars · 5 reviewers ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars · acme/infra - 5 repos ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars · 9 watching ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ BE ▌  5 revie…
+▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
+▐ AN ▌▐ OP ▌▐ LL ▌
+▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
+▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+AD EV +2  9 watching

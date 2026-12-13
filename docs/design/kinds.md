@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 67    |
+| fallback | 64    |
 | stand-in | 0     |
-| drawn    | 9     |
+| drawn    | 12    |
 
 ## Kinds
 
@@ -50,9 +50,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`rows`](kinds/rows.md)               | `Rows`         | Text   | documents            | 5         | fallback | yes       | sketch      |
 | [`text`](kinds/text.md)               | `Text`         | Text   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`attachment`](kinds/attachment.md)   | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
-| [`avatar`](kinds/avatar.md)           | `Avatar`       | Data   | text-and-marks       | 1         | fallback | yes       | ready       |
-| [`avatars`](kinds/avatars.md)         | `Avatars`      | Data   | text-and-marks       | 1         | fallback | yes       | ready       |
-| [`badge`](kinds/badge.md)             | `Badge`        | Data   | text-and-marks       | 1         | fallback | yes       | ready       |
+| [`avatar`](kinds/avatar.md)           | `Avatar`       | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
+| [`avatars`](kinds/avatars.md)         | `Avatars`      | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
+| [`badge`](kinds/badge.md)             | `Badge`        | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`carousel`](kinds/carousel.md)       | `Carousel`     | Data   | data                 | 4         | fallback | yes       | sketch      |
 | [`icon`](kinds/icon.md)               | `Icon`         | Data   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`image`](kinds/image.md)             | `Image`        | Data   | images-and-stand-ins | 5         | fallback | yes       | wireframed  |

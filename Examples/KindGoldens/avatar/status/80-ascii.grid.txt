@@ -1,0 +1,8 @@
+── chars ──
+[GR]   [GR]   [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR]   [GR]
+[ci][ok]  [k8][!!]
+── style ──
+.AA.....AA.....AA.......AA........AA.......AA........AA.......AA.....AA
+── legend ──
+.  default
+A  bold

@@ -1,0 +1,19 @@
+── chars ──
+                  ▗▄▄▄▄▖
+AD  ▐AD▌  ▐ AD ▌  ▐ AD ▌
+                  ▝▀▀▀▀▘
+                  ▗▄▄▄▄▖
+ci  ▐ci▌  ▐ ci ▌  ▐ ci ▌
+                  ▝▀▀▀▀▘
+── style ──
+..................AAAAAA
+BB..ABBA..ABBBBA..ABBBBA
+..................AAAAAA
+..................AAAAAA
+CC..ACCA..ACCCCA..ACCCCA
+..................AAAAAA
+── legend ──
+.  default
+A  fg=#2f2f2f
+B  bg=#2f2f2f bold
+C  bg=#2f2f2f

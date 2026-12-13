@@ -1,0 +1,8 @@
+── chars ──
+[AD]  [AD]  [AD]  [AD]
+[ci]  [ci]  [ci]  [ci]
+── style ──
+.AA....AA....AA....AA
+── legend ──
+.  default
+A  bold

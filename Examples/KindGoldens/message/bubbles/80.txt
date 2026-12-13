@@ -1,7 +1,6 @@
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎avatar:                  ╎
-╎┌╌ avatar ╌┐             ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘             ╎
+╎▐ OM ▌✔                  ╎
 ╎Ship it after the review?╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
