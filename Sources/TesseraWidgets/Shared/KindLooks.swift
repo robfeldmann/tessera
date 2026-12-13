@@ -29,10 +29,6 @@ extension KindLook {
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// Whether the status cell of an avatar tone with no mark of its own stays blank.
   public var avatarToneMarks: AvatarToneMarks = .drawn
-  /// Whether every tone of a badge is tinted or only three of them.
-  public var badgeFill: BadgeFill = .drawn
-  /// The role a neutral badge fills in.
-  public var badgeNeutral: BadgeNeutral = .drawn
   /// What a selected card is drawn with.
   public var cardSelected: CardSelected = .drawn
   /// How many rows the `xs` size of a column gap takes.
@@ -75,18 +71,6 @@ extension KindLook {
 @_spi(Looks) public enum AvatarToneMarks: KindLook {
   case blank
   case dots
-}
-
-/// The fill of a badge: five tones solid and three tinted, or every tone tinted.
-@_spi(Looks) public enum BadgeFill: KindLook {
-  case mixed
-  case tinted
-}
-
-/// The fill of a neutral badge: `primary`, or `secondary`.
-@_spi(Looks) public enum BadgeNeutral: KindLook {
-  case primary
-  case secondary
 }
 
 /// A selected card: a heavy ring in `accent`, or no ring of its own, so that only a focused

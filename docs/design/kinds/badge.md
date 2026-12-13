@@ -200,8 +200,3 @@ h  fg=contrast bg=success bold
 Callouts (40x1, 0-based):
 1. r0       Badges -- `passed` in `success` and the untoned chip in `primary`, two cells apart
 ```
-
-## Open questions
-
-- **Solid or tinted.** Tern draws every tone tinted: the tone's text on a faint background. This page draws five tones solid (`accent`, `info`, `success`, `warning`, `error`) and three tinted (`pending`, `muted`, `user`), as [composite styles](../tokens.md#composite-styles) gives them. The drawing is `default-80`, with the solid chips and the tinted chips on the same row. The alternative is to draw all nine tinted, as Tern does.
-- **The fill for `neutral`.** The drawing fills `neutral` (and untoned) with `primary`, the role the [tone marks](../tokens.md#tone-marks) give it, so an untoned badge is a bright solid chip beside the hued ones. The alternative is a `secondary` grey chip, which reads as quieter than the five hued tones.

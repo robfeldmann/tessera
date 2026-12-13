@@ -162,7 +162,6 @@ enum LooksSide: Sendable {
 enum LooksPages {
   static let all: [LooksPage] =
     avatarPages
-    + badgePages
     + cardPages
     + colPages
     + kbdPages
