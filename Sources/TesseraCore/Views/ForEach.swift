@@ -21,7 +21,7 @@ public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     for element in data {

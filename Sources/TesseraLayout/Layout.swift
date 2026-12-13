@@ -125,7 +125,7 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(

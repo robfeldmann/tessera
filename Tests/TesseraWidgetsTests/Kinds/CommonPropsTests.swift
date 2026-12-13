@@ -511,7 +511,7 @@ struct CommonPropsTests {
     }
     // The names are the key paths as Swift prints them, which differ by platform. The
     // overlay's box sets the stack context back to none for its content.
-    let nodeProps = [EnvironmentValues.nodePropsOverrideName]
+    let nodeProps = [String(reflecting: \EnvironmentValues.nodeProps)]
     let context = String(reflecting: \EnvironmentValues.kindStackContext)
     let ruleOverrides = [context, "stackAxis"]
     #expect(overrides == ["overlay: \(nodeProps)", "rule: \(ruleOverrides)"])

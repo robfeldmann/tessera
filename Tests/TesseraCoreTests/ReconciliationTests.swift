@@ -178,7 +178,7 @@ private struct ColumnStack<Content: View>: View, _LayoutView {
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(

@@ -91,7 +91,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var contentChildren: [_ViewChild] = []
@@ -120,7 +120,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
           view: framedPane(
             child.view, configuration: configuration[index], axis: splitAxis),
           environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + ["stackAxis"]
+          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
       )
 
@@ -150,7 +150,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
           ),
           view: Divider(),
           environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + ["stackAxis"]
+          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
       )
     }
@@ -238,7 +238,7 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(

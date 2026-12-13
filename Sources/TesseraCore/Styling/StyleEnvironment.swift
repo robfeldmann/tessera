@@ -102,7 +102,7 @@ package struct _StyleModifier<Content: View>: View, _StructuralView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitChildren(
@@ -131,7 +131,7 @@ extension _StyleModifier: _EquatableEnvironmentModifier {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     reusing resolvedEnvironment: EnvironmentValues?,
     _ visit: (_ViewChild) -> Void
   ) {
@@ -149,7 +149,7 @@ extension _StyleModifier: _EquatableEnvironmentModifier {
         view: content,
         environment: childEnvironment,
         environmentOverrides: environmentOverrides
-          + [String(reflecting: environmentOverrideKeyPath)]
+          + [.keyPath(environmentOverrideKeyPath)]
       )
     )
   }

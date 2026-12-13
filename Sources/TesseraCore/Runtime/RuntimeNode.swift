@@ -9,7 +9,7 @@ package final class RuntimeNode {
   package var viewTypeName: String
   package var children: [RuntimeNode] = []
   package var environment: EnvironmentValues
-  package var environmentOverrides: [String]
+  package var environmentOverrides: [EnvironmentOverride]
   package var leafStorage: (any _LeafStorage)?
   package var proposal: ProposedSize?
   package var measuredSize: TerminalSize?
@@ -29,7 +29,7 @@ package final class RuntimeNode {
     parent: RuntimeNode?,
     view: Content,
     environment: EnvironmentValues,
-    environmentOverrides: [String]
+    environmentOverrides: [EnvironmentOverride]
   ) {
     self.identity = identity
     self.slot = slot

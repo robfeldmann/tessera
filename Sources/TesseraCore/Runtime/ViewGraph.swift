@@ -42,6 +42,9 @@ public final class ViewGraph {
   private var size: TerminalSize
   private var layoutMeasurements: [_LayoutMeasurementKey: TerminalSize] = [:]
   private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
+  /// The printed name of each key path an environment override has named, kept because
+  /// printing a key path symbolicates its accessors.
+  private var environmentOverrideNames: [AnyKeyPath: String] = [:]
   /// How many nodes the latest layout pass counted the subviews of, each at most once.
   package private(set) var subviewSpreadVisits = 0
   /// Whether a resize has changed the size since the last render pass drew it, so the update
@@ -279,7 +282,7 @@ extension ViewGraph {
     slot: _ViewSlot?,
     parent: RuntimeNode?,
     environment: EnvironmentValues,
-    environmentOverrides: [String]
+    environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let node = RuntimeNode(
       identity: identity,
@@ -340,7 +343,7 @@ extension ViewGraph {
     node: RuntimeNode,
     view: Content,
     environment: EnvironmentValues,
-    environmentOverrides: [String]
+    environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
@@ -479,7 +482,7 @@ extension ViewGraph {
     for index in children.indices {
       children[index].environment.nodeProps = nil
       children[index].environmentOverrides.removeAll {
-        $0 == EnvironmentValues.nodePropsOverrideName
+        $0 == EnvironmentValues.nodePropsOverride
       }
     }
   }
@@ -1091,7 +1094,7 @@ extension ViewGraph {
       measuredSize: node.measuredSize,
       frame: node.frame,
       clip: node.clip,
-      environmentOverrides: node.environmentOverrides,
+      environmentOverrides: node.environmentOverrides.map(name),
       handlerKinds: node.handlerKinds,
       requestedTerminalRequirements: node.terminalRequirements,
       needsLayout: node.needsLayout,
@@ -1102,6 +1105,20 @@ extension ViewGraph {
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)
+    }
+  }
+
+  private func name(_ override: EnvironmentOverride) -> String {
+    switch override {
+    case .named(let name):
+      return name
+    case .keyPath(let keyPath):
+      if let name = environmentOverrideNames[keyPath] {
+        return name
+      }
+      let name = String(reflecting: keyPath)
+      environmentOverrideNames[keyPath] = name
+      return name
     }
   }
 
@@ -1129,7 +1146,8 @@ extension ViewGraph {
       "\(indent)\(node.identity) \(node.viewTypeName) proposal=\(proposal) "
         + "measured=\(measured) frame=\(Self.describe(node.frame)) "
         + "clip=\(Self.describe(node.clip)) dirty=[layout:\(node.needsLayout),render:\(node.needsRender)] "
-        + "environment=\(node.environmentOverrides) handlers=\(node.handlerKinds) "
+        + "environment=\(node.environmentOverrides.map(name)) "
+        + "handlers=\(node.handlerKinds) "
         + "requirements=\(node.terminalRequirements)"
     )
     for child in node.children {

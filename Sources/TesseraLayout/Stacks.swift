@@ -347,7 +347,7 @@ public struct HStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
@@ -355,7 +355,7 @@ public struct HStack<Content: View>: View, _LayoutView {
     _visitLayoutChildren(
       content,
       in: environment,
-      environmentOverrides: environmentOverrides + ["stackAxis"],
+      environmentOverrides: environmentOverrides + [.named("stackAxis")],
       visit
     )
   }
@@ -413,7 +413,7 @@ public struct VStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
@@ -421,7 +421,7 @@ public struct VStack<Content: View>: View, _LayoutView {
     _visitLayoutChildren(
       content,
       in: environment,
-      environmentOverrides: environmentOverrides + ["stackAxis"],
+      environmentOverrides: environmentOverrides + [.named("stackAxis")],
       visit
     )
   }
@@ -502,7 +502,7 @@ package struct _Stacked<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(
@@ -547,7 +547,7 @@ public struct ZStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(

@@ -17,11 +17,11 @@ package enum _NodePropsKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// The name a modifier that sets node props records among the environment overrides of
-  /// the views below it.
-  package static let nodePropsOverrideName = String(
-    reflecting: \EnvironmentValues.nodeProps
-  )
+  /// The override a modifier that sets node props records among the environment overrides
+  /// of the views below it.
+  package static var nodePropsOverride: EnvironmentOverride {
+    .keyPath(\Self.nodeProps)
+  }
 
   /// The props the modifiers above the view gave the node the walk makes of it, or `nil`
   /// when none did.

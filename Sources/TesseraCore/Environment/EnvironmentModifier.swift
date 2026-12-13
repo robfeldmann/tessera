@@ -13,7 +13,7 @@ package protocol _EquatableEnvironmentModifier: _StructuralView {
   /// Visits the descendant using `resolvedEnvironment` when it is still valid.
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     reusing resolvedEnvironment: EnvironmentValues?,
     _ visit: (_ViewChild) -> Void
   )
@@ -26,7 +26,6 @@ package struct _EnvironmentModifier<Content: View, Value>: View, _StructuralView
   package let content: Content
   package let keyPath: WritableKeyPath<EnvironmentValues, Value>
   package let value: Value
-  package let environmentOverrideName: String
 
   package init(
     content: Content,
@@ -36,19 +35,18 @@ package struct _EnvironmentModifier<Content: View, Value>: View, _StructuralView
     self.content = content
     self.keyPath = keyPath
     self.value = value
-    environmentOverrideName = String(reflecting: keyPath)
   }
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var resolvedEnvironment = environment
     resolvedEnvironment[keyPath: keyPath] = value
 
     var resolvedOverrides = environmentOverrides
-    resolvedOverrides.append(environmentOverrideName)
+    resolvedOverrides.append(.keyPath(keyPath))
 
     visit(
       _ViewChild(
@@ -82,7 +80,7 @@ extension _EnvironmentModifier: _EquatableEnvironmentModifier where Value: Equat
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     reusing resolvedEnvironment: EnvironmentValues?,
     _ visit: (_ViewChild) -> Void
   ) {
@@ -96,7 +94,7 @@ extension _EnvironmentModifier: _EquatableEnvironmentModifier where Value: Equat
     }
 
     var resolvedOverrides = environmentOverrides
-    resolvedOverrides.append(environmentOverrideName)
+    resolvedOverrides.append(.keyPath(keyPath))
 
     visit(
       _ViewChild(

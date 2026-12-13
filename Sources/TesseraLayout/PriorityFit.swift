@@ -229,7 +229,7 @@ package struct PriorityRow<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
@@ -237,7 +237,7 @@ package struct PriorityRow<Content: View>: View, _LayoutView {
     _visitLayoutChildren(
       content,
       in: environment,
-      environmentOverrides: environmentOverrides + ["stackAxis"],
+      environmentOverrides: environmentOverrides + [.named("stackAxis")],
       visit
     )
   }

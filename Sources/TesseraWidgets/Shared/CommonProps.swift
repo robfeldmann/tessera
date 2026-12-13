@@ -256,7 +256,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitChildren(
@@ -269,7 +269,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     reusing resolvedEnvironment: EnvironmentValues?,
     _ visit: (_ViewChild) -> Void
   ) {
@@ -300,7 +300,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
         view: content,
         environment: childEnvironment,
         environmentOverrides: environmentOverrides
-          + [EnvironmentValues.nodePropsOverrideName]
+          + [EnvironmentValues.nodePropsOverride]
       )
     )
   }
@@ -562,7 +562,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(
@@ -700,7 +700,7 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(

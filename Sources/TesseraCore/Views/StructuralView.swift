@@ -44,13 +44,13 @@ package struct _ViewChild {
   package let slot: _ViewSlot
   package let view: any View
   package var environment: EnvironmentValues
-  package var environmentOverrides: [String]
+  package var environmentOverrides: [EnvironmentOverride]
 
   package init<Content: View>(
     slot: _ViewSlot,
     view: Content,
     environment: EnvironmentValues,
-    environmentOverrides: [String]
+    environmentOverrides: [EnvironmentOverride]
   ) {
     self.slot = slot
     self.view = view
@@ -65,7 +65,7 @@ package protocol _StructuralView: View {
   /// Visits each direct child synchronously with its stable slot and resolved environment.
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   )
 }
@@ -77,7 +77,7 @@ package protocol _ViewList: _StructuralView {}
 package func _visitLayoutChildren<Content: View>(
   _ content: Content,
   in environment: EnvironmentValues,
-  environmentOverrides: [String],
+  environmentOverrides: [EnvironmentOverride],
   _ visit: (_ViewChild) -> Void
 ) {
   if let list = content as? any _ViewList {
