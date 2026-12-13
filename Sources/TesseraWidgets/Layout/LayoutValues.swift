@@ -149,15 +149,6 @@ extension Spacing {
     }
   }
 
-  /// The rows this named space leaves between a column's children under `looks`: the
-  /// table above, with `xs` one row when the look rounds it up.
-  func columnGapRows(given looks: KindLooks) -> Int {
-    guard self == .xs, looks.colXs == .oneRow else {
-      return cells(along: .vertical)
-    }
-    return 1
-  }
-
   /// The rows a spacer of this size takes under `looks`: the table above, or one row for
   /// `sm`, two for `md` and three for `lg` when the look tells the sizes apart.
   func spacerRows(given looks: KindLooks) -> Int {

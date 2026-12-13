@@ -29,8 +29,6 @@ extension KindLook {
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// What a selected card is drawn with.
   public var cardSelected: CardSelected = .drawn
-  /// How many rows the `xs` size of a column gap takes.
-  public var colXs: ColXs = .drawn
   /// Whether a key's ASCII word is short or spelled out.
   public var kbdAsciiWords: KbdAsciiWords = .drawn
   /// Whether the sizes of a meter's bar differ in glyph and height or share one row.
@@ -67,12 +65,6 @@ extension KindLook {
 @_spi(Looks) public enum CardSelected: KindLook {
   case accentRing
   case focusRingOnly
-}
-
-/// The `xs` size of a column gap: no rows, or one row.
-@_spi(Looks) public enum ColXs: KindLook {
-  case zeroRows
-  case oneRow
 }
 
 /// The ASCII spelling of a key: short words (`bksp`, `pgup`), or spelled out (`backspace`,

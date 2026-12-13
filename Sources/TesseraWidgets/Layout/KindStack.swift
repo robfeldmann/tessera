@@ -112,7 +112,7 @@ package struct KindStack<Content: View>: View {
   private func stack(given environment: EnvironmentValues) -> some View {
     _LineLayout(
       axis: axis,
-      gap: gap(given: environment),
+      gap: gap(along: axis),
       lineGap: wraps && axis == .horizontal ? gap(along: crossAxis) : nil,
       alignment: crossAlignment,
       stretches: alignment == .stretch,
@@ -159,14 +159,6 @@ package struct KindStack<Content: View>: View {
 
   private func gap(along axis: Axis) -> Int {
     (spacing ?? Spacing.none).cells(along: axis)
-  }
-
-  /// The gap between the children along the stack's axis.
-  private func gap(given environment: EnvironmentValues) -> Int {
-    guard axis == .vertical else {
-      return gap(along: axis)
-    }
-    return (spacing ?? Spacing.none).columnGapRows(given: environment.kindLooks)
   }
 }
 
