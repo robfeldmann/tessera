@@ -67,7 +67,8 @@ extension TextSpan {
       resolved.apply(token.name, content: content)
     }
     self.init(
-      resolved.hidden ? "" : content, look: resolved.look, form: resolved.form,
+      resolved.hidden ? "" : content, look: resolved.look.isPlain ? nil : resolved.look,
+      form: resolved.form,
       style: resolved.style)
   }
 }
@@ -91,8 +92,12 @@ private struct SpanTokenStyle {
     "toolTitle": "strong",
   ]
 
-  var look: SpanLook?
+  var look: SpanLook {
+    SpanLook(role: role, fill: fill)
+  }
   var form: SpanForm?
+  private var role: StyleRole?
+  private var fill: SpanLook.Fill?
   var style = Style()
   var hidden = false
   private var rank = Rank.none
@@ -109,21 +114,24 @@ private struct SpanTokenStyle {
     case "link":
       set(.role(.accent), .quiet)
       style.underlineStyle = .single
-    case "mark": set(.faint(.accent), .none)
+    case "mark": fill = .faint(.accent)
     case "typo": style.underlineStyle = .single
     case "success", "ins": set(.role(.success), .tone)
     case "warning": set(.role(.warning), .tone)
     case "error": set(.role(.error), .tone)
     case "info": set(.role(.info), .tone)
     case "pending": set(.role(.pending), .tone)
-    case "code": set(.on(.warning, fill: .surface), .quiet)
+    case "code":
+      set(.role(.warning), .quiet)
+      fill = .surface
     case "num": set(.role(.syntaxConstant), .base)
     case "del":
       set(.role(.error), .tone)
       style.attributes.insert(.strikethrough)
     case "path": form = .path
     case "key":
-      set(.on(.primary, fill: .surface), .quiet)
+      set(.role(.primary), .quiet)
+      fill = .surface
       form = .keycap
     case "icon": form = .icon
     case "hide": hidden = true
@@ -138,7 +146,7 @@ private struct SpanTokenStyle {
     guard newRank.rawValue >= rank.rawValue else {
       return
     }
-    look = new
+    role = new.role
     rank = newRank
   }
 }

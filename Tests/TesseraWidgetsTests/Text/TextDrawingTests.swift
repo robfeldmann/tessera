@@ -142,6 +142,26 @@ struct `Text drawing` {
   }
 
   @Test
+  func
+    `a wrapped and clamped text holding line breaks draws each line inside its bounds`()
+    async throws
+  {
+    let two = Text("first line too long for the row\nsecond line").lineLimit(3)
+    assertInlineSnapshot(of: drawnText(two, columns: 16, rows: 4), as: .lines) {
+      """
+      first line too
+      long for the row
+      second line
+
+      """
+    }
+    for columns in [8, 16, 40] {
+      let found = try await violations(of: { two }, columns: columns, rows: 4)
+      #expect(errors(in: found).isEmpty, "at \(columns) columns: \(found.map(\.text))")
+    }
+  }
+
+  @Test
   func `the prose measure caps a wide text at 80 cells`() {
     let wide = Text(String(repeating: "word ", count: 40)).measure(.prose)
     let rows = drawnText(wide, columns: 120, rows: 4).split(separator: "\n")

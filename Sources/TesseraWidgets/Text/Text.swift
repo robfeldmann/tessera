@@ -93,9 +93,8 @@ import TesseraCore
     setting(\.cite, look)
   }
 
-  /// This text with the numbered list of the sources its spans cite drawn under it, or
-  /// not. It is drawn by default for the note look and not otherwise, and never while the
-  /// text is cut or limited to lines.
+  /// This text asking for the numbered list of the sources its spans cite under it, or not.
+  /// A span carries no citation, so the text draws no list either way.
   public func sources(_ show: Bool = true) -> Self {
     setting(\.showsSources, show)
   }

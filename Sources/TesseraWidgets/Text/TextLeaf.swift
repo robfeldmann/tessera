@@ -19,6 +19,9 @@ struct TextLeaf: LeafView {
   /// The cells of a `measure: prose` line.
   private static let proseWidth = 80
 
+  /// The ids the key table names, which spell as their glyph or word in a keycap.
+  private static let namedKeys = Set(KeyGlyph.ids)
+
   var spans: [TextSpan]
   var wrap: TextWrap?
   var truncation: Truncation?
@@ -39,101 +42,6 @@ struct TextLeaf: LeafView {
 
   private static func width(of text: String) -> Int {
     text.reduce(0) { $0 + max(Cell(character: $1).width, 0) }
-  }
-
-  /// `spans` cut after the last whole word that fits in `limit` rows of `width` cells, with a
-  /// line break after it and the rest of the text behind it, so that a tail cut ends the last
-  /// row after its last whole word and not in the middle of the next one.
-  ///
-  /// The spans stay as they are when everything fits, when no whole word fits, and when the
-  /// word that follows is wider than a row, which breaks by character and fills the row.
-  private static func endingAtWord(
-    _ spans: [TextSpan], within limit: Int, rowsOf width: Int
-  ) -> [TextSpan] {
-    guard width > 0, rows(of: spans, in: width) > limit else {
-      return spans
-    }
-    let characters = spans.flatMap(\.content)
-    func isBreak(_ character: Character) -> Bool {
-      character == " " || character.isNewline
-    }
-    // The offsets just after a word, in order, where text follows the spaces after them.
-    var boundaries: [Int] = []
-    var textAhead = false
-    for offset in characters.indices.reversed() {
-      if !isBreak(characters[offset]) {
-        textAhead = true
-      } else if textAhead, offset > 0, !isBreak(characters[offset - 1]) {
-        boundaries.append(offset)
-      }
-    }
-    boundaries.reverse()
-    var low = 0
-    var high = boundaries.count
-    while low < high {
-      let middle = (low + high) / 2
-      if rows(of: slice(spans, 0..<boundaries[middle]), in: width) <= limit {
-        low = middle + 1
-      } else {
-        high = middle
-      }
-    }
-    guard low > 0 else {
-      return spans
-    }
-    let cut = boundaries[low - 1]
-    var next = cut
-    while isBreak(characters[next]) {
-      next += 1
-    }
-    var end = next
-    while end < characters.count, !isBreak(characters[end]) {
-      end += 1
-    }
-    guard
-      characters[next..<end].reduce(0, { $0 + max(Cell(character: $1).width, 0) })
-        <= width
-    else {
-      return spans
-    }
-    var lineBreak = slice(spans, (cut - 1)..<cut)[0]
-    lineBreak.content = "\n"
-    return slice(spans, 0..<cut) + [lineBreak] + slice(spans, next..<characters.count)
-  }
-
-  /// The rows `spans` take in `width` cells without a row limit.
-  private static func rows(of spans: [TextSpan], in width: Int) -> Int {
-    var state: Void = ()
-    return Self.core(spans).sizeThatFits(
-      ProposedSize(width: width, height: nil), state: &state,
-      environment: EnvironmentValues()
-    ).rows
-  }
-
-  /// The part of `spans` between the character offsets in `range`, each span cut to it.
-  private static func slice(_ spans: [TextSpan], _ range: Range<Int>) -> [TextSpan] {
-    var result: [TextSpan] = []
-    var start = 0
-    for span in spans {
-      let count = span.content.count
-      let lower = max(range.lowerBound, start)
-      let upper = min(range.upperBound, start + count)
-      if lower < upper {
-        var piece = span
-        piece.content = String(
-          span.content.dropFirst(lower - start).prefix(upper - lower))
-        result.append(piece)
-      }
-      start += count
-    }
-    return result
-  }
-
-  /// The core text of `spans`, with its cut mark standing against the words it joins.
-  private static func core(_ spans: [TextSpan]) -> TesseraCore.Text {
-    var text = TesseraCore.Text(spans)
-    text.dropsSpacesBesideMark = true
-    return text
   }
 
   /// `spans` with a line break wherever a row of `width` cells fills: breaking anywhere, a
@@ -175,6 +83,57 @@ struct TextLeaf: LeafView {
       }
     }
     return result
+  }
+
+  // MARK: Glyphs
+
+  /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by the
+  /// key table, any other text as written. In ASCII a chord with a named key keeps its `+`.
+  private static func chord(_ content: String, in charset: Charset) -> String {
+    guard !content.contains(" ") else {
+      return content
+    }
+    let parts = content.split(separator: "+", omittingEmptySubsequences: false)
+      .map(String.init)
+    let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
+    let separator = charset == .ascii && isNamed ? "+" : ""
+    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
+  }
+
+  /// The icon an icon span of `content` draws in `charset`, without the gap after it: the
+  /// glyph of the icon its codepoint names, and a codepoint no icon names as written under a
+  /// Nerd Font and as nothing in any other charset.
+  private static func icon(_ content: String, in charset: Charset) -> String {
+    guard let scalar = content.unicodeScalars.first else {
+      return ""
+    }
+    guard let name = IconName(nerdFont: scalar) else {
+      return charset == .nerdFont ? content : ""
+    }
+    let glyph = name.glyph(in: charset)
+    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+  }
+
+  /// `text` without its private-use characters outside a Nerd Font, where they draw nothing.
+  private static func withoutPrivateUse(_ text: String, in charset: Charset) -> String {
+    guard charset != .nerdFont,
+      text.unicodeScalars.contains(where: { (0xE000...0xF8FF).contains($0.value) })
+    else {
+      return text
+    }
+    var scalars = String.UnicodeScalarView()
+    scalars.append(
+      contentsOf: text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })
+    return String(scalars)
+  }
+
+  /// The core text of `spans`, cut as a kind that shows words cuts: ending a clamped text
+  /// after its last whole word, with the mark against the words it joins and in the style of
+  /// the span it falls in. A text that breaks anywhere is cut anywhere too.
+  private func core(_ spans: [TextSpan]) -> TesseraCore.Text {
+    var text = TesseraCore.Text(spans)
+    text.cutsAtWords = wrap != .char
+    return text
   }
 
   func sizeThatFits(
@@ -286,7 +245,7 @@ struct TextLeaf: LeafView {
       }
       return lines.map { line in
         Block(
-          text: Self.core(directories(of: line, within: width, environment)), limit: 1)
+          text: core(directories(of: line, within: width, environment)), limit: 1)
       }
     }
     var broken = drawn
@@ -296,10 +255,7 @@ struct TextLeaf: LeafView {
     if limit == 1 {
       broken = directories(of: broken, within: width, environment)
     }
-    if let limit, let width, wrap != .char, environment.truncationMode == .tail {
-      broken = Self.endingAtWord(broken, within: limit, rowsOf: width)
-    }
-    return [Block(text: Self.core(broken), limit: limit)]
+    return [Block(text: core(broken), limit: limit)]
   }
 
   /// The spans split into one run of spans for each source line.
@@ -329,16 +285,15 @@ struct TextLeaf: LeafView {
       switch span.form {
       case .keycap:
         var cap = span
-        cap.content = " " + SpanGlyphs.keycap(span.content, in: environment.charset) + " "
+        cap.content = " " + Self.chord(span.content, in: environment.charset) + " "
         drawn.append(cap)
       case .icon:
         var icon = span
         icon.form = nil
-        let glyph = SpanGlyphs.icon(span.content, in: environment.charset)
-        icon.content = glyph ?? ""
+        icon.content = Self.icon(span.content, in: environment.charset)
         drawn.append(icon)
         let next = spans.indices.contains(index + 1) ? spans[index + 1].content : ""
-        if glyph != nil, !next.hasPrefix(" ") {
+        if !icon.content.isEmpty, !next.hasPrefix(" ") {
           drawn.append(TextSpan(" ", style: span.style))
         }
       case .path:
@@ -361,7 +316,7 @@ struct TextLeaf: LeafView {
         }
       case nil:
         var plain = span
-        plain.content = SpanGlyphs.withoutPrivateUse(span.content)
+        plain.content = Self.withoutPrivateUse(span.content, in: environment.charset)
         drawn.append(plain)
       }
     }
@@ -392,83 +347,5 @@ struct TextLeaf: LeafView {
       }
     }
     return result
-  }
-}
-
-/// The glyphs a span's form draws: the key glyphs of a keycap and the icons of an icon span.
-///
-/// Stand-in for the shared glyph tables: the key glyph table of the kbd page and the icon
-/// catalog, which the shared tables hold once they exist.
-private enum SpanGlyphs {
-  /// The key ids of the kbd page's table, each with its glyph and its ASCII word.
-  private static let keys: [String: (glyph: String, ascii: String)] = [
-    "ctrl": ("⌃", "ctrl"), "control": ("⌃", "ctrl"),
-    "alt": ("⌥", "alt"), "option": ("⌥", "alt"), "opt": ("⌥", "alt"),
-    "shift": ("⇧", "shift"),
-    "cmd": ("⌘", "cmd"), "command": ("⌘", "cmd"), "meta": ("⌘", "cmd"),
-    "super": ("⌘", "cmd"), "win": ("⌘", "cmd"),
-    "up": ("↑", "^"), "down": ("↓", "v"), "left": ("←", "<"), "right": ("→", ">"),
-    "pageup": ("⇞", "pgup"), "pagedown": ("⇟", "pgdn"),
-    "home": ("↖", "home"), "end": ("↘", "end"),
-    "enter": ("⏎", "enter"), "return": ("⏎", "enter"),
-    "esc": ("esc", "esc"), "escape": ("esc", "esc"),
-    "tab": ("⇥", "tab"),
-    "backspace": ("⌫", "bksp"),
-    "delete": ("⌦", "del"), "del": ("⌦", "del"),
-    "space": ("space", "space"),
-  ]
-
-  /// The icons a span draws by codepoint: the Unicode glyph and the ASCII glyph of the
-  /// catalog name the codepoint belongs to, `nil` where the catalog draws none.
-  private static let icons: [Unicode.Scalar: (unicode: String?, ascii: String)] = [
-    "\u{F00C}": ("✔", "[ok]"),
-    "\u{F07B}": (nil, "[D]"),
-  ]
-
-  /// The keycap text of `content`: a `+`-joined id with no spaces spelled by its keys'
-  /// glyphs, any other text as written.
-  static func keycap(_ content: String, in charset: Charset) -> String {
-    guard !content.contains(" ") else {
-      return content
-    }
-    let parts = content.split(separator: "+", omittingEmptySubsequences: false)
-      .map { part -> (text: String, isWord: Bool) in
-        let id = part.lowercased()
-        if let key = keys[id] {
-          return (charset == .ascii ? key.ascii : key.glyph, true)
-        }
-        if part.count == 1 || (id.first == "f" && Int(id.dropFirst()) != nil) {
-          return (part.uppercased(), false)
-        }
-        return (String(part), false)
-      }
-    if charset == .ascii, parts.contains(where: \.isWord) {
-      return parts.map(\.text).joined(separator: "+")
-    }
-    return parts.map(\.text).joined()
-  }
-
-  /// The glyph an icon span of `content` draws in `charset`, `nil` for a codepoint no
-  /// catalog name lists, drawn as nothing outside the Nerd Font charset.
-  static func icon(_ content: String, in charset: Charset) -> String? {
-    guard let scalar = content.unicodeScalars.first, let icon = icons[scalar] else {
-      return nil
-    }
-    return charset == .ascii ? icon.ascii : icon.unicode
-  }
-
-  /// `text` without its private-use characters, which draw nothing outside the Nerd Font
-  /// charset.
-  static func withoutPrivateUse(_ text: String) -> String {
-    guard text.unicodeScalars.contains(where: isPrivateUse) else {
-      return text
-    }
-    var scalars = String.UnicodeScalarView()
-    scalars.append(contentsOf: text.unicodeScalars.filter { !isPrivateUse($0) })
-    return String(scalars)
-  }
-
-  private static func isPrivateUse(_ scalar: Unicode.Scalar) -> Bool {
-    (0xE000...0xF8FF).contains(scalar.value)
   }
 }

@@ -50,12 +50,21 @@ struct SpanTokenTests {
 
   @Test
   func `code and mark draw on a fill and key and icon are forms`() {
-    #expect(span(.code).look == .on(.warning, fill: .surface))
-    #expect(span(.mark).look == .faint(.accent))
-    #expect(span(.key).look == .on(.primary, fill: .surface))
+    #expect(span(.code).look == SpanLook(role: .warning, fill: .surface))
+    #expect(span(.mark).look == SpanLook(fill: .faint(.accent)))
+    #expect(span(.key).look == SpanLook(role: .primary, fill: .surface))
     #expect(span(.key).form == .keycap)
     #expect(span(.icon, .success).form == .icon)
     #expect(span(.icon, .success).look == .role(.success))
+  }
+
+  @Test
+  func `a fill stays beside the colour another token sets`() {
+    #expect(span(.strong, .mark).look == SpanLook(role: .primary, fill: .faint(.accent)))
+    #expect(span(.mark, .error).look == SpanLook(role: .error, fill: .faint(.accent)))
+    #expect(span(.error, .code).look == SpanLook(role: .error, fill: .surface))
+    #expect(span(.key, .error).look == SpanLook(role: .error, fill: .surface))
+    #expect(span(.key, .error).form == .keycap)
   }
 
   @Test
