@@ -226,26 +226,61 @@ extension Lowering {
   }
 
   package static func isPlain(_ span: TextSpan?) -> Bool {
-    span.map { $0.style == Style() } ?? true
+    span.map { tokens(of: $0).isEmpty } ?? true
   }
 
-  /// A styled span as TSP's run: its text (`t`) and its style tokens (`s`), from the
-  /// span's bold, italic, dim and struck-through attributes. Colors and underlines have
-  /// no token.
+  /// A styled span as TSP's run: its text (`t`) and its style tokens (`s`). The tokens are
+  /// read back from what the span draws: the bold, italic, dim and struck-through
+  /// attributes, the role it draws in (`muted` and `dim` both as `dim`, a tone as its own
+  /// name), its fill (`mark`, `code`), and its form (`key`, `path`, `icon`). Colours and
+  /// underlines have no token.
   package static func json(_ span: TextSpan) -> JSONValue {
-    let attributes = span.style.attributes
-    let tokens = [
-      (TextAttributes.bold, "strong"), (.italic, "em"), (.dim, "dim"),
-      (.strikethrough, "del"),
-    ]
-    .filter { attributes.contains($0.0) }
-    .map(\.1)
+    let tokens = tokens(of: span)
     guard !tokens.isEmpty else {
       return .string(span.content)
     }
     return .object([
       "s": .string(tokens.joined(separator: " ")), "t": .string(span.content),
     ])
+  }
+
+  /// The style tokens `span` lowers to, in the order the wire lists them, each once.
+  private static func tokens(of span: TextSpan) -> [String] {
+    let attributes = span.style.attributes
+    var tokens: Set<String> = []
+    for (attribute, token) in [
+      (TextAttributes.bold, "strong"), (.italic, "em"), (.dim, "dim"),
+      (.strikethrough, "del"),
+    ] where attributes.contains(attribute) {
+      tokens.insert(token)
+    }
+    if let role = span.look?.role {
+      switch role {
+      case .secondary, .disabled: tokens.insert("dim")
+      case .accent: tokens.insert(span.style.underlineStyle == .none ? "accent" : "link")
+      case .success: tokens.insert("success")
+      case .warning: tokens.insert(span.look?.fill == .surface ? "code" : "warning")
+      case .info: tokens.insert("info")
+      case .pending: tokens.insert("pending")
+      case .syntaxConstant: tokens.insert("num")
+      case .error: tokens.insert(attributes.contains(.strikethrough) ? "del" : "error")
+      default: break
+      }
+    }
+    if case .faint(.accent)? = span.look?.fill {
+      tokens.insert("mark")
+    }
+    switch span.form {
+    case .keycap: tokens.insert("key")
+    case .path: tokens.insert("path")
+    case .icon: tokens.insert("icon")
+    case nil: break
+    }
+    return [
+      "strong", "em", "dim", "del", "accent", "link", "success", "warning", "error",
+      "info", "pending", "num", "code", "mark", "key", "path", "icon",
+    ]
+    .filter(tokens.contains)
   }
 }
 
