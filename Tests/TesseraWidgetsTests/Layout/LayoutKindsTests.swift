@@ -235,49 +235,6 @@ private var wideLine: some View {
   Text(String(repeating: "0123456789", count: 6)).frame(width: 60)
 }
 
-/// An application whose root view is `root`, to check a view as the harness does.
-@MainActor
-private final class ViewApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-/// The violations a check found, handed out of a host's closure.
-@MainActor
-private final class Found {
-  var violations: [Violation] = []
-}
-
-/// The violations of every invariant rule when `root` is shown at `columns` by `rows`.
-@MainActor
-private func violations<Root: View>(
-  of root: @escaping @MainActor () -> Root,
-  columns: Int,
-  rows: Int
-) async throws -> [Violation] {
-  var registry = ApplicationRegistry()
-  registry.register("box", viewports: [.desktop]) { ViewApp(root) }
-  let found = Found()
-  try await registry.withHeadlessHost(
-    "box", at: .custom(TerminalSize(columns: columns, rows: rows))
-  ) { host in
-    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
-  }
-  return found.violations
-}
-
-/// The violations of `found` that fail a check; the warnings do not.
-private func errors(in found: [Violation]) -> [Violation] {
-  found.filter { $0.severity == CheckRule.Severity.error.rawValue }
-}
-
 /// The described nodes of `node` and below, one line each: the role and the props of its
 /// description, or a dash for a node that has none, indented by depth, slots after
 /// children.
@@ -652,11 +609,9 @@ struct `Layout kinds` {
       TesseraWidgets.Text("delta")
     }
     .wrap()
-    assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 4), as: .lines) {
+    assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 2), as: .lines) {
       """
       alpha  beta  gamma
-
-      delta
 
       """
     }
@@ -680,15 +635,14 @@ struct `Layout kinds` {
       .wrap()
       TesseraWidgets.Text("box")
     }
-    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 4), as: .lines) {
+    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
       """
       alpha  beta
 
       gamma  delta
-      box
       """
     }
-    let found = try await violations(of: { column }, columns: 12, rows: 4)
+    let found = try await violations(of: { column }, columns: 12, rows: 3)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 

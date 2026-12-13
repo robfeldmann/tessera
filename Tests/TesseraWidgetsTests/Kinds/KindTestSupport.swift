@@ -1,5 +1,6 @@
 import Foundation
 import TesseraCore
+import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -488,21 +489,6 @@ private func check(_ value: DescriptionValue, of prop: StatedProp, at path: Stri
   }
 }
 
-/// A view as an application that fills its screen and never quits.
-private final class PictureApp<Content: View>: Application {
-  private let content: Content
-
-  var body: some View {
-    content
-  }
-
-  init(_ content: Content) {
-    self.content = content
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
 /// What a headless terminal shows of a view: its rows of text, and the grid of styles under
 /// them in the dialect of the design pages.
 struct DrawnPicture {
@@ -547,7 +533,7 @@ func drawnPicture<Content: View>(
   registry.register(
     "picture", viewports: [.custom(TerminalSize(columns: columns, rows: rows))]
   ) {
-    PictureApp(content)
+    ViewApp { content }
   }
   let box = PictureBox()
   try await registry.entry(named: "picture").headless(
@@ -584,4 +570,72 @@ func measuredSize(_ view: some View, _ proposal: ProposedSize) -> TerminalSize {
   let probe = MeasuringProbe(proposal: proposal, measurement: measurement)
   _ = drawnText(probe { view }, columns: 40, rows: 10)
   return measurement.size
+}
+
+/// An application whose root view is `root`, to draw a view on the harness's terminal.
+@MainActor
+private final class ViewApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The screen a host's closure saw, handed out of it.
+@MainActor
+private final class Shot {
+  var screen: ScreenGrid?
+}
+
+/// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
+@MainActor
+func screen<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int,
+  profile: TerminalProfile = TerminalProfile()
+) async throws -> ScreenGrid {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let shot = Shot()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    shot.screen = host.screen
+  }
+  return try #require(shot.screen)
+}
+
+/// The violations a check found, handed out of a host's closure.
+@MainActor
+final class Found {
+  var violations: [Violation] = []
+}
+
+/// The violations of every invariant rule when `root` is shown at `columns` by `rows`.
+@MainActor
+func violations<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int
+) async throws -> [Violation] {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let found = Found()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows))
+  ) { host in
+    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
+  }
+  return found.violations
+}
+
+/// The violations of `found` that fail a check; the warnings do not.
+func errors(in found: [Violation]) -> [Violation] {
+  found.filter { $0.severity == CheckRule.Severity.error.rawValue }
 }
