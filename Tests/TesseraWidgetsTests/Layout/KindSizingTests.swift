@@ -413,4 +413,43 @@ struct `Layout kinds sizing` {
       """
     }
   }
+
+  @Test
+  func
+    `a column's child whose basis is shorter than its content keeps its content's rows`()
+  {
+    let short = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.6))
+        Text("B").basis(.fraction(0.6))
+        Text("C")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(short, columns: 20, rows: 5), as: .lines) {
+      """
+      1  A
+      2
+      3  B
+      4
+      5  C
+      """
+    }
+    let roomy = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.1))
+        Text("B")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(roomy, columns: 20, rows: 5), as: .lines) {
+      """
+      1  A
+      2  B
+      3
+      4
+      5
+      """
+    }
+  }
 }

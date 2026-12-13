@@ -12,10 +12,11 @@ import TesseraTerminalCore
 ///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room
 ///   in proportion to their `shrink` times their size, none below the size a row's child
 ///   takes when offered none and a column's takes alone; the others keep theirs, and the
-///   cells rounding leaves go to the largest fractions. A column's children keep at least their content's height, as the
-///   reference's column items are as tall as their content; only a child whose `basis`
-///   makes it taller gives rows back. The stack takes at most the length it is offered,
-///   and what still does not fit is cut at each child's edge.
+///   cells rounding leaves go to the largest fractions. A column's children keep at least
+///   their content's height, as the reference's column items are as tall as their
+///   content; only a child whose `basis` makes it taller gives rows back. The stack takes
+///   at most the length it is offered, and what still does not fit is cut at each child's
+///   edge.
 /// - A child that shows nothing when offered nothing, or the stack's length when its
 ///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
 ///   justified or not, takes no room and no gap.
@@ -482,7 +483,9 @@ private struct _LineLayout: Equatable, Layout {
       if let length = axis == .horizontal ? offered : room,
         case .fraction(let fraction) = children.flexes[index].basis
       {
-        return Int((min(max(fraction, 0), 1) * Double(length)).rounded(.down))
+        let share = Int((min(max(fraction, 0), 1) * Double(length)).rounded(.down))
+        // A column's item is as tall as its content at least.
+        return axis == .horizontal ? share : max(share, children.ideals[index])
       }
       return children.ideals[index]
     }
