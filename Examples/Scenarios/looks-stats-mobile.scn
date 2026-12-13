@@ -1,0 +1,41 @@
+# The `stats` question at 40 columns: it starts without colour, because that is the only place
+# its two versions differ, says so, and `c` cycles the drawing of both samples to ASCII, to
+# colour, and back to no colour.
+app looks-fresh
+size 40x30
+term colors=true theme=probe
+
+key ArrowRight
+expect text 0 "stats · A warning without colour"
+expect text 4 "Both drawn without colour, the only"
+expect text 5 "place they differ."
+expect text 7 "A · as drawn"
+expect text 8 "Services        │  Failure rate"
+expect text 9 "24              │  0.42%"
+expect text 16 "B · alternative"
+expect text 18 "24              │  ⚠ 0.42%"
+check
+shot no-colour
+
+key b
+expect text 16 "B · alternative  picked"
+expect cell 18,19 bold
+
+key c
+expect text 4 "Both drawn in ASCII. c shows where they"
+expect text 8 "Services        |  Failure rate"
+expect text 18 "24              |  [!] 0.42%"
+check
+shot ascii
+
+key c
+expect text 4 "Both drawn in colour. c shows where they"
+expect text 9 "24              │  0.42%"
+expect text 18 "24              │  ⚠ 0.42%"
+expect cell 18,19 fg=warning bold
+expect text 16 "B · alternative  picked"
+shot colour
+
+key c
+expect text 4 "Both drawn without colour, the only"
+key q

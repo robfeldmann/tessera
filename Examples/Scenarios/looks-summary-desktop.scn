@@ -1,0 +1,17 @@
+# The last page of `looks` at 80x24, with the first pick at the left and each pick at the
+# right edge.
+app looks-fresh
+size 80x24
+term colors=256 theme=dark
+
+key a
+key ArrowRight
+key b
+key ArrowRight
+expect text 0 "looks · Your picks"
+expect text 3 "kv · Where values start                                                        A"
+expect text 4 "stats · A warning without colour                                               B"
+expect text 21 "Page 3 of 3 · 2 of 2 picked"
+check
+shot picks
+key q

@@ -1,0 +1,56 @@
+── chars ──
+kv · Where values start
+Values line up in one column after the longest key, or each follows its own key.
+Both drawn in colour.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn  picked
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+context prod
+namespace default
+pods 9 running
+region eu-west-1
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 1 of 3 · 1 of 2 picked
+a b pick  u clear  ← → page
+c colour  ↑ ↓ scroll  q quit
+── style ──
+AAAAABBBBBBBBBBBBBBBBBB
+
+AAAAAAAAAAAAAAAAAAAAA
+
+CCCCCCCCCCCCBBBBBBBB
+DDDDDDD
+DDDDDDDDD
+DDDD
+DDDDDD
+
+BBBBBBBBBBBBBBB
+DDDDDDD
+DDDDDDDDD
+DDDD
+DDDDDD
+
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse
+D  fg=indexed(245)

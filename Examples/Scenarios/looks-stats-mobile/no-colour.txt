@@ -1,0 +1,30 @@
+stats · A warning without colour
+With colour off, a value that needs
+attention stays bold like the rest, or
+carries a mark before it.
+Both drawn without colour, the only
+place they differ.
+────────────────────────────────────────
+A · as drawn
+Services        │  Failure rate
+24              │  0.42%
+2 lagging       │  last quarter hour
+
+Response time   │  Deploys this week
+182 ms          │  7
+                │  1 reverted
+────────────────────────────────────────
+B · alternative
+Services        │  Failure rate
+24              │  ⚠ 0.42%
+2 lagging       │  last quarter hour
+
+Response time   │  Deploys this week
+182 ms          │  7
+                │  1 reverted
+
+
+────────────────────────────────────────
+Page 2 of 3 · 0 of 2 picked
+a b pick  u clear  ← → page
+c colour  ↑ ↓ scroll  q quit

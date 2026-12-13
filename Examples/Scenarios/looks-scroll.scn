@@ -1,0 +1,26 @@
+# A `looks` page taller than the screen scrolls with the arrow keys and stops at its last
+# row and at its first, with the head row and the footer staying where they are.
+app looks-fresh
+size 40x12
+term colors=256 theme=dark
+
+expect text 0 "kv · Where values start"
+expect text 1 "Values line up in one column after the"
+expect text 9 "Page 1 of 3 · 0 of 2 picked"
+shot top
+
+type "jjjjjjjjjjjjjjjjjjjjjjjj"
+expect text 0 "kv · Where values start"
+expect text 1 "region     eu-west-1"
+expect text 7 "region eu-west-1"
+expect text 9 "Page 1 of 3 · 0 of 2 picked"
+shot bottom
+
+key ArrowUp
+key ArrowUp
+shot two-up
+
+type "kkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+expect text 1 "Values line up in one column after the"
+check
+key q

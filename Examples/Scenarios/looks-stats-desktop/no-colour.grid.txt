@@ -1,0 +1,54 @@
+── chars ──
+stats · A warning without colour
+With colour off, a value that needs attention stays bold like the rest, or
+carries a mark before it.
+Both drawn without colour, the only place they differ.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  0.42%              │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  ⚠ 0.42%            │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 2 of 3 · 0 of 2 picked
+a b pick  u clear  ← → page
+c colour  ↑ ↓ scroll  q quit
+── style ──
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBB
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BBBBBBBBBBBB
+AAAAAAAA........A..AAAAAAAAAAAA.......A..AAAAAAAAAAAAA...A..AAAAAAAAAAAAAAAAA
+BB..............A..BBBBB..............A..BBBBBB..........A..B
+AAAAAAAAA.......A..AAAAAAAAAAAAAAAAA..A..................A..AAAAAAAAAA
+
+BBBBBBBBBBBBBBB
+AAAAAAAA........A..AAAAAAAAAAAA.......A..AAAAAAAAAAAAA...A..AAAAAAAAAAAAAAAAA
+BB..............A..BBBBBBB............A..BBBBBB..........A..B
+AAAAAAAAA.......A..AAAAAAAAAAAAAAAAA..A..................A..AAAAAAAAAA
+
+
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

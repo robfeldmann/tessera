@@ -1,0 +1,21 @@
+# `looks` launched on a picks file that already holds a pick for the first question and one
+# for a question no page has: the pick shows, the unknown one is not counted, and a new pick
+# on the same file is kept beside it.
+app looks-seeded
+size 40x30
+term colors=256 theme=dark
+
+expect text 0 "kv · Where values start"
+expect text 12 "B · alternative  picked"
+expect cell 12,0 bold reverse
+expect text 27 "Page 1 of 3 · 1 of 2 picked"
+check
+shot relaunched
+
+key ArrowRight
+key a
+key ArrowRight
+expect text 5 "kv · Where values start                B"
+expect text 6 "stats · A warning without colour       A"
+shot picks
+key q

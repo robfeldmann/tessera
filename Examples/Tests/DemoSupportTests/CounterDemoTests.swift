@@ -117,13 +117,13 @@ struct CounterDemoTests {
     }
   }
 
-  /// The catalogue's states, `kinds/<kind>/<state>`, and the recordings a folder names,
-  /// `replay/<recording>`, are left out: the catalogue's own tests and the folder's hold
-  /// their names.
+  /// The catalogue's states, `kinds/<kind>/<state>`, the recordings a folder names,
+  /// `replay/<recording>`, and the looks program's pages, `looks/<id>`, are left out: the
+  /// catalogue's own tests, the folder's and the page list's hold their names.
   @Test
   func `the demo registry has no duplicate names`() throws {
     let names = try Demos.registry().names().filter {
-      !$0.hasPrefix("kinds/") && !$0.hasPrefix("replay/")
+      !$0.hasPrefix("kinds/") && !$0.hasPrefix("replay/") && !$0.hasPrefix("looks/")
     }
 
     expectNoDifference(
@@ -132,7 +132,8 @@ struct CounterDemoTests {
         "counter", "counter-high", "elements", "elements/chrome", "elements/data",
         "elements/el", "elements/input", "elements/layout", "elements/lists",
         "elements/motion", "elements/text", "elements/work", "flex", "foreach",
-        "frame-padding", "stacks", "text", "text-truncation", "view-that-fits",
+        "frame-padding", "looks", "looks-fresh", "looks-seeded", "stacks", "text",
+        "text-truncation", "view-that-fits",
         "workspace", "zstack",
       ]
     )

@@ -1,0 +1,71 @@
+── chars ──
+stats · A warning without colour
+With colour off, a value that needs
+attention stays bold like the rest, or
+carries a mark before it.
+Both drawn in colour. c shows where they
+differ.
+────────────────────────────────────────
+A · as drawn
+Services        │  Failure rate
+24              │  0.42%
+2 lagging       │  last quarter hour
+
+Response time   │  Deploys this week
+182 ms          │  7
+                │  1 reverted
+────────────────────────────────────────
+B · alternative  picked
+Services        │  Failure rate
+24              │  ⚠ 0.42%
+2 lagging       │  last quarter hour
+
+Response time   │  Deploys this week
+182 ms          │  7
+                │  1 reverted
+
+
+────────────────────────────────────────
+Page 2 of 3 · 1 of 2 picked
+a b pick  u clear  ← → page
+c colour  ↑ ↓ scroll  q quit
+── style ──
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAA
+
+BBBBBBBBBBBB
+CCCCCCCC........D..CCCCCCCCCCCC
+EE..............D..FFFFF
+CCCCCCCCC.......D..CCCCCCCCCCCCCCCCC
+
+CCCCCCCCCCCCC...D..CCCCCCCCCCCCCCCCC
+EEEEEE..........D..E
+................D..CCCCCCCCCC
+
+GGGGGGGGGGGGGGGBBBBBBBB
+CCCCCCCC........D..CCCCCCCCCCCC
+EE..............D..FFFFFFF
+CCCCCCCCC.......D..CCCCCCCCCCCCCCCCC
+
+CCCCCCCCCCCCC...D..CCCCCCCCCCCCCCCCC
+EEEEEE..........D..E
+................D..CCCCCCCCCC
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  fg=secondary
+D  fg=border
+E  fg=primary bold
+F  fg=warning bold
+G  bold reverse

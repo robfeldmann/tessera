@@ -1,0 +1,38 @@
+# The first question of `looks` at 40 columns: both versions stacked and uncut, a pick that
+# shows without colour (the heading reversed and the word `picked`), a changed pick, a
+# cleared one, and a pick that stays while the page is left and come back to.
+app looks-fresh
+size 40x30
+term colors=256 theme=dark
+
+expect text 0 "kv · Where values start"
+expect text 6 "A · as drawn"
+expect text 12 "B · alternative"
+expect text 27 "Page 1 of 3 · 0 of 2 picked"
+check
+shot unpicked
+
+key b
+expect text 12 "B · alternative  picked"
+expect cell 12,0 bold reverse
+expect text 27 "Page 1 of 3 · 1 of 2 picked"
+shot picked-b
+
+key a
+expect text 6 "A · as drawn  picked"
+expect text 12 "B · alternative"
+expect cell 6,0 bold reverse
+
+key u
+expect text 6 "A · as drawn"
+expect text 12 "B · alternative"
+expect text 27 "Page 1 of 3 · 0 of 2 picked"
+
+key b
+key ArrowRight
+expect text 0 "stats · A warning without colour"
+key ArrowLeft
+expect text 12 "B · alternative  picked"
+check
+
+key q
