@@ -175,7 +175,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -377,7 +377,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -551,7 +551,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -608,7 +608,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -646,7 +646,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -687,7 +687,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -779,7 +779,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -836,7 +836,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -874,7 +874,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -915,7 +915,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -986,7 +986,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1043,7 +1043,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1081,7 +1081,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1122,7 +1122,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1254,7 +1254,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1311,7 +1311,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1349,7 +1349,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1390,7 +1390,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1481,7 +1481,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1538,7 +1538,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1576,7 +1576,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1617,7 +1617,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1733,7 +1733,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1790,7 +1790,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1828,7 +1828,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1869,7 +1869,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1966,7 +1966,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -2023,7 +2023,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2061,7 +2061,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2102,7 +2102,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -2258,7 +2258,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -2315,7 +2315,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2353,7 +2353,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2394,7 +2394,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -2495,7 +2495,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -2552,7 +2552,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2590,7 +2590,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2631,7 +2631,7 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",

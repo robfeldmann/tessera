@@ -614,7 +614,7 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -982,7 +982,7 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -1112,7 +1112,7 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -1151,7 +1151,7 @@ struct ScenarioPlayerTests {
             )
           ),
           [1]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 1,
             event: TraceEvent(
               type: "key",
@@ -1234,7 +1234,7 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -1273,7 +1273,7 @@ struct ScenarioPlayerTests {
             )
           ),
           [1]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 1,
             event: TraceEvent(
               type: "key",
@@ -1306,7 +1306,7 @@ struct ScenarioPlayerTests {
             )
           ),
           [2]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 2,
             event: TraceEvent(
               type: "key",
@@ -1339,7 +1339,7 @@ struct ScenarioPlayerTests {
             )
           ),
           [3]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 3,
             event: TraceEvent(
               type: "key",
@@ -1410,7 +1410,7 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",

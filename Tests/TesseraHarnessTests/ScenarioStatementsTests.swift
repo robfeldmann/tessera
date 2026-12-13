@@ -384,7 +384,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -466,7 +466,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",

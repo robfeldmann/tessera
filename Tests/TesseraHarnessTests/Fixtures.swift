@@ -185,6 +185,44 @@ final class StillApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app that keeps the rows its layout was last offered and shows them when `p` is
+/// pressed, the way a page works out a page-down from the layout before it.
+final class PageProbeApp: Application {
+  /// What the layout measured, written while the graph lays out.
+  final class Measured {
+    var rows = 0
+  }
+
+  private let measured = Measured()
+  private var page = 0
+
+  var body: some View {
+    RowsProbe(measured: measured) {
+      Text("page \(page)")
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("p") {
+      page = measured.rows
+    }
+  }
+}
+
+/// A layout that fills what it is offered and records the rows it is placed in.
+private struct RowsProbe: Layout {
+  let measured: PageProbeApp.Measured
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    measured.rows = bounds.size.rows
+    subviews.first?.place(at: bounds.origin, proposal: proposal)
+  }
+}
+
 /// A nonisolated counter: it runs on the main actor and on a per-test actor alike.
 final class CounterApp: Application {
   private(set) var count = 0

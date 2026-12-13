@@ -189,8 +189,14 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     package var removed: [String]
   }
 
-  /// The schema version the record carries.
-  package static let currentVersion = 1
+  /// The schema version the record carries. A version 1 record has no ``queued``, so a
+  /// version 1 reader would take a step's first event for all of its events; it refuses
+  /// this version instead.
+  package static let currentVersion = 2
+
+  /// The schema versions a trace file is read in: a version 1 trace reads as one in which
+  /// no step delivered queued events.
+  package static let readableVersions = 1...currentVersion
 
   package var version: Int
 
