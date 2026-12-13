@@ -1,13 +1,21 @@
 import TesseraCore
+import TesseraLayout
 
 /// One segment of a `Status`: an icon, text and a tone, which draws as one segment on its
 /// own outside a status (`seg`).
+///
+/// A segment is one row: a blank cell, the icon and a blank cell when there is an icon, its
+/// children and a blank cell when it has any, the text, and a blank cell. The text is in
+/// `secondary`. A tone colours the icon in the tone's role and lifts the text to `primary`;
+/// a tone with no icon colours the text instead. A text run with a look of its own keeps it.
+/// A `Status` reads the segment's side,
+/// priority and least width to fit it.
 ///
 /// Its children sit between the icon and the text.
 @_spi(Kinds) public struct Seg<Content: View>: KindView {
   package static var role: String { "seg" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -30,8 +38,13 @@ import TesseraCore
   private let content: Content
 
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {
-      Slot(content)
+    EnvironmentReader { environment in
+      row(in: environment)
+        .layoutValue(
+          key: SegFitKey.self,
+          value: SegFit(
+            side: side, priority: priority, least: environment.commonProps.minWidth)
+        )
     }
   }
 
@@ -64,6 +77,51 @@ import TesseraCore
     self.priority = priority
     self.content = content()
   }
+
+  private func row(in environment: EnvironmentValues) -> some View {
+    let roles = environment.styleRoles
+    let tone = environment.commonProps.tone
+    let glyph = icon?.glyph(in: environment.charset)
+    let hasIcon = !(glyph?.isNone ?? true)
+    let textRole: StyleRole =
+      switch (tone, hasIcon) {
+      case (nil, _): .secondary
+      case (_?, true): .primary
+      case (let tone?, false): tone.role
+      }
+    let iconRole = tone?.role ?? .secondary
+    return HStack(spacing: 0) {
+      TesseraCore.Text(" ")
+      if let glyph, hasIcon {
+        TesseraCore.Text(glyph.text).style(roles[iconRole])
+        if !glyph.endsInGap {
+          TesseraCore.Text(" ")
+        }
+      }
+      if Content.self != EmptyView.self {
+        Slot(content)
+        TesseraCore.Text(" ")
+      }
+      if let text {
+        TextLeaf(
+          spans: styled(text, in: roles, role: textRole), wrap: nil, truncation: .end,
+          lineLimit: 1, measure: nil)
+      }
+      TesseraCore.Text(" ")
+    }
+  }
+
+  /// The runs of `text` that have no look of their own in `role`.
+  private func styled(_ text: Spans, in roles: StyleRoles, role: StyleRole) -> [TextSpan]
+  {
+    text.runs.map { run in
+      var run = run
+      if run.look == nil {
+        run.style = roles[role].merging(run.style)
+      }
+      return run
+    }
+  }
 }
 
 extension Seg where Content == EmptyView {
@@ -87,4 +145,19 @@ extension Seg where Content == EmptyView {
   ) {
     self.init(icon: icon, side: side, priority: priority) {}
   }
+}
+
+/// What a segment tells the strip that holds it.
+struct SegFit: Equatable {
+  /// The group the segment sits in.
+  var side: SegSide?
+  /// The drop order: lower drops first.
+  var priority: Double?
+  /// The text width the segment truncates down to before it drops.
+  var least: Extent?
+}
+
+/// The key a segment supplies its ``SegFit`` under, nil for any other view.
+enum SegFitKey: LayoutValueKey {
+  static let defaultValue: SegFit? = nil
 }

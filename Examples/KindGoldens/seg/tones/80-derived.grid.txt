@@ -1,0 +1,18 @@
+── chars ──
+ ℹ outside a status
+────────────────────────────────────────────────────────────────────────────────
+ neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
+── style ──
+.A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..........CCCCCC..D.......EEEEEEE..F..........G........H..........AAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  fg=#ff8080
+H  fg=#ff66ff

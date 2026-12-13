@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: seg
 swift: Seg
 page: Chrome
 group: chrome
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions

@@ -1,0 +1,11 @@
+── chars ──
+The strip shows the view behind it.
+----------------------------------------
+ git: main                        [!] 2
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAA.AAAA
+── legend ──
+.  default
+A  dim

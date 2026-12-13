@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 61    |
+| fallback | 59    |
 | stand-in | 0     |
-| drawn    | 15    |
+| drawn    | 17    |
 
 ## Kinds
 
@@ -93,8 +93,8 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`slider`](kinds/slider.md)           | `Slider`       | Input  | choices              | 3         | fallback | yes       | sketch      |
 | [`switch`](kinds/switch.md)           | `Switch`       | Input  | choices              | 3         | fallback | yes       | wireframed  |
 | [`overlay`](kinds/overlay.md)         | `Overlay`      | Chrome | chrome               | 3         | fallback | yes       | sketch      |
-| [`seg`](kinds/seg.md)                 | `Seg`          | Chrome | chrome               | 1         | fallback | yes       | ready       |
-| [`status`](kinds/status.md)           | `Status`       | Chrome | chrome               | 1         | fallback | yes       | ready       |
+| [`seg`](kinds/seg.md)                 | `Seg`          | Chrome | chrome               | 1         | drawn    | yes       | implemented |
+| [`status`](kinds/status.md)           | `Status`       | Chrome | chrome               | 1         | drawn    | yes       | implemented |
 | [`toast`](kinds/toast.md)             | `Toast`        | Chrome | chrome               | 3         | fallback | yes       | sketch      |
 | [`agent`](kinds/agent.md)             | `Agent`        | Work   | work                 | 5         | fallback | yes       | sketch      |
 | [`block`](kinds/block.md)             | `Block`        | Work   | work                 | 5         | fallback | yes       | sketch      |

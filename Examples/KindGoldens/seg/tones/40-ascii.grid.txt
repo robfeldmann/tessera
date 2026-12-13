@@ -1,0 +1,12 @@
+── chars ──
+ (i) outside a status
+----------------------------------------
+ neutral  accent  (i) info  success
+── style ──
+.AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........BBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

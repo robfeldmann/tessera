@@ -1,0 +1,12 @@
+── chars ──
+ (i) outside a status
+------------------------------------------------------------------------------------------------------------------------
+ neutral  accent  (i) info  success  [!] warning  [!] error  [*] pending  muted  user
+── style ──
+.AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........BBBBBB..........................................................AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

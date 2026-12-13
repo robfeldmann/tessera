@@ -1,0 +1,13 @@
+── chars ──
+Deployments: api-gateway, billing,
+search
+----------------------------------------
+ git: main  src/server.~  ready   [!] 2
+── style ──
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAA.AAAA..AAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

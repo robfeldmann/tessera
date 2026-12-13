@@ -4,23 +4,23 @@ Layout Text Data Lists Motion Input [Chrome] Work El
 ────────────────────────────────────────────────────────────────────────────────
 status/transparent
 The strip shows the view behind it.
-┌╌ status ╌┐
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main                                                                     ⚠ 2
 
 seg/tones
-┌╌ seg ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ status ╌┐
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
+ ℹ outside a status
+────────────────────────────────────────────────────────────────────────────────
+ neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
+
+toast/default
+┌╌ toast ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+toast/default-step-1
+┌╌ toast ╌┐
+└╌╌╌╌╌╌╌╌╌┘
+
+toast/default-step-2
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -29,23 +29,23 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAA
 
-
-
-
-
-
-
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.B.BBBB
 
 AAAAAAAAA
+.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..........AAAAAA..................................................BBBBB
+
+AAAAAAAAAAAAA
 
 
 
+AAAAAAAAAAAAAAAAAAAA
 
 
 
-
-
-
+AAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

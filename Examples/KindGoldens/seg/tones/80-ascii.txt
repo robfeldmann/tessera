@@ -1,0 +1,3 @@
+ (i) outside a status
+--------------------------------------------------------------------------------
+ neutral  accent  (i) info  success  [!] warning  [!] error  [*] pending  muted
