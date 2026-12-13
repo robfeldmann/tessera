@@ -358,7 +358,7 @@ Gaps follow the spacing scale in cells. Across a row, `none` is 0, `xs` 1, `sm` 
 
 ### Icon catalog
 
-One row per Tern icon name, read by [Label](primitives/label.md) and every component that shows an icon. The rows follow the order of the catalogue's glyph sample ([icon kind](kinds/icon.md#glyphs)). Unknown names draw their raw name text. A Nerd Font cell of `—` names no codepoint, so the name draws its Unicode glyph under `.nerdFont`; a Unicode or ASCII cell of `none` draws no icon in that charset and takes no cell.
+One row per Tern icon name, read by [Label](primitives/label.md) and every component that shows an icon. The rows follow the order of the catalogue's glyph sample ([icon kind](kinds/icon.md#glyphs)). Unknown names draw their raw name text. A Material glyph (`mi-…`) and a provider's logo (`provider:…`) are known names with no cell form: like the program icons, they draw nothing in any charset and take no cell. A Nerd Font cell of `—` names no codepoint, so the name draws its Unicode glyph under `.nerdFont`; a Unicode or ASCII cell of `none` draws no icon in that charset and takes no cell.
 
 The Unicode column holds text-presentation symbols only; Tessera never draws colour emoji and never emits the emoji variation selector U+FE0F. A name without a good monochrome symbol draws no icon under `.unicode`.
 
@@ -453,7 +453,7 @@ The last eight rows name icons that Tern does not have: no Tern name or alias ma
 | `fetch`             | —         | ⇣       | `v`     | accent       |
 | `stash`             | —         | ⌸       | none    | accent       |
 | `cherry`            | —         | ⊚       | none    | accent       |
-| `diff`              | U+EAE9    | ±       | `±`     | accent       |
+| `diff`              | U+EAE9    | ±       | `+-`    | accent       |
 | `unified`           | —         | ≡       | `=`     | accent       |
 | `split`             | —         | ◫       | `\|`    | accent       |
 | `split-down`        | —         | ⊟       | `=`     | accent       |

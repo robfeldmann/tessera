@@ -219,9 +219,78 @@ package enum Ramp: CaseIterable, Sendable {
   }
 }
 
+// MARK: - Spinners
+
+/// A set of spinner frames, as an indeterminate progress view and a running chip draw
+/// them.
+///
+/// A spinner keeps no state and reads no clock: a kind asks for the frame of a tick
+/// index. A set a charset cannot draw falls back to one it can, which runs at its own
+/// interval: the Nerd Font sets to ``orbit``, and every set but ``line`` to ``line`` in
+/// ASCII.
+package enum SpinnerFrames: CaseIterable, Sendable {
+  /// Six Nerd Font arcs every 100 ms.
+  case arc
+  /// `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` every 80 ms: the default set.
+  case braille
+  /// Twelve Nerd Font clock faces every 80 ms.
+  case clock
+  /// `◐ ◓ ◑ ◒` every 120 ms.
+  case halves
+  /// `| / - \` every 120 ms, the same in every charset.
+  case line
+  /// `⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷` every 80 ms.
+  case orbit
+  /// Eight Nerd Font pie slices every 125 ms.
+  case slices
+
+  private static func nerdFont(_ codepoints: ClosedRange<UInt32>) -> [Glyph] {
+    codepoints.compactMap(Unicode.Scalar.init).map { Glyph(nerdFont: $0) }
+  }
+
+  /// The set that draws in `charset`: this one, or the one it falls back to.
+  package func resolved(in charset: Charset) -> Self {
+    switch (self, charset) {
+    case (.line, _), (_, .ascii): .line
+    case (.arc, .unicode), (.clock, .unicode), (.slices, .unicode): .orbit
+    default: self
+    }
+  }
+
+  /// The frames in `charset`, in order: one cell each, or a Nerd Font glyph and its blank
+  /// cell.
+  package func frames(in charset: Charset) -> [Glyph] {
+    switch resolved(in: charset) {
+    case .arc: Self.nerdFont(0xEE06...0xEE0B)
+    case .braille: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"].map(Glyph.init)
+    case .clock: [Glyph(nerdFont: "\u{F1456}")] + Self.nerdFont(0xF144B...0xF1455)
+    case .halves: ["◐", "◓", "◑", "◒"].map(Glyph.init)
+    case .line: ["|", "/", "-", "\\"].map(Glyph.init)
+    case .orbit: ["⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"].map(Glyph.init)
+    case .slices: Self.nerdFont(0xF0A9E...0xF0AA5)
+    }
+  }
+
+  /// The frame of tick `index` in `charset`, the frames repeating.
+  package func frame(_ index: Int, in charset: Charset) -> Glyph {
+    let frames = frames(in: charset)
+    return frames[((index % frames.count) + frames.count) % frames.count]
+  }
+
+  /// The time each frame of the set that draws in `charset` shows.
+  package func interval(in charset: Charset) -> Duration {
+    switch resolved(in: charset) {
+    case .arc: .milliseconds(100)
+    case .braille, .clock, .orbit: .milliseconds(80)
+    case .halves, .line: .milliseconds(120)
+    case .slices: .milliseconds(125)
+    }
+  }
+}
+
 // MARK: - Caps
 
-/// The ends of a badge, button, or chip shape.
+/// The ends of a badge, chip, or avatar tile; a button draws its own ends in ASCII.
 package enum CapShape: CaseIterable, Sendable {
   /// The Powerline round caps U+E0B6 and U+E0B4 in the fill colour under a Nerd Font, and
   /// ``squared`` in every other charset.

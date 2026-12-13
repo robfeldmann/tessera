@@ -115,12 +115,13 @@ The design catalog's [glyph tokens](../design/tokens.md#glyph-tokens) are data i
 
 A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-use glyph and one blank cell, so its `cells` is 2 and `endsInGap` is true. `Glyph.none` (`isNone`) is a glyph the charset lacks: draw nothing and take no cell. `beforeLabel` is the glyph with the one gap cell a label after it needs, and the empty string for `none`.
 
-- `IconName.glyph(in:)` gives an icon's glyph, and `defaultRole` the role it takes where its container gives none: `IconName.check.glyph(in: environment.charset).beforeLabel` is `"✔ "` under Unicode and `"[ok] "` under ASCII. Program icons, `logo`, `tern`, Material glyphs and provider logos are `none` in every charset. `IconName(nerdFont:)` names the icon a Nerd Font codepoint draws.
+- `IconName.glyph(in:)` gives an icon's glyph, and `defaultRole` the role it takes where its container gives none: `IconName.check.glyph(in: environment.charset).beforeLabel` is `"✔ "` under Unicode and `"[ok] "` under ASCII. Program icons, `logo`, `tern`, Material glyphs and provider logos are `none` in every charset. `IconName.unlisted` holds the catalog's icons that Tern lacks, such as `mail` and `idle`; they draw like any other icon. `IconName(nerdFont:)` names the Tern icon a Nerd Font codepoint draws, so a codepoint an unlisted icon shares names the Tern icon.
 - `Tone.mark(in:)` gives a tone's status mark, drawn in the tone's `role`: `Tone.pending.mark(in: .unicode).text` is `"◷"`; `accent`, `muted`, `neutral` and `user` have none. `markIcon` is the mark's icon.
 - `GlyphMark.glyph(in:)` gives the marks that are no icon, such as the disclosure triangles, the selection bar, the sort arrows and the separator: `GlyphMark.disclosureCollapsed.glyph(in: .ascii).text` is `"+"`.
 - `BarGlyph.glyph(in:)` gives a one-cell bar part for `progress` and `meter`, such as `fill`, `track`, `blockLit` or `tick`: `BarGlyph.fill.glyph(in: .ascii).text` is `"#"`.
 - `Ramp.steps(in:)` gives a ramp from empty to full, and `step(_:in:)` the step for a fraction between 0 and 1: `Ramp.ring.step(0.5, in: .unicode).text` is `"◑"`.
-- `CapShape.caps(in:)` gives the ends of a chip or keycap and whether they draw in the fill's colour: `CapShape.squared.caps(in: .unicode)` is `▐` and `▌` in the fill, and `[` and `]` with no fill under ASCII.
+- `SpinnerFrames.frame(_:in:)` gives the frame of a tick index, the frames repeating, and `interval(in:)` how long each shows; a set the charset cannot draw falls back by itself: `SpinnerFrames.braille.frame(0, in: .unicode).text` is `"⠋"` and `"|"` under ASCII. A spinner reads no clock; the kind counts the ticks.
+- `CapShape.caps(in:)` gives the ends of a badge, chip, or avatar tile and whether they draw in the fill's colour: `CapShape.squared.caps(in: .unicode)` is `▐` and `▌` in the fill, and `[` and `]` with no fill under ASCII.
 - `KeyGlyph.label(_:in:)` gives a key id's keycap label: `KeyGlyph.label("cmd", in: .unicode)` is `"⌘"` and `"cmd"` under ASCII; `StyleRoles.keycap` is the keycap's style.
 
 ## The test table

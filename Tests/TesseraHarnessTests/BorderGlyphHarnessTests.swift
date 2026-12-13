@@ -443,6 +443,23 @@ struct BorderGlyphHarnessTests {
   }
 
   @Test
+  func `glyphs nerdfont parses to the Nerd Font charset and draws the Unicode families`()
+    async throws
+  {
+    let size = TerminalSize(columns: 16, rows: 10)
+    let nerdFontProfile = try profile(
+      of: "app families\nterm glyphs=nerdfont colors=none\n")
+    let unicodeProfile = try profile(
+      of: "app families\nterm glyphs=unicode colors=none\n")
+
+    #expect(nerdFontProfile.glyphs == .nerdFont)
+    let nerdFont = try await run(nerdFontProfile, size: size)
+    let unicode = try await run(unicodeProfile, size: size)
+    #expect(nerdFont.rows == unicode.rows)
+    #expect(nerdFont.rows.first == "╭─ Card ─╮")
+  }
+
+  @Test
   func `a scenario with term glyphs ascii runs the app in the ascii glyph family`()
     async throws
   {

@@ -112,6 +112,18 @@ private func iconsWithNoGlyph() -> some View {
   }
 }
 
+/// A ring, a rule, a cut line, and a kind drawn as its fallback box: the drawings that
+/// read the charset for their own glyphs.
+@MainActor
+private func charsetReaders() -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    Text("ring").border(.rounded)
+    Divider()
+    Text("a line too long to fit").lineLimit(1)
+    Badge("new")
+  }
+}
+
 /// Whether every row holds only printable ASCII bytes.
 private func isPrintableASCII(_ rows: [String]) -> Bool {
   rows.allSatisfy { $0.utf8.allSatisfy { (0x20...0x7E).contains($0) } }
@@ -212,6 +224,33 @@ struct `Icon and kbd` {
       },
       columns: 10, rows: 1, profile: TerminalProfile(glyphs: .nerdFont))
     #expect(screen.textRows == ["\u{F00C} π\u{F00D}"])
+  }
+
+  @Test
+  func
+    `under a Nerd Font borders, rules, the cut mark, and fallback boxes draw in Unicode`()
+    async throws
+  {
+    let nerdFont = try await screen(
+      of: charsetReaders, columns: 14, rows: 8,
+      profile: TerminalProfile(colors: .none, glyphs: .nerdFont))
+    let unicode = try await screen(
+      of: charsetReaders, columns: 14, rows: 8,
+      profile: TerminalProfile(colors: .none, glyphs: .unicode))
+
+    #expect(nerdFont.textRows == unicode.textRows)
+    assertInlineSnapshot(of: nerdFont.textRows.joined(separator: "\n"), as: .lines) {
+      """
+      ╭──────────╮
+      ╰──────────╯
+      ──────────────
+      ┌╌ text ╌╌╌╌╌┐
+      ╎a line too …╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ badge ╌┐
+      └╌╌╌╌╌╌╌╌╌┘
+      """
+    }
   }
 
   @Test
