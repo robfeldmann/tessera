@@ -512,6 +512,35 @@ struct `Card kind` {
     }
   }
 
+  @Test
+  func `a card keeps every invariant rule at every size from 1x1 to 4x3`() async throws {
+    func card(_ state: Int) -> AnyView {
+      switch state {
+      case 0:
+        AnyView(
+          Card("Title", icon: .branch, meta: "meta") { TesseraCore.Text("body") }
+            .status(.running).selected())
+      case 1:
+        AnyView(
+          Card("Folded", meta: "m") { TesseraCore.Text("a\nb") }
+            .collapsible().collapsed().preview(.lines(1)))
+      case 2:
+        AnyView(Card("Bare", meta: "m") { TesseraCore.Text("body") }.variant(.bare))
+      default:
+        AnyView(Card("Inset") { TesseraCore.Text("body") }.inset())
+      }
+    }
+    for state in 0..<4 {
+      for columns in 1...4 {
+        for rows in 1...3 {
+          let found = errors(
+            in: try await violations(of: { card(state) }, columns: columns, rows: rows))
+          #expect(found.isEmpty, "state \(state) at \(columns)x\(rows): \(found)")
+        }
+      }
+    }
+  }
+
   // MARK: Degradation
 
   @Test

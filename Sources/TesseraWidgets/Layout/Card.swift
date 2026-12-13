@@ -413,7 +413,10 @@ private struct _CardHeadLayout: Equatable, Layout {
     guard subviews.count == 7 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    return TerminalSize(columns: plan(run: proposal.width, subviews).width, rows: 1)
+    let width = plan(run: proposal.width, subviews).width
+    return TerminalSize(
+      columns: proposal.width.map { min(width, max($0, 0)) } ?? width,
+      rows: proposal.height.map { min(1, max($0, 0)) } ?? 1)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
