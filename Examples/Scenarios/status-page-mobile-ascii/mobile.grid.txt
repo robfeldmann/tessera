@@ -28,7 +28,7 @@ target 250 ms   |  1 reverted
 | --------------- Today ----------------
 | [GH] Fix tax rounding on        [live]
 ----------------------------------------
-       v more   J   K  scroll   Q  quit
+           v more   C  colour   Q  quit
 ── style ──
 AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB
 
@@ -59,7 +59,7 @@ B
 D.DDDDDDDDDDDDDDD.BBBBB.DDDDDDDDDDDDDDDD
 D..AA.............................GGGGGG
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-.......C.......III.III.BBBBBB..III.BBBB
+...........C.......III.BBBBBB..III.BBBB
 ── legend ──
 .  default
 A  bold

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) import TesseraWidgets
 
 /// The status page of the service `checkout-api` in production: everything above the dock.
 ///
@@ -224,9 +224,12 @@ enum StatusPageScroll {
 }
 
 /// The status strip at the bottom of the screen: the service's facts on the left, the key
-/// legend on the right. The facts drop first when the strip runs short.
+/// legend on the right, which names the drawing mode now showing. When the strip runs
+/// short the facts drop first, then the scroll keys, then the mode key; `more` and `quit`
+/// stay longest. At 40 columns that leaves `more`, `c` and `quit`.
 struct StatusPageDock: View {
   let scroll: StatusPageScroll
+  let drawing: KindLooksDrawing
 
   var body: some View {
     Status {
@@ -236,9 +239,22 @@ struct StatusPageDock: View {
         Seg("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
       }
       if scroll != .none {
-        Seg("scroll", side: .right, priority: 3) { Kbd("j", "k") }
+        Seg("scroll", side: .right, priority: 2) { Kbd("j", "k") }
       }
+      Seg(drawing.words, side: .right, priority: 3) { Kbd("c") }
       Seg("quit", side: .right, priority: 5) { Kbd("q") }
+    }
+  }
+}
+
+extension KindLooksDrawing {
+  /// What the dock calls the drawing mode: the terminal's own colours and glyphs, no
+  /// colour, or ASCII glyphs.
+  var words: String {
+    switch self {
+    case .terminal: "colour"
+    case .noColor: "no colour"
+    case .ascii: "ASCII"
     }
   }
 }

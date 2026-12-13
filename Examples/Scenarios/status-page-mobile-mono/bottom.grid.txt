@@ -28,7 +28,7 @@
 │ ✔ No open incidents  Last one closed 6
 │   days ago.
 ────────────────────────────────────────
- ⎇ main         J   K  scroll   Q  quit
+    J   K  scroll   C  colour   Q  quit
 ── style ──
 A..............................BBBBBB..A
 A..............................BBBBBB..A
@@ -59,7 +59,7 @@ A
 A...CCCCCCCCCCCCCCCCC..AAAAAAAAAAAAAAAAA
 A...AAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.A.AAAA................AAAAAA......AAAA
+...........AAAAAA......AAAAAA......AAAA
 ── legend ──
 .  default
 A  dim

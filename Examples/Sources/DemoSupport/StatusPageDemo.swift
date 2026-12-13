@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) import TesseraWidgets
 
 /// `status-page`: a service's deploy status, read-only, built only from Tessera's kinds, the
 /// way an app author writes a page.
@@ -10,8 +10,17 @@ import TesseraHarness
 /// the recent deploys, the resources and the incidents, and the status strip in the dock
 /// with the facts on the left and the key legend on the right. `j` and `k` or down and up
 /// scroll a page taller than the screen, as does the mouse wheel when the terminal reports
-/// it; space or page down and page up scroll a screen, home or `g` and end or `G` jump to
-/// the top and the end. The dock says when more lies below; `q` quits.
+/// it; space or page down scroll a screen forward, and page up, `b` or shift and space,
+/// where the terminal reports shift on a space, scroll one back; home or `g` and end or `G`
+/// jump to the top and the end. The dock says when more lies below; `q` quits.
+///
+/// `c` cycles the whole screen, the dock included, through colour, no colour and ASCII
+/// glyphs, and the dock's legend names the mode now showing. Each mode overrides the
+/// terminal's, and the first is the terminal's own, so a scenario's `term` settings are
+/// what the page starts in and stay what `colour` shows. The page cannot read what the
+/// terminal does, so on one with no colour the first two modes look alike, and on one set to
+/// ASCII the first and last do.
+///
 /// Its second viewport is a phone's screen, 40 by 30: the page fills any height, so it has
 /// no natural height for `mobile`.
 @MainActor
@@ -28,6 +37,7 @@ final class StatusPageDemo: @MainActor Demo {
 
   private let extent = StatusPageExtent()
   private var scroll = 0
+  private var drawing = KindLooksDrawing.terminal
   private var quitRequested = false
 
   var isFinished: Bool {
@@ -45,10 +55,11 @@ final class StatusPageDemo: @MainActor Demo {
           StatusPageContent()
         }
       }
-      StatusPageDock(scroll: .none)
-      StatusPageDock(scroll: .moreBelow)
-      StatusPageDock(scroll: .atEnd)
+      StatusPageDock(scroll: .none, drawing: drawing)
+      StatusPageDock(scroll: .moreBelow, drawing: drawing)
+      StatusPageDock(scroll: .atEnd, drawing: drawing)
     }
+    .kindLooksDrawing(drawing)
   }
 
   init() {}
@@ -81,8 +92,10 @@ final class StatusPageDemo: @MainActor Demo {
     switch key.code {
     case .down, .character("j"): scrollBy(1)
     case .up, .character("k"): scrollBy(-1)
+    case .character(" ") where key.modifiers == .shift: scrollBy(-page)
     case .pageDown, .character(" "): scrollBy(page)
-    case .pageUp: scrollBy(-page)
+    case .pageUp, .character("b"): scrollBy(-page)
+    case .character("c"): cycleDrawing()
     case .home, .character("g"): scroll = 0
     case .end, .character("G"): scroll = extent.lastOffset
     default: break
@@ -91,6 +104,13 @@ final class StatusPageDemo: @MainActor Demo {
 
   private func scrollBy(_ rows: Int) {
     scroll = min(max(scroll + rows, 0), extent.lastOffset)
+  }
+
+  /// Colour, no colour, then ASCII, and round again. The first is the terminal's own, so a
+  /// scenario's `term` settings are what the page starts in.
+  private func cycleDrawing() {
+    let all = KindLooksDrawing.allCases
+    drawing = all[((all.firstIndex(of: drawing) ?? 0) + 1) % all.count]
   }
 }
 

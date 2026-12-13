@@ -5,13 +5,17 @@ import Testing
 @testable import TesseraHarness
 
 /// The status page scrolls a page taller than the screen and stops at its end, where the dock
-/// stops saying more is below.
+/// stops saying more is below, and `c` draws the whole screen in colour, no colour or ASCII.
 @MainActor
 struct StatusPageDemoTests {
   private static let phone = Viewport.custom(TerminalSize(columns: 40, rows: 30))
 
   private func key(_ character: Character) -> InputEvent {
     .key(Key(code: .character(character)))
+  }
+
+  private func isASCII(_ rows: [String]) -> Bool {
+    rows.allSatisfy { $0.unicodeScalars.allSatisfy(\.isASCII) }
   }
 
   private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
@@ -72,6 +76,69 @@ struct StatusPageDemoTests {
       #expect(!dock.contains("scroll"))
       try await host.send(key("q"))
       #expect(host.isFinished)
+    }
+  }
+
+  @Test
+  func `c cycles the whole screen through colour, no colour and ASCII, and round again`()
+    async throws
+  {
+    try await Demos.registry().withHeadlessHost("status-page", at: Self.phone) { host in
+      let colour = host.screenRows
+      #expect((host.screenRows.last ?? "").contains("C  colour"))
+      #expect(!isASCII(colour))
+
+      try await host.send(key("c"))
+      #expect((host.screenRows.last ?? "").contains("C  no colour"))
+      #expect(host.screenRows.dropLast() == colour.dropLast())
+
+      try await host.send(key("c"))
+      #expect((host.screenRows.last ?? "").contains("C  ASCII"))
+      #expect(isASCII(host.screenRows))
+
+      try await host.send(key("c"))
+      #expect(host.screenRows == colour)
+    }
+  }
+
+  @Test
+  func `the mode holds while the page scrolls`() async throws {
+    try await Demos.registry().withHeadlessHost("status-page", at: Self.phone) { host in
+      try await host.send(key("c"))
+      try await host.send(key("c"))
+      try await host.send(key("G"))
+      #expect(host.screenRows.last?.contains("C  ASCII") == true)
+      #expect(isASCII(host.screenRows))
+    }
+  }
+
+  @Test(
+    arguments: [
+      ("page up", InputEvent.key(Key(code: .pageUp))),
+      ("b", InputEvent.key(Key(code: .character("b")))),
+      (
+        "shift and space",
+        InputEvent.key(Key(code: .character(" "), modifiers: .shift))
+      ),
+    ])
+  func `each page-up key undoes a page down and stops at the top`(
+    name: String, pageUp: InputEvent
+  ) async throws {
+    try await Demos.registry().withHeadlessHost("status-page", at: Self.phone) { host in
+      let top = host.screenRows
+      try await host.send(pageUp)
+      #expect(host.screenRows == top, "\(name) at the top stays there")
+
+      try await host.send(key(" "))
+      #expect(host.screenRows != top)
+      try await host.send(pageUp)
+      #expect(host.screenRows == top, "\(name) returns the page space moved down")
+
+      try await host.send(key("G"))
+      let end = host.screenRows
+      try await host.send(pageUp)
+      #expect(host.screenRows != end)
+      #expect(host.screenRows.last?.contains("more") == true)
     }
   }
 }

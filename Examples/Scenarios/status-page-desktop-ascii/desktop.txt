@@ -21,4 +21,4 @@ Requests          |  Error rate      |  p95 latency     |  Deploys today
 | [GH] Bump the TLS library                            [replaced] v2.12.9  10:05
 |
 --------------------------------------------------------------------------------
- git: main  [*] updated 14:08                  v more   J   K  scroll   Q  quit
+ git: main  [*] updated 14:08      v more   J   K  scroll   C  colour   Q  quit

@@ -22,7 +22,7 @@ Requests          │  Error rate      │  p95 latency     │  Deploys today
 │ GH Bump the TLS library                              ▐replaced▌ v2.12.9  10:05
 │
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  ◷ updated 14:08                       ↓ more   J   K  scroll   Q  quit
+ ⎇ main  ◷ updated 14:08           ↓ more   J   K  scroll   C  colour   Q  quit
 ── style ──
 ..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB...........CDDDDDDDDDDDDDDC..EE.EE..BBBBBBB
 
@@ -47,7 +47,7 @@ F.EE....................................................NNNNNNNN...........BBBBB
 F.EE....................................................NNNNNNNN...........BBBBB
 F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-.B.BBBB..B.BBBBBBBBBBBBB.......................C.......OOO.OOO.BBBBBB..OOO.BBBB
+.B.BBBB..B.BBBBBBBBBBBBB...........C.......OOO.OOO.BBBBBB..OOO.BBBBBB..OOO.BBBB
 ── legend ──
 .  default
 A  bold

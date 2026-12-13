@@ -1,0 +1,27 @@
+# The status page at 40x30, drawn through the modes `c` cycles: the terminal's own colour,
+# no colour, then ASCII. The whole screen switches, the dock included, and the dock's
+# legend names the mode showing. At 40 columns the dock keeps `more`, `c` and `quit`.
+# The probe theme gives every role its own colour, so a shot names what colour draws
+# each cell, and the second shot shows none.
+app status-page
+size 40x30
+term colors=true theme=probe
+
+expect text "↓ more   C  colour   Q  quit"
+check
+shot colour
+
+key c
+expect text "↓ more   C  no colour   Q  quit"
+check
+shot no-colour
+
+key c
+expect text "v more   C  ASCII   Q  quit"
+check
+shot ascii
+
+key c
+expect text "↓ more   C  colour   Q  quit"
+
+key q
