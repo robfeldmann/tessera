@@ -1,6 +1,6 @@
 # The last page of `looks` at 40x30: each pick right after its title column, `–` for a question
 # with none, reached by picking the last question and left with `p`; nothing to pick on it.
-app looks-fresh
+app looks/test-fresh
 size 40x30
 term colors=256 theme=dark
 
@@ -9,8 +9,8 @@ key a
 expect text 0 "looks · Your picks"
 expect text "looks-picks.json."
 expect text "B  kv · Where values start"
-expect text "A  stats · A toned value under NO_COLOR"
-expect text "Picked A · p back"
+expect text "A  stats · A warning, without colour"
+expect text "Picked A: stats · A warning, w…   p back"
 check
 shot picks
 
@@ -20,11 +20,11 @@ expect text 0 "looks · Your picks"
 expect text "Page 3 of 3 · 2 of 2 picked"
 
 key p
-expect text 0 "stats · A toned value under NO_COLOR"
+expect text 0 "stats · A warning, without colour"
 key u
 key n
 expect text "B  kv · Where values start"
-expect text "–  stats · A toned value under NO_COLOR"
+expect text "–  stats · A warning, without colour"
 expect text "Page 3 of 3 · 1 of 2 picked"
 shot one-cleared
 key q

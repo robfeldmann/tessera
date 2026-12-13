@@ -1,7 +1,7 @@
 # The first question of `looks` at 80x24: both versions stacked and uncut, a pick that moves on
 # to the next page and says so there, `p` back with the pick marked, capital letters as their
 # lower-case keys, a changed pick, and a cleared one.
-app looks-fresh
+app looks/test-fresh
 size 80x24
 term colors=256 theme=dark
 
@@ -14,8 +14,8 @@ check
 shot unpicked
 
 key b
-expect text 0 "stats · A toned value under NO_COLOR"
-expect text "Picked B · p back"
+expect text 0 "stats · A warning, without colour"
+expect text "Picked B: kv · Where values start   p back"
 shot moved-on
 
 key p
@@ -26,8 +26,8 @@ expect text "Page 1 of 3 · 1 of 2 picked"
 shot back-marked
 
 key A
-expect text 0 "stats · A toned value under NO_COLOR"
-expect text "Picked A · p back"
+expect text 0 "stats · A warning, without colour"
+expect text "Picked A: kv · Where values start   p back"
 key P
 expect text "A · as drawn  picked"
 key U

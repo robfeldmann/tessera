@@ -1,20 +1,21 @@
 ── chars ──
-kv · Where values start
-Values line up in one column after the
-longest key, or each follows its own
-key.
-────────────────────────────────────────
-A · as drawn
-context    prod
-namespace  default
-pods       9 running
-region     eu-west-1
-────────────────────────────────────────
-B · alternative  picked
-context prod
-namespace default
-pods 9 running
-region eu-west-1
+looks · Your picks
+Picked A: stats · A warning, w…   p back
+Each question with the version you
+picked.
+
+B  kv · Where values start
+A  stats · A warning, without colour
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -26,26 +27,26 @@ region eu-west-1
 
 
 ────────────────────────────────────────
-Not saved: The file “null” couldn’t be …
-a b pick  u clear
-space → next  p ← back  q quit
+Not saved: …/picks.json: The file “null…
+p ← back  q quit
 ── style ──
-AAAAABBBBBBBBBBBBBBBBBB
+AAAAAAAABBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+BBB
+BBB
 
 
 
 
-BBBBBBBBBBBB
-CCCCCCC
-CCCCCCCCC
-CCCC
-CCCCCC
 
-DDDDDDDDDDDDDDDBBBBBBBB
-CCCCCCC
-CCCCCCCCC
-CCCC
-CCCCCC
+
+
+
+
+
 
 
 
@@ -58,11 +59,8 @@ CCCCCC
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BBBAAAAA..BAAAAAA
-BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+BBBAAAAA..BAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
-C  fg=indexed(245)
-D  bold reverse

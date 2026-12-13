@@ -9,7 +9,7 @@ type "nnnnnnnnnnnnnnnnn"
 key a
 expect text 0 "looks · Your picks"
 expect text "B  kv · Where values start"
-expect text "Picked A · p back"
+expect text "Picked A: kv · Lit by row   p back"
 check
 shot picks
 key q

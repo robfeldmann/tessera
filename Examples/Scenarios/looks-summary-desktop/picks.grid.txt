@@ -1,10 +1,10 @@
 ── chars ──
 looks · Your picks
+Picked A: stats · A warning, without colour   p back
 Each question with the version you picked, saved as you go in looks-picks.json.
 
 B  kv · Where values start
-A  stats · A toned value under NO_COLOR
-
+A  stats · A warning, without colour
 
 
 
@@ -21,10 +21,11 @@ A  stats · A toned value under NO_COLOR
 
 
 ────────────────────────────────────────────────────────────────────────────────
-Picked A · p back
-space → next  p ← back  q quit
+Page 3 of 3 · 2 of 2 picked
+p ← back  q quit
 ── style ──
 AAAAAAAABBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 BBB
@@ -46,8 +47,7 @@ BBB
 
 
 
-
-BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+BBBAAAAA..BAAAAA
 ── legend ──
 .  default
 A  dim

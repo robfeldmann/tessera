@@ -132,7 +132,7 @@ struct CounterDemoTests {
         "counter", "counter-high", "elements", "elements/chrome", "elements/data",
         "elements/el", "elements/input", "elements/layout", "elements/lists",
         "elements/motion", "elements/text", "elements/work", "flex", "foreach",
-        "frame-padding", "looks", "looks-fresh", "looks-seeded", "stacks", "text",
+        "frame-padding", "looks", "stacks", "text",
         "text-truncation", "view-that-fits",
         "workspace", "zstack",
       ]

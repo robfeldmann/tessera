@@ -1,8 +1,8 @@
 ── chars ──
-stats · A toned value under NO_COLOR
-Under NO_COLOR, a value that needs attention stays bold like the rest, or
-carries a mark before it. With colour the two are the same.
-Both drawn in colour, where they are the same. c shows where they differ.
+stats · A warning, without colour
+Without colour, a warning value stays bold like the rest, or gets a mark before
+it.
+Drawn in colour, where they are the same. c shows where they differ.
 ────────────────────────────────────────────────────────────────────────────────
 A · as drawn
 Services        │  Failure rate       │  Response time   │  Deploys this week
@@ -21,13 +21,13 @@ Services        │  Failure rate       │  Response time   │  Deploys this w
 
 ────────────────────────────────────────────────────────────────────────────────
 Page 2 of 3 · 0 of 2 picked
-a b pick  u clear  c colour
+a b pick  u clear  c mode: colour
 space → next  p ← back  q quit
 ── style ──
-AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBB
 CCCCCCCC........D..CCCCCCCCCCCC.......D..CCCCCCCCCCCCC...D..CCCCCCCCCCCCCCCCC
@@ -46,7 +46,7 @@ CCCCCCCCC.......D..CCCCCCCCCCCCCCCCC..D..................D..CCCCCCCCCC
 
 
 
-BBBAAAAA..BAAAAAA..BAAAAAAA
+BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAA
 BBBBBBBAAAAA..BBBAAAAA..BAAAAA
 ── legend ──
 .  default

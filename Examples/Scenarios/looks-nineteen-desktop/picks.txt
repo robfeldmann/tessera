@@ -1,4 +1,5 @@
 looks · Your picks
+Picked A: kv · Lit by row   p back
 Each question with the version you picked, saved as you go in looks-picks.json.
 
 B  kv · Where values start
@@ -17,8 +18,7 @@ B  kv · Where values start
 –  kv · Dots or blanks
 –  kv · Touching or spaced
 –  kv · Tinted or solid
-–  kv · Ring or plain
 j k scroll  ↓ more
 ────────────────────────────────────────────────────────────────────────────────
-Picked A · p back
-space → next  p ← back  q quit
+Page 20 of 20 · 2 of 19 picked
+p ← back  q quit

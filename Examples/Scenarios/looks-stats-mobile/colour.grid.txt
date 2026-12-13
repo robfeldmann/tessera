@@ -1,10 +1,9 @@
 ── chars ──
-stats · A toned value under NO_COLOR
-Under NO_COLOR, a value that needs
-attention stays bold like the rest, or
-carries a mark before it. With colour
-the two are the same.
-Both drawn in colour, where they are the
+stats · A warning, without colour
+Without colour, a warning value stays
+bold like the rest, or gets a mark
+before it.
+Drawn in colour, where they are the
 same. c shows where they differ.
 ────────────────────────────────────────
 A · as drawn
@@ -25,17 +24,17 @@ Response time   │  Deploys this week
 182 ms          │  7
                 │  1 reverted
 
+
 ────────────────────────────────────────
 Page 2 of 3 · 0 of 2 picked
-a b pick  u clear  c colour
+a b pick  u clear  c mode: colour
 space → next  p ← back  q quit
 ── style ──
-AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBBBBBBBBB
@@ -58,7 +57,8 @@ EEEEEE..........D..E
 
 
 
-BBBAAAAA..BAAAAAA..BAAAAAAA
+
+BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAA
 BBBBBBBAAAAA..BBBAAAAA..BAAAAA
 ── legend ──
 .  default

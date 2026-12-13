@@ -1,35 +1,35 @@
 # The `stats` question at 80x24: it starts without colour, because that is the only place its
 # two versions differ, and says so; `c` cycles both samples to ASCII and to colour, where the
 # page says they are the same and they are, and back.
-app looks-fresh
+app looks/test-fresh
 size 80x24
 term colors=true theme=probe
 
 key n
-expect text 0 "stats · A toned value under NO_COLOR"
-expect text "Both drawn without colour, the only"
+expect text 0 "stats · A warning, without colour"
+expect text "Drawn without colour, the only"
 expect text "A · as drawn"
 expect text "B · alternative"
-expect text "c no colour"
+expect text "c mode: no colour"
 expect text "│  0.42%"
 expect text "│  ⚠ 0.42%"
 check
 shot no-colour
 
 key c
-expect text "Both drawn in ASCII, where they are"
-expect text "c ASCII"
+expect text "Drawn in ASCII, where they are"
+expect text "c mode: ASCII"
 expect text "|  0.42%"
 check
 shot ascii
 
 key c
-expect text "Both drawn in colour, where they are"
-expect text "c colour"
+expect text "Drawn in colour, where they are"
+expect text "c mode: colour"
 expect text "│  0.42%"
 shot colour
 
 key c
-expect text "Both drawn without colour, the only"
+expect text "Drawn without colour, the only"
 expect text "│  ⚠ 0.42%"
 key q

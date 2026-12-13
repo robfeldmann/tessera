@@ -11,12 +11,12 @@ import TesseraHarness
 /// of the terminal: `A · as drawn` over `B · alternative`. The picked version's heading is
 /// reversed and says `picked`, so the pick shows without colour.
 ///
-/// `a` and `b` pick and turn to the next page, the next page's first footer row saying what
-/// was picked and that `p` goes back; `u` clears the pick; space, Enter, `n` or right turn to
+/// `a` and `b` pick and turn to the next page, whose top row says which question got which
+/// pick and that `p` goes back; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
 /// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
-/// screen; `q` quits. A capital letter works as its lower-case key. Every pick is saved at
-/// once to the file ``LooksPicks`` names.
+/// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. Every
+/// pick is saved at once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -26,9 +26,10 @@ final class LooksDemo: @MainActor Demo {
   ]
 
   /// One fixture per page, `looks/<kebab-case id>`, opening on that page with picks that live
-  /// in a file of its own; the two fixtures the scenarios use; and the two test fixtures,
-  /// `looks/test-nineteen` (nineteen stand-in questions, for the list of picks) and
-  /// `looks/test-unwritable` (a picks file that cannot be written).
+  /// in a file of its own; and the test fixtures, all `looks/test-…`: `test-fresh` and
+  /// `test-seeded` (the scenarios' two pages, the second relaunched on a picks file that
+  /// holds picks), `test-nineteen` (nineteen stand-in questions, for the list of picks) and
+  /// `test-unwritable` (a picks file that cannot be written).
   static let fixtures: [DemoFixture<LooksDemo>] =
     LooksPages.all.map { page in
       DemoFixture(page.fixtureName) {
@@ -36,12 +37,12 @@ final class LooksDemo: @MainActor Demo {
       }
     } + [
       // The scenarios' two pages, pinned so a golden does not move when a kind gains a page.
-      DemoFixture("looks-fresh") {
+      DemoFixture("looks/test-fresh") {
         LooksDemo(pages: scenarioPages, picks: .scratch())
       },
       // The same, relaunched on a picks file that already holds a pick for the first page and
       // one for a question no page has.
-      DemoFixture("looks-seeded") {
+      DemoFixture("looks/test-seeded") {
         let picks = LooksPicks.scratch()
         picks.set("b", for: scenarioPages[0].id)
         picks.set("a", for: "aQuestionNoPageHas")
@@ -87,6 +88,8 @@ final class LooksDemo: @MainActor Demo {
   private let extent = ScrollExtent()
   private var index = 0
   private var modes: [String: KindLooksDrawing] = [:]
+  /// What the last pick says, on a row at the top of the page it turned to, until the next
+  /// key.
   private var note: String?
   private var scroll = 0
   private var quitRequested = false
@@ -110,6 +113,7 @@ final class LooksDemo: @MainActor Demo {
     let contentProbe = ContentProbe(extent: extent)
     return VStack(alignment: .leading, spacing: 0) {
       head
+      noteRow
       frame {
         ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
           contentProbe {
@@ -145,6 +149,10 @@ final class LooksDemo: @MainActor Demo {
       return
     }
     note = nil
+    if isQuitKey(key) {
+      quitRequested = true
+      return
+    }
     guard key.modifiers.subtracting(.shift).isEmpty else {
       return
     }
@@ -153,7 +161,6 @@ final class LooksDemo: @MainActor Demo {
       code = .character(Character(character.lowercased()))
     }
     switch code {
-    case .character("q"): quitRequested = true
     case .character("a") where !isSummary: pick("a")
     case .character("b") where !isSummary: pick("b")
     case .character("u") where !isSummary: picks.set(nil, for: pages[index].id)
@@ -166,11 +173,13 @@ final class LooksDemo: @MainActor Demo {
     }
   }
 
-  /// Saves the pick, turns to the next page, and leaves the note that says so there.
+  /// Saves the pick, turns to the next page, and leaves the note at its top that names the
+  /// question and says how to go back.
   private func pick(_ letter: String) {
-    picks.set(letter, for: pages[index].id)
+    let page = pages[index]
+    picks.set(letter, for: page.id)
     turn(to: index + 1)
-    note = "Picked \(letter.uppercased()) · p back"
+    note = "Picked \(letter.uppercased()): \(page.kind) · \(page.title)"
   }
 
   private func turn(to target: Int) {
@@ -209,32 +218,42 @@ extension LooksDemo {
     .lineLimit(1)
   }
 
-  /// The footer: a divider, the progress line (or the note, or why a save failed), and the
-  /// keys, each key bold and its words dim.
+  /// What the last pick said, bold, on a row of its own under the head until the next key,
+  /// cut to the width with the way back kept.
+  @ViewBuilder
+  private var noteRow: some View {
+    if let note {
+      HStack(spacing: 0) {
+        Text(note, style: Self.bold).lineLimit(1)
+        Text("   p back", style: Self.bold)
+      }
+    }
+  }
+
+  /// The footer: a divider, the progress line (or why a save failed), and the keys, each key
+  /// bold and its words dim.
   private var footer: some View {
     let ids = pages.map(\.id)
     let progress: String
     if let error = picks.saveError {
-      progress = "Not saved: \(error)"
-    } else if let note {
-      progress = note
+      progress = "Not saved: \(picks.shortPath): \(error)"
     } else {
       progress =
         "Page \(index + 1) of \(pages.count + 1) · \(picks.count(in: ids)) of \(ids.count) picked"
     }
-    let page = isSummary ? nil : pages[index]
-    var first: [(String, String)] = []
-    if let page {
-      first = [("a b", "pick"), ("u", "clear")]
-      if page.showsModes {
-        first.append(("c", modeWords(modes[page.id] ?? page.drawing)))
-      }
-    }
     var rows: [[(String, String)]] = []
-    if !first.isEmpty {
+    if !isSummary {
+      var first = [("a b", "pick"), ("u", "clear")]
+      let page = pages[index]
+      if page.showsModes {
+        first.append(("c", "mode: \(modeWords(modes[page.id] ?? page.drawing))"))
+      }
       rows.append(first)
     }
-    rows.append([("space →", "next"), ("p ←", "back"), ("q", "quit")])
+    rows.append(
+      isSummary
+        ? [("p ←", "back"), ("q", "quit")]
+        : [("space →", "next"), ("p ←", "back"), ("q", "quit")])
     return VStack(alignment: .leading, spacing: 0) {
       Divider()
       Text(progress, style: picks.saveError == nil ? Style() : Self.bold).lineLimit(1)
@@ -259,7 +278,10 @@ extension LooksDemo {
   private var summary: some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(
-        "Each question with the version you picked, saved as you go in \(picks.url.lastPathComponent)."
+        picks.saveError == nil
+          ? "Each question with the version you picked, saved as you go in"
+            + " \(picks.url.lastPathComponent)."
+          : "Each question with the version you picked."
       )
       VStack(alignment: .leading, spacing: 0) {
         ForEach(pages, id: \.id) { page in
@@ -333,8 +355,8 @@ extension LooksDemo {
       case .ascii: "in ASCII"
       }
     return mode == page.drawing
-      ? "Both drawn \(words), the only place they differ."
-      : "Both drawn \(words), where they are the same. c shows where they differ."
+      ? "Drawn \(words), the only place they differ."
+      : "Drawn \(words), where they are the same. c shows where they differ."
   }
 
   private func verdict(for page: LooksPage) -> String {

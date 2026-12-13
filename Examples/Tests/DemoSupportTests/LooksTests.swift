@@ -213,6 +213,19 @@ struct `Looks picks file shared by two copies` {
   }
 
   @Test
+  func `keeps every pick when the file cannot be written`() {
+    let picks = LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json"))
+
+    picks.set("a", for: "kvColumn")
+    picks.set("b", for: "statsTonedValue")
+
+    #expect(picks.saveError != nil)
+    #expect(picks.shortPath == "…/picks.json")
+    #expect(picks.pick(for: "kvColumn") == "a")
+    #expect(picks.pick(for: "statsTonedValue") == "b")
+  }
+
+  @Test
   func `removes the directory of a scratch file when its last holder goes away`() {
     var scratch: LooksPicks? = LooksPicks.scratch()
     let directory = scratch?.url.deletingLastPathComponent()

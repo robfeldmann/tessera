@@ -1,7 +1,7 @@
 # The relaunch at 40x30: a picks file that holds a pick for the first question and one for a
 # question no page has shows the pick on the first page and on the last, and the unknown one
 # is not counted.
-app looks-seeded
+app looks/test-seeded
 size 40x30
 term colors=256 theme=dark
 
@@ -13,6 +13,6 @@ shot relaunched
 key Enter
 key Enter
 expect text "B  kv · Where values start"
-expect text "–  stats · A toned value under NO_COLOR"
+expect text "–  stats · A warning, without colour"
 shot picks
 key q

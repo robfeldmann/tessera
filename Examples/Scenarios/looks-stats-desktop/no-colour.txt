@@ -1,7 +1,7 @@
-stats · A toned value under NO_COLOR
-Under NO_COLOR, a value that needs attention stays bold like the rest, or
-carries a mark before it. With colour the two are the same.
-Both drawn without colour, the only place they differ.
+stats · A warning, without colour
+Without colour, a warning value stays bold like the rest, or gets a mark before
+it.
+Drawn without colour, the only place they differ.
 ────────────────────────────────────────────────────────────────────────────────
 A · as drawn
 Services        │  Failure rate       │  Response time   │  Deploys this week
@@ -20,5 +20,5 @@ Services        │  Failure rate       │  Response time   │  Deploys this w
 
 ────────────────────────────────────────────────────────────────────────────────
 Page 2 of 3 · 0 of 2 picked
-a b pick  u clear  c no colour
+a b pick  u clear  c mode: no colour
 space → next  p ← back  q quit

@@ -1,7 +1,7 @@
 # A `looks` page taller than the screen scrolls with `j` and `k` and the arrows and stops at
 # its last row and at its first, with the head row and the footer staying where they are, and
 # says which way more rows lie.
-app looks-fresh
+app looks/test-fresh
 size 40x12
 term colors=256 theme=dark
 

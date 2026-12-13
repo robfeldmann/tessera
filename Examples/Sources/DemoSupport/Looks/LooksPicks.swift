@@ -24,6 +24,11 @@ final class LooksPicks {
   /// Why the last save failed, or `nil` when it did not.
   private(set) var saveError: String?
 
+  /// The end of the file's path, cut from the front: `…/looks-picks.json`.
+  var shortPath: String {
+    "…/" + url.lastPathComponent
+  }
+
   private var picks: [String: String]
   private let now: () -> Date
   private var ownsDirectory = false
@@ -32,7 +37,7 @@ final class LooksPicks {
   init(url: URL, now: @escaping () -> Date = Date.init) {
     self.url = url
     self.now = now
-    picks = Self.read(url)
+    picks = Self.read(url)?.picks ?? [:]
   }
 
   /// A picks file in a directory of its own, which no pick has written yet, and which the
@@ -56,13 +61,14 @@ final class LooksPicks {
     return URL(fileURLWithPath: expanded)
   }
 
-  private static func read(_ url: URL) -> [String: String] {
+  /// The picks the file holds, or `nil` when it cannot be read as a picks file.
+  private static func read(_ url: URL) -> File? {
     guard let data = try? Data(contentsOf: url),
       let file = try? JSONDecoder().decode(File.self, from: data)
     else {
-      return [:]
+      return nil
     }
-    return file.picks
+    return file
   }
 
   /// The picks of the same file read again, as a second run of the program would; a scratch
@@ -90,9 +96,12 @@ final class LooksPicks {
   /// Sets the pick for `id` to `side`, or clears it when `side` is `nil`, and saves.
   ///
   /// The file is read again first and only `id` is changed in it, so a second copy of the
-  /// program running on the same file keeps the picks the first one made.
+  /// program running on the same file keeps the picks the first one made. A file that cannot
+  /// be read leaves the picks held as they are, so picks that could not be saved are not lost.
   func set(_ side: String?, for id: String) {
-    picks = Self.read(url)
+    if let current = Self.read(url) {
+      picks = current.picks
+    }
     picks[id] = side
     save()
   }
