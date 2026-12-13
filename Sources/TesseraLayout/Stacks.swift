@@ -688,8 +688,8 @@ extension Spacer: DescribedView {
 /// no cells) measures none, where a line of text offered no rows still measures one. By
 /// default what it holds is measured and placed at its own height, so a body taller than
 /// the box around it is cut at the box's edge; a clamp made to forward the height offers
-/// what it holds the height it was offered, as ``_Stacked`` does, unless it was offered none. What it holds lays out by
-/// ``_Stacked``.
+/// what it holds the height it was offered, as ``_Stacked`` does, unless it was offered
+/// none. What it holds lays out by ``_Stacked``.
 package struct _Clamped<Content: View>: View {
   let forwardsHeight: Bool
   let content: Content
