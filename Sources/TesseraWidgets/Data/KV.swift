@@ -21,32 +21,27 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      let keys = environment.styleRoles[.secondary]
-      let values = environment.styleRoles[.primary]
+      let roles = environment.styleRoles
       switch layout ?? .grid {
       case .grid:
         KeyValueGridLayout(gap: 2, minimumValue: 8) {
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(items[index].key.runs).style(keys)
+            TesseraCore.Text(Self.keyRuns(items[index], in: roles))
           }
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(items[index].value.runs).style(values)
+            TesseraCore.Text(items[index].value.runs).style(roles[.primary])
           }
         }
       case .inline:
         let separator = environment.charset == .ascii ? "|" : "\u{B7}"
-        KindStack(
-          .horizontal, spacing: .xs, alignment: .start, justification: nil, wraps: true,
-          content: ForEach(items.indices, id: \.self) { index in
-            HStack(spacing: 1) {
-              TesseraCore.Text(items[index].key.runs).style(keys)
-              TesseraCore.Text(items[index].value.runs).style(values)
-              if index < items.count - 1 {
-                TesseraCore.Text(separator).style(environment.styleRoles[.border])
-              }
+        TileFlowLayout(gap: 3, rowGap: 0, minimumTile: 0) {
+          ForEach(items.indices, id: \.self) { index in
+            if index > 0 {
+              TesseraCore.Text(separator).style(roles[.border])
             }
+            TesseraCore.Text(Self.pairRuns(items[index], in: roles))
           }
-        )
+        }
       }
     }
   }
@@ -55,5 +50,38 @@ import TesseraLayout
   public init(_ items: [KVItem], layout: KVLayout? = nil) {
     self.items = items
     self.layout = layout
+  }
+}
+
+extension KV {
+  /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
+  /// tokens (`muted`, `dim`, `strong`, `title`, `num`) given up and their attributes kept.
+  private static func keyRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
+    item.key.runs.map { run in
+      var run = run
+      switch run.look {
+      case .role(.disabled), .role(.primary), .role(.secondary), .role(.syntaxConstant):
+        run.look = nil
+      default:
+        break
+      }
+      if run.look == nil {
+        run.style = roles[.secondary].merging(run.style)
+      }
+      return run
+    }
+  }
+
+  /// One pair as the runs of a single paragraph: the key, a space, the value.
+  private static func pairRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
+    var runs = keyRuns(item, in: roles)
+    runs.append(TextSpan(" "))
+    for var run in item.value.runs {
+      if run.look == nil {
+        run.style = roles[.primary].merging(run.style)
+      }
+      runs.append(run)
+    }
+    return runs
   }
 }

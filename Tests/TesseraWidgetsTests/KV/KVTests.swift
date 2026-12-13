@@ -124,15 +124,33 @@ struct `KV kind` {
   }
 
   @Test
-  func `wraps the inline layout only between pairs`() async throws {
-    let picture = try await drawnPicture(
-      KV(inlinePairs, layout: .inline), columns: 22, rows: 3)
-    assertInlineSnapshot(of: picture.text, as: .lines) {
-      """
-      branch main ·
-      ahead 2 · dirty yes
+  func `wraps the inline layout between pairs and leaves no separator at a line's end`()
+    async throws
+  {
+    for (columns, expected) in [
+      (22, "branch main · ahead 2\ndirty yes"),
+      (20, "branch main\nahead 2 · dirty yes"),
+      (10, "branch\nmain\nahead 2\ndirty yes"),
+    ] {
+      let picture = try await drawnPicture(
+        KV(inlinePairs, layout: .inline), columns: columns,
+        rows: expected.split(separator: "\n").count)
+      #expect(picture.text == expected, "\(columns) columns")
+    }
+  }
 
-      """
+  @Test
+  func `wraps a pair wider than its line by word and never inside a key that fits`()
+    async throws
+  {
+    for (columns, expected) in [
+      (12, "branch main\nahead 2\ndirty yes"),
+      (9, "branch\nmain\nahead 2\ndirty yes"),
+    ] {
+      let picture = try await drawnPicture(
+        KV(inlinePairs, layout: .inline), columns: columns,
+        rows: expected.split(separator: "\n").count)
+      #expect(picture.text == expected, "\(columns) columns")
     }
   }
 
@@ -165,6 +183,34 @@ struct `KV kind` {
       default
       pods
       nine running
+      """
+    }
+  }
+
+  @Test
+  func `holds the grid down to 19 columns and stacks every row at 18`() async throws {
+    let held = try await drawnPicture(KV(pairs), columns: 19, rows: 6)
+    assertInlineSnapshot(of: held.text, as: .lines) {
+      """
+      context    prod
+      namespace  default
+      pods       9
+                 running
+      region     eu-west-
+                 1
+      """
+    }
+    let stacked = try await drawnPicture(KV(pairs), columns: 18, rows: 8)
+    assertInlineSnapshot(of: stacked.text, as: .lines) {
+      """
+      context
+      prod
+      namespace
+      default
+      pods
+      9 running
+      region
+      eu-west-1
       """
     }
   }
@@ -218,22 +264,29 @@ struct `KV kind` {
     let items = [
       KVItem("context", [TextSpan("prod", tokens: [.error, .strong])]),
       KVItem([TextSpan("region", tokens: [.dim])], "eu-west-1"),
+      KVItem([TextSpan("pods", tokens: [.strong])], "9"),
+      KVItem([TextSpan("state", tokens: [.warning])], "up"),
     ]
-    let picture = try await drawnPicture(KV(items), columns: 40, rows: 2)
+    let picture = try await drawnPicture(KV(items), columns: 40, rows: 4)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       context  prod
       region   eu-west-1
+      pods     9
+      state    up
       ── style ──
       AAAAAAA..BBBB
-      CCCCCC...DDDDDDDDD
+      AAAAAA...CCCCCCCCC
+      DDDD.....C
+      EEEEE....CC
       ── legend ──
       .  default
       A  fg=secondary
       B  fg=error bold
-      C  fg=disabled
-      D  fg=primary
+      C  fg=primary
+      D  fg=secondary bold
+      E  fg=warning
 
       """
     }
