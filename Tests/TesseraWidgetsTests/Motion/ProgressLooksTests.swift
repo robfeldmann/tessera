@@ -12,12 +12,6 @@ private let spinner: KindLooks = {
   return looks
 }()
 
-private let primary: KindLooks = {
-  var looks = KindLooks()
-  looks.progressNeutral = .primary
-  return looks
-}()
-
 private let labelFirst: KindLooks = {
   var looks = KindLooks()
   looks.progressOrder = .labelFirst
@@ -124,108 +118,6 @@ struct `Progress kind with a spinner for an unknown fraction` {
       let found = try await violations(
         of: { ProgressView(nil, label: "Preparing…").environment(\.kindLooks, spinner) },
         columns: columns, rows: 1)
-      #expect(errors(in: found).isEmpty, "\(found)")
-    }
-  }
-}
-
-@MainActor
-@Suite
-struct `Progress kind with a neutral bar in primary` {
-  private func bars() -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ProgressView(0.5, label: "none")
-      ProgressView(0.5, label: "neutral").tone(.neutral)
-      ProgressView(0.5, label: "info").tone(.info)
-    }
-  }
-
-  @Test
-  func `fills a neutral bar in primary at 80 and 40 columns`() async throws {
-    let wide = try await drawnPicture(
-      bars().environment(\.kindLooks, primary), columns: 80, rows: 3)
-    assertInlineSnapshot(of: wide.text, as: .lines) {
-      """
-      ██████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ none
-      ████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ neutral
-      ██████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ info
-      """
-    }
-    let narrow = try await drawnPicture(
-      bars().environment(\.kindLooks, primary), columns: 40, rows: 3)
-    assertInlineSnapshot(of: narrow.text, as: .lines) {
-      """
-      ██████████████████░░░░░░░░░░░░░░░░░ none
-      ████████████████░░░░░░░░░░░░░░░░ neutral
-      ██████████████████░░░░░░░░░░░░░░░░░ info
-      """
-    }
-  }
-
-  @Test
-  func `leaves a bar with no tone in accent and every other tone as it is`() async throws
-  {
-    let picture = try await drawnPicture(
-      bars().environment(\.kindLooks, primary), columns: 20, rows: 3)
-    assertInlineSnapshot(of: picture.styles, as: .lines) {
-      """
-      ── chars ──
-      ████████░░░░░░░ none
-      ██████░░░░░░ neutral
-      ████████░░░░░░░ info
-      ── style ──
-      AAAAAAAABBBBBBB.CCCC
-      DDDDDDBBBBBB.CCCCCCC
-      EEEEEEEEBBBBBBB.CCCC
-      ── legend ──
-      .  default
-      A  fg=accent
-      B  fg=border
-      C  fg=secondary
-      D  fg=primary
-      E  fg=info
-
-      """
-    }
-  }
-
-  @Test
-  func `tells the neutral bar from the untoned one under NO_COLOR by its bold`()
-    async throws
-  {
-    let picture = try await drawnPicture(
-      bars().environment(\.kindLooks, primary), columns: 20, rows: 3, profile: .noColor)
-    assertInlineSnapshot(of: picture.styles, as: .lines) {
-      """
-      ── chars ──
-      ████████░░░░░░░ none
-      ██████░░░░░░ neutral
-      ████████░░░░░░░ info
-      ── style ──
-      AAAAAAAABBBBBBB.BBBB
-      ......BBBBBB.BBBBBBB
-      ........BBBBBBB.BBBB
-      ── legend ──
-      .  default
-      A  bold
-      B  dim
-
-      """
-    }
-  }
-
-  @Test
-  func `fills a neutral bar in accent in the default looks`() async throws {
-    let picture = try await drawnPicture(
-      bars().environment(\.kindLooks, KindLooks()), columns: 20, rows: 3)
-    #expect(picture.styles.contains("fg=primary") == false)
-  }
-
-  @Test
-  func `breaks no invariant at 80 and 40 columns`() async throws {
-    for columns in [80, 40] {
-      let found = try await violations(
-        of: { bars().environment(\.kindLooks, primary) }, columns: columns, rows: 3)
       #expect(errors(in: found).isEmpty, "\(found)")
     }
   }

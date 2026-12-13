@@ -89,8 +89,7 @@ import TesseraTerminalCore
     let tone = environment.commonProps.tone
     let role: StyleRole =
       switch tone {
-      case nil: .accent
-      case .neutral: environment.kindLooks.progressNeutral == .accent ? .accent : .primary
+      case nil, .neutral: .accent
       case .some(let tone): tone.role
       }
     let fraction = value.map(clamped) ?? Self.indeterminateShare

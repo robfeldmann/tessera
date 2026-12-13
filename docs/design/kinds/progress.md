@@ -434,8 +434,6 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 
 ## Open questions
 
-- **The fill for `neutral`.** The kind fills `neutral` in `accent`, as the reference does, where the [tone marks](../tokens.md#tone-marks) map `neutral` to `primary`; [badge](badge.md#drawing) fills its own `neutral` in `primary`, and [seg](seg.md#open-questions) asks the same question of its own. The alternative fills `neutral` in `primary`, so a neutral bar is distinct from an untoned one and the tone means the same on every kind.
-
 - **The row's order.** The kind draws the reference's row: the bar first, then the label after one blank cell in `secondary`. The alternative is the widget's row: the label first in `primary`, the bar after it, and the percent after the bar.
 
   Reference row (drawn on this page):
