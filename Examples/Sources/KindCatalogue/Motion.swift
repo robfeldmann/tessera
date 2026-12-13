@@ -24,9 +24,11 @@ extension MotionPage {
       KindState("rate", "default") { rate(tokens: 42.26, idle: nil) },
       KindState("rate", "default-step-1") { rate(tokens: 88.5, idle: 7.5) },
 
-      KindState("progress", "default") { progress() },
-      KindState("progress", "moving") { progressMoving(value: 0, label: "Uploading…") },
-      KindState("progress", "moving-step-1") {
+      KindState("progress", "default", contentCharacters: "…") { progress() },
+      KindState("progress", "moving", contentCharacters: "…") {
+        progressMoving(value: 0, label: "Uploading…")
+      },
+      KindState("progress", "moving-step-1", contentCharacters: "…") {
         progressMoving(value: 0.7, label: "Uploading…")
       },
       KindState("progress", "moving-step-2") { progressMoving(value: 1, label: "Done") },
