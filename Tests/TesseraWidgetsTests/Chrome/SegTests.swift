@@ -487,10 +487,24 @@ struct `Seg kind` {
   }
 
   @Test
-  func `draws an icon with no text as the icon between its two blanks`() async throws {
+  func `draws an icon with no text in three cells, the icon between two blanks`()
+    async throws
+  {
     let picture = try await drawnPicture(Seg(icon: .warn), columns: 20, rows: 1)
     #expect(picture.rows == [" ⚠"])
     #expect(
       measuredSize(Seg(icon: .warn), ProposedSize(width: nil, height: nil)).columns == 3)
+  }
+
+  @Test
+  func `draws children with no text between two blanks`() async throws {
+    let seg = Seg { TesseraCore.Text("ab") }
+    #expect(measuredSize(seg, ProposedSize(width: nil, height: nil)).columns == 4)
+    let picture = try await drawnPicture(
+      Status {
+        Seg { TesseraCore.Text("ab") }
+        Seg("x")
+      }, columns: 20, rows: 2)
+    #expect(picture.rows[1] == " ab  x")
   }
 }

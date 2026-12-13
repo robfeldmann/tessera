@@ -5,8 +5,8 @@ import TesseraLayout
 /// own outside a status (`seg`).
 ///
 /// A segment is one row: a blank cell, the icon when there is one, a blank cell after the
-/// icon when children or text follow it, the children and a blank cell when it has any, the
-/// text, and a blank cell. An icon alone is three cells: blank, icon, blank. The text is in
+/// icon when children or text follow it, the children and a blank cell when text follows
+/// them, the text, and a blank cell. An icon alone is three cells: blank, icon, blank. The text is in
 /// `secondary`. A tone colours the icon in the tone's role and lifts the text to `primary`;
 /// a tone with no icon colours the text instead. A text run with a look of its own keeps it.
 /// A `Status` reads the segment's side, priority and least width to fit it; the least width
@@ -105,7 +105,9 @@ import TesseraLayout
       }
       if Content.self != EmptyView.self {
         Slot(content)
-        TesseraCore.Text(" ")
+        if text != nil {
+          TesseraCore.Text(" ")
+        }
       }
       if let text {
         textLeaf(text, role: textRole, in: roles)
