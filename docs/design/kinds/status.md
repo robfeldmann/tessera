@@ -275,7 +275,3 @@ D  fg=primary -- text behind or above the strip, and the lifted text of the tone
 ## Drawing
 
 The strip is a `VStack` of a divider and an `HStack`: the left group, a `Spacer`, then the right group, so `Flex` gives the leftover cells to the spacer. Dropping whole segments by priority is not something stacks or `Flex` do: the strip needs the priority-fitting row layout, which also serves the table's columns and the key legend. Truncating a segment down to its `min` is that layout's second pass.
-
-## Open questions
-
-- **A rule above the strip, or a fill behind it.** This page draws the reference's hairline as a full row of `─`, so the strip takes two rows. The alternative is one row on a `surface` fill, as many terminal status bars are, which saves a row and makes `transparent` visible on a plain page; it loses the fill under `NO_COLOR`, where `surface` draws nothing.

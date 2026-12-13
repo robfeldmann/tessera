@@ -35,25 +35,13 @@ import TesseraTerminalCore
 
   public var body: some View {
     EnvironmentReader { environment in
-      let roles = environment.styleRoles
-      switch environment.kindLooks.statusRule {
-      case .ruleAbove:
-        VStack(spacing: 0) {
-          Divider().style(roles[.border])
-          if isTransparent {
-            StatusRow { Slot(content) }
-          } else {
-            StatusRow { Slot(content) }
-              .background { StatusFill(style: Style()) }
-          }
-        }
-      case .surfaceFill:
+      VStack(spacing: 0) {
+        Divider().style(environment.styleRoles[.border])
         if isTransparent {
           StatusRow { Slot(content) }
         } else {
           StatusRow { Slot(content) }
-            .style(roles[.surface])
-            .background { StatusFill(style: roles[.surface]) }
+            .background { StatusFill() }
         }
       }
     }
@@ -176,11 +164,8 @@ private struct StatusRow<Content: View>: View {
   }
 }
 
-/// A strip's fill: blank cells in `style`, over what is behind the strip.
+/// A strip's fill: blank cells in the page's background, over what is behind the strip.
 private struct StatusFill: Equatable, LeafView {
-  /// The style the blank cells are written in.
-  let style: Style
-
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
@@ -192,7 +177,7 @@ private struct StatusFill: Equatable, LeafView {
   ) {
     let blank = String(repeating: " ", count: max(region.bounds.size.columns, 0))
     for row in 0..<region.bounds.size.rows {
-      region.write(blank, at: TerminalPosition(column: 0, row: row), style: style)
+      region.write(blank, at: TerminalPosition(column: 0, row: row), style: Style())
     }
   }
 }

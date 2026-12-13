@@ -29,8 +29,6 @@ extension KindLook {
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// How the rows of a wrapped stats strip place their tiles.
   public var statsWrapColumns: StatsWrapColumns = .drawn
-  /// How the status strip is set off from the content above it.
-  public var statusRule: StatusRule = .drawn
 
   /// Looks that draw the first look of every question.
   public init() {}
@@ -43,12 +41,6 @@ extension KindLook {
 @_spi(Looks) public enum StatsWrapColumns: KindLook {
   case ownWidths
   case sharedColumns
-}
-
-/// The status strip: a rule above it, two rows, or one row on a `surface` fill.
-@_spi(Looks) public enum StatusRule: KindLook {
-  case ruleAbove
-  case surfaceFill
 }
 
 // MARK: - The environment
