@@ -49,17 +49,21 @@ import TesseraTerminalBuffer
     value.attributes.insert(.bold)
     return VStack(alignment: .leading) {
       row(item.label, in: roles[.secondary])
-      row(valueSpans(item, looks: looks, charset: charset), in: value)
+      row(valueSpans(item, in: roles, looks: looks, charset: charset), in: value)
       row(item.sub ?? "", in: roles[.secondary])
     }
     .frame(minHeight: 3)
   }
 
   /// The value's spans, with the tone's mark and a gap before them when the look is
-  /// `toneMark` and the tone has a mark.
-  private func valueSpans(_ item: StatsItem, looks: KindLooks, charset: Charset) -> Spans
-  {
-    guard looks.statsTonedValue == .toneMark, let tone = item.tone else {
+  /// `toneMark`, the colours resolve to none (a toned value then keeps only its bold), and
+  /// the tone has a mark.
+  private func valueSpans(
+    _ item: StatsItem, in roles: StyleRoles, looks: KindLooks, charset: Charset
+  ) -> Spans {
+    guard looks.statsTonedValue == .toneMark, roles.inputs.tier == .monochrome,
+      let tone = item.tone
+    else {
       return item.value
     }
     let mark = tone.mark(in: charset)

@@ -13,7 +13,11 @@ private let pairs = [
   KVItem("region", "eu-west-1"),
 ]
 
-private let own = KindLooks(kvColumn: .own)
+private let own: KindLooks = {
+  var looks = KindLooks()
+  looks.kvColumn = .own
+  return looks
+}()
 
 @MainActor
 @Suite

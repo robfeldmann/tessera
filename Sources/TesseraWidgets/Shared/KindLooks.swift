@@ -26,86 +26,46 @@ extension KindLook {
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
   /// Whether the status cell of an avatar tone with no mark of its own stays blank.
-  public var avatarToneMarks: AvatarToneMarks
+  public var avatarToneMarks: AvatarToneMarks = .drawn
   /// Whether the tiles of an avatar group touch or have a blank cell between them.
-  public var avatarsGap: AvatarsGap
+  public var avatarsGap: AvatarsGap = .drawn
   /// Whether every tone of a badge is tinted or only three of them.
-  public var badgeFill: BadgeFill
+  public var badgeFill: BadgeFill = .drawn
   /// The role a neutral badge fills in.
-  public var badgeNeutral: BadgeNeutral
+  public var badgeNeutral: BadgeNeutral = .drawn
   /// What a selected card is drawn with.
-  public var cardSelected: CardSelected
+  public var cardSelected: CardSelected = .drawn
   /// How many rows the `xs` size of a column gap takes.
-  public var colXs: ColXs
+  public var colXs: ColXs = .drawn
   /// Whether a key's ASCII word is short or spelled out.
-  public var kbdAsciiWords: KbdAsciiWords
+  public var kbdAsciiWords: KbdAsciiWords = .drawn
   /// Whether the values of a key and value list share one column or follow their keys.
-  public var kvColumn: KVColumn
+  public var kvColumn: KVColumn = .drawn
   /// Whether the sizes of a meter's bar differ in glyph and height or share one row.
-  public var meterBarSizes: MeterBarSizes
+  public var meterBarSizes: MeterBarSizes = .drawn
   /// Whether a meter's level is marked before its label or told by colour alone.
-  public var meterLevelMark: MeterLevelMark
+  public var meterLevelMark: MeterLevelMark = .drawn
   /// What a progress bar with no known fraction shows.
-  public var progressIndeterminate: ProgressIndeterminate
+  public var progressIndeterminate: ProgressIndeterminate = .drawn
   /// The role a neutral progress bar fills in.
-  public var progressNeutral: ProgressNeutral
+  public var progressNeutral: ProgressNeutral = .drawn
   /// The order of a progress bar's label, bar and percent.
-  public var progressOrder: ProgressOrder
+  public var progressOrder: ProgressOrder = .drawn
   /// Whether a clipped column of a row is marked.
-  public var rowCutMark: RowCutMark
+  public var rowCutMark: RowCutMark = .drawn
   /// The role a neutral segment takes.
-  public var segNeutral: SegNeutral
+  public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
-  public var segToneNoIcon: SegToneNoIcon
+  public var segToneNoIcon: SegToneNoIcon = .drawn
   /// How many rows each size of a spacer takes.
-  public var spacerSizes: SpacerSizes
-  /// Whether a toned value of a stats tile has a mark before it.
-  public var statsTonedValue: StatsTonedValue
+  public var spacerSizes: SpacerSizes = .drawn
+  /// Whether a toned value of a stats tile has a mark before it when the colours resolve to none.
+  public var statsTonedValue: StatsTonedValue = .drawn
   /// How the status strip is set off from the content above it.
-  public var statusRule: StatusRule
+  public var statusRule: StatusRule = .drawn
 
-  /// Looks that draw the first look of every question, with any listed look replaced.
-  public init(
-    avatarToneMarks: AvatarToneMarks = .drawn,
-    avatarsGap: AvatarsGap = .drawn,
-    badgeFill: BadgeFill = .drawn,
-    badgeNeutral: BadgeNeutral = .drawn,
-    cardSelected: CardSelected = .drawn,
-    colXs: ColXs = .drawn,
-    kbdAsciiWords: KbdAsciiWords = .drawn,
-    kvColumn: KVColumn = .drawn,
-    meterBarSizes: MeterBarSizes = .drawn,
-    meterLevelMark: MeterLevelMark = .drawn,
-    progressIndeterminate: ProgressIndeterminate = .drawn,
-    progressNeutral: ProgressNeutral = .drawn,
-    progressOrder: ProgressOrder = .drawn,
-    rowCutMark: RowCutMark = .drawn,
-    segNeutral: SegNeutral = .drawn,
-    segToneNoIcon: SegToneNoIcon = .drawn,
-    spacerSizes: SpacerSizes = .drawn,
-    statsTonedValue: StatsTonedValue = .drawn,
-    statusRule: StatusRule = .drawn
-  ) {
-    self.avatarToneMarks = avatarToneMarks
-    self.avatarsGap = avatarsGap
-    self.badgeFill = badgeFill
-    self.badgeNeutral = badgeNeutral
-    self.cardSelected = cardSelected
-    self.colXs = colXs
-    self.kbdAsciiWords = kbdAsciiWords
-    self.kvColumn = kvColumn
-    self.meterBarSizes = meterBarSizes
-    self.meterLevelMark = meterLevelMark
-    self.progressIndeterminate = progressIndeterminate
-    self.progressNeutral = progressNeutral
-    self.progressOrder = progressOrder
-    self.rowCutMark = rowCutMark
-    self.segNeutral = segNeutral
-    self.segToneNoIcon = segToneNoIcon
-    self.spacerSizes = spacerSizes
-    self.statsTonedValue = statsTonedValue
-    self.statusRule = statusRule
-  }
+  /// Looks that draw the first look of every question.
+  public init() {}
 }
 
 // MARK: - The questions
@@ -217,8 +177,8 @@ extension KindLook {
   case stepped
 }
 
-/// A toned value of a stats tile: only bold when the colour is off, or a tone mark before
-/// the value.
+/// A toned value of a stats tile under `NO_COLOR`: only bold, or a tone mark before the value.
+/// With colour the two are the same.
 @_spi(Looks) public enum StatsTonedValue: KindLook {
   case boldOnly
   case toneMark
