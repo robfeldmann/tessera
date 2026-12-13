@@ -239,7 +239,7 @@ The three looks of an empty state and the error pane, stacked with no gap: centr
 ╎                      Drop a .env file here, or ▐Create▌                      ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-                                       ⚠
+                                       ✘
 
                            Could not load deployments
                       The API said 503 Service Unavailable
@@ -252,7 +252,7 @@ Callouts (80x23, 0-based):
 1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
 2. r6-r8             Inline, framed -- the text with no icon, since `search` has no Unicode glyph, and the quiet `Clear` at the right
 3. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
-4. r17-r22           Error -- the default `⚠` draws above the title, in error; the title stays `primary`
+4. r17-r22           Error -- the default `✘` draws above the title, in error; the title stays `primary`
 ```
 
 ```wireframe 40x23 id=preview-40 waits=button
@@ -273,7 +273,7 @@ Callouts (80x23, 0-based):
 ╎  Drop a .env file here, or ▐Create▌  ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-                   ⚠
+                   ✘
 
        Could not load deployments
   The API said 503 Service Unavailable
@@ -285,7 +285,7 @@ Callouts (80x23, 0-based):
 Callouts (40x23, 0-based):
 1. r0-r5             Centre -- the default `inbox` icon (⌸) above the title, then the text and the primary `New deployment` with its `rocket` icon
 2. r9-r16            Drop -- the default `file-plus` icon (▯) above the title; the text and `Create` still share a row
-3. r17-r22           Error -- the default `⚠` draws above the title, in error; the text fits 40 columns
+3. r17-r22           Error -- the default `✘` draws above the title, in error; the text fits 40 columns
 ```
 
 ## Prior art
@@ -457,7 +457,7 @@ R  fg=border
 
 ### Error
 
-An unavailable state with two actions and a warning-toned icon.
+An unavailable state with two actions and a `warn` icon in the error tone.
 
 ```wireframe 40x12 waits=button
 ┌──────────────────────────────────────┐
@@ -465,10 +465,10 @@ An unavailable state with two actions and a warning-toned icon.
 │                  ⚠                   │
 │                                      │
 │        Can't reach the server        │
-│   Changes are saved here and sent    │
-│     when the connection returns.     │
+│ Changes are saved here and sent when │
+│       the connection returns.        │
 │                                      │
-│         ▐Retry▌  Settings            │
+│          ▐Retry▌  Settings           │
 │                                      │
 │                                      │
 └──────────────────────────────────────┘
@@ -476,11 +476,11 @@ An unavailable state with two actions and a warning-toned icon.
 
 ```text
 Callouts (40x12, 0-based):
-1. r2 c19          Icon -- `warning` icon, `warning` tone; chrome, one row
+1. r2 c19          Icon -- `warn` icon, `error` tone; chrome, one row
 2. r4 c9-c30       Title -- Text, `primary` bold; content, wraps
-3. r5-r6 c4-c34    Description -- Text, `secondary`; content, wraps; two centred lines
-4. r8 c10-c16      Action -- Button, first action, `.filled` as the default action; chrome, one row
-5. r8 c19-c26      Action -- Button, second action, `.quiet`, drawn as its bare label; chrome, one row
+3. r5-r6 c2-c37    Description -- Text, `secondary`; content, wraps at 36 cells (the 38-cell column less 2); two centred lines
+4. r8 c11-c17      Action -- Button, first action, `.filled` as the default action; chrome, one row
+5. r8 c20-c27      Action -- Button, second action, `.quiet`, drawn as its bare label; chrome, one row
 ```
 
 ```text
@@ -490,10 +490,10 @@ Callouts (40x12, 0-based):
 │                  ⚠                   │
 │                                      │
 │        Can't reach the server        │
-│   Changes are saved here and sent    │
-│     when the connection returns.     │
+│ Changes are saved here and sent when │
+│       the connection returns.        │
 │                                      │
-│         ▐Retry▌  Settings            │
+│          ▐Retry▌  Settings           │
 │                                      │
 │                                      │
 └──────────────────────────────────────┘
@@ -503,10 +503,10 @@ R......................................R
 R..................W...................R
 R......................................R
 R........TTTTTTTTTTTTTTTTTTTTTT........R
-R...DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....R
-R.....DDDDDDDDDDDDDDDDDDDDDDDDDDDD.....R
+R.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.R
+R.......DDDDDDDDDDDDDDDDDDDDDDD........R
 R......................................R
-R.........PpppppP......................R
+R..........PpppppP.....................R
 R......................................R
 R......................................R
 RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
@@ -516,7 +516,7 @@ T  fg=primary bold
 D  fg=secondary
 p  fg=contrast bg=accent bold
 P  fg=accent
-W  fg=warning
+W  fg=error
 R  fg=border
 ```
 
