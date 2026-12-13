@@ -5,8 +5,8 @@ import TesseraTerminalANSI
 // The first case of each question is the look the page draws, so the order is the meaning.
 
 /// An open look: a question with two answers, where the first case is the look the kind's
-/// design page draws and the second is its alternative. Once the owner picks, the picked
-/// look becomes the kind's only drawing and the question's type is deleted.
+/// design page draws and the second is its alternative. A settled question has no type:
+/// the look that was picked is the kind's only drawing.
 @_spi(Looks) public protocol KindLook: CaseIterable, Equatable, Sendable {}
 
 extension KindLook {
