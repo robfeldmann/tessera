@@ -1,34 +1,28 @@
 ── chars ──
-┌╌ section · Environment 2 ╌┐
-╎PATH /usr/bin              ╎
-╎HOME /Users/dev            ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Environment 2
+│ PATH /usr/bin
+│ HOME /Users/dev
 
-┌╌ section · Collapsed section ╌┐
-╎hidden while collapsed         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▸ Collapsed section
 
-┌╌ section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎header:                 ╎
-╎Head as a node          ╎
-╎the head child is a node╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Head as a node
+│ the head child is a node
 
-┌╌ section · Plain section ╌┐
-╎a section with no fold     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Plain section
+│ a section with no fold
 ── style ──
+A.BBBBBBBBBBBAA
+A
+A
 
+A
 
+A
+A
 
-
-
-
-
-
-
-
-.AAAAAAA
+A
+A
 ── legend ──
 .  default
 A  dim
+B  bold

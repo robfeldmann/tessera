@@ -1,9 +1,9 @@
 ── chars ──
-                              pushed to
-grow 1, shrink 0  shrink 1    the far
-                              end
+grow 1, shrink 0  shrin    pushed to the
+                  k 1      far end
 
-basis 0.5  basis content  basis 0.25
+basis 0.5        basis content  basis
+                                0.25
 
 
 
@@ -16,9 +16,9 @@ min w 40ch
 
 
 
-max w 20ch,     clipped line~  max w 0.5
-long text       clipped line~
-                clipped line~
+max w 20ch,      clipped line    max w
+long text        one             0.5
+                 clipped line
 
 the sibling after a hidden node
 ── style ──

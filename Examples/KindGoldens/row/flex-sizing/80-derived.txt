@@ -1,6 +1,6 @@
 grow 1, shrink 0                 shrink 1                  pushed to the far end
 
-basis 0.5  basis content  basis 0.25
+basis 0.5                                 basis content  basis 0.25
 
                                           min h 10lines
 

@@ -1,7 +1,5 @@
 ── chars ──
-+- text -+
-:today   :
-+--------+
+today
 
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -9,31 +7,25 @@
 
 ------------------------------------------------- Yesterday  12 files --------------------------------------------------
 
-------------------------------------------- +- icon -+ Save point 3 - 14:02 --------------------------------------------
-                                            +--------+
+------------------------------------------------- Save point 3 | 14:02 -------------------------------------------------
 
----------------------------------------- +- icon -+ History trimmed · 96k → 22k ----------------------------------------
-                                         +--------+
+------------------------------------------- [!] History trimmed · 96k → 22k --------------------------------------------
 
------------------------------------------- Checkpoint 4 - 14:10 ------------------------------------------- +- button -+
+------------------------------------------ Checkpoint 4 | 14:10 ------------------------------------------- +- button -+
                                                                                                             +----------+
 
-+- icon -+ Ben joined the session                                                                                  14:01
-+--------+
+@ Ben joined the session                                                                                           14:01
 
 +----------------------------------------------------------------------------------------------------------------------+
-| +- icon -+ Save point 3                                                                          14:02  +- button -+ |
-| +--------+                                                                                              +----------+ |
+| Save point 3                                                                                     14:02  +- button -+ |
+|                                                                                                         +----------+ |
 +----------------------------------------------------------------------------------------------------------------------+
 
-+- +- icon -+ Save point 3 - 14:02
-   +--------+
++- Save point 3 | 14:02
 
-+- +- icon -+ Joined - 14:05  +- button -+
-   +--------+                 +----------+
++- @ Joined | 14:05  +- button -+
+                     +----------+
 ── style ──
-
-
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -42,28 +34,23 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAA.AAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA............AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-
-....................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA
-
+................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
-...........AAAAAAAAAAAAAAAAAAAAAA..................................................................................AAAAA
-
+..AAAAAAAAAAAAAAAAAAAAAA...........................................................................................AAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A............AAAAAAAAAAAA..........................................................................AAAAA...............A
+A.AAAAAAAAAAAA.....................................................................................AAAAA...............A
 A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AA............AAAAAAAAAAAA.A.AAAAA
+AA.AAAAAAAAAAAA.A.AAAAA
 
-
-..C.CCCCCCC..CDDDDDDCDCDDDDDC
-..C..........CCCCCCCCCCCCCCCC
+..CCCDDDDDDCDCDDDDDC
 ── legend ──
 .  default
 A  dim

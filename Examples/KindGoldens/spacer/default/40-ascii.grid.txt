@@ -1,12 +1,8 @@
 ── chars ──
-+--+    +--+    +-+    +-+    +-+    +-+
-:n~:    :xs:    :~:    :~:    :~:    :~:
-+--+    +--+    +-+    +-+    +-+    +-+
-+--+    +--+
-:n~:    :xs:    +-+    +-+           +-+
-+--+    +--+    :~:    :~:    +-+    :~:
-                +-+    +-+    :~:    +-+
-                              +-+
+none    xs    sm    md    lg    default
+none    xs
+              sm    md          default
+                          lg
 ── style ──
 ── legend ──
 .  default

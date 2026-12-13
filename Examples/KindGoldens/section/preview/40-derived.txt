@@ -1,7 +1,4 @@
 ▾ Notes
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-│ ╎A section's body is set in past a r…╎
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-▸ ┌╌ text ╌╌┐
-  ╎Thinking…╎
-  └╌╌╌╌╌╌╌╌╌┘
+│ A section's body is set in past a
+│ rule.
+▸ Thinking…

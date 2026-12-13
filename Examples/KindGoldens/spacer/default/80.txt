@@ -1,4 +1,4 @@
-none          xs            sm            md            lg            default
-┌╌ spac…╌┐    ┌╌ spac…╌┐    ┌╌ spac…╌┐    ┌╌ spac…╌┐    ┌╌ spac…╌┐    ┌╌ spac…╌┐
-└╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘
-none          xs            sm            md            lg            default
+none    xs    sm    md    lg    default
+none    xs
+              sm    md          default
+                          lg

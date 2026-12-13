@@ -1,17 +1,11 @@
 ── chars ──
 ▾ Notes
-│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-│ ╎A section's body is set in past a rule.╎
-│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-▸ ┌╌ text ╌╌┐
-  ╎Thinking…╎
-  └╌╌╌╌╌╌╌╌╌┘
+│ A section's body is set in past a rule.
+▸ Thinking…
 ── style ──
 A
 B
-B
-B
-A
+A.AAAAAAAAA
 ── legend ──
 .  default
 A  fg=#8b8b8b

@@ -1,7 +1,3 @@
 - Notes
-| +- text --------------------------------+
-| :A section's body is set in past a rule.:
-| +---------------------------------------+
-+ +- text --+
-  :Thinking…:
-  +---------+
+| A section's body is set in past a rule.
++ Thinking…

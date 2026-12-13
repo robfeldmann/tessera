@@ -1,20 +1,11 @@
 ── chars ──
-┌╌ section · Notes ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎A section's body is set in past a rule.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ section ╌┐
-╎header:    ╎
-╎Thinking…  ╎
-╎┌╌ md ╌┐   ╎
-╎└╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌┘
+▾ Notes
+│ A section's body is set in past a rule.
+▸ Thinking…
 ── style ──
-
-
-
-
-.AAAAAAA
-.AAAAAAAAA
+A
+A
+A.AAAAAAAAA
 ── legend ──
 .  default
 A  dim

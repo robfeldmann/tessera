@@ -1,82 +1,59 @@
 ── chars ──
 today
 
-┌╌ rule ╌┐
-└╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────
 
-┌╌ rule · Yesterday ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+────────────── Yesterday ───────────────
 
-┌╌ rule · Yesterday  12 files ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+───────── Yesterday  12 files ──────────
 
-┌╌ rule · Save point 3 ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+──────── ↺ Save point 3 · 14:02 ────────
 
-┌╌ rule · History trimmed · 96k → 22k ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+──── ⚠ History trimmed · 96k → 22k ─────
 
-┌╌ rule · Checkpoint 4 ╌┐
-╎end:                   ╎
-╎┌╌ button ╌┐           ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── Checkpoint 4 · 14:10 ─── ┌╌ button ╌┐
+                            └╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ rule · Ben joined the session ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+◯ Ben joined the session           14:01
 
-┌╌ rule · Save point 3 ╌┐
-╎end:                   ╎
-╎┌╌ button ╌┐           ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────╮
+│ ↺ Save point 3   14:02  ┌╌ button ╌┐ │
+│                         └╌╌╌╌╌╌╌╌╌╌┘ │
+╰──────────────────────────────────────╯
 
-┌╌ rule · Save point 3 ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+├─ ↺ Save point 3 · 14:02
 
-┌╌ rule · Joined ╌┐
-╎end:             ╎
-╎┌╌ button ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+├─ ◯ Joined · 14:05  ┌╌ button ╌┐
+                     └╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 
 
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAA.AAAAAAAAA.AAAAAAAAAAAAAAA
+
+AAAAAAAAA.BBBBBBBBBAAAAAAAAAA.AAAAAAAAAA
+
+AAAAAAAA...AAAAAAAAAAAA.A.AAAAA.AAAAAAAA
+
+.......AAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AAAAAAAAAAAA.A.AAAAA.AAA
 
 
+..AAAAAAAAAAAAAAAAAAAAAA...........AAAAA
 
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...AAAAAAAAAAAA...AAAAA...............A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
+AA...AAAAAAAAAAAA.A.AAAAA
 
-
-
-
-
-
-
-
-
-
-
-
-.AAAA
-
-
-
-
-
-
-
-
-.AAAA
-
-
-
-
-
-
-
-
-.AAAA
+..CCCDDDDDDCDCDDDDDC
 ── legend ──
 .  default
 A  dim
+B  bold dim
+C  reverse
+D  dim reverse

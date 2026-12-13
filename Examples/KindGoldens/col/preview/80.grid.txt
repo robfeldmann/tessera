@@ -3,8 +3,8 @@ Children stretch to the column's width,
 
 10 points apart with gap md.
 
-A centered column
- 2 points apart
+                               A centered column
+                                 2 points apart
 ── style ──
 ── legend ──
 .  default

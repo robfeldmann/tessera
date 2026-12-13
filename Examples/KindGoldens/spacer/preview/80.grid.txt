@@ -1,19 +1,11 @@
 ── chars ──
 Above a spacer of size none
-┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 Above a spacer of size xs
-┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 Above a spacer of size sm
-┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
 Above a spacer of size md
-┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
 Above a spacer of size lg
-┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──
 .  default

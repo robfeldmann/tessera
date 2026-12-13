@@ -24,13 +24,13 @@ justify between: left                                                      right
 
 justify start  next
 
-col align end, justify between
-                  another line
+                                                  col align end, justify between
+                                                                    another line
 
 row gap nonesecondrow gap xs second
 
-col align        col align        col align end    col align        col stretch,
-start            center                    wide    baseline         justify end
-wide               wide                            wide             wide
+col align       col align       col align    col align        col stretch,
+start           center          end          baseline         justify end
+wide               wide              wide    wide             wide
 
 one  two  three  four  five  six

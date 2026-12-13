@@ -1,7 +1,5 @@
 ── chars ──
-┌╌ text ╌┐
-╎today   ╎
-└╌╌╌╌╌╌╌╌┘
+today
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -9,31 +7,25 @@
 
 ───────────────────────────────────────────────── Yesterday  12 files ──────────────────────────────────────────────────
 
-─────────────────────────────────────────── ┌╌ icon ╌┐ Save point 3 · 14:02 ────────────────────────────────────────────
-                                            └╌╌╌╌╌╌╌╌┘
+──────────────────────────────────────────────── ↺ Save point 3 · 14:02 ────────────────────────────────────────────────
 
-──────────────────────────────────────── ┌╌ icon ╌┐ History trimmed · 96k → 22k ────────────────────────────────────────
-                                         └╌╌╌╌╌╌╌╌┘
+──────────────────────────────────────────── ⚠ History trimmed · 96k → 22k ─────────────────────────────────────────────
 
 ────────────────────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────────────────────── ┌╌ button ╌┐
                                                                                                             └╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ icon ╌┐ Ben joined the session                                                                                  14:01
-└╌╌╌╌╌╌╌╌┘
+◯ Ben joined the session                                                                                           14:01
 
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ┌╌ icon ╌┐ Save point 3                                                                          14:02  ┌╌ button ╌┐ │
-│ └╌╌╌╌╌╌╌╌┘                                                                                              └╌╌╌╌╌╌╌╌╌╌┘ │
+│ ↺ Save point 3                                                                                   14:02  ┌╌ button ╌┐ │
+│                                                                                                         └╌╌╌╌╌╌╌╌╌╌┘ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-├─ ┌╌ icon ╌┐ Save point 3 · 14:02
-   └╌╌╌╌╌╌╌╌┘
+├─ ↺ Save point 3 · 14:02
 
-├─ ┌╌ icon ╌┐ Joined · 14:05  ┌╌ button ╌┐
-   └╌╌╌╌╌╌╌╌┘                 └╌╌╌╌╌╌╌╌╌╌┘
+├─ ◯ Joined · 14:05  ┌╌ button ╌┐
+                     └╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
-
-
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -42,28 +34,23 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCCBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA............BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-
-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE............BBBBBBBBBBBBBBBBBBBBBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE...BBBBBBBBBBBBBBBBBBBBBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
-...........BBBBBBBBBBBBBBBBBBBBBB..................................................................................DDDDD
-
+..BBBBBBBBBBBBBBBBBBBBBB...........................................................................................DDDDD
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A............BBBBBBBBBBBB..........................................................................DDDDD...............A
+A...BBBBBBBBBBBB...................................................................................DDDDD...............A
 A......................................................................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AAF.FFFFFFF..FGGGGGGGGGGGGFGFHHHHHF
-..F..........FFFFFFFFFFFFFFFFFFFFFF
+AAFFFGGGGGGGGGGGGFGFHHHHHF
 
-IIJ.JJJJJJJ..JKKKKKKJKJLLLLLJ
-..J..........JJJJJJJJJJJJJJJJ
+IIJJJKKKKKKJKJLLLLLJ
 ── legend ──
 .  default
 A  fg=#707070

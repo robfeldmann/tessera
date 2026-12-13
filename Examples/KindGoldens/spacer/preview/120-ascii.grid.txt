@@ -1,21 +1,11 @@
 ── chars ──
-+- text --------------------+
-:Above a spacer of size none:
-+---------------------------+
-+- text ------------------+
-:Above a spacer of size xs:
-+-------------------------+
-+- text ------------------+
-:Above a spacer of size sm:
-+-------------------------+
+Above a spacer of size none
+Above a spacer of size xs
+Above a spacer of size sm
 
-+- text ------------------+
-:Above a spacer of size md:
-+-------------------------+
+Above a spacer of size md
 
-+- text ------------------+
-:Above a spacer of size lg:
-+-------------------------+
+Above a spacer of size lg
 ── style ──
 ── legend ──
 .  default

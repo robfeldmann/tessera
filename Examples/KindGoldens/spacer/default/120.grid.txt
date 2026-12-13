@@ -1,8 +1,8 @@
 ── chars ──
-none                xs                  sm                  md                  lg                  default
-┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐    ┌╌ spacerView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-none                xs                  sm                  md                  lg                  default
+none    xs    sm    md    lg    default
+none    xs
+              sm    md          default
+                          lg
 ── style ──
 ── legend ──
 .  default
