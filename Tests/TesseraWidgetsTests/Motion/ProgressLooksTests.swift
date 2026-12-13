@@ -234,6 +234,22 @@ struct `Progress kind with a neutral bar in primary` {
 @MainActor
 @Suite
 struct `Progress kind with the label first and the percent last` {
+  private static func lines(_ picture: DrawnPicture) -> [String] {
+    var rows = picture.rows.map { $0.trimmingSuffix() }
+    while rows.count > 1, rows.last?.isEmpty == true {
+      rows.removeLast()
+    }
+    return rows
+  }
+
+  /// The words of the label in `rows`, as drawn: without the bar's cells and the percent.
+  private static func labelWords(_ rows: [String]) -> Set<String> {
+    Set(
+      rows.flatMap { $0.split(separator: " ").map(String.init) }
+        .filter { word in !word.allSatisfy { "█░".contains($0) } && !word.hasSuffix("%") }
+    )
+  }
+
   @Test
   func `draws the label, the bar and the percent at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
@@ -340,58 +356,109 @@ struct `Progress kind with the label first and the percent last` {
   }
 
   @Test
-  func `shrinks the bar to its four cells before the label wraps`() async throws {
-    // "Copying files" is 13 cells, the percent 3 and two gaps: the bar keeps 4 cells at 22.
+  func `gives the bar the width a wrapped label does not use`() async throws {
     var rows: [String] = []
-    for columns in [24, 22, 21] {
+    for columns in [24, 22, 21, 16] {
       let picture = try await drawnPicture(
         ProgressView(0.5, label: "Copying files").environment(\.kindLooks, labelFirst),
-        columns: columns, rows: 2)
+        columns: columns, rows: 3)
       rows.append("\(columns):")
-      rows += picture.rows
+      rows += picture.rows.filter { !$0.isEmpty }
     }
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       24:
       Copying files ███░░░ 50%
-
       22:
       Copying files ██░░ 50%
-
       21:
-      Copying      ██░░ 50%
+      Copying █████░░░░ 50%
+      files
+      16:
+      Copying ██░░ 50%
       files
       """
     }
   }
 
   @Test
-  func
-    `wraps the label before the bar goes below four cells and keeps the percent whole`()
+  func `wraps a long label at its words, then drops the percent, then breaks the words`()
     async throws
   {
     var rows: [String] = []
-    for columns in [40, 21] {
+    for columns in [40, 21, 12] {
       let picture = try await drawnPicture(
         ProgressView(0.5, label: "Copying the backup archive to the other server")
           .environment(\.kindLooks, labelFirst),
-        columns: columns, rows: 8)
-      #expect(picture.text.contains(" 50%"), "\(columns) columns")
+        columns: columns, rows: 12)
       rows.append("\(columns):")
       rows += picture.rows.filter { !$0.isEmpty }
     }
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       40:
-      Copying the backup archive to   ██░░ 50%
+      Copying the backup archive to ███░░░ 50%
       the other server
       21:
-      Copying the  ██░░ 50%
+      Copying the ███░░ 50%
       backup
       archive to
       the other
       server
+      12:
+      Copying ██░░
+      the
+      backup
+      archive
+      to the
+      other
+      server
       """
+    }
+  }
+
+  @Test
+  func `draws no blank between label and bar and no break inside a word A keeps whole`()
+    async throws
+  {
+    for label in ["Copying files", "Copying the backup archive to the other server"] {
+      let words = Set(label.split(separator: " ").map(String.init))
+      for columns in 1...40 {
+        let first = try await drawnPicture(
+          ProgressView(0.5, label: label).environment(\.kindLooks, labelFirst),
+          columns: columns, rows: 40)
+        let drawn = try await drawnPicture(
+          ProgressView(0.5, label: label), columns: columns, rows: 40)
+        let context = "\(columns) columns, \(label)"
+        let rows = Self.lines(first)
+        let labelWords = Self.labelWords(rows)
+        #expect(!rows[0].hasPrefix(" "), "\(context): \(rows[0])")
+        if let barStart = rows[0].firstIndex(where: { "█░".contains($0) }),
+          barStart != rows[0].startIndex
+        {
+          let start = rows[0].distance(from: rows[0].startIndex, to: barStart)
+          let widest =
+            ([String(rows[0][..<barStart]).trimmingSuffix()] + rows.dropFirst())
+            .map(\.count).max() ?? 0
+          #expect(start == widest + 1, "\(context): \(rows[0])")
+        }
+        if rows[0].contains("%") {
+          #expect(rows[0].hasSuffix(" 50%"), "\(context): \(rows[0])")
+          #expect(
+            labelWords.isSubset(of: words), "\(context): percent beside a broken word")
+        }
+        if Self.labelWords(Self.lines(drawn)).isSubset(of: words) {
+          #expect(labelWords.isSubset(of: words), "\(context): a word A keeps whole")
+        }
+        if !Self.labelWords(Self.lines(drawn)).isEmpty {
+          #expect(!labelWords.isEmpty, "\(context): the label A keeps")
+        }
+        let found = try await violations(
+          of: {
+            ProgressView(0.5, label: label).environment(\.kindLooks, labelFirst)
+          }, columns: columns, rows: 40)
+        #expect(errors(in: found).isEmpty, "\(context): \(found)")
+      }
     }
   }
 
@@ -414,5 +481,15 @@ struct `Progress kind with the label first and the percent last` {
         }, columns: columns, rows: 3)
       #expect(errors(in: found).isEmpty, "\(found)")
     }
+  }
+}
+
+extension String {
+  fileprivate func trimmingSuffix() -> String {
+    var text = self
+    while text.last == " " {
+      text.removeLast()
+    }
+    return text
   }
 }
