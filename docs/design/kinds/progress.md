@@ -337,7 +337,7 @@ B  fg=secondary -- label
 
 ## Prior art
 
-- omp2 `Progress` ([progress.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12-L111)): copy the value clamped to `[0, max]`. Its one-row form is the label, the bar, then the percent; the kind takes the reference's bar-first row instead, and the widget's order is the alternative in Open questions. omp2's `value` and `max` attributes become plain initializer parameters (keys D2, A8).
+- omp2 `Progress` ([progress.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/progress.rs#L12-L111)): copy the value clamped to `[0, max]`. Its one-row form is the label, the bar, then the percent; the kind takes the reference's bar-first row instead. omp2's `value` and `max` attributes become plain initializer parameters (keys D2, A8).
 - omp2 `Spinner` ([spinner.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/spinner.rs#L16-L139)): the glyph-then-label row and the braille default are the alternative to the sliding bar (see Open questions). Reject its markup path: `<spinner>` renders no label from `label=` or from its body, so markup puts a sibling `Text` in a row. Tessera's label is an initializer argument, so the label is always drawn.
 - omp2 frame timing ([context.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L288-L306), [anim.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/anim.rs#L222-L241)): copy the frame choice from elapsed time: `(now / interval) mod frames.count` (key L3). The clock itself is supplied by the environment (key L1). Reject the per-node wake deadline ([`PaintCtx::wake`](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L1453-L1458)): the view declares a tick requirement that the graph aggregates instead (key L2).
 - SwiftUI [`ProgressView`](https://developer.apple.com/documentation/swiftui/progressview) and [`ProgressViewStyle`](https://developer.apple.com/documentation/swiftui/progressviewstyle) supply the vocabulary: `value` and `total`, a label, a `currentValueLabel`, and styles chosen with `progressViewStyle(_:)`.
@@ -433,20 +433,6 @@ Below the 4-cell track floor the catalogue draws no state; the label is content 
 - A label wraps by the [Text](../primitives/text.md) rules at any width; nothing is truncated or dropped.
 
 ## Open questions
-
-- **The row's order.** The kind draws the reference's row: the bar first, then the label after one blank cell in `secondary`. The alternative is the widget's row: the label first in `primary`, the bar after it, and the percent after the bar.
-
-  Reference row (drawn on this page):
-
-  ```text
-  ████████████░░░░░░░░░░░░░░░░░░ 40% 12 MB
-  ```
-
-  Widget row (alternative):
-
-  ```text
-  Downloading ██████████░░░░░░░░░░░░░░░░ 40%
-  ```
 
 - **The indeterminate form.** The kind draws a bar with a fill 30% of the track wide, sliding from the left edge. The alternative is a spinner glyph before the label, with its frames in [spinners](../tokens.md#spinners); the label starts at column 2 for every frame set.
 

@@ -10,17 +10,6 @@ extension LooksPages {
         "With no known end, a short bar slides along the track, or a spinner turns before the text. Each is frozen at its first frame."
     ) {
       ProgressView(nil, label: "Preparing…")
-    },
-    LooksPage(
-      id: "progressOrder", \.progressOrder, kind: "progress",
-      title: "Where the label goes",
-      sentence:
-        "The label follows the bar, or comes first with the bar after it and the percent last."
-    ) {
-      VStack(alignment: .leading, spacing: 0) {
-        ProgressView(0.4, label: "Downloading")
-        ProgressView(0.7, label: "Copying the backup archive to the other server")
-      }
-    },
+    }
   ]
 }

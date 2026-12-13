@@ -33,8 +33,6 @@ extension KindLook {
   public var meterLevelMark: MeterLevelMark = .drawn
   /// What a progress bar with no known fraction shows.
   public var progressIndeterminate: ProgressIndeterminate = .drawn
-  /// The order of a progress bar's label, bar and percent.
-  public var progressOrder: ProgressOrder = .drawn
   /// The role a neutral segment takes.
   public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
@@ -66,12 +64,6 @@ extension KindLook {
 @_spi(Looks) public enum ProgressIndeterminate: KindLook {
   case slidingBar
   case spinner
-}
-
-/// The order of a progress bar's parts: bar then label, or label, bar and then the percent.
-@_spi(Looks) public enum ProgressOrder: KindLook {
-  case barFirst
-  case labelFirst
 }
 
 /// A neutral segment: lifted to `primary`, or left in `secondary`.
