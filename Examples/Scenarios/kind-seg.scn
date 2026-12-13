@@ -1,0 +1,16 @@
+# The seg kind's `tones` state is the wireframe of docs/design/kinds/seg.md at 40 columns:
+# a lone segment, then a strip with one segment in each tone, of which four survive. At 80
+# columns all nine fit; the page's styled grid there spells the `user` tone as `primary`,
+# which a probe palette, that tells every role apart, draws as `user`, so the scenario holds
+# the 80-column characters only.
+app kinds/seg/tones
+size 80x3
+term colors=true theme=probe
+
+expect text 0 " ℹ outside a status"
+expect text 2 " neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user"
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/seg.md tones-40
+check
