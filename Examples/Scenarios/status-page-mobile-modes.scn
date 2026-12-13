@@ -7,21 +7,21 @@ app status-page
 size 40x30
 term colors=true theme=probe
 
-expect text "↓ more   C  colour   Q  quit"
+expect text "↓ more   C  mode: colour   Q  quit"
 check
 shot colour
 
 key c
-expect text "↓ more   C  no colour   Q  quit"
+expect text "↓ more   C  mode: no colour   Q  quit"
 check
 shot no-colour
 
 key c
-expect text "v more   C  ASCII   Q  quit"
+expect text "v more   C  mode: ASCII   Q  quit"
 check
 shot ascii
 
 key c
-expect text "↓ more   C  colour   Q  quit"
+expect text "↓ more   C  mode: colour   Q  quit"
 
 key q

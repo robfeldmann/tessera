@@ -22,7 +22,7 @@
 ▾ Incidents
 │ ✔ No open incidents  Last one closed 6 days ago.
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  ◷ updated 14:08                    J   K  scroll   C  colour   Q  quit
+ ⎇ main  ◷ updated 14:08              J   K  scroll   C  mode: colour   Q  quit
 ── style ──
 A.BBBBBB..............................................................CDDDDDDC.A
 A.BBBBBBB.............................................................CDDDDDDC.A
@@ -47,7 +47,7 @@ A.KKKKKKKKKKKKKKKKKKKKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
 B
 A.CCMMMMMMMMMMMMMMMMM..BBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.B.BBBB..B.BBBBBBBBBBBBB...................NNN.NNN.BBBBBB..NNN.BBBBBB..NNN.BBBB
+.B.BBBB..B.BBBBBBBBBBBBB.............NNN.NNN.BBBBBB..NNN.BBBBBBBBBBBB..NNN.BBBB
 ── legend ──
 .  default
 A  fg=#707070

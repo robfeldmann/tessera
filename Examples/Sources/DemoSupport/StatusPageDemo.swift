@@ -65,6 +65,9 @@ final class StatusPageDemo: @MainActor Demo {
   init() {}
 
   func apply(_ event: InputEvent) {
+    // A resize or a mode since the last event can have made the page shorter; the driver
+    // lays out between queued events, so the extent is current.
+    scroll = min(scroll, extent.lastOffset)
     switch event {
     case .key(let key) where key.kind != .release:
       apply(key)

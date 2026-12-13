@@ -224,9 +224,9 @@ enum StatusPageScroll {
 }
 
 /// The status strip at the bottom of the screen: the service's facts on the left, the key
-/// legend on the right, which names the drawing mode now showing. When the strip runs
-/// short the facts drop first, then the scroll keys, then the mode key; `more` and `quit`
-/// stay longest. At 40 columns that leaves `more`, `c` and `quit`.
+/// legend on the right, where `c` says `mode:` and the drawing mode now showing. When the
+/// strip runs short the facts drop first, then the scroll keys, then the mode key; `more`
+/// and `quit` stay longest. At 40 columns that leaves `more`, `c` and `quit`.
 struct StatusPageDock: View {
   let scroll: StatusPageScroll
   let drawing: KindLooksDrawing
@@ -241,7 +241,7 @@ struct StatusPageDock: View {
       if scroll != .none {
         Seg("scroll", side: .right, priority: 2) { Kbd("j", "k") }
       }
-      Seg(drawing.words, side: .right, priority: 3) { Kbd("c") }
+      Seg("mode: \(drawing.words)", side: .right, priority: 3) { Kbd("c") }
       Seg("quit", side: .right, priority: 5) { Kbd("q") }
     }
   }

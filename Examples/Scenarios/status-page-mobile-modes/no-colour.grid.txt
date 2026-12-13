@@ -28,7 +28,7 @@ target 250 ms   │  1 reverted
 │ ─────────────── Today ────────────────
 │ GH Fix tax rounding on refunds  ▐live▌
 ────────────────────────────────────────
-        ↓ more   C  no colour   Q  quit
+  ↓ more   C  mode: no colour   Q  quit
 ── style ──
 ..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB
 
@@ -59,7 +59,7 @@ B
 B.BBBBBBBBBBBBBBB.BBBBB.BBBBBBBBBBBBBBBB
 B.CC...............................CCCC
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-........A...........BBBBBBBBB......BBBB
+..A...........BBBBBBBBBBBBBBB......BBBB
 ── legend ──
 .  default
 A  bold

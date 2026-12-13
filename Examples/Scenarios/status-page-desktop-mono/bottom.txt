@@ -21,4 +21,4 @@
 ▾ Incidents
 │ ✔ No open incidents  Last one closed 6 days ago.
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  ◷ updated 14:08                    J   K  scroll   C  colour   Q  quit
+ ⎇ main  ◷ updated 14:08              J   K  scroll   C  mode: colour   Q  quit

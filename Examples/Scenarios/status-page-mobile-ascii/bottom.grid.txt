@@ -28,7 +28,7 @@
 | [ok] No open incidents  Last one
 |      closed 6 days ago.
 ----------------------------------------
-    J   K  scroll   C  colour   Q  quit
+              C  mode: colour   Q  quit
 ── style ──
 A.............................BBBBBBBB.A
 A.............................BBBBBBBB.A
@@ -59,7 +59,7 @@ D
 A.BBBBBEEEEEEEEEEEEEEEEE..DDDDDDDD
 A......DDDDDDDDDDDDDDDDDD
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-...III.III.DDDDDD..III.DDDDDD..III.DDDD
+.............III.DDDDDDDDDDDD..III.DDDD
 ── legend ──
 .  default
 A  fg=#707070

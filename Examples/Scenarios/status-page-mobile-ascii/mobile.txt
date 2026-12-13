@@ -27,4 +27,4 @@ target 250 ms   |  1 reverted
 | --------------- Today ----------------
 | [GH] Fix tax rounding on        [live]
 ----------------------------------------
-           v more   C  colour   Q  quit
+     v more   C  mode: colour   Q  quit

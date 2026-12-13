@@ -22,7 +22,7 @@
 - Incidents
 | [ok] No open incidents  Last one closed 6 days ago.
 --------------------------------------------------------------------------------
- git: main  [*] updated 14:08               J   K  scroll   C  colour   Q  quit
+ git: main  [*] updated 14:08         J   K  scroll   C  mode: colour   Q  quit
 ── style ──
 A.BBBBBB..............................................................CCCCCCCC.A
 A.BBBBBBB.............................................................CCCCCCCC.A
@@ -47,7 +47,7 @@ A.GGGGGGGGGGGGGGGGGGGGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
 B
 A.CCCCCEEEEEEEEEEEEEEEEE..BBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.BBBB.BBBB..BBB.BBBBBBBBBBBBB..............III.III.BBBBBB..III.BBBBBB..III.BBBB
+.BBBB.BBBB..BBB.BBBBBBBBBBBBB........III.III.BBBBBB..III.BBBBBBBBBBBB..III.BBBB
 ── legend ──
 .  default
 A  fg=#707070

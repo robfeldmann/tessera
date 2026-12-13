@@ -27,4 +27,4 @@
 | [ok] No open incidents  Last one
 |      closed 6 days ago.
 ----------------------------------------
-    J   K  scroll   C  colour   Q  quit
+              C  mode: colour   Q  quit

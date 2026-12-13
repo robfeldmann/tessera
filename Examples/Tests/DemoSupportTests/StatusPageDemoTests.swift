@@ -23,6 +23,41 @@ struct StatusPageDemoTests {
       MouseEvent(kind: .scroll(direction), position: TerminalPosition(column: 0, row: 0)))
   }
 
+  /// The screen a fresh status page at `viewport` shows after `events`.
+  private func screen(at viewport: Viewport, after events: [InputEvent]) async throws
+    -> [String]
+  {
+    let rows = ScreenRows()
+    try await Demos.registry().withHeadlessHost("status-page", at: viewport) { host in
+      for event in events {
+        try await host.send(event)
+      }
+      rows.value = host.screenRows
+    }
+    return rows.value
+  }
+
+  @Test
+  func `k at the end of the page goes up a row after a taller resize`() async throws {
+    let taller = TerminalSize(columns: 40, rows: 36)
+    let resized = try await screen(
+      at: Self.phone, after: [key("G"), .resize(taller), key("k")])
+    let fresh = try await screen(at: .custom(taller), after: [key("G"), key("k")])
+    #expect(resized == fresh)
+  }
+
+  /// The ASCII page is taller than the colour one at 40 columns, so its end lies further
+  /// down.
+  @Test
+  func `k at the end of the page goes up a row after ASCII turns back to colour`()
+    async throws
+  {
+    let cycled = try await screen(
+      at: Self.phone, after: [key("c"), key("c"), key("G"), key("c"), key("k")])
+    let fresh = try await screen(at: Self.phone, after: [key("G"), key("k")])
+    #expect(cycled == fresh)
+  }
+
   @Test
   func `scrolling stops at the last row of the page and the dock drops its more`()
     async throws
@@ -85,15 +120,15 @@ struct StatusPageDemoTests {
   {
     try await Demos.registry().withHeadlessHost("status-page", at: Self.phone) { host in
       let colour = host.screenRows
-      #expect((host.screenRows.last ?? "").contains("C  colour"))
+      #expect((host.screenRows.last ?? "").contains("C  mode: colour"))
       #expect(!isASCII(colour))
 
       try await host.send(key("c"))
-      #expect((host.screenRows.last ?? "").contains("C  no colour"))
+      #expect((host.screenRows.last ?? "").contains("C  mode: no colour"))
       #expect(host.screenRows.dropLast() == colour.dropLast())
 
       try await host.send(key("c"))
-      #expect((host.screenRows.last ?? "").contains("C  ASCII"))
+      #expect((host.screenRows.last ?? "").contains("C  mode: ASCII"))
       #expect(isASCII(host.screenRows))
 
       try await host.send(key("c"))
@@ -107,7 +142,7 @@ struct StatusPageDemoTests {
       try await host.send(key("c"))
       try await host.send(key("c"))
       try await host.send(key("G"))
-      #expect(host.screenRows.last?.contains("C  ASCII") == true)
+      #expect(host.screenRows.last?.contains("C  mode: ASCII") == true)
       #expect(isASCII(host.screenRows))
     }
   }
@@ -141,4 +176,10 @@ struct StatusPageDemoTests {
       #expect(host.screenRows.last?.contains("more") == true)
     }
   }
+}
+
+/// The rows a host's screen showed, kept past the host's closure.
+@MainActor
+private final class ScreenRows {
+  var value: [String] = []
 }

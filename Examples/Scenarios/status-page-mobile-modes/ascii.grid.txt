@@ -28,7 +28,7 @@ target 250 ms   |  1 reverted
 | --------------- Today ----------------
 | [GH] Fix tax rounding on        [live]
 ----------------------------------------
-            v more   C  ASCII   Q  quit
+      v more   C  mode: ASCII   Q  quit
 ── style ──
 AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB
 
@@ -59,7 +59,7 @@ B
 E.EEEEEEEEEEEEEEE.BBBBB.EEEEEEEEEEEEEEEE
 E.DAAD.DDDDDDDDDDDDDDDDDDD........HHHHHH
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-............C.DDDD..JJJ.BBBBB..JJJ.BBBB
+......C.DDDD..JJJ.BBBBBBBBBBB..JJJ.BBBB
 ── legend ──
 .  default
 A  fg=primary bold
