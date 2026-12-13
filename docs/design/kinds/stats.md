@@ -22,9 +22,21 @@ TSP reference: `elements/data.md#stats`.
 
 A tile is three rows: the label in `secondary`, the value in `primary` bold, and the sub line in `secondary`. A tile without a sub line keeps its third row blank, so every tile in a row is the same height and the values line up. The reference's large value type has no counterpart in cells; bold stands in for it.
 
-A tile is as wide as its widest line and never narrower than 14 cells, the reference's `min-width: 14ch`. Its longest line is capped at the row's width and cut with `…` (`~` in ASCII), as the reference cuts labels and sub lines with an ellipsis. Between two tiles sit two blank cells, a `│` hairline in `border`, and two blank cells: five cells, standing in for the reference's 28 px right padding, hairline, and 16 px left padding. Tiles keep their order and their own widths; they never stretch to fill the row.
+A tile is as wide as its widest line and never narrower than 14 cells, the reference's `min-width: 14ch`. Its longest line is capped at the row's width and cut with `…` (`~` in ASCII), as the reference cuts labels and sub lines with an ellipsis. Between two tiles sit two blank cells, a `│` hairline in `border`, and two blank cells: five cells, standing in for the reference's 28 px right padding, hairline, and 16 px left padding. Tiles keep their order; a strip that fits one row keeps every tile at its own width, and no strip stretches its tiles to fill the row.
 
-When the next tile does not fit, the strip wraps it to a new row, whole, after one blank row (the reference's 12 px row gap). The first tile of every row starts flush at column 0 with no hairline before it, so each row lines up with the text above it.
+When the tiles do not fit one row, the strip wraps whole tiles onto new rows, each after one blank row (the reference's 12 px row gap), and lays the rows out as columns that every row shares, so the hairlines line up from row to row. It takes the most columns whose shared widths fit the row: each column is as wide as its widest tile across the rows, every row holds that many tiles, and a short last row takes the first columns. When two columns do not fit, every tile is alone on its row, each as wide as the widest. The first tile of every row starts flush at column 0 with no hairline before it, so each row lines up with the text above it.
+
+Four tiles whose first and third differ in width wrap at 40 columns into two rows of two, and the narrower third tile takes the first column's width, so both hairlines sit at column 18:
+
+```text
+Requests          │  Error rate
+1.2k/s            │  0.42%
++4% on last hour  │  SLO 0.50%
+
+p95 latency       │  Deploys today
+182 ms            │  3
+target 250 ms     │  1 reverted
+```
 
 `tone` colours the value in the tone's role and leaves the label and sub line alone. `title` is a tooltip, which cells cannot show; the description carries it.
 
@@ -34,7 +46,7 @@ The catalogue has two states, `default` and `preview`.
 
 ### Default
 
-Two strips, one under the other with no gap, as the catalogue stacks them: four overview tiles, then two alert tiles. At 80 columns each strip is one row. At 40 the first strip wraps after its second tile, because a third would need 36 + 5 + 14 = 55 cells.
+Two strips, one under the other with no gap, as the catalogue stacks them: four overview tiles, then two alert tiles. At 80 columns each strip is one row. At 40 the first strip wraps into two columns, because its first three tiles alone need 14 + 5 + 17 + 5 + 14 = 55 cells; the tiles of each column are already as wide as each other, 14 and 17 cells, so the shared columns draw them at their own widths.
 
 #### 80 columns
 
@@ -147,7 +159,7 @@ G  fg=success bold -- a value with the success tone
 
 ### Preview
 
-The reference's example: four tiles, one with the warning tone. At 80 columns the strip takes 71 cells; at 40 it wraps into two rows of two.
+The reference's example: four tiles, one with the warning tone. At 80 columns the strip takes 71 cells; at 40 it wraps into two rows of two, every tile at the 14-cell minimum, so the two columns are 14 cells wide.
 
 #### 80 columns
 
@@ -235,15 +247,4 @@ D  fg=warning bold -- a value with the warning tone
 
 ## Drawing
 
-Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know; the strip shares the line-breaking rule of `Flex` and takes only the hairline placement and the tile widths for itself.
-
-## Open questions
-
-- **Wrapped rows sharing columns.** A wrapped strip sizes each row's tiles by their own text, so the hairlines of two rows can sit at different columns. Four tiles (Requests `1.2k/s` `+4% on last hour`, Error rate `0.42%` `SLO 0.50%`, p95 latency `182 ms` `target 250 ms`, Deploys today `3` `1 reverted`) at 40 columns draw these label rows:
-
-  ```text
-  Requests          │  Error rate
-  p95 latency     │  Deploys today
-  ```
-
-  The alternative lays a wrapped strip out as a grid: each column as wide as its widest tile across the rows, so the hairlines line up; a last row with fewer tiles takes the first columns, and when the shared columns no longer fit the width the strip takes one column fewer, down to one tile a row. A strip that fits one row draws the same either way.
+Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know; the strip shares the line-breaking rule of `Flex` for a strip that fits one row, and takes the hairline placement, the shared columns of a wrapped strip, and the tile widths for itself.

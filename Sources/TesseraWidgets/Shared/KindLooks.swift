@@ -27,20 +27,8 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// How the rows of a wrapped stats strip place their tiles.
-  public var statsWrapColumns: StatsWrapColumns = .drawn
-
   /// Looks that draw the first look of every question.
   public init() {}
-}
-
-// MARK: - The open looks
-
-/// The rows of a wrapped stats strip: each sized by its own tiles, or sharing columns so
-/// the hairlines line up from row to row.
-@_spi(Looks) public enum StatsWrapColumns: KindLook {
-  case ownWidths
-  case sharedColumns
 }
 
 // MARK: - The environment
