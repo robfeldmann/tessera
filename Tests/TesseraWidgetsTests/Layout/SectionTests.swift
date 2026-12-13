@@ -84,6 +84,25 @@ struct `Section drawing` {
   }
 
   @Test
+  func `a body fills the width past the rule`() {
+    let section = Section("Status") {
+      Col(alignment: .stretch) {
+        Row {
+          Text("api")
+          Text("up")
+        }
+        .justify(.between)
+      }
+    }
+    #expect(
+      drawnText(section, columns: 20, rows: 2)
+        == """
+        ▾ Status
+        │ api             up
+        """)
+  }
+
+  @Test
   func `a folded section draws its head alone and the next one follows at once`() {
     let view = Col(spacing: .none) {
       Section("Notes") { Text("body") }

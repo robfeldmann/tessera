@@ -77,7 +77,8 @@ import TesseraTerminalCore
     }
   }
 
-  /// The rule, and the children one under another.
+  /// The rule, and the children one under another in the width the rule leaves, so a
+  /// column in the body is as wide as the section.
   @ViewBuilder
   private var bodyParts: some View {
     SectionRule()
@@ -89,6 +90,7 @@ import TesseraTerminalCore
       wraps: false,
       content: Slot(content)
     )
+    .grow()
   }
 
   /// A section whose head holds `header`, holding `content`.
