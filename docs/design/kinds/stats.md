@@ -236,3 +236,14 @@ D  fg=warning bold -- a value with the warning tone
 ## Drawing
 
 Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know; the strip shares the line-breaking rule of `Flex` and takes only the hairline placement and the tile widths for itself.
+
+## Open questions
+
+- **Wrapped rows sharing columns.** A wrapped strip sizes each row's tiles by their own text, so the hairlines of two rows can sit at different columns. Four tiles (Requests `1.2k/s` `+4% on last hour`, Error rate `0.42%` `SLO 0.50%`, p95 latency `182 ms` `target 250 ms`, Deploys today `3` `1 reverted`) at 40 columns draw these label rows:
+
+  ```text
+  Requests          │  Error rate
+  p95 latency     │  Deploys today
+  ```
+
+  The alternative lays a wrapped strip out as a grid: each column as wide as its widest tile across the rows, so the hairlines line up; a last row with fewer tiles takes the first columns, and when the shared columns no longer fit the width the strip takes one column fewer, down to one tile a row. A strip that fits one row draws the same either way.

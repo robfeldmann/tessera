@@ -20,7 +20,10 @@ import TesseraTerminalBuffer
   public var body: some View {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
-      TileFlowLayout(gap: 5, rowGap: 1, minimumTile: 14) {
+      TileFlowLayout(
+        gap: 5, rowGap: 1, minimumTile: 14,
+        sharesColumns: environment.kindLooks.statsWrapColumns == .sharedColumns
+      ) {
         ForEach(items.indices, id: \.self) { index in
           if index > 0 {
             Divider()

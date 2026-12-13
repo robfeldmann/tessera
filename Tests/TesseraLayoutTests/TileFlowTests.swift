@@ -44,6 +44,45 @@ struct `Tile flow` {
     #expect(TileFlow.rows(widths: [9], gap: 5, available: 40) == [0..<1])
     #expect(TileFlow.rows(widths: [0, 4, 4], gap: 5, available: 14) == [0..<2, 2..<3])
   }
+
+  @Test
+  func `a grid gives each column its widest tile across the rows`() {
+    let grid = TileFlow.grid(widths: [16, 14, 14, 15], gap: 5, available: 40)
+    #expect(grid.rows == [0..<2, 2..<4])
+    #expect(grid.widths == [16, 15, 16, 15])
+  }
+
+  @Test
+  func `a grid keeps its columns at an exact fit and drops one a cell short`() {
+    let exact = TileFlow.grid(widths: [16, 14, 14, 15], gap: 5, available: 36)
+    #expect(exact.rows == [0..<2, 2..<4])
+    #expect(exact.widths == [16, 15, 16, 15])
+    let short = TileFlow.grid(widths: [16, 14, 14, 15], gap: 5, available: 35)
+    #expect(short.rows == [0..<1, 1..<2, 2..<3, 3..<4])
+    #expect(short.widths == [16, 16, 16, 16])
+  }
+
+  @Test
+  func `a grid's last row takes the first columns`() {
+    let grid = TileFlow.grid(widths: [10, 12, 8, 9, 11], gap: 5, available: 30)
+    #expect(grid.rows == [0..<2, 2..<4, 4..<5])
+    #expect(grid.widths == [11, 12, 11, 12, 11])
+  }
+
+  @Test
+  func `a grid of tiles that fit one row keeps their own widths`() {
+    let grid = TileFlow.grid(widths: [16, 14, 14, 15], gap: 5, available: 80)
+    #expect(grid.rows == [0..<4])
+    #expect(grid.widths == [16, 14, 14, 15])
+  }
+
+  @Test
+  func `a grid falls back to fewer columns until they fit, down to one`() {
+    // Rows of two fit 40 cells by their own widths, but two 20-cell columns need 45.
+    let grid = TileFlow.grid(widths: [20, 14, 14, 20], gap: 5, available: 40)
+    #expect(grid.rows == [0..<1, 1..<2, 2..<3, 3..<4])
+    #expect(grid.widths == [20, 20, 20, 20])
+  }
 }
 
 @MainActor

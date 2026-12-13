@@ -11,6 +11,37 @@ package enum TileFlow {
   package static func rows(widths: [Int], gap: Int, available: Int?) -> [Range<Int>] {
     LineBreaking.ranges(widths: widths, spacing: gap, available: available)
   }
+
+  /// The rows of `widths` laid out as a grid, and the width of each tile in it: the most
+  /// columns whose widths fit `available` after `gap` cells between them, each column as
+  /// wide as its widest tile across the rows, and every row that many tiles but the last.
+  ///
+  /// Tiles that fit one row keep their own widths, as ``rows(widths:gap:available:)`` lays
+  /// them out; when no two columns fit, every tile is alone on its row.
+  package static func grid(
+    widths: [Int], gap: Int, available: Int?
+  ) -> (rows: [Range<Int>], widths: [Int]) {
+    guard widths.count > 1 else {
+      return (rows(widths: widths, gap: gap, available: available), widths)
+    }
+    var count = widths.count
+    var columns = widths
+    while count > 1 {
+      columns = (0..<count).map { column in
+        stride(from: column, to: widths.count, by: count).map { widths[$0] }.max() ?? 0
+      }
+      let needed = columns.reduce(0, +) + gap * (count - 1)
+      if available.map({ needed <= $0 }) ?? true { break }
+      count -= 1
+    }
+    if count == 1 {
+      columns = [widths.max() ?? 0]
+    }
+    let rows = stride(from: 0, to: widths.count, by: count).map {
+      $0..<min($0 + count, widths.count)
+    }
+    return (rows, widths.indices.map { columns[$0 % count] })
+  }
 }
 
 /// Lays out tiles in rows that wrap whole, with a separator between neighbours on a row.
@@ -22,21 +53,26 @@ package enum TileFlow {
 /// neighbours are `gap` cells apart, with the separator `(gap - 1) / 2` cells in, one cell
 /// wide and as tall as the row. A wrapped row follows the one above after `rowGap` blank
 /// rows, and every tile of a row is offered that row's height, the tallest of them.
+///
+/// With `sharesColumns`, wrapped rows share column widths, so the separators line up from
+/// row to row (``TileFlow/grid(widths:gap:available:)``); tiles that fit one row are laid
+/// out the same either way.
 package struct TileFlowLayout: Equatable, Layout {
   package var gap: Int
   package var rowGap: Int
   package var minimumTile: Int
+  package var sharesColumns: Bool
 
-  package init(gap: Int, rowGap: Int, minimumTile: Int) {
+  package init(gap: Int, rowGap: Int, minimumTile: Int, sharesColumns: Bool = false) {
     self.gap = gap
     self.rowGap = rowGap
     self.minimumTile = minimumTile
+    self.sharesColumns = sharesColumns
   }
 
   package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
   {
-    let widths = tileWidths(proposal.width, subviews: subviews)
-    let rows = TileFlow.rows(widths: widths, gap: gap, available: proposal.width)
+    let (rows, widths) = layout(proposal.width, subviews: subviews)
     var width = 0
     var height = 0
     for row in rows {
@@ -48,9 +84,9 @@ package struct TileFlowLayout: Equatable, Layout {
 
   package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
   {
-    let widths = tileWidths(bounds.size.columns, subviews: subviews)
+    let (rows, widths) = layout(bounds.size.columns, subviews: subviews)
     var top = bounds.origin.row
-    for row in TileFlow.rows(widths: widths, gap: gap, available: bounds.size.columns) {
+    for row in rows {
       let height = rowHeight(row, widths: widths, subviews: subviews)
       var column = bounds.origin.column
       for index in row {
@@ -67,6 +103,17 @@ package struct TileFlowLayout: Equatable, Layout {
       }
       top += height + rowGap
     }
+  }
+
+  /// The rows of the tiles in `available` cells, and the width each tile is placed at.
+  private func layout(
+    _ available: Int?, subviews: Subviews
+  ) -> (rows: [Range<Int>], widths: [Int]) {
+    let widths = tileWidths(available, subviews: subviews)
+    if sharesColumns {
+      return TileFlow.grid(widths: widths, gap: gap, available: available)
+    }
+    return (TileFlow.rows(widths: widths, gap: gap, available: available), widths)
   }
 
   private func tileCount(_ subviews: Subviews) -> Int {

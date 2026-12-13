@@ -51,6 +51,8 @@ extension KindLook {
   public var segToneNoIcon: SegToneNoIcon = .drawn
   /// How many rows each size of a spacer takes.
   public var spacerSizes: SpacerSizes = .drawn
+  /// How the rows of a wrapped stats strip place their tiles.
+  public var statsWrapColumns: StatsWrapColumns = .drawn
   /// How the status strip is set off from the content above it.
   public var statusRule: StatusRule = .drawn
 
@@ -133,6 +135,13 @@ extension KindLook {
 @_spi(Looks) public enum SpacerSizes: KindLook {
   case smAndMdAlike
   case stepped
+}
+
+/// The rows of a wrapped stats strip: each sized by its own tiles, or sharing columns so
+/// the hairlines line up from row to row.
+@_spi(Looks) public enum StatsWrapColumns: KindLook {
+  case ownWidths
+  case sharedColumns
 }
 
 /// The status strip: a rule above it, two rows, or one row on a `surface` fill.
