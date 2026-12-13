@@ -1,6 +1,6 @@
 ── chars ──
 Services        │  Error rate
-24              │  0.42%
+24              │  ⚠ 0.42%
 2 degraded      │  last 15 min
 
 p95 latency     │  Deploys today
@@ -8,7 +8,7 @@ p95 latency     │  Deploys today
                 │  1 rolled back
 ── style ──
 AAAAAAAA........A..AAAAAAAAAA
-BB..............A..BBBBB
+BB..............A..BBBBBBB
 AAAAAAAAAA......A..AAAAAAAAAAA
 
 AAAAAAAAAAA.....A..AAAAAAAAAAAAA

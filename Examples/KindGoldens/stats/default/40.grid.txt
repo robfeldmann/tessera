@@ -1,24 +1,24 @@
 ── chars ──
 Services        │  Failure rate
-24              │  0.42%
+24              │  ⚠ 0.42%
 2 lagging       │  last quarter hour
 
 Response time   │  Deploys this week
 182 ms          │  7
                 │  1 reverted
 Open alerts     │  Queue
-3               │  0
+✘ 3             │  ✔ 0
 1 paging        │
 ── style ──
 AAAAAAAA........A..AAAAAAAAAAAA
-BB..............A..BBBBB
+BB..............A..BBBBBBB
 AAAAAAAAA.......A..AAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAA...A..AAAAAAAAAAAAAAAAA
 BBBBBB..........A..B
 ................A..AAAAAAAAAA
 AAAAAAAAAAA.....A..AAAAA
-B...............A..B
+BBB.............A..BBB
 AAAAAAAA........A
 ── legend ──
 .  default

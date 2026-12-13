@@ -51,8 +51,6 @@ extension KindLook {
   public var segToneNoIcon: SegToneNoIcon = .drawn
   /// How many rows each size of a spacer takes.
   public var spacerSizes: SpacerSizes = .drawn
-  /// Whether a toned value of a stats tile has a mark before it when the colours resolve to none.
-  public var statsTonedValue: StatsTonedValue = .drawn
   /// How the status strip is set off from the content above it.
   public var statusRule: StatusRule = .drawn
 
@@ -135,13 +133,6 @@ extension KindLook {
 @_spi(Looks) public enum SpacerSizes: KindLook {
   case smAndMdAlike
   case stepped
-}
-
-/// A toned value of a stats tile under `NO_COLOR`: only bold, or a tone mark before the value.
-/// With colour the two are the same.
-@_spi(Looks) public enum StatsTonedValue: KindLook {
-  case boldOnly
-  case toneMark
 }
 
 /// The status strip: a rule above it, two rows, or one row on a `surface` fill.

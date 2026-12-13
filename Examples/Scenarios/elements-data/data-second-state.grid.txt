@@ -4,15 +4,15 @@ Layout Text [Data] Lists Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 stats/default
 Services        │  Failure rate       │  Response time   │  Deploys this week
-24              │  0.42%              │  182 ms          │  7
+24              │  ⚠ 0.42%            │  182 ms          │  7
 2 lagging       │  last quarter hour  │                  │  1 reverted
 Open alerts     │  Queue
-3               │  0
+✘ 3             │  ✔ 0
 1 paging        │
 
 stats/preview
 Services        │  Error rate      │  p95 latency     │  Deploys today
-24              │  0.42%           │  182 ms          │  7
+24              │  ⚠ 0.42%         │  182 ms          │  7
 2 degraded      │  last 15 min     │                  │  1 rolled back
 
 table/pods
@@ -29,15 +29,15 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAA
 BBBBBBBB........B..BBBBBBBBBBBB.......B..BBBBBBBBBBBBB...B..BBBBBBBBBBBBBBBBB
-AA..............B..AAAAA..............B..AAAAAA..........B..A
+AA..............B..AAAAAAA............B..AAAAAA..........B..A
 BBBBBBBBB.......B..BBBBBBBBBBBBBBBBB..B..................B..BBBBBBBBBB
 BBBBBBBBBBB.....B..BBBBB
-A...............B..A
+AAA.............B..AAA
 BBBBBBBB........B
 
 AAAAAAAAAAAAA
 BBBBBBBB........B..BBBBBBBBBB......B..BBBBBBBBBBB.....B..BBBBBBBBBBBBB
-AA..............B..AAAAA...........B..AAAAAA..........B..A
+AA..............B..AAAAAAA.........B..AAAAAA..........B..A
 BBBBBBBBBB......B..BBBBBBBBBBB.....B..................B..BBBBBBBBBBBBB
 
 AAAAAAAAAA

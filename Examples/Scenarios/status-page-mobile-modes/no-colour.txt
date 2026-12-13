@@ -3,7 +3,7 @@
 ▐canary running▌  AL GH  on call
 
 Requests          │  Error rate
-1.2k/s            │  0.42%
+1.2k/s            │  ⚠ 0.42%
 +4% on last hour  │  SLO 0.50%
 
 p95 latency     │  Deploys today

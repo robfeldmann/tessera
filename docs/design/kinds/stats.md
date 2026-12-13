@@ -230,13 +230,9 @@ D  fg=warning bold -- a value with the warning tone
 
 ## Degradation
 
-- `NO_COLOR`: a toned value loses its hue and stays bold; the sub line is where the strip says why the number needs attention (`1 paging`), as the [guide](../guide.md#colour-only-for-meaning) asks of every state. The hairline is dim.
-- ASCII: the hairline becomes `|` and the truncation mark `~`; nothing else changes.
+- `NO_COLOR`: a toned value loses its hue, stays bold, and takes its tone's mark and a blank cell before it (`⚠ 0.42%`, `✘ 3`), so a warning value stands apart from the rest without its hue; a tone with no mark, such as `neutral`, adds nothing. The sub line is where the strip says why the number needs attention (`1 paging`), as the [guide](../guide.md#colour-only-for-meaning) asks of every state. The hairline is dim.
+- ASCII: the hairline becomes `|`, the truncation mark `~`, and a toned value's mark without colour its ASCII form (`[!] 0.42%`); nothing else changes.
 
 ## Drawing
 
 Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know; the strip shares the line-breaking rule of `Flex` and takes only the hairline placement and the tile widths for itself.
-
-## Open questions
-
-- **A toned value under `NO_COLOR`.** The value keeps only its bold, so a warning value reads like any other. The alternative is a tone mark before the value (`⚠ 0.42%`), which the reference does not draw; this page leaves the meaning to the sub line.

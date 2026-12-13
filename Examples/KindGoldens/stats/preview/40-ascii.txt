@@ -1,5 +1,5 @@
 Services        |  Error rate
-24              |  0.42%
+24              |  [!] 0.42%
 2 degraded      |  last 15 min
 
 p95 latency     |  Deploys today

@@ -169,6 +169,5 @@ enum LooksPages {
     + rowPages
     + segPages
     + spacerPages
-    + statsPages
     + statusPages
 }

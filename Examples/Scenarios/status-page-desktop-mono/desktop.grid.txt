@@ -2,7 +2,7 @@
 ▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call
 
 Requests          │  Error rate      │  p95 latency     │  Deploys today
-1.2k/s            │  0.42%           │  182 ms          │  3
+1.2k/s            │  ⚠ 0.42%         │  182 ms          │  3
 +4% on last hour  │  SLO 0.50%       │  target 250 ms   │  1 reverted
 
 ╭─ ⇑ v2.14.0  canary ────────────────────────────────────────────── ⠋ Running ─╮
@@ -27,7 +27,7 @@ Requests          │  Error rate      │  p95 latency     │  Deploys today
 ..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB............CCCCCCCCCCCCCC...CC.CC..BBBBBBB
 
 BBBBBBBB..........B..BBBBBBBBBB......B..BBBBBBBBBBB.....B..BBBBBBBBBBBBB
-AAAAAA............B..AAAAA...........B..AAAAAA..........B..A
+AAAAAA............B..AAAAAAA.........B..AAAAAA..........B..A
 BBBBBBBBBBBBBBBB..B..BBBBBBBBB.......B..BBBBBBBBBBBBB...B..BBBBBBBBBB
 
 BB...AAAAAAA..BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAA.BB

@@ -109,18 +109,20 @@ struct `Stats kind` {
   }
 
   @Test
-  func `loses the hue under NO_COLOR and keeps the value bold`() async throws {
+  func `loses the hue under NO_COLOR and puts the tone's mark, bold, before the value`()
+    async throws
+  {
     let picture = try await drawnPicture(
       Stats(alerts), columns: 80, rows: 3, profile: .noColor)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
       Open alerts     │  Queue
-      3               │  0
+      ✘ 3             │  ✔ 0
       1 paging        │
       ── style ──
       AAAAAAAAAAA.....A..AAAAA
-      B...............A..B
+      BBB.............A..BBB
       AAAAAAAA........A
       ── legend ──
       .  default
@@ -129,6 +131,58 @@ struct `Stats kind` {
 
       """
     }
+  }
+
+  @Test
+  func `marks a warning value under NO_COLOR at 80 and 40 columns`() async throws {
+    let wide = try await drawnPicture(
+      Stats(overview), columns: 80, rows: 3, profile: .noColor)
+    assertInlineSnapshot(of: wide.text, as: .lines) {
+      """
+      Services        │  Failure rate       │  Response time   │  Deploys this week
+      24              │  ⚠ 0.42%            │  182 ms          │  7
+      2 lagging       │  last quarter hour  │                  │  1 reverted
+      """
+    }
+    let narrow = try await drawnPicture(
+      Stats(overview), columns: 40, rows: 7, profile: .noColor)
+    assertInlineSnapshot(of: narrow.text, as: .lines) {
+      """
+      Services        │  Failure rate
+      24              │  ⚠ 0.42%
+      2 lagging       │  last quarter hour
+
+      Response time   │  Deploys this week
+      182 ms          │  7
+                      │  1 reverted
+      """
+    }
+  }
+
+  @Test
+  func `spells the tone's mark in ASCII without colour`() async throws {
+    let picture = try await drawnPicture(
+      Stats(overview).environment(\.charset, .ascii), columns: 80, rows: 3,
+      profile: .noColor)
+    assertInlineSnapshot(of: picture.text, as: .lines) {
+      """
+      Services        |  Failure rate       |  Response time   |  Deploys this week
+      24              |  [!] 0.42%          |  182 ms          |  7
+      2 lagging       |  last quarter hour  |                  |  1 reverted
+      """
+    }
+  }
+
+  @Test
+  func `leaves a value with no tone, and a tone with no mark, unmarked under NO_COLOR`()
+    async throws
+  {
+    let items = [
+      StatsItem("Plain", value: "1"), StatsItem("Neutral", value: "2", tone: .neutral),
+    ]
+    let picture = try await drawnPicture(
+      Stats(items), columns: 40, rows: 3, profile: .noColor)
+    #expect(picture.rows[1] == "1               │  2")
   }
 
   @Test
