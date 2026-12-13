@@ -27,8 +27,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// How a segment's tone shows when the segment has no icon.
-  public var segToneNoIcon: SegToneNoIcon = .drawn
   /// How the rows of a wrapped stats strip place their tiles.
   public var statsWrapColumns: StatsWrapColumns = .drawn
   /// How the status strip is set off from the content above it.
@@ -39,12 +37,6 @@ extension KindLook {
 }
 
 // MARK: - The open looks
-
-/// A segment's tone with no icon: it colours the text, or only the lift shows it.
-@_spi(Looks) public enum SegToneNoIcon: KindLook {
-  case tintedText
-  case liftOnly
-}
 
 /// The rows of a wrapped stats strip: each sized by its own tiles, or sharing columns so
 /// the hairlines line up from row to row.

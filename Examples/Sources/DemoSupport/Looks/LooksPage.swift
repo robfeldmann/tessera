@@ -161,7 +161,6 @@ enum LooksSide: Sendable {
 @MainActor
 enum LooksPages {
   static let all: [LooksPage] =
-    segPages
-    + statsPages
+    statsPages
     + statusPages
 }

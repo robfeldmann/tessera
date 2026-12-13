@@ -139,7 +139,3 @@ F  fg=success -- the success tone
 ## Drawing
 
 A segment is an `HStack` of text views with one-cell padding; nothing more is needed. A segment outside a status draws the same row with no rule.
-
-## Open questions
-
-- **A tone with no icon.** The reference colours only the icon and lifts the text, so `Seg("ready").tone(.success)` would look like any lifted word. This page colours the text when there is no icon; the alternative is to follow the reference and let such a tone draw as the lift alone.

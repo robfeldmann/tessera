@@ -83,7 +83,6 @@ import TesseraLayout
 
   private func row(in environment: EnvironmentValues) -> some View {
     let roles = environment.styleRoles
-    let looks = environment.kindLooks
     let tone = environment.commonProps.tone
     let glyph = icon?.glyph(in: environment.charset)
     let hasIcon = !(glyph?.isNone ?? true)
@@ -91,7 +90,6 @@ import TesseraLayout
       switch (tone, hasIcon) {
       case (nil, _): .secondary
       case (_?, true): .primary
-      case (_?, false) where looks.segToneNoIcon == .liftOnly: .primary
       case (let tone?, false): tone.role
       }
     let iconRole = tone?.role ?? .secondary
