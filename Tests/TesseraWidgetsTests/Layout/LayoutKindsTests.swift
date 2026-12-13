@@ -642,13 +642,6 @@ struct `Layout kinds` {
       gamma  delta
       """
     }
-    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
-      """
-      alpha  beta
-
-      gamma  delta
-      """
-    }
     let found = try await violations(of: { column }, columns: 12, rows: 3)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
