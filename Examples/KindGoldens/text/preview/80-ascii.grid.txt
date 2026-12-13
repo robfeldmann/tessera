@@ -5,7 +5,7 @@ A line of text that is far too long to fit, cut at its middle
 Text clamped to two lines. More words follow. More words follow. More words
 follow. More words follow. More words follow. More words follow. More words~
 ── style ──
-AAAAAAABBBCCCCCCCCCCAAAAAAA...........................DDD.EEEE
+AAAAAAABBBCCCCCCCCCCAAAAAAA..........................DDDDEEEEE
 CCCCCCCCCC..........AAAAAAAAAA
 ── legend ──
 .  default

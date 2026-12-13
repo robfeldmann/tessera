@@ -4,7 +4,7 @@ A line of text that is far too long to fit, cut at its middle
 Text clamped to two lines. More words follow. More words follow. More words follow. More words follow. More words
 follow. More words follow. More words follow. More words follow. More words follow. More words follow. More words…
 ── style ──
-AAAAAAABBBCCCCCCDDDDEEEEEEEFFFFFFFFGGGGGGGGHHHHHHIIII.JJJ.KKKKCCCCCCCCCCC..........AAAAAAAAAA
+AAAAAAABBBCCCCCCDDDDEEEEEEEFFFFFFFFGGGGGGGGHHHHHHIIIIJJJJKKKKKCCCCCCCCCCC..........AAAAAAAAAA
 ── legend ──
 .  default
 A  bold

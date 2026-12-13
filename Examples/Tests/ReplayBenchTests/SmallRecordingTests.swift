@@ -294,23 +294,15 @@ struct SmallRecordingTests {
     ) { host in
       assertInlineSnapshot(of: host.screenRows.withoutTrailingEmptyRows, as: .lines) {
         """
-        ┌╌ text ╌╌╌╌╌┐
-        ╎Jello, world╎
-        └╌╌╌╌╌╌╌╌╌╌╌╌┘
-        ┌╌ text ╌┐
-        ╎note    ╎
-        └╌╌╌╌╌╌╌╌┘
+        Jello, world
+        note
         ┌╌ card · Card ╌┐
-        ╎┌╌ text ╌┐     ╎
-        ╎╎inside  ╎     ╎
-        ╎└╌╌╌╌╌╌╌╌┘     ╎
+        ╎inside         ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         ┌╌ badge ╌┐
         └╌╌╌╌╌╌╌╌╌┘
         ┌╌ gizmo ╌╌╌╌┐
-        ╎┌╌ text ╌┐  ╎
-        ╎╎ok      ╎  ╎
-        ╎└╌╌╌╌╌╌╌╌┘  ╎
+        ╎ok          ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌┘
         ┌╌ hologram ╌╌╌╌┐
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
@@ -329,7 +321,7 @@ struct SmallRecordingTests {
     let viewport = ReplayApp.viewport(for: recording)
 
     try await registry.withHeadlessHost("replay/small", at: viewport) { host in
-      #expect(viewport == .custom(TerminalSize(columns: 60, rows: 20)))
+      #expect(viewport == .custom(TerminalSize(columns: 60, rows: 12)))
       #expect(host.screenRows.last?.contains { $0 != " " } == true)
     }
   }
@@ -348,16 +340,10 @@ struct SmallRecordingTests {
       try await host.send(.key(Key(code: .left)))
       assertInlineSnapshot(of: host.screenRows.withoutTrailingEmptyRows, as: .lines) {
         """
-        ┌╌ text ╌╌╌╌╌┐
-        ╎Jello, world╎
-        └╌╌╌╌╌╌╌╌╌╌╌╌┘
-        ┌╌ text ╌┐
-        ╎note    ╎
-        └╌╌╌╌╌╌╌╌┘
+        Jello, world
+        note
         ┌╌ card · Card ╌┐
-        ╎┌╌ text ╌┐     ╎
-        ╎╎inside  ╎     ╎
-        ╎└╌╌╌╌╌╌╌╌┘     ╎
+        ╎inside         ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
         ┌╌ badge ╌┐
         └╌╌╌╌╌╌╌╌╌┘
@@ -390,7 +376,7 @@ struct SmallRecordingTests {
     #expect(try registry.names() == ["replay/small"])
     #expect(
       try registry.entry(named: "replay/small").viewports == [
-        .custom(TerminalSize(columns: 60, rows: 20))
+        .custom(TerminalSize(columns: 60, rows: 12))
       ])
   }
 }

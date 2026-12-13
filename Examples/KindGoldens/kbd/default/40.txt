@@ -1,6 +1,4 @@
-             ┌╌ text ╌╌╌╌╌╌╌┐
- ⌘   ⇧   P   ╎quick switcher╎
-             └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+ ⌘   ⇧   P   quick switcher
  ⌃   ⌃   ⌥   ⌥   ⌥   ⇧   ⌘   ⌘   ⌘   ⌘
  ⌘
  ⏎   ⏎   esc   esc   ⇥   ⌫   ⌦   ⌦

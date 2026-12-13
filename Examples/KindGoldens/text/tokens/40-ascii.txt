@@ -8,4 +8,4 @@ title code mono 1,024 num 42 path +added
  Tab to accept
 [D] folder  build [ok] done
 syntaxKeyword mdLink toolDiffAdded
-thinkingXhigh statusLinePath mdCodeBloc~
+thinkingXhigh statusLinePath~
