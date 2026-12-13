@@ -163,7 +163,6 @@ enum LooksPages {
   static let all: [LooksPage] =
     meterPages
     + progressPages
-    + rowPages
     + segPages
     + statsPages
     + statusPages

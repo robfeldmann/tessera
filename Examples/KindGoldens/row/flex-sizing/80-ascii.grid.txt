@@ -16,7 +16,7 @@ min w 40ch                                               min w 0.25
 
 max w 20ch, long      clipped line one    max w 0.5
 text                  clipped line two
-                      clipped line three
+                      clipped line thre~
 
 the sibling after a hidden node
 ── style ──

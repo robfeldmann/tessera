@@ -52,6 +52,8 @@ import TesseraTerminalCore
 ///   cut at its edge. Offered none, it answers with its lines when each is as short as its
 ///   children can be, so a column short of space squeezes it no sooner than it would a
 ///   stack of those lines. A column ignores `wraps`: the reference styles it on rows only.
+/// - A column in a row given fewer rows than its children take marks the cut with `…`
+///   (`~` in ASCII) after the text of its last row that has text, as `_CutMark` draws it.
 ///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
 /// kind's own.
@@ -124,14 +126,12 @@ package struct KindStack<Content: View>: View {
   }
 
   /// `stack`, with the mark of a cut at the end of its last row when it is a column in a
-  /// row and the looks ask for one.
+  /// row.
   @ViewBuilder
   private func marked(_ stack: some View, given environment: EnvironmentValues)
     -> some View
   {
-    if axis == .vertical, environment.kindLooks.rowCutMark == .ellipsis,
-      case .row = environment.kindStackContext
-    {
+    if axis == .vertical, case .row = environment.kindStackContext {
       _CutMarkLayout {
         stack
         _CutMark()

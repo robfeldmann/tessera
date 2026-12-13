@@ -5,16 +5,10 @@ import TesseraTerminalBuffer
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
-
-private let ellipsis: KindLooks = {
-  var looks = KindLooks()
-  looks.rowCutMark = .ellipsis
-  return looks
-}()
 
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
@@ -44,19 +38,17 @@ private func cut(
     .frame(maxHeight: .lines(rows))
     Text("beside")
   }
-  .environment(\.kindLooks, ellipsis)
 }
 
 @MainActor
 @Suite
-struct `Row kind with a mark on a cut column` {
+struct `Row kind's mark on a cut column` {
   @Test
   func `marks the end of the last visible line's text, at 80 and 40 columns`()
     async throws
   {
     for columns in [80, 40] {
-      let picture = try await drawnPicture(
-        cutColumn().environment(\.kindLooks, ellipsis), columns: columns, rows: 3)
+      let picture = try await drawnPicture(cutColumn(), columns: columns, rows: 3)
       #expect(
         picture.rows == [
           "Pack the boxes tightly  beside it",
@@ -68,8 +60,7 @@ struct `Row kind with a mark on a cut column` {
 
   @Test
   func `replaces the last character of a line that fills the column`() async throws {
-    let one = try await drawnPicture(
-      cutColumn(rows: 1).environment(\.kindLooks, ellipsis), columns: 40, rows: 1)
+    let one = try await drawnPicture(cutColumn(rows: 1), columns: 40, rows: 1)
     #expect(one.rows == ["Pack the boxes tightl…  beside it"])
   }
 
@@ -93,8 +84,7 @@ struct `Row kind with a mark on a cut column` {
   @Test
   func `marks nothing of a column that fits`() async throws {
     for columns in [80, 40] {
-      let whole = try await drawnPicture(
-        cutColumn(rows: 5).environment(\.kindLooks, ellipsis), columns: columns, rows: 5)
+      let whole = try await drawnPicture(cutColumn(rows: 5), columns: columns, rows: 5)
       #expect(
         whole.rows == [
           "Pack the boxes tightly  beside it",
@@ -110,13 +100,10 @@ struct `Row kind with a mark on a cut column` {
   func `draws the mark as the one cell it takes in ASCII and under NO_COLOR`()
     async throws
   {
-    let ascii = try await drawnPicture(
-      cutColumn().environment(\.kindLooks, ellipsis), columns: 40, rows: 3,
-      profile: .ascii)
+    let ascii = try await drawnPicture(cutColumn(), columns: 40, rows: 3, profile: .ascii)
     #expect(ascii.rows[2] == "and label it~")
     let plain = try await drawnPicture(
-      cutColumn().environment(\.kindLooks, ellipsis), columns: 40, rows: 3,
-      profile: .noColor)
+      cutColumn(), columns: 40, rows: 3, profile: .noColor)
     #expect(plain.rows[2] == "and label it…")
   }
 
@@ -131,8 +118,7 @@ struct `Row kind with a mark on a cut column` {
           Text("hidden")
         }
         .frame(maxHeight: .lines(2))
-      }
-      .environment(\.kindLooks, ellipsis),
+      },
       columns: 40, rows: 2, profile: .roles)
     #expect(picture.rows == ["longer first line", "red…"])
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -159,33 +145,46 @@ struct `Row kind with a mark on a cut column` {
         Text("cut line 2 of 5")
         Text("cut line 3 of 5")
       }
-      .frame(maxHeight: .lines(2))
-      .environment(\.kindLooks, ellipsis),
+      .frame(maxHeight: .lines(2)),
       columns: 40, rows: 2)
     #expect(picture.rows == ["cut line 1 of 5", "cut line 2 of 5"])
   }
 
   @Test
-  func `marks nothing in the default looks`() async throws {
+  func `marks a cut column inside a cut column once for each`() async throws {
     let picture = try await drawnPicture(
-      cutColumn().environment(\.kindLooks, KindLooks()), columns: 40, rows: 3)
+      Row(alignment: .start, spacing: .sm) {
+        Col(spacing: .none) {
+          Text("outer line one")
+          Row(alignment: .start, spacing: .sm) {
+            Col(spacing: .none) {
+              Text("inner one")
+              Text("inner two")
+              Text("inner three")
+            }
+            .frame(maxHeight: .lines(2))
+            Text("beside inner")
+          }
+          Text("outer line four")
+        }
+        .frame(maxHeight: .lines(2))
+        Text("beside outer")
+      },
+      columns: 40, rows: 2)
     #expect(
       picture.rows == [
-        "Pack the boxes tightly  beside it",
-        "then close the lid",
-        "and label it",
+        "outer line one             beside outer",
+        "inner one…   beside inne…",
       ])
   }
 
   @Test
   func `breaks no invariant, cut or not, at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
-      let found = try await violations(
-        of: { cutColumn().environment(\.kindLooks, ellipsis) }, columns: columns, rows: 3)
+      let found = try await violations(of: { cutColumn() }, columns: columns, rows: 3)
       #expect(errors(in: found).isEmpty, "\(found)")
       let uncut = try await violations(
-        of: { cutColumn(rows: 5).environment(\.kindLooks, ellipsis) }, columns: columns,
-        rows: 5)
+        of: { cutColumn(rows: 5) }, columns: columns, rows: 5)
       #expect(uncut.isEmpty, "\(uncut)")
     }
   }

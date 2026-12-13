@@ -37,8 +37,6 @@ extension KindLook {
   public var progressNeutral: ProgressNeutral = .drawn
   /// The order of a progress bar's label, bar and percent.
   public var progressOrder: ProgressOrder = .drawn
-  /// Whether a clipped column of a row is marked.
-  public var rowCutMark: RowCutMark = .drawn
   /// The role a neutral segment takes.
   public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
@@ -82,12 +80,6 @@ extension KindLook {
 @_spi(Looks) public enum ProgressOrder: KindLook {
   case barFirst
   case labelFirst
-}
-
-/// A clipped column of a row: marking nothing, or an ellipsis on the last row.
-@_spi(Looks) public enum RowCutMark: KindLook {
-  case unmarked
-  case ellipsis
 }
 
 /// A neutral segment: lifted to `primary`, or left in `secondary`.

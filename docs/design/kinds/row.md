@@ -51,7 +51,7 @@ min w 40ch                                               min w 0.25
 
 max w 20ch, long      clipped line one    max w 0.5
 text                  clipped line two
-                      clipped line three
+                      clipped line thre…
 
 the sibling after a hidden node
 ```
@@ -61,7 +61,7 @@ Callouts (80x20, 0-based):
 1. r0                Grow and push -- the 29 spare columns go half to `grow 1, shrink 0` (its frame ends at c30) and half to the empty growing row, which pushes the last text to the edge
 2. r2                Bases -- `0.5` takes 40 columns, `content` its 13, `0.25` 20; 3 columns are left at the end
 3. r4-r13            Least sizes -- `min h 10lines` makes the row 10 rows tall; the other two are centred down it, on r8 ((10 - 1) / 2 rounds down)
-4. r15-r17           Greatest sizes -- `max w 20ch` wraps its text in 20 columns; the column of five lines is cut after three, with no mark at the cut
+4. r15-r17           Greatest sizes -- `max w 20ch` wraps its text in 20 columns; the column of five lines is cut after three, and `…` takes the last cell of `clipped line three`, which fills the column
 5. r19               Hidden line -- takes no row and no gap; its sibling follows one blank row after the row above
 ```
 
@@ -87,7 +87,7 @@ min w 40ch
 
 max w 20ch,      clipped line    max w
 long text        one             0.5
-                 clipped line
+                 clipped lin…
 
 the sibling after a hidden node
 ```
@@ -97,10 +97,10 @@ Callouts (40x22, 0-based):
 1. r0-r1             Grow and push -- `grow 1, shrink 0` keeps its 16 columns; `shrink 1` and the pushed text give up the rest; approximate
 2. r3-r4             Bases -- `basis content` keeps its 13 columns; the fractions shrink; approximate
 3. r6-r15            Least sizes -- only `min w 40ch` shows; its siblings lie past c39
-4. r17-r19           Greatest sizes -- three children shrunk into 36 columns; the clipped column still shows three rows
+4. r17-r19           Greatest sizes -- three children shrunk into 36 columns; the clipped column still shows three rows, and `…` takes the last cell of its third
 ```
 
-The clipped column marks nothing where it is cut; the reference fades its last two lines. A stack cannot fade, so the cut is silent here.
+A column in a row that a height cap cuts short marks the cut, where the reference fades its last two lines, which a stack cannot do. The mark is `…` (`~` in ASCII, as `text` marks a truncation), right after the text of the last row the column shows that has text, in that text's style; a blank gap row at the cut is passed over, so the mark never stands alone. When that text already fills the column's width, the mark takes the place of its last character, and a wide character there gives up both its cells to it. The mark reads the cells the column drew, so glyphs drawn behind the column count as its text, and a cut column inside another cut column draws its own mark as well as the outer one's. A column that fits, or one that is not in a row, has no mark.
 
 ### preview
 
@@ -144,7 +144,3 @@ Callouts (40x12, 0-based):
 1. r2-r8             Wrapping -- two items a line, four lines one row apart
 2. r9-r11            Icon and text -- the text wraps in 37 columns; the icon stays on the first row (`alignment: .start`)
 ```
-
-## Open questions
-
-- **Cut mark.** The clipped column marks nothing where it is cut. Alternative: a `…` on the last row, as Text's row budget does.
