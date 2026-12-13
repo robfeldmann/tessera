@@ -236,13 +236,16 @@ struct BarLeaf: Equatable, LeafView {
   }
 }
 
-/// The label or total after a bar: `secondary`, each span keeping the look its tokens gave.
-func barText(_ spans: Spans, in roles: StyleRoles) -> TesseraCore.Text {
+/// The label or total of a bar: `secondary` unless `role` says otherwise, each span keeping
+/// the look its tokens gave.
+func barText(
+  _ spans: Spans, in roles: StyleRoles, role: StyleRole = .secondary
+) -> TesseraCore.Text {
   TesseraCore.Text(
     spans.runs.map { run in
       var run = run
       if run.look == nil {
-        run.style = roles[.secondary].merging(run.style)
+        run.style = roles[role].merging(run.style)
       }
       return run
     })

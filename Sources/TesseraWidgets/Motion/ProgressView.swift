@@ -30,10 +30,26 @@ import TesseraLayout
   public var body: some View {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
-      barRow {
-        BarLeaf(shape: .bar(bar(in: environment))).inRow
-        if let label {
-          barText(label, in: roles)
+      let looks = environment.kindLooks
+      if value == nil, looks.progressIndeterminate == .spinner {
+        spinnerRow(in: environment)
+      } else if looks.progressOrder == .labelFirst {
+        barRow {
+          if let label {
+            barText(label, in: roles, role: .primary)
+          }
+          BarLeaf(shape: .bar(bar(in: environment))).inRow
+          if let value {
+            TesseraCore.Text(Self.percent(value)).style(roles[.secondary])
+              .layoutValue(key: KindFlex.self, value: KindFlex(grow: 0, shrink: 0))
+          }
+        }
+      } else {
+        barRow {
+          BarLeaf(shape: .bar(bar(in: environment))).inRow
+          if let label {
+            barText(label, in: roles)
+          }
         }
       }
     }
@@ -45,10 +61,32 @@ import TesseraLayout
     self.label = label?.spans
   }
 
+  /// A fraction as a whole percent, held to 0 through 100.
+  private static func percent(_ value: Double) -> String {
+    "\(Int((clamped(value) * 100).rounded()))%"
+  }
+
+  /// The first frame of a spinner in `accent`, one cell before the label.
+  private func spinnerRow(in environment: EnvironmentValues) -> some View {
+    let glyph = SpinnerFrames.braille.frame(0, in: environment.charset)
+    let mark = glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+    return barRow {
+      TesseraCore.Text(mark).style(environment.styleRoles[.accent])
+      if let label {
+        barText(label, in: environment.styleRoles)
+      }
+    }
+  }
+
   /// The bar: the fill from the left edge, in the tone's role or `accent`, on the track.
   private func bar(in environment: EnvironmentValues) -> Bar {
     let tone = environment.commonProps.tone
-    let role = tone.flatMap { $0 == .neutral ? nil : $0.role } ?? .accent
+    let role: StyleRole =
+      switch tone {
+      case nil: .accent
+      case .neutral: environment.kindLooks.progressNeutral == .accent ? .accent : .primary
+      case .some(let tone): tone.role
+      }
     let fraction = value.map(clamped) ?? Self.indeterminateShare
     return Bar(
       minimum: Self.minimumTrack,
