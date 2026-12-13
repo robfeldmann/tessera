@@ -5,7 +5,10 @@ import TesseraTerminal
 ///
 /// The page format is the one `docs/design.md` ("Wireframe conventions") fixes: a fence
 /// headed `wireframe WxH` or `wireframe WxH id=NAME`, and after it, optionally, a `text`
-/// fence of three sections (`── chars ──`, `── style ──`, `── legend ──`) that colours it.
+/// fence of three sections (`── chars ──`, `── style ──`, `── legend ──`) that colours it, and
+/// then, optionally, a second one whose legend names attributes only: the same wireframe under
+/// `NO_COLOR`. The first colour grid and the first monochrome grid after a wireframe belong to
+/// it; a screen drawn with no colour is compared with the monochrome one.
 /// A wireframe's identity is its page plus its `id`, or its 0-based position among the page's
 /// wireframes when it has none.
 package struct Wireframe: Equatable, Sendable {
@@ -16,6 +19,13 @@ package struct Wireframe: Equatable, Sendable {
 
     /// The style words each letter stands for; the default letter, `.`, is the empty set.
     package var legend: [Character: Set<String>]
+
+    /// Whether no legend entry names a colour: the grid of a screen drawn with no colour.
+    package var isMonochrome: Bool {
+      !legend.values.contains { words in
+        words.contains { $0.hasPrefix("fg=") || $0.hasPrefix("bg=") }
+      }
+    }
 
     /// The style words of the cell at `row`, `column`.
     func words(row: Int, column: Int) -> Set<String> {
@@ -82,8 +92,11 @@ package struct Wireframe: Equatable, Sendable {
   /// The rows, as written: trailing spaces are not part of a row.
   package var rows: [String]
 
-  /// The colour and attributes, when the page has a styled grid for this wireframe.
+  /// The colour and attributes, when the page has a colour grid for this wireframe.
   package var styled: Styled?
+
+  /// The attributes alone, when the page has a monochrome grid for this wireframe.
+  package var monochrome: Styled?
 
   /// What a fence is called in a page's reports and in a scenario: its `id`, or its position.
   package var reference: String { id ?? String(index) }
@@ -173,11 +186,17 @@ package struct Wireframe: Equatable, Sendable {
           Self(
             path: path, id: id, index: wireframes.count, line: offset + 1,
             columns: size?.0 ?? 0,
-            rows: content.map(trimmedTrailing), styled: nil))
+            rows: content.map(trimmedTrailing), styled: nil, monochrome: nil))
       } else if words.first == "text", !words.contains("standalone"),
-        content.first == "── chars ──", !wireframes.isEmpty
+        content.first == "── chars ──", !wireframes.isEmpty,
+        let grid = styledGrid(content)
       {
-        wireframes[wireframes.count - 1].styled = styledGrid(content)
+        let last = wireframes.count - 1
+        if grid.isMonochrome {
+          wireframes[last].monochrome = wireframes[last].monochrome ?? grid
+        } else {
+          wireframes[last].styled = wireframes[last].styled ?? grid
+        }
       }
       offset = close + 1
     }
@@ -252,12 +271,15 @@ package struct Wireframe: Equatable, Sendable {
   /// wireframe draws, or `nil` when the region is the wireframe cell for cell.
   ///
   /// With `isWholeScreen`, every cell outside the region must also be blank. When the
-  /// wireframe has a styled grid, the cells' styles must be the grid's too, which needs a
-  /// screen shot under the probe theme.
+  /// wireframe has a colour grid, the cells' styles must be the grid's too, which needs a
+  /// screen shot under the probe theme; a screen drawn with no colour is held to the
+  /// monochrome grid instead, when the wireframe has one.
   package func difference(
     from screen: ScreenGrid, column: Int, row: Int, isWholeScreen: Bool
   ) -> Difference? {
-    if styled != nil, screen.palette == nil {
+    let usesMonochrome = screen.drawsNoColor && monochrome != nil
+    let styled = usesMonochrome ? monochrome : self.styled
+    if styled != nil, !usesMonochrome, screen.palette == nil {
       return Difference(
         row: 0, column: 0,
         message:

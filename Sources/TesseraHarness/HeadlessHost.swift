@@ -97,6 +97,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   private let terminal: VirtualTerminal
   private let log: RecordLog
   private let palette: ProbePalette?
+  private let drawsNoColor: Bool
 
   var size: TerminalSize {
     driver.size
@@ -111,7 +112,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var screen: ScreenGrid {
-    ScreenGrid(terminal.snapshot(), palette: palette)
+    ScreenGrid(terminal.snapshot(), palette: palette, drawsNoColor: drawsNoColor)
   }
 
   var diagnostics: GraphDiagnostics {
@@ -137,13 +138,15 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     device: InMemoryTerminalDevice,
     terminal: VirtualTerminal,
     log: RecordLog,
-    palette: ProbePalette?
+    palette: ProbePalette?,
+    drawsNoColor: Bool
   ) {
     self.driver = driver
     self.device = device
     self.terminal = terminal
     self.log = log
     self.palette = palette
+    self.drawsNoColor = drawsNoColor
   }
 
   /// Builds the application, opens a headless session at `viewport`, and runs `body` against
@@ -197,7 +200,8 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       try await body(
         HeadlessHost(
           driver: driver, device: device, terminal: terminal, log: log,
-          palette: probing ? ProbePalette.shared : nil))
+          palette: probing ? ProbePalette.shared : nil,
+          drawsNoColor: profile.colors == .none))
     }
     do {
       try await InMemoryTerminalSession(device: device).withApplicationTerminal(

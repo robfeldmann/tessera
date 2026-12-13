@@ -49,6 +49,9 @@ package struct ScreenGrid: Equatable, Sendable {
   /// The palette that names a colour as a role, or `nil` to spell every colour in RGB.
   var palette: ProbePalette?
 
+  /// Whether the session that drew the screen renders with no colour (`term colors=none`).
+  var drawsNoColor = false
+
   /// The width of the widest row.
   var columns: Int {
     rows.map(\.count).max() ?? 0
@@ -83,10 +86,13 @@ package struct ScreenGrid: Equatable, Sendable {
     return runs
   }
 
-  package init(_ snapshot: ScreenSnapshot, palette: ProbePalette? = nil) {
+  package init(
+    _ snapshot: ScreenSnapshot, palette: ProbePalette? = nil, drawsNoColor: Bool = false
+  ) {
     rows = snapshot.cells.map(Self.cells(of:))
     cursor = snapshot.cursor
     self.palette = palette
+    self.drawsNoColor = drawsNoColor
   }
 
   /// The cell's style as the legend spells it, or an empty string for the default style.
