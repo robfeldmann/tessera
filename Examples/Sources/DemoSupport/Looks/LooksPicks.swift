@@ -91,6 +91,13 @@ final class LooksPicks {
     return picks
   }
 
+  /// A picks file no save can write on any platform: its directory would lie inside the
+  /// running program's own file, and a file holds no directory.
+  static func unwritable() -> LooksPicks {
+    let file = Bundle.main.executableURL ?? URL(fileURLWithPath: "/dev/null")
+    return LooksPicks(url: file.appendingPathComponent("looks/picks.json"))
+  }
+
   /// The file named by `TESSERA_LOOKS_PICKS` in `environment`, else ``defaultURL``.
   static func url(environment: [String: String]) -> URL {
     guard let path = environment["TESSERA_LOOKS_PICKS"], !path.isEmpty else {

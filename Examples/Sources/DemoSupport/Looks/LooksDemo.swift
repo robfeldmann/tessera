@@ -54,9 +54,7 @@ final class LooksDemo: @MainActor Demo {
         LooksDemo(pages: LooksTestPages.list, picks: .scratch())
       },
       DemoFixture("looks/test-unwritable") {
-        LooksDemo(
-          pages: LooksTestPages.pair,
-          picks: LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json")))
+        LooksDemo(pages: LooksTestPages.pair, picks: .unwritable())
       },
       // Relaunched on a picks file cut off part-way through.
       DemoFixture("looks/test-unreadable") {

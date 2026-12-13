@@ -48,6 +48,14 @@ private struct ScratchFile {
   }
 }
 
+/// Whether a file's permission bits stop this process reading or writing it. Windows keeps
+/// no such bits, so a test that takes a permission away has nothing to take there.
+#if os(Windows)
+  private let filePermissionsAreEnforced = false
+#else
+  private let filePermissionsAreEnforced = true
+#endif
+
 @Suite
 struct `Looks picks file` {
   @Test
@@ -152,7 +160,7 @@ struct `Looks picks file` {
     #expect(picks.notice == nil)
   }
 
-  @Test
+  @Test(.enabled(if: filePermissionsAreEnforced))
   func `sets a file it cannot read aside before the first save`() throws {
     let file = ScratchFile()
     defer { file.remove() }
@@ -189,7 +197,7 @@ struct `Looks picks file` {
     #expect(try file.read("picks.json.unreadable-3") == "third")
   }
 
-  @Test
+  @Test(.enabled(if: filePermissionsAreEnforced))
   func `saves nothing when a file it cannot decode cannot be set aside`() throws {
     let file = ScratchFile()
     defer { file.remove() }
@@ -443,7 +451,7 @@ struct `Looks picks file shared by two copies` {
 
   @Test
   func `keeps every pick when the file cannot be written`() {
-    let picks = LooksPicks(url: URL(fileURLWithPath: "/dev/null/looks/picks.json"))
+    let picks = LooksPicks.unwritable()
 
     picks.set("a", for: "firstQuestion")
     picks.set("b", for: "secondQuestion")
@@ -456,7 +464,7 @@ struct `Looks picks file shared by two copies` {
 
   /// The directory refuses the temporary file an atomic write needs, so the file stays
   /// readable while every save fails.
-  @Test
+  @Test(.enabled(if: filePermissionsAreEnforced))
   func `keeps the picks that failed to save over each read and saves them once it can`()
     throws
   {
