@@ -180,6 +180,16 @@ package struct AvatarTile: View {
       })
   }
 
+  /// The dot that stands for a tone with no icon: filled for `accent` and `user`, hollow for
+  /// `neutral` and `muted`. The design catalog has no glyph token for either, so the forms
+  /// live here.
+  private static func dot(of tone: Tone) -> GlyphRow {
+    switch tone {
+    case .accent, .user: GlyphRow("●", ascii: "*")
+    default: GlyphRow("○", ascii: "o")
+    }
+  }
+
   /// The rows of the tile and its mark, in the spans they draw.
   private func rows(in environment: EnvironmentValues) -> [(
     spans: [TextSpan], width: Int
@@ -244,7 +254,10 @@ package struct AvatarTile: View {
     }
 
     if let status {
-      let mark = status.mark(in: charset)
+      var mark = status.mark(in: charset)
+      if mark.isNone, environment.kindLooks.avatarToneMarks == .dots {
+        mark = Self.dot(of: status).glyph(in: charset)
+      }
       let markSpan =
         mark.isNone
         ? TextSpan(" ") : TextSpan(mark.text, style: roles[status.role])

@@ -57,6 +57,8 @@ import TesseraTerminalCore
   public var preview: CardPreview?
   /// Whether the card is drawn with an accent ring.
   public var isSelected = false
+  /// Whether the card holds the focus, which draws its ring in the `focus` role.
+  package var isFocused = false
   /// Whether the body fills the card edge to edge.
   public var isInset = false
   /// The card's look.
@@ -115,7 +117,9 @@ import TesseraTerminalCore
     let charset = environment.charset
     let isBare = variant == .bare
     let isFolded = isCollapsible && isCollapsed
-    let border: BorderStyle = isSelected ? .heavy : .rounded
+    let hasSelectionRing = isSelected && environment.kindLooks.cardSelected == .accentRing
+    let border: BorderStyle =
+      isFocused ? BorderStyle.rounded.focused : hasSelectionRing ? .heavy : .rounded
     let ring = ringStyle(in: environment)
     let chip = _CardChip(status, in: charset)
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
@@ -149,12 +153,15 @@ import TesseraTerminalCore
     }
   }
 
-  /// The ring's style: `accent` when selected, else the tone's role.
+  /// The ring's style: `focus` when focused, `accent` when selected, else the tone's role.
   ///
   /// ASCII has no heavy set, so a selected ring is bold there, as a heavy ring is in ASCII.
   private func ringStyle(in environment: EnvironmentValues) -> Style {
     let roles = environment.styleRoles
-    guard isSelected else {
+    guard !isFocused else {
+      return roles[.focus]
+    }
+    guard isSelected, environment.kindLooks.cardSelected == .accentRing else {
       return environment.commonProps.tone.map { roles[$0.role] } ?? Style()
     }
     var ring = roles[.accent]
@@ -198,6 +205,13 @@ import TesseraTerminalCore
       span.look = span.look ?? .role(.secondary)
       return span
     }
+  }
+
+  /// This card with its ring drawn as the focused one.
+  @_spi(Kinds) public func focused(_ focused: Bool = true) -> Self {
+    var card = self
+    card.isFocused = focused
+    return card
   }
 
   /// This card with a chip of its state.

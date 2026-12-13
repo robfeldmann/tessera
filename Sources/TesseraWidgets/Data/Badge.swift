@@ -28,9 +28,14 @@ import TesseraTerminalBuffer
     EnvironmentReader { environment in
       let roles = environment.styleRoles
       let caps = CapShape.squared.caps(in: environment.charset)
+      let looks = environment.kindLooks
       let tone = environment.commonProps.tone
-      let role = tone?.role ?? .primary
-      let fill = (tone?.isTinted ?? false) ? RoleFill.faint(role) : RoleFill.solid(role)
+      let isNeutral = tone == nil || tone == .neutral
+      let role =
+        isNeutral && looks.badgeNeutral == .secondary
+        ? .secondary : tone?.role ?? .primary
+      let isTinted = looks.badgeFill == .tinted || (tone?.isTinted ?? false)
+      let fill = isTinted ? RoleFill.faint(role) : RoleFill.solid(role)
       let fillStyle = fill.style(in: roles)
       let labelStyle = caps.inFill ? fillStyle : roles[role]
       let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
