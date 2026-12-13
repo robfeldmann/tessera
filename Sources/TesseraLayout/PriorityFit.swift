@@ -12,8 +12,12 @@ package struct PriorityFitItem: Equatable, Sendable {
     case spacer
   }
 
-  /// The width the fit test counts for the item and the width it keeps.
+  /// The item's natural width, which it keeps when the kept items fit.
   package let width: Int
+  /// The least the item truncates down to when it is kept but the kept items' natural
+  /// widths do not fit, or nil for an item that does not truncate. The drop test counts the
+  /// smaller of this and ``width``.
+  package let least: Int?
   /// The drop order: a lower priority drops first.
   package let priority: Int
   /// The tie-break between equal priorities: the larger rank drops first.
@@ -24,14 +28,17 @@ package struct PriorityFitItem: Equatable, Sendable {
 
   package init(
     width: Int,
+    least: Int? = nil,
     priority: Int = 0,
     rank: Int,
     growth: Int = 0,
     role: Role = .content
   ) {
     precondition(width >= 0, "A priority fit width must be nonnegative.")
+    precondition((least ?? 0) >= 0, "A priority fit least width must be nonnegative.")
     precondition(growth >= 0, "A priority fit growth must be nonnegative.")
     self.width = width
+    self.least = least
     self.priority = priority
     self.rank = rank
     self.growth = growth
@@ -49,13 +56,16 @@ package struct PriorityFitResolution: Equatable, Sendable {
 
 /// The rule that fits items into a width by priority.
 ///
+/// The fit test counts each item at the smaller of its width and its ``PriorityFitItem/least``.
 /// While the kept items and the spacing between them exceed the available width, the
 /// content item with the lowest priority is dropped whole; on a tie the one with the
 /// larger rank goes first. Dropping stops when the rest fit or one content item is left.
-/// That last item keeps its place and gives up the overflow, down to zero. The width
-/// left over is shared among the kept items that grow, by their growth, and a cell that
-/// does not divide evenly goes to the earliest of them. With no available width nothing
-/// is dropped and nothing grows.
+/// If the kept items' natural widths still exceed the available width, each kept item with
+/// a least width truncates down to it. The last content item standing keeps its place and
+/// gives up what overflows, down to zero. The width left over is shared among the kept
+/// items that grow, by their growth, and a cell that does not divide evenly goes to the
+/// earliest of them. With no available width nothing is dropped, nothing truncates, and
+/// nothing grows.
 package enum PriorityFit {
   package static func resolve(
     _ items: [PriorityFitItem],
@@ -65,14 +75,17 @@ package enum PriorityFit {
     precondition(spacing >= 0, "A priority fit spacing must be nonnegative.")
     var kept = Array(repeating: true, count: items.count)
     var contentCount = items.count { $0.role == .content }
-    var total = keptTotal(items, kept: kept, spacing: spacing, contentCount: contentCount)
     var widths: [Int?] = items.map(\.width)
+    var total = keptTotal(widths, spacing: spacing, contentCount: contentCount)
 
     guard let available else {
       return PriorityFitResolution(widths: widths, total: total)
     }
 
-    while total > available, contentCount > 1,
+    var counted = items.map { min($0.width, $0.least ?? $0.width) }
+    var countedTotal = keptTotal(
+      counted.map { Optional($0) }, spacing: spacing, contentCount: contentCount)
+    while countedTotal > available, contentCount > 1,
       let drop = items.indices
         .filter({ kept[$0] && items[$0].role == .content })
         .min(by: { lhs, rhs in
@@ -82,15 +95,26 @@ package enum PriorityFit {
     {
       kept[drop] = false
       widths[drop] = nil
+      counted[drop] = 0
       contentCount -= 1
-      total = keptTotal(items, kept: kept, spacing: spacing, contentCount: contentCount)
+      countedTotal = keptTotal(
+        items.indices.map { kept[$0] ? counted[$0] : nil }, spacing: spacing,
+        contentCount: contentCount)
+    }
+    total = keptTotal(widths, spacing: spacing, contentCount: contentCount)
+
+    if total > available, contentCount > 1 {
+      for index in items.indices where kept[index] && items[index].least != nil {
+        widths[index] = counted[index]
+      }
+      total = countedTotal
     }
 
     if total > available {
       if let last = items.indices.first(where: { kept[$0] && items[$0].role == .content })
       {
-        let width = max(items[last].width - (total - available), 0)
-        total -= items[last].width - width
+        let width = max((widths[last] ?? 0) - (total - available), 0)
+        total -= (widths[last] ?? 0) - width
         widths[last] = width
       }
       return PriorityFitResolution(widths: widths, total: total)
@@ -106,7 +130,7 @@ package enum PriorityFit {
     for index in growing {
       let share = min(
         _saturatingMultiplyDivide(spare, items[index].growth, weight), remainder)
-      widths[index] = items[index].width + share
+      widths[index] = (widths[index] ?? 0) + share
       remainder -= share
     }
     for index in growing.prefix(remainder) {
@@ -115,15 +139,15 @@ package enum PriorityFit {
     return PriorityFitResolution(widths: widths, total: available)
   }
 
+  /// The kept widths, those of `widths` that are not nil, plus the spacing between the
+  /// content items.
   private static func keptTotal(
-    _ items: [PriorityFitItem],
-    kept: [Bool],
+    _ widths: [Int?],
     spacing: Int,
     contentCount: Int
   ) -> Int {
-    let widths = items.indices.lazy.filter { kept[$0] }.map { items[$0].width }
-    return _saturatingAdd(
-      _saturatingSum(widths),
+    _saturatingAdd(
+      _saturatingSum(widths.compactMap(\.self)),
       _saturatingMultiply(spacing, max(contentCount - 1, 0))
     )
   }

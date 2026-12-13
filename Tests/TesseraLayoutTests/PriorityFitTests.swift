@@ -18,11 +18,13 @@ private struct FitCase: CustomTestStringConvertible, Sendable {
 
 private func item(
   _ width: Int,
+  least: Int? = nil,
   priority: Int = 0,
   rank: Int,
   growth: Int = 0
 ) -> PriorityFitItem {
-  PriorityFitItem(width: width, priority: priority, rank: rank, growth: growth)
+  PriorityFitItem(
+    width: width, least: least, priority: priority, rank: rank, growth: growth)
 }
 
 private func spacer(_ width: Int = 0) -> PriorityFitItem {
@@ -107,6 +109,57 @@ private let fitCases = [
     items: [item(1, rank: 0, growth: .max), item(1, rank: 2, growth: .max)],
     spacing: 0, available: 10,
     widths: [9, 1], total: 10
+  ),
+  FitCase(
+    testDescription:
+      "the drop test counts the least width, which keeps an item that fits",
+    items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 0, rank: 1)],
+    spacing: 0, available: 9,
+    widths: [4, 5], total: 9
+  ),
+  FitCase(
+    testDescription: "natural widths that fit truncate nothing",
+    items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 0, rank: 1)],
+    spacing: 0, available: 13,
+    widths: [8, 5], total: 13
+  ),
+  FitCase(
+    testDescription: "every kept item with a least width truncates down to it",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0), item(6, least: 3, priority: 2, rank: 1),
+      item(5, priority: 3, rank: 2),
+    ],
+    spacing: 0, available: 12,
+    widths: [4, 3, 5], total: 12
+  ),
+  FitCase(
+    testDescription: "what truncation frees goes to the item that grows",
+    items: [
+      item(8, least: 4, priority: 1, rank: 0), spacer(), item(5, priority: 2, rank: 1),
+    ],
+    spacing: 0, available: 12,
+    widths: [4, 3, 5], total: 12
+  ),
+  FitCase(
+    testDescription: "dropping comes before truncating",
+    items: [
+      item(8, least: 4, priority: 2, rank: 0), item(5, least: 2, priority: 1, rank: 1),
+      item(5, least: 5, priority: 3, rank: 2),
+    ],
+    spacing: 0, available: 10,
+    widths: [4, nil, 5], total: 9
+  ),
+  FitCase(
+    testDescription: "the last item standing truncates past its least width",
+    items: [item(8, least: 4, priority: 1, rank: 0), item(5, priority: 0, rank: 1)],
+    spacing: 0, available: 3,
+    widths: [3, nil], total: 3
+  ),
+  FitCase(
+    testDescription: "a lone item with a least width fills what it is offered",
+    items: [item(8, least: 4, rank: 0)],
+    spacing: 0, available: 6,
+    widths: [6], total: 6
   ),
   FitCase(
     testDescription: "no items take no width",
