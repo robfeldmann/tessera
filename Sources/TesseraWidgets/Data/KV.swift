@@ -33,7 +33,7 @@ import TesseraLayout
           }
         }
       case .inline:
-        let separator = environment.charset == .ascii ? "|" : "\u{B7}"
+        let separator = GlyphMark.separator.glyph(in: environment.charset).text
         TileFlowLayout(gap: 3, rowGap: 0, minimumTile: 0) {
           ForEach(items.indices, id: \.self) { index in
             if index > 0 {
