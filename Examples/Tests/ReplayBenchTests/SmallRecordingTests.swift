@@ -299,8 +299,7 @@ struct SmallRecordingTests {
         ┌╌ card · Card ╌┐
         ╎inside         ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-        ┌╌ badge ╌┐
-        └╌╌╌╌╌╌╌╌╌┘
+        ▐new▌
         ┌╌ gizmo ╌╌╌╌┐
         ╎ok          ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌┘
@@ -321,7 +320,7 @@ struct SmallRecordingTests {
     let viewport = ReplayApp.viewport(for: recording)
 
     try await registry.withHeadlessHost("replay/small", at: viewport) { host in
-      #expect(viewport == .custom(TerminalSize(columns: 60, rows: 12)))
+      #expect(viewport == .custom(TerminalSize(columns: 60, rows: 11)))
       #expect(host.screenRows.last?.contains { $0 != " " } == true)
     }
   }
@@ -345,8 +344,7 @@ struct SmallRecordingTests {
         ┌╌ card · Card ╌┐
         ╎inside         ╎
         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-        ┌╌ badge ╌┐
-        └╌╌╌╌╌╌╌╌╌┘
+        ▐new▌
         """
       }
       try await host.send(.key(Key(code: .end)))
@@ -376,7 +374,7 @@ struct SmallRecordingTests {
     #expect(try registry.names() == ["replay/small"])
     #expect(
       try registry.entry(named: "replay/small").viewports == [
-        .custom(TerminalSize(columns: 60, rows: 12))
+        .custom(TerminalSize(columns: 60, rows: 11))
       ])
   }
 }

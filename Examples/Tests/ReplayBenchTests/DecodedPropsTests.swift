@@ -112,8 +112,9 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
-        [2]: #"kbd {keys: ["ctrl", "c"]}"#
+        [1]: "row {alignment: name(top), spacing: cells(0)}",
+        [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
+        [3]: #"kbd {keys: ["ctrl", "c"]}"#
       ]
       """
     }
