@@ -682,5 +682,4 @@ A bar, its marks, the steps row, and the unknown track are text in an `HStack` b
 
 ## Open questions
 
-- **The level mark.** A meter whose thresholds set a level draws `⚠` or `✘` before its label, in every tier, which the reference does not. The alternative is to draw the level by colour alone, as the reference does, and accept that `NO_COLOR` loses it.
 - **Ring sizes.** A ring is one quarter-step glyph, so `sm`, `md`, and `lg` look the same, its marks are not drawn, and a ring of parts takes one colour. The alternative is a larger ring of block or braille cells for `md` and `lg`, which is more than text can draw cleanly in two or three rows.

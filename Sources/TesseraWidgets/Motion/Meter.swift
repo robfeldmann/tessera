@@ -49,10 +49,9 @@ import TesseraLayout
       let roles = environment.styleRoles
       let tone = environment.commonProps.tone
       let level = tone == nil ? level : nil
-      let looks = environment.kindLooks
       barRow {
         BarLeaf(shape: shape(tone: tone, level: level)).inRow
-        if let level, looks.meterLevelMark == .marked {
+        if let level {
           TesseraCore.Text(levelMark(level, in: environment.charset))
             .style(roles[level.role])
         }

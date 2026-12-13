@@ -27,8 +27,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// Whether a meter's level is marked before its label or told by colour alone.
-  public var meterLevelMark: MeterLevelMark = .drawn
   /// The role a neutral segment takes.
   public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
@@ -43,12 +41,6 @@ extension KindLook {
 }
 
 // MARK: - The open looks
-
-/// A meter's level: a `⚠` or `✘` before the label, or told by colour alone.
-@_spi(Looks) public enum MeterLevelMark: KindLook {
-  case marked
-  case colourOnly
-}
 
 /// A neutral segment: lifted to `primary`, or left in `secondary`.
 @_spi(Looks) public enum SegNeutral: KindLook {
