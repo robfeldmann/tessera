@@ -258,7 +258,8 @@ package struct Conformance: Encodable, Equatable, Sendable {
   // MARK: Holds
 
   /// Why a fence's `waits=kind` is not a valid hold, or `nil` when it is: the page
-  /// `kind.md` beside `page` must exist and say `cells: fallback` or `cells: stand-in`, and the fence must not be pinned.
+  /// `kind.md` beside `page` must exist and say `cells: fallback` or `cells: stand-in`,
+  /// and the fence must not be pinned.
   private static func problem(withHold kind: String, pinned: Bool, on page: String)
     -> String?
   {
