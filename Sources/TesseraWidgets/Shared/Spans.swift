@@ -73,6 +73,15 @@ extension TextSpan {
   }
 }
 
+extension SpanToken {
+  /// The role a run of this token alone draws in, none for a token that sets no colour.
+  package var role: StyleRole? {
+    var resolved = SpanTokenStyle()
+    resolved.apply(name, content: "")
+    return resolved.look.role
+  }
+}
+
 /// What a run's tokens add up to, token by token.
 private struct SpanTokenStyle {
   /// The ranks of a look: a tone beats the neutral and accent roles, which beat the rest.

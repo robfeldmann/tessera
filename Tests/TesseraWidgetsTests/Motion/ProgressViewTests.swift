@@ -1,8 +1,12 @@
 import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The bar's glyphs in each profile: `NO_COLOR` keeps the Unicode glyphs, which are what
@@ -220,4 +224,53 @@ struct `Progress kind` {
       #expect(picture.text == expected, "\(value)")
     }
   }
+
+  @Test(arguments: [80, 40], profiles)
+  func `draws a value that is not a number as 0 and an infinite one as 1`(
+    columns: Int, profile: (PictureProfile, fill: Character, track: Character)
+  ) async throws {
+    for (value, fraction) in [
+      (Double.nan, 0.0), (.infinity, 1.0), (-.infinity, 0.0),
+    ] {
+      let picture = try await drawnPicture(
+        ProgressView(value, label: "x"), columns: columns, rows: 1, profile: profile.0)
+      #expect(
+        picture.text
+          == expectedRow(
+            columns: columns, fraction: fraction, label: "x", fill: profile.fill,
+            track: profile.track),
+        "\(value)")
+    }
+  }
+
+  @Test
+  func `takes no focus, keys or pointer input`() async throws {
+    var registry = ApplicationRegistry()
+    registry.register("progress", viewports: [.desktop]) { BarApp() }
+    try await registry.withHeadlessHost(
+      "progress", at: .custom(TerminalSize(columns: 20, rows: 2))
+    ) { host in
+      let before = host.screenRows
+      let events: [InputEvent] = [
+        .key(Key(code: .tab)), .key(Key(code: .enter)), .key(Key(code: .character(" "))),
+        .key(Key(code: .right)),
+        .mouse(
+          MouseEvent(kind: .press(.left), position: TerminalPosition(column: 3, row: 0))),
+      ]
+      for event in events {
+        try await host.send(event)
+      }
+      #expect(host.screenRows == before)
+      #expect(host.diagnostics.statistics.focusChanges == 0)
+    }
+  }
+}
+
+/// A screen of one bar with a label, which has nothing else to take input.
+private final class BarApp: @MainActor Application {
+  var body: some View {
+    ProgressView(0.5, label: "half")
+  }
+
+  func apply(_ event: InputEvent) {}
 }

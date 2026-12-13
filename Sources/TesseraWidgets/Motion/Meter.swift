@@ -114,6 +114,13 @@ import TesseraLayout
 
 // MARK: - Drawing
 
+extension MeterPart {
+  /// Whether the part is a gap in the fill rather than a share of it.
+  fileprivate var isTrack: Bool {
+    token?.name == "track"
+  }
+}
+
 extension Meter {
   /// The least cells of a bar's track.
   private static let minimumTrack = 8
@@ -134,9 +141,10 @@ extension Meter {
     return nil
   }
 
-  /// The sum of the parts, none without parts.
+  /// The sum of the parts that fill the track, none without parts: a `track` part is a gap
+  /// and adds nothing.
   private var partsTotal: Double? {
-    parts.isEmpty ? nil : parts.reduce(0) { $0 + $1.value }
+    parts.isEmpty ? nil : parts.reduce(0) { $0 + ($1.isTrack ? 0 : $1.value) }
   }
 
   /// The glyph of a level's mark, without the blank cell a Nerd Font glyph ends in.
@@ -157,7 +165,8 @@ extension Meter {
     case .blocks:
       return .grid(grid(parts: parts))
     case .ring:
-      let largest = self.parts.indices.max { self.parts[$0].value < self.parts[$1].value }
+      let largest = self.parts.indices.filter { !self.parts[$0].isTrack }
+        .max { self.parts[$0].value < self.parts[$1].value }
       return .ring(
         fraction: (value ?? partsTotal).map(clamped),
         role: largest.map { parts[$0].role } ?? fill)
@@ -175,9 +184,9 @@ extension Meter {
       guard let token = part.token else {
         return drawn
       }
-      if token.name == "track" {
+      if part.isTrack {
         drawn.gap = true
-      } else if let role = TextSpan("", tokens: [token]).look?.role {
+      } else if let role = token.role {
         drawn.role = role
       }
       return drawn

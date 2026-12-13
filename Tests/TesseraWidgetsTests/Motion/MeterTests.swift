@@ -452,4 +452,55 @@ struct `Meter kind` {
       """
     }
   }
+
+  @Test
+  func `leaves a track part out of the ring's turn and out of its role`() async throws {
+    let parts = [MeterPart(0.5, token: .info), MeterPart(0.5, token: "track")]
+    let half = try await drawnPicture(
+      Meter(parts: parts).style(.ring), columns: 1, rows: 1)
+    #expect(half.text == "◑")
+    let wide = [MeterPart(0.3, token: .success), MeterPart(0.6, token: "track")]
+    let role = try await drawnPicture(
+      Meter(parts: wide).style(.ring), columns: 1, rows: 1)
+    #expect(role.text == "◔")
+    #expect(role.styles.contains("fg=success"))
+  }
+
+  @Test
+  func `leaves a track part out of the level the thresholds read`() async throws {
+    let parts = [MeterPart(0.5, token: .success), MeterPart(0.5, token: "track")]
+    for columns in [80, 40] {
+      let picture = try await drawnPicture(
+        Meter(parts: parts).thresholds(Thresholds(warn: 0.8, bad: 0.95)),
+        columns: columns,
+        rows: 1)
+      #expect(
+        picture.text
+          == String(repeating: "█", count: columns / 2)
+          + String(repeating: "░", count: columns - columns / 2))
+    }
+  }
+
+  @Test(arguments: [80, 40], glyphSets)
+  fileprivate func `draws a value that is not a number as 0 and an infinite one as 1`(
+    columns: Int, glyphs: Glyphs
+  ) async throws {
+    let thresholds = Thresholds(warn: 0.5, bad: 0.9)
+    for (value, fraction, mark) in [
+      (Double.nan, 0.0, nil), (.infinity, 1.0, glyphs.bad), (-.infinity, 0.0, nil),
+    ] as [(Double, Double, String?)] {
+      let bar = try await drawnPicture(
+        Meter(value).thresholds(thresholds), columns: columns, rows: 1,
+        profile: glyphs.profile)
+      #expect(
+        bar.text
+          == row(
+            columns: columns, fraction: fraction, fill: glyphs.fill, track: glyphs.track,
+            mark.map { [$0] } ?? []),
+        "\(value)")
+      let ring = try await drawnPicture(
+        Meter(value).style(.ring), columns: 1, rows: 1, profile: glyphs.profile)
+      #expect(ring.text == String(glyphs.rings[fraction == 1 ? 4 : 0]), "\(value)")
+    }
+  }
 }
