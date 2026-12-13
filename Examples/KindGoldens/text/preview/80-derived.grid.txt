@@ -1,0 +1,22 @@
+── chars ──
+strong em muted dim accent success warning error code del mark
+src/views/Text.swift toolTitle
+A line of text that is far too long to fit, cut at its middle
+Text clamped to two lines. More words follow. More words follow. More words
+follow. More words follow. More words follow. More words follow. More words…
+── style ──
+AAAAAAABBBCCCCCCDDDDEEEEEEEFFFFFFFFGGGGGGGGHHHHHHIIII.JJJ.KKKK
+CCCCCCCCCC..........AAAAAAAAAA
+── legend ──
+.  default
+A  bold
+B  italic
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=indexed(10)
+G  fg=indexed(11)
+H  fg=#ff8080
+I  fg=indexed(11) bg=#2d2d2d
+J  fg=#ff8080 strikethrough
+K  bg=#194242

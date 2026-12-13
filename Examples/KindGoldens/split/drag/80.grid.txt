@@ -1,12 +1,8 @@
 ── chars ──
-┌╌ split ╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌┐    ╎
-╎╎server.lua╎    ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘    ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐╎
-╎╎print("hello")╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ split ╌╌╌╌╌╌┐
+╎server.lua    ╎
+╎print("hello")╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──
 .  default

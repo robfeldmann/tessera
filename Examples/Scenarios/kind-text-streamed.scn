@@ -1,0 +1,12 @@
+# The `text` kind's streamed states draw as the wireframes of docs/design/kinds/text.md: the
+# text as it has grown so far, re-wrapped at 80 and at 40 columns.
+app kinds/text/streamed
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/text.md streamed-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/text.md streamed-40
+check

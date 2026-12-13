@@ -1,0 +1,6 @@
+── chars ──
+Scanning the project for symbols and
+imports: done.
+── style ──
+── legend ──
+.  default

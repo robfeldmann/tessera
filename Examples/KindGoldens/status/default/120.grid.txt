@@ -1,7 +1,5 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, search╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing, search
 ┌╌ status ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎┌╌ seg ╌┐                          ╎
 ╎└╌╌╌╌╌╌╌┘                          ╎

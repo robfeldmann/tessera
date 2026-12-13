@@ -1,6 +1,5 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, se…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing,
+search
 ┌╌ status ╌╌╌┐
 ╎┌╌ seg ╌┐   ╎
 ╎└╌╌╌╌╌╌╌┘   ╎

@@ -1,77 +1,35 @@
-┌╌ text ╌┐        ┌╌ text ╌┐        ┌╌ text ╌┐        ┌╌ text ╌┐        ┌╌ text ╌┐
-╎none    ╎        ╎xs      ╎        ╎sm      ╎        ╎md      ╎        ╎lg      ╎
-└╌╌╌╌╌╌╌╌┘        └╌╌╌╌╌╌╌╌┘        └╌╌╌╌╌╌╌╌┘        └╌╌╌╌╌╌╌╌┘        └╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌┐
-╎another line╎    ╎another line╎    ┌╌ text ╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎another line╎    ╎another line╎    ┌╌ text ╌╌╌╌╌┐
-                                    └╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎another line╎
-                                                                        └╌╌╌╌╌╌╌╌╌╌╌╌┘
+none            xs              sm              md              lg
+another line    another line
+                                another line    another line
+                                                                another line
 
-┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
-╎start   ╎   ╎main.rs ╎   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
-             ┌╌ text ╌┐
-             ╎lib.rs  ╎
-             └╌╌╌╌╌╌╌╌┘
+start   main.rs   2 files
+        lib.rs
 
-             ┌╌ text ╌┐
-┌╌ text ╌┐   ╎main.rs ╎   ┌╌ text ╌┐
-╎center  ╎   └╌╌╌╌╌╌╌╌┘   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   ┌╌ text ╌┐   └╌╌╌╌╌╌╌╌┘
-             ╎lib.rs  ╎
-             └╌╌╌╌╌╌╌╌┘
+center   main.rs   2 files
+         lib.rs
 
-             ┌╌ text ╌┐
-             ╎main.rs ╎
-             └╌╌╌╌╌╌╌╌┘
-┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
-╎end     ╎   ╎lib.rs  ╎   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
+      main.rs
+end   lib.rs    2 files
 
-┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
-╎baseline╎   ╎main.rs ╎   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
-             ┌╌ text ╌┐
-             ╎lib.rs  ╎
-             └╌╌╌╌╌╌╌╌┘
+baseline   main.rs   2 files
+           lib.rs
 
-┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
-╎stretch ╎   ╎main.rs ╎   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
-             ┌╌ text ╌┐
-             ╎lib.rs  ╎
-             └╌╌╌╌╌╌╌╌┘
+stretch   main.rs   2 files
+          lib.rs
 
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐                                                                                       ┌╌ text ╌┐
-╎justify between: left╎                                                                                       ╎right   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                       └╌╌╌╌╌╌╌╌┘
+justify between: left                                                                                              right
 
-                                                                                         ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐  ┌╌ text ╌┐
-                                                                                         ╎justify end: left╎  ╎right   ╎
-                                                                                         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+                                                                                                justify end: left  right
 
-┌╌ text ╌╌╌╌╌╌┐  ┌╌ text ╌┐
-╎justify start╎  ╎next    ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+justify start  next
 
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎col align end, justify between╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-                  ┌╌ text ╌╌╌╌╌┐
-                  ╎another line╎
-                  └╌╌╌╌╌╌╌╌╌╌╌╌┘
+col align end, justify between
+                  another line
 
-┌╌ text ╌╌╌╌╌┐┌╌ text ╌┐┌╌ text ╌╌╌┐ ┌╌ text ╌┐
-╎row gap none╎╎second  ╎╎row gap xs╎ ╎second  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘ └╌╌╌╌╌╌╌╌┘
+row gap nonesecondrow gap xs second
 
-┌╌ text ╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐    ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎col align start╎    ╎col align center╎    ╎col align end╎    ╎col align baseline╎    ╎col stretch, justify end╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌┐               ┌╌ text ╌┐             ┌╌ text ╌┐    ┌╌ text ╌┐              ┌╌ text ╌┐
-╎wide    ╎               ╎wide    ╎             ╎wide    ╎    ╎wide    ╎              ╎wide    ╎
-└╌╌╌╌╌╌╌╌┘               └╌╌╌╌╌╌╌╌┘             └╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌┘              └╌╌╌╌╌╌╌╌┘
+col align start    col align center    col align end    col align baseline    col stretch, justify end
+wide                     wide                   wide    wide                  wide
 
-┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐  ┌╌ text ╌┐
-╎one     ╎  ╎two     ╎  ╎three   ╎  ╎four    ╎  ╎five    ╎  ╎six     ╎
-└╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+one  two  three  four  five  six

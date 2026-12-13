@@ -2,23 +2,23 @@ elements · Layout · page 1 of 9
 [Layout] Text Data Lists Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 col/default
-┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐       ┌╌ text ╌┐
-╎none    ╎       ╎xs      ╎       ╎sm      ╎       ╎md      ╎       ╎lg      ╎
-└╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘       └╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
-╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌╌┐    ┌╌ text ╌╌╌╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another li…╎    ╎another li…╎    ┌╌ text ╌╌╌┐
-                                  └╌╌╌╌╌╌╌╌╌╌╌┘    └╌╌╌╌╌╌╌╌╌╌╌┘    ╎another l…╎
-                                                                    └╌╌╌╌╌╌╌╌╌╌┘
+none            xs              sm              md              lg
+another line    another line
+                                another line    another line
+                                                                another line
 
-┌╌ text ╌┐   ┌╌ text ╌┐   ┌╌ text ╌┐
-╎start   ╎   ╎main.rs ╎   ╎2 files ╎
-└╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌┘
-             ┌╌ text ╌┐
-             ╎lib.rs  ╎
-             └╌╌╌╌╌╌╌╌┘
+start   main.rs   2 files
+        lib.rs
 
-             ┌╌ text ╌┐
-┌╌ text ╌┐   ╎main.rs ╎   ┌╌ text ╌┐
+center   main.rs   2 files
+         lib.rs
+
+      main.rs
+end   lib.rs    2 files
+
+baseline   main.rs   2 files
+           lib.rs
+
+stretch   main.rs   2 files
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

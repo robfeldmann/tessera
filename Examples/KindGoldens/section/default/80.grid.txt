@@ -1,41 +1,23 @@
 ── chars ──
 ┌╌ section · Environment 2 ╌┐
-╎┌╌ text ╌╌╌╌╌╌┐            ╎
-╎╎PATH /usr/bin╎            ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘            ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌┐          ╎
-╎╎HOME /Users/dev╎          ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
+╎PATH /usr/bin              ╎
+╎HOME /Users/dev            ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ section · Collapsed section ╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐       ╎
-╎╎hidden while collapsed╎       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
+╎hidden while collapsed         ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎header:                   ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐          ╎
-╎╎Head as a node╎          ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎the head child is a node╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ section ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎header:                 ╎
+╎Head as a node          ╎
+╎the head child is a node╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ section · Plain section ╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐   ╎
-╎╎a section with no fold╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
+╎a section with no fold     ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
-
-
-
-
-
-
 
 
 

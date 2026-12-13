@@ -602,6 +602,38 @@ struct TextWrappingTests {
     }
   }
 
+  /// Requirement: a text that drops the spaces beside its cut mark draws the mark against the
+  /// words it joins.
+  @Test
+  func `a cut drops the spaces beside its mark`() {
+    var text = Text("one two three four")
+    text.dropsSpacesBesideMark = true
+    let tables = [TruncationMode.tail, .head, .middle].map { mode in
+      textTable(text, widths: 5...9, environment: environment(lineLimit: 1, mode: mode))
+    }
+    assertInlineSnapshot(of: tables.joined(separator: "\n\n"), as: .lines) {
+      """
+       5 5x1  |one…·|  |.....|
+       6 6x1  |one t…|  |......|
+       7 7x1  |one tw…|  |.......|
+       8 8x1  |one two…|  |........|
+       9 9x1  |one two…·|  |.........|
+
+       5 5x1  |…four|  |.....|
+       6 6x1  |…four·|  |......|
+       7 7x1  |…e four|  |.......|
+       8 8x1  |…ee four|  |........|
+       9 9x1  |…ree four|  |.........|
+
+       5 5x1  |on…ur|  |.....|
+       6 6x1  |one…ur|  |......|
+       7 7x1  |one…our|  |.......|
+       8 8x1  |one…our·|  |........|
+       9 9x1  |one…four·|  |.........|
+      """
+    }
+  }
+
   /// Requirement: each truncation mode cuts the last visible row's remainder.
   @Test
   func `each truncation mode cuts the last row's remainder under a row budget`() {

@@ -1,7 +1,5 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Scanning the project for symbols╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Scanning the project for symbols
 ── style ──
 ── legend ──
 .  default

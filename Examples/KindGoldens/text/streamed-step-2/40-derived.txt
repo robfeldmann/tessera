@@ -1,0 +1,2 @@
+Scanning the project for symbols and
+imports: done.

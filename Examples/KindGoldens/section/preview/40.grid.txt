@@ -1,14 +1,11 @@
 ── chars ──
-┌╌ section · Notes ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎A section's body is set in past a r…╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ section · Notes ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎A section's body is set in past a╎
+╎rule.                            ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ section ╌┐
 ╎header:    ╎
-╎┌╌ text ╌╌┐╎
-╎╎Thinking…╎╎
-╎└╌╌╌╌╌╌╌╌╌┘╎
+╎Thinking…  ╎
 ╎┌╌ md ╌┐   ╎
 ╎└╌╌╌╌╌╌┘   ╎
 └╌╌╌╌╌╌╌╌╌╌╌┘
@@ -18,8 +15,8 @@
 
 
 
-
 .AAAAAAA
+.AAAAAAAAA
 ── legend ──
 .  default
 A  dim

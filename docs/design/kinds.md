@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 70    |
+| fallback | 69    |
 | stand-in | 0     |
-| drawn    | 6     |
+| drawn    | 7     |
 
 ## Kinds
 
@@ -48,7 +48,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`math`](kinds/math.md)               | `Math`         | Text   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
 | [`md`](kinds/md.md)                   | `Md`           | Text   | documents            | 5         | fallback | yes       | wireframed  |
 | [`rows`](kinds/rows.md)               | `Rows`         | Text   | documents            | 5         | fallback | yes       | sketch      |
-| [`text`](kinds/text.md)               | `Text`         | Text   | text-and-marks       | 1         | fallback | yes       | ready       |
+| [`text`](kinds/text.md)               | `Text`         | Text   | text-and-marks       | 1         | drawn    | yes       | implemented |
 | [`attachment`](kinds/attachment.md)   | `Attachment`   | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
 | [`avatar`](kinds/avatar.md)           | `Avatar`       | Data   | text-and-marks       | 1         | fallback | yes       | ready       |
 | [`avatars`](kinds/avatars.md)         | `Avatars`      | Data   | text-and-marks       | 1         | fallback | yes       | ready       |

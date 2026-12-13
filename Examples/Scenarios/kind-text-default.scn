@@ -1,0 +1,12 @@
+# The `text` kind's default state draws as the wireframes of docs/design/kinds/text.md: each
+# wrap, the prose measure and the styled spans at 80 and at 40 columns.
+app kinds/text/default
+size 80x12
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/text.md default-80
+check
+
+resize 40x19
+expect wireframe docs/design/kinds/text.md default-40
+check

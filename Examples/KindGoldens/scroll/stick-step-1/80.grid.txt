@@ -1,24 +1,12 @@
 ── chars ──
-┌╌ scroll ╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌┐  ╎
-╎╎build: start╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐╎
-╎╎build: compile╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: link╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: test╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: done╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌╌╌┐ ╎
-╎╎deploy: start╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ scroll ╌╌╌╌╌┐
+╎build: start  ╎
+╎build: compile╎
+╎build: link   ╎
+╎build: test   ╎
+╎build: done   ╎
+╎deploy: start ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──
 .  default

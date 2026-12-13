@@ -1,13 +1,9 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
-╎Notes: 3 selected╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Notes: 3 selected
 ┌╌ overlay · Remove 3 notes? ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎end:                                                                          ╎
 ╎┌╌ button ╌┐                                                                  ╎
 ╎└╌╌╌╌╌╌╌╌╌╌┘                                                                  ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐                                                       ╎
-╎╎This can't be undone.╎                                                       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                       ╎
+╎This can't be undone.                                                         ╎
 ╎foot:                                                                         ╎
 ╎                                                    ┌╌ button ╌┐  ┌╌ button ╌┐╎
 ╎                                                    └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘╎

@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: text
 swift: Text
 page: Text
 group: text-and-marks
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions

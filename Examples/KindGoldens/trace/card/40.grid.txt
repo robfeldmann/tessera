@@ -1,18 +1,13 @@
 ── chars ──
-┌╌ trace ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎The frozen install fails because th…╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ trace ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎The frozen install fails because the╎
+╎lockfile was not updated.           ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ trace · Compared two fixes ╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐         ╎
-╎╎Pinned the version.╎         ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘         ╎
+╎Pinned the version.           ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ trace · Reasoning ╌┐
-╎┌╌ text ╌╌╌╌╌╌╌┐     ╎
-╎╎Stopped early.╎     ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘     ╎
+╎Stopped early.       ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ trace ╌┐
 └╌╌╌╌╌╌╌╌╌┘

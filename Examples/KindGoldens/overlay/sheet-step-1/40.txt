@@ -1,14 +1,9 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, se…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing,
+search
 ┌╌ overlay · Services ╌┐
 ╎end:                  ╎
 ╎┌╌ button ╌┐          ╎
 ╎└╌╌╌╌╌╌╌╌╌╌┘          ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐      ╎
-╎╎api-gateway  4╎      ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘      ╎
-╎┌╌ text ╌╌╌┐          ╎
-╎╎billing  2╎          ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘          ╎
+╎api-gateway  4        ╎
+╎billing  2            ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

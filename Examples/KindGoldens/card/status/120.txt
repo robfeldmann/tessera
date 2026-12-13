@@ -1,29 +1,19 @@
 ┌╌ card · Pending ╌┐
-╎┌╌ text ╌┐        ╎
-╎╎queued  ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘        ╎
+╎queued            ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ card · Running ╌┐
-╎┌╌ text ╌╌╌╌╌┐    ╎
-╎╎building now╎    ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
+╎building now      ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ card · Done ╌┐
-╎┌╌ text ╌┐     ╎
-╎╎finished╎     ╎
-╎└╌╌╌╌╌╌╌╌┘     ╎
+╎finished       ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ card · Failed ╌┐
-╎┌╌ text ╌┐       ╎
-╎╎exit 2  ╎       ╎
-╎└╌╌╌╌╌╌╌╌┘       ╎
+╎exit 2           ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ card · Canceled ╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎stopped by the user╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ card · Canceled ╌┐
+╎stopped by the user╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

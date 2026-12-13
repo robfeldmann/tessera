@@ -1,6 +1,4 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎The strip shows the view behind it.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+The strip shows the view behind it.
 ┌╌ status ╌┐
 ╎┌╌ seg ╌┐ ╎
 ╎└╌╌╌╌╌╌╌┘ ╎

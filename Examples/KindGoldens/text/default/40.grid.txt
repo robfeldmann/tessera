@@ -1,26 +1,45 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Plain text: one unstyled span, used w…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Word wrap breaks between words, and a…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Character wrap breaks anywhere, even …╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎First line, kept on one line.╎
-╎Second line, also kept whole.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎A paragraph of prose is easier to rea…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Edited app/src/routes/users.ts +12 -3…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Double-click to open╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Plain text: one unstyled span, used when
+spans is absent.
+Word wrap breaks between words, and a
+word longer than the line breaks by
+character:
+abcdefghijklmnopqrstuvwxyz0123456789.
+Character wrap breaks anywhere, even ins
+ide abcdefghijklmnopqrstuvwxyz0123456789
+and paths like src/routes/users.ts.
+First line, kept on one line.
+Second line, also kept whole.
+A paragraph of prose is easier to read
+when its lines stop at a comfortable
+length, so this one is set with the
+prose measure and wraps well before the
+edge of a wide pane.
+Edited app/src/routes/users.ts +12 -3 in
+two files.
+Double-click to open
 ── style ──
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.......AAAAAAAAAAAAAAA.............BB
+CCCCCCCCC
+CCCCCCCCCCCCCCCCCCCC
 ── legend ──
 .  default
+A  dim
+B  strikethrough
+C  bold

@@ -1,0 +1,21 @@
+── chars ──
+end    Scanning the project for symbols~
+~ing the project for symbols and imports
+middle Scanning the~symbols and imports
+path   Edited ~/src/routes/users.ts +12
+lines=2 Scanning the project for symbols
+and imports, then rebuilding the type~
+lines=0 is no clamp: this sentence keeps
+every word it has, however far it wraps
+across the line.
+wrap none, cut at the end: Scanning the~
+~ing the project for symbols and imports
+── style ──
+AAAAAAA
+
+AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAA
+── legend ──
+.  default
+A  dim

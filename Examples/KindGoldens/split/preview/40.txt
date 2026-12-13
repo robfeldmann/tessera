@@ -1,27 +1,13 @@
-┌╌ split ╌╌╌╌┐
-╎┌╌ text ╌╌╌┐╎
-╎╎server.lua╎╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌┐╎
-╎╎client.lua╎╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ split ╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌┐    ╎
-╎╎build facts╎    ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘    ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌┐╎
-╎╎the second card╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ split ╌╌┐
-╎┌╌ text ╌┐╎
-╎╎one     ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎two     ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎three   ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
+╎server.lua╎
+╎client.lua╎
 └╌╌╌╌╌╌╌╌╌╌┘
+┌╌ split ╌╌╌╌╌╌╌┐
+╎build facts    ╎
+╎the second card╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ split ╌┐
+╎one      ╎
+╎two      ╎
+╎three    ╎
+└╌╌╌╌╌╌╌╌╌┘

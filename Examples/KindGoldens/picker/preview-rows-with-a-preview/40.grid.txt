@@ -1,10 +1,8 @@
 ── chars ──
-┌╌ picker · Sessions ╌╌╌╌╌╌╌┐
-╎preview:                   ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎Fix the flaky upload test╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ picker · Sessions ╌╌╌╌╌┐
+╎preview:                 ╎
+╎Fix the flaky upload test╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 
 .AAAAAAAA

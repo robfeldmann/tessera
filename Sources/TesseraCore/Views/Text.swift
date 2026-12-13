@@ -27,6 +27,10 @@ public struct Text: Equatable, LeafView {
   /// The styled spans the text is made of, in order.
   public let spans: [TextSpan]
 
+  /// Whether a cut drops the spaces beside its mark, so the mark stands against the words it
+  /// joins: `shipping …next` draws as `shipping…next`.
+  package var dropsSpacesBesideMark = false
+
   /// Creates text of one span, `content` drawn in `style`.
   public init(_ content: String, style: Style = Style()) {
     self.content = content
@@ -45,7 +49,7 @@ public struct Text: Equatable, LeafView {
   }
 
   public static func == (lhs: Self, rhs: Self) -> Bool {
-    lhs.spans == rhs.spans
+    lhs.spans == rhs.spans && lhs.dropsSpacesBesideMark == rhs.dropsSpacesBesideMark
   }
 
   /// The most rows Text shows under `height` and the environment's line limit, `Int.max`
@@ -270,7 +274,7 @@ public struct Text: Equatable, LeafView {
             row.range,
             TruncatedRow(
               glyphs[row.range], width: row.width, available: available, mode: .tail,
-              marksHiddenLines: false)
+              marksHiddenLines: false, dropsSpaces: dropsSpacesBesideMark)
           )
           continue
         }
@@ -285,7 +289,8 @@ public struct Text: Equatable, LeafView {
             remainder,
             TruncatedRow(
               glyphs[remainder], width: glyphs[remainder].reduce(0) { $0 + $1.width },
-              available: available, mode: mode, marksHiddenLines: true)
+              available: available, mode: mode, marksHiddenLines: true,
+              dropsSpaces: dropsSpacesBesideMark)
           )
           return false
         }
@@ -294,7 +299,8 @@ public struct Text: Equatable, LeafView {
           row.range,
           TruncatedRow(
             glyphs[row.range], width: row.width, available: available,
-            mode: oversized ? .tail : mode, marksHiddenLines: hidesContent(after: rest))
+            mode: oversized ? .tail : mode, marksHiddenLines: hidesContent(after: rest),
+            dropsSpaces: dropsSpacesBesideMark)
         )
         return false
       }
@@ -387,15 +393,17 @@ public struct Text: Equatable, LeafView {
         continue
       }
 
+      let keepsTogether = spans[span].form == .keycap
       guard isBufferStored(character) else {
-        breaksBefore = breaksBefore || Self.isBreakingSpace(character)
+        breaksBefore = breaksBefore || (Self.isBreakingSpace(character) && !keepsTogether)
         continue
       }
       let glyphWidth = Cell(character: character).width
       glyphs.append(
         Glyph(
           range: index..<next, width: glyphWidth, span: span,
-          isSpace: Self.isBreakingSpace(character), breaksBefore: breaksBefore))
+          isSpace: Self.isBreakingSpace(character) && !keepsTogether,
+          breaksBefore: breaksBefore))
       breaksBefore = false
       width += glyphWidth
     }
@@ -458,7 +466,8 @@ private struct TruncatedRow {
     width: Int,
     available: Int,
     mode: TruncationMode,
-    marksHiddenLines: Bool
+    marksHiddenLines: Bool,
+    dropsSpaces: Bool
   ) {
     let marks = marksHiddenLines && mode != .clip
     if width + (marks ? 1 : 0) <= available {
@@ -486,20 +495,55 @@ private struct TruncatedRow {
         extent -= glyphs[glyphs.startIndex + leading].width
       }
     case .tail:
-      leading = Self.prefix(of: glyphs, fitting: budget).count
-      markColumn = budget
+      let prefix = Self.prefix(of: glyphs, fitting: budget)
+      let kept = dropsSpaces ? Self.droppingTrailingSpaces(of: glyphs, prefix) : prefix
+      leading = kept.count
+      markColumn = kept.count < prefix.count ? kept.cells : budget
     case .head:
       leading = 0
       markColumn = 0
-      (trailing, trailingColumn) = Self.trailing(
-        of: glyphs, fitting: budget, in: available)
+      let tail = Self.trailing(of: glyphs, fitting: budget, in: available)
+      let kept = dropsSpaces ? Self.droppingLeadingSpaces(of: glyphs, tail) : tail
+      trailing = kept.count
+      trailingColumn = kept.count < tail.count ? 1 : available - tail.cells
     case .middle:
       let prefix = Self.prefix(of: glyphs, fitting: (budget + 1) / 2)
-      leading = prefix.count
-      markColumn = prefix.cells
-      (trailing, trailingColumn) = Self.trailing(
-        of: glyphs, fitting: budget - prefix.cells, in: available)
+      let tail = Self.trailing(of: glyphs, fitting: budget - prefix.cells, in: available)
+      let head = dropsSpaces ? Self.droppingTrailingSpaces(of: glyphs, prefix) : prefix
+      let end = dropsSpaces ? Self.droppingLeadingSpaces(of: glyphs, tail) : tail
+      leading = head.count
+      markColumn = head.cells
+      trailing = end.count
+      let trimmed = head.count < prefix.count || end.count < tail.count
+      trailingColumn = trimmed ? head.cells + 1 : available - tail.cells
     }
+  }
+
+  /// The leading glyphs of `prefix` without the spaces that end it, which a mark right
+  /// after them would stand apart from.
+  private static func droppingTrailingSpaces(
+    of glyphs: ArraySlice<Glyph>,
+    _ prefix: (count: Int, cells: Int)
+  ) -> (count: Int, cells: Int) {
+    var (count, cells) = prefix
+    while count > 0, glyphs[glyphs.startIndex + count - 1].isSpace {
+      count -= 1
+      cells -= glyphs[glyphs.startIndex + count].width
+    }
+    return (count, cells)
+  }
+
+  /// The trailing glyphs of `tail` without the spaces that start them.
+  private static func droppingLeadingSpaces(
+    of glyphs: ArraySlice<Glyph>,
+    _ tail: (count: Int, cells: Int)
+  ) -> (count: Int, cells: Int) {
+    var (count, cells) = tail
+    while count > 0, glyphs[glyphs.endIndex - count].isSpace {
+      cells -= glyphs[glyphs.endIndex - count].width
+      count -= 1
+    }
+    return (count, cells)
   }
 
   private static func prefix(
@@ -518,13 +562,12 @@ private struct TruncatedRow {
     return (count, used)
   }
 
-  /// The number of trailing glyphs that fit in `cells`, and the column they start at when
-  /// they end the row's `available` cells.
+  /// The number of trailing glyphs that fit in `cells`, and the cells they take.
   private static func trailing(
     of glyphs: ArraySlice<Glyph>,
     fitting cells: Int,
     in available: Int
-  ) -> (count: Int, column: Int) {
+  ) -> (count: Int, cells: Int) {
     var used = 0
     var count = 0
     for glyph in glyphs.reversed() {
@@ -534,6 +577,6 @@ private struct TruncatedRow {
       used += glyph.width
       count += 1
     }
-    return (count, available - used)
+    return (count, used)
   }
 }

@@ -1,6 +1,5 @@
-┌╌ picker · Providers ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎preview:                              ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎Anthropic: 3 models, key kept in th…╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ picker · Providers ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎preview:                            ╎
+╎Anthropic: 3 models, key kept in the╎
+╎keychain.                           ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

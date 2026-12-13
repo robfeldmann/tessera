@@ -654,9 +654,9 @@ struct `Layout kinds` {
     .wrap()
     assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 4), as: .lines) {
       """
-      ┌╌ text ╌┐  ┌╌ text ╌┐
-      ╎alpha   ╎  ╎beta    ╎
-      └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+      alpha  beta  gamma
+
+      delta
 
       """
     }
@@ -685,7 +685,7 @@ struct `Layout kinds` {
       alpha  beta
 
       gamma  delta
-      …
+      box
       """
     }
     let found = try await violations(of: { column }, columns: 12, rows: 4)
@@ -731,9 +731,9 @@ struct `Layout kinds` {
     .justify(.end)
     assertInlineSnapshot(of: drawnText(row, columns: 40, rows: 3), as: .lines) {
       """
-               ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐  ┌╌ text ╌┐
-               ╎justify end: left╎  ╎right   ╎
-               └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+                      justify end: left  right
+
+
       """
     }
     let found = try await violations(of: { row }, columns: 40, rows: 4)
@@ -944,61 +944,6 @@ struct `Layout kinds` {
       └╌╌╌╌┘
       """
     }
-  }
-
-  @Test
-  func `the text kind's content is drawn inside its box`() {
-    assertInlineSnapshot(
-      of: drawnText(TesseraWidgets.Text("today"), columns: 20, rows: 3), as: .lines
-    ) {
-      """
-      ┌╌ text ╌┐
-      ╎today   ╎
-      └╌╌╌╌╌╌╌╌┘
-      """
-    }
-    assertInlineSnapshot(
-      of: drawnText(
-        TesseraWidgets.Text(TextSpan("by "), TextSpan("word")), columns: 20, rows: 3),
-      as: .lines
-    ) {
-      """
-      ┌╌ text ╌┐
-      ╎by word ╎
-      └╌╌╌╌╌╌╌╌┘
-      """
-    }
-  }
-
-  @Test
-  func `the text kind's line wider than its box ends in a mark and keeps every rule`()
-    async throws
-  {
-    let long = TesseraWidgets.Text("a line of text too long for the box it is in")
-    assertInlineSnapshot(of: drawnText(long, columns: 16, rows: 3), as: .lines) {
-      """
-      ┌╌ text ╌╌╌╌╌╌╌┐
-      ╎a line of tex…╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-    let found = try await violations(of: { long }, columns: 16, rows: 3)
-    #expect(found.isEmpty, "\(found.map(\.text))")
-  }
-
-  @Test
-  func `the text kind draws each line of its text`() async throws {
-    let two = TesseraWidgets.Text("first line of text too long for the box\nsecond")
-    assertInlineSnapshot(of: drawnText(two, columns: 16, rows: 4), as: .lines) {
-      """
-      ┌╌ text ╌╌╌╌╌╌╌┐
-      ╎first line of ╎
-      ╎text too long…╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-    let found = try await violations(of: { two }, columns: 16, rows: 4)
-    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 
   @Test

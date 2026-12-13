@@ -224,7 +224,8 @@ extension TextPage {
       span("strong ", .strong), span("em ", .em), span("muted ", .muted),
       span("dim ", .dim), span("accent ", .accent), span("success ", .success),
       span("warning ", .warning), span("error ", .error), span("code", .code),
-      span(" del", .del), span(" mark", .mark), span(" src/views/", .path),
+      span(" "), span("del", .del), span(" "), span("mark", .mark),
+      span(" src/views/", .path),
       span("Text.swift", .path), span(" toolTitle", "toolTitle"),
     ])
     TesseraWidgets.Text("A line of text that is far too long to fit, cut at its middle")

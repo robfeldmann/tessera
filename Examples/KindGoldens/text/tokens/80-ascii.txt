@@ -1,0 +1,7 @@
+muted dim strong em accent link mark typo
+success warning error info pending bold alert faint trail
+title code mono 1,024 num 42 path +added -removed visible
+ ctrl+R   shift+enter   F5   Tab to accept
+[D] folder  build [ok] done
+syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock
+bashMode myTone

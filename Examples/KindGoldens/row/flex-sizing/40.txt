@@ -1,26 +1,22 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌┐  ┌╌ te…╌┐    ┌╌ te…╌┐
-╎grow 1, shrink 0╎  ╎shrin…╎    ╎pushe…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌┘    └╌╌╌╌╌╌┘
+                              pushed to
+grow 1, shrink 0  shrink 1    the far
+                              end
 
-┌╌ text ╌╌┐  ┌╌ text ╌╌╌╌╌╌┐  ┌╌ text ╌┐
-╎basis 0.5╎  ╎basis content╎  ╎basis 0…╎
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
-
-
-
-
-┌╌ text ╌╌╌┐
-╎min w 40ch╎
-└╌╌╌╌╌╌╌╌╌╌┘
+basis 0.5  basis content  basis 0.25
 
 
 
 
 
-┌╌ text ╌╌╌╌┐  …             ┌╌ text ╌╌┐
-╎max w 20ch…╎  …             ╎max w 0.5╎
-└╌╌╌╌╌╌╌╌╌╌╌┘  …             └╌╌╌╌╌╌╌╌╌┘
+min w 40ch
 
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎the sibling after a hidden node╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+
+
+
+max w 20ch,     clipped line…  max w 0.5
+long text       clipped line…
+                clipped line…
+
+the sibling after a hidden node

@@ -1,0 +1,33 @@
+── chars ──
+muted dim strong em accent link mark typo
+success warning error info pending bold alert faint trail
+title code mono 1,024 num 42 path +added -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
+folder  build ✔ done
+syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock bashMode myTone
+── style ──
+AAAAA.BBB.CCCCCC.DD.EEEEEE.FFFF.GGGG.HHHH
+IIIIIII.JJJJJJJ.KKKKK.LLLL.MMMMMMM.NNNNNNNNNN.AAAAAAAAAAA
+CCCCC.OOOO............MMMMMM......IIIIII.PPPPPPPP
+QQQQ.QQQQ.QQQQ.QQQQQQQQQQQQQQQ
+..............I
+LLLLLLLLLLLLL.FFFFFF.IIIIIIIIIIIII.KKKKKKKKKKKKK............................JJJJJJJJ
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  bold
+D  italic
+E  fg=indexed(14)
+F  fg=indexed(14) underline
+G  bg=#194242
+H  underline
+I  fg=indexed(10)
+J  fg=indexed(11)
+K  fg=#ff8080
+L  fg=#9d9dff
+M  fg=#ff66ff
+N  fg=#ff8080 bold
+O  fg=indexed(11) bg=#2d2d2d
+P  fg=#ff8080 strikethrough
+Q  bg=#2d2d2d

@@ -1,149 +1,67 @@
-┌╌ scroll ╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌┐  ╎
-╎╎build 1: start╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌┐╎
-╎╎build 1: compile╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌╌╌┐   ╎
-╎╎build 1: link╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌╌╌┐   ╎
-╎╎build 1: test╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌╌╌┐   ╎
-╎╎build 1: done╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐  ╎
-╎╎build 2: start╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ scroll ╌╌╌╌╌┐
-╎┌╌ text ╌╌╌┐  ╎
-╎╎change one╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌┐  ╎
-╎╎change two╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌╌╌┐╎
-╎╎change three╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌┐ ╎
-╎╎change four╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ text ╌╌╌╌┐ ╎
-╎╎change five╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ text ╌╌╌┐  ╎
-╎╎change six╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌╌╌┐╎
-╎╎change seven╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌╌┐╎
-╎╎change eight╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌┐ ╎
-╎╎change nine╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ scroll ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎Ada: the build is green╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌┐   ╎
-╎╎Grace: deploying now╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌┐            ╎
-╎╎Ada: thanks╎            ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘            ╎
-╎┌╌ text ╌╌╌╌┐            ╎
-╎╎Grace: done╎            ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘            ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ scroll ╌╌╌╌╌╌╌┐
+╎build 1: start  ╎
+╎build 1: compile╎
+╎build 1: link   ╎
+╎build 1: test   ╎
+╎build 1: done   ╎
+╎build 2: start  ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ scroll ╌╌╌┐
-╎┌╌ text ╌┐  ╎
-╎╎line one╎  ╎
-╎└╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌┐  ╎
-╎╎line two╎  ╎
-╎└╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌┐╎
-╎╎line three╎╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌┐ ╎
-╎╎line four╎ ╎
-╎└╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ text ╌╌┐ ╎
-╎╎line five╎ ╎
-╎└╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ text ╌┐  ╎
-╎╎line six╎  ╎
-╎└╌╌╌╌╌╌╌╌┘  ╎
+╎change one  ╎
+╎change two  ╎
+╎change three╎
+╎change four ╎
+╎change five ╎
+╎change six  ╎
+╎change seven╎
+╎change eight╎
+╎change nine ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ scroll ╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎opens at its start╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐          ╎
-╎╎line two╎          ╎
-╎└╌╌╌╌╌╌╌╌┘          ╎
-╎┌╌ text ╌╌╌┐        ╎
-╎╎line three╎        ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘        ╎
-╎┌╌ text ╌╌┐         ╎
-╎╎line four╎         ╎
-╎└╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ scroll ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎Ada: the build is green╎
+╎Grace: deploying now   ╎
+╎Ada: thanks            ╎
+╎Grace: done            ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ scroll ╌┐
-╎┌╌ text ╌┐╎
-╎╎gap none╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎second  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎third   ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
+╎line one  ╎
+╎line two  ╎
+╎line three╎
+╎line four ╎
+╎line five ╎
+╎line six  ╎
+└╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ scroll ╌╌╌╌╌╌╌╌╌┐
+╎opens at its start╎
+╎line two          ╎
+╎line three        ╎
+╎line four         ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+┌╌ scroll ╌┐
+╎gap none  ╎
+╎second    ╎
+╎third     ╎
 └╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ scroll ╌┐
-╎┌╌ text ╌┐╎
-╎╎gap xs  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎second  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎third   ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
+╎gap xs    ╎
+╎second    ╎
+╎third     ╎
 └╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ scroll ╌┐
-╎┌╌ text ╌┐╎
-╎╎gap md  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎second  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎third   ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
+╎gap md    ╎
+╎second    ╎
+╎third     ╎
 └╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ scroll ╌┐
-╎┌╌ text ╌┐╎
-╎╎gap lg  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎second  ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌┐╎
-╎╎third   ╎╎
-╎└╌╌╌╌╌╌╌╌┘╎
+╎gap lg    ╎
+╎second    ╎
+╎third     ╎
 └╌╌╌╌╌╌╌╌╌╌┘

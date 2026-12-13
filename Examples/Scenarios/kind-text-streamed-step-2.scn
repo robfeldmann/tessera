@@ -1,0 +1,12 @@
+# The `text` kind's streamed-step-2 state draws as the wireframes of
+# docs/design/kinds/text.md, re-wrapped at 80 and at 40 columns.
+app kinds/text/streamed-step-2
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/text.md streamed-step-2-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/text.md streamed-step-2-40
+check

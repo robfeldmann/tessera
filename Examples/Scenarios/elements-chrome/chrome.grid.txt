@@ -3,9 +3,7 @@ elements · Chrome · page 7 of 9
 Layout Text Data Lists Motion Input [Chrome] Work El
 ────────────────────────────────────────────────────────────────────────────────
 status/default
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, search╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing, search
 ┌╌ status ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎┌╌ seg ╌┐              ╎
 ╎└╌╌╌╌╌╌╌┘              ╎
@@ -21,6 +19,8 @@ status/default
 ╎└╌╌╌╌╌╌╌┘              ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
+status/transparent
+The strip shows the view behind it.
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -44,7 +44,7 @@ AAAAAAAAAAAAAA
 
 
 
-
+AAAAAAAAAAAAAAAAAA
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

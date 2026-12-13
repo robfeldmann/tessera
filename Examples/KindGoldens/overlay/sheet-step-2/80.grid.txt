@@ -1,24 +1,20 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, search╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing, search
 ┌╌ overlay · Logs ╌┐
 ╎end:              ╎
 ╎┌╌ button ╌┐      ╎
 ╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌┐ ╎
-╎╎GET /health 200╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌┐ ╎
-╎╎GET /search 503╎ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
+╎GET /health 200   ╎
+╎GET /search 503   ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 
 
-
-
 .AAAA
+
+
+.AAAAAAAAAAAA
+.AAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
