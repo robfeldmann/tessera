@@ -252,25 +252,3 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - Below 8 columns: the row stacks, and words break between grapheme clusters; nothing is truncated or dropped.
 
 KV is a stateless list of app-supplied spans: its styling comes from roles in the environment, and its layout is deterministic integer layout.
-
-## Open questions
-
-- **A shared key column.** The catalogue's `grid` puts every value two cells (`sm`) after the widest key, so the values line up. The alternative gives each value one column after its own key, so each row is as narrow as it can be and the values do not line up. This page draws the shared column, as the reference's grid does.
-
-  Shared column (drawn on this page):
-
-  ```text
-  context    prod
-  namespace  default
-  pods       9 running
-  region     eu-west-1
-  ```
-
-  Own column (alternative):
-
-  ```text
-  context prod
-  namespace default
-  pods 9 running
-  region eu-west-1
-  ```

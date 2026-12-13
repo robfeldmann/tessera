@@ -24,24 +24,12 @@ import TesseraLayout
       let roles = environment.styleRoles
       switch layout ?? .grid {
       case .grid:
-        switch environment.kindLooks.kvColumn {
-        case .shared:
-          KeyValueGridLayout(gap: 2, minimumValue: 8) {
-            ForEach(items.indices, id: \.self) { index in
-              TesseraCore.Text(Self.keyRuns(items[index], in: roles))
-            }
-            ForEach(items.indices, id: \.self) { index in
-              TesseraCore.Text(items[index].value.runs).style(roles[.primary])
-            }
+        KeyValueGridLayout(gap: 2, minimumValue: 8) {
+          ForEach(items.indices, id: \.self) { index in
+            TesseraCore.Text(Self.keyRuns(items[index], in: roles))
           }
-        case .own:
-          VStack(alignment: .leading, spacing: 0) {
-            ForEach(items.indices, id: \.self) { index in
-              KeyValueGridLayout(gap: 1, minimumValue: 8) {
-                TesseraCore.Text(Self.keyRuns(items[index], in: roles))
-                TesseraCore.Text(items[index].value.runs).style(roles[.primary])
-              }
-            }
+          ForEach(items.indices, id: \.self) { index in
+            TesseraCore.Text(items[index].value.runs).style(roles[.primary])
           }
         }
       case .inline:

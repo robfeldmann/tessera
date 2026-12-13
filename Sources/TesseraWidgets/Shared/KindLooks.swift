@@ -35,8 +35,6 @@ extension KindLook {
   public var colXs: ColXs = .drawn
   /// Whether a key's ASCII word is short or spelled out.
   public var kbdAsciiWords: KbdAsciiWords = .drawn
-  /// Whether the values of a key and value list share one column or follow their keys.
-  public var kvColumn: KVColumn = .drawn
   /// Whether the sizes of a meter's bar differ in glyph and height or share one row.
   public var meterBarSizes: MeterBarSizes = .drawn
   /// Whether a meter's level is marked before its label or told by colour alone.
@@ -91,13 +89,6 @@ extension KindLook {
 @_spi(Looks) public enum KbdAsciiWords: KindLook {
   case short
   case spelledOut
-}
-
-/// The values of a key and value list: in one column after the widest key, or each one cell
-/// after its own key.
-@_spi(Looks) public enum KVColumn: KindLook {
-  case shared
-  case own
 }
 
 /// The sizes of a meter's bar: different in glyph and height, or one row for every size.

@@ -165,7 +165,6 @@ enum LooksPages {
     + cardPages
     + colPages
     + kbdPages
-    + kvPages
     + meterPages
     + progressPages
     + rowPages
