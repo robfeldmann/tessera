@@ -98,8 +98,9 @@ extension Tone {
 
 /// A mark of the design catalog's glyph tokens that is not an icon.
 ///
-/// Rails, hairlines, and rules are ``TesseraLayout/Divider``, and a truncation mark is the
-/// one `Text` draws when it cuts; neither is a mark here.
+/// The line marks are the glyphs of a `rule` and a `section`; ``TesseraLayout/Divider`` is
+/// core's own line and keeps its own glyphs. A truncation mark is the one `Text` draws when
+/// it cuts, and is not a mark here.
 package enum GlyphMark: CaseIterable, Sendable {
   /// `❯`, `>` in ASCII: the cursor of a form, picker, or tab row.
   case cursor
@@ -109,6 +110,10 @@ package enum GlyphMark: CaseIterable, Sendable {
   case disclosureExpanded
   /// `▾`, `v` in ASCII: the marker after a value that opens a menu, in `secondary`.
   case dropdown
+  /// `─`, `-` in ASCII: the hairline of a rule, repeated across its width.
+  case hairline
+  /// `│`, `|` in ASCII: the rail down a section's body, repeated down its height.
+  case rail
   /// `▌`, `>` in ASCII: the bar at the start of a selected row.
   case selectionBar
   /// `●`, `*` in ASCII: a selected member of a multiple selection.
@@ -119,6 +124,8 @@ package enum GlyphMark: CaseIterable, Sendable {
   case sortAscending
   /// `↓`, `v` in ASCII: a column sorted descending.
   case sortDescending
+  /// `├─`, `+-` in ASCII: the tee of a pinned rule, two cells.
+  case tee
 
   private var row: GlyphRow {
     switch self {
@@ -126,11 +133,14 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")
     case .dropdown: GlyphRow("▾", ascii: "v")
+    case .hairline: GlyphRow("─", ascii: "-")
+    case .rail: GlyphRow("│", ascii: "|")
     case .selectionBar: GlyphRow("▌", ascii: ">")
     case .selectionMember: GlyphRow("●", ascii: "*")
     case .separator: GlyphRow("·", ascii: "|")
     case .sortAscending: GlyphRow("↑", ascii: "^")
     case .sortDescending: GlyphRow("↓", ascii: "v")
+    case .tee: GlyphRow("├─", ascii: "+-")
     }
   }
 

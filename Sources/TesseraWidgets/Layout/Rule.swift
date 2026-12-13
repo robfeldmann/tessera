@@ -275,7 +275,7 @@ extension View {
   }
 }
 
-/// The hairline of a rule: `─` across the width it is given, `-` in ASCII, in `role`.
+/// The hairline of a rule: ``GlyphMark/hairline`` across the width it is given, in `role`.
 private struct _RuleHairline: Equatable, LeafView {
   typealias Body = Never
 
@@ -292,7 +292,7 @@ private struct _RuleHairline: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let glyph = environment.charset == .ascii ? "-" : "─"
+    let glyph = GlyphMark.hairline.glyph(in: environment.charset).text
     region.write(
       String(repeating: glyph, count: max(region.bounds.size.columns, 0)),
       at: TerminalPosition(column: 0, row: 0),
@@ -301,7 +301,7 @@ private struct _RuleHairline: Equatable, LeafView {
   }
 }
 
-/// The tee of a pin: `├─`, `+-` in ASCII, in `role`.
+/// The tee of a pin: ``GlyphMark/tee`` in `role`.
 private struct _RuleTee: Equatable, LeafView {
   typealias Body = Never
 
@@ -319,7 +319,7 @@ private struct _RuleTee: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     region.write(
-      environment.charset == .ascii ? "+-" : "├─",
+      GlyphMark.tee.glyph(in: environment.charset).text,
       at: TerminalPosition(column: 0, row: 0),
       style: environment.defaultStyle.merging(environment.styleRoles[role])
     )

@@ -131,7 +131,7 @@ private struct SectionChevron: View {
   }
 }
 
-/// The rule down a section's body: one column of `│`, `|` in ASCII, in the `border` role,
+/// The rule down a section's body: one column of ``GlyphMark/rail`` in the `border` role,
 /// as tall as the body it is stretched to.
 private struct SectionRule: Equatable, LeafView {
   typealias Body = Never
@@ -147,7 +147,7 @@ private struct SectionRule: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let glyph = environment.charset == .ascii ? "|" : "│"
+    let glyph = GlyphMark.rail.glyph(in: environment.charset).text
     let paint = environment.defaultStyle.merging(environment.styleRoles[.border])
     for row in 0..<region.bounds.size.rows {
       region.write(glyph, at: TerminalPosition(column: 0, row: row), style: paint)

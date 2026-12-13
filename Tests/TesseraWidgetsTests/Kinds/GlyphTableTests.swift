@@ -248,11 +248,14 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       disclosureCollapsed | ▸(1) | ▸(1) | +(1)
       disclosureExpanded | ▾(1) | ▾(1) | -(1)
       dropdown | ▾(1) | ▾(1) | v(1)
+      hairline | ─(1) | ─(1) | -(1)
+      rail | │(1) | │(1) | |(1)
       selectionBar | ▌(1) | ▌(1) | >(1)
       selectionMember | ●(1) | ●(1) | *(1)
       separator | ·(1) | ·(1) | |(1)
       sortAscending | ↑(1) | ↑(1) | ^(1)
       sortDescending | ↓(1) | ↓(1) | v(1)
+      tee | ├─(2) | ├─(2) | +-(2)
       """
     }
     for mark in GlyphMark.allCases {
