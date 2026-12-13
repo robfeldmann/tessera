@@ -19,7 +19,7 @@ props:
 
 ## Kind states
 
-The kind draws two layouts. `grid`, the default, is a two-column grid: a key column as wide as the widest key, in `secondary`, then two blank cells, then the values, which start in one column for every row and wrap inside it. `inline` puts every pair on one line, `key value`, joined by `·` in `border`, and wraps between pairs, never inside one. The widest key sets the column even when only part of a long list is on screen, so the values stay put as the list scrolls.
+The kind draws two layouts. `grid`, the default, is a two-column grid: a key column as wide as the widest key, in `secondary`, then two blank cells, then the values, which start in one column for every row and wrap inside it. `inline` puts every pair on one line, `key value`, joined by `·` in `border`, and wraps between pairs: no line starts or ends with a separator, and a pair breaks inside itself only when it alone is wider than the line, by word like a value. The widest key sets the column even when only part of a long list is on screen, so the values stay put as the list scrolls.
 
 Keys do not wrap in a grid row, because the key column is as wide as the widest key. When the value column would be narrower than 8 cells, the row stacks: the key sits on its own line and the value starts at column 0 and wraps within the row width. A key in a stacked row wraps only when it is wider than the row, and then it breaks between grapheme clusters, the same as a value; nothing is truncated or dropped. The catalogue does not draw a stacked row.
 
@@ -229,6 +229,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 
 - [Text](../primitives/text.md) (`ready`): value wrapping and the stacked key.
 - [Linear stacks](../primitives/stacks.md) (`ready`): the two-cell (`sm`) gap between key and value, and the stacked column (key B4).
+- A grid layout of its own, which the stacks cannot be: the choice between the grid and stacked rows depends on the width the grid is offered, which only a layout sees, and no stack aligns every value to the widest key's column. The inline line is the tile flow the [stats](stats.md) strip uses, for the separator that is left out where a line starts.
 
 ## Requirements
 
