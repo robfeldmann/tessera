@@ -851,6 +851,22 @@ struct BoxTests {
   }
 
   @Test
+  func `a box ring takes the style it is given, and a focused ring keeps the focus role`()
+  {
+    let accent = environment.styleRoles[.accent]
+    let styled = buffer(Box(title: "Card") { Label("x") }.ringStyle(accent), cells(12, 3))
+    #expect(styled[0, 0].style == environment.defaultStyle.merging(accent))
+    #expect(
+      styled[0, 0].style
+        != buffer(Box(title: "Card") { Label("x") }, cells(12, 3))[0, 0].style)
+    let focused = buffer(
+      Box(title: "Card") { Label("x") }.ringStyle(accent).focused(), cells(12, 3))
+    #expect(
+      focused[0, 0].style
+        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+  }
+
+  @Test
   func `a focused heavy box keeps its set and takes the focus role`() {
     let grid = buffer(Box(border: .double) { Label("x") }.focused(), cells(12, 3))
     #expect(grid[0, 0].content == .grapheme("╔"))

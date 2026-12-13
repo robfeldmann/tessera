@@ -681,3 +681,51 @@ extension Spacer: DescribedView {
     ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
   }
 }
+
+/// A view cut to the size it is offered, on each axis.
+///
+/// The clamp is never larger than its proposal, so a part a layout gives no room (placed in
+/// no cells) measures none, where a line of text offered no rows still measures one. By
+/// default what it holds is measured and placed at its own height, so a body taller than
+/// the box around it is cut at the box's edge; a clamp made to forward the height offers
+/// what it holds the height it was offered, as ``_Stacked`` does, unless it was offered none. What it holds lays out by
+/// ``_Stacked``.
+package struct _Clamped<Content: View>: View {
+  let forwardsHeight: Bool
+  let content: Content
+
+  package var body: some View {
+    _ClampedLayout(forwardsHeight: forwardsHeight) { _Stacked { content } }
+  }
+
+  package init(forwardsHeight: Bool = false, @ViewBuilder content: () -> Content) {
+    self.forwardsHeight = forwardsHeight
+    self.content = content()
+  }
+}
+
+private struct _ClampedLayout: Equatable, Layout {
+  let forwardsHeight: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let content =
+      subviews.first?.sizeThatFits(
+        ProposedSize(
+          width: proposal.width,
+          height: forwardsHeight ? proposal.height.flatMap { $0 > 0 ? $0 : nil } : nil))
+      ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(
+      columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
+      rows: proposal.height.map { min(content.rows, $0) } ?? content.rows
+    )
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(
+        width: bounds.size.columns,
+        height: forwardsHeight && bounds.size.rows > 0 ? bounds.size.rows : nil)
+    )
+  }
+}

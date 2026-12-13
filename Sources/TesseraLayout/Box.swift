@@ -11,7 +11,7 @@ private struct _BoxGap: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 0, rows: 1)
+    TerminalSize(columns: proposal.width ?? 0, rows: min(proposal.height ?? 1, 1))
   }
 
   func render(
@@ -195,6 +195,7 @@ public struct Box<Title: View, Content: View>: View {
   private let content: Content
   private var isFocused = false
   private var padding = 1
+  private var ringStyle = Style()
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
@@ -203,12 +204,12 @@ public struct Box<Title: View, Content: View>: View {
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
-      _BorderRing(style: border, isFocused: isFocused)
+      _BorderRing(style: border, lineStyle: ringStyle, isFocused: isFocused)
       _BoxGap()
       _Stacked {
         content
       }
-      _Stacked {
+      _Clamped {
         EnvironmentReader { environment in
           title
             .lineLimit(1)
@@ -218,7 +219,7 @@ public struct Box<Title: View, Content: View>: View {
         }
       }
       _BoxGap()
-      _Stacked {
+      _Clamped {
         trailingTitle
           .lineLimit(1)
           .truncationMode(.tail)
@@ -246,6 +247,14 @@ public struct Box<Title: View, Content: View>: View {
   package func focused(_ isFocused: Bool = true) -> Self {
     var box = self
     box.isFocused = isFocused
+    return box
+  }
+
+  /// Draws the ring in `style` where the `border` role would draw it. An empty `Style()` is
+  /// the role itself, and a focused ring keeps the `focus` role whatever `style` is.
+  package func ringStyle(_ style: Style) -> Self {
+    var box = self
+    box.ringStyle = style
     return box
   }
 
