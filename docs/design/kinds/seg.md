@@ -143,4 +143,3 @@ A segment is an `HStack` of text views with one-cell padding; nothing more is ne
 ## Open questions
 
 - **A tone with no icon.** The reference colours only the icon and lifts the text, so `Seg("ready").tone(.success)` would look like any lifted word. This page colours the text when there is no icon; the alternative is to follow the reference and let such a tone draw as the lift alone.
-- **`neutral`.** The `neutral` tone takes the `primary` role, so a neutral segment is lifted `primary` text and looks like a `user` segment. The alternative is to draw `neutral` in `secondary`, as an untoned segment is drawn, so that only the tones with a hue lift.

@@ -27,8 +27,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// The role a neutral segment takes.
-  public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
   public var segToneNoIcon: SegToneNoIcon = .drawn
   /// How the rows of a wrapped stats strip place their tiles.
@@ -41,12 +39,6 @@ extension KindLook {
 }
 
 // MARK: - The open looks
-
-/// A neutral segment: lifted to `primary`, or left in `secondary`.
-@_spi(Looks) public enum SegNeutral: KindLook {
-  case lifted
-  case secondary
-}
 
 /// A segment's tone with no icon: it colours the text, or only the lift shows it.
 @_spi(Looks) public enum SegToneNoIcon: KindLook {
