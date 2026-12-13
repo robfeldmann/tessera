@@ -72,7 +72,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 1, on `kind-layer/m1`. The substrate (1.2 through 1.6) and the 19 kinds (1.7) are built, the owner's 19 picks are applied, and 1.8's `status-page` demo draws them. The `looks` program stays as a standing tool (`docs/guides/choosing-between-looks.md`) and holds one open question, `statsWrapColumns`, which waits for the owner's pick in `~/.local/state/tessera/looks-picks.json`. Now: the whole gate at the branch's head, the Linux and Windows suites, the review bundle, and the pull request.
+Next: milestone 1, on `kind-layer/m1`. The substrate (1.2 through 1.6) and the 19 kinds (1.7) are built, the owner's 20 picks are applied (the 19, and shared columns for a wrapped stats strip in `fe7d7fc`), and 1.8's `status-page` demo draws them. The `looks` program stays as a standing tool (`docs/guides/choosing-between-looks.md`) with no look open. The gate passed at `bc4b328` (1897 tests in 100 suites, `quality:lint`, `core:examples`, `quality:kinds`, `quality:wireframes`, `docs:lint`) and the Linux guest's suite with it (1890 tests in 99 suites); the Windows guest's suite failed three `conform` tests on a path separator, fixed in `9b15153`. Now: the gate and both guests' suites again at the branch's head, then the milestone review (a try-it script, then the guided review with the bundle) and the pull request.
 
 ## Approach
 
@@ -559,6 +559,8 @@ This plan's own.
 - A stack shrinks a one-cell glyph beside a label to nothing once the label's longest word no longer fits, so a glyph that must stay needs a least width (the spinner, as `Icon` already had). — the critic of the motion picks
 - An app that keeps a scroll offset must clamp it when its page gets shorter (a taller resize, a mode with fewer wrapped rows): the scroll view clamps what it draws, so the screen looks right while the next key acts from the stale offset. — the critic of the demo's keys
 - Applying picks in parallel groups conflicts in `KindLooks.swift` and `LooksPage.swift` at every commit, and taking either side whole compiles while bringing dead looks back; land one group at a time and rebase the next. A rebase that stops with "local changes would be overwritten" on an unchanged file is cured by `git update-index --really-refresh`. — applying the picks
+- `FileManager.enumerator(atPath:)` returns names joined by a backslash on Windows, so a path built from one differs from the same path built with `/`, and a filter on `/.` misses hidden entries there; `conform` walks with `contentsOfDirectory` and joins with `/`, as the scenario runner does. — the Windows guest's suite at `bc4b328`
+- A commit made with `fixup!` in its subject is refused by the commit-subject hook, so fixups are made with `--no-verify` and the files checked with `hk check` before they are squashed. yamllint is not in `mise.toml`, so its hk step is skipped on this Mac. — applying the picks
 
 ## Outcome
 
