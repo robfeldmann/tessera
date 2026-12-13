@@ -373,7 +373,7 @@ bashMode myTone
 mmmmm.ddd.ssssss.ee.aaaaaa.llll.kkkk.tttt
 ggggggg.wwwwwww.rrrrr.iiii.ppppppp.BBBBBBBBBB.mmmmmmmmmmm
 TTTTT.cccc............nnnnnn......IIIIII.XXXXXXXX........
-KKKK.KKKK.KKKK.KKKKKKKKKKKKKK
+KKKK.KKKK.KKKK.KKKKKKKKKKKKKKK
 .................g.....
 iiiiiiiiiiiii.llllll.IIIIIIIIIIIII.rrrrrrrrrrrrr...........................
 wwwwwwww.......
@@ -481,7 +481,7 @@ ggggggg.wwwwwww.rrrrr.iiii.ppppppp.BBBB
 BBBBB.mmmmmmmmmmm
 TTTTT.cccc............nnnnnn......IIIIII
 XXXXXXXX........
-KKKK.KKKK.KKKK.KKKKKKKKKKKKKK
+KKKK.KKKK.KKKK.KKKKKKKKKKKKKKK
 .................g.....
 iiiiiiiiiiiii.llllll.IIIIIIIIIIIII
 rrrrrrrrrrrrr...........................
@@ -655,7 +655,7 @@ A line of text that is far too long to fit, cut at its middle
 Text clamped to two lines. More words follow. More words follow. More words
 follow. More words follow. More words follow. More words follow. More words…
 ── style ──
-ssssssseeemmmmmmddddaaaaaaaggggggggwwwwwwwwrrrrrrcccc.XXX.kkkk
+ssssssseeemmmmmmddddaaaaaaaggggggggwwwwwwwwrrrrrrccccXXXXkkkkk
 DDDDDDDDDD..........ssssssssss
 
 
@@ -689,7 +689,7 @@ At 40 columns:
 strong em muted dim accent success
 warning error code del mark
 src/views/Text.swift toolTitle
-A line of text that…, cut at its middle
+A line of text that…t, cut at its middle
 Text clamped to two lines. More words
 follow. More words follow. More words…
 ```
@@ -699,12 +699,12 @@ follow. More words follow. More words…
 strong em muted dim accent success
 warning error code del mark
 src/views/Text.swift toolTitle
-A line of text that…, cut at its middle
+A line of text that…t, cut at its middle
 Text clamped to two lines. More words
 follow. More words follow. More words…
 ── style ──
 ssssssseeemmmmmmddddaaaaaaaggggggg
-wwwwwwwwrrrrrrcccc.XXX.kkkk
+wwwwwwwwrrrrrrccccXXXXkkkkk
 DDDDDDDDDD..........ssssssssss
 
 

@@ -1,15 +1,13 @@
-# The `text` kind's tokens state draws the span tokens of docs/design/kinds/text.md, in colour
-# at 80 and at 40 columns. The page's style grids cannot be pinned here: its monochrome block
-# follows the colour one and takes its place when the page is read, and its Nerd Font row needs a
-# glyph tier the charsets do not have, so the cells below are asserted row by row.
+# The `text` kind's tokens state draws the span tokens of docs/design/kinds/text.md at 80 and at
+# 40 columns: in colour on a Nerd Font terminal, and without colour, where the page's second
+# grid names only attributes and the keycaps keep their padding.
 app kinds/text/tokens
 size 80x7
-term colors=true theme=probe
+term colors=true theme=probe glyphs=nerdfont
 
-expect text 0 "muted dim strong em accent link mark typo"
-expect text 1 "success warning error info pending bold alert faint trail"
-expect text 2 "title code mono 1,024 num 42 path +added -removed visible"
-expect text 3 " ⌃R   ⇧⏎   F5   Tab to accept"
-expect text 5 "syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock"
-expect text 6 "bashMode myTone"
+expect wireframe docs/design/kinds/text.md tokens-80
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/text.md tokens-40
 check
