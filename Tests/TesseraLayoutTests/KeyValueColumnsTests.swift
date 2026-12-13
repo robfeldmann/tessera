@@ -49,4 +49,20 @@ struct `Key and value columns` {
       columns(keys: [], values: [], available: 10)
         == KeyValueColumns(key: 0, value: 0, stacked: false, width: 0))
   }
+
+  @Test
+  func `no room at all stacks every row at width zero`() {
+    #expect(
+      columns(available: 0) == KeyValueColumns(key: 9, value: 0, stacked: true, width: 0))
+  }
+
+  @Test
+  func `a single pair takes its key, a gap and its value`() {
+    #expect(
+      columns(keys: [3], values: [5], available: nil)
+        == KeyValueColumns(key: 3, value: 5, stacked: false, width: 10))
+    #expect(
+      columns(keys: [3], values: [5], available: 40)
+        == KeyValueColumns(key: 3, value: 5, stacked: false, width: 10))
+  }
 }

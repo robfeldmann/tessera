@@ -9,21 +9,7 @@ package enum TileFlow {
   ///
   /// A tile is never dropped or split: one wider than `available` is alone on its row.
   package static func rows(widths: [Int], gap: Int, available: Int?) -> [Range<Int>] {
-    var rows: [Range<Int>] = []
-    var start = 0
-    var used = 0
-    for (index, width) in widths.enumerated() {
-      if index > start, let available, used + gap + width > available {
-        rows.append(start..<index)
-        start = index
-        used = 0
-      }
-      used += (index > start ? gap : 0) + width
-    }
-    if start < widths.count {
-      rows.append(start..<widths.count)
-    }
-    return rows
+    LineBreaking.ranges(widths: widths, spacing: gap, available: available)
   }
 }
 
@@ -33,9 +19,9 @@ package enum TileFlow {
 /// the separator before a tile is left out when that tile starts a row, so no row starts or
 /// ends with one, and a tile with its separator is one contiguous group.
 /// A tile is as wide as it asks and at least `minimumTile` cells, and no wider than the row;
-/// neighbours are `gap` cells apart, with the separator `gap / 2` cells in, one cell wide and
-/// as tall as the row. A wrapped row follows the one above after `rowGap` blank rows, and
-/// every tile of a row is offered that row's height, the tallest of them.
+/// neighbours are `gap` cells apart, with the separator `(gap - 1) / 2` cells in, one cell
+/// wide and as tall as the row. A wrapped row follows the one above after `rowGap` blank
+/// rows, and every tile of a row is offered that row's height, the tallest of them.
 package struct TileFlowLayout: Equatable, Layout {
   package var gap: Int
   package var rowGap: Int

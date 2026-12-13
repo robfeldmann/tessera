@@ -637,38 +637,35 @@ private struct _FlexLayout: Equatable, Layout {
     constraints: [FlexConstraint?],
     items: [_FlexResolverItem]
   ) -> [Range<Int>] {
-    var ranges: [Range<Int>] = []
-    var start = 0
-    var fixedTotal = 0
-    var relatives: [Int] = []
-    for index in items.indices {
-      if index > start {
-        let count = index - start + 1
+    struct Line {
+      var count = 0
+      var fixedTotal = 0
+      var relatives: [Int] = []
+    }
+    return LineBreaking.ranges(
+      count: items.count,
+      empty: Line(),
+      joins: { index, line in
+        let count = line.count + 1
         let available = lineExtent(of: limit, count: count)
         var total = _saturatingAdd(
-          fixedTotal,
+          line.fixedTotal,
           constraints[index]?.relativeExtent(of: available) ?? items[index].allocation
         )
-        for relative in relatives {
+        for relative in line.relatives {
           let extent = constraints[relative]?.relativeExtent(of: available)
           total = _saturatingAdd(total, extent ?? 0)
         }
-        let fits = _saturatingMultiply(spacing, count - 1) <= limit && total <= available
-        if fits == false {
-          ranges.append(start..<index)
-          start = index
-          fixedTotal = 0
-          relatives.removeAll(keepingCapacity: true)
+        return _saturatingMultiply(spacing, count - 1) <= limit && total <= available
+      },
+      add: { index, line in
+        line.count += 1
+        if constraints[index]?.relativeExtent(of: 0) == nil {
+          line.fixedTotal = _saturatingAdd(line.fixedTotal, items[index].allocation)
+        } else {
+          line.relatives.append(index)
         }
-      }
-      if constraints[index]?.relativeExtent(of: 0) == nil {
-        fixedTotal = _saturatingAdd(fixedTotal, items[index].allocation)
-      } else {
-        relatives.append(index)
-      }
-    }
-    ranges.append(start..<items.count)
-    return ranges
+      })
   }
 
   private func proposalMain(_ proposal: ProposedSize) -> Int? {
