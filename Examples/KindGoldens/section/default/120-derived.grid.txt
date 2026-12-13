@@ -1,0 +1,49 @@
+── chars ──
+▾ Environment 2
+│ ┌╌ text ╌╌╌╌╌╌┐
+│ ╎PATH /usr/bin╎
+│ └╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+│ ┌╌ text ╌╌╌╌╌╌╌╌┐
+│ ╎HOME /Users/dev╎
+│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+▸ Collapsed section
+
+▾ ┌╌ text ╌╌╌╌╌╌╌┐
+  ╎Head as a node╎
+  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+│ ╎the head child is a node╎
+│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+▾ Plain section
+│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+│ ╎a section with no fold╎
+│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+A.BBBBBBBBBBBAA
+C
+C
+C
+C
+C
+C
+
+A
+
+A
+
+
+C
+C
+C
+
+A
+C
+C
+C
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=#707070

@@ -1,0 +1,72 @@
+── chars ──
++- text -+
+:today   :
++--------+
+
+------------------------------------------------------------------------------------------------------------------------
+
+------------------------------------------------------ Yesterday -------------------------------------------------------
+
+------------------------------------------------- Yesterday  12 files --------------------------------------------------
+
+------------------------------------------- +- icon -+ Save point 3 - 14:02 --------------------------------------------
+                                            +--------+
+
+---------------------------------------- +- icon -+ History trimmed · 96k → 22k ----------------------------------------
+                                         +--------+
+
+------------------------------------------ Checkpoint 4 - 14:10 ------------------------------------------- +- button -+
+                                                                                                            +----------+
+
++- icon -+ Ben joined the session                                                                                  14:01
++--------+
+
++----------------------------------------------------------------------------------------------------------------------+
+| +- icon -+ Save point 3                                                                          14:02  +- button -+ |
+| +--------+                                                                                              +----------+ |
++----------------------------------------------------------------------------------------------------------------------+
+
++- +- icon -+ Save point 3 - 14:02
+   +--------+
+
++- +- icon -+ Joined - 14:05  +- button -+
+   +--------+                 +----------+
+── style ──
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA............AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+....................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+...........AAAAAAAAAAAAAAAAAAAAAA..................................................................................AAAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............AAAAAAAAAAAA..........................................................................AAAAA...............A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA............AAAAAAAAAAAA.A.AAAAA
+
+
+..C.CCCCCCC..CDDDDDDCDCDDDDDC
+..C..........CCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  dim
+B  bold dim
+C  reverse
+D  dim reverse

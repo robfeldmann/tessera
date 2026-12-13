@@ -1,0 +1,21 @@
+- Environment 2
+| +- text ------+
+| :PATH /usr/bin:
+| +-------------+
+| +- text --------+
+| :HOME /Users/dev:
+| +---------------+
+
++ Collapsed section
+
+- +- text -------+
+  :Head as a node:
+  +--------------+
+| +- text -----------------+
+| :the head child is a node:
+| +------------------------+
+
+- Plain section
+| +- text ---------------+
+| :a section with no fold:
+| +----------------------+

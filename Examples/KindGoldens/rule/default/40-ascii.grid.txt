@@ -1,0 +1,72 @@
+── chars ──
++- text -+
+:today   :
++--------+
+
+----------------------------------------
+
+-------------- Yesterday ---------------
+
+--------- Yesterday  12 files ----------
+
+--- +- icon -+ Save point 3 - 14:02 ----
+    +--------+
+
+- +- icon -+ History trimmed · 96k → ~ -
+  +--------+
+
+-- Checkpoint 4 - 14:10 --- +- button -+
+                            +----------+
+
++- icon -+ Ben joined the session  14:01
++--------+
+
++--------------------------------------+
+| +- icon -+ Sav~  14:02  +- button -+ |
+| +--------+              +----------+ |
++--------------------------------------+
+
++- +- icon -+ Save point 3 - 14:02
+   +--------+
+
++- +- icon -+ Joi~ - 14:05  +- button -+
+   +--------+               +----------+
+── style ──
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAA.AAAAAAAAA.AAAAAAAAAAAAAAA
+
+AAAAAAAAA.BBBBBBBBBAAAAAAAAAA.AAAAAAAAAA
+
+AAA............AAAAAAAAAAAA.A.AAAAA.AAAA
+
+
+.............AAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+AA.AAAAAAAAAAAA.A.AAAAA.AAA
+
+
+...........AAAAAAAAAAAAAAAAAAAAAA..AAAAA
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............AAAA..AAAAA...............A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA............AAAAAAAAAAAA.A.AAAAA
+
+
+..C.CCCCCCC..CDDDDCDCDDDDDC
+..C..........CCCCCCCCCCCCCC
+── legend ──
+.  default
+A  dim
+B  bold dim
+C  reverse
+D  dim reverse

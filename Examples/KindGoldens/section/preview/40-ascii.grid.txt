@@ -1,0 +1,17 @@
+── chars ──
+- Notes
+| +- text -----------------------------+
+| :A section's body is set in past a r~:
+| +------------------------------------+
++ +- text --+
+  :Thinking…:
+  +---------+
+── style ──
+A
+A
+A
+A
+A
+── legend ──
+.  default
+A  dim
