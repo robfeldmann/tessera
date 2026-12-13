@@ -504,6 +504,34 @@ struct `Empty kind` {
   }
 
   @Test
+  func `the inline look wraps its title and text past the icon when they pass the row`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Col(spacing: .none) {
+          Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
+            .variant(.inline)
+          Empty(icon: .search, text: "Nothing matches the filter “acme-api-gateway”") {
+            button("Clear")
+          }
+          .variant(.inline).framed()
+        }
+      }, columns: 40, rows: 7)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ✔ No open incidents  Last one closed 6
+        days ago.
+      ╭──────────────────────────────────────╮
+      │ Nothing matches the filter           │
+      │ “acme-api-gateway”                   │
+      │                              ▐Clear▌ │
+      ╰──────────────────────────────────────╯
+      """
+    }
+  }
+
+  @Test
   func
     `the drop look is a dashed ring and a heavy dashed one when a file is over it at 80 columns`()
     async throws

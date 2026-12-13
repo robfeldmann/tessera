@@ -30,7 +30,7 @@ The catalogue's states for the kind, drawn at 80 and at 40 columns at their natu
 An icon the sample omits takes its look's default: `inbox` for `center`, `file-plus` for `drop`, and the tone's [mark](../tokens.md#tone-marks) with a `warning` or `error` tone, `⚠` or `✘`. Tern draws `warn` for both tones; this page draws the error tone's own mark so that every status glyph in the catalogue agrees with the tone marks. The preview's centre and drop states draw those defaults.
 
 - `center` centres a column: the icon, a blank row, the title bold, the text secondary, a blank row, the actions. It is a `VStack` centred in its width.
-- `inline` is one row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. `framed` puts it in a rounded [Border](../primitives/border.md).
+- `inline` is one row: icon, title, text, and the actions at the right edge; the actions drop to a row of their own when the row is too narrow. The title and text are content, so when they do not fit the width the icon leaves they wrap onto more rows, each set in past the icon, which stays on the first row; the actions then take the row under them. `framed` puts it in a rounded [Border](../primitives/border.md).
 - `drop` is `center` in a dashed border (`╌` across, `╎` down, dashes at the corners too) with one blank row inside top and bottom; the text and the action share a row when they fit. `over` makes the border heavy dashed (`╍╍╍ ╏`) as well as accent, so a held file shows with colour off.
 - A tone colours the icon; the title stays `primary`. With colour off the icon carries the state (`⚠` for warn).
 

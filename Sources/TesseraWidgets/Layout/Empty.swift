@@ -91,12 +91,16 @@ import TesseraTerminalCore
     }
     switch look {
     case .inline:
-      let lead = _EmptyInlineLead(
-        icon: glyph.isNone ? nil : TextSpan(glyph.beforeLabel, look: .role(iconRole)),
-        title: titleSpans, text: textSpans)
+      let lead = _EmptyInlineLead(title: titleSpans, text: textSpans)
       let row = _EmptyInlineLayout {
+        _Clamped {
+          TesseraCore.Text(
+            glyph.isNone ? [] : [TextSpan(glyph.beforeLabel, look: .role(iconRole))]
+          )
+          .lineLimit(1)
+        }
         _Clamped(forwardsHeight: true) {
-          TesseraCore.Text(lead.spans).lineLimit(1).truncationMode(.tail)
+          TesseraCore.Text(lead.spans).truncationMode(.tail)
         }
         actions
       }
@@ -194,17 +198,12 @@ extension Empty where Content == EmptyView {
 
 // MARK: - Drawing
 
-/// The leading run of an inline empty state: the icon and its gap, the title, two cells,
-/// and the text.
+/// The run of an inline empty state after its icon: the title, two cells, and the text.
 private struct _EmptyInlineLead {
   let spans: [TextSpan]
 
-  init(icon: TextSpan?, title: [TextSpan], text: [TextSpan]) {
-    var spans: [TextSpan] = []
-    if let icon {
-      spans.append(icon)
-    }
-    spans += title
+  init(title: [TextSpan], text: [TextSpan]) {
+    var spans = title
     if !title.isEmpty, !text.isEmpty {
       spans.append(TextSpan("  "))
     }
@@ -213,48 +212,61 @@ private struct _EmptyInlineLead {
   }
 }
 
-/// Lays out an inline empty state: its leading run, and the actions at the right edge, or
-/// under the run at the right edge when the two do not fit one row.
+/// Lays out an inline empty state: its icon, its run of title and text, and the actions at
+/// the right edge, or under the run at the right edge when the three do not fit one row.
+///
+/// The run wraps in the width the icon leaves, each row past the icon, which stays on the
+/// first. Under a fixed height the actions keep their rows and the run fills the rest, at
+/// least one, its last row cut by the truncation mark.
 private struct _EmptyInlineLayout: Equatable, Layout {
   private struct Shape {
     var columns: Int
-    var leadColumns: Int
+    var iconColumns: Int
+    var leadRows: Int
     var actionColumns: Int
     var actionRows: Int
     var sharesRow: Bool
-    var rows: Int { 1 + (sharesRow ? 0 : actionRows) }
+    var rows: Int { leadRows + (sharesRow ? 0 : actionRows) }
   }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 2 else {
+    guard subviews.count == 3 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shape = shape(width: proposal.width, subviews)
+    let shape = shape(width: proposal.width, height: proposal.height, subviews)
     return TerminalSize(
       columns: shape.columns,
       rows: proposal.height.map { min(shape.rows, $0) } ?? shape.rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 2 else {
+    guard subviews.count == 3 else {
       return
     }
-    let shape = shape(width: bounds.size.columns, subviews)
+    let shape = shape(width: bounds.size.columns, height: bounds.size.rows, subviews)
     let origin = bounds.origin
     let columns = bounds.size.columns
+    let icon = min(shape.iconColumns, columns)
     subviews[0].place(
       at: origin,
-      proposal: ProposedSize(width: columns, height: 1),
-      clip: Rect(column: origin.column, row: origin.row, columns: columns, rows: 1))
+      proposal: ProposedSize(width: icon, height: 1),
+      clip: Rect(column: origin.column, row: origin.row, columns: icon, rows: 1))
+    let runOrigin = TerminalPosition(column: origin.column + icon, row: origin.row)
+    subviews[1].place(
+      at: runOrigin,
+      proposal: ProposedSize(width: columns - icon, height: shape.leadRows),
+      clip: Rect(
+        column: runOrigin.column, row: runOrigin.row, columns: columns - icon,
+        rows: shape.leadRows))
     guard shape.actionRows > 0 else {
-      subviews[1].place(
+      subviews[2].place(
         at: origin, proposal: ProposedSize(width: 0, height: 0),
         clip: Rect(column: 0, row: 0, columns: 0, rows: 0))
       return
     }
-    let row = origin.row + (shape.sharesRow ? 0 : 1)
+    let row = origin.row + (shape.sharesRow ? 0 : shape.leadRows)
     let column = origin.column + max(columns - shape.actionColumns, 0)
-    subviews[1].place(
+    subviews[2].place(
       at: TerminalPosition(column: column, row: row),
       proposal: ProposedSize(width: shape.actionColumns, height: shape.actionRows),
       clip: Rect(
@@ -262,21 +274,32 @@ private struct _EmptyInlineLayout: Equatable, Layout {
         rows: shape.actionRows))
   }
 
-  private func shape(width: Int?, _ subviews: Subviews) -> Shape {
-    let lead = subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1))
-    let actions = subviews[1].sizeThatFits(ProposedSize(width: nil, height: nil))
+  private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
+    let icon = subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
+    let run = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
+    let actions = subviews[2].sizeThatFits(ProposedSize(width: nil, height: nil))
     let hasActions = actions.rows > 0 && actions.columns > 0
+    let actionRows = hasActions ? actions.rows : 0
     guard let width else {
       let gap = hasActions ? 2 : 0
       return Shape(
-        columns: lead.columns + gap + (hasActions ? actions.columns : 0),
-        leadColumns: lead.columns, actionColumns: actions.columns,
-        actionRows: hasActions ? actions.rows : 0, sharesRow: true)
+        columns: icon + run + gap + (hasActions ? actions.columns : 0),
+        iconColumns: icon, leadRows: 1, actionColumns: actions.columns,
+        actionRows: actionRows, sharesRow: true)
+    }
+    let sharesRow = icon + run + 1 + actions.columns <= width
+    var leadRows = 1
+    if !sharesRow, width > icon {
+      let wrapped = subviews[1].sizeThatFits(
+        ProposedSize(width: width - icon, height: nil))
+      leadRows = max(wrapped.rows, 1)
+      if let height {
+        leadRows = max(min(leadRows, height - actionRows), 1)
+      }
     }
     return Shape(
-      columns: width, leadColumns: lead.columns, actionColumns: actions.columns,
-      actionRows: hasActions ? actions.rows : 0,
-      sharesRow: lead.columns + 1 + actions.columns <= width)
+      columns: width, iconColumns: icon, leadRows: leadRows,
+      actionColumns: actions.columns, actionRows: actionRows, sharesRow: sharesRow)
   }
 }
 
