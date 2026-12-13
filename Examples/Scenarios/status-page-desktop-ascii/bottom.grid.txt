@@ -1,0 +1,61 @@
+── chars ──
+| author   Ada Lovelace               [ok] Contract tests             [passed] |
+| started  14:02 UTC                  [ok] Migrations                 [passed] |
+| next     50% at 14:32               [*] Soak, 30 min               [running] |
++------------------------------------------------------------------------------+
+
+- Recent deploys
+| ----------------------------------- Today ------------------------------------
+| [GH] Fix tax rounding on refunds                         [live] v2.13.2  11:40
+| [AL] Retry payment webhooks                          [reverted] v2.13.1  09:15
+| --------------------------------- Yesterday ----------------------------------
+| [KJ] Split the cart service                          [replaced] v2.13.0  16:20
+| [GH] Bump the TLS library                            [replaced] v2.12.9  10:05
+|
+| Older deploys are in the deploy log.
+
+- Resources
+| ####################################...................... CPU 62% of 24 cores
+| ###########################################.......... [!] Memory 81% of 48 GiB
+| ####################...................................... Disk 34% of 600 GiB
+
+- Incidents
+| [ok] No open incidents  Last one closed 6 days ago.
+--------------------------------------------------------------------------------
+ git: main  [*] updated 14:08         J   K  scroll   C  mode: colour   Q  quit
+── style ──
+A.BBBBBB..............................................................CCCCCCCC.A
+A.BBBBBBB.............................................................CCCCCCCC.A
+A.BBBB...............................................................DDDDDDDDD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..EE......................................................CCCCCC..........BBBBB
+A..EE..................................................FFFFFFFFFF..........BBBBB
+A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..EE......................................................................BBBBB
+A..EE......................................................................BBBBB
+A
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+B
+A.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGAAAAAAAAAAAAAAAAAAAAAA.BBB.BBBBBBBBBBBBBBB
+A.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHAAAAAAAAAA.HHH.BBBBBB.BBBBBBBBBBBBB
+A.GGGGGGGGGGGGGGGGGGGGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB.BBBBBBBBBBBBBB
+
+B
+A.CCCCCEEEEEEEEEEEEEEEEE..BBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.BBBB.BBBB..BBB.BBBBBBBBBBBBB........III.III.BBBBBB..III.BBBBBBBBBBBB..III.BBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(10)
+D  fg=#9d9dff
+E  bold
+F  fg=#ff8080
+G  fg=indexed(14)
+H  fg=indexed(11)
+I  bg=#2d2d2d

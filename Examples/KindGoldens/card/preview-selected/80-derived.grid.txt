@@ -1,0 +1,40 @@
+── chars ──
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ┌╌ image ╌┐   omp                                                            │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                                                        │
+│ ☀  Start your prompt with `!` to run it as bash                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ┌╌ md ╌┐                                                                     ┃
+┃ └╌╌╌╌╌╌┘                                                                     ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╭─ ▾ Build  3 steps ────────────────────────────────────────────────── ✔ Done ─╮
+│ Every step passed.                                                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Failed run ────────────────────────────────────────────────────── ✘ Failed ─╮
+│ exit 1                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB............................................................A
+A...............AAAAAAA........................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C..............................................................................C
+C..............................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+AA.DDBBBBB..DDDDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FF.BBBBBBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
+F..............................................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=indexed(14)
+D  fg=#8b8b8b
+E  fg=indexed(10)
+F  fg=#ff8080

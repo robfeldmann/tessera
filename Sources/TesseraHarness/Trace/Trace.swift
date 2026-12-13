@@ -189,16 +189,29 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     package var removed: [String]
   }
 
-  /// The schema version the record carries.
-  package static let currentVersion = 1
+  /// The schema version the record carries. A version 1 record has no ``queued``, so a
+  /// version 1 reader would take a step's first event for all of its events; it refuses
+  /// this version instead.
+  package static let currentVersion = 2
+
+  /// The schema versions a trace file is read in: a version 1 trace reads as one in which
+  /// no step delivered queued events.
+  package static let readableVersions = 1...currentVersion
 
   package var version: Int
 
-  /// The step's number: 0 is the first frame, and every event adds one.
+  /// The step's number: 0 is the first frame, and every step adds one.
   package var seq: Int
 
   /// The event the step delivered.
   package var event: TraceEvent
+
+  // swiftlint:disable discouraged_optional_collection
+  /// The events that were already queued behind ``event`` and that the step delivered after
+  /// it, in order, before drawing its one frame; `nil` when there were none, so the line of
+  /// a step that delivered one event leaves the key out.
+  package var queued: [TraceEvent]?
+  // swiftlint:enable discouraged_optional_collection
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
   package var drew: Bool

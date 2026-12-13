@@ -1,0 +1,30 @@
+# The last page of `looks` at 40x30: each pick right after its title column, `–` for a question
+# with none, reached by picking the last question and left with `p`; nothing to pick on it.
+app looks/test-fresh
+size 40x30
+term colors=256 theme=dark
+
+key b
+key a
+expect text 0 "looks · Your picks"
+expect text "looks-picks.json."
+expect text "B  test · A tall sample"
+expect text "A  test · A ring in every mode"
+expect text "Last pick: A · test · A ring in every"
+check
+shot picks
+
+key b
+key a
+expect text 0 "looks · Your picks"
+expect text "Page 3 of 3 · 2 of 2 picked"
+
+key p
+expect text 0 "test · A ring in every mode"
+key u
+key n
+expect text "B  test · A tall sample"
+expect text "–  test · A ring in every mode"
+expect text "Page 3 of 3 · 1 of 2 picked"
+shot one-cleared
+key q

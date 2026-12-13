@@ -1,0 +1,55 @@
+── chars ──
+▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call
+
+Requests          │  Error rate      │  p95 latency     │  Deploys today
+1.2k/s            │  ⚠ 0.42%         │  182 ms          │  3
++4% on last hour  │  SLO 0.50%       │  target 250 ms   │  1 reverted
+
+╭─ ⇑ v2.14.0  canary ────────────────────────────────────────────── ⠋ Running ─╮
+│ ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ 3 of 12 pods │
+│ commit   a1b9f3e                      ✔ Smoke tests                 ▐passed▌ │
+│ author   Ada Lovelace                 ✔ Contract tests              ▐passed▌ │
+│ started  14:02 UTC                    ✔ Migrations                  ▐passed▌ │
+│ next     50% at 14:32                 ◷ Soak, 30 min               ▐running▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────────────────────────── Today ────────────────────────────────────
+│ GH Fix tax rounding on refunds                           ▐live▌ v2.13.2  11:40
+│ AL Retry payment webhooks                            ▐reverted▌ v2.13.1  09:15
+│ ───────────────────────────────── Yesterday ──────────────────────────────────
+│ KJ Split the cart service                            ▐replaced▌ v2.13.0  16:20
+│ GH Bump the TLS library                              ▐replaced▌ v2.12.9  10:05
+│
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  ◷ updated 14:08     ↓ more   J   K  scroll   C  mode: colour   Q  quit
+── style ──
+..AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB............CCCCCCCCCCCCCC...CC.CC..BBBBBBB
+
+BBBBBBBB..........B..BBBBBBBBBB......B..BBBBBBBBBBB.....B..BBBBBBBBBBBBB
+AAAAAA............B..AAAAAAA.........B..AAAAAA..........B..A
+BBBBBBBBBBBBBBBB..B..BBBBBBBBB.......B..BBBBBBBBBBBBB...B..BBBBBBBBBB
+
+BB...AAAAAAA..BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAA.BB
+B.AAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBB.B
+B.BBBBBB...............................................................CCCCCC..B
+B.BBBBBB...............................................................CCCCCC..B
+B.BBBBBBB..............................................................CCCCCC..B
+B.BBBB................................................................CCCCCCC..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+B
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.CC........................................................CCCC...........BBBBB
+B.CC....................................................CCCCCCCC...........BBBBB
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.CC....................................................CCCCCCCC...........BBBBB
+B.CC....................................................CCCCCCCC...........BBBBB
+B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.B.BBBB..B.BBBBBBBBBBBBB.....A...............BBBBBB......BBBBBBBBBBBB......BBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

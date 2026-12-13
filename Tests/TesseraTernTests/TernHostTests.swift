@@ -39,7 +39,7 @@ struct TernHostTests {
     #expect(hello.writes.map(\.message.verb) == ["q"])
     #expect(opened.writes.map(\.message.verb) == ["o", "f"])
     #expect(host.columns == 12)
-    expectNoDifference(Wire.lines(in: opened), [["alpha beta g"]])
+    expectNoDifference(Wire.lines(in: opened), [["alpha beta", "gamma"]])
   }
 
   @Test
@@ -72,7 +72,7 @@ struct TernHostTests {
     #expect(host.columns == 10)
     expectNoDifference(
       Wire.operations(in: resized),
-      [.set(id: "main.0", props: ["cols": 10, "lines": ["alpha beta"]])])
+      [.set(id: "main.0", props: ["cols": 10, "lines": ["alpha beta", "gamma"]])])
   }
 
   @Test

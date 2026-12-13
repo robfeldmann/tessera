@@ -1,0 +1,22 @@
+╭─ ▾ Open ──────────────────── ✔ Done ─╮
+│ check 1: ok                          │
+│ check 2: ok                          │
+│ check 3: ok                          │
+│ check 4: ok                          │
+│ check 5: ok                          │
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed ─────────────── ✔ Done ─╮
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed, showing 2 lines ─── ✘ ─╮
+│ check 1: ok                          │
+│ check 2: ok                          │
+│ ▸ 3 more lines                       │
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed, preview auto ──────────╮
+│ line one                             │
+│ line two                             │
+│ line three                           │
+╰──────────────────────────────────────╯

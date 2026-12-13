@@ -7,7 +7,7 @@ import TesseraCore
 @_spi(Kinds) public struct Text: KindView {
   package static var role: String { "text" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -36,18 +36,12 @@ import TesseraCore
   /// Whether the numbered list of cited sources is drawn under the text.
   public var showsSources: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
-  /// The text, each of its lines cut at the box's edge: the core text's line limit is what
-  /// clamps a line to the width it is offered, and the text's own line count shows every
-  /// line.
+  /// The text drawn in the cells of its width, in the primary role under any style the
+  /// views around it set.
   public var body: some View {
-    FallbackBox(Self.role) {
-      TesseraCore.Text(text.plainText).lineLimit(lineCount)
-    }
-  }
-
-  /// The number of lines the text's own line breaks make, at least one.
-  private var lineCount: Int {
-    max(text.plainText.split(separator: "\n", omittingEmptySubsequences: false).count, 1)
+    TextLeaf(
+      spans: text.runs, wrap: wrap, truncation: truncation, lineLimit: lineLimit,
+      measure: measure)
   }
 
   /// Text of `spans`, in order.
@@ -99,9 +93,8 @@ import TesseraCore
     setting(\.cite, look)
   }
 
-  /// This text with the numbered list of the sources its spans cite drawn under it, or
-  /// not. It is drawn by default for the note look and not otherwise, and never while the
-  /// text is cut or limited to lines.
+  /// This text asking for the numbered list of the sources its spans cite under it, or not.
+  /// A span carries no citation, so the text draws no list either way.
   public func sources(_ show: Bool = true) -> Self {
     setting(\.showsSources, show)
   }

@@ -218,10 +218,10 @@ private var samples: [any View] {
   ]
 }
 
-/// A card with a long title, a body of two lines, and a view in its `end` slot.
+/// An overlay with a long title, a body of two lines, and a view in its `end` slot.
 @MainActor
 private var deploys: some View {
-  Card("Deploys to production this week", icon: .app(.vim), meta: "3 today") {
+  Overlay("Deploys to production this week", icon: .app(.vim), meta: "3 today") {
     Text("prod is live")
     Text("staging waits for review")
   } end: {
@@ -233,49 +233,6 @@ private var deploys: some View {
 @MainActor
 private var wideLine: some View {
   Text(String(repeating: "0123456789", count: 6)).frame(width: 60)
-}
-
-/// An application whose root view is `root`, to check a view as the harness does.
-@MainActor
-private final class ViewApp<Root: View>: @MainActor Application {
-  private let root: @MainActor () -> Root
-
-  var body: some View { root() }
-
-  init(_ root: @escaping @MainActor () -> Root) {
-    self.root = root
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-/// The violations a check found, handed out of a host's closure.
-@MainActor
-private final class Found {
-  var violations: [Violation] = []
-}
-
-/// The violations of every invariant rule when `root` is shown at `columns` by `rows`.
-@MainActor
-private func violations<Root: View>(
-  of root: @escaping @MainActor () -> Root,
-  columns: Int,
-  rows: Int
-) async throws -> [Violation] {
-  var registry = ApplicationRegistry()
-  registry.register("box", viewports: [.desktop]) { ViewApp(root) }
-  let found = Found()
-  try await registry.withHeadlessHost(
-    "box", at: .custom(TerminalSize(columns: columns, rows: rows))
-  ) { host in
-    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
-  }
-  return found.violations
-}
-
-/// The violations of `found` that fail a check; the warnings do not.
-private func errors(in found: [Violation]) -> [Violation] {
-  found.filter { $0.severity == CheckRule.Severity.error.rawValue }
 }
 
 /// The described nodes of `node` and below, one line each: the role and the props of its
@@ -311,7 +268,7 @@ struct `Layout kinds` {
 
   @Test
   func `the Layout page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(LayoutKinds.kinds) == 7)
+    #expect(fallbackCount(LayoutKinds.kinds) == 2)
   }
 
   @Test
@@ -529,11 +486,11 @@ struct `Layout kinds` {
       a long line
       short
       center:
-      a long line
-         short
+       a long line
+          short
       end:
-      a long line
-            short
+        a long line
+              short
       """
     }
   }
@@ -652,11 +609,9 @@ struct `Layout kinds` {
       TesseraWidgets.Text("delta")
     }
     .wrap()
-    assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 4), as: .lines) {
+    assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 2), as: .lines) {
       """
-      ┌╌ text ╌┐  ┌╌ text ╌┐
-      ╎alpha   ╎  ╎beta    ╎
-      └╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+      alpha  beta  gamma
 
       """
     }
@@ -667,7 +622,7 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column short of rows squeezes a wrapping row no sooner than its siblings`()
+  func `a column short of rows keeps its children their heights and cuts at the edge`()
     async throws
   {
     let column = Col {
@@ -678,17 +633,16 @@ struct `Layout kinds` {
         Text("delta")
       }
       .wrap()
-      TesseraWidgets.Text("box")
+      Text("box")
     }
-    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 4), as: .lines) {
+    assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
       """
       alpha  beta
 
       gamma  delta
-      …
       """
     }
-    let found = try await violations(of: { column }, columns: 12, rows: 4)
+    let found = try await violations(of: { column }, columns: 12, rows: 3)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
 
@@ -731,9 +685,9 @@ struct `Layout kinds` {
     .justify(.end)
     assertInlineSnapshot(of: drawnText(row, columns: 40, rows: 3), as: .lines) {
       """
-               ┌╌ text ╌╌╌╌╌╌╌╌╌╌┐  ┌╌ text ╌┐
-               ╎justify end: left╎  ╎right   ╎
-               └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌┘
+                      justify end: left  right
+
+
       """
     }
     let found = try await violations(of: { row }, columns: 40, rows: 4)
@@ -741,7 +695,7 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a justified row beside a shrinkable label keeps the room its children need`()
+  func `a justified row beside a shrinkable label shares the row's room with it`()
     async throws
   {
     let row = Row {
@@ -752,7 +706,7 @@ struct `Layout kinds` {
       }
       .justify(.between)
     }
-    #expect(drawnText(row, columns: 14, rows: 1) == "sh…left  right")
+    #expect(drawnText(row, columns: 14, rows: 1) == "shrinki…l…  r…")
     let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
@@ -761,7 +715,7 @@ struct `Layout kinds` {
   func `a row inside a column inside a fallback box keeps every invariant rule`()
     async throws
   {
-    let view = Card("Deploys") {
+    let view = Overlay("Deploys") {
       Col(spacing: .xs) {
         Row(spacing: .sm) {
           Text("prod")
@@ -776,7 +730,7 @@ struct `Layout kinds` {
     }
     assertInlineSnapshot(of: drawnText(view, columns: 40, rows: 8), as: .lines) {
       """
-      ┌╌ card · Deploys ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ┌╌ overlay · Deploys ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
       ╎prod  live                            ╎
       ╎staging                        waiting╎
       ╎                                  done╎
@@ -802,28 +756,30 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a card's fallback box holds its name, its title, and its slots at 80 columns`() {
+  func
+    `an overlay's fallback box holds its name, its title, and its slots at 80 columns`()
+  {
     assertInlineSnapshot(of: drawnText(deploys, columns: 80, rows: 6), as: .lines) {
       """
-      ┌╌ card · Deploys to production this week ╌┐
-      ╎prod is live                              ╎
-      ╎staging waits for review                  ╎
-      ╎end:                                      ╎
-      ╎⋯                                         ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ overlay · Deploys to production this week ╌┐
+      ╎end:                                         ╎
+      ╎⋯                                            ╎
+      ╎prod is live                                 ╎
+      ╎staging waits for review                     ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }
 
   @Test
-  func `a card's fallback box cuts its heading at 40 columns`() {
+  func `an overlay's fallback box cuts its heading at 40 columns`() {
     assertInlineSnapshot(of: drawnText(deploys, columns: 40, rows: 6), as: .lines) {
       """
-      ┌╌ card · Deploys to production this …╌┐
-      ╎prod is live                          ╎
-      ╎staging waits for review              ╎
+      ┌╌ overlay · Deploys to production th…╌┐
       ╎end:                                  ╎
       ╎⋯                                     ╎
+      ╎prod is live                          ╎
+      ╎staging waits for review              ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
@@ -835,11 +791,11 @@ struct `Layout kinds` {
       of: drawnText(deploys.truncationMode(.head), columns: 40, rows: 6), as: .lines
     ) {
       """
-      ┌╌ card · Deploys to production this …╌┐
-      ╎prod is live                          ╎
-      ╎staging waits for review              ╎
+      ┌╌ overlay · Deploys to production th…╌┐
       ╎end:                                  ╎
       ╎⋯                                     ╎
+      ╎prod is live                          ╎
+      ╎staging waits for review              ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
@@ -867,7 +823,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box nested in another keeps every invariant rule`() async throws {
     let found = try await violations(
-      of: { Scroll(spacing: .md) { Card("Outer") { Rule("Inner") } } },
+      of: { Scroll(spacing: .md) { Overlay("Outer") { Rule("Inner") } } },
       columns: 40,
       rows: 12
     )
@@ -878,7 +834,7 @@ struct `Layout kinds` {
   func `a fallback box given fewer rows than its content needs is measured within them`()
     async throws
   {
-    let lines = Card("Long") {
+    let lines = Overlay("Long") {
       ForEach(1...12, id: \.self) { Text("line \($0)") }
     }
     for rows in 1...8 {
@@ -906,23 +862,23 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box cut to its content's first rows marks the cut on the last`() {
-    let lines = Card("Long") {
+    let lines = Overlay("Long") {
       ForEach(1...12, id: \.self) { Text("line \($0)") }
     }
     assertInlineSnapshot(of: drawnText(lines, columns: 20, rows: 5), as: .lines) {
       """
-      ┌╌ card · Long ╌┐
-      ╎line 1         ╎
-      ╎line 2         ╎
-      ╎…              ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ overlay · Long ╌┐
+      ╎line 1            ╎
+      ╎line 2            ╎
+      ╎…                 ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }
 
   @Test
   func `a fallback box in a few columns keeps its corners and as much heading as fits`() {
-    let boxes = (1...6).map { drawnText(Rule("Save"), columns: $0, rows: 2) }
+    let boxes = (1...6).map { drawnText(Item("Save"), columns: $0, rows: 2) }
     assertInlineSnapshot(of: boxes.joined(separator: "\n--\n"), as: .lines) {
       """
       ┌
@@ -947,73 +903,18 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `the text kind's content is drawn inside its box`() {
-    assertInlineSnapshot(
-      of: drawnText(TesseraWidgets.Text("today"), columns: 20, rows: 3), as: .lines
-    ) {
-      """
-      ┌╌ text ╌┐
-      ╎today   ╎
-      └╌╌╌╌╌╌╌╌┘
-      """
-    }
-    assertInlineSnapshot(
-      of: drawnText(
-        TesseraWidgets.Text(TextSpan("by "), TextSpan("word")), columns: 20, rows: 3),
-      as: .lines
-    ) {
-      """
-      ┌╌ text ╌┐
-      ╎by word ╎
-      └╌╌╌╌╌╌╌╌┘
-      """
-    }
-  }
-
-  @Test
-  func `the text kind's line wider than its box ends in a mark and keeps every rule`()
-    async throws
-  {
-    let long = TesseraWidgets.Text("a line of text too long for the box it is in")
-    assertInlineSnapshot(of: drawnText(long, columns: 16, rows: 3), as: .lines) {
-      """
-      ┌╌ text ╌╌╌╌╌╌╌┐
-      ╎a line of tex…╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-    let found = try await violations(of: { long }, columns: 16, rows: 3)
-    #expect(found.isEmpty, "\(found.map(\.text))")
-  }
-
-  @Test
-  func `the text kind draws each line of its text`() async throws {
-    let two = TesseraWidgets.Text("first line of text too long for the box\nsecond")
-    assertInlineSnapshot(of: drawnText(two, columns: 16, rows: 4), as: .lines) {
-      """
-      ┌╌ text ╌╌╌╌╌╌╌┐
-      ╎first line of…╎
-      ╎second        ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-      """
-    }
-    let found = try await violations(of: { two }, columns: 16, rows: 4)
-    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
-  }
-
-  @Test
   func `fallback boxes too many for their holder keep two rows each until the cut`() {
     let field = Field("Name") {
-      ForEach(1...20, id: \.self) { Rule("r\($0)") }
+      ForEach(1...20, id: \.self) { Item("r\($0)") }
     }
     assertInlineSnapshot(of: drawnText(field, columns: 30, rows: 8), as: .lines) {
       """
       ┌╌ field · Name ╌┐
-      ╎┌╌ rule · r1 ╌┐ ╎
+      ╎┌╌ item · r1 ╌┐ ╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ rule · r2 ╌┐ ╎
+      ╎┌╌ item · r2 ╌┐ ╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-      ╎┌╌ rule · r3 ╌┐ ╎
+      ╎┌╌ item · r3 ╌┐ ╎
       ╎…               ╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
@@ -1022,10 +923,10 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box cuts a line wider than itself at its edge`() {
-    let card = Card("Wide") { wideLine }
+    let card = Overlay("Wide") { wideLine }
     assertInlineSnapshot(of: drawnText(card, columns: 40, rows: 4), as: .lines) {
       """
-      ┌╌ card · Wide ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ┌╌ overlay · Wide ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
       ╎01234567890123456789012345678901234567╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
@@ -1035,14 +936,14 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box inside another cuts its content at its own edge`() {
-    let cards = Card("Outer") {
-      Card("Inner") { wideLine }
+    let cards = Overlay("Outer") {
+      Overlay("Inner") { wideLine }
       Text("after")
     }
     assertInlineSnapshot(of: drawnText(cards, columns: 40, rows: 7), as: .lines) {
       """
-      ┌╌ card · Outer ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-      ╎┌╌ card · Inner ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
+      ┌╌ overlay · Outer ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+      ╎┌╌ overlay · Inner ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
       ╎╎012345678901234567890123456789012345╎╎
       ╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
       ╎after                                 ╎
@@ -1055,12 +956,12 @@ struct `Layout kinds` {
   @Test
   func `two fallback boxes side by side each cut their content at their own edge`() {
     let cards = HStack(spacing: 0) {
-      Card("Left") { wideLine }
-      Card("Right") { wideLine }
+      Overlay("Left") { wideLine }
+      Overlay("Right") { wideLine }
     }
     assertInlineSnapshot(of: drawnText(cards, columns: 40, rows: 4), as: .lines) {
       """
-      ┌╌ card · Left ╌╌╌╌┐┌╌ card · Right ╌╌╌┐
+      ┌╌ overlay · Left ╌┐┌╌ overlay · Right╌┐
       ╎012345678901234567╎╎012345678901234567╎
       └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
@@ -1070,17 +971,17 @@ struct `Layout kinds` {
 
   @Test
   func `a fallback box taller than its space keeps its bottom edge and marks the cut`() {
-    let column = Card("Tall") {
+    let column = Overlay("Tall") {
       ForEach(1...20, id: \.self) { Text("child \($0)") }
     }
     assertInlineSnapshot(of: drawnText(column, columns: 40, rows: 6), as: .lines) {
       """
-      ┌╌ card · Tall ╌┐
-      ╎child 1        ╎
-      ╎child 2        ╎
-      ╎child 3        ╎
-      ╎…              ╎
-      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+      ┌╌ overlay · Tall ╌┐
+      ╎child 1           ╎
+      ╎child 2           ╎
+      ╎child 3           ╎
+      ╎…                 ╎
+      └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
       """
     }
   }

@@ -1,0 +1,22 @@
+── chars ──
+############################.......................................... 40% 12 MB
+#################################################################........... 85%
+| Preparing…
+###########################################............................. neutral
+#######################..................................................... 30%
+####################################################################........ 90%
+########################################........................................
+................................................................................
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.AAAABBBBB
+.................................................................BBBBBBBBBBB.BBB
+A.BBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBB
+.......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBB
+....................................................................BBBBBBBB.BBB
+........................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

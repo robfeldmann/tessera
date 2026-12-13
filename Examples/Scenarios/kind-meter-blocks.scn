@@ -1,0 +1,11 @@
+# The `meter` kind's blocks state: a grid in each size, a step row, and a grid of parts.
+app kinds/meter/blocks
+size 80x23
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/meter.md blocks-80
+check
+
+resize 40x23
+expect wireframe docs/design/kinds/meter.md blocks-40
+check

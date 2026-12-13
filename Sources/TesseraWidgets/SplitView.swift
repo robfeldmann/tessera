@@ -91,7 +91,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var contentChildren: [_ViewChild] = []
@@ -120,7 +120,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
           view: framedPane(
             child.view, configuration: configuration[index], axis: splitAxis),
           environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + ["stackAxis"]
+          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
       )
 
@@ -150,7 +150,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
           ),
           view: Divider(),
           environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + ["stackAxis"]
+          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
         )
       )
     }
@@ -221,6 +221,7 @@ public struct SplitView<Content: View>: View, _LayoutView {
   }
 }
 
+/// One pane of a ``SplitView``: its content, laid out in the pane by `_StackedLayout`.
 private struct _SplitPane<Content: View>: View, _LayoutView {
   typealias Body = Never
 
@@ -237,7 +238,7 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(
@@ -255,11 +256,9 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
     let main = main(of: proposal) ?? requestedIdeal
-    guard let child = Subviews(subviews).first else {
-      return size(main: main, cross: 0)
-    }
-    let childSize = child.sizeThatFits(
-      proposedSize(main: main, cross: cross(of: proposal))
+    let childSize = _StackedLayout().sizeThatFits(
+      proposedSize(main: main, cross: cross(of: proposal)),
+      subviews: Subviews(subviews)
     )
     return size(
       main: main,
@@ -272,15 +271,13 @@ private struct _SplitPane<Content: View>: View, _LayoutView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    guard let child = Subviews(subviews).first else {
-      return
-    }
-    child.place(
-      at: bounds.origin,
+    _StackedLayout().placeSubviews(
+      in: bounds,
       proposal: proposedSize(
         main: main(of: proposal) ?? requestedIdeal,
         cross: cross(of: bounds.size)
-      )
+      ),
+      subviews: Subviews(subviews)
     )
   }
 

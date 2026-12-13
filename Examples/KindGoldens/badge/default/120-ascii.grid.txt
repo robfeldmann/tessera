@@ -1,0 +1,8 @@
+── chars ──
+[untoned]  [neutral]  [accent]  [info]  [passed]  [warning]  [failed]  [pending]  [muted]  [user]
+── style ──
+......................AAAAAAAA....................................................BBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

@@ -1,0 +1,22 @@
+── chars ──
+▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●
+         ▗▄▄▄▄▖
+▐ ci ▌✔  ▐ k8 ▌
+         ▝▀▀▀▀▘✘
+── style ──
+ABBBBA...ABBBBAC..ABBBBAD..ABBBBAE..ABBBBAF..ABBBBAG..ABBBBAH..ABBBBAI..ABBBBA
+.........AAAAAA
+AJJJJAE..AJJJJA
+.........AAAAAAG
+── legend ──
+.  default
+A  fg=#2f2f2f
+B  bg=#2f2f2f bold
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  fg=#ff8080
+H  fg=#ff66ff
+I  fg=#8b8b8b
+J  bg=#2f2f2f

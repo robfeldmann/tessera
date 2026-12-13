@@ -132,7 +132,7 @@ let SystemPackage: Target.Dependency = .product(
 package.dependencies.append(
   .package(
     url: "https://github.com/robfeldmann/swift-tern-sdk",
-    exact: "0.5.1"
+    exact: "0.6.0"
   )
 )
 
@@ -300,6 +300,7 @@ package.targets.append(contentsOf: [
       TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
+      TesseraTerminalInput,
       TesseraTestSupport,
     ]
   ),
@@ -597,6 +598,7 @@ package.targets.append(contentsOf: [
     name: "TesseraTerminalSnapshotSupportTests",
     dependencies: [
       TesseraTerminal,
+      TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,

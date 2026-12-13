@@ -1,0 +1,43 @@
+# The first page of `looks` at 80x24: both versions stacked and uncut, a pick that moves on to
+# the next page and says so in its bottom block until the next key, `p` back with the pick
+# marked, capital letters as their lower-case keys, a changed pick, and a cleared one.
+app looks/test-fresh
+size 80x24
+term colors=256 theme=dark
+
+expect text 0 "test · A tall sample"
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "Page 1 of 3 · 0 of 2 picked"
+expect text "space → next"
+check
+shot unpicked
+
+key b
+expect text 0 "test · A ring in every mode"
+expect text 1 "A stand-in whose value has no mark, or a mark before it."
+expect text "Last pick: B · test · A tall sample"
+expect text "Page 2 of 3 · 1 of 2 picked"
+check
+shot moved-on
+
+key p
+expect text 0 "test · A tall sample"
+expect text "B · alternative  picked"
+expect cell 9,0 bold reverse
+expect text "Page 1 of 3 · 1 of 2 picked"
+shot back-marked
+
+key A
+expect text 0 "test · A ring in every mode"
+expect text "Last pick: A · test · A tall sample"
+key P
+expect text "A · as drawn  picked"
+key U
+expect text "Page 1 of 3 · 0 of 2 picked"
+key B
+key ArrowLeft
+expect text "B · alternative  picked"
+check
+
+key q

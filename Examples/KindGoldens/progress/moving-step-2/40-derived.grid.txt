@@ -1,0 +1,8 @@
+── chars ──
+███████████████████████████████████ Done
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b

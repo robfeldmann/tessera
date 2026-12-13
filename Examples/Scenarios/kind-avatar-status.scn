@@ -1,0 +1,12 @@
+# The avatar page's `status` state: a mark after the tile in each tone, and squares with a
+# status; at 40 columns the row is cut at the view's edge.
+app kinds/avatar/status
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/avatar.md status-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/avatar.md status-40
+check

@@ -15,9 +15,7 @@
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ tool · Check ╌┐
-╎┌╌ text ╌╌┐     ╎
-╎╎no output╎     ╎
-╎└╌╌╌╌╌╌╌╌╌┘     ╎
+╎no output       ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Every wireframe of an implemented design page is pinned by a scenario or a test (tessera conform)"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+source scripts/dev-tessera.sh
+# Pins are the `expect wireframe` steps of scenarios and the `Wireframe.fence` calls of tests.
+tessera conform docs/design/kinds docs/design/primitives \
+  --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios --pretty

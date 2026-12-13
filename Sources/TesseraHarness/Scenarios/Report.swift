@@ -83,6 +83,15 @@ package struct GoldenChange: Encodable, Equatable, Sendable {
   package var change: Change
 }
 
+/// The SVG picture of one `shot` statement.
+package struct ShotPicture: Equatable, Sendable {
+  /// The shot's name.
+  package var name: String
+
+  /// The picture's text; see ``ScreenSVG``.
+  package var svg: String
+}
+
 /// What one scenario run found, in the human form and the JSON form that share it.
 public struct ScenarioReport: CustomStringConvertible, Equatable, Sendable {
   /// The scenario file's path, as the run was given it.

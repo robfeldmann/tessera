@@ -1,0 +1,44 @@
+── chars ──
++- untoned --- | -+  +- neutral -------+
+| Body            |  | Body            |
++-----------------+  +-----------------+
+
++- accent --------+  +- info ----------+
+| Body            |  | Body            |
++-----------------+  +-----------------+
+
++- succe~ - [ok] -+  +- warning -------+
+| Body            |  | Body            |
++-----------------+  +-----------------+
+
++- error -- [!!] -+  +- pending - [*] -+
+| Body            |  | Body            |
++-----------------+  +-----------------+
+
++- muted --- [#] -+  +- user ----------+
+| Body            |  | Body            |
++-----------------+  +-----------------+
+── style ──
+AA.BBBBBBB.AAA.B.AA..AA.BBBBBBB.AAAAAAAA
+A.................A..A.................A
+AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBB.BBBBBBBBB..AA.BBBB.AAAAAAAAAAA
+B.................B..A.................A
+BBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.A......AA..AA.BBBBBBB.AAAAAAAA
+A.................A..A.................A
+AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AA......AA..AA.BBBBBBB.A.....AA
+A.................A..A.................A
+AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAA.AAA.AA..AA.BBBB.AAAAAAAAAAA
+A.................A..A.................A
+AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

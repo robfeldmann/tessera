@@ -1,0 +1,3 @@
+ ℹ outside a status
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user

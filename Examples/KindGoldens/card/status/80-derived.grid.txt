@@ -1,0 +1,49 @@
+── chars ──
+╭─ Pending ──────────────────────────────────────────────────────── ◷ Pending ─╮
+│ queued                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Running ──────────────────────────────────────────────────────── ⠋ Running ─╮
+│ building now                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Done ────────────────────────────────────────────────────────────── ✔ Done ─╮
+│ finished                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Failed ────────────────────────────────────────────────────────── ✘ Failed ─╮
+│ exit 2                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Canceled ────────────────────────────────────────────────────── ■ Canceled ─╮
+│ stopped by the user                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCC.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDDDDD.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
+F..............................................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGGGGGGGGG.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#ff66ff
+D  fg=indexed(14)
+E  fg=indexed(10)
+F  fg=#ff8080
+G  fg=#8b8b8b

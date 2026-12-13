@@ -1,0 +1,8 @@
+# The `spacer` kind's `default` state, held to the wireframes of docs/design/kinds/spacer.md.
+app kinds/spacer/default
+size 80x4
+
+expect wireframe docs/design/kinds/spacer.md default-80
+
+resize 40x4
+expect wireframe docs/design/kinds/spacer.md default-40

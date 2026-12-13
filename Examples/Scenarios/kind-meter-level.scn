@@ -1,0 +1,11 @@
+# The `meter` kind's level state: a quota meter at 0.84.
+app kinds/meter/level
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/meter.md level-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/meter.md level-40
+check

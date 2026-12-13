@@ -1,0 +1,16 @@
+── chars ──
+Deployments: api-gateway, billing,
+search
+────────────────────────────────────────
+ ⎇ main  src/server.lua  ready      ⚠ 2
+── style ──
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..BBBBBBBBBBBBBB..CCCCC......D
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(10)
+D  fg=#ff8080

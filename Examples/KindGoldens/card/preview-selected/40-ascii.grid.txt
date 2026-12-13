@@ -1,0 +1,38 @@
+── chars ──
++--------------------------------------+
+| +- image -+   omp                    |
+| +---------+   v19.0.1                |
+| Start your prompt with `!` to run it |
+| as bash                              |
++--------------------------------------+
++--------------------------------------+
+| +- md -+                             |
+| +------+                             |
++--------------------------------------+
++- - Build  3 steps ------- [ok] Done -+
+| Every step passed.                   |
++--------------------------------------+
++- Failed run ----------- [!!] Failed -+
+| exit 1                               |
++--------------------------------------+
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB....................A
+A...............AAAAAAA................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AA.AABBBBB..AAAAAAA.AAAAAAA...........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBB.AAAAAAAAAAA.............AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

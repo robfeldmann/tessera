@@ -1,15 +1,13 @@
 ── chars ──
-┌╌ kbd ╌┐  ┌╌ text ╌╌╌╌╌╌╌┐
-└╌╌╌╌╌╌╌┘  ╎quick switcher╎
-           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ kbd ╌┐
-└╌╌╌╌╌╌╌┘
+ ⌘   ⇧   P   quick switcher
+ ⌃   ⌃   ⌥   ⌥   ⌥   ⇧   ⌘   ⌘   ⌘   ⌘
+ ⌘
+ ⏎   ⏎   esc   esc   ⇥   ⌫   ⌦   ⌦
+ space   ↑   ↓   ←   →   ⇞   ⇟   ↖   ↘
+ O   /   F1   F5   F24   fn   ⌘
+ ⌃   O
 ── style ──
+.............AAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

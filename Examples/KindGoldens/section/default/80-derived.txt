@@ -1,0 +1,11 @@
+▾ Environment 2
+│ PATH /usr/bin
+│ HOME /Users/dev
+
+▸ Collapsed section
+
+▾ Head as a node
+│ the head child is a node
+
+▾ Plain section
+│ a section with no fold

@@ -1,13 +1,11 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎The strip shows the view behind it.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ status ╌┐
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+The strip shows the view behind it.
+────────────────────────────────────────────────────────────────────────────────
+ ⎇ main                                                                     ⚠ 2
 ── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A.AAAA
 ── legend ──
 .  default
+A  dim

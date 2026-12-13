@@ -10,6 +10,7 @@ How-tos for contributors. The [contributing guide](../CONTRIBUTING.md) covers th
 
 - [Adding a catalogue page](guides/adding-a-catalogue-page.md): How a reference page gets its states in the kind catalogue: the page file, state names, gaps, goldens, the elements app, its scenario, and the checks.
 - [Adding a kind](guides/adding-a-kind.md): How a kind of the Tern element reference becomes a Tessera view: its file, names, props, values, slots, fallback box, page index, and test table.
+- [Choosing between looks](guides/choosing-between-looks.md): How an undecided look of a kind becomes a page of the looks program, how the owner picks between its two drawings, and how a pick is applied.
 - [Local development state](guides/local-development-state.md): Where the Ghostty VT cache, Lima VM, UTM Windows guest, and other local state live, and how to diagnose them.
 - [Tessera VMs](guides/vms.md): The macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, building a macOS base with Xcode, and the `vm:` tasks.
 - [Updating Ghostty VT](guides/updating-ghostty-vt.md): How to move the pinned libghostty-vt revision and rebuild it on every lane.

@@ -158,7 +158,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 2,
         stdout: """
-          {"command":"run","exitCode":2,"scenarios":[{"failures":[{"line":2,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost","statement":"blink","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/bad.scn"}]}
+          {"command":"run","exitCode":2,"scenarios":[{"failures":[{"line":2,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe","statement":"blink","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/bad.scn"}]}
           
           """,
         stderr: ""
@@ -240,7 +240,7 @@ struct HarnessCLIScenarioTests {
       CommandOutput(
         exitCode: 2,
         stdout: """
-          {"command":"run","exitCode":2,"message":"Missing expected argument '<path> ...'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ..."}
+          {"command":"run","exitCode":2,"message":"Missing expected argument '<path> ...'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ..."}
           
           """,
         stderr: ""
@@ -270,7 +270,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: Unknown option '--frobnicate'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: Unknown option '--frobnicate'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -278,7 +278,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: Missing value for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: Missing value for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -286,7 +286,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` needs a whole number of at least 1, got `0`; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` needs a whole number of at least 1, got `0`; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -294,7 +294,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: The value 'many' is invalid for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: The value 'many' is invalid for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -302,7 +302,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -310,7 +310,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -318,7 +318,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--trace` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--trace` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         )
@@ -341,7 +341,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -349,7 +349,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -357,14 +357,14 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
         [3]: CommandOutput(
           exitCode: 2,
           stdout: """
-            {"command":"run","exitCode":2,"message":"`--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ..."}
+            {"command":"run","exitCode":2,"message":"`--repeat` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ..."}
             
             """,
           stderr: ""
@@ -388,7 +388,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--trace` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--trace` is given twice; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -424,7 +424,7 @@ struct HarnessCLIScenarioTests {
         exitCode: 2,
         stdout: "",
         stderr: """
-          error: Unknown option '--nope'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+          error: Unknown option '--nope'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
           
           """
       )
@@ -444,7 +444,7 @@ struct HarnessCLIScenarioTests {
         exitCode: 2,
         stdout: "",
         stderr: """
-          error: The value 'x.scn' is invalid for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+          error: The value 'x.scn' is invalid for '--repeat <n>'; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
           
           """
       )
@@ -610,7 +610,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: Missing expected argument '<name>'; usage: tessera shot [--json] [--pretty] <name> [<size>]
+            error: Missing expected argument '<name>'; usage: tessera shot [--json] [--pretty] <name> [<size>] [--svg <file>]
             
             """
         ),
@@ -618,7 +618,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: Unexpected argument 'more'; usage: tessera shot [--json] [--pretty] <name> [<size>]
+            error: Unexpected argument 'more'; usage: tessera shot [--json] [--pretty] <name> [<size>] [--svg <file>]
             
             """
         ),
@@ -724,7 +724,7 @@ struct HarnessCLIScenarioTests {
         [0]: CommandOutput(
           exitCode: 1,
           stdout: """
-            {"app":"overflow","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate"],"size":"80x24","violations":[{"detail":"frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)","node":"root/index(0)/index(0)/index(0)","rule":"frame-inside-clip","severity":"warning"},{"detail":"measured 12 columns where 4 were offered","node":"root/index(0)/index(0)/index(0)","rule":"measured-within-proposal","severity":"error"}]}
+            {"app":"overflow","command":"check","exitCode":1,"rules":["no-dirty-after-pass","frame-inside-clip","measured-within-proposal","siblings-disjoint","requirements-aggregate"],"size":"80x24","violations":[{"detail":"frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)","node":"root/index(0)/index(0)/index(0)/index(0)","rule":"frame-inside-clip","severity":"warning"},{"detail":"measured 12 columns where 4 were offered","node":"root/index(0)/index(0)/index(0)","rule":"measured-within-proposal","severity":"error"}]}
             
             """,
           stderr: ""
@@ -733,7 +733,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 1,
           stdout: """
             check overflow at 80x24 against 5 rules: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate
-              warning frame-inside-clip root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)
+              warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)
               error measured-within-proposal root/index(0)/index(0)/index(0): measured 12 columns where 4 were offered
             FAIL overflow: 1 error, 1 warning
             
@@ -830,7 +830,7 @@ struct HarnessCLIScenarioTests {
         exitCode: 1,
         stdout: """
           FAIL <scratch>/w.scn
-            line 2: warning frame-inside-clip root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)
+            line 2: warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)
             line 2: check
               measured-within-proposal at root/index(0)/index(0)/index(0): measured 12 columns where 4 were offered
               screen:
@@ -903,7 +903,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: `--trace` needs a value that is not empty; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: `--trace` needs a value that is not empty; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -911,7 +911,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: an empty argument is not a path or an application name; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: an empty argument is not a path or an application name; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -919,7 +919,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: an empty argument is not a path or an application name; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ...
+            error: an empty argument is not a path or an application name; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ...
             
             """
         ),
@@ -927,7 +927,7 @@ struct HarnessCLIScenarioTests {
           exitCode: 2,
           stdout: "",
           stderr: """
-            error: an empty argument is not a path or an application name; usage: tessera shot [--json] [--pretty] <name> [<size>]
+            error: an empty argument is not a path or an application name; usage: tessera shot [--json] [--pretty] <name> [<size>] [--svg <file>]
             
             """
         ),
@@ -966,7 +966,7 @@ struct HarnessCLIScenarioTests {
         [8]: CommandOutput(
           exitCode: 2,
           stdout: """
-            {"command":"run","exitCode":2,"message":"`--trace` needs a value that is not empty; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] <path> ..."}
+            {"command":"run","exitCode":2,"message":"`--trace` needs a value that is not empty; usage: tessera run [--json] [--pretty] [--record] [--repeat <n>] [--timing] [--trace <dir>] [--svg <dir>] <path> ..."}
             
             """,
           stderr: ""

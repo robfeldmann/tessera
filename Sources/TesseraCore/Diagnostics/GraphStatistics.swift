@@ -35,6 +35,10 @@ public struct GraphInvalidationReasons: Equatable, Sendable {
   package mutating func insert(_ reason: GraphInvalidationReason) {
     reasons.insert(reason)
   }
+
+  package mutating func formUnion(_ other: Self) {
+    reasons.formUnion(other.reasons)
+  }
 }
 
 /// Work performed by the graph's most recently completed passes.
@@ -72,6 +76,26 @@ public struct GraphStatistics: Equatable, Sendable {
   package mutating func beginRenderPass() {
     renderedNodes = 0
     renderDuration = .zero
+  }
+
+  /// Adds the work in `other` to this snapshot: every count and duration, and its reasons,
+  /// so one snapshot can describe several passes taken together.
+  package mutating func add(_ other: Self) {
+    nodesCreated += other.nodesCreated
+    nodesDestroyed += other.nodesDestroyed
+    nodesUpdated += other.nodesUpdated
+    bodyEvaluations += other.bodyEvaluations
+    equatableSkips += other.equatableSkips
+    leafUpdates += other.leafUpdates
+    measurements += other.measurements
+    placements += other.placements
+    renderedNodes += other.renderedNodes
+    focusChanges += other.focusChanges
+    terminalRequirementChanges += other.terminalRequirementChanges
+    invalidationReasons.formUnion(other.invalidationReasons)
+    updateDuration += other.updateDuration
+    layoutDuration += other.layoutDuration
+    renderDuration += other.renderDuration
   }
 
 }

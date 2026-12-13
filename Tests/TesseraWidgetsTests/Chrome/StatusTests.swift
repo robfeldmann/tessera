@@ -1,0 +1,595 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraTerminalCore
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The status page's `default` state: a line of text, then the strip the reference builds.
+@MainActor
+private func defaultState() -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    TesseraCore.Text("Deployments: api-gateway, billing, search")
+    Status {
+      Seg("main", icon: .branch, priority: 3)
+      Seg(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
+        .frame(minWidth: .characters(12))
+      Seg("ready", priority: 2)
+        .tone(.success)
+        .frame(minWidth: .fraction(0.3))
+      Seg("2", icon: .warn, side: .right, priority: 4)
+        .tone(.error)
+      Seg("menu", side: .right, priority: 0)
+      Seg("12:00", side: .right, priority: 1)
+    }
+  }
+}
+
+/// The status page's `transparent` state: two segments, one in each group.
+@MainActor
+private func transparentState() -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    TesseraCore.Text("The strip shows the view behind it.")
+    Status {
+      Seg("main", icon: .branch, priority: 3)
+      Seg("2", icon: .warn, side: .right, priority: 4)
+        .tone(.error)
+    }
+    .transparent()
+  }
+}
+
+/// A strip of four segments at priority 0, `a` and `b` in the left group, `c` and `d` in
+/// the right group, each 3 cells wide.
+@MainActor
+private func letters() -> some View {
+  Status {
+    Seg("a")
+    Seg("b")
+    Seg("c", side: .right)
+    Seg("d", side: .right)
+  }
+}
+
+/// The segment row of `view` drawn in `columns` columns: the strip's second row.
+@MainActor
+private func row(
+  of view: some View, columns: Int, profile: PictureProfile = .unicode
+) async throws -> String {
+  let picture = try await drawnPicture(view, columns: columns, rows: 2, profile: profile)
+  return picture.rows[1]
+}
+
+@MainActor
+@Suite
+struct `Status kind` {
+  // MARK: Drawing
+
+  @Test
+  func `draws a rule over the segment row, the groups at the edges, the gap between`()
+    async throws
+  {
+    let picture = try await drawnPicture(defaultState(), columns: 80, rows: 3)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing, search
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .B.BBBB..BBBBBBBBBBBBBB..CCCCC.................................D.E..BBBB..BBBBB
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=success
+      D  fg=error
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func
+    `drops the two lowest priorities at 40 columns and opens the gap before the errors`()
+    async throws
+  {
+    let picture = try await drawnPicture(defaultState(), columns: 40, rows: 4)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing,
+      search
+      ────────────────────────────────────────
+       ⎇ main  src/server.lua  ready      ⚠ 2
+      ── style ──
+
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .B.BBBB..BBBBBBBBBBBBBB..CCCCC......D.E
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=success
+      D  fg=error
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `loses its hue under NO_COLOR at 80 and at 40 columns`() async throws {
+    let wide = try await drawnPicture(
+      defaultState(), columns: 80, rows: 3, profile: .noColor)
+    let narrow = try await drawnPicture(
+      defaultState(), columns: 40, rows: 4, profile: .noColor)
+    assertInlineSnapshot(of: wide.styles + "\n\n" + narrow.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing, search
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .A.AAAA..AAAAAAAAAAAAAA.............................................AAAA..AAAAA
+      ── legend ──
+      .  default
+      A  dim
+
+
+      ── chars ──
+      Deployments: api-gateway, billing,
+      search
+      ────────────────────────────────────────
+       ⎇ main  src/server.lua  ready      ⚠ 2
+      ── style ──
+
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .A.AAAA..AAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `draws ASCII glyphs and fits to their widths at 80 and at 40 columns`()
+    async throws
+  {
+    let wide = try await drawnPicture(
+      defaultState(), columns: 80, rows: 3, profile: .ascii)
+    let narrow = try await drawnPicture(
+      defaultState(), columns: 40, rows: 4, profile: .ascii)
+    assertInlineSnapshot(of: wide.styles + "\n\n" + narrow.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing, search
+      --------------------------------------------------------------------------------
+       git: main  src/server.lua  ready                            [!] 2  menu  12:00
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .BBBB.BBBB..BBBBBBBBBBBBBB..CCCCC............................DDD.E..BBBB..BBBBB
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=success
+      D  fg=error
+      E  fg=primary
+
+
+      ── chars ──
+      Deployments: api-gateway, billing,
+      search
+      ----------------------------------------
+       git: main  src/server.l~  ready  [!] 2
+      ── style ──
+
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .BBBB.BBBB..BBBBBBBBBBBBB..CCCCC..DDD.E
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=success
+      D  fg=error
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `draws the transparent state as it draws the default over a plain page`()
+    async throws
+  {
+    let wide = try await drawnPicture(transparentState(), columns: 80, rows: 3)
+    let narrow = try await drawnPicture(transparentState(), columns: 40, rows: 3)
+    assertInlineSnapshot(of: wide.styles + "\n\n" + narrow.styles, as: .lines) {
+      """
+      ── chars ──
+      The strip shows the view behind it.
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main                                                                     ⚠ 2
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .B.BBBB.....................................................................C.D
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=error
+      D  fg=primary
+
+
+      ── chars ──
+      The strip shows the view behind it.
+      ────────────────────────────────────────
+       ⎇ main                             ⚠ 2
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .B.BBBB.............................C.D
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=error
+      D  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `draws the transparent state with its colours removed and in ASCII`()
+    async throws
+  {
+    let plain = try await drawnPicture(
+      transparentState(), columns: 80, rows: 3, profile: .noColor)
+    let ascii = try await drawnPicture(
+      transparentState(), columns: 40, rows: 3, profile: .ascii)
+    assertInlineSnapshot(of: plain.styles + "\n\n" + ascii.styles, as: .lines) {
+      """
+      ── chars ──
+      The strip shows the view behind it.
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main                                                                     ⚠ 2
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .A.AAAA
+      ── legend ──
+      .  default
+      A  dim
+
+
+      ── chars ──
+      The strip shows the view behind it.
+      ----------------------------------------
+       git: main                        [!] 2
+      ── style ──
+
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      .BBBB.BBBB........................CCC.D
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=secondary
+      C  fg=error
+      D  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `an ASCII strip drops a segment the Unicode strip keeps`() async throws {
+    let strip = Status {
+      Seg("main", icon: .branch, priority: 1)
+      Seg("ok", side: .right, priority: 2)
+    }
+    #expect(try await row(of: strip, columns: 12) == " ⎇ main  ok")
+    #expect(try await row(of: strip, columns: 12, profile: .ascii) == "         ok")
+  }
+
+  // MARK: Fitting
+
+  @Test
+  func `drops the segment of the lowest priority first`() async throws {
+    let strip = Status {
+      Seg("aa", priority: 2)
+      Seg("bb", priority: 0)
+      Seg("cc", priority: 1)
+    }
+    #expect(try await row(of: strip, columns: 12) == " aa  bb  cc")
+    #expect(try await row(of: strip, columns: 11) == " aa  cc")
+    #expect(try await row(of: strip, columns: 8) == " aa  cc")
+    #expect(try await row(of: strip, columns: 7) == " aa")
+  }
+
+  @Test
+  func `counts a segment with a minimum at the minimum when it picks what drops`()
+    async throws
+  {
+    let strip = Status {
+      Seg("aaaaaaaaaa", priority: 1)
+        .frame(minWidth: .characters(3))
+      Seg("bb", priority: 0)
+    }
+    // Counted 5 + 4 = 9 fits, so `bb` stays and the first truncates to its minimum.
+    #expect(try await row(of: strip, columns: 9) == " aa…  bb")
+    // Counted 9 exceeds 8, so `bb`, the lower priority, drops, and the segment left
+    // truncates to the row.
+    #expect(try await row(of: strip, columns: 8) == " aaaaa…")
+  }
+
+  @Test
+  func `breaks a tie by dropping the later of the groups interleaved from their edges`()
+    async throws
+  {
+    // Every segment has priority 0: the order of dropping is right 2nd, left 2nd, right
+    // 1st, left 1st.
+    let strip = letters()
+    #expect(try await row(of: strip, columns: 12) == " a  b  c  d")
+    #expect(try await row(of: strip, columns: 11) == " a  b    d")
+    #expect(try await row(of: strip, columns: 8) == " a    d")
+    #expect(try await row(of: strip, columns: 5) == " a")
+    #expect(try await row(of: strip, columns: 2) == " a")
+  }
+
+  @Test
+  func `truncates the segments with a minimum down to it with an ellipsis`() async throws
+  {
+    let strip = Status {
+      Seg("main", icon: .branch, priority: 1)
+      Seg("src/server.lua", priority: 2)
+        .frame(minWidth: .characters(6))
+      Seg("ready", side: .right, priority: 3)
+    }
+    // Natural 8 + 16 + 7 = 31, and the path counts 6 + 2 cells while it can truncate.
+    #expect(try await row(of: strip, columns: 31) == " ⎇ main  src/server.lua  ready")
+    #expect(try await row(of: strip, columns: 30) == " ⎇ main  src/server.l…  ready")
+    #expect(try await row(of: strip, columns: 23) == " ⎇ main  src/s…  ready")
+  }
+
+  @Test
+  func `cuts only what the row needs from a segment with a minimum`() async throws {
+    // The default state at 35 columns is one cell over: the path gives up one cell, and no
+    // blank cell opens beside the ellipsis.
+    let rows = try await drawnPicture(defaultState(), columns: 35, rows: 4).rows
+    #expect(rows[2] == String(repeating: "─", count: 35))
+    #expect(rows[3] == " ⎇ main  src/server.l…  ready  ⚠ 2")
+  }
+
+  @Test
+  func `gives way from the lowest priority when several segments have a minimum`()
+    async throws
+  {
+    let strip = Status {
+      Seg("aaaaaaaa", priority: 2)
+        .frame(minWidth: .characters(3))
+      Seg("bbbbbbbb", priority: 1)
+        .frame(minWidth: .characters(3))
+    }
+    // Natural 10 + 10 = 20, and each counts 5. The lower priority gives up the overflow,
+    // down to 5 at most, before the other gives up any.
+    #expect(try await row(of: strip, columns: 17) == " aaaaaaaa  bbbb…")
+    #expect(try await row(of: strip, columns: 12) == " aaaa…  bb…")
+  }
+
+  @Test
+  func `truncates a segment with an icon to the minimum of its text`() async throws {
+    let strip = Status {
+      Seg("src/server.lua", icon: .branch, priority: 2)
+        .frame(minWidth: .characters(6))
+      Seg("ready", side: .right, priority: 3)
+    }
+    // Natural 18 + 7 = 25. The segment counts 10 cells: the padding, the icon and its gap
+    // stay and the text is 6 cells.
+    #expect(try await row(of: strip, columns: 17) == " ⎇ src/s…  ready")
+  }
+
+  @Test
+  func `truncates a minimum given as a share of the row`() async throws {
+    let strip = Status {
+      Seg("main", priority: 1)
+      Seg("abcdefghijklmnopqrstuvwxyz", priority: 2)
+        .frame(minWidth: .fraction(0.5))
+    }
+    // Half of 20 is 10 cells of text at least, and the overflow of 14 takes the segment
+    // from 28 to 14 cells.
+    #expect(try await row(of: strip, columns: 20) == " main  abcdefghijk…")
+  }
+
+  @Test
+  func `gives the leftover to the gap so the right group ends at the last column`()
+    async throws
+  {
+    let strip = Status {
+      Seg("a")
+      Seg("b", side: .right)
+    }
+    #expect(try await row(of: strip, columns: 20) == " a                b")
+    #expect(try await row(of: strip, columns: 7) == " a   b")
+  }
+
+  @Test
+  func `truncates the last segment standing to the row it is in`() async throws {
+    let strip = Status {
+      Seg("filename.lua", priority: 1)
+    }
+    #expect(try await row(of: strip, columns: 16) == " filename.lua")
+    #expect(try await row(of: strip, columns: 10) == " filenam…")
+    #expect(try await row(of: strip, columns: 4) == " f…")
+  }
+
+  @Test
+  func `draws a strip of one segment in a row of 0, 1, or 2 cells`() async throws {
+    var pictures: [String] = []
+    for columns in 0...2 {
+      let strip = Status { Seg("ab") }.frame(width: columns)
+      let picture = try await drawnPicture(strip, columns: 6, rows: 2)
+      pictures.append(picture.styles)
+    }
+    assertInlineSnapshot(of: pictures.joined(separator: "\n\n"), as: .lines) {
+      """
+      ── chars ──
+      ── style ──
+      ── legend ──
+      .  default
+
+
+      ── chars ──
+      ─
+      ── style ──
+      A
+      ── legend ──
+      .  default
+      A  fg=border
+
+
+      ── chars ──
+      ──
+      ── style ──
+      AA
+      ── legend ──
+      .  default
+      A  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `never drops or shrinks a child that is not a segment`() async throws {
+    let strip = Status {
+      TesseraCore.Text("note")
+      Seg("aa", priority: 0)
+      Seg("bb", side: .right, priority: 1)
+    }
+    #expect(try await row(of: strip, columns: 20) == "note aa          bb")
+    #expect(try await row(of: strip, columns: 11) == "note    bb")
+    #expect(try await row(of: strip, columns: 5) == "note")
+  }
+
+  // MARK: Fill
+
+  @Test
+  func `draws the default strip over text as the over text wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/status.md", "over-text-80")
+    try await expectDrawing(overText(transparent: false), is: wireframe)
+  }
+
+  @Test
+  func `draws the transparent strip over text as its wireframe`() async throws {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/status.md", "over-text-transparent-80")
+    try await expectDrawing(overText(transparent: true), is: wireframe)
+  }
+
+  @Test
+  func `hides the view behind it with its fill`() async throws {
+    let picture = try await drawnPicture(
+      overText(transparent: false), columns: 80, rows: 3)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing, search
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main                                                                     ⚠ 2
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .C.CCCC.....................................................................D.A
+      ── legend ──
+      .  default
+      A  fg=primary
+      B  fg=border
+      C  fg=secondary
+      D  fg=error
+
+      """
+    }
+  }
+
+  @Test
+  func `lets the view behind it show through its blank cells when it is transparent`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      overText(transparent: true), columns: 80, rows: 3)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      Deployments: api-gateway, billing, search
+      ────────────────────────────────────────────────────────────────────────────────
+       ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .C.CCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................D.A
+      ── legend ──
+      .  default
+      A  fg=primary
+      B  fg=border
+      C  fg=secondary
+      D  fg=error
+
+      """
+    }
+  }
+}
+
+/// The strip of the status page's over-text drawing, in a `ZStack` over three lines of text:
+/// the first above the strip, the third behind its segment row.
+@MainActor
+private func overText(transparent: Bool) -> some View {
+  ZStack(alignment: .bottomLeading) {
+    EnvironmentReader { environment in
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("Deployments: api-gateway, billing, search")
+        TesseraCore.Text(" ")
+        TesseraCore.Text("         billing: 3 jobs queued, cache warm, search indexed")
+      }
+      .style(environment.styleRoles[.primary])
+    }
+    Status {
+      Seg("main", icon: .branch, priority: 3)
+      Seg("2", icon: .warn, side: .right, priority: 4)
+        .tone(.error)
+    }
+    .transparent(transparent)
+  }
+}
+
+/// Expects `content` at 80 columns to draw `wireframe`, characters and styles, on a terminal
+/// that tells every role apart.
+@MainActor
+private func expectDrawing(
+  _ content: some View, is wireframe: Wireframe,
+  sourceLocation: SourceLocation = #_sourceLocation
+) async throws {
+  let screen = try await screen(
+    of: { content }, columns: 80, rows: wireframe.rowCount,
+    profile: TerminalProfile(colors: .truecolor, theme: .probe))
+  let difference = wireframe.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: true)
+  #expect(
+    difference == nil, "\(difference.map { "\($0)" } ?? "")",
+    sourceLocation: sourceLocation)
+}

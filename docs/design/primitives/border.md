@@ -75,6 +75,35 @@ Callouts (12x4, 0-based):
 2. c0, c11  Vertical border -- `double` `║` glyph
 ```
 
+The dashed styles draw dashes at the corners too, so the ring has no corner glyphs of its own: `dashed` is `╌` across and `╎` down, and `heavyDashed` is `╍` across and `╏` down. [Empty](../kinds/empty.md)'s drop zone is the light one.
+
+```wireframe 12x4
+╌╌╌╌╌╌╌╌╌╌╌╌
+╎ Content  ╎
+╎          ╎
+╌╌╌╌╌╌╌╌╌╌╌╌
+```
+
+```text
+Callouts (12x4, 0-based):
+1. r0, r3   Horizontal border -- `dashed` `╌` glyph, corners included
+2. c0, c11  Vertical border -- `dashed` `╎` glyph
+3. r1-r2 c1-c10 Interior -- unchanged child frame
+```
+
+```wireframe 12x4
+╍╍╍╍╍╍╍╍╍╍╍╍
+╏ Content  ╏
+╏          ╏
+╍╍╍╍╍╍╍╍╍╍╍╍
+```
+
+```text
+Callouts (12x4, 0-based):
+1. r0, r3   Horizontal border -- `heavyDashed` `╍` glyph, corners included
+2. c0, c11  Vertical border -- `heavyDashed` `╏` glyph
+```
+
 A custom glyph set draws whatever the caller supplies; the geometry never changes.
 
 ```wireframe 12x4
@@ -114,6 +143,8 @@ public enum BorderStyle: Equatable, Sendable {
   case rounded
   case double
   case heavy
+  case dashed
+  case heavyDashed
   case ascii
   case custom(BorderGlyphs)
 }
@@ -126,7 +157,7 @@ extension View {
 }
 ```
 
-`BorderStyle` cases map one-to-one onto the [border sets](../tokens.md#border-sets): `.single` renders the `light` set, and `.rounded`, `.double`, `.heavy`, and `.ascii` render the identically named sets. The cases are omp2's `Border` families under key K4, which rejects a dashed case. The public case stays `single` while the token family stays `light`; there is one user-facing default per surface — the modifier defaults to `.single` and [Box](box.md) defaults to `.rounded`. `.custom(BorderGlyphs)` supplies four corner glyphs plus a horizontal and vertical glyph; each must be a single extended grapheme cluster of display width one, and an empty or wide glyph fails a precondition at construction. With the empty default `lineStyle`, the ring draws in the `border` role. A non-empty `lineStyle` is the ring's complete style, omp2's `bc` and `edge` (key B5); this is how a caller or the focus system passes `focus`.
+`BorderStyle` cases map one-to-one onto the [border sets](../tokens.md#border-sets): `.single` renders the `light` set, and `.rounded`, `.double`, `.heavy`, and `.ascii` render the identically named sets, and `.dashed` and `.heavyDashed` render the `dashed` and `heavy dashed` sets. The cases are omp2's `Border` families under key K4, which has no dashed case, plus the two dashed ones Empty's drop zone needs: light at rest, heavy while something is held over it. The public case stays `single` while the token family stays `light`; there is one user-facing default per surface — the modifier defaults to `.single` and [Box](box.md) defaults to `.rounded`. `.custom(BorderGlyphs)` supplies four corner glyphs plus a horizontal and vertical glyph; each must be a single extended grapheme cluster of display width one, and an empty or wide glyph fails a precondition at construction. With the empty default `lineStyle`, the ring draws in the `border` role. A non-empty `lineStyle` is the ring's complete style, omp2's `bc` and `edge` (key B5); this is how a caller or the focus system passes `focus`.
 
 ## Sizing
 
@@ -144,9 +175,10 @@ Border reduces the child proposal by two cells on each axis, flooring the interi
 
 ## Environment
 
-- Border sets `light`, `rounded`, `heavy`, `double`, and `ascii` come from [tokens.md](../tokens.md#border-sets); the `BorderStyle` case selects the row.
-- `lineStyle` is a complete [`Style`](style-modifiers.md); with the empty default the ring draws in the `border` role ([text roles](../tokens.md#text-roles)), the role omp2's theme `border` maps to (key J1). An app restyles every ring in a subtree by overriding that role ([overrides](../tokens.md#overrides)).
-- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier; the primitive itself has no focus state.
+- Border sets `light`, `rounded`, `heavy`, `double`, `dashed`, `heavy dashed`, and `ascii` come from [tokens.md](../tokens.md#border-sets); the `BorderStyle` case selects the row.
+- The ring reads the [charset](../tokens.md#charset): under `.ascii` every case but `.custom` draws its ASCII form, `.ascii` itself in every charset, and `.custom` its own glyphs in both.
+- `lineStyle` is a complete [`Style`](style-modifiers.md); with the empty default the ring draws in the `border` role ([text roles](../tokens.md#text-roles)), the role omp2's theme `border` maps to (key J1). An empty `Style()` is that default, so it cannot opt a ring out of the role. An app restyles every ring in a subtree by overriding that role ([overrides](../tokens.md#overrides)).
+- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier, and whether the ring draws as focused (rules 1 and 6); the primitive itself has no focus state. A focused ring draws in the `focus` role whatever `lineStyle` is, in the heavy set when the set is light or rounded, and in the set it has when that is heavy or double; under `.ascii` it keeps the ASCII set and is bold.
 
 ## Focus border
 
@@ -243,7 +275,9 @@ Rules, owner decision, omp2 review, 2026-10:
 - `one by one frame paints only the top left corner` (anatomy: declared minimum; sizing: 1x1)
 - `zero area frame paints nothing` (anatomy: declared minimum; sizing: 1x1 rule)
 - `custom glyph wider than one cell fails a precondition` (public API: `.custom`)
+- `dashed and heavy dashed borders render their token glyphs at the corners too` (anatomy: dashed, heavy dashed)
 - `ascii degradation substitutes the ascii border set` (degradation: ASCII-only)
+- `ascii degradation keeps a dashed ring's gaps` (degradation: ASCII-only; environment: border sets)
 
 ### Focus
 
@@ -263,7 +297,7 @@ Rules, owner decision, omp2 review, 2026-10:
 
 ## Degradation
 
-Per the [degradation ladder](../tokens.md#degradation-ladder), borders keep their geometry at `NO_COLOR` and 16-color; only the ring's style (the `border` role or an explicit `lineStyle`) resolves per tier. ASCII-only swaps in the `ascii` set (`+` corners, `-` horizontal, `|` vertical). Focus in ASCII is bold, since ASCII has no heavier line (focus border rule 6).
+Per the [degradation ladder](../tokens.md#degradation-ladder), borders keep their geometry at `NO_COLOR` and 16-color; only the ring's style (the `border` role or an explicit `lineStyle`) resolves per tier. ASCII-only swaps in the `ascii` set (`+` corners, `-` horizontal, `|` vertical); the dashed styles swap in `+` corners and `-` horizontal with `:` vertical, so a dashed ring still reads as broken beside a solid one. Focus in ASCII is bold, since ASCII has no heavier line (focus border rule 6).
 
 ```wireframe 12x4
 +----------+

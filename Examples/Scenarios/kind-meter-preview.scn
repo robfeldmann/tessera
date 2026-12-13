@@ -1,0 +1,11 @@
+# The `meter` kind's preview state: a label and no level.
+app kinds/meter/preview
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/meter.md preview-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/meter.md preview-40
+check

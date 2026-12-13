@@ -9,6 +9,17 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
+/// Two cards side by side that may shrink, each no narrower than 30 cells.
+@MainActor
+private func shrinkingCards() -> some View {
+  Row(alignment: .start, spacing: .sm) {
+    Card("Deploys") { Text("Three today, all green.") }
+      .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
+    Card("Incidents") { Text("None open.") }
+      .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
+  }
+}
+
 @MainActor
 @Suite
 struct `Layout kinds sizing` {
@@ -21,7 +32,7 @@ struct `Layout kinds sizing` {
     }
     assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 2), as: .lines) {
       """
-      ab    0123|
+      ab    012…|
 
       """
     }
@@ -63,6 +74,17 @@ struct `Layout kinds sizing` {
       Text("bbbbbb").lineLimit(1).shrink(0)
     }
     #expect(drawnText(row, columns: 8, rows: 1) == "a…bbbbbb")
+  }
+
+  @Test
+  func
+    `a child whose basis is a fraction starts from that share of a row that does not wrap`()
+  {
+    let row = Row(spacing: .none) {
+      Text("aaaaaaaaaaaa").lineLimit(1).basis(.fraction(0.5))
+      Text("b")
+    }
+    #expect(drawnText(row, columns: 20, rows: 1) == "aaaaaaaaa…b")
   }
 
   @Test
@@ -219,7 +241,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame clips its view to its greatest size wherever it is placed`() {
     let text = Text("abcdefghijkl").frame(maxWidth: .characters(4))
-    #expect(drawnText(text, columns: 20, rows: 3) == "abcd\n\n")
+    #expect(drawnText(text, columns: 20, rows: 3) == "abcd\nefgh\nijkl")
     let column = Col {
       Text("1")
       Text("2")
@@ -232,7 +254,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a frame's greatest bounds wait for a kind a fallback box draws`() {
-    let card = Card("c") {
+    let card = Overlay("c") {
       Text("1")
       Text("2")
       Text("3")
@@ -240,7 +262,7 @@ struct `Layout kinds sizing` {
     .frame(maxHeight: .lines(2))
     assertInlineSnapshot(of: drawnText(card, columns: 12, rows: 6), as: .lines) {
       """
-      ┌╌ card ·…╌┐
+      ┌╌ overla…╌┐
       ╎1         ╎
       ╎2         ╎
       ╎3         ╎
@@ -253,7 +275,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame's greatest bounds cap a view around a kind a fallback box draws`() {
     let stacked = VStack {
-      Card("c") {
+      Overlay("c") {
         Text("1")
         Text("2")
         Text("3")
@@ -261,7 +283,7 @@ struct `Layout kinds sizing` {
     }
     .frame(maxHeight: .lines(3))
     #expect(drawnRows(stacked, columns: 12, rows: 6) == 3)
-    let padded = Card("c") {
+    let padded = Overlay("c") {
       Text("1")
       Text("2")
       Text("3")
@@ -274,7 +296,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a frame's least bounds lay out on a kind a fallback box draws`() {
     let column = Col {
-      Card("c") {
+      Overlay("c") {
         Text("1")
       }
       .frame(minHeight: .lines(5))
@@ -327,14 +349,16 @@ struct `Layout kinds sizing` {
   }
 
   @Test
-  func `shrinking children are cut to one size, the leftover cell to the first`() {
+  func
+    `shrinking children give up room by their size, rounding to the largest fractions`()
+  {
     let row = Row(spacing: .none) {
       Text("aaaaaa").lineLimit(1)
       Text("bbbbbb").lineLimit(1)
       Text("cc").lineLimit(1)
     }
     #expect(drawnText(row, columns: 10, rows: 1) == "aaa…bbb…cc")
-    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbb…cc")
+    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbbb……")
   }
 
   @Test
@@ -357,5 +381,107 @@ struct `Layout kinds sizing` {
     }
     .justify(.between)
     #expect(drawnText(row, columns: 10, rows: 1) == "a   b    c")
+  }
+
+  @Test
+  func `a column's child whose basis is taller than its content gives rows back`() {
+    let row = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(1))
+        Text("B1\nB2")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 4), as: .lines) {
+      """
+      1  A
+      2
+      3  B1
+      4  B2
+      """
+    }
+  }
+
+  @Test
+  func `a column that fits moves none of its children for their basis`() {
+    let row = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5\n6\n7\n8")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.5))
+        Text("B1\nB2")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 8), as: .lines) {
+      """
+      1  A
+      2
+      3
+      4
+      5  B1
+      6  B2
+      7
+      8
+      """
+    }
+  }
+
+  @Test
+  func
+    `a column's child whose basis is shorter than its content keeps its content's rows`()
+  {
+    let short = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.6))
+        Text("B").basis(.fraction(0.6))
+        Text("C")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(short, columns: 20, rows: 5), as: .lines) {
+      """
+      1  A
+      2
+      3  B
+      4
+      5  C
+      """
+    }
+    let roomy = Row(alignment: .stretch, spacing: .sm) {
+      Text("1\n2\n3\n4\n5")
+      Col(spacing: .none) {
+        Text("A").basis(.fraction(0.1))
+        Text("B")
+      }
+    }
+    assertInlineSnapshot(of: drawnText(roomy, columns: 20, rows: 5), as: .lines) {
+      """
+      1  A
+      2  B
+      3
+      4
+      5
+      """
+    }
+  }
+
+  @Test
+  func `a row's fractional basis starts no lower than the child's least width`() {
+    let row = Row(spacing: .none) {
+      Text("a").basis(.fraction(0.2)).frame(minWidth: .characters(30))
+      Text("b").basis(.fraction(0.2)).frame(minWidth: .characters(30))
+      Text("c")
+    }
+    // 0.2 of 80 is 16 cells, below the least width of 30, so each child takes 30.
+    #expect(
+      drawnText(row, columns: 80, rows: 1)
+        == "a\(String(repeating: " ", count: 29))b\(String(repeating: " ", count: 29))c")
+  }
+
+  @Test
+  func `cards that shrink past their least width break no invariant`() async throws {
+    for columns in [20, 40] {
+      let found = try await violations(of: shrinkingCards, columns: columns, rows: 10)
+      #expect(errors(in: found).isEmpty, "\(columns) columns: \(found)")
+    }
   }
 }

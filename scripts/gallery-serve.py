@@ -8,8 +8,8 @@
 Pages are built on every request from `docs/design/kinds/*.md`, `docs/design/primitives/*.md`
 and `docs/design/widgets/*.md`
 (each `wireframe` fence is one entry; a styled grid that follows it colours it) and show
-empty "Current" and "Previous" slots until `.build/tessera/` holds renders of the real
-widgets. Choose a colour theme with `?theme=` (see DevTools/gallery/themes.json). A banner
+"Current" and "Previous" slots that `mise run dev:gallery` fills in `.build/tessera/` from the
+kind goldens (the working tree, and the merge base with main). Choose a colour theme with `?theme=` (see DevTools/gallery/themes.json). A banner
 offers a reload when those files change on disk.
 
     python3 scripts/gallery-serve.py [--port 8790] [--host HOST] [--font-dir DIR]

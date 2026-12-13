@@ -5,24 +5,24 @@ app flex
 size mobile
 
 expect node type=Flex nth=0 frame 0,3,40x1
-expect node type=_LayoutValueModifier nth=1 frame 5,3,80x1
-expect node type=_LayoutValueModifier nth=2 frame 36,3,80x1
+expect node type=_LayoutValueModifier nth=1 frame 5,3,30x1
+expect node type=_LayoutValueModifier nth=2 frame 36,3,4x1
 expect node type=Flex nth=1 frame 0,5,39x1
-expect node type=_LayoutValueModifier nth=4 frame 10,5,80x1
-expect node type=_LayoutValueModifier nth=6 frame 14,7,80x1
+expect node type=_LayoutValueModifier nth=4 frame 10,5,29x1
+expect node type=_LayoutValueModifier nth=6 frame 14,7,26x1
 expect node type=_LayoutValueModifier nth=8 frame 21,9,1x1
 expect node type=_LayoutValueModifier nth=10 frame 39,11,1x1
-expect node type=_LayoutValueModifier nth=12 frame 0,14,1x12
-expect node type=_LayoutValueModifier nth=13 frame 0,18,1x12
+expect node type=_LayoutValueModifier nth=12 frame 0,14,1x3
+expect node type=_LayoutValueModifier nth=13 frame 0,18,1x1
 check no-dirty-after-pass siblings-disjoint requirements-aggregate
 shot mobile
 
 # Without spacing, row 1 gives its fill 32 cells and the vertical fill 5 rows.
 type "ss"
 expect text 20 "spacing 0"
-expect node type=_LayoutValueModifier nth=1 frame 4,3,80x1
-expect node type=_LayoutValueModifier nth=2 frame 36,3,80x1
-expect node type=_LayoutValueModifier nth=13 frame 0,18,1x12
+expect node type=_LayoutValueModifier nth=1 frame 4,3,32x1
+expect node type=_LayoutValueModifier nth=2 frame 36,3,4x1
+expect node type=_LayoutValueModifier nth=13 frame 0,18,1x1
 shot spacing-0
 
 # The second page at 40 columns: three equal fills split the 35 cells left after their own

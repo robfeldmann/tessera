@@ -1,0 +1,4 @@
+Deployments: api-gateway, billing,
+search
+────────────────────────────────────────
+ ⎇ main  src/server.lua  ready      ⚠ 2

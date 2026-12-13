@@ -91,7 +91,7 @@ extension HarnessCLI {
 
   static let commands: [any HarnessCommand.Type] = [
     AppsCommand.self, LaunchCommand.self, RunCommand.self, ShotCommand.self,
-    TreeCommand.self, CheckCommand.self, ReplayCommand.self,
+    TreeCommand.self, CheckCommand.self, ReplayCommand.self, ConformCommand.self,
   ]
 
   /// The words that name a command: the commands, then ArgumentParser's `help`.

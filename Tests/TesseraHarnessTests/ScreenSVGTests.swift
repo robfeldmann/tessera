@@ -1,0 +1,119 @@
+import TesseraTerminalANSI
+import TesseraTerminalCore
+import TesseraTerminalSnapshotSupport
+import Testing
+
+@testable import TesseraHarness
+
+struct ScreenSVGTests {
+  private func cell(
+    _ character: Character, foreground: RenderedColor = .default,
+    background: RenderedColor = .default, bold: Bool = false, reverse: Bool = false,
+    strikethrough: Bool = false, underline: UnderlineStyle = .none
+  ) -> RenderedCell {
+    RenderedCell(
+      character: character, foreground: foreground, background: background, bold: bold,
+      dim: false, italic: false, reverse: reverse, strikethrough: strikethrough,
+      underlineStyle: underline)
+  }
+
+  private func svg(_ rows: [[RenderedCell]]) -> String {
+    ScreenSVG.text(
+      of: ScreenGrid(
+        ScreenSnapshot(cells: rows, cursor: TerminalPosition(column: 0, row: 0))),
+      theme: .dark)
+  }
+
+  private func texts(_ svg: String) -> [String] {
+    svg.split(separator: "\n").map(String.init).filter { $0.hasPrefix("<text") }
+  }
+
+  @Test
+  func `text that is markup is escaped`() {
+    let picture = svg([[cell("<"), cell("&"), cell(">")]])
+
+    #expect(texts(picture).count == 1)
+    #expect(texts(picture)[0].hasSuffix(">&lt;&amp;&gt;</text>"))
+    #expect(!picture.contains("<&>"))
+  }
+
+  @Test
+  func `reverse swaps the colours and a background makes a rect`() {
+    let plain = svg([[cell("a", foreground: .rgb(1, 2, 3), background: .rgb(9, 8, 7))]])
+    let reversed = svg([
+      [cell("a", foreground: .rgb(1, 2, 3), background: .rgb(9, 8, 7), reverse: true)]
+    ])
+
+    #expect(
+      plain.contains(
+        "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#090807\"/>"))
+    #expect(texts(plain)[0].contains("fill=\"#010203\""))
+    #expect(
+      reversed.contains(
+        "<rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#010203\"/>"))
+    #expect(texts(reversed)[0].contains("fill=\"#090807\""))
+  }
+
+  @Test
+  func `bold underline and strikethrough are drawn and a plain cell is not`() {
+    let styled = svg([
+      [
+        cell("a", bold: true), cell("b", strikethrough: true),
+        cell("c", underline: .single),
+      ],
+      [cell("d")],
+    ])
+    let lines = texts(styled)
+
+    #expect(lines.count == 4)
+    #expect(lines[0].contains("font-weight=\"bold\""))
+    #expect(lines[1].contains("text-decoration=\"line-through\""))
+    #expect(lines[2].contains("text-decoration=\"underline\""))
+    #expect(!lines[3].contains("font-weight") && !lines[3].contains("text-decoration"))
+  }
+
+  @Test
+  func `a glyph the font could misplace is given its own column`() {
+    let picture = svg([
+      [cell("a"), cell("─"), cell("─"), cell("b"), cell("東"), .blank, cell("c")]
+    ])
+    let lines = texts(picture)
+
+    #expect(lines.count == 3)
+    #expect(lines[0].contains("x=\"0 10 20 30\""))
+    #expect(lines[0].hasSuffix(">a──b</text>"))
+    #expect(lines[1].contains("x=\"40\"") && lines[1].contains("textLength=\"20\""))
+    #expect(lines[1].hasSuffix(">東</text>"))
+    #expect(lines[2].contains("x=\"60\"") && lines[2].hasSuffix(">c</text>"))
+  }
+
+  @Test
+  func `a combining grapheme and an astral glyph are runs of their own`() {
+    let picture = svg([
+      [cell("a"), cell("e\u{301}"), cell("b"), cell("😀"), .blank, cell("c")]
+    ])
+    let lines = texts(picture)
+
+    #expect(lines.count == 5)
+    #expect(lines[1].contains("x=\"10\"") && lines[1].hasSuffix(">e\u{301}</text>"))
+    #expect(lines[3].contains("x=\"30\"") && lines[3].contains("textLength=\"20\""))
+    #expect(lines[4].contains("x=\"50\""))
+  }
+
+  @Test
+  func `scenario paths that differ never share a file`() {
+    func file(_ scenario: String) -> String {
+      SVGFiles.path(forShot: "s", ofScenario: scenario, in: "out")
+    }
+
+    #expect(file("a/x.scn") == "out/a/x/s.svg")
+    #expect(file("../a/x.scn") == "out/%2E%2E/a/x/s.svg")
+    #expect(file("../a/x.scn") != file("__up__/a/x.scn"))
+    #expect(file("/abs/x.scn") != file("abs/x.scn"))
+    #expect(file("C:x.scn") != file("C_x.scn"))
+    #expect(file("a\\x.scn") != file("a/x.scn"))
+    #expect(file("%2E%2E/x.scn") != file("../x.scn"))
+    #expect(file("./a//x.scn") == file("a/x.scn"))
+    #expect(!file("../../x.scn").contains("/../"))
+  }
+}

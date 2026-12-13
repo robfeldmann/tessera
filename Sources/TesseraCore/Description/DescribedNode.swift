@@ -278,13 +278,13 @@ enum DescriptionWalk {
       }
       layout = given == DescribedLayout() ? nil : given
     }
-    // A layout reads a value only through a chain of single children, so several children
-    // share none of it.
-    let single = node.children.count == 1
+    // A layout reads a value through a chain of single children, and through a list to each
+    // of its elements, so several children of anything else share none of it.
+    let passes = node.children.count == 1 || node.view is any _ViewList
     let content = node.children.flatMap {
       nodes(
         in: $0, key: descending(key, into: $0, of: node),
-        layout: single ? layout : nil, claimed: claimed && single, hidden: hidden,
+        layout: passes ? layout : nil, claimed: claimed && passes, hidden: hidden,
         reach: reach)
     }
     if case .passThroughKeepingCells = treatment, content.allSatisfy(\.isCells) {
@@ -339,11 +339,75 @@ enum DescriptionWalk {
     return cause(along: path.dropLast()) ?? .cells
   }
 
-  /// Whether `node` is a hidden view: one whose walk treatment is
-  /// ``_DescriptionWalkTreatment/passThroughHidden``.
+  /// Whether `node` hides what it holds, as the layout decides it.
+  ///
+  /// A hidden view is one whose walk treatment is
+  /// ``_DescriptionWalkTreatment/passThroughHidden``. A layout that looks through a
+  /// modifier around a view list applies the modifier to each element, fitted to it (see
+  /// ``_SubviewFittedModifier``), so such a modifier hides nothing of its own, and each
+  /// element of the list is hidden when the modifier fitted to it is.
   private static func hides(_ node: RuntimeNode) -> Bool {
-    (node.view as? any _DescriptionWalkable)?._descriptionWalkTreatment
-      == .passThroughHidden
+    if isHiding(node.view), !isLookedThrough(node) {
+      return true
+    }
+    guard let parent = node.parent, parent.view is any _ViewList else {
+      return false
+    }
+    return _SubviewChainLink.fittedViews(of: chain(above: parent), over: node.view)
+      .contains(where: isHiding)
+  }
+
+  private static func isHiding(_ view: any View) -> Bool {
+    (view as? any _DescriptionWalkable)?._descriptionWalkTreatment == .passThroughHidden
+  }
+
+  /// Whether a layout looks through `node` to the subviews its content gives, as it does
+  /// when `node` is a wrapper that applies to each of them and a layout holds it through
+  /// view lists and other such wrappers alone.
+  private static func isLookedThrough(_ node: RuntimeNode) -> Bool {
+    guard appliesToEachSubview(node) else {
+      return false
+    }
+    var ancestor = node.parent
+    while let current = ancestor {
+      if current.view is any _LayoutView {
+        return true
+      }
+      guard current.view is any _ViewList || appliesToEachSubview(current) else {
+        return false
+      }
+      ancestor = current.parent
+    }
+    return false
+  }
+
+  /// The wrappers a layout looks through on its way to the elements of `list`, outermost
+  /// first.
+  private static func chain(above list: RuntimeNode) -> [_SubviewChainLink] {
+    var links: [_SubviewChainLink] = []
+    var isListedBelow = true
+    var ancestor = list.parent
+    while let current = ancestor {
+      if current.view is any _ViewList {
+        isListedBelow = true
+      } else if isLookedThrough(current) {
+        links.append(_SubviewChainLink(node: current, isListedBelow: isListedBelow))
+        isListedBelow = false
+      } else {
+        break
+      }
+      ancestor = current.parent
+    }
+    return links.reversed()
+  }
+
+  private static func appliesToEachSubview(_ node: RuntimeNode) -> Bool {
+    node.isSubviewWrapper
+      && node.appliesToEachSubview(given: subviewSpread(of: node.children[0]))
+  }
+
+  private static func subviewSpread(of node: RuntimeNode) -> _SubviewSpread {
+    node.subviewSpread(of: subviewSpread)
   }
 
   /// The first thing on the way down `ancestors`, from the root, that keeps the walk from

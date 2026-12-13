@@ -235,6 +235,52 @@ struct ReplayTests {
   }
 
   @Test
+  func `a step that took queued events replays them in one step`() async throws {
+    // A live session takes the events queued behind each one into the same step; replaying
+    // them one step each would draw frames the recording never drew.
+    var records: [TraceRecord] = []
+    try await registry.withHeadlessHost(
+      "growing", at: .custom(TerminalSize(columns: 40, rows: 12))
+    ) { host in
+      try await host.send(key("+"), queued: [key("+"), key("-"), key("+")])
+      records = host.records
+    }
+
+    let report = await replay(records, app: "growing")
+
+    expectNoDifference(report.failures, [])
+    expectNoDifference(report.trace.map(\.seq), [0, 1])
+    expectNoDifference(report.trace.last?.queued, records.last?.queued)
+    expectNoDifference(report.observations.first?.lines, ["a", "b", "c"])
+  }
+
+  @Test
+  func `a replay that finishes partway through a step's queued events says so`()
+    async throws
+  {
+    let counter = registryWith("counter") { CounterApp() }
+    var records: [TraceRecord] = []
+    try await counter.withHeadlessHost(
+      "counter", at: .custom(TerminalSize(columns: 40, rows: 12))
+    ) { host in
+      try await host.send(key("+"), queued: [key("x"), key("+")])
+      records = host.records
+    }
+    // The recording kept going past the event that finishes the replayed app.
+    records[1].queued?[0] = TraceEvent(key("q"))
+
+    let report = await replay(records, app: "counter", in: counter)
+
+    expectNoDifference(
+      report.failures.map(\.message),
+      [
+        "the queued events the step delivered differ from the recording"
+      ])
+    expectNoDifference(report.failures.first?.expected, "key q, key +")
+    expectNoDifference(report.failures.first?.actual, "key q")
+  }
+
+  @Test
   func `an app that finishes before the trace does is a failure that says so`()
     async throws
   {

@@ -90,7 +90,7 @@ func `any view preserves state for its dynamic type and replaces it on type chan
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root AnyView [proposal=(8,1), measured=(1x1), frame=(0,0,8x1), clip=(0,0,8x1), needsLayout, needsRender]
-      index(0) RuntimeReviewLeaf [proposal=(8,nil), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
+      index(0) RuntimeReviewLeaf [proposal=(8,1), measured=(1x1), frame=(0,0,1x1), clip=(0,0,1x1), needsLayout, needsRender]
     statistics: created=0 destroyed=0 updated=2 bodies=0 equatableSkips=0 leaves=1 measurements=0 placements=0 renders=0 reasons=["layoutViewChanged", "renderViewChanged", "updateRequested"]
     requirements: requested=[] effective=unavailable
     """
@@ -129,8 +129,8 @@ func `equatable environment overrides reuse unchanged storage and invalidate cha
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root _EnvironmentModifier [proposal=(8,1), measured=(6x1), frame=(0,0,8x1), clip=(0,0,8x1)]
-      index(0) RuntimeReviewEquatableView [proposal=(8,nil), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), environmentOverrides=1]
-        body Text [proposal=(8,nil), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), environmentOverrides=1]
+      index(0) RuntimeReviewEquatableView [proposal=(8,1), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), environmentOverrides=1]
+        body Text [proposal=(8,1), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), environmentOverrides=1]
     statistics: created=0 destroyed=0 updated=1 bodies=0 equatableSkips=1 leaves=0 measurements=0 placements=0 renders=0 reasons=["updateRequested"]
     requirements: requested=[] effective=unavailable
     """
@@ -141,8 +141,8 @@ func `equatable environment overrides reuse unchanged storage and invalidate cha
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root _EnvironmentModifier [proposal=(8,1), measured=(6x1), frame=(0,0,8x1), clip=(0,0,8x1), needsLayout, needsRender]
-      index(0) RuntimeReviewEquatableView [proposal=(8,nil), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), needsLayout, needsRender, environmentOverrides=1]
-        body Text [proposal=(8,nil), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), needsLayout, needsRender, environmentOverrides=1]
+      index(0) RuntimeReviewEquatableView [proposal=(8,1), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), needsLayout, needsRender, environmentOverrides=1]
+        body Text [proposal=(8,1), measured=(6x1), frame=(0,0,6x1), clip=(0,0,6x1), needsLayout, needsRender, environmentOverrides=1]
     statistics: created=0 destroyed=0 updated=3 bodies=1 equatableSkips=0 leaves=1 measurements=0 placements=0 renders=0 reasons=["layoutEnvironmentChanged", "renderEnvironmentChanged", "updateRequested"]
     requirements: requested=[] effective=unavailable
     """

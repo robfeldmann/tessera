@@ -1,0 +1,14 @@
+── chars ──
+Deployments: api-gateway, billing, search
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⎇ main  src/server.lua  ready                                                                         ⚠ 2  menu  12:00
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..BBBBBBBBBBBBBB..CCCCC.........................................................................D....BBBB..BBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(10)
+D  fg=#ff8080

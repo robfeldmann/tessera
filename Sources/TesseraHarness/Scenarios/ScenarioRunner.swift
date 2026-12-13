@@ -21,6 +21,16 @@ import Foundation
 /// directory named like the scenario file, and a golden that differs or is missing fails the
 /// statement unless the runner records.
 public struct ScenarioRunner {
+  /// The pictures a run hands over, in order.
+  @MainActor
+  private final class PictureBox {
+    private(set) var all: [ShotPicture] = []
+
+    func add(_ picture: ShotPicture) {
+      all.append(picture)
+    }
+  }
+
   private let registry: ApplicationRegistry
   private let record: Bool
 
@@ -32,6 +42,9 @@ public struct ScenarioRunner {
 
   /// The directory `run --trace` writes each scenario's trace into, or `nil` to write none.
   package var traceDirectory: String?
+
+  /// The directory `run --svg` writes each `shot`'s picture into, or `nil` to write none.
+  package var svgDirectory: String?
 
   /// Creates a runner over `registry`.
   ///
@@ -147,14 +160,20 @@ public struct ScenarioRunner {
 
     var reports: [ScenarioReport] = []
     var seconds: [Double] = []
+    let pictures = PictureBox()
     let clock = ContinuousClock()
     for run in 0..<max(1, repetitions) {
       // Only the first run records. Later runs compare against what it wrote, so a scenario
       // whose output varies fails on the run that differs.
       let goldens = GoldenStore(scenarioPath: path, record: record && run == 0)
       let started = clock.now
+      var sink: (@MainActor (ShotPicture) -> Void)?
+      if svgDirectory != nil, run == 0 {
+        sink = { picture in pictures.add(picture) }
+      }
       let report = await ScenarioPlayer.run(
-        scenario, name: path, registry: registry, goldens: goldens)
+        scenario, name: path, registry: registry, goldens: goldens,
+        onPicture: sink)
       seconds.append(Self.seconds(started.duration(to: clock.now)))
       reports.append(report)
     }
@@ -167,6 +186,18 @@ public struct ScenarioRunner {
           line: 0, statement: "", verb: "harness",
           message:
             "cannot write the trace of `\(path)` into `\(traceDirectory)`: \(error)")
+      }
+    }
+    if let svgDirectory {
+      do {
+        try SVGFiles.write(pictures.all, forScenario: path, into: svgDirectory)
+      } catch {
+        traceFailure =
+          traceFailure
+          ?? ScenarioFailure(
+            line: 0, statement: "", verb: "harness",
+            message:
+              "cannot write the pictures of `\(path)` into `\(svgDirectory)`: \(error)")
       }
     }
     return combined(reports, seconds: seconds, traceFailure: traceFailure)

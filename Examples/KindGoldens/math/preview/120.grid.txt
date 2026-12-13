@@ -1,7 +1,5 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌┐
-╎The identity:╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+The identity:
 ┌╌ math ╌┐
 └╌╌╌╌╌╌╌╌┘
 ┌╌ math ╌┐

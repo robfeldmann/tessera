@@ -1,0 +1,13 @@
+# The `text` kind's tokens state without colour draws as the monochrome grids of
+# docs/design/kinds/text.md at 80 and at 40 columns: attributes only, with `mark` reversed and
+# the keycaps unfilled but still padded.
+app kinds/text/tokens
+size 80x7
+term colors=none glyphs=nerdfont
+
+expect wireframe docs/design/kinds/text.md tokens-80
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/text.md tokens-40
+check

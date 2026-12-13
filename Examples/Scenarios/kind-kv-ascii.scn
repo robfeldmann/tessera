@@ -1,0 +1,7 @@
+# The `kv` kind in ASCII at 40 columns, cell for cell with its page's ASCII fence.
+app kinds/kv/default
+size 40x5
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/kv.md default-ascii-40
+check

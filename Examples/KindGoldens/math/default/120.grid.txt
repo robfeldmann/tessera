@@ -1,7 +1,5 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌┐
-╎Some formulas:╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Some formulas:
 ┌╌ math ╌┐
 └╌╌╌╌╌╌╌╌┘
 ┌╌ math ╌┐

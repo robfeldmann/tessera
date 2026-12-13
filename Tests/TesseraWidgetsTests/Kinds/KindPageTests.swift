@@ -2,9 +2,9 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The kinds that draw the fallback box: every kind but the two that draw, `row` and `col`.
-/// A kind that gains a drawing of its own lowers it, and the page counts with it.
-private let fallbackKindCount = 74
+/// The kinds that still draw the fallback box. A kind that gains a drawing of its own lowers
+/// it, and the page counts with it.
+private let fallbackKindCount = 57
 
 @Suite
 struct `Kind pages` {

@@ -1,0 +1,44 @@
+── chars ──
++- Pending -------------- [*] Pending -+
+| queued                               |
++--------------------------------------+
+
++- Running ---------------- | Running -+
+| building now                         |
++--------------------------------------+
+
++- Done ------------------- [ok] Done -+
+| finished                             |
++--------------------------------------+
+
++- Failed --------------- [!!] Failed -+
+| exit 2                               |
++--------------------------------------+
+
++- Canceled ------------ [#] Canceled -+
+| stopped by the user                  |
++--------------------------------------+
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAA.............AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAA.BBBBBBBBB.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAA...........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.AAAAAAAAAAAAAAA.............AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBB.AAAAAAAAAAAA.AAAAAAAAAAAA.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

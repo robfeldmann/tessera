@@ -15,6 +15,11 @@ enum ScenarioPlayer {
     var observations: [ScenarioObservation] = []
     var recorded: [GoldenChange] = []
     var trace: [TraceRecord] = []
+    let onPicture: (@MainActor (ShotPicture) -> Void)?
+
+    init(onPicture: (@MainActor (ShotPicture) -> Void)?) {
+      self.onPicture = onPicture
+    }
   }
 
   /// What a one-off command reads from an application: its screen, its node tree, and the
@@ -24,17 +29,20 @@ enum ScenarioPlayer {
     var rows: [String]
     var tree: [String]
     var projection: Projection
+    var svg: String
   }
 
   /// Plays `scenario` and reports it under `name`.
   ///
   /// With a `goldens` store, each `shot` is checked against its golden files or recorded;
-  /// without one, a `shot` only observes.
+  /// without one, a `shot` only observes. With `onPicture`, each `shot` also hands over its
+  /// screen drawn as SVG.
   static func run(
     _ scenario: Scenario,
     name: String,
     registry: ApplicationRegistry,
-    goldens: GoldenStore? = nil
+    goldens: GoldenStore? = nil,
+    onPicture: (@MainActor (ShotPicture) -> Void)? = nil
   ) async -> ScenarioReport {
     func setupFailure(
       _ line: SourceLine, verb: String, message: String
@@ -55,7 +63,7 @@ enum ScenarioPlayer {
       return setupFailure(scenario.appLine, verb: "harness", message: error.description)
     }
 
-    let outcome = Outcome()
+    let outcome = Outcome(onPicture: onPicture)
     do {
       try await entry.headless(scenario.viewport, scenario.terminal) { host in
         await play(scenario, on: host, goldens: goldens, into: outcome)
@@ -91,7 +99,8 @@ enum ScenarioPlayer {
         size: host.size,
         rows: host.screenRows.dropTrailingEmptyRows(),
         tree: treeLines(projection.nodes),
-        projection: projection)
+        projection: projection,
+        svg: ScreenSVG.text(of: host.screen, theme: .dark))
     }
     guard let picture = box.picture else {
       throw HostError(verb: "harness", message: "the application never started")
@@ -231,6 +240,10 @@ enum ScenarioPlayer {
           ScenarioObservation(
             line: line.number, verb: "shot", name: shotName,
             lines: screenForReport(screen.textRows)))
+        outcome.onPicture?(
+          ShotPicture(
+            name: shotName,
+            svg: ScreenSVG.text(of: screen, theme: scenario.terminal.theme ?? .dark)))
         guard let goldens else {
           continue
         }
@@ -302,6 +315,39 @@ enum ScenarioPlayer {
           outcome.failures.append(
             failure(
               difference.message, expected: frame.description, actual: difference.actual))
+        }
+
+      case .expectCell(let row, let column, let words):
+        let screen = host.screen
+        guard screen.rows.indices.contains(row), screen.rows[row].indices.contains(column)
+        else {
+          outcome.failures.append(
+            failure(
+              "cell \(row),\(column) is outside the \(screen.rows.count)-row screen",
+              expected: words.joined(separator: " "), actual: "(no cell)"))
+          continue
+        }
+        var cell = screen.rows[row][column]
+        // A continuation cell shows the style of the wide grapheme it belongs to.
+        if cell.isContinuation, column > 0 {
+          cell = screen.rows[row][column - 1]
+        }
+        let style = ScreenGrid.style(of: cell.cell, palette: screen.palette)
+        if let problem = CellStyleSpec.difference(words: words, style: style) {
+          outcome.failures.append(
+            failure(
+              "cell \(row),\(column) (`\(cell.cell.character)`): \(problem)",
+              expected: words.joined(separator: " "),
+              actual: style.isEmpty ? "default" : style))
+        }
+
+      case .expectWireframe(let path, let reference, let locator):
+        if let problem = wireframeProblem(
+          path: path, reference: reference, locator: locator, host: host)
+        {
+          outcome.failures.append(
+            failure(
+              problem.message, expected: problem.expected, actual: problem.actual))
         }
 
       case .expectCost(let bounds):
@@ -455,6 +501,60 @@ enum ScenarioPlayer {
         matches.map(\.path).joined(separator: ", ")
       )
     }
+  }
+
+  /// Why the screen, or the region of the node `locator` selects, is not the wireframe
+  /// `reference` of the page at `path`, or `nil` when it is that picture cell for cell.
+  private static func wireframeProblem(
+    path: String, reference: String, locator: Locator?, host: any ScenarioHost
+  ) -> (message: String, expected: String?, actual: String?)? {
+    let wireframe: Wireframe
+    do {
+      wireframe = try Wireframe.page(at: path).wireframe(reference)
+    } catch {
+      return ("\(error)", nil, nil)
+    }
+    let name =
+      "wireframe `\(path)` \(reference) (\(wireframe.columns)x\(wireframe.rowCount))"
+    var origin = (column: 0, row: 0)
+    if let locator {
+      let projection = host.projection
+      switch locator.resolve(in: projection) {
+      case .node(let node):
+        let size = "\(node.frame.columns)x\(node.frame.rows)"
+        guard node.frame.columns == wireframe.columns,
+          node.frame.rows == wireframe.rowCount
+        else {
+          return (
+            "`\(locator.description)` is \(size), not the size of \(name)",
+            "\(wireframe.columns)x\(wireframe.rowCount)", size
+          )
+        }
+        origin = (node.frame.column, node.frame.row)
+      case .none:
+        return (
+          "locator `\(locator.description)` matches no node",
+          nil, "(no node; types: \(distinctTypes(projection.nodes))"
+        )
+      case .ambiguous(let matches):
+        return (
+          "locator `\(locator.description)` matches \(matches.count) nodes; add nth=",
+          nil, matches.map(\.path).joined(separator: ", ")
+        )
+      }
+    }
+    guard
+      let difference = wireframe.difference(
+        from: host.screen, column: origin.column, row: origin.row,
+        isWholeScreen: locator == nil)
+    else {
+      return nil
+    }
+    return (
+      "\(locator == nil ? "the screen" : "the region at \(origin.column),\(origin.row)") "
+        + "is not \(name): \(difference.message)",
+      difference.expected, difference.actual
+    )
   }
 
   /// The first bound the step's cost exceeds, with every count so the next bound can be

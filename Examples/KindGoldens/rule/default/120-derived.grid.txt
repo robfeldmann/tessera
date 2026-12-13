@@ -1,0 +1,67 @@
+── chars ──
+today
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────── Yesterday ───────────────────────────────────────────────────────
+
+───────────────────────────────────────────────── Yesterday  12 files ──────────────────────────────────────────────────
+
+──────────────────────────────────────────────── ↺ Save point 3 · 14:02 ────────────────────────────────────────────────
+
+──────────────────────────────────────────── ⚠ History trimmed · 96k → 22k ─────────────────────────────────────────────
+
+────────────────────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────────────────────── ┌╌ button ╌┐
+                                                                                                            └╌╌╌╌╌╌╌╌╌╌┘
+
+◯ Ben joined the session                                                                                           14:01
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ↺ Save point 3                                                                                   14:02  ┌╌ button ╌┐ │
+│                                                                                                         └╌╌╌╌╌╌╌╌╌╌┘ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+├─ ↺ Save point 3 · 14:02
+
+├─ ◯ Joined · 14:05  ┌╌ button ╌┐
+                     └╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCCBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE...BBBBBBBBBBBBBBBBBBBBBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+..BBBBBBBBBBBBBBBBBBBBBB...........................................................................................DDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...BBBBBBBBBBBB...................................................................................DDDDD...............A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAFFFGGGGGGGGGGGGFGFHHHHHF
+
+IIJJJKKKKKKJKJLLLLLJ
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=#8b8b8b bold
+D  fg=#8b8b8b dim
+E  fg=indexed(11)
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#8b8b8b bg=#2d2d2d dim
+I  fg=indexed(10)
+J  fg=indexed(10) bg=#194219
+K  fg=#8b8b8b bg=#194219
+L  fg=#8b8b8b bg=#194219 dim

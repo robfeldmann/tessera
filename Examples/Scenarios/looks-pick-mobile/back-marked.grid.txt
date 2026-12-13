@@ -1,0 +1,67 @@
+── chars ──
+test · A tall sample
+A stand-in with values in one column, or
+each one after its own name.
+────────────────────────────────────────
+A · as drawn
+name     tessera
+kind     library
+width    40 columns
+region   eu-west-1
+────────────────────────────────────────
+B · alternative  picked
+name tessera
+kind library
+width 40 columns
+region eu-west-1
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+Page 1 of 3 · 1 of 2 picked
+a b pick  u clear
+space → next  p ← back  q quit
+── style ──
+AAAAAAABBBBBBBBBBBBB
+
+
+
+BBBBBBBBBBBB
+
+
+
+
+
+CCCCCCCCCCCCCCCBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+BBBAAAAA..BAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

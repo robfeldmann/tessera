@@ -1,0 +1,52 @@
+── chars ──
+# # # # # # # # # # 60%
+# # . . . . . . . .
+# # # # # # # # # # 60%
+# # # # # # # # # #
+# # # # # # # # # #
+. . . . . . . . . .
+. . . . . . . . . .
+# # # # # # # # # # 60%
+# # # # # # # # # #
+# # # # # # # # # #
+# # # # # # # # # #
+# # # # # # # # # #
+# # # # # # # # # #
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+###.. 5 steps
+# # # # # # # # # # 50%
+# # # # # / / / / /
+/ / / / / . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+── style ──
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.B.B.B.B.B.B.B.B
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+B.B.B.B.B.B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+B.B.B.B.B.B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+AAABB.BBBBBBB
+....................BBB
+
+..........B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+B.B.B.B.B.B.B.B.B.B
+── legend ──
+.  default
+A  bold
+B  dim

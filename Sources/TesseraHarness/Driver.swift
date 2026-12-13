@@ -14,10 +14,21 @@ import TesseraTerminalInput
 /// shows. The session is an actor that receives finished frames; the frame itself is drawn
 /// here, in the main actor's isolation, because the graph lives here.
 ///
-/// After every step the driver records one ``TraceRecord``: the event, why the frame was drawn,
-/// which nodes and rows changed, and what the step cost. It hands the record to `onRecord` and
-/// keeps the latest, so a host decides whether to keep every record (a scenario run), write
-/// each to a file (a live session), or drop them.
+/// A step can carry the events that were already queued behind its event. The driver applies
+/// each of them in order, exactly as it applies the first, laying the graph out before each
+/// one that follows a change, and draws one frame for all of them, so a host that falls
+/// behind its input (a held key on a slow link) catches up in one frame instead of drawing
+/// every event it has missed.
+///
+/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, why
+/// the frame was drawn, which nodes and rows changed, and what the step cost. It hands the
+/// record to `onRecord` and keeps the latest, so a host decides whether to keep every record
+/// (a scenario run) or write each to a file (a traced live session). A driver with no
+/// `onRecord` records nothing, so a live session that keeps no trace does not pay for it.
+///
+/// Before every step the driver reads the session's colour depth and colour report, and when
+/// either changed it resolves the style roles again and hands them to the graph, so a view
+/// draws in the roles of the terminal at hand from the step the report arrives in.
 ///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
@@ -32,10 +43,15 @@ final class Driver<App: Application> {
   /// The size the graph was last laid out at.
   private(set) var size: TerminalSize
 
-  /// The record of the latest step, or `nil` before ``start()`` has drawn the first frame.
+  /// The record of the latest step, or `nil` before ``start()`` has drawn the first frame
+  /// and in a driver that has no `onRecord`.
   private(set) var lastRecord: TraceRecord?
 
   private let session: TerminalSession
+  private let environment: EnvironmentValues
+  private let colorFGBG: String?
+  private var colorInputs: TerminalColorInputs
+  private let makeRoles: (TerminalColorInputs) -> StyleRoles
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
   private var nodesBefore: [NodeDiagnostics] = []
@@ -49,20 +65,49 @@ final class Driver<App: Application> {
 
   /// Creates a driver whose graph starts at `size` and draws through `session`.
   ///
-  /// - Parameter onRecord: Called with each step's record, on the main actor, before the step
-  ///   returns.
+  /// - Parameters:
+  ///   - colorInputs: The terminal colours the style roles start from; a host reads them
+  ///     with ``colorInputs(of:colorFGBG:)`` so the first frame draws in them.
+  ///   - colorFGBG: The `COLORFGBG` variable the application started with, which names the
+  ///     colour scheme while the terminal has not reported its background.
+  ///   - onRecord: Called with each step's record, on the main actor, before the step
+  ///     returns.
   init(
     app: App,
     size: TerminalSize,
     session: TerminalSession,
     environment: EnvironmentValues = EnvironmentValues(),
-    onRecord: (@MainActor (TraceRecord) -> Void)? = nil
+    colorInputs: TerminalColorInputs = TerminalColorInputs(),
+    colorFGBG: String? = nil,
+    onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
+    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
     self.app = app
     self.size = size
     self.session = session
+    self.environment = environment
+    self.colorInputs = colorInputs
+    self.colorFGBG = colorFGBG
+    self.makeRoles = makeRoles
     self.onRecord = onRecord
-    graph = ViewGraph(root: { app.body }, size: size, environment: environment)
+    var rolesEnvironment = environment
+    rolesEnvironment.styleRoles = makeRoles(colorInputs)
+    graph = ViewGraph(root: { app.body }, size: size, environment: rolesEnvironment)
+  }
+
+  /// The colours `session` knows now: its colour depth and whatever it has learned of the
+  /// terminal's palette.
+  static func colorInputs(
+    of session: TerminalSession, colorFGBG: String?
+  ) async -> TerminalColorInputs {
+    let report = await session.capabilities.colorReport
+    return TerminalColorInputs(
+      depth: await session.effectiveColorCapability,
+      foreground: report.foreground,
+      background: report.background,
+      slots: report.slots,
+      colorFGBG: colorFGBG
+    )
   }
 
   /// Tells the application its starting size and draws the first frame.
@@ -71,28 +116,59 @@ final class Driver<App: Application> {
   /// later event, because an application has no other way to learn the size it starts at.
   func start() async throws {
     let event = InputEvent.resize(size)
+    await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
-    await record(TraceEvent(event), drew: true)
+    await record(TraceEvent(event), statistics: graph.statistics, drew: true)
   }
 
-  /// Delivers one event, then draws a frame if anything changed.
+  /// Delivers `event` and then each event in `queued`, in order, then draws one frame if
+  /// anything changed.
   ///
-  /// When this returns, the application has applied the event, the graph is updated, and the
-  /// frame is committed to the session.
+  /// Every event takes a whole ``Step``, and before each queued event the graph lays out
+  /// whatever the previous one changed, so the application and its layouts see each event as
+  /// they would alone: a layout that records what it measured has recorded it before the
+  /// next event reads it. Only the render and the frame are shared. Once the application
+  /// reports ``isFinished``, the rest of `queued` is not delivered. When this returns, the
+  /// application has applied the events, the graph is updated, and the frame is committed to
+  /// the session.
+  ///
+  /// The step's record counts the work of every event's update and layout and of the one
+  /// render, and holds the reasons of all of them.
+  ///
+  /// - Returns: How the graph disposed of `event`.
   @discardableResult
-  func step(_ event: InputEvent) async throws -> EventDisposition {
-    if case .resize(let newSize) = event {
-      size = newSize
+  func step(_ event: InputEvent, queued: [InputEvent] = []) async throws
+    -> EventDisposition
+  {
+    await refreshColors()
+    let disposition = apply(event)
+    // The graph resets its statistics at every update, so the batch keeps its own sum.
+    var statistics = GraphStatistics()
+    var delivered = 0
+    for event in queued where !isFinished {
+      graph.layoutIfNeeded()
+      statistics.add(graph.statistics)
+      apply(event)
+      delivered += 1
     }
-    let disposition = Step.run(
-      app, graph: graph, event: event, isolation: MainActor.shared)
     let drew = graph.needsRender
     if drew {
       try await present()
     }
-    await record(TraceEvent(event), drew: drew)
+    statistics.add(graph.statistics)
+    await record(
+      TraceEvent(event), queued: queued.prefix(delivered), statistics: statistics,
+      drew: drew)
     return disposition
+  }
+
+  @discardableResult
+  private func apply(_ event: InputEvent) -> EventDisposition {
+    if case .resize(let newSize) = event {
+      size = newSize
+    }
+    return Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything
@@ -106,13 +182,15 @@ final class Driver<App: Application> {
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
+    await refreshColors()
     let disposition = try Step.deliver(
       event, to: identity, graph: graph, isolation: MainActor.shared)
     let drew = graph.needsRender
     if drew {
       try await present()
     }
-    await record(TraceEvent(event, node: identity), drew: drew)
+    await record(
+      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew)
     return disposition
   }
 
@@ -123,30 +201,48 @@ final class Driver<App: Application> {
     }
   }
 
-  /// Records the step that has just finished: its statistics are the pass's, since the graph
-  /// resets them at every update.
-  private func record(_ event: TraceEvent, drew: Bool) async {
+  /// Resolves the style roles again when the session's colour depth or report changed.
+  private func refreshColors() async {
+    let inputs = await Self.colorInputs(of: session, colorFGBG: colorFGBG)
+    guard inputs != colorInputs else {
+      return
+    }
+    colorInputs = inputs
+    var environment = environment
+    environment.styleRoles = makeRoles(inputs)
+    graph.setEnvironment(environment)
+  }
+
+  /// Records the step that has just finished, whose work is `statistics`.
+  private func record(
+    _ event: TraceEvent, queued: ArraySlice<InputEvent> = [], statistics: GraphStatistics,
+    drew: Bool
+  ) async {
+    guard let onRecord else {
+      return
+    }
     let nodes = graph.diagnostics.nodes
     var rows = rowsBefore
     if drew, let frame = await session.lastDrawn {
       rows = frame.buffer.textRows
     }
     let bytesDrawn = await session.bytesDrawn
-    let record = TraceRecord(
+    var record = TraceRecord(
       seq: steps,
       event: event,
       drew: drew,
-      statistics: graph.statistics,
+      statistics: statistics,
       bytes: bytesDrawn - bytesBefore,
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
       rowsAfter: rows)
+    record.queued = queued.isEmpty ? nil : queued.map(TraceEvent.init)
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn
     steps += 1
     lastRecord = record
-    onRecord?(record)
+    onRecord(record)
   }
 }
 

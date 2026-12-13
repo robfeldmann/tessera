@@ -2,9 +2,7 @@
 ╎end:                                                                                                                  ╎
 ╎┌╌ button ╌┐                                                                                                          ╎
 ╎└╌╌╌╌╌╌╌╌╌╌┘                                                                                                          ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐                                                                                               ╎
-╎╎This can't be undone.╎                                                                                               ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                               ╎
+╎This can't be undone.                                                                                                 ╎
 ╎foot:                                                                                                                 ╎
 ╎                                                                                            ┌╌ button ╌┐  ┌╌ button ╌┐╎
 ╎                                                                                            └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘╎

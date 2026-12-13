@@ -1,0 +1,9 @@
+── chars ──
+████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░ Uploading…
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBB.CCCCCCCCCC
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#707070
+C  fg=#8b8b8b

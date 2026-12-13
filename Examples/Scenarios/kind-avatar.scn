@@ -1,0 +1,12 @@
+# The avatar kind's `sizes` state is the wireframe of docs/design/kinds/avatar.md at 80 and at
+# 40 columns: circles and squares at each size, centred on the middle row.
+app kinds/avatar/sizes
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/avatar.md sizes-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/avatar.md sizes-40
+check

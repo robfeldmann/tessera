@@ -1,17 +1,7 @@
-┌╌ scroll ╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌┐  ╎
-╎╎build: start╎  ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘  ╎
-╎┌╌ text ╌╌╌╌╌╌╌┐╎
-╎╎build: compile╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: link╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: test╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ text ╌╌╌╌┐   ╎
-╎╎build: done╎   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ scroll ╌╌╌╌╌┐
+╎build: start  ╎
+╎build: compile╎
+╎build: link   ╎
+╎build: test   ╎
+╎build: done   ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

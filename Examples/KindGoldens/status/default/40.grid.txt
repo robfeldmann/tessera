@@ -1,21 +1,13 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, se…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ status ╌╌╌┐
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-╎┌╌ seg ╌┐   ╎
-╎└╌╌╌╌╌╌╌┘   ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing,
+search
+────────────────────────────────────────
+ ⎇ main  src/server.lua  ready      ⚠ 2
 ── style ──
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.A.AAAA..AAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

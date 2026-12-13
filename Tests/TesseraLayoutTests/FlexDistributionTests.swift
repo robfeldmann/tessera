@@ -4,11 +4,14 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
+/// A leaf that takes any main-axis length from its minimum up and keeps its cross depth.
 private struct FlexibleLeaf: LeafView, Equatable {
+  let axis: Axis
   let ideal: TerminalSize
   let minimum: TerminalSize
 
   init(minimum: Int = 0, ideal: Int, cross: Int = 1, axis: Axis = .horizontal) {
+    self.axis = axis
     switch axis {
     case .horizontal:
       self.minimum = TerminalSize(columns: minimum, rows: cross)
@@ -24,10 +27,18 @@ private struct FlexibleLeaf: LeafView, Equatable {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(
-      columns: resolved(proposal.width, minimum: minimum.columns, ideal: ideal.columns),
-      rows: resolved(proposal.height, minimum: minimum.rows, ideal: ideal.rows)
-    )
+    switch axis {
+    case .horizontal:
+      TerminalSize(
+        columns: resolved(proposal.width, minimum: minimum.columns, ideal: ideal.columns),
+        rows: ideal.rows
+      )
+    case .vertical:
+      TerminalSize(
+        columns: ideal.columns,
+        rows: resolved(proposal.height, minimum: minimum.rows, ideal: ideal.rows)
+      )
+    }
   }
 
   func render(
@@ -452,8 +463,9 @@ func `wrapped flex gives each child a line at width zero whatever its spacing`()
 
   #expect(textFrames(in: zero).map(\.origin.row) == [0, 1, 2, 3])
   #expect(try flexSize(in: zero) == TerminalSize(columns: 0, rows: 4))
-  #expect(textFrames(in: one).map(\.origin.row) == [0, 1, 2, 3])
-  #expect(try flexSize(in: one) == TerminalSize(columns: 1, rows: 4))
+  // At one column each tag wraps to one grapheme a row.
+  #expect(textFrames(in: one).map(\.origin.row) == [0, 5, 13, 16])
+  #expect(try flexSize(in: one) == TerminalSize(columns: 1, rows: 22))
 }
 
 @Test
@@ -464,7 +476,7 @@ func `wrapped flex sizes the text tags by the table of its page`() throws {
     (16, nil, TerminalSize(columns: 14, rows: 2)),
     (10, nil, TerminalSize(columns: 10, rows: 3)),
     (8, nil, TerminalSize(columns: 8, rows: 4)),
-    (6, nil, TerminalSize(columns: 6, rows: 4)),
+    (6, nil, TerminalSize(columns: 6, rows: 5)),
     (0, nil, TerminalSize(columns: 0, rows: 4)),
     (80, 24, TerminalSize(columns: 25, rows: 1)),
     (16, 1, TerminalSize(columns: 14, rows: 2)),
@@ -490,17 +502,17 @@ func `wrapped flex never splits a child at a wide grapheme`() throws {
   }
   let narrow = proposed(3) { cities() }
 
-  // Each name is four display cells; under three columns each stays whole on its own
-  // line, its allocation clipping the last cell.
+  // Each name is four display cells; at eight columns each stays whole on its own line,
+  // and under three each wraps between its graphemes to two rows of two cells.
   #expect(
     sizes == [
       TerminalSize(columns: 9, rows: 2),
       TerminalSize(columns: 4, rows: 3),
-      TerminalSize(columns: 3, rows: 3),
+      TerminalSize(columns: 3, rows: 6),
     ])
   #expect(
     textFrames(in: narrow).map(\.size)
-      == Array(repeating: .init(columns: 4, rows: 1), count: 3))
+      == Array(repeating: .init(columns: 2, rows: 2), count: 3))
 }
 
 @Test
@@ -814,10 +826,11 @@ func `flex handles empty single and vertical content without outer spacing`() th
 
   #expect(flexibleFrames(in: empty).isEmpty)
   #expect(flexibleFrames(in: single) == [Rect(column: 0, row: 0, columns: 2, rows: 1)])
+  // Each child keeps the cross width it measured, as children of a line do.
   #expect(
     flexibleFrames(in: vertical) == [
-      Rect(column: 0, row: 0, columns: 4, rows: 2),
-      Rect(column: 0, row: 3, columns: 4, rows: 4),
+      Rect(column: 0, row: 0, columns: 2, rows: 2),
+      Rect(column: 0, row: 3, columns: 3, rows: 4),
     ])
 }
 
@@ -917,9 +930,9 @@ func `flex reuses per pass measurements for repeated proposals`() {
   #expect(
     Set(recorder.proposals)
       == Set([
-        ProposedSize(width: nil, height: nil),
-        ProposedSize(width: 0, height: nil),
-        ProposedSize(width: 4, height: nil),
+        ProposedSize(width: nil, height: 1),
+        ProposedSize(width: 0, height: 1),
+        ProposedSize(width: 4, height: 1),
       ]))
   #expect(recorder.proposals.count == 3)
 }

@@ -1,0 +1,31 @@
+# At 80 columns every first candidate fits: the header's three facts take one row, 16 + 2 +
+# 13 + 2 + 16 = 49 cells, the progress line its longest wording, and the transfer row both
+# long wordings, 11 + 1 + 35 = 47 cells. The unchosen column of facts gets a zero frame at the header's origin.
+app view-that-fits
+size desktop
+
+expect text 2 "Region Frankfurt  Release 2.4.1  Deploying 3 of 5"
+expect node type=ViewThatFits nth=0 frame 0,2,49x1
+expect node type=HStack nth=0 frame 0,2,49x1
+expect node type=VStack nth=1 frame 0,2,0x0
+expect text 4 "Deploying to Frankfurt: 3 of 5 services up"
+expect text 6 "Downloading model weights for the release build"
+check no-dirty-after-pass siblings-disjoint requirements-aggregate
+shot desktop
+
+# Resizing to 40 columns swaps the header to its column of facts, three rows high, and the
+# row of facts gets the zero frame; the progress line drops to its second wording.
+resize 40x12
+expect text 2 "Region Frankfurt"
+expect text 3 "Release 2.4.1"
+expect text 4 "Deploying 3 of 5"
+expect node type=ViewThatFits nth=0 frame 0,2,16x3
+expect node type=HStack nth=0 frame 0,2,0x0
+expect text 6 "Deploying: 3 of 5 up"
+check no-dirty-after-pass siblings-disjoint requirements-aggregate
+shot narrow
+
+# Back at 80 columns the header is one row again.
+resize 80x24
+expect text 2 "Region Frankfurt  Release 2.4.1  Deploying 3 of 5"
+check no-dirty-after-pass siblings-disjoint requirements-aggregate

@@ -1,0 +1,30 @@
+── chars ──
+test · A tall sample
+────────────────────────────────────────
+B · alternative
+name tessera
+kind library
+width 40 columns
+region eu-west-1
+j k scroll  ↑ more
+────────────────────────────────────────
+Page 1 of 3 · 0 of 2 picked
+a b pick  u clear
+space → next  p ← back  q quit
+── style ──
+AAAAAAABBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBB
+
+
+
+
+BBBAAAAAAA..BAAAAA
+
+
+BBBAAAAA..BAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

@@ -15,11 +15,13 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | `mise run dev:apps` | `tessera apps` | List the registered demos: name, minimum size, viewports. |
 | `mise run dev:launch NAME` | `tessera launch NAME` | Run one demo in this terminal until it quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
 | `mise run dev:launch`, `dev:shot`, `dev:tree`, `dev:check`, or `dev:replay` | `tessera help COMMAND`, then `tessera apps` | With no name (or, for `dev:replay`, no file), print the command's help and the demos. At a terminal that is the answer and the task exits 0; in a pipe or a script nothing ran and it exits 2, as `tessera` does. `dev:run` with no path prints its help the same way. |
-| `mise run dev:run PATH...` | `tessera run PATH...` | Run scenario files or directories of them, with `--record`, `--repeat N`, `--timing`, and `--trace DIR`. |
+| `mise run dev:run PATH...` | `tessera run PATH...` | Run scenario files or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
 | `mise run dev:shot NAME [SIZE]` | `tessera shot NAME [SIZE]` | Print one demo's screen as text. |
 | `mise run dev:tree NAME [SIZE]` | `tessera tree NAME [SIZE]` | Print one demo's node tree. |
 | `mise run dev:check NAME [SIZE]` | `tessera check NAME [SIZE]` | Run every invariant rule over one demo at a size, with no input. |
 | `mise run dev:replay FILE --app NAME` | `tessera replay FILE --app NAME` | Run a recorded trace again against a demo and report what differs. |
+| `mise run quality:conform` | `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` | List which wireframe fences of the design pages a scenario or test pins; fails when a page marked `implemented` holds one, when a pin names a missing fence, or when a scenario does not parse. Add `expect wireframe PAGE REF` to a scenario, or call `Wireframe.fence("PAGE", "REF")` in a test (a `package` API of `TesseraHarness`), to pin a fence. |
+| `mise run dev:gallery [KIND...]` | none (`python3 -m gallery.renders`, in `DevTools/`) | Fill the gallery's Current and Previous slots under `.build/tessera/`: each state of each kind drawn from its golden in the working tree and at the merge base (the styled `.grid.txt` when there is one); `python3 scripts/gallery-serve.py` shows them beside the wireframes. |
 | `mise run dev:help [COMMAND]` | `tessera help [COMMAND]` | Print the commands, or one command's usage. |
 | `mise run tern:record [DIR]` | none (a `swift test` run of `TernRecordingTests`) | Record each catalogue page over a scripted Tern session: `NAME.raw` beside `NAME.jsonl` in `DIR`, `.build/tern-recordings` when omitted. |
 
@@ -34,6 +36,10 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 ## Run a demo
 
 `mise run dev:launch counter` opens the counter in your terminal. Each demo quits on `q`, matched by `isQuitKey` in `Examples/Sources/DemoSupport`. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
+
+## Pick between two looks
+
+When a design page leaves a look undecided and the owner will see it, put it to him in the `looks` program instead of describing the options: each open look is drawn twice by the kind itself, `A · as drawn` over `B · alternative`, on the same data, and his picks are saved to `~/.local/state/tessera/looks-picks.json` (or the file `TESSERA_LOOKS_PICKS` names) as he goes. `mise run dev:launch looks` runs it. [Choosing between looks](../../../docs/guides/choosing-between-looks.md) says when to use it, how to add a question, and how to apply the picks. The program's own tests and `looks-*` scenarios turn `LooksTestPages`, so adding or settling a look changes none of them.
 
 ## Replay a recording
 

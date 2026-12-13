@@ -1,0 +1,11 @@
+── chars ──
+Deployments: api-gateway, billing, search
+------------------------------------------------------------------------------------------------------------------------
+ git: main  src/server.lua  ready                                                                    [!] 2  menu  12:00
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.AAAA.AAAA..AAAAAAAAAAAAAA..................................................................................AAAA..AAAAA
+── legend ──
+.  default
+A  dim

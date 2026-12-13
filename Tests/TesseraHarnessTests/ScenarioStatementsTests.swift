@@ -115,7 +115,7 @@ struct NewStatementParserTests {
   func `the unknown statement error lists the new statements`() {
     assertInlineSnapshot(of: message("blink"), as: .customDump) {
       """
-      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost"
+      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe"
       """
     }
   }
@@ -375,7 +375,7 @@ struct NewStatementPlayerTests {
             name: nil,
             lines: [
               [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate",
-              [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
+              [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil
           )
@@ -384,7 +384,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -397,6 +397,7 @@ struct NewStatementPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -408,7 +409,8 @@ struct NewStatementPlayerTests {
                 [1]: "root/index(0)",
                 [2]: "root/index(0)/index(0)",
                 [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(1)"
+                [4]: "root/index(0)/index(0)/index(0)/index(0)",
+                [5]: "root/index(0)/index(1)"
               ],
               changed: [],
               removed: []
@@ -420,8 +422,8 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 11,
-              placements: 5,
+              measures: 12,
+              placements: 6,
               renders: 2
             )
           )
@@ -438,7 +440,7 @@ struct NewStatementPlayerTests {
             line: 2,
             statement: "check frame-inside-clip",
             verb: "check",
-            message: "frame-inside-clip at root/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)",
+            message: "frame-inside-clip at root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)",
             expected: nil,
             actual: nil,
             screen: [
@@ -446,7 +448,7 @@ struct NewStatementPlayerTests {
               [1]: "ok"
             ],
             rule: "frame-inside-clip",
-            node: "root/index(0)/index(0)/index(0)"
+            node: "root/index(0)/index(0)/index(0)/index(0)"
           )
         ],
         observations: [
@@ -464,7 +466,7 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 1,
+            version: 2,
             seq: 0,
             event: TraceEvent(
               type: "resize",
@@ -477,6 +479,7 @@ struct NewStatementPlayerTests {
               name: nil,
               value: nil
             ),
+            queued: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -488,7 +491,8 @@ struct NewStatementPlayerTests {
                 [1]: "root/index(0)",
                 [2]: "root/index(0)/index(0)",
                 [3]: "root/index(0)/index(0)/index(0)",
-                [4]: "root/index(0)/index(1)"
+                [4]: "root/index(0)/index(0)/index(0)/index(0)",
+                [5]: "root/index(0)/index(1)"
               ],
               changed: [],
               removed: []
@@ -500,8 +504,8 @@ struct NewStatementPlayerTests {
             cost: StepCost(
               bodies: 0,
               bytes: 2097,
-              measures: 11,
-              placements: 5,
+              measures: 12,
+              placements: 6,
               renders: 2
             )
           )

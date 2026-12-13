@@ -1,14 +1,28 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
 /// A strip of segments along an edge, usually in the dock (`status`).
 ///
-/// Children keep their order within a group: each goes in the left group, except a `Seg`
-/// whose side is `SegSide.right`. While the segments' widths exceed the row, the `Seg` with
-/// the lowest priority is dropped.
+/// Two rows: a rule in `border`, then the segments. Children keep their order within a
+/// group: each goes in the left group, except a `Seg` whose side is `SegSide.right`, which
+/// goes in the right group at the last column; the cells between the groups are the gap. The
+/// strip fills the row's cells with the page's background unless it is transparent.
+///
+/// The row fits its segments to its width in four steps. Each segment counts its natural
+/// width, or, when that is less, its `minWidth` of text and what surrounds the text:
+/// padding, icon and children. While the counted widths exceed the row, the segment with
+/// the lowest priority drops, and on a tie the later of the two groups' segments
+/// interleaved from their edges inward (left 1st, right 1st, left 2nd, ...). If the
+/// survivors' natural widths still exceed the row, those with a `minWidth` give up the
+/// overflow in the order they would drop, each down to its `minWidth` of text at most, and
+/// the last segment standing truncates to the row. The gap takes what is left. A child that
+/// is not a `Seg` never drops or shrinks.
 @_spi(Kinds) public struct Status<Content: View>: KindView {
   package static var role: String { "status" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [KindProp("transparent", \.isTransparent)]
@@ -20,8 +34,16 @@ import TesseraCore
   private let content: Content
 
   public var body: some View {
-    FallbackBox(Self.role) {
-      Slot(content)
+    EnvironmentReader { environment in
+      VStack(spacing: 0) {
+        Divider().style(environment.styleRoles[.border])
+        if isTransparent {
+          StatusRow { Slot(content) }
+        } else {
+          StatusRow { Slot(content) }
+            .background { StatusFill() }
+        }
+      }
     }
   }
 
@@ -33,5 +55,129 @@ import TesseraCore
   /// This strip with no fill, so it shows what is behind it.
   public func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
+  }
+}
+
+/// The row of a strip: its left group, a gap, then its right group.
+///
+/// A `Seg` goes in the group its side names, a child that is not a `Seg` in the left group
+/// where it stands, and the widths are ``PriorityFit``'s with the gap as its one growing
+/// spacer. A segment's priority ranks among its siblings' (the lowest drops first), and its
+/// place in its group sets the rank that breaks a tie.
+private struct StatusRowLayout: Layout, Equatable {
+  /// What the row lays out: the children in drawing order, each with its subview's index or
+  /// nil for the gap, and the fit of their widths.
+  private struct Fit {
+    var order: [Int?]
+    var widths: [Int?]
+    var total: Int
+  }
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let fit = resolve(proposal, subviews: subviews)
+    var rows = 1
+    for (index, width) in zip(fit.order, fit.widths) {
+      if let index, let width {
+        rows = max(
+          rows,
+          subviews[index].sizeThatFits(
+            ProposedSize(width: width, height: proposal.height)
+          )
+          .rows)
+      }
+    }
+    return TerminalSize(columns: proposal.width ?? fit.total, rows: rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let fit = resolve(
+      ProposedSize(width: bounds.size.columns, height: proposal.height),
+      subviews: subviews)
+    var column = bounds.origin.column
+    for (index, width) in zip(fit.order, fit.widths) {
+      guard let width else {
+        continue
+      }
+      if let index {
+        subviews[index].place(
+          at: TerminalPosition(column: column, row: bounds.origin.row),
+          proposal: ProposedSize(width: width, height: proposal.height)
+        )
+      }
+      column += width
+    }
+  }
+
+  private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> Fit {
+    let fits = subviews.map { $0[SegFitKey.self] }
+    let left = subviews.indices.filter { fits[$0]?.side != .right }
+    let right = subviews.indices.filter { fits[$0]?.side == .right }
+    let order: [Int?] = left + [nil] + right
+    let priorities = Set(fits.compactMap { $0.map { $0.priority ?? 0 } }).sorted()
+    let ideal = ProposedSize(width: nil, height: proposal.height)
+    var leftDistance = 0
+    var rightDistance = right.count { fits[$0] != nil }
+    var items: [PriorityFitItem] = []
+    for position in order {
+      guard let position else {
+        items.append(PriorityFitItem(width: 0, rank: 0, growth: 1, role: .spacer))
+        continue
+      }
+      let width = subviews[position].sizeThatFits(ideal).columns
+      guard let fit = fits[position] else {
+        items.append(PriorityFitItem(width: width, rank: 0, role: .spacer))
+        continue
+      }
+      let rank: Int
+      if fit.side == .right {
+        rightDistance -= 1
+        rank = 2 * rightDistance + 1
+      } else {
+        rank = 2 * leftDistance
+        leftDistance += 1
+      }
+      items.append(
+        PriorityFitItem(
+          width: width,
+          least: fit.least?.cells(of: proposal.width).map { $0 + width - fit.textWidth },
+          priority: priorities.firstIndex(of: fit.priority ?? 0) ?? 0,
+          rank: rank
+        ))
+    }
+    let result = PriorityFit.resolve(items, spacing: 0, available: proposal.width)
+    return Fit(order: order, widths: result.widths, total: result.total)
+  }
+}
+
+/// The row of a strip with `content` in it.
+private struct StatusRow<Content: View>: View {
+  let content: Content
+
+  var body: some View {
+    StatusRowLayout {
+      content
+    }
+  }
+
+  init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+}
+
+/// A strip's fill: blank cells in the page's background, over what is behind the strip.
+private struct StatusFill: Equatable, LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let blank = String(repeating: " ", count: max(region.bounds.size.columns, 0))
+    for row in 0..<region.bounds.size.rows {
+      region.write(blank, at: TerminalPosition(column: 0, row: row), style: Style())
+    }
   }
 }

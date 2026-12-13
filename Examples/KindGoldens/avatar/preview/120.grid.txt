@@ -1,14 +1,29 @@
 ── chars ──
-┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐   ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatar ╌┐   ┌╌ avatar ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘   └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars · 7 reviewers ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                     ▗▄▄▄▄▖
+AD   ▐AD▌   ▐ AD ▌   ▐ AD ▌
+                     ▝▀▀▀▀▘
+          ▗▄▄▄▄▖
+▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
+          ▝▀▀▀▀▘
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
+         ▗▄▄▄▄▖
+▐ ◯  ▌   ▐ AN ▌
+         ▝▀▀▀▀▘
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ +3 ▌  7 reviewers
 ── style ──
+
+AA....AA.....AAAA.....AAAA
+
+
+.BBBB......BBBB.....BBBB
+
+.AAAA......AAAA......AAAA......AAAA......AAAA......AAAA.C
+
+.BBBB.....AAAA
+
+.AAAA..AAAA..AAAA..AAAA..BBBB...CCCCCCCCCCC
 ── legend ──
 .  default
+A  bold reverse
+B  reverse
+C  dim

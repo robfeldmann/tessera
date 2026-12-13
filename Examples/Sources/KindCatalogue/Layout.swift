@@ -14,7 +14,7 @@ extension LayoutPage {
       KindState("row", "flex-sizing") { flexSizing() },
       KindState("row", "preview") { rowPreview() },
 
-      KindState("card", "default") { card() },
+      KindState("card", "default", contentCharacters: "·") { card() },
       KindState("card", "status") { cardStatus() },
       KindState("card", "tones") { cardTones() },
       KindState("card", "fold") { cardFold() },
@@ -22,7 +22,7 @@ extension LayoutPage {
       KindState("card", "preview-selected") { cardPreview(selected: true) },
 
       KindState("section", "default") { section() },
-      KindState("section", "preview") { sectionPreview() },
+      KindState("section", "preview", contentCharacters: "…") { sectionPreview() },
 
       KindState("split", "default") { split() },
       KindState("split", "drag") { splitDrag(sizes: [0.36, 0.64], active: nil) },
@@ -34,17 +34,17 @@ extension LayoutPage {
       KindState("scroll", "stick-step-1") { scrollStick(buildLog + ["deploy: start"]) },
       KindState("scroll", "preview") { scrollPreview() },
 
-      KindState("empty", "default") { empty() },
-      KindState("empty", "drop") {
+      KindState("empty", "default", contentCharacters: "“”") { empty() },
+      KindState("empty", "drop", rows: 10) {
         emptyDrop(text: "Drop a .toml file here, or", over: false)
       },
-      KindState("empty", "drop-step-1") {
+      KindState("empty", "drop-step-1", rows: 8) {
         emptyDrop(text: "Let go to import", over: true)
       },
-      KindState("empty", "blank-pane") { blankPane() },
-      KindState("empty", "preview") { emptyPreview() },
+      KindState("empty", "blank-pane", rows: 12) { blankPane() },
+      KindState("empty", "preview", rows: 27, contentCharacters: "“”") { emptyPreview() },
 
-      KindState("rule", "default") { rule() },
+      KindState("rule", "default", contentCharacters: "·→") { rule() },
 
       KindState("spacer", "default") { spacer() },
       KindState("spacer", "preview") { spacerPreview() },

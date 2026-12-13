@@ -1,0 +1,8 @@
+# The `section` kind's `default` state, held to the wireframes of docs/design/kinds/section.md.
+app kinds/section/default
+size 80x11
+
+expect wireframe docs/design/kinds/section.md default-80
+
+resize 40x11
+expect wireframe docs/design/kinds/section.md default-40

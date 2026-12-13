@@ -1,0 +1,32 @@
++- Serv~ - +- button -+  +- button -+ -+
+| queue, mailer, cache and 15 more     |
++--------------------------------------+
+
++- Notes  draft  updated 5 min ago ----+
+| Body text sits beneath the head      |
+| text.                                |
++--------------------------------------+
+
++- git: git log -----------------------+
+| role lens.git.log implies a branch   |
+| icon                                 |
++--------------------------------------+
+
++- Head as a node ---------------------+
+| the head child is a node, not text   |
++--------------------------------------+
+
++- selected ---------------------------+
+| an accent ring and halo              |
++--------------------------------------+
+
++- inset ------------------------------+
+|the body is flush with the edges      |
++--------------------------------------+
+
+- the bare variant             [ok] Done
+  a plain head row over an indented body
+
++--------------------------------------+
+| No head: nothing above the body.     |
++--------------------------------------+

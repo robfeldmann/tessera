@@ -1,11 +1,7 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎The overlay size changes in turn.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+The overlay size changes in turn.
 ┌╌ overlay · Medium ╌┐
-╎┌╌ text ╌╌╌╌┐       ╎
-╎╎480 px wide╎       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘       ╎
+╎480 px wide         ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 ── legend ──

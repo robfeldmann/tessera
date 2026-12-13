@@ -56,6 +56,14 @@ package struct _LayoutSubviewsProxy: RandomAccessCollection {
 
 /// A structural view whose direct children are measured and placed by a custom algorithm.
 package protocol _LayoutView: _StructuralView {
+  /// Whether this layout modifies the one view it holds, as a frame or padding does, rather
+  /// than arranging several.
+  ///
+  /// When what such a layout holds gives several subviews, as a `ForEach` does, the layout
+  /// holding it lays each of them out through this layout on its own. The default is
+  /// `false`.
+  var _modifiesEachSubview: Bool { get }
+
   func _sizeThatFits(
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
@@ -76,9 +84,26 @@ package protocol _LayoutView: _StructuralView {
 }
 
 extension _LayoutView {
+  package var _modifiesEachSubview: Bool {
+    false
+  }
+
   package func _hasSameLayout(as other: any View) -> Bool {
     false
   }
+}
+
+/// A modifier whose effect on the view it holds depends on that view, so that applied to
+/// each element of a view list it holds, it must see the element as it would see one view.
+///
+/// A modifier that reads the run of modifiers below it, as the common props' `frame` and
+/// `hidden` do, sees a view list as the end of that run. Wherever the graph applies the
+/// modifier to each element of a list it holds, it uses the modifier this returns for that
+/// element in its place, for the element's layout, its layout values, and the described
+/// tree, so a list of one view or of several lays out as each view would on its own.
+package protocol _SubviewFittedModifier: View {
+  /// This modifier as it applies to `subview`, an element of a view list it holds.
+  func _fitted(to subview: any View) -> any View
 }
 
 /// Supplies type-erased values read by an enclosing layout.

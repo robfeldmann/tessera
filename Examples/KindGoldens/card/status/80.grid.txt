@@ -1,33 +1,44 @@
 ── chars ──
-┌╌ card · Pending ╌┐
-╎┌╌ text ╌┐        ╎
-╎╎queued  ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Pending ──────────────────────────────────────────────────────── ◷ Pending ─╮
+│ queued                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Running ╌┐
-╎┌╌ text ╌╌╌╌╌┐    ╎
-╎╎building now╎    ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Running ──────────────────────────────────────────────────────── ⠋ Running ─╮
+│ building now                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Done ╌┐
-╎┌╌ text ╌┐     ╎
-╎╎finished╎     ╎
-╎└╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Done ────────────────────────────────────────────────────────────── ✔ Done ─╮
+│ finished                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Failed ╌┐
-╎┌╌ text ╌┐       ╎
-╎╎exit 2  ╎       ╎
-╎└╌╌╌╌╌╌╌╌┘       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Failed ────────────────────────────────────────────────────────── ✘ Failed ─╮
+│ exit 2                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-┌╌ card · Canceled ╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎stopped by the user╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Canceled ────────────────────────────────────────────────────── ■ Canceled ─╮
+│ stopped by the user                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAA.AA
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

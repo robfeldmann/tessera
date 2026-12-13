@@ -1,7 +1,7 @@
 ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ butto…╌┐  ┌╌ butto…╌┐
+┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button ╌┐  ┌╌ button╌┐  ┌╌ button╌┐
 └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
 
 ┌╌ button ╌┐  ┌╌ button ╌┐

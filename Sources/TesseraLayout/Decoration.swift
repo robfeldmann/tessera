@@ -26,15 +26,20 @@ public struct Divider: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) {
+    let ascii = environment.charset == .ascii
+    let horizontal = ascii ? "-" : "─"
+    let vertical = ascii ? "|" : "│"
+    let paint = environment.defaultStyle
     switch environment._stackAxis {
     case .horizontal:
       for row in 0..<region.bounds.size.rows {
-        region.write("│", at: TerminalPosition(column: 0, row: row))
+        region.write(vertical, at: TerminalPosition(column: 0, row: row), style: paint)
       }
     case .vertical, nil:
       region.write(
-        String(repeating: "─", count: max(region.bounds.size.columns, 0)),
-        at: TerminalPosition(column: 0, row: 0)
+        String(repeating: horizontal, count: max(region.bounds.size.columns, 0)),
+        at: TerminalPosition(column: 0, row: 0),
+        style: paint
       )
     }
   }

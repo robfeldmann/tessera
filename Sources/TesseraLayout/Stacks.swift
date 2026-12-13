@@ -86,29 +86,56 @@ private struct _LinearStackLayout: Equatable, Layout {
     }
 
     var allocations = Array(repeating: 0, count: subviews.count)
-    var remaining = max(proposedMain - spacingTotal, 0)
-    var lowerTierMinimum = minimums.reduce(0) { $0 + $1.main }
     let priorities = Set(subviews.map(\.priority)).sorted(by: >)
 
-    func allocation(of index: Int, offered offer: Int) -> Int {
-      let measured = measurement(
+    func measuredMain(of index: Int, offered offer: Int) -> Int {
+      measurement(
         subviews[index].sizeThatFits(proposedSize(main: offer, cross: crossProposal))
-      )
-      return max(minimums[index].main, measured.main, 0)
+      ).main
     }
+
+    // When the children's natural lengths (a spacer's is its minimum) fit, no child goes
+    // below its own: each child's floor is its ideal, and a child that takes no more than
+    // that when offered the whole surplus is rigid, so only spacers and children that fill
+    // share the surplus. When they overflow, each child's floor is its minimum, and the
+    // tiers squeeze the children by flexibility, offering spacers and children that fill
+    // what they are offered last, so labels keep every cell there is first.
+    let naturals = subviews.indices.map { index in
+      subviews[index]._isSpacer
+        ? minimums[index].main : max(ideals[index].main, minimums[index].main)
+    }
+    let surplus = proposedMain - spacingTotal - naturals.reduce(0, +)
+    let floors = surplus >= 0 ? naturals : minimums.map(\.main)
+    let rigid = subviews.indices.map { index in
+      guard !subviews[index]._isSpacer else {
+        return false
+      }
+      guard surplus > 0, ideals[index].main != minimums[index].main else {
+        return surplus >= 0 || ideals[index].main == minimums[index].main
+      }
+      return measuredMain(of: index, offered: naturals[index] + surplus)
+        <= naturals[index]
+    }
+
+    func allocation(of index: Int, offered offer: Int) -> Int {
+      max(floors[index], measuredMain(of: index, offered: offer), 0)
+    }
+
+    var remaining = max(proposedMain - spacingTotal, 0)
+    var lowerTierFloor = floors.reduce(0, +)
 
     for priority in priorities {
       let tier = subviews.indices.filter { subviews[$0].priority == priority }
-      lowerTierMinimum -= tier.reduce(0) { $0 + minimums[$1].main }
-      // The tier leaves the lower tiers their minimums.
-      var space = remaining - lowerTierMinimum
+      lowerTierFloor -= tier.reduce(0) { $0 + floors[$1] }
+      // The tier leaves the lower tiers their floors.
+      var space = remaining - lowerTierFloor
       var flexible: [(index: Int, flexibility: Int)] = []
 
       for index in tier {
         if subviews[index]._isSpacer {
           flexible.append((index, Int.max))
-        } else if ideals[index].main == minimums[index].main {
-          allocations[index] = ideals[index].main
+        } else if rigid[index] {
+          allocations[index] = naturals[index]
           space -= allocations[index]
           remaining -= allocations[index]
         } else {
@@ -116,23 +143,42 @@ private struct _LinearStackLayout: Equatable, Layout {
         }
       }
 
-      // Least flexible first, ties in child order.
-      flexible.sort { ($0.flexibility, $0.index) < ($1.flexibility, $1.index) }
-      var unmeasuredMinimum = flexible.reduce(0) { $0 + minimums[$1.index].main }
-      var flexibleLeft = flexible.count
+      // On overflow, spacers and children that take more than their ideal when offered
+      // the whole room come last; otherwise least flexible first; ties in child order.
+      let room = max(proposedMain - spacingTotal, 0)
+      let last = flexible.map { child in
+        guard surplus < 0, flexible.count > 1 else {
+          return false
+        }
+        return subviews[child.index]._isSpacer
+          || measuredMain(of: child.index, offered: room) > ideals[child.index].main
+      }
+      let order = flexible.indices.sorted {
+        (last[$0] ? 1 : 0, flexible[$0].flexibility, flexible[$0].index)
+          < (last[$1] ? 1 : 0, flexible[$1].flexibility, flexible[$1].index)
+      }
+      var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
+      var firstLeft = last.count { $0 == false }
+      var lastLeft = flexible.count - firstLeft
       var filled: [Int] = []
-      for (index, _) in flexible {
-        unmeasuredMinimum -= minimums[index].main
-        // An offer leaves the tier's unmeasured children their minimums.
-        let share = (max(space, 0) + flexibleLeft - 1) / flexibleLeft
-        let offer = max(min(share, space - unmeasuredMinimum), 0)
+      for position in order {
+        let index = flexible[position].index
+        unmeasuredFloor -= floors[index]
+        // An offer leaves the tier's unmeasured children their floors.
+        let left = firstLeft > 0 ? firstLeft : lastLeft
+        let share = (max(space, 0) + left - 1) / left
+        let offer = max(min(share, space - unmeasuredFloor), 0)
         allocations[index] = allocation(of: index, offered: offer)
         if allocations[index] >= offer {
           filled.append(index)
         }
         space -= allocations[index]
         remaining -= allocations[index]
-        flexibleLeft -= 1
+        if firstLeft > 0 {
+          firstLeft -= 1
+        } else {
+          lastLeft -= 1
+        }
       }
 
       // What a child left unused goes again to the children that took their whole offer.
@@ -301,7 +347,7 @@ public struct HStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
@@ -309,7 +355,7 @@ public struct HStack<Content: View>: View, _LayoutView {
     _visitLayoutChildren(
       content,
       in: environment,
-      environmentOverrides: environmentOverrides + ["stackAxis"],
+      environmentOverrides: environmentOverrides + [.named("stackAxis")],
       visit
     )
   }
@@ -367,7 +413,7 @@ public struct VStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
@@ -375,7 +421,7 @@ public struct VStack<Content: View>: View, _LayoutView {
     _visitLayoutChildren(
       content,
       in: environment,
-      environmentOverrides: environmentOverrides + ["stackAxis"],
+      environmentOverrides: environmentOverrides + [.named("stackAxis")],
       visit
     )
   }
@@ -403,6 +449,87 @@ public struct VStack<Content: View>: View, _LayoutView {
   }
 }
 
+/// How a border, a layer, a pane of a split view, or a slot of a box lays out the views it
+/// holds: one view in the whole region it is given, as if nothing stood between them, and
+/// several stacked top to bottom, flush leading, without spacing.
+///
+/// It leaves the stack axis its content sees as it was, so a `Divider` under a `border` in
+/// an `HStack` draws vertical, whether it is the one view or one of several.
+package struct _StackedLayout: Equatable, Layout {
+  private var stack: _LinearStackLayout {
+    _LinearStackLayout(
+      axis: .vertical,
+      horizontalAlignment: .leading,
+      verticalAlignment: .top,
+      spacing: 0
+    )
+  }
+
+  package init() {}
+
+  package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
+  {
+    switch subviews.count {
+    case 0:
+      TerminalSize(columns: 0, rows: 0)
+    case 1:
+      subviews[0].sizeThatFits(proposal)
+    default:
+      stack.sizeThatFits(proposal, subviews: subviews)
+    }
+  }
+
+  package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
+  {
+    if subviews.count == 1 {
+      subviews[0].place(at: bounds.origin, proposal: proposal)
+    } else {
+      stack.placeSubviews(in: bounds, proposal: proposal, subviews: subviews)
+    }
+  }
+}
+
+/// A view that lays out what it holds by ``_StackedLayout``, as one subview of the layout
+/// around it whether it holds none, one, or several, as a slot of a box does.
+package struct _Stacked<Content: View>: View, _LayoutView {
+  package typealias Body = Never
+
+  private let content: Content
+
+  package init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+
+  package func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    _visitLayoutChildren(
+      content, in: environment, environmentOverrides: environmentOverrides, visit)
+  }
+
+  package func _sizeThatFits(
+    _ proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) -> TerminalSize {
+    _StackedLayout().sizeThatFits(proposal, subviews: Subviews(subviews))
+  }
+
+  package func _placeSubviews(
+    in bounds: Rect,
+    proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) {
+    _StackedLayout().placeSubviews(
+      in: bounds, proposal: proposal, subviews: Subviews(subviews))
+  }
+
+  package func _hasSameLayout(as other: any View) -> Bool {
+    other is Self
+  }
+}
+
 /// Overlays children in source order inside common bounds.
 public struct ZStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
@@ -420,7 +547,7 @@ public struct ZStack<Content: View>: View, _LayoutView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(
@@ -552,5 +679,62 @@ extension Spacer: DescribedView {
   /// A `spacer` with its `minLength` in cells.
   package var viewDescription: ViewDescription {
     ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
+  }
+}
+
+/// A view cut to the size it is offered, on each axis.
+///
+/// The clamp is never larger than its proposal, so a part a layout gives no room (placed in
+/// no cells) measures none, where a line of text offered no rows still measures one. By
+/// default what it holds is measured and placed at its own height, so a body taller than
+/// the box around it is cut at the box's edge; a clamp made to forward the height offers
+/// what it holds the height it was offered, as ``_Stacked`` does, unless it was offered
+/// none. What it holds lays out by ``_Stacked``.
+package struct _Clamped<Content: View>: View {
+  let forwardsHeight: Bool
+  let content: Content
+
+  package var body: some View {
+    _ClampedLayout(forwardsHeight: forwardsHeight) { _Stacked { content } }
+  }
+
+  package init(forwardsHeight: Bool = false, @ViewBuilder content: () -> Content) {
+    self.forwardsHeight = forwardsHeight
+    self.content = content()
+  }
+}
+
+private struct _ClampedLayout: Equatable, Layout {
+  let forwardsHeight: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    // A view offered no columns is not measured: many measure a least width whatever they
+    // are offered, and this one draws nothing.
+    guard proposal.width != 0 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let content =
+      subviews.first?.sizeThatFits(
+        ProposedSize(
+          width: proposal.width,
+          height: forwardsHeight ? proposal.height.flatMap { $0 > 0 ? $0 : nil } : nil))
+      ?? TerminalSize(columns: 0, rows: 0)
+    return TerminalSize(
+      columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
+      rows: proposal.height.map { min(content.rows, $0) } ?? content.rows
+    )
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    // Left unplaced, a view in no columns takes no size, and nothing below it keeps one.
+    guard bounds.size.columns > 0 else {
+      return
+    }
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(
+        width: bounds.size.columns,
+        height: forwardsHeight && bounds.size.rows > 0 ? bounds.size.rows : nil)
+    )
   }
 }

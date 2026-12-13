@@ -1,0 +1,20 @@
+── chars ──
+Services        |  Error rate
+24              |  [!] 0.42%
+2 degraded      |  last 15 min
+
+p95 latency     |  Deploys today
+182 ms          |  7
+                |  1 rolled back
+── style ──
+AAAAAAAA........A..AAAAAAAAAA
+BB..............A..BBBBBBBBB
+AAAAAAAAAA......A..AAAAAAAAAAA
+
+AAAAAAAAAAA.....A..AAAAAAAAAAAAA
+BBBBBB..........A..B
+................A..AAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

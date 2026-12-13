@@ -1,0 +1,11 @@
+# The card kind's `fold` state is the wireframe of docs/design/kinds/card.md at 80 and at 40
+# columns: an open, a collapsed, and a collapsed card that shows its preview lines.
+app kinds/card/fold
+size 80x22
+
+expect wireframe docs/design/kinds/card.md fold-80
+check
+
+resize 40x22
+expect wireframe docs/design/kinds/card.md fold-40
+check

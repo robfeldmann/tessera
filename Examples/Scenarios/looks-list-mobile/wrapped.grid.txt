@@ -1,0 +1,66 @@
+── chars ──
+test · A middling title
+A stand-in for the list of picks.
+────────────────────────────────────────
+A · as drawn
+A sample
+────────────────────────────────────────
+B · alternative
+B sample
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+Last pick: A · test · A title thirty
+characters long
+Page 3 of 25 · 2 of 24 picked
+a b pick  u clear
+space → next  p ← back  q quit
+── style ──
+AAAAAAABBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBB
+
+
+BBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAA
+
+BBBAAAAA..BAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

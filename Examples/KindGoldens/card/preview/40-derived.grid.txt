@@ -1,0 +1,41 @@
+── chars ──
+╭──────────────────────────────────────╮
+│ ┌╌ image ╌┐   omp                    │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                │
+│ ☀  Start your prompt with `!` to run │
+│    it as bash                        │
+╰──────────────────────────────────────╯
+╭──────────────────────────────────────╮
+│ ┌╌ md ╌┐                             │
+│ └╌╌╌╌╌╌┘                             │
+╰──────────────────────────────────────╯
+╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
+│ Every step passed.                   │
+╰──────────────────────────────────────╯
+╭─ Failed run ────────────── ✘ Failed ─╮
+│ exit 1                               │
+╰──────────────────────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB....................A
+A...............AAAAAAA................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.CCBBBBB..CCCCCCC.AAAAAAAAAA.DDDDDD.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+EE.BBBBBBBBBB.EEEEEEEEEEEEEE.EEEEEEEE.EE
+E......................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#8b8b8b
+D  fg=indexed(10)
+E  fg=#ff8080

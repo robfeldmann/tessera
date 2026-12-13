@@ -7,7 +7,7 @@ package struct _IDView<Content: View, ID: Hashable>: View, _StructuralView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(

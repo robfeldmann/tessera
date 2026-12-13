@@ -24,7 +24,7 @@ struct CellsNodeTests {
       ["kind": "rows", "cols": 40, "lines": ["alpha beta gamma"]])
     expectNoDifference(
       cells(of: narrow),
-      ["kind": "rows", "cols": 10, "lines": ["alpha beta"]])
+      ["kind": "rows", "cols": 10, "lines": ["alpha beta", "gamma"]])
   }
 
   @Test

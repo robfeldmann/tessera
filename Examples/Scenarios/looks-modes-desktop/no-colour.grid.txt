@@ -1,0 +1,54 @@
+── chars ──
+test · A ring in every mode
+A stand-in whose value has no mark, or a mark before it.
+Drawn without colour, the only place they differ.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn
+┌─────┐
+│0.42%│
+└─────┘
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+┌───────┐
+│! 0.42%│
+└───────┘
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 2 of 3 · 0 of 2 picked
+a b pick  u clear  c mode: no colour
+space → next  p ← back  q quit
+── style ──
+AAAAAAABBBBBBBBBBBBBBBBBBBB
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BBBBBBBBBBBB
+AAAAAAA
+A.....A
+AAAAAAA
+
+BBBBBBBBBBBBBBB
+AAAAAAAAA
+A.......A
+AAAAAAAAA
+
+
+
+
+
+
+
+
+
+BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

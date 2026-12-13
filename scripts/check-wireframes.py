@@ -2,8 +2,8 @@
 """Validate fixture-grade wireframes and styled grids in the design catalog.
 
 A wireframe is a fenced code block whose info string is `wireframe WxH` with an optional
-`id=NAME` (for example ```wireframe 46x9 id=anatomy). The contract, defined in
-docs/design.md, is:
+`id=NAME` and an optional `waits=KIND` (for example ```wireframe 46x9 id=anatomy). The
+contract, defined in docs/design.md, is:
 
 - exactly H lines between the fences
 - every line's display width is <= W (rows are trailing-trimmed)
@@ -156,6 +156,11 @@ CONNECTIONS: dict[str, frozenset[str]] = {
     "┬": frozenset("ESW"),
     "┴": frozenset("NEW"),
     "┼": frozenset("NESW"),
+    # Dashed: the ring draws dashes at its corners too, so a dash only continues a line.
+    "╌": frozenset("EW"),
+    "╎": frozenset("NS"),
+    "╍": frozenset("EW"),
+    "╏": frozenset("NS"),
     # Rounded.
     "╭": frozenset("ES"),
     "╮": frozenset("SW"),
@@ -927,7 +932,8 @@ def check_file(path: Path, roles: frozenset[str] | None = None) -> list[str]:
         )
 
     def check_header(fence: Fence) -> tuple[tuple[int, int] | None, str | None]:
-        """Validate `WxH[ id=NAME]`; return the size and the id when they are valid."""
+        """Validate `WxH[ id=NAME][ waits=KIND]`; return the size and the id when they are
+        valid."""
         where = f"{path}:{fence.line}"
         tokens = fence.rest.split()
         size = SIZE_RE.match(tokens[0]) if tokens else None
@@ -937,11 +943,20 @@ def check_file(path: Path, roles: frozenset[str] | None = None) -> list[str]:
             )
             return None, None
         names = [token for token in tokens[1:] if token.startswith("id=")]
+        holds = [token for token in tokens[1:] if token.startswith("waits=")]
         for token in tokens[1:]:
-            if not token.startswith("id="):
+            if not token.startswith(("id=", "waits=")):
                 errors.append(
-                    f"{where}: unexpected `{token}` after the size; the only allowed "
-                    "header word is `id=NAME`"
+                    f"{where}: unexpected `{token}` after the size; the allowed "
+                    "header words are `id=NAME` and `waits=KIND`"
+                )
+        if len(holds) > 1:
+            errors.append(f"{where}: more than one `waits=` in the wireframe fence header")
+        for token in holds:
+            if not ID_RE.fullmatch(token[6:]):
+                errors.append(
+                    f"{where}: invalid hold `{token}`; `waits=` names the kind the fence "
+                    "waits on, lowercase words joined by hyphens, e.g. `waits=button`"
                 )
         wire_id: str | None = None
         if len(names) > 1:

@@ -83,6 +83,13 @@ package actor AsyncEventBuffer<Element: Sendable> {
     }
   }
 
+  /// Removes and returns every element waiting to be read, oldest first, without waiting
+  /// for more.
+  package func takeBuffered() -> [Element] {
+    defer { elements.removeAll() }
+    return elements
+  }
+
   package func yield(_ element: Element) {
     guard finished == false else {
       return

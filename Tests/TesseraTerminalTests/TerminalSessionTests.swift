@@ -2181,6 +2181,26 @@ func `event buffer delivers buffered values before waiting`() async throws {
 }
 
 @Test(.timeLimit(.minutes(1)))
+func `event buffer hands over every buffered value at once, oldest first`() async throws {
+  let buffer = AsyncEventBuffer<Int>()
+
+  await buffer.yield(1)
+  await buffer.yield(2)
+  await buffer.yield(3)
+
+  let first = try await buffer.next()
+  let rest = await buffer.takeBuffered()
+  let none = await buffer.takeBuffered()
+  await buffer.yield(4)
+  let later = try await buffer.next()
+
+  expectNoDifference(first, 1)
+  expectNoDifference(rest, [2, 3])
+  expectNoDifference(none, [])
+  expectNoDifference(later, 4)
+}
+
+@Test(.timeLimit(.minutes(1)))
 func `event buffer delivers values fifo to multiple waiters`() async throws {
   let buffer = AsyncEventBuffer<Int>()
   let first = Task { try await buffer.next() }

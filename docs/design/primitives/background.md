@@ -5,7 +5,7 @@ status: ready
 
 # Background
 
-`background(@ViewBuilder:)` is a stateless wrapper that preserves its primary child's measurement and identity. It gives the background layer the primary child's final bounds, clips it there, paints that layer first, and paints the primary child over it; it is not a second independently sized container. Alignment uses the [ZStack](z-stack.md) vocabulary. This view-builder API is distinct from the style-fill [style modifiers](style-modifiers.md) `.background(Color)` API. Both are owned by [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md).
+`background(@ViewBuilder:)` is a stateless wrapper that preserves its primary child's measurement and identity. It gives the background layer the primary child's final bounds, clips it there, paints that layer first, and paints the primary child over it; it is not a second independently sized container. A primary with several children stacks them top to bottom, flush leading with no gap, and the stack is the primary child. Alignment uses the [ZStack](z-stack.md) vocabulary. This view-builder API is distinct from the style-fill [style modifiers](style-modifiers.md) `.background(Color)` API. Both are owned by [Slice 3](../../spec/phase-4/slice-03-styling-and-decoration.md).
 
 ## Prior art
 
@@ -45,19 +45,19 @@ Callouts (5x2, 0-based):
 3. r0c0-r1c4    visible portion of the oversized background layer
 ```
 
-With `.bottomTrailing` alignment, a smaller primary rendering is placed at the trailing bottom of its `7x3` final bounds. Alignment changes that placement only; the background continues to fill the primary bounds.
+`alignment` places the background layer in the primary child's final bounds; it never moves the primary child. With `.bottomTrailing`, a `3x2` layer sits at the trailing bottom of a `7x3` primary, and the primary content painted over it keeps its own place.
 
 ```wireframe 7x3
-░░░░░░░
-░░░░░░░
-░░░░KEY
+
+    ░░░
+    KEY
 ```
 
 ```text
 Callouts (7x3, 0-based):
-1. r0c0-r2c6    primary final bounds and aligned background layer
-2. r2c4-c6       bottom-trailing primary content
-3. r0c0-r2c6    revealed background cells outside primary content
+1. r0c0-r2c6    primary final bounds
+2. r1c4-c6       background layer's top row, aligned bottom-trailing in the primary bounds
+3. r2c4-c6       primary content `KEY`, painted over the layer's bottom row
 ```
 
 A sparse background paints only the cells its own view emits. Its untouched interior cells remain untouched; the wrapper does not synthesize a fill.
@@ -90,7 +90,7 @@ A zero-area primary has no drawable bounds, so neither layer paints a cell.
 
 ## Public API
 
-Candidate spelling:
+Spelling:
 
 ```swift
 public struct Background<Primary: View, BackgroundLayer: View>: View {
@@ -136,10 +136,11 @@ Background consumes no token and introduces no state. It forwards the same envir
 - `background never enlarges the primary child under an undersized or oversized proposal` (sizing: 2x1 and 8x6)
 - `background clips an oversized background layer to primary final bounds` (anatomy: oversized background view)
 - `background paints background cells before primary content` (anatomy: opaque background; primary content)
-- `background aligns primary content without shrinking its background bounds` (anatomy: bottom-trailing primary content; primary final bounds and aligned background layer)
+- `background aligns its layer in the primary bounds without moving the primary` (anatomy: bottom-trailing background layer; primary final bounds)
 - `background leaves cells untouched when its background view is sparse` (anatomy: sparse background cells; untouched interior cells)
 - `background paints the primary over the background in one by one bounds` (anatomy: 1x1 primary final bounds, background layer, and primary content)
 - `background paints nothing when the primary has zero area` (sizing: 0x0 zero-area primary)
+- `background stacks several primary children and sizes by the stack` (sizing: nil x nil)
 
 ### Pointer
 

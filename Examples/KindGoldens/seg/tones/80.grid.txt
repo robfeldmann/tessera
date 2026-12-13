@@ -1,26 +1,12 @@
 ── chars ──
-┌╌ seg ╌┐
-└╌╌╌╌╌╌╌┘
-┌╌ status ╌┐
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-╎┌╌ seg ╌┐ ╎
-╎└╌╌╌╌╌╌╌┘ ╎
-└╌╌╌╌╌╌╌╌╌╌┘
+ ℹ outside a status
+────────────────────────────────────────────────────────────────────────────────
+ neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
 ── style ──
+.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........BBBBBB..................................................AAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

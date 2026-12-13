@@ -1,33 +1,44 @@
 ── chars ──
-┌╌ card · Pending ╌┐
-╎┌╌ text ╌┐        ╎
-╎╎queued  ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Pending ──────────────── ◷ Pending ─╮
+│ queued                               │
+╰──────────────────────────────────────╯
 
-┌╌ card · Running ╌┐
-╎┌╌ text ╌╌╌╌╌┐    ╎
-╎╎building now╎    ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌┘    ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Running ──────────────── ⠋ Running ─╮
+│ building now                         │
+╰──────────────────────────────────────╯
 
-┌╌ card · Done ╌┐
-╎┌╌ text ╌┐     ╎
-╎╎finished╎     ╎
-╎└╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Done ────────────────────── ✔ Done ─╮
+│ finished                             │
+╰──────────────────────────────────────╯
 
-┌╌ card · Failed ╌┐
-╎┌╌ text ╌┐       ╎
-╎╎exit 2  ╎       ╎
-╎└╌╌╌╌╌╌╌╌┘       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Failed ────────────────── ✘ Failed ─╮
+│ exit 2                               │
+╰──────────────────────────────────────╯
 
-┌╌ card · Canceled ╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎stopped by the user╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ Canceled ────────────── ■ Canceled ─╮
+│ stopped by the user                  │
+╰──────────────────────────────────────╯
 ── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAA...........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAA.BBBBBBBBB.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAA........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.AAAAAAAAAAAAAAAAAA..........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBB.AAAAAAAAAAAAAA.AAAAAAAAAA.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

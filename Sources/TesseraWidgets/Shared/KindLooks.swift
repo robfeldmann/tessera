@@ -1,0 +1,76 @@
+import TesseraCore
+import TesseraTerminalANSI
+
+// swiftlint:disable sorted_enum_cases
+// The first case of each question is the look the page draws, so the order is the meaning.
+
+/// An open look: a question with two answers, where the first case is the look the kind's
+/// design page draws and the second is its alternative. A settled question has no type:
+/// the look that was picked is the kind's only drawing.
+@_spi(Looks) public protocol KindLook: CaseIterable, Equatable, Sendable {}
+
+extension KindLook {
+  /// The look the design page draws.
+  @_spi(Looks) public static var drawn: Self { allCases[allCases.startIndex] }
+
+  /// The alternative to the drawn look.
+  @_spi(Looks) public static var alternative: Self {
+    allCases[allCases.index(after: allCases.startIndex)]
+  }
+}
+
+/// The kinds' open looks, one property for each: every kind with an open look reads its
+/// property and draws the one look or the other, so the `looks` program can draw both side
+/// by side on the same data. A look is added here when a design page leaves it undecided
+/// and removed when it is settled; with none open the struct has no properties.
+///
+/// The default draws every question's first look, the one the design page draws. A subtree
+/// takes other looks through the `\.kindLooks` environment value.
+@_spi(Looks) public struct KindLooks: Equatable, Sendable {
+  /// Looks that draw the first look of every question.
+  public init() {}
+}
+
+// MARK: - The environment
+
+private enum KindLooksKey: EnvironmentKey {
+  static let defaultValue = KindLooks()
+}
+
+extension EnvironmentValues {
+  /// The looks the kinds in this subtree draw.
+  @_spi(Looks) public var kindLooks: KindLooks {
+    get { self[KindLooksKey.self] }
+    set { self[KindLooksKey.self] = newValue }
+  }
+}
+
+// MARK: - Drawing modes
+
+/// How a subtree is drawn: with the terminal's own colours and glyphs, with no colour, or in
+/// ASCII glyphs.
+@_spi(Looks) public enum KindLooksDrawing: CaseIterable, Equatable, Sendable {
+  /// The colours and glyphs the terminal gives the whole tree.
+  case terminal
+  /// No colour: the roles resolve to attributes alone, as under `NO_COLOR`.
+  case noColor
+  /// The ASCII glyph family in place of the Unicode one.
+  case ascii
+}
+
+extension View {
+  /// Draws this view's subtree in `drawing`, whatever the terminal gives the rest of the tree.
+  @_spi(Looks) @ViewBuilder
+  public func kindLooksDrawing(_ drawing: KindLooksDrawing) -> some View {
+    switch drawing {
+    case .terminal:
+      self
+    case .noColor:
+      environment(\.styleRoles, StyleRoles(TerminalColorInputs(depth: .noColor)))
+    case .ascii:
+      environment(\.charset, .ascii)
+    }
+  }
+}
+
+// swiftlint:enable sorted_enum_cases

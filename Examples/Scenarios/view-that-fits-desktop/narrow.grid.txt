@@ -1,0 +1,16 @@
+── chars ──
+ViewThatFits
+────────────────────────────────────────
+Region Frankfurt
+Release 2.4.1
+Deploying 3 of 5
+────────────────────────────────────────
+Deploying: 3 of 5 up
+────────────────────────────────────────
+Downloading weights
+────────────────────────────────────────
+priority 0
+p priority   q quit
+── style ──
+── legend ──
+.  default

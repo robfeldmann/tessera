@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ progressView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+███████████████████████████████████ Done
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBB
 ── legend ──
 .  default
+A  bold
+B  dim

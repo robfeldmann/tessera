@@ -1,17 +1,12 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Deployments: api-gateway, billing, se…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Deployments: api-gateway, billing,
+search
 ┌╌ overlay · Inspector ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎end:                                  ╎
 ╎┌╌ button ╌┐                          ╎
 ╎└╌╌╌╌╌╌╌╌╌╌┘                          ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌┐                ╎
-╎╎service: api-gateway╎                ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                ╎
-╎┌╌ text ╌╌╌╌┐                         ╎
-╎╎replicas: 3╎                         ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌┘                         ╎
+╎service: api-gateway                  ╎
+╎replicas: 3                           ╎
 ╎foot:                                 ╎
 ╎            ┌╌ button ╌┐  ┌╌ button ╌┐╎
 ╎            └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘╎
@@ -20,12 +15,7 @@
 
 
 
-
 .AAAA
-
-
-
-
 
 
 

@@ -1,0 +1,29 @@
+── chars ──
+▾ Environment 2
+│ PATH /usr/bin
+│ HOME /Users/dev
+
+▸ Collapsed section
+
+▾ Head as a node
+│ the head child is a node
+
+▾ Plain section
+│ a section with no fold
+── style ──
+A.BBBBBBBBBBBAA
+C
+C
+
+A
+
+A
+C
+
+A
+C
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=#707070

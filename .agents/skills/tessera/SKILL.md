@@ -104,11 +104,12 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | --- | --- |
 | `tessera apps` | List the registered apps: name, minimum size, viewports. |
 | `tessera launch NAME` | Run one app in this terminal until the app quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
-| `tessera run PATH...` | Run scenario files (`.scn`) or directories of them, with `--record`, `--repeat N`, `--timing`, and `--trace DIR`. |
-| `tessera shot NAME [SIZE]` | Print one app's screen as text. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
+| `tessera run PATH...` | Run scenario files (`.scn`) or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
+| `tessera shot NAME [SIZE]` | Print one app's screen as text; `--svg FILE` also writes it as an SVG picture. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
 | `tessera replay FILE --app NAME` | Run a recorded trace again against an app and report what differs. |
+| `tessera conform PATH... [--pins DIR]... [--scenarios DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step of a scenario that parses under a `--pins DIR`, which may repeat and defaults to the current directory, or under `--scenarios DIR`) or held; exit 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario under DIR does not parse. |
 | `tessera help [COMMAND]` | Print the commands, or one command's usage. `tessera COMMAND --help` prints the same. |
 | `tessera --generate-completion-script SHELL` | Print a completion script for `fish`, `zsh`, or `bash`. |
 
@@ -206,6 +207,10 @@ Statements outside this table are parse errors (exit 2) that name what is accept
 
 An app that finishes ends the scenario, as it ends a live run: `key q` is the last statement that runs against the counter, and the next statement fails with a message naming the line that finished the app. Assert what the app shows before the statement that quits it. Assert the numbers your design gives, not the numbers you saw. A shot name is letters, digits, `.`, `_`, and `-`, and differs from the others in its scenario by more than case.
 
+## Pictures
+
+`term colors=true theme=probe` gives every style role a colour of its own, so `expect cell ROW,COL fg=ROLE` (also `bg=ROLE`, `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`, or `default`) asserts that a cell was drawn in a role rather than in an RGB value (text in the terminal's default foreground is `fg=primary`, and a label on a `solid` fill is `fg=contrast`); a cell that has the wrong role fails naming the style it has. `expect wireframe PATH REF [at SEL]` compares the screen, or the frame of the node `SEL` selects, cell for cell with a wireframe fence of a design page (the characters, and the styles too when the fence has a styled grid, which needs the probe theme), and a failure names the first differing cell and shows both rows. `tessera run --svg DIR` and `tessera shot NAME --svg FILE` write the screen as an SVG picture, byte for byte the same for the same screen; every glyph is placed in its own column, and only its shape depends on the viewer's font. Examples/Scenarios/README.md has the full forms.
+
 ## Goldens
 
 A shot has two goldens. `NAME.txt` is the screen as text: every row without its trailing spaces, trailing empty rows dropped, one `\n` at the end, no colours or styles. `NAME.grid.txt` is the same screen with its styles: `── chars ──` (the rows), `── style ──` (one letter under each cell, `.` for the default style), and `── legend ──` (what each letter means, such as `A  fg=#ff0000 bold`). Goldens are the only artefacts a scenario commits, in a directory named like the scenario file, beside it. When a golden drifts, the app changed: decide whether the change is intended. If it is, rerun with `--record` and review the diff. **Never use `--record` to make a failing run pass**, and never edit a golden by hand to match a run. Goldens are compared byte for byte, so a repository checks them out with LF line endings: `*.scn text eol=lf` and `*.txt text eol=lf` for the golden directories in `.gitattributes`.
@@ -230,7 +235,7 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 | `no-dirty-after-pass` | error | a node still marked for layout or rendering after the pass that drew the screen |
 | `frame-inside-clip` | warning | a leaf whose frame reaches past its clip, so some of its content is not drawn (leaves under the library's `ScrollView` are skipped; an app's own type of that name is not one) |
 | `measured-within-proposal` | error | a node that measured more than the size it was offered on a constrained axis |
-| `siblings-disjoint` | error | two children of one container that show a cell in common, such as every `ForEach` item on one frame; the library's `ZStack` is exempt (an app's own type or `Layout` named `ZStack` is not), and so are the layers a `ForEach`, an `if`, or a group of views builds under one |
+| `siblings-disjoint` | error | two children of one container that show a cell in common, such as every `ForEach` item on one frame; the library's `ZStack`, the ring of a border, and the layer of a background or overlay are exempt (an app's own type or `Layout` of those names is not), and so are the layers a `ForEach`, an `if`, or a group of views builds under one |
 | `requirements-aggregate` | error | a terminal requirement that a node asks for and the graph does not request, or one the graph requests that no node asks for |
 
 An error fails the statement (exit 1) and names the rule and the node. A warning is listed and does not fail a bare `check`, because the content it flags can be clipped on purpose; naming a rule asks for it to hold, so `check frame-inside-clip` fails on a warning. A rule can fire by contract: a fixed `frame(width:)` wider than the width its parent offered and a `Flex` child wider than its segment both measure more than they were offered. A scenario that shows such a thing on purpose names the rules that must hold (`check no-dirty-after-pass siblings-disjoint requirements-aggregate`). A body of several views with no container around them is placed on one frame, so `siblings-disjoint` reports it, and that is a true positive: put the views in a stack. A failing rule is a finding about your app, or about Tessera when the node it names is a Tessera view: in that case report a Tessera bug.

@@ -1,0 +1,26 @@
+── chars ──
+█████████████ ϟ ████████░░│░░ ⚠ 84% 512G
+━━━━━━━━━━━━━━━━━━━────────────────── sm
+███████████████████░░░░░░░░░░░░░░░░░░ md
+███████████████████░░░░░░░░░░░░░░░░░░ lg
+███████████████████░░░░░░░░░░░░░░░░░░
+██████████████████████░░░░░░░░░░░░░░ 60%
+███████████████▒▒▒░░░░██████████████ 50%
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ waiting
+── style ──
+AAAAAAAAAAAAA.B.AAAAAAAACCACC.A.BBB.BBBB
+DDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCC.BB
+DDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCC.BB
+DDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCC.BB
+DDDDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCC
+EEEEEEEEEEEEEEEEEEEEEECCCCCCCCCCCCCC.BBB
+FFFFFFFFFFFFFFFBBBCCCCDDDDDDDDDDDDDD.BBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.BBBBBBB
+── legend ──
+.  default
+A  fg=indexed(11)
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=indexed(14)
+E  fg=indexed(10)
+F  fg=#9d9dff

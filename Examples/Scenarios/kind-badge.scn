@@ -1,0 +1,13 @@
+# The badge kind's `default` and `preview-badges-and-elapsed` states are the wireframes of
+# docs/design/kinds/badge.md at 80 and at 40 columns: each tone's chip between half-block
+# caps, wrapped onto lines one blank row apart.
+app kinds/badge/default
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/badge.md default-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/badge.md default-40
+check

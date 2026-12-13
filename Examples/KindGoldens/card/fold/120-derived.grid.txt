@@ -1,0 +1,53 @@
+── chars ──
+╭─ ▾ Open ──────────────────────────────────────────────────────────────────────────────────────────────────── ✔ Done ─╮
+│ check 1: ok                                                                                                          │
+│ check 2: ok                                                                                                          │
+│ check 3: ok                                                                                                          │
+│ check 4: ok                                                                                                          │
+│ check 5: ok                                                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ ▸ Collapsed ─────────────────────────────────────────────────────────────────────────────────────────────── ✔ Done ─╮
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ ▸ Collapsed, showing 2 lines ──────────────────────────────────────────────────────────────────────────── ✘ Failed ─╮
+│ check 1: ok                                                                                                          │
+│ check 2: ok                                                                                                          │
+│ ▸ 3 more lines                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ ▸ Collapsed, preview auto ──────────────────────────────────────────────────────────────────────────────────────────╮
+│ line one                                                                                                             │
+│ line two                                                                                                             │
+│ line three                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AA.BBCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDD.AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDD.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+EE.BBCCCCCCCCCCCCCCCCCCCCCCCCCC.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEE.EE
+E......................................................................................................................E
+E......................................................................................................................E
+E.BBBBBBBBBBBBBB.......................................................................................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+AA.BBCCCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(10)
+E  fg=#ff8080

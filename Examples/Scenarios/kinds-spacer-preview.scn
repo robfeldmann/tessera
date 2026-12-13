@@ -1,0 +1,8 @@
+# The `spacer` kind's `preview` state, held to the wireframes of docs/design/kinds/spacer.md.
+app kinds/spacer/preview
+size 80x7
+
+expect wireframe docs/design/kinds/spacer.md preview-80
+
+resize 40x7
+expect wireframe docs/design/kinds/spacer.md preview-40

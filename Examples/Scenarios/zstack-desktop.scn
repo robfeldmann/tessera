@@ -6,6 +6,7 @@ app zstack
 size desktop
 
 expect node type=ZStack nth=0 frame 0,3,6x1
+expect wireframe docs/design/primitives/z-stack.md 0 at type=ZStack nth=0
 expect node type=Text text="atus" frame 0,3,6x1
 expect node layout=_FrameLayout nth=0 frame 0,3,2x1
 expect node type=ZStack nth=1 frame 9,3,8x3

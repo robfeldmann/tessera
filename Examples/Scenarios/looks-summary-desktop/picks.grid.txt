@@ -1,0 +1,54 @@
+── chars ──
+looks · Your picks
+Each question with the version you picked, saved as you go in looks-picks.json.
+
+B  test · A tall sample
+A  test · A ring in every mode
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+Last pick: A · test · A ring in every mode
+Page 3 of 3 · 2 of 2 picked
+p ← back  q quit
+── style ──
+AAAAAAAABBBBBBBBBB
+
+
+BBB
+BBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

@@ -1,0 +1,12 @@
+# The `text` kind's preview state draws as the wireframes of docs/design/kinds/text.md at 80 and
+# at 40 columns, in cell and in style.
+app kinds/text/preview
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/text.md preview-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/text.md preview-40
+check

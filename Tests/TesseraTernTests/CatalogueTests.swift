@@ -190,6 +190,18 @@ struct LoweringRuleTests {
   /// States for the spellings no catalogue state writes, each named for what it sets.
   static let spellings = [
     KindState("icon", "material") { Icon(.material("folder-src")) },
+    KindState("icon", "unlisted") {
+      HStack {
+        Icon(.enabled)
+        Icon(.fileDiff)
+        Icon(.home)
+        Icon(.idle)
+        Icon(.mail)
+        Icon(.parked)
+        Icon(.secret)
+        Icon(.stopped)
+      }
+    },
     KindState("otp", "mask none") { Otp("12", length: 4).mask(.none) },
     KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
     KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },

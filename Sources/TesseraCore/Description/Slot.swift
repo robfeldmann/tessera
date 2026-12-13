@@ -26,7 +26,7 @@ package struct Slot<Content: View>: View, _SlotMarker, _ViewList {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     // A slot that holds a slot keeps it as a node of its own, as a list flattened into this

@@ -24,9 +24,11 @@ extension MotionPage {
       KindState("rate", "default") { rate(tokens: 42.26, idle: nil) },
       KindState("rate", "default-step-1") { rate(tokens: 88.5, idle: 7.5) },
 
-      KindState("progress", "default") { progress() },
-      KindState("progress", "moving") { progressMoving(value: 0, label: "Uploading…") },
-      KindState("progress", "moving-step-1") {
+      KindState("progress", "default", contentCharacters: "…") { progress() },
+      KindState("progress", "moving", contentCharacters: "…") {
+        progressMoving(value: 0, label: "Uploading…")
+      },
+      KindState("progress", "moving-step-1", contentCharacters: "…") {
         progressMoving(value: 0.7, label: "Uploading…")
       },
       KindState("progress", "moving-step-2") { progressMoving(value: 1, label: "Done") },
@@ -210,8 +212,8 @@ extension MotionPage {
 // MARK: - Progress
 
 extension MotionPage {
-  /// The section `progress`: a label of spans, every tone, an indeterminate bar, no label,
-  /// and an empty bar.
+  /// The section `progress`: a label of spans, every tone, no value, no label, and an empty
+  /// bar.
   @ViewBuilder
   private static func progress() -> some View {
     ProgressView(0.4, label: [span("40% ", .strong), span("12 MB", .muted)])

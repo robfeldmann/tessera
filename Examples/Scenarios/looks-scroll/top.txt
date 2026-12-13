@@ -1,0 +1,12 @@
+test · A tall sample
+A stand-in with values in one column, or
+each one after its own name.
+────────────────────────────────────────
+A · as drawn
+name     tessera
+kind     library
+j k scroll  ↓ more
+────────────────────────────────────────
+Page 1 of 3 · 0 of 2 picked
+a b pick  u clear
+space → next  p ← back  q quit

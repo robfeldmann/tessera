@@ -93,7 +93,7 @@ Rules, enforced by `scripts/check-wireframes.py`:
 3. The grid is pristine: no markers, arrows, or prose inside or beside it. Anything you would diff lives in the grid; anything you would explain lives in the callouts.
 4. Coordinates are 0-based, `rN` / `cN`, matching the harness `cell(row:column:)`.
 5. Grapheme width follows the geometry rule above; CJK, emoji-presentation, keycap, and ZWJ clusters count 2 columns, while combining-only additions count 0.
-6. **Header:** the fence header is `WxH` or `WxH id=NAME` and nothing else; `NAME` is valid and unique as described above, and does not equal the position of an id-less wireframe in the same doc.
+6. **Header:** the fence header is `WxH`, optionally followed by `id=NAME` and `waits=KIND`, and nothing else; `NAME` is valid and unique as described above, and does not equal the position of an id-less wireframe in the same doc. `KIND` has the same form as `NAME`; the hold it names is described under conformance below.
 
 Each wireframe is followed by a callout list in a `text` fence. Callouts name the regions of the component and cite the primitive or token responsible:
 
@@ -138,6 +138,10 @@ Rules, enforced by `scripts/check-wireframes.py` (it reports `file:line` for eac
 3. **Legend lines:** `L  SPEC` or `L  SPEC -- description`. `L` is one character, unique in the legend, and `.  default` is the default entry (it may be omitted). `SPEC` is one or more space-separated tokens: `fg=ROLE` or `bg=ROLE` (at most one of each) and the attributes `bold`, `dim`, `italic`, `underline`, `reverse`, `strikethrough`. `ROLE` is a name from the backticked first column of the role tables in [tokens.md](design/tokens.md#roles) (`primary`, `accent`, `selection.fill`, `syntax.plain`, `contrast`, and so on) or `faint(R)` with `R` such a role. `solid(R)` is not a role; a legend spells it `fg=contrast bg=R bold`.
 4. **Prose:** free text goes only in the description after the `--` divider (a space on each side), never in the spec. A word the grammar does not know (`tinted fill`, `fg=focus: cursor`, `fg=focus, bold`) is an error.
 5. **Letters:** every style letter used is defined in the legend, and every legend letter other than `.` is used.
+
+A fence is _pinned_ when a scenario has `expect wireframe PAGE REF`, or a test calls `Wireframe.fence("PAGE", "REF")` (in code, not inside a comment or a string literal), with `REF` the fence's `id` or its position among the page's fences, and _held_ when nothing pins it. `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` lists both per page, and `mise run quality:conform` fails when a page whose `status` is `implemented` holds a fence that waits on no kind, when a pin names a fence its page lacks, or when a scenario does not parse.
+
+A held fence on an `implemented` page is allowed when its header says `waits=KIND`: the fence draws a kind that does not draw, such as the `button` at the end of a rule. `KIND` names the page `KIND.md` in the same directory, and the hold stands while that page says `cells: fallback` or `cells: stand-in`. `tessera conform` reports such a fence as waiting on the kind, with a count per kind, and fails when the hold names no kind (`waits=`), names a kind with no page beside this one, names a kind whose page says `cells: drawn`, or is on a fence that something pins, or a kind whose page has no `cells:` line or says anything but `fallback` or `stand-in`, so a hold ends when its reason does. A fence without a hold on an `implemented` page still fails.
 
 ## Linking and portability
 
@@ -312,11 +316,12 @@ These repository-local commands run the pinned wireframe check and the hk Markdo
 
 ```fish
 python3 scripts/gallery-serve.py   # http://127.0.0.1:8790/
+mise run dev:gallery row col       # .build/tessera/gallery/index.html
 ```
 
 The gallery lists every catalog doc by slug, grouped by folder, with its status, and shows each doc's wireframes. It reads the `wireframe` fences of `kinds/*.md`, `primitives/*.md` and `widgets/*.md` directly, so there is no second copy to keep in step, and a banner offers a reload when a doc changes. Each fence is one entry, labelled with the nearest heading, its `WxH` and its [viewport](design/tokens.md#viewports) name. A styled grid that belongs to the fence colours it for the theme chosen with `?theme=` (the five review themes in `DevTools/gallery/themes.json`), and its callouts show under it. `/tokens` draws the role swatches of [tokens.md](design/tokens.md) in its three tiers beside catalog samples on every theme. The script needs only the standard library; `--port` and `--host` change where it listens.
 
-Each entry also has empty **Current** and **Previous** slots for the renders of the real widgets. Later they read `.build/tessera/<slug>/<id-or-index>-current.svg` and `<id-or-index>-previous.svg` as `tessera` writes them (plan 033, Phase C), and say "not built yet" until then; the stem is the fence's `id` when it has one, else its 0-based position among the doc's `wireframe` fences. The gallery only displays files; it never decides pass or fail. A `standalone` styled grid has no wireframe to compare, so it is drawn as its own entry after the doc's wireframes, without slots. What the gallery cannot honour (a grid that matches no wireframe, an unknown legend token, a style letter the legend does not define) shows as a warning badge on the entry; the checker above is the gate.
+`mise run dev:gallery [KIND...]` fills each fence's Current and Previous slots, written as `.build/tessera/<slug>/<id-or-index>-{current,previous}.svg`: for a fence whose `id` is `STATE-WIDTH`, Current is the drawing of `Examples/KindGoldens/KIND/STATE/WIDTH` in the working tree and Previous is the same drawing at the merge base with the main branch, each from the styled `.grid.txt` golden when there is one and from `.txt` otherwise. A fence with no drawing shows its wireframe alone, and the build lists the fences without a drawing and the drawings without a fence. Without a kind name it covers every kind page.
 
 ## Index
 
@@ -344,6 +349,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [NavigationSplitView](design/widgets/navigation-split-view.md) | widget    | wireframed | post-1.0 (owner decision, 2026-10-10)                           |
 | [Overlay](design/primitives/overlay.md)                        | primitive | ready      | —                                                               |
 | [Padding](design/primitives/padding.md)                        | primitive | ready      | —                                                               |
+| [Priority row](design/primitives/priority-row.md)              | primitive | specified  | owner answer: public name                                       |
 | [Readable width](design/primitives/readable-width.md)          | primitive | ready      | —                                                               |
 | [ScrollIndicator](design/primitives/scroll-indicator.md)       | primitive | ready      | —                                                               |
 | [Stepper](design/widgets/stepper.md)                           | widget    | ready      | after 1.0 (owner decision, 2026-12-05)                          |

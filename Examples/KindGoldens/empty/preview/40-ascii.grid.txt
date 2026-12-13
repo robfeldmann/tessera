@@ -1,0 +1,57 @@
+── chars ──
+           No deployments yet
+    Push to main or run tern deploy.
+
+              +- button -+
+              +----------+
++--------------------------------------+
+| [/] Nothing matches “zzz”            |
+|                         +- button -+ |
+|                         +----------+ |
++--------------------------------------+
++--------------------------------------+
+:                                      :
+:                  +                   :
+:                                      :
+:          No environment yet          :
+:      Drop a .env file here, or       :
+:             +- button -+             :
+:             +----------+             :
+:                                      :
++--------------------------------------+
+                  [!!]
+
+       Could not load deployments
+  The API said 503 Service Unavailable
+
+              +- button -+
+              +----------+
+── style ──
+...........AAAAAAAAAAAAAAAAAA
+....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBBBBBBBBBBBBBBBBBBB............B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B..................B...................B
+B......................................B
+B..........AAAAAAAAAAAAAAAAAA..........B
+B......BBBBBBBBBBBBBBBBBBBBBBBBB.......B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+.......AAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

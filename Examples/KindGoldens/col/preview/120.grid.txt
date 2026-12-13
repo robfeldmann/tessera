@@ -1,18 +1,10 @@
 ── chars ──
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Children stretch to the column's width,╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Children stretch to the column's width,
 
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎10 points apart with gap md.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+10 points apart with gap md.
 
-┌╌ text ╌╌╌╌╌╌╌╌╌╌┐
-╎A centered column╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
- ┌╌ text ╌╌╌╌╌╌╌┐
- ╎2 points apart╎
- └╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                                                   A centered column
+                                                     2 points apart
 ── style ──
 ── legend ──
 .  default

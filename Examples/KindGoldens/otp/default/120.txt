@@ -1,6 +1,4 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Enter the code we sent to •••• 17╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Enter the code we sent to •••• 17
 
 ┌╌ otp ╌┐
 └╌╌╌╌╌╌╌┘

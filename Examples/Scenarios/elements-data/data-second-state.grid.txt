@@ -3,14 +3,17 @@ elements · Data · page 3 of 9
 Layout Text [Data] Lists Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 stats/default
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  ⚠ 0.42%            │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+Open alerts     │  Queue
+✘ 3             │  ✔ 0
+1 paging        │
 
 stats/preview
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Services        │  Error rate      │  p95 latency     │  Deploys today
+24              │  ⚠ 0.42%         │  182 ms          │  7
+2 degraded      │  last 15 min     │                  │  1 rolled back
 
 table/pods
 ┌╌ table ╌┐
@@ -18,9 +21,6 @@ table/pods
 
 table/text
 ┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-
-table/pick
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -28,24 +28,24 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAAAAAAA
-
-
-
-
+BBBBBBBB........B..BBBBBBBBBBBB.......B..BBBBBBBBBBBBB...B..BBBBBBBBBBBBBBBBB
+AA..............B..AAAAAAA............B..AAAAAA..........B..A
+BBBBBBBBB.......B..BBBBBBBBBBBBBBBBB..B..................B..BBBBBBBBBB
+BBBBBBBBBBB.....B..BBBBB
+AAA.............B..AAA
+BBBBBBBB........B
 
 AAAAAAAAAAAAA
-
-
-
-AAAAAAAAAA
-
-
+BBBBBBBB........B..BBBBBBBBBB......B..BBBBBBBBBBB.....B..BBBBBBBBBBBBB
+AA..............B..AAAAAAA.........B..AAAAAA..........B..A
+BBBBBBBBBB......B..BBBBBBBBBBB.....B..................B..BBBBBBBBBBBBB
 
 AAAAAAAAAA
 
 
 
 AAAAAAAAAA
+
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

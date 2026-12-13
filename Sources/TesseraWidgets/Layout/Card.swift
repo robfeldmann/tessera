@@ -1,14 +1,30 @@
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 
 /// A framed panel: a head of an icon, a title, muted meta and a status chip over a body,
 /// which may fold (`card`).
 ///
 /// The head is a title, or a view in the `header` slot; the `end` slot is drawn at the
 /// head's right end.
+///
+/// The card is a rounded ring whose top edge carries the head: the disclosure when the
+/// card is collapsible, then the icon, the title, and the meta two cells after it, in the
+/// leading run; the `end` slot and the status chip at the trailing end, two cells apart,
+/// with the ring between. The ring takes the tone's role and a selected card's is heavy in
+/// `accent`. The body sits one cell in from the ring on each side, or against it when the
+/// card is inset, and the card takes the width it is offered.
+///
+/// When the head and the chip compete for the width, the chip shrinks to its mark, then
+/// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
+/// card draws its head and bottom edge, with the first rows of the body the preview names
+/// and a `▸ N more lines` row when some are left out. The bare variant has no ring: the
+/// head is a plain row over a body indented two cells.
 @_spi(Kinds) public struct Card<Content: View, Head: View, End: View>: KindView {
   package static var role: String { "card" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -50,11 +66,20 @@ import TesseraCore
   private let head: Head
   private let end: End
 
+  /// The head's title: its spans, or the view in the `header` slot.
+  @ViewBuilder
+  private var headTitle: some View {
+    if let title {
+      TesseraCore.Text(title.runs).lineLimit(1).truncationMode(.tail)
+    } else {
+      Slot("header", head)
+    }
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {
-      LabeledSlot("header", head)
-      Slot(content)
-      LabeledSlot("end", end)
+    EnvironmentReader { environment in
+      panel(in: environment)
+        .environment(\.kindStackContext, nil)
     }
   }
 
@@ -72,6 +97,107 @@ import TesseraCore
     self.content = content()
     head = header()
     self.end = end()
+  }
+
+  /// The icon a `lens.*` role implies where the head names none.
+  private static func impliedIcon(_ role: String?) -> IconName? {
+    switch role {
+    case "lens.git.log": .branch
+    case "lens.build": .terminal
+    default: nil
+    }
+  }
+
+  /// The card as the reference draws it, for `environment`'s roles and charset.
+  @ViewBuilder
+  private func panel(in environment: EnvironmentValues) -> some View {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let isBare = variant == .bare
+    let isFolded = isCollapsible && isCollapsed
+    let border: BorderStyle = isSelected ? .heavy : .rounded
+    let ring = ringStyle(in: environment)
+    let chip = _CardChip(status, in: charset)
+    let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
+    let head = _CardHead(
+      prefix: prefixSpans(icon: headIcon, in: charset),
+      title: titled(headTitle, bare: isBare, in: roles),
+      meta: mutedSpans(meta),
+      end: end,
+      chip: chip,
+      filler: isBare ? nil : border,
+      ring: ring,
+      minGap: isBare ? 2 : 3
+    )
+    let body = _CardBody(
+      folded: isFolded,
+      previewLines: preview.map(\.lineCount),
+      more: _CardMoreRow(charset: charset),
+      content: content
+    )
+    if isBare {
+      _Clamped {
+        _CardBareLayout {
+          _Clamped { head }
+          _Clamped { body }
+        }
+      }
+    } else {
+      _CardFrame(
+        border: border, ring: ring, isInset: isInset, heading: head,
+        interior: _Clamped { body })
+    }
+  }
+
+  /// The ring's style: `accent` when selected, else the tone's role.
+  ///
+  /// ASCII has no heavy set, so a selected ring is bold there, as a heavy ring is in ASCII.
+  private func ringStyle(in environment: EnvironmentValues) -> Style {
+    let roles = environment.styleRoles
+    guard isSelected else {
+      return environment.commonProps.tone.map { roles[$0.role] } ?? Style()
+    }
+    var ring = roles[.accent]
+    if environment.charset == .ascii {
+      ring.attributes.insert(.bold)
+    }
+    return ring
+  }
+
+  /// `title` as the bare head draws it: bold in `primary`, as the ring's own title is.
+  @ViewBuilder
+  private func titled(_ title: some View, bare: Bool, in roles: StyleRoles) -> some View {
+    if bare {
+      title.bold().style(roles[.primary])
+    } else {
+      title
+    }
+  }
+
+  /// The disclosure and the icon, each with the cell that follows it.
+  private func prefixSpans(icon: IconName?, in charset: Charset) -> [TextSpan] {
+    var spans: [TextSpan] = []
+    if isCollapsible {
+      let mark = isCollapsed ? GlyphMark.disclosureCollapsed : .disclosureExpanded
+      spans.append(
+        TextSpan(mark.glyph(in: charset).beforeLabel, look: .role(.secondary)))
+    }
+    if let icon {
+      let glyph = icon.glyph(in: charset)
+      if !glyph.isNone {
+        spans.append(TextSpan(glyph.beforeLabel))
+      }
+    }
+    return spans
+  }
+
+  /// `spans` in `secondary` where they name no role of their own.
+  private func mutedSpans(_ spans: Spans?) -> [TextSpan] {
+    (spans?.runs ?? []).map { span in
+      var span = span
+      span.look = span.look ?? .role(.secondary)
+      return span
+    }
   }
 
   /// This card with a chip of its state.
@@ -146,5 +272,413 @@ extension Card where Head == EmptyView, End == EmptyView {
     @ViewBuilder content: () -> Content
   ) {
     self.init(title, icon: icon, meta: meta, content: content) {}
+  }
+}
+
+// MARK: - Drawing
+
+extension CardPreview {
+  /// The rows a folded card shows: `auto` is ten, as the reference's is.
+  fileprivate var lineCount: Int {
+    switch self {
+    case .auto: 10
+    case .lines(let count): max(count, 0)
+    }
+  }
+}
+
+/// A card's ring, its head on the top edge, and its body inside.
+private struct _CardFrame<Heading: View, Interior: View>: View {
+  let border: BorderStyle
+  let ring: Style
+  let isInset: Bool
+  let heading: Heading
+  let interior: Interior
+
+  var body: some View {
+    let box = Box(border: border, content: { interior }, title: { heading }).ringStyle(
+      ring)
+    if isInset {
+      box.unpadded()
+    } else {
+      box
+    }
+  }
+}
+
+/// The status chip in its two widths: the mark and the word, and the mark alone.
+private struct _CardChip {
+  var full: [TextSpan] = []
+  var short: [TextSpan] = []
+
+  init(_ status: WorkStatus?, in charset: Charset) {
+    guard let status else {
+      return
+    }
+    let glyph: Glyph
+    let word: String
+    let role: StyleRole
+    switch status {
+    case .pending:
+      (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
+    case .running:
+      (glyph, word, role) = (
+        SpinnerFrames.braille.frame(0, in: charset), "Running", .accent
+      )
+    case .done:
+      (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
+    case .error: (glyph, word, role) = (IconName.x.glyph(in: charset), "Failed", .error)
+    case .cancelled:
+      (glyph, word, role) = (IconName.stop.glyph(in: charset), "Canceled", .secondary)
+    case .ask: (glyph, word, role) = (IconName.help.glyph(in: charset), "Ask", .warning)
+    }
+    full = [TextSpan(glyph.beforeLabel + word, look: .role(role))]
+    short =
+      glyph.isNone
+      ? full
+      : [TextSpan(glyph.text.filter { $0 != " " }, look: .role(role))]
+  }
+}
+
+/// A card's head: the leading run, the ring between, and the trailing end, laid out by
+/// ``_CardHeadLayout``.
+private struct _CardHead<Title: View, End: View>: View {
+  let prefix: [TextSpan]
+  let title: Title
+  let meta: [TextSpan]
+  let end: End
+  let chip: _CardChip
+  /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
+  let filler: BorderStyle?
+  let ring: Style
+  let minGap: Int
+
+  var body: some View {
+    let layout = _CardHeadLayout(minGap: minGap)
+    layout {
+      _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
+      _Clamped { title }
+      _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
+      _Clamped { Slot("end", end) }
+      _Clamped { TesseraCore.Text(chip.full).lineLimit(1).bold(false) }
+      _Clamped { TesseraCore.Text(chip.short).lineLimit(1).bold(false) }
+      _CardFiller(border: filler, ring: ring)
+    }
+  }
+}
+
+/// The run of ring between a head's leading run and its trailing end, a blank cell inside
+/// each end of the run.
+private struct _CardFiller: Equatable, LeafView {
+  typealias Body = Never
+
+  let border: BorderStyle?
+  let ring: Style
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: min(proposal.height ?? 1, 1))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let columns = region.bounds.size.columns
+    guard let border, columns >= 3 else {
+      return
+    }
+    let horizontal = border.glyphs(in: environment.charset).horizontal
+    // The head sits in the title's bold; the ring and its blank cells do not.
+    var plain = environment.defaultStyle
+    plain.attributes.remove(.bold)
+    region.write(
+      " " + String(repeating: horizontal, count: columns - 2) + " ",
+      at: TerminalPosition(column: 0, row: 0),
+      style: plain
+    )
+    let paint = plain.merging(ring == Style() ? environment.styleRoles[.border] : ring)
+    region.write(
+      String(repeating: horizontal, count: columns - 2),
+      at: TerminalPosition(column: 1, row: 0),
+      style: paint
+    )
+  }
+}
+
+/// Lays out a head's seven children: the prefix, the title, the meta, the `end` slot, the
+/// chip in full, the chip's mark, and the run of ring between.
+///
+/// The head is one row. It takes the width it is offered when it has a trailing end (the
+/// `end` slot or the chip), the chip against the right edge and the `end` slot before it,
+/// and the ring fills what the leading run leaves, at least `minGap` cells. When the width
+/// is short, the chip gives up its word, then the meta goes, then the title truncates, then
+/// the `end` slot and the chip go.
+private struct _CardHeadLayout: Equatable, Layout {
+  /// The cells each child takes, and whether the chip shows its word.
+  private struct Plan {
+    var prefix = 0
+    var title = 0
+    var meta = 0
+    var end = 0
+    var chip = 0
+    var showsWord = true
+    var width = 0
+  }
+
+  private static let metaGap = 2
+  private static let endGap = 2
+
+  let minGap: Int
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    guard subviews.count == 7 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let width = plan(run: proposal.width, subviews).width
+    return TerminalSize(
+      columns: proposal.width.map { min(width, max($0, 0)) } ?? width,
+      rows: proposal.height.map { min(1, max($0, 0)) } ?? 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    guard subviews.count == 7 else {
+      return
+    }
+    let plan = plan(run: bounds.size.columns, subviews)
+    let width = bounds.size.columns
+    let origin = bounds.origin
+    func put(_ index: Int, at offset: Int, columns: Int) {
+      let subview = subviews[index]
+      let at = TerminalPosition(column: origin.column + offset, row: origin.row)
+      guard columns > 0 else {
+        subview.place(
+          at: at, proposal: ProposedSize(width: 0, height: 0),
+          clip: Rect(column: 0, row: 0, columns: 0, rows: 0))
+        return
+      }
+      subview.place(
+        at: at, proposal: ProposedSize(width: columns, height: 1),
+        clip: Rect(column: at.column, row: at.row, columns: columns, rows: 1))
+    }
+    put(0, at: 0, columns: plan.prefix)
+    put(1, at: plan.prefix, columns: plan.title)
+    var leading = plan.prefix + plan.title
+    if plan.meta > 0 {
+      put(2, at: leading + Self.metaGap, columns: plan.meta)
+      leading += Self.metaGap + plan.meta
+    } else {
+      put(2, at: leading, columns: 0)
+    }
+    let chipStart = width - plan.chip
+    let endStart =
+      chipStart - (plan.chip > 0 && plan.end > 0 ? Self.endGap : 0) - plan.end
+    put(3, at: endStart, columns: plan.end)
+    put(4, at: chipStart, columns: plan.showsWord ? plan.chip : 0)
+    put(5, at: chipStart, columns: plan.showsWord ? 0 : plan.chip)
+    put(
+      6, at: leading, columns: plan.end + plan.chip > 0 ? max(endStart - leading, 0) : 0)
+  }
+
+  /// What each child takes in a head `run` cells wide, or as wide as it likes when `run`
+  /// is nil.
+  private func plan(run: Int?, _ subviews: Subviews) -> Plan {
+    let one = ProposedSize(width: nil, height: 1)
+    let prefix = subviews[0].sizeThatFits(one).columns
+    let title = subviews[1].sizeThatFits(one).columns
+    let meta = subviews[2].sizeThatFits(one).columns
+    let end = subviews[3].sizeThatFits(one).columns
+    let word = subviews[4].sizeThatFits(one).columns
+    let mark = subviews[5].sizeThatFits(one).columns
+
+    func right(end showsEnd: Bool, chip: Int) -> Int {
+      (showsEnd ? end : 0) + chip + (showsEnd && end > 0 && chip > 0 ? Self.endGap : 0)
+    }
+    func width(title: Int, meta showsMeta: Bool, end showsEnd: Bool, chip: Int) -> Int {
+      let leading = prefix + title + (showsMeta && meta > 0 ? Self.metaGap + meta : 0)
+      let trailing = right(end: showsEnd, chip: chip)
+      return trailing > 0 ? leading + minGap + trailing : leading
+    }
+    func plan(title: Int, meta showsMeta: Bool, end showsEnd: Bool, chip: Int, word: Bool)
+      -> Plan
+    {
+      let natural = width(title: title, meta: showsMeta, end: showsEnd, chip: chip)
+      return Plan(
+        prefix: prefix, title: title, meta: showsMeta ? meta : 0, end: showsEnd ? end : 0,
+        chip: chip, showsWord: word,
+        width: right(end: showsEnd, chip: chip) > 0
+          ? max(run ?? natural, natural) : natural)
+    }
+
+    guard let run else {
+      return plan(title: title, meta: true, end: true, chip: word, word: true)
+    }
+    for (showsMeta, chip, showsWord) in [
+      (true, word, true), (true, mark, false), (false, mark, false),
+    ]
+    where width(title: title, meta: showsMeta, end: true, chip: chip) <= run {
+      return plan(title: title, meta: showsMeta, end: true, chip: chip, word: showsWord)
+    }
+    for (showsEnd, chip) in [(true, mark), (false, mark), (false, 0)] {
+      let trailing = right(end: showsEnd, chip: chip)
+      let room = run - prefix - (trailing > 0 ? minGap + trailing : 0)
+      if room >= min(2, title) {
+        return plan(
+          title: min(title, room), meta: false, end: showsEnd, chip: chip, word: false)
+      }
+    }
+    return plan(title: 0, meta: false, end: false, chip: 0, word: false)
+  }
+}
+
+/// The row under a folded card's preview that counts the rows it leaves out.
+private struct _CardMoreRow: Equatable, LeafView {
+  typealias Body = Never
+
+  let mark: String
+
+  init(charset: Charset) {
+    mark = GlyphMark.disclosureCollapsed.glyph(in: charset).beforeLabel
+  }
+
+  /// The row is placed offered as many rows as the body leaves out, and shows only the first.
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let hidden = region.bounds.size.rows
+    region.write(
+      "\(mark)\(hidden) more \(hidden == 1 ? "line" : "lines")",
+      at: TerminalPosition(column: 0, row: 0),
+      style: environment.defaultStyle.merging(environment.styleRoles[.secondary])
+    )
+  }
+}
+
+/// A card's body: its content in a column, whole or, folded, cut to the preview.
+private struct _CardBody<Content: View>: View {
+  let folded: Bool
+  let previewLines: Int?
+  let more: _CardMoreRow
+  let content: Content
+
+  var body: some View {
+    let layout = _CardBodyLayout(folded: folded, lines: previewLines)
+    layout {
+      _Clamped {
+        KindStack(
+          .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
+          content: Slot(content))
+      }
+      more
+    }
+  }
+}
+
+/// Lays out a card's body, its column and its more-lines row.
+///
+/// The body takes the width it is offered. Folded, it shows the first `lines` rows of the
+/// column and, when the column has more, a row that counts them; folded with no preview it
+/// shows nothing and counts nothing.
+private struct _CardBodyLayout: Equatable, Layout {
+  private struct Shape {
+    var columns: Int
+    var natural: Int
+    var shown: Int
+    var hidden: Int
+    var rows: Int { shown + (hidden > 0 ? 1 : 0) }
+  }
+
+  let folded: Bool
+  let lines: Int?
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    guard subviews.count == 2 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let shape = shape(width: proposal.width, subviews)
+    return TerminalSize(columns: shape.columns, rows: shape.rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    guard subviews.count == 2 else {
+      return
+    }
+    let columns = bounds.size.columns
+    let shape = shape(width: columns, subviews)
+    let origin = bounds.origin
+    subviews[0].place(
+      at: origin,
+      proposal: ProposedSize(width: columns, height: nil),
+      clip: Rect(
+        column: origin.column, row: origin.row, columns: columns, rows: shape.shown)
+    )
+    let moreOrigin = TerminalPosition(
+      column: origin.column, row: origin.row + shape.shown)
+    if shape.hidden > 0 {
+      subviews[1].place(
+        at: moreOrigin,
+        proposal: ProposedSize(width: columns, height: shape.hidden),
+        clip: Rect(
+          column: moreOrigin.column, row: moreOrigin.row, columns: columns, rows: 1)
+      )
+    } else {
+      subviews[1].place(
+        at: moreOrigin, proposal: ProposedSize(width: 0, height: 0),
+        clip: Rect(column: 0, row: 0, columns: 0, rows: 0))
+    }
+  }
+
+  private func shape(width: Int?, _ subviews: Subviews) -> Shape {
+    let size = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
+    let natural = size.rows
+    let shown = folded ? min(natural, lines ?? 0) : natural
+    let counted = !folded || lines != nil
+    return Shape(
+      columns: width ?? size.columns, natural: natural, shown: shown,
+      hidden: counted ? natural - shown : 0)
+  }
+}
+
+/// Lays out the bare card: its head over its body, indented two cells.
+private struct _CardBareLayout: Equatable, Layout {
+  private static let indent = 2
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    guard subviews.count == 2 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    let inner = proposal.width.map { max($0 - Self.indent, 0) }
+    let body = subviews[1].sizeThatFits(ProposedSize(width: inner, height: nil))
+    let width =
+      proposal.width
+      ?? max(
+        subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1)).columns,
+        body.columns + Self.indent)
+    return TerminalSize(columns: width, rows: 1 + body.rows)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    guard subviews.count == 2 else {
+      return
+    }
+    let columns = bounds.size.columns
+    let origin = bounds.origin
+    subviews[0].place(at: origin, proposal: ProposedSize(width: columns, height: 1))
+    let inner = max(columns - Self.indent, 0)
+    let bodyOrigin = TerminalPosition(
+      column: origin.column + Self.indent, row: origin.row + 1)
+    subviews[1].place(
+      at: bodyOrigin,
+      proposal: ProposedSize(width: inner, height: nil),
+      clip: Rect(
+        column: bodyOrigin.column, row: bodyOrigin.row, columns: inner,
+        rows: max(bounds.size.rows - 1, 0))
+    )
   }
 }

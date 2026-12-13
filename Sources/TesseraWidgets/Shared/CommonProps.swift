@@ -51,7 +51,8 @@ package struct CommonProps: Hashable, NodeProps {
   package var grow: Double?
   /// The shares of missing space the view gives up along its row or column.
   package var shrink: Double?
-  /// The view's size along a wrapping row before it grows or shrinks.
+  /// The view's size along its row or column before it grows or shrinks: its own size,
+  /// kept without shrinking for `content`, or a fraction of the row's or column's length.
   package var basis: Basis?
   /// The view's least width.
   package var minWidth: Extent?
@@ -100,28 +101,75 @@ private struct _ChainedProps {
 }
 
 /// A modifier that sets props of ``CommonProps`` for the view it holds.
-private protocol _CommonPropsLink {
-  /// The props this modifier and the run of them directly below it set.
-  var chainedProps: _ChainedProps { get }
+///
+/// A modifier the layout applies to each element of a view list it holds acts, for each
+/// element, as a copy fitted to it, whose run of modifiers continues into the element.
+private protocol _CommonPropsLink: _SubviewFittedModifier {
   /// The view this modifier holds.
   var linkedView: any View { get }
+  /// The element of the view list this modifier holds that this copy of it applies to,
+  /// `nil` when it applies to the view it holds.
+  var element: (any View)? { get set }
   /// The bounds this modifier sets when it is a `frame`, none otherwise.
   var ownFrameBounds: CommonProps { get }
+  /// Sets the props this modifier sets in `chained`, the props of the run below it.
+  func chain(onto chained: inout _ChainedProps)
+}
+
+extension _CommonPropsLink {
+  /// The props the run of modifiers below this one sets, into ``element`` when it is set.
+  fileprivate var heldProps: _ChainedProps {
+    linkedView.chainedProps(over: element)
+  }
+
+  /// Whether the view the run of modifiers below this one holds, ``element`` when it is
+  /// set, is a kind a ``FallbackBox`` draws.
+  fileprivate var holdsFallbackBox: Bool {
+    linkedView.isDrawnByFallbackBox(over: element)
+  }
+
+  func _fitted(to subview: any View) -> any View {
+    var fitted = self
+    fitted.element = subview
+    return fitted
+  }
 }
 
 extension View {
   /// The props the run of modifiers that is this view sets, none when it is not one.
   fileprivate var chainedProps: _ChainedProps {
-    (self as? any _CommonPropsLink)?.chainedProps ?? _ChainedProps()
+    chainedProps(over: nil)
   }
 
   /// The bounds the run of frames in the run of modifiers that is this view lays out, each
   /// the one the frame nearest the view sets.
   fileprivate var frameBounds: CommonProps {
+    frameBounds(over: nil)
+  }
+
+  /// Whether the view the run of modifiers that is this view holds is a kind a
+  /// ``FallbackBox`` draws.
+  fileprivate var isDrawnByFallbackBox: Bool {
+    isDrawnByFallbackBox(over: nil)
+  }
+
+  /// The props the run of modifiers that is this view sets, where a view list ends the run
+  /// unless `element`, the element of it the run applies to, continues it.
+  fileprivate func chainedProps(over element: (any View)?) -> _ChainedProps {
     guard let link = self as? any _CommonPropsLink else {
-      return CommonProps()
+      return self is any _ViewList
+        ? element?.chainedProps ?? _ChainedProps() : _ChainedProps()
     }
-    var bounds = link.linkedView.frameBounds
+    var chained = link.linkedView.chainedProps(over: element ?? link.element)
+    link.chain(onto: &chained)
+    return chained
+  }
+
+  fileprivate func frameBounds(over element: (any View)?) -> CommonProps {
+    guard let link = self as? any _CommonPropsLink else {
+      return self is any _ViewList ? element?.frameBounds ?? CommonProps() : CommonProps()
+    }
+    var bounds = link.linkedView.frameBounds(over: element ?? link.element)
     let own = link.ownFrameBounds
     for keyPath in CommonProps.boundKeyPaths where bounds[keyPath: keyPath] == nil {
       bounds[keyPath: keyPath] = own[keyPath: keyPath]
@@ -129,16 +177,14 @@ extension View {
     return bounds
   }
 
-  /// Whether the view the run of modifiers that is this view holds is a kind a
-  /// ``FallbackBox`` draws.
-  fileprivate var isDrawnByFallbackBox: Bool {
+  fileprivate func isDrawnByFallbackBox(over element: (any View)?) -> Bool {
     if let link = self as? any _CommonPropsLink {
-      return link.linkedView.isDrawnByFallbackBox
+      return link.linkedView.isDrawnByFallbackBox(over: element ?? link.element)
     }
     if let kind = self as? any KindView {
       return type(of: kind).cells == .fallback
     }
-    return false
+    return self is any _ViewList && element?.isDrawnByFallbackBox == true
   }
 }
 
@@ -163,17 +209,10 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   let keyPath: WritableKeyPath<CommonProps, Value?>
   let value: Value?
   let keepsUnset: Bool
+  var element: (any View)?
 
   var environmentOverrideKeyPath: AnyKeyPath {
     keyPath
-  }
-
-  var chainedProps: _ChainedProps {
-    var chained = content.chainedProps
-    if value != nil || !keepsUnset {
-      chained.set(keyPath, to: value)
-    }
-    return chained
   }
 
   var linkedView: any View {
@@ -197,6 +236,12 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
     return KindFlex(grow: props.grow ?? 0, shrink: props.shrink ?? 1, basis: props.basis)
   }
 
+  func chain(onto chained: inout _ChainedProps) {
+    if value != nil || !keepsUnset {
+      chained.set(keyPath, to: value)
+    }
+  }
+
   func _hasSameEnvironmentOverride(as other: any _EquatableEnvironmentModifier) -> Bool {
     keyPath == other.environmentOverrideKeyPath
       && other._isEnvironmentOverrideValueEqual(to: value)
@@ -211,7 +256,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitChildren(
@@ -224,7 +269,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     reusing resolvedEnvironment: EnvironmentValues?,
     _ visit: (_ViewChild) -> Void
   ) {
@@ -255,7 +300,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
         view: content,
         environment: childEnvironment,
         environmentOverrides: environmentOverrides
-          + [EnvironmentValues.nodePropsOverrideName]
+          + [EnvironmentValues.nodePropsOverride]
       )
     )
   }
@@ -437,17 +482,10 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
   let minHeight: Extent?
   let maxWidth: Extent?
   let maxHeight: Extent?
+  var element: (any View)?
 
   var _descriptionWalkTreatment: _DescriptionWalkTreatment {
     .passThrough
-  }
-
-  var chainedProps: _ChainedProps {
-    var chained = content.chainedProps
-    for (keyPath, value) in bounds where value != nil {
-      chained.set(keyPath, to: value)
-    }
-    return chained
   }
 
   /// Each bound with where it goes among the props.
@@ -474,7 +512,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 
   /// Whether the view the frame holds is hidden, so the frame lays out as none.
   private var isHidden: Bool {
-    content.chainedProps.props.hidden == true
+    heldProps.props.hidden == true
   }
 
   /// The bounds this frame lays out: its own, less those a nearer frame sets, and less the
@@ -483,12 +521,12 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     guard !isHidden else {
       return CommonProps()
     }
-    let nearer = content.chainedProps.props
+    let nearer = heldProps.props
     var props = CommonProps()
     for (keyPath, value) in bounds where nearer[keyPath: keyPath] == nil {
       props[keyPath: keyPath] = value
     }
-    if content.isDrawnByFallbackBox {
+    if holdsFallbackBox {
       props.maxWidth = nil
       props.maxHeight = nil
     }
@@ -502,7 +540,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
       return KindFrameFractions()
     }
     var props = frameBounds
-    if content.isDrawnByFallbackBox {
+    if holdsFallbackBox {
       props.maxWidth = nil
       props.maxHeight = nil
     }
@@ -512,9 +550,19 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     )
   }
 
+  var _modifiesEachSubview: Bool {
+    true
+  }
+
+  func chain(onto chained: inout _ChainedProps) {
+    for (keyPath, value) in bounds where value != nil {
+      chained.set(keyPath, to: value)
+    }
+  }
+
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(
@@ -622,15 +670,10 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
 
   let content: Content
   let hidden: Bool
+  var element: (any View)?
 
   var _descriptionWalkTreatment: _DescriptionWalkTreatment {
     hides ? .passThroughHidden : .passThrough
-  }
-
-  var chainedProps: _ChainedProps {
-    var chained = content.chainedProps
-    chained.set(\.hidden, to: hidden)
-    return chained
   }
 
   var linkedView: any View {
@@ -647,9 +690,17 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
     chainedProps.props.hidden == true
   }
 
+  var _modifiesEachSubview: Bool {
+    true
+  }
+
+  func chain(onto chained: inout _ChainedProps) {
+    chained.set(\.hidden, to: hidden)
+  }
+
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(
@@ -720,20 +771,21 @@ struct KindFrameFractions: Equatable, LayoutValueKey {
   struct Axis: Equatable {
     /// Whether the least or the greatest bound is a fraction.
     var isFraction = false
+    /// The least bound's fraction, when it is one.
+    var least: Double?
     /// The greatest bound's fraction, when it is one.
     var greatest: Double?
 
     init() {}
 
     init(least: Extent?, greatest: Extent?) {
+      if case .fraction(let fraction) = least {
+        self.least = fraction
+      }
       if case .fraction(let fraction) = greatest {
         self.greatest = fraction
       }
-      if case .fraction = least {
-        isFraction = true
-      } else {
-        isFraction = self.greatest != nil
-      }
+      isFraction = self.least != nil || self.greatest != nil
     }
   }
 

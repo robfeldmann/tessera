@@ -1,0 +1,13 @@
+# The seg kind's `tones` state is the wireframes of docs/design/kinds/seg.md at 80 and at 40
+# columns: a lone segment, then a strip with one segment in each tone, of which all nine fit
+# at 80 and four survive at 40.
+app kinds/seg/tones
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/seg.md tones-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/seg.md tones-40
+check

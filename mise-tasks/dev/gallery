@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Fill the gallery's Current and Previous slots from the kind goldens, under .build/tessera/"
+#USAGE arg "[kind]" help="Kind names, such as row; every kind with recorded drawings when omitted" var=#true
+#USAGE flag "--base <rev>" help="The revision of the previous drawings; the merge base with main when omitted"
+#USAGE flag "--theme <id>" help="The review theme the renders use; the first theme when omitted"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+PYTHONPATH=DevTools python3 -m gallery.renders "$@"

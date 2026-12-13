@@ -1,0 +1,16 @@
+── chars ──
+context    prod
+namespace  default
+pods       9 running
+region     eu-west-1
+branch main | ahead 2 | dirty yes
+── style ──
+AAAAAAA....BBBB
+AAAAAAAAA
+AAAA
+AAAAAA
+AAAAAA......A.AAAAA...A.AAAAA
+── legend ──
+.  default
+A  dim
+B  bold

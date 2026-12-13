@@ -1,0 +1,13 @@
+# The status kind's `default` state is the wireframes of docs/design/kinds/status.md at 80
+# and at 40 columns: the strip's six segments all fit at 80, and at 40 `menu` and `12:00`
+# drop and the gap opens before the error count.
+app kinds/status/default
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/status.md default-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/status.md default-40
+check

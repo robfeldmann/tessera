@@ -1,0 +1,6 @@
+strong em muted dim accent success
+warning error code del mark
+src/views/Text.swift toolTitle
+A line of text that…t, cut at its middle
+Text clamped to two lines. More words
+follow. More words follow. More words…

@@ -238,7 +238,8 @@ private struct Parse {
     for option in options {
       guard let equals = option.firstIndex(of: "=") else {
         throw fail(
-          "term option `\(option)` is not key=value; accepted keys: colors, theme")
+          "term option `\(option)` is not key=value; accepted keys: colors, glyphs, theme"
+        )
       }
       let key = String(option[..<equals])
       let value = String(option[option.index(after: equals)...])
@@ -253,8 +254,6 @@ private struct Parse {
           )
         }
         profile.colors = colors
-      case ("theme", "probe"):
-        throw fail(ScenarioGrammar.refusal("term theme=probe"))
       case ("theme", _):
         guard let theme = TerminalTheme(rawValue: value) else {
           throw fail(
@@ -263,12 +262,20 @@ private struct Parse {
         }
         profile.theme = theme
       case ("glyphs", _):
-        throw fail(ScenarioGrammar.refusal("term glyphs="))
+        guard let glyphs = TerminalGlyphs(rawValue: value) else {
+          throw fail(
+            "bad glyphs `\(value)`; expected \(TerminalGlyphs.spellings.joined(separator: ", "))"
+          )
+        }
+        profile.glyphs = glyphs
       case ("keyboard", _):
         throw fail(ScenarioGrammar.refusal("term keyboard="))
       default:
-        throw fail("unknown term option `\(key)`; accepted keys: colors, theme")
+        throw fail("unknown term option `\(key)`; accepted keys: colors, glyphs, theme")
       }
+    }
+    if profile.theme == .probe && profile.colors != .truecolor {
+      throw fail("`theme=probe` needs `colors=true`: a role is told apart by its colour")
     }
     return profile
   }
@@ -396,7 +403,8 @@ private struct Parse {
     guard let kind = arguments.first else {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
-          + "expect cost NAME<=N…")
+          + "expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
+          + "expect wireframe PATH REF [at SEL]")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -419,12 +427,20 @@ private struct Parse {
     case "cost":
       return .expectCost(try parseCostBounds(rest, fail: fail))
 
+    case "cell":
+      return try parseExpectCell(rest, fail: fail)
+
+    case "wireframe":
+      return try parseExpectWireframe(rest, fail: fail)
+
     default:
       if ScenarioGrammar.notYetExpressible.contains(where: { $0.form == "expect \(kind)" }
       ) {
         throw fail(ScenarioGrammar.refusal("expect \(kind)"))
       }
-      throw fail("unknown expectation `\(kind)`; accepted: text, screen, node, cost")
+      throw fail(
+        "unknown expectation `\(kind)`; accepted: text, screen, node, cost, cell, wireframe"
+      )
     }
   }
 
@@ -455,6 +471,55 @@ private struct Parse {
       throw fail("bad frame; expected `X,Y,WxH` or `X,Y WxH`")
     }
     return .expectNode(locator, frame)
+  }
+
+  /// `expect cell ROW,COL SPEC…`: each SPEC is `fg=ROLE`, `bg=ROLE`, or an attribute.
+  private func parseExpectCell(
+    _ rest: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      "usage: expect cell ROW,COL SPEC… (SPEC: fg=ROLE, bg=ROLE, "
+      + "\(CellStyleSpec.attributes.joined(separator: ", ")), default)"
+    guard let position = rest.first, rest.count >= 2 else {
+      throw fail(usage)
+    }
+    let coordinates = position.split(separator: ",", omittingEmptySubsequences: false)
+    guard coordinates.count == 2, let row = Int(coordinates[0]),
+      let column = Int(coordinates[1]),
+      row >= 0, column >= 0
+    else {
+      throw fail("bad cell position `\(position)`; expected ROW,COL (0-based)")
+    }
+    let specs = Array(rest.dropFirst())
+    for spec in specs {
+      if let message = CellStyleSpec.problem(with: spec, theme: profile.theme) {
+        throw fail(message)
+      }
+    }
+    return .expectCell(row: row, column: column, style: specs)
+  }
+
+  /// `expect wireframe PATH REF [at SEL]`.
+  private func parseExpectWireframe(
+    _ rest: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      "usage: expect wireframe PATH REF [at SEL] (REF: a fence id or its 0-based position)"
+    guard rest.count >= 2 else { throw fail(usage) }
+    guard rest.count == 2 || (rest.count > 3 && rest[2] == "at") else {
+      throw fail(usage)
+    }
+    guard rest.count == 2 else {
+      do {
+        let locator = try Locator.parse(Array(rest[3...]))
+        return .expectWireframe(path: rest[0], ref: rest[1], locator: locator)
+      } catch let error as Locator.Failure {
+        throw fail(error.message)
+      }
+    }
+    return .expectWireframe(path: rest[0], ref: rest[1], locator: nil)
   }
 
   /// `bodies<=5 bytes<=40`: one word for each bound, each a counter, `<=`, and a whole number.

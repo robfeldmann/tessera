@@ -283,7 +283,6 @@ Each arrangement choice below is a `ViewThatFits`. The consumer's doc owns its c
 - [Form](../widgets/form.md#sizing): `ViewThatFits(in: .horizontal) { sideBySide; stacked }` over the whole field list. The side-by-side candidate's ideal width is its widest row, measured unwrapped, so the form stays side by side while every row fits and stacks before any value wraps; for the anatomy fixture the switch falls between 18 and 17 columns ([Narrow](../widgets/form.md#narrow-17-columns)). Stacked is last, so it is also the under-minimum arrangement. A validation message that wraps under its value has to stay out of the side-by-side ideal, or a long message would stack the form.
 - [Picker title](../kinds/picker.md#title), for the inline row, the segmented control and the radio group, and the same in [MultiPicker](../widgets/multi-picker.md): `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (for the radio group, all chips on one line of a [wrapped Flex](flex.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
 - [Picker descriptions](../kinds/picker.md#menu-with-descriptions), and MultiPicker's, one choice per menu: `ViewThatFits(in: .horizontal) { alignedColumn; ownRows }`. The aligned candidate's ideal is the four prefix cells, the widest label, two cells and the widest description, unwrapped: `4 + 8 + 2 + 23 = 37` for the fixture, which fits 40. The choice belongs inside the menu's scrolling content, so the scroll offset sits above it and survives a switch; Picker's cursor is the Picker's own `NodeState` and is untouched.
-- [ProgressView](../kinds/progress.md#narrow-24-and-16-columns) proposes `width ?? readableWidth` to `ViewThatFits(in: .horizontal) { oneRow; ViewThatFits(in: .vertical) { stacked; oneRow } }`. The one-row form's ideal width is the label, one cell, the four-cell minimum bar, one cell and the percent (34 for the fixture), and its bar fills any finite width. At 40 columns the one-row form fits. At 24 x nil the inner choice takes the stacked form, because a nil height always fits. At 24x1 the stacked form needs three rows, so the inner choice falls to its last candidate, the one-row form under a one-row budget ([Fixed one-row height](../kinds/progress.md#fixed-one-row-height-24-and-16-columns)). The one-row form appears twice and so is two nodes; ProgressView keeps no `NodeState`, so nothing is lost.
 - [LabeledContent](../kinds/kv.md) chooses inline or stacked through `ViewThatFits` too. Its widest-word criterion is the open question below.
 - [TabView](../kinds/tabs.md#api-direction): `ViewThatFits(in: .horizontal) { fullBar; collapsedBar }`, each bar a [wrapped Flex](flex.md#wrapping) of chips two cells apart. The full bar's ideal width is its one-line Flex, so it stays while every label fits one line; otherwise inactive chips collapse to icons ([Minimum: icon collapse](../kinds/tabs.md#minimum-icon-collapse-24x5)). The collapsed bar is last, so it is also the under-minimum arrangement, and its Flex wraps only when even it overflows.
 
@@ -313,18 +312,19 @@ Schema: [README](../../design.md#requirements-list).
 ### Focus
 
 - `an unchosen candidate keeps its node state until it is chosen again` (state model: candidate state)
-- `unchosen candidates are left out of the focus order` (focus table: traversal row; state model: focus membership)
-- `focus stays on a focus id that the newly chosen candidate also holds` (focus table: same `id` row)
-- `focus clears when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row)
-- `unchosen candidates still contribute terminal requirements` (passes table: terminal requirements)
-- `a switch that drops the focused id clears focus without guessing a neighbour and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row)
-- `a focusable around the whole choice keeps focus across a switch` (Identity, state, and focus: focus table)
-- `a focus id held by two candidates is listed once for the chosen one` (Identity, state, and focus: focus table; state model: focus membership)
+- `unchosen candidates are left out of the focus order` (focus table: traversal row; state model: focus membership; untested: the runtime has no focus model)
+- `focus stays on a focus id that the newly chosen candidate also holds` (focus table: same `id` row; untested: the runtime has no focus model)
+- `focus clears when the newly chosen candidate lacks the focused id` (focus table: no focusable with `id` row; untested: the runtime has no focus model)
+- `unchosen candidates still contribute terminal requirements` (passes table: terminal requirements; untested: no view declares terminal requirements, so every node reports the default)
+- `a switch that drops the focused id clears focus without guessing a neighbour and records it in statistics` (Identity, state, and focus: focus table, no focusable with id row; untested: the runtime has no focus model)
+- `a focusable around the whole choice keeps focus across a switch` (Identity, state, and focus: focus table; untested: the runtime has no focus model)
+- `a focus id held by two candidates is listed once for the chosen one` (Identity, state, and focus: focus table; state model: focus membership; untested: the runtime has no focus model)
 
 ### Pointer
 
-- `unchosen candidates get a zero frame and render and hit test nothing` (passes table: render, hit testing, and `dump()`; anatomy: unchosen candidate)
-- `view that fits takes no focus and handles no input of its own` (Identity, state, and focus)
+- `unchosen candidates get a zero frame and draw nothing` (passes table: render and `dump()`; anatomy: unchosen candidate)
+- `unchosen candidates hit test nothing` (passes table: hit testing; untested: the runtime has no hit testing)
+- `view that fits takes no focus and handles no input of its own` (Identity, state, and focus; untested: the runtime has no focus model)
 
 ### Scroll
 

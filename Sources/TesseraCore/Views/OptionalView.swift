@@ -5,7 +5,7 @@ extension Optional: View where Wrapped: View {
 extension Optional: _StructuralView, _ViewList where Wrapped: View {
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     guard let content = self else {

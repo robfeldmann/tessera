@@ -1,0 +1,14 @@
+── chars ──
+Services        │  Error rate      │  p95 latency     │  Deploys today
+24              │  0.42%           │  182 ms          │  7
+2 degraded      │  last 15 min     │                  │  1 rolled back
+── style ──
+AAAAAAAA........B..AAAAAAAAAA......B..AAAAAAAAAAA.....B..AAAAAAAAAAAAA
+CC..............B..DDDDD...........B..CCCCCC..........B..C
+AAAAAAAAAA......B..AAAAAAAAAAA.....B..................B..AAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  bold
+D  fg=indexed(11) bold

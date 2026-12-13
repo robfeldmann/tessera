@@ -1,0 +1,13 @@
+── chars ──
+The strip shows the view behind it.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⎇ main                                                                                                             ⚠ 2
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB.............................................................................................................C
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=#ff8080

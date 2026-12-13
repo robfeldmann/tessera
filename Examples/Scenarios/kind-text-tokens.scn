@@ -1,0 +1,13 @@
+# The `text` kind's tokens state draws the span tokens of docs/design/kinds/text.md at 80 and at
+# 40 columns: in colour on a Nerd Font terminal, and without colour, where the page's second
+# grid names only attributes and the keycaps keep their padding.
+app kinds/text/tokens
+size 80x7
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/text.md tokens-80
+check
+
+resize 40x11
+expect wireframe docs/design/kinds/text.md tokens-40
+check

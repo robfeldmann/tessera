@@ -19,7 +19,7 @@ public struct EquatableView<Content: View & Equatable>: View, _EquatableView {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(

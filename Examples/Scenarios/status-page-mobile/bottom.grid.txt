@@ -1,0 +1,78 @@
+── chars ──
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+│    v2.13.2  11:40
+│ AL Retry payment webhooks   ▐reverted▌
+│    v2.13.1  09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service   ▐replaced▌
+│    v2.13.0  16:20
+│ GH Bump the TLS library     ▐replaced▌
+│    v2.12.9  10:05
+│
+│ Older deploys are in the deploy log.
+
+▾ Resources
+│ ███████████░░░░░░░ CPU 62% of 24 cores
+│ ████████████░░░ ⚠ Memory 81% of 48 GiB
+│ ██████░░░░░░░░░░░░ Disk 34% of 600 GiB
+
+▾ Incidents
+│ ✔ No open incidents  Last one closed 6
+│   days ago.
+────────────────────────────────────────
+              C  mode: colour   Q  quit
+── style ──
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A............................DEEEEEEED.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+F
+A.AAAAAAAAAAAAAAA.FFFFF.AAAAAAAAAAAAAAAA
+A.GG..............................BCCCCB
+A.............FFFFF
+A.GG..........................HIIIIIIIIH
+A.............FFFFF
+A.AAAAAAAAAAAAA.FFFFFFFFF.AAAAAAAAAAAAAA
+A.GG...........................JJJJJJJJ
+A.............FFFFF
+A.GG...........................JJJJJJJJ
+A.............FFFFF
+A
+A.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+F
+A.KKKKKKKKKKKAAAAAAA.FFF.FFFFFFFFFFFFFFF
+A.LLLLLLLLLLLLAAA.L.FFFFFF.FFFFFFFFFFFFF
+A.KKKKKKAAAAAAAAAAAA.FFFF.FFFFFFFFFFFFFF
+
+F
+A.BBMMMMMMMMMMMMMMMMM..FFFFFFFFFFFFFFFFF
+A...FFFFFFFFF
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.............NNN.FFFFFFFFFFFF..NNN.FFFF
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(10)
+C  fg=#1e1e1e bg=indexed(10) bold
+D  fg=#9d9dff
+E  fg=#1e1e1e bg=#9d9dff bold
+F  fg=#8b8b8b
+G  bg=#2f2f2f bold
+H  fg=#ff8080
+I  fg=#1e1e1e bg=#ff8080 bold
+J  bold reverse
+K  fg=indexed(14)
+L  fg=indexed(11)
+M  bold
+N  bg=#2d2d2d

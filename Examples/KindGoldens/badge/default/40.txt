@@ -1,11 +1,5 @@
-┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+▐untoned▌  ▐neutral▌  ▐accent▌  ▐info▌
 
-┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+▐passed▌  ▐warning▌  ▐failed▌  ▐pending▌
 
-┌╌ badge ╌┐  ┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
-
-┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+▐muted▌  ▐user▌

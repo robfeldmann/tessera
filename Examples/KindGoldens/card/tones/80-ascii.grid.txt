@@ -1,0 +1,44 @@
+── chars ──
++- untoned --------------- | Running -+  +- neutral ---------------------------+
+| Body                                |  | Body                                |
++-------------------------------------+  +-------------------------------------+
+
++- accent ----------------------------+  +- info ------------------------------+
+| Body                                |  | Body                                |
++-------------------------------------+  +-------------------------------------+
+
++- success --------------- [ok] Done -+  +- warning ---------------------------+
+| Body                                |  | Body                                |
++-------------------------------------+  +-------------------------------------+
+
++- error --------------- [!!] Failed -+  +- pending ------------- [*] Pending -+
+| Body                                |  | Body                                |
++-------------------------------------+  +-------------------------------------+
+
++- muted -------------- [#] Canceled -+  +- user ------------------------------+
+| Body                                |  | Body                                |
++-------------------------------------+  +-------------------------------------+
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAA.BBBBBBBBB.AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B.....................................B..A.....................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAA...........AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAAA.............AA..AA.BBBBBBB.AAAAAAAAAAAAA.............AA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAA.AAAAAAAAAAAA.AA..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.....................................A..A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

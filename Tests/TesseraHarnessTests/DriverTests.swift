@@ -120,6 +120,144 @@ struct DriverTests {
   }
 
   @Test
+  func `events queued behind a step are all applied, in order, and drawn as one frame`()
+    async throws
+  {
+    var records: [TraceRecord] = []
+    var frameBytes = 0
+    var rows: [String] = []
+
+    try await Fixtures.registry().withHeadlessHost("workspace", at: .desktop) { host in
+      let before = await host.writtenBytes().count
+      let keys = "scroll".map { InputEvent.key(Key(code: .character($0))) }
+      try await host.send(keys[0], queued: Array(keys.dropFirst()))
+      frameBytes = await host.writtenBytes().count - before
+      rows = host.screenRows
+      records = host.records
+    }
+
+    #expect(rows.contains { $0.hasSuffix("Typed: scroll") })
+    expectNoDifference(records.map(\.seq), [0, 1])
+    expectNoDifference(records.last?.event.key, "s")
+    expectNoDifference(
+      records.last?.queued?.compactMap(\.key), ["c", "r", "o", "l", "l"])
+    #expect(records.last?.drew == true)
+    #expect(frameBytes > 0)
+    #expect(frameBytes == records.last?.cost.bytes)
+  }
+
+  @Test
+  func `events queued behind the one that finishes the app are not delivered`()
+    async throws
+  {
+    let size = TerminalSize(columns: 12, rows: 2)
+    let app = CounterApp()
+    var records: [TraceRecord] = []
+
+    try await inSession(over: makeDevice(size)) { session in
+      let driver = Driver(app: app, size: size, session: session) { records.append($0) }
+      try await driver.start()
+      let plus = InputEvent.key(Key(code: .character("+")))
+      try await driver.step(plus, queued: [.key(Key(code: .character("q"))), plus, plus])
+      #expect(driver.isFinished)
+    }
+
+    expectNoDifference(app.count, 1)
+    expectNoDifference(records.last?.queued?.compactMap(\.key), ["q"])
+  }
+
+  @Test
+  func `a queued event reads what the layout measured after the event before it`()
+    async throws
+  {
+    let viewport = Viewport.custom(TerminalSize(columns: 40, rows: 30))
+    let shrink = InputEvent.resize(TerminalSize(columns: 40, rows: 12))
+    let page = InputEvent.key(Key(code: .character("p")))
+    let make: @MainActor () -> PageProbeApp = { PageProbeApp() }
+    var alone = ""
+    var batched = ""
+
+    try await HeadlessHost<PageProbeApp>.run(
+      name: "page-probe", viewport: viewport, make: make
+    ) { host in
+      try await host.send(shrink)
+      try await host.send(page)
+      alone = host.screenRows.first ?? ""
+    }
+    try await HeadlessHost<PageProbeApp>.run(
+      name: "page-probe", viewport: viewport, make: make
+    ) { host in
+      try await host.send(shrink, queued: [page])
+      batched = host.screenRows.first ?? ""
+    }
+
+    expectNoDifference(alone, "page 12")
+    expectNoDifference(batched, alone)
+  }
+
+  @Test
+  func `a batched step's record counts the work and holds the reasons of all its events`()
+    async throws
+  {
+    let plus = InputEvent.key(Key(code: .character("+")))
+    let other = InputEvent.key(Key(code: .character("x")))
+    var separate: [TraceRecord] = []
+    var batched: TraceRecord?
+
+    try await Fixtures.registry().withHeadlessHost("counter", at: .desktop) { host in
+      try await host.send(plus)
+      try await host.send(other)
+      separate = Array(host.records.suffix(2))
+    }
+    try await Fixtures.registry().withHeadlessHost("counter", at: .desktop) { host in
+      try await host.send(plus, queued: [other])
+      batched = host.lastRecord
+    }
+
+    let batch = try #require(batched)
+    expectNoDifference(
+      batch.reasons,
+      ["layoutViewChanged", "renderRequested", "renderViewChanged", "updateRequested"])
+    let sum = separate.map(\.cost).reduce(
+      StepCost(bodies: 0, bytes: 0, measures: 0, placements: 0, renders: 0)
+    ) { total, cost in
+      StepCost(
+        bodies: total.bodies + cost.bodies, bytes: 0,
+        measures: total.measures + cost.measures,
+        placements: total.placements + cost.placements,
+        renders: total.renders + cost.renders)
+    }
+    var cost = batch.cost
+    cost.bytes = 0
+    expectNoDifference(cost, sum)
+  }
+
+  @Test
+  func `a live run takes the events already waiting into one step`() async throws {
+    let size = TerminalSize(columns: 40, rows: 30)
+    let keys = 30
+    let device = InMemoryTerminalDevice(
+      size: size, inputBytes: Array(repeating: UInt8(ascii: "+"), count: keys))
+    let scratch = try ScratchDirectory()
+    let path = scratch.appending("live.trace.jsonl")
+    let trace = try TraceWriter(path: path)
+    let app = CounterApp()
+
+    try await inSession(over: device) { session in
+      try await LiveHost.drive(app, in: session, colorFGBG: nil, trace: trace)
+    }
+    trace.close()
+
+    let records = try TraceFile.records(in: String(contentsOfFile: path, encoding: .utf8))
+    let delivered = records.dropFirst().map { 1 + ($0.queued?.count ?? 0) }
+    expectNoDifference(app.count, keys)
+    expectNoDifference(delivered.reduce(0, +), keys)
+    // The input task and the driver race, so how the keys split into steps varies; that
+    // they share steps does not.
+    #expect(delivered.count < keys)
+  }
+
+  @Test
   func `a resize event resizes the graph and reaches the app`() async throws {
     var rows: [String] = []
     var size = TerminalSize(columns: 1, rows: 1)

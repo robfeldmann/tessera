@@ -1,0 +1,50 @@
+── chars ──
++- - term Open -------------------------------------------------------------------------------------------- [ok] Done -+
+| check 1: ok                                                                                                          |
+| check 2: ok                                                                                                          |
+| check 3: ok                                                                                                          |
+| check 4: ok                                                                                                          |
+| check 5: ok                                                                                                          |
++----------------------------------------------------------------------------------------------------------------------+
+
++- + Collapsed -------------------------------------------------------------------------------------------- [ok] Done -+
++----------------------------------------------------------------------------------------------------------------------+
+
++- + Collapsed, showing 2 lines ------------------------------------------------------------------------- [!!] Failed -+
+| check 1: ok                                                                                                          |
+| check 2: ok                                                                                                          |
+| + 3 more lines                                                                                                       |
++----------------------------------------------------------------------------------------------------------------------+
+
++- + Collapsed, preview auto ------------------------------------------------------------------------------------------+
+| line one                                                                                                             |
+| line two                                                                                                             |
+| line three                                                                                                           |
++----------------------------------------------------------------------------------------------------------------------+
+── style ──
+AA.AA.....BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............AA
+A......................................................................................................................A
+A......................................................................................................................A
+A.AAAAAAAAAAAAAA.......................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.AABBBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

@@ -1149,6 +1149,16 @@ public actor TerminalSession {
     }
   }
 
+  /// Removes and returns the parsed input events already waiting in the queue shared with
+  /// ``events``, oldest first, without waiting for more.
+  ///
+  /// A host that reads one event and then takes these applies everything the user has
+  /// already typed before it draws, so input that arrives faster than frames are drawn
+  /// never builds a backlog of frames.
+  package func takeQueuedEvents() async -> [InputEvent] {
+    await inputEvents.takeBuffered()
+  }
+
   /// Reads the next parsed input event from the queue shared with ``events``.
   public func nextEvent() async throws -> InputEvent {
     guard let event = try await inputEvents.next() else {

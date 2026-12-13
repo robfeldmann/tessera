@@ -1,0 +1,36 @@
+none            xs              sm              md              lg
+another line    another line
+                                another line    another line
+                                                                another line
+
+start   main.rs   2 files
+        lib.rs
+
+center   main.rs   2 files
+         lib.rs
+
+      main.rs
+end   lib.rs    2 files
+
+baseline   main.rs   2 files
+           lib.rs
+
+stretch   main.rs   2 files
+          lib.rs
+
+justify between: left                                                      right
+
+                                                        justify end: left  right
+
+justify start  next
+
+                                                  col align end, justify between
+                                                                    another line
+
+row gap nonesecondrow gap xs second
+
+col align       col align       col align    col align        col stretch,
+start           center          end          baseline         justify end
+wide               wide              wide    wide             wide
+
+one  two  three  four  five  six

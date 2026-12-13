@@ -1,12 +1,8 @@
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎Anchors place the card in turn.╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Anchors place the card in turn.
 ┌╌ button ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ overlay · Bottom ╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎12 px from the bottom╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ overlay · Bottom ╌╌┐
+╎12 px from the bottom╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

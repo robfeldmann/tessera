@@ -1,0 +1,11 @@
+# The card kind's `tones` state is the wireframe of docs/design/kinds/card.md at 80 and at 40
+# columns: a card per tone, the chip drawn only for the tones that carry a status.
+app kinds/card/tones
+size 80x19
+
+expect wireframe docs/design/kinds/card.md tones-80
+check
+
+resize 40x19
+expect wireframe docs/design/kinds/card.md tones-40
+check

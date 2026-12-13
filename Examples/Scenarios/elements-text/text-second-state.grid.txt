@@ -3,24 +3,24 @@ elements · Text · page 2 of 9
 Layout [Text] Data Lists Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────
 text/fit
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎end    Scanning the project for symbols and imports╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎start  Scanning the project for symbols and imports╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎middle Scanning the project for symbols and imports╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎path   Edited app/server/src/routes/users.ts +12╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎lines=2 Scanning the project for symbols and imports, then rebuilding the typ…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎lines=0 is no clamp: this sentence keeps every word it has, however far it wr…╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+end    Scanning the project for symbols and imports
+start  Scanning the project for symbols and imports
+middle Scanning the project for symbols and imports
+path   Edited app/server/src/routes/users.ts +12
+lines=2 Scanning the project for symbols and imports, then rebuilding the type
+cache for each open file.
+lines=0 is no clamp: this sentence keeps every word it has, however far it wraps
+across the line.
+wrap none, cut at the end: Scanning the project for symbols and imports
+…keeps one line, cut at the start: Scanning the project for symbols and imports
+
+text/tokens
+muted dim strong em accent link mark typo
+success warning error info pending bold alert faint trail
+title code mono 1,024 num 42 path +added -removed visible
+ ⌃R   ⇧⏎   F5   Tab to accept
+folder  build ✔ done
+syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -28,27 +28,32 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAA
+BBBBBBB
+BBBBBBB
+BBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBB
 
 
 
 
 
 
+AAAAAAAAAAA
+BBBBB.BBB.AAAAAA.CC.AAAAAA.DDDD.EEEE.FFFF
+...................................AAAAAAAAAA.BBBBBBBBBBB
+AAAAA....................................GGGGGGGG
 
 
-
-
-
-
-
-
-
-
-
-
+..............DDDDDD
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
+C  italic
+D  bold underline
+E  reverse
+F  underline
+G  strikethrough

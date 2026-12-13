@@ -175,7 +175,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -188,6 +188,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -225,7 +226,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -355,7 +356,7 @@ struct ScenarioRunnerFileTests {
               line: 3,
               statement: "blink 3",
               verb: "parse",
-              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost",
+              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe",
               expected: nil,
               actual: nil,
               screen: nil,
@@ -376,7 +377,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -389,6 +390,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -426,7 +428,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -439,12 +441,12 @@ struct ScenarioRunnerFileTests {
     assertInlineSnapshot(of: scratch.redacted(reports[0].description), as: .lines) {
       """
       FAIL <scratch>/a-bad.scn
-      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost
+      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
       """
     }
     assertInlineSnapshot(of: scratch.redacted(reports[0].json), as: .lines) {
       """
-      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
+      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
       """
     }
   }
@@ -549,7 +551,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -562,6 +564,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -599,13 +602,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -618,6 +621,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -636,13 +640,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -655,6 +659,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -676,13 +681,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -695,6 +700,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -716,7 +722,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -773,7 +779,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -786,6 +792,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -823,13 +830,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -842,6 +849,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -860,13 +868,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -879,6 +887,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -900,13 +909,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -919,6 +928,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -940,7 +950,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -976,7 +986,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -989,6 +999,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1026,13 +1037,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1045,6 +1056,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1063,13 +1075,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1082,6 +1094,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1103,13 +1116,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1122,6 +1135,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1143,7 +1157,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -1240,7 +1254,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1253,6 +1267,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1290,13 +1305,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1309,6 +1324,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1327,13 +1343,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1346,6 +1362,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1367,13 +1384,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1386,6 +1403,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1407,7 +1425,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -1463,7 +1481,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1476,6 +1494,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1513,13 +1532,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1532,6 +1551,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1550,13 +1570,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1569,6 +1589,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1590,13 +1611,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1609,6 +1630,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1630,7 +1652,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -1711,7 +1733,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1724,6 +1746,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1761,13 +1784,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -1780,6 +1803,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1798,13 +1822,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -1817,6 +1841,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1838,13 +1863,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -1857,6 +1882,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1878,7 +1904,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -1940,7 +1966,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -1953,6 +1979,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -1990,13 +2017,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2009,6 +2036,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2027,13 +2055,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2046,6 +2074,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2067,13 +2096,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -2086,6 +2115,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2107,7 +2137,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -2228,7 +2258,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -2241,6 +2271,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2278,13 +2309,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2297,6 +2328,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2315,13 +2347,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2334,6 +2366,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2355,13 +2388,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -2374,6 +2407,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2395,7 +2429,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
@@ -2461,7 +2495,7 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
@@ -2474,6 +2508,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2511,13 +2546,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 639,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [1]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 1,
               event: TraceEvent(
                 type: "key",
@@ -2530,6 +2565,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2548,13 +2584,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 17,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [2]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 2,
               event: TraceEvent(
                 type: "key",
@@ -2567,6 +2603,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2588,13 +2625,13 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )
             ),
             [3]: TraceRecord(
-              version: 1,
+              version: 2,
               seq: 3,
               event: TraceEvent(
                 type: "key",
@@ -2607,6 +2644,7 @@ struct ScenarioRunnerFileTests {
                 name: nil,
                 value: nil
               ),
+              queued: nil,
               drew: true,
               reasons: [
                 [0]: "layoutViewChanged",
@@ -2628,7 +2666,7 @@ struct ScenarioRunnerFileTests {
               cost: StepCost(
                 bodies: 0,
                 bytes: 11,
-                measures: 65,
+                measures: 77,
                 placements: 13,
                 renders: 8
               )

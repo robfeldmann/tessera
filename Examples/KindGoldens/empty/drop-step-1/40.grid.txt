@@ -1,8 +1,22 @@
 ── chars ──
-┌╌ empty · No config yet ╌┐
-╎┌╌ button ╌┐             ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘             ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+╏                                      ╏
+╏            No config yet             ╏
+╏    Let go to import ┌╌ button ╌┐     ╏
+╏                     └╌╌╌╌╌╌╌╌╌╌┘     ╏
+╏                                      ╏
+╏                                      ╏
+╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A............AAAAAAAAAAAAA.............A
+A....BBBBBBBBBBBBBBBB..................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  bold
+B  dim

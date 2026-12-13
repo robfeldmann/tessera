@@ -1,0 +1,24 @@
+| author   Ada Lovelace               [ok] Contract tests             [passed] |
+| started  14:02 UTC                  [ok] Migrations                 [passed] |
+| next     50% at 14:32               [*] Soak, 30 min               [running] |
++------------------------------------------------------------------------------+
+
+- Recent deploys
+| ----------------------------------- Today ------------------------------------
+| [GH] Fix tax rounding on refunds                         [live] v2.13.2  11:40
+| [AL] Retry payment webhooks                          [reverted] v2.13.1  09:15
+| --------------------------------- Yesterday ----------------------------------
+| [KJ] Split the cart service                          [replaced] v2.13.0  16:20
+| [GH] Bump the TLS library                            [replaced] v2.12.9  10:05
+|
+| Older deploys are in the deploy log.
+
+- Resources
+| ####################################...................... CPU 62% of 24 cores
+| ###########################################.......... [!] Memory 81% of 48 GiB
+| ####################...................................... Disk 34% of 600 GiB
+
+- Incidents
+| [ok] No open incidents  Last one closed 6 days ago.
+--------------------------------------------------------------------------------
+ git: main  [*] updated 14:08         J   K  scroll   C  mode: colour   Q  quit

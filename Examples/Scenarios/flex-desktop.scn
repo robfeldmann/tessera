@@ -1,5 +1,5 @@
-# Allocations from docs/design/primitives/flex.md, at 80 columns. A bar is wider than any
-# allocation, so the origin of a child shows the cells the children before it were given.
+# Allocations from docs/design/primitives/flex.md, at 80 columns. A bar is one row clipped to
+# its allocation, so its frame and the origin of the child after it show the cells it was given.
 # `length(4) fill(1) max(4)` gives 4, 70 (what 80 columns leave after 4, 4, and two spacing cells),
 # and 4. The percentages are floors of 79, the cells left after one spacing cell: 19 and 59. The
 # ratio is a third of 79 rounded down, 26. Two equal fills over short children split the 77 cells
@@ -9,11 +9,11 @@ app flex
 size desktop
 
 expect node type=Flex nth=0 frame 0,3,80x1
-expect node type=_LayoutValueModifier nth=1 frame 5,3,80x1
-expect node type=_LayoutValueModifier nth=2 frame 76,3,80x1
+expect node type=_LayoutValueModifier nth=1 frame 5,3,70x1
+expect node type=_LayoutValueModifier nth=2 frame 76,3,4x1
 expect node type=Flex nth=1 frame 0,5,79x1
-expect node type=_LayoutValueModifier nth=4 frame 20,5,80x1
-expect node type=_LayoutValueModifier nth=6 frame 27,7,80x1
+expect node type=_LayoutValueModifier nth=4 frame 20,5,59x1
+expect node type=_LayoutValueModifier nth=6 frame 27,7,53x1
 expect node type=_LayoutValueModifier nth=8 frame 41,9,1x1
 expect node type=_LayoutValueModifier nth=10 frame 79,11,1x1
 check no-dirty-after-pass siblings-disjoint requirements-aggregate
@@ -62,7 +62,7 @@ shot alignment-end
 # row 1's fill: 80 - 4 - 4 - 4 = 68, and `B` starts after the first child's four cells
 # and two spacing cells.
 type "nns"
-expect node type=_LayoutValueModifier nth=1 frame 6,3,80x1
+expect node type=_LayoutValueModifier nth=1 frame 6,3,68x1
 expect text 20 "spacing 2"
 check no-dirty-after-pass siblings-disjoint requirements-aggregate
 

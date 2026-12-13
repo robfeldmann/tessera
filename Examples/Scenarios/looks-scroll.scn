@@ -1,0 +1,29 @@
+# A `looks` page taller than the screen scrolls with `j` and `k` and the arrows and stops at
+# its last row and at its first, with the head row and the footer staying where they are, and
+# says which way more rows lie.
+app looks/test-fresh
+size 40x12
+term colors=256 theme=dark
+
+expect text 0 "test · A tall sample"
+expect text 1 "A stand-in with values in one column, or"
+expect text "j k scroll  ↓ more"
+expect text "Page 1 of 3 · 0 of 2 picked"
+shot top
+
+type "jjjjjjjjjjjjjjjjjjjjjjjj"
+expect text 0 "test · A tall sample"
+expect text "region eu-west-1"
+expect text "j k scroll  ↑ more"
+expect text "Page 1 of 3 · 0 of 2 picked"
+shot bottom
+
+key ArrowUp
+key ArrowUp
+expect text "j k scroll  ↑ more  ↓ more"
+shot two-up
+
+type "kkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+expect text 1 "A stand-in with values in one column, or"
+check
+key q

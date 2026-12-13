@@ -1,0 +1,26 @@
+── chars ──
+grow 1, shrink 0  shrin    pushed to the
+                  k 1      far end
+
+basis 0.5        basis content  basis
+                                0.25
+
+
+
+
+
+min w 40ch
+
+
+
+
+
+
+max w 20ch,      clipped line    max w
+long text        one             0.5
+                 clipped lin~
+
+the sibling after a hidden node
+── style ──
+── legend ──
+.  default

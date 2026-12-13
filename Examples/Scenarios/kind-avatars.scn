@@ -1,0 +1,13 @@
+# The avatars kind's `default` state is the wireframe of docs/design/kinds/avatars.md at 80
+# and at 40 columns: touching tiles, the overflow chip, providers at `lg`, and a label cut
+# with `…` where it does not fit.
+app kinds/avatars/default
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/avatars.md default-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/avatars.md default-40
+check

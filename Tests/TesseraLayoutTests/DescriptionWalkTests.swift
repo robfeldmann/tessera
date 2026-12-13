@@ -526,31 +526,6 @@ struct DescriptionWalkTests {
   }
 
   @Test
-  func `a view the layout did not place is not in the described tree`() {
-    // Padding lays out only its first subview and hides the rest at zero size.
-    let padded = {
-      VStack(spacing: 0) {
-        ForEach(["a", "b"], id: \.self) { name in
-          Text(name)
-        }
-        .padding(1)
-      }
-    }
-    let hiddenTexts = laidOut(padded).diagnostics.nodes.filter {
-      shortName($0.viewType) == "Text"
-        && $0.frame.size == TerminalSize(columns: 0, rows: 0)
-    }
-
-    #expect(hiddenTexts.count == 1)
-    assertInlineSnapshot(of: outline(padded), as: .lines) {
-      """
-      col alignment=name("leading") spacing=cells(0)
-        cells Text key=a
-      """
-    }
-  }
-
-  @Test
   func `a child carries its flex constraint and priority, the outermost first`() {
     assertInlineSnapshot(
       of: outline {
@@ -606,6 +581,64 @@ struct DescriptionWalkTests {
         col alignment=name("leading") spacing=cells(0) flex=fill(2) priority=5
           cells Text
         cells Text
+      """
+    }
+  }
+
+  @Test
+  func
+    `each item of a wrapped list carries the wrapper's values, as a layout reads them`()
+  {
+    let reads = LayoutReads()
+    _ = laidOut {
+      Recording(reads: reads) {
+        ForEach(["a", "b"], id: \.self) { Text($0) }
+          .layoutPriority(2)
+          .flex(.min(1))
+        Text("c")
+      }
+    }
+    #expect(reads.priorities == [2, 2, 0])
+    #expect(reads.constraints == [.min(1), .min(1), nil])
+    assertInlineSnapshot(
+      of: outline {
+        Flex(.horizontal) {
+          ForEach(["a", "b"], id: \.self) { Text($0) }
+            .layoutPriority(2)
+            .flex(.min(1))
+          Text("c")
+        }
+      },
+      as: .lines
+    ) {
+      """
+      row alignment=name("start") spacing=cells(0) wrap=bool(false)
+        cells Text key=a flex=min(1) priority=2
+        cells Text key=b flex=min(1) priority=2
+        cells Text
+      """
+    }
+  }
+
+  @Test
+  func `a fixed frame around several nodes sizes each of them`() {
+    assertInlineSnapshot(
+      of: outline {
+        HStack(spacing: 0) {
+          ForEach(["a", "b"], id: \.self) { name in
+            HStack(spacing: 0) { Text(name) }
+          }
+          .frame(width: 4)
+        }
+      },
+      as: .lines
+    ) {
+      """
+      row alignment=name("top") spacing=cells(0)
+        row alignment=name("top") spacing=cells(0) key=a width=4
+          cells Text
+        row alignment=name("top") spacing=cells(0) key=b width=4
+          cells Text
       """
     }
   }

@@ -1,0 +1,59 @@
+── chars ──
+                                                           ⌸
+
+                                                   No deployments yet
+                                            Push to main or run tern deploy.
+
+                                                      ┌╌ button ╌┐
+                                                      └╌╌╌╌╌╌╌╌╌╌┘
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Nothing matches “zzz”                                                                                   ┌╌ button ╌┐ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                                                                                                      ╎
+╎                                                          ▯                                                           ╎
+╎                                                                                                                      ╎
+╎                                                  No environment yet                                                  ╎
+╎                                        Drop a .env file here, or ┌╌ button ╌┐                                        ╎
+╎                                                                  └╌╌╌╌╌╌╌╌╌╌┘                                        ╎
+╎                                                                                                                      ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+                                                           ✘
+
+                                               Could not load deployments
+                                          The API said 503 Service Unavailable
+
+                                                      ┌╌ button ╌┐
+                                                      └╌╌╌╌╌╌╌╌╌╌┘
+── style ──
+...........................................................A
+
+...................................................BBBBBBBBBBBBBBBBBB
+............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.AAAAAAAAAAAAAAAAAAAAA................................................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C......................................................................................................................C
+C..........................................................A...........................................................C
+C......................................................................................................................C
+C..................................................BBBBBBBBBBBBBBBBBB..................................................C
+C........................................AAAAAAAAAAAAAAAAAAAAAAAAA.....................................................C
+C......................................................................................................................C
+C......................................................................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+...........................................................D
+
+...............................................BBBBBBBBBBBBBBBBBBBBBBBBBB
+..........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=#707070
+D  fg=#ff8080

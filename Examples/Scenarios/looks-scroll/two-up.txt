@@ -1,0 +1,12 @@
+test · A tall sample
+width    40 columns
+region   eu-west-1
+────────────────────────────────────────
+B · alternative
+name tessera
+kind library
+j k scroll  ↑ more  ↓ more
+────────────────────────────────────────
+Page 1 of 3 · 0 of 2 picked
+a b pick  u clear
+space → next  p ← back  q quit

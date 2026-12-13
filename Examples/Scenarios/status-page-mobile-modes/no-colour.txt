@@ -1,0 +1,30 @@
+▤ checkout-api  production, eu-west-1
+
+▐canary running▌  AL GH  on call
+
+Requests          │  Error rate
+1.2k/s            │  ⚠ 0.42%
++4% on last hour  │  SLO 0.50%
+
+p95 latency       │  Deploys today
+182 ms            │  3
+target 250 ms     │  1 reverted
+
+╭─ ⇑ v2.14.0  canary ────── ⠋ Running ─╮
+│ ██████░░░░░░░░░░░░░░░░░ 3 of 12 pods │
+│ commit   a1b9f3e                     │
+│ author   Ada Lovelace                │
+│ started  14:02 UTC                   │
+│ next     50% at 14:32                │
+│                                      │
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+────────────────────────────────────────
+  ↓ more   C  mode: no colour   Q  quit

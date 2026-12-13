@@ -1,4 +1,6 @@
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-┌╌ stats ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Services        │  Failure rate       │  Response time   │  Deploys this week
+24              │  ⚠ 0.42%            │  182 ms          │  7
+2 lagging       │  last quarter hour  │                  │  1 reverted
+Open alerts     │  Queue
+✘ 3             │  ✔ 0
+1 paging        │

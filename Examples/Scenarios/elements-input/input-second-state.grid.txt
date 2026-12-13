@@ -17,10 +17,10 @@ editor/typing-step-2
 editor/preview-empty
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-                                                                       ┌╌ kbd ╌┐
-                                                                       └╌╌╌╌╌╌╌┘
+                                                                              ⏎
 
 editor/preview-ghost
+┌╌ editor ╌┐
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -44,8 +44,8 @@ AAAAAAAAAAAAAAAAAAAA
 
 
 
-
 AAAAAAAAAAAAAAAAAAAA
+
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──

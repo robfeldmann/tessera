@@ -1,6 +1,9 @@
-┌╌ empty · Could not load releases ╌┐
-╎┌╌ button ╌┐                       ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
-╎┌╌ button ╌┐                       ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+                   ⚠
+
+        Could not load releases
+  The API said 503 Service Unavailable
+
+       ┌╌ button ╌┐  ┌╌ button ╌┐
+       └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘

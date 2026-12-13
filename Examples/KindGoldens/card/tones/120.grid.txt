@@ -1,33 +1,44 @@
 ── chars ──
-┌╌ card · untoned ╌┐                                         ┌╌ card · neutral ╌┐
-╎┌╌ text ╌┐        ╎                                         ╎┌╌ text ╌┐        ╎
-╎╎Body    ╎        ╎                                         ╎╎Body    ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘        ╎                                         ╎└╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ untoned ─────────────────────────────────── ⠋ Running ─╮  ╭─ neutral ───────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
 
-┌╌ card · accent ╌┐                                          ┌╌ card · info ╌┐
-╎┌╌ text ╌┐       ╎                                          ╎┌╌ text ╌┐     ╎
-╎╎Body    ╎       ╎                                          ╎╎Body    ╎     ╎
-╎└╌╌╌╌╌╌╌╌┘       ╎                                          ╎└╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                          └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ accent ────────────────────────────────────────────────╮  ╭─ info ──────────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
 
-┌╌ card · success ╌┐                                         ┌╌ card · warning ╌┐
-╎┌╌ text ╌┐        ╎                                         ╎┌╌ text ╌┐        ╎
-╎╎Body    ╎        ╎                                         ╎╎Body    ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘        ╎                                         ╎└╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                         └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ success ────────────────────────────────────── ✔ Done ─╮  ╭─ warning ───────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
 
-┌╌ card · error ╌┐                                           ┌╌ card · pending ╌┐
-╎┌╌ text ╌┐      ╎                                           ╎┌╌ text ╌┐        ╎
-╎╎Body    ╎      ╎                                           ╎╎Body    ╎        ╎
-╎└╌╌╌╌╌╌╌╌┘      ╎                                           ╎└╌╌╌╌╌╌╌╌┘        ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ error ────────────────────────────────────── ✘ Failed ─╮  ╭─ pending ─────────────────────────────────── ◷ Pending ─╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
 
-┌╌ card · muted ╌┐                                           ┌╌ card · user ╌┐
-╎┌╌ text ╌┐      ╎                                           ╎┌╌ text ╌┐     ╎
-╎╎Body    ╎      ╎                                           ╎╎Body    ╎     ╎
-╎└╌╌╌╌╌╌╌╌┘      ╎                                           ╎└╌╌╌╌╌╌╌╌┘     ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                           └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ muted ──────────────────────────────────── ■ Canceled ─╮  ╭─ user ──────────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
 ── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.........................................................A..A.........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B.........................................................B..A.........................................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA........AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.........................................................A..A.........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..........AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
+A.........................................................A..A.........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAA.AA..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.........................................................A..A.........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

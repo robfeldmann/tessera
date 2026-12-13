@@ -1,0 +1,55 @@
+── chars ──
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■ 60%
+■ ■ □ □ □ □ □ □ □ □
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■ 60%
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+□ □ □ □ □ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■ 60%
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+□ □ □ □ □ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+▮▮▮▯▯ 5 steps
+■ ■ ■ ■ ■ ■ ■ ■ ■ ■ 50%
+■ ■ ■ ■ ■ ▨ ▨ ▨ ▨ ▨
+▨ ▨ ▨ ▨ ▨ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+□ □ □ □ □ □ □ □ □ □
+── style ──
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.C.C.C.C.C.C.C.C
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+C.C.C.C.C.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+A.A.A.A.A.A.A.A.A.A.BBB
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+A.A.A.A.A.A.A.A.A.A
+C.C.C.C.C.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+AAACC.BBBBBBB
+D.D.D.D.D.D.D.D.D.D.BBB
+D.D.D.D.D.E.E.E.E.E
+E.E.E.E.E.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+C.C.C.C.C.C.C.C.C.C
+── legend ──
+.  default
+A  fg=indexed(14)
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=indexed(10)
+E  fg=indexed(11)

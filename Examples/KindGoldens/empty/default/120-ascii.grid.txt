@@ -1,0 +1,38 @@
+── chars ──
+                                                    No releases yet
+                                             Push to main or run make ship.
+
+                                                      +- button -+
+                                                      +----------+
+
++----------------------------------------------------------------------------------------------------------------------+
+| [/] Nothing matches “acme”                                                                              +- button -+ |
++----------------------------------------------------------------------------------------------------------------------+
+
+[!] Offline  Could not reach acme-api                                                                       +- button -+
+
+                                                          [!]
+
+                                                    Nothing indexed
+                                                 Run the indexer first.
+── style ──
+....................................................AAAAAAAAAAAAAAA
+.............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBBBBBBBBBBBBBBBBBBBB...........................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+....AAAAAAA..BBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+....................................................AAAAAAAAAAAAAAA
+.................................................BBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

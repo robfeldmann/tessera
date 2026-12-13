@@ -42,3 +42,35 @@ func `terminal width helper rejects isolated zero width and controls`() {
   #expect(isControlGrapheme("\u{0085}"))
   #expect(isPrintableStoredGrapheme("\t") == false)
 }
+
+@Test
+func `symbols with text presentation measure one cell and emoji presentation two`() {
+  for text in ["✓", "✗", "✔", "✘", "★", "☆", "☐", "☑", "✦", "❯", "☀", "❤", "✂"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  for emoji in ["✅", "❌", "⚡", "☔", "✨", "❗", "⭐", "☕", "✊", "❓"] {
+    #expect(terminalCellWidth(of: emoji) == 2, "\(emoji) is drawn in two cells")
+  }
+}
+
+@Test
+func `a variation selector picks the presentation of a symbol that has both`() {
+  #expect(terminalCellWidth(of: "❤\u{FE0F}") == 2)
+  #expect(terminalCellWidth(of: "✔\u{FE0F}") == 2)
+  #expect(terminalCellWidth(of: "✓\u{FE0F}") == 1)
+  #expect(terminalCellWidth(of: "✅\u{FE0E}") == 1)
+  #expect(terminalCellWidth(of: "❤\u{FE0E}") == 1)
+}
+
+@Test
+func `symbols with wide East Asian Width stay two cells without emoji presentation`() {
+  for wide in ["☰", "☱", "☷", "⚊", "⚋", "⚌", "⚍", "⚎", "⚏"] {
+    #expect(terminalCellWidth(of: wide) == 2, "\(wide) is drawn in two cells")
+    #expect(terminalCellWidth(of: wide + "\u{FE0E}") == 2, "\(wide) with VS15 stays two")
+    #expect(terminalCellWidth(of: wide + "\u{FE0F}") == 2, "\(wide) with VS16 stays two")
+  }
+  // The neighbours of the two runs are text-presentation symbols and measure one cell.
+  for narrow in ["☯", "☸", "⚉", "⚐", "☮"] {
+    #expect(terminalCellWidth(of: narrow) == 1, "\(narrow) is drawn in one cell")
+  }
+}

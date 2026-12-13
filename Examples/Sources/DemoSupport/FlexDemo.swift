@@ -203,14 +203,17 @@ final class FlexDemo: Demo {
     }
   }
 
-  /// A run of `count` copies of `letter`; by default wider than any allocation the demo's
-  /// rows can give it.
-  private func bar(_ letter: String, count: Int = 80) -> Text {
+  /// A one-row run of `count` copies of `letter`, clipped without a mark; by default wider
+  /// than any allocation the demo's rows can give it.
+  private func bar(_ letter: String, count: Int = 80) -> some View {
     Text(String(repeating: letter, count: count))
+      .lineLimit(1)
+      .truncationMode(.clip)
   }
 
-  /// A column of `letter` taller than the vertical sample's frame.
-  private func column(_ letter: String) -> Text {
+  /// A column of `letter` taller than the vertical sample's frame, clipped without a mark.
+  private func column(_ letter: String) -> some View {
     Text(Array(repeating: letter, count: 12).joined(separator: "\n"))
+      .truncationMode(.clip)
   }
 }

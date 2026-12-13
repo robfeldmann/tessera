@@ -1,0 +1,61 @@
+── chars ──
+checkout-api  production, eu-west-1          [canary running]  [AL][GH]  on call
+
+Requests          |  Error rate      |  p95 latency     |  Deploys today
+1.2k/s            |  0.42%           |  182 ms          |  3
++4% on last hour  |  SLO 0.50%       |  target 250 ms   |  1 reverted
+
++- ^ v2.14.0  canary ---------------------------------------------- | Running -+
+| ################............................................... 3 of 12 pods |
+| commit   a1b9f3e                    [ok] Smoke tests                [passed] |
+| author   Ada Lovelace               [ok] Contract tests             [passed] |
+| started  14:02 UTC                  [ok] Migrations                 [passed] |
+| next     50% at 14:32               [*] Soak, 30 min               [running] |
++------------------------------------------------------------------------------+
+
+- Recent deploys
+| ----------------------------------- Today ------------------------------------
+| [GH] Fix tax rounding on refunds                         [live] v2.13.2  11:40
+| [AL] Retry payment webhooks                          [reverted] v2.13.1  09:15
+| --------------------------------- Yesterday ----------------------------------
+| [KJ] Split the cart service                          [replaced] v2.13.0  16:20
+| [GH] Bump the TLS library                            [replaced] v2.12.9  10:05
+|
+--------------------------------------------------------------------------------
+ git: main                   v more   J   K  scroll   C  mode: colour   Q  quit
+── style ──
+AAAAAAAAAAAA..BBBBBBBBBBBBBBBBBBBBB..........CCCCCCCCCCCCCCCC...AA..AA...BBBBBBB
+
+BBBBBBBB..........D..BBBBBBBBBB......D..BBBBBBBBBBB.....D..BBBBBBBBBBBBB
+AAAAAA............D..EEEEE...........D..AAAAAA..........D..A
+BBBBBBBBBBBBBBBB..D..BBBBBBBBB.......D..BBBBBBBBBBBBB...D..FFFFFFFFFF
+
+DD...AAAAAAA..BBBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.CCCCCCCCC.DD
+D.CCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.BBBBBBBBBBBB.D
+D.BBBBBB..............................................................GGGGGGGG.D
+D.BBBBBB..............................................................GGGGGGGG.D
+D.BBBBBBB.............................................................GGGGGGGG.D
+D.BBBB...............................................................HHHHHHHHH.D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+B
+D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.BBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..AA......................................................GGGGGG..........BBBBB
+D..AA..................................................FFFFFFFFFF..........BBBBB
+D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.BBBBBBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..AA......................................................................BBBBB
+D..AA......................................................................BBBBB
+D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.BBBB.BBBB...................C.......III.III.BBBBBB..III.BBBBBBBBBBBB..III.BBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#707070
+E  fg=indexed(11) bold
+F  fg=#ff8080
+G  fg=indexed(10)
+H  fg=#9d9dff
+I  bg=#2d2d2d

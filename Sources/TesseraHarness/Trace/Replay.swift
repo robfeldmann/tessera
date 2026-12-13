@@ -4,10 +4,12 @@ import TesseraTerminalCore
 /// Reruns a recorded trace as a scenario.
 ///
 /// The trace names the events, so replaying it is delivering them again, in order, to a fresh
-/// application at the size the recording started at. After every step the replay compares its
-/// own record with the recorded one on what the recording promises to hold on any terminal: why
-/// the frame was drawn, which nodes and rows changed, and what the step cost. The bytes a frame
-/// wrote are left out, because they depend on the terminal the recording ran on. A step that
+/// application at the size the recording started at, step for step: the events a recorded
+/// step took from the queue behind its event are delivered again in one step. After every
+/// step the replay compares its own record with the recorded one on what the recording
+/// promises to hold on any terminal: which queued events the step delivered, why the frame
+/// was drawn, which nodes and rows changed, and what the step cost. The bytes a frame wrote
+/// are left out, because they depend on the terminal the recording ran on. A step that
 /// differs is a `replay` failure, and the run goes on to report the rest.
 ///
 /// A trace that holds an event the grammar cannot say (a mouse event before pointer input
@@ -107,8 +109,9 @@ enum Replayer {
       guard let event = expected.event.inputEvent else {
         return
       }
+      let queued = (expected.queued ?? []).compactMap(\.inputEvent)
       do {
-        try await host.send(event)
+        try await host.send(event, queued: queued)
       } catch {
         outcome.failures.append(
           ScenarioFailure(
@@ -143,12 +146,12 @@ enum Replayer {
           line: offset + 1, statement: "", verb: "usage",
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
-      if record.event.inputEvent == nil {
+      for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",
           message:
             "step \(record.seq) holds an event replay cannot deliver: "
-            + "\(record.event.summary); replay delivers keys, pastes, resizes, and focus changes"
+            + "\(event.summary); replay delivers keys, pastes, resizes, and focus changes"
         )
       }
     }
@@ -159,6 +162,15 @@ enum Replayer {
   private static func difference(expected: TraceRecord, replayed: TraceRecord)
     -> (message: String, expected: String, actual: String)?
   {
+    if expected.queued != replayed.queued {
+      let summary = { (events: [TraceEvent]) in
+        events.map(\.summary).joined(separator: ", ")
+      }
+      return (
+        "the queued events the step delivered differ from the recording",
+        summary(expected.queued ?? []), summary(replayed.queued ?? [])
+      )
+    }
     if expected.drew != replayed.drew {
       return (
         "the recording \(expected.drew ? "drew a frame" : "drew none") and the replay "

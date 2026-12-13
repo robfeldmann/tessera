@@ -53,8 +53,13 @@ package protocol ScenarioHost: AnyObject {
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
-  /// Delivers one event and returns once the resulting frame is committed.
-  func send(_ event: InputEvent) async throws
+  /// Every byte the session has written to the terminal so far, the frames' escape
+  /// sequences included.
+  func writtenBytes() async -> [UInt8]
+
+  /// Delivers `event`, then each event of `queued` as though it had been waiting behind
+  /// it, and returns once the one frame drawn for them is committed.
+  func send(_ event: InputEvent, queued: [InputEvent]) async throws
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -64,6 +69,13 @@ package protocol ScenarioHost: AnyObject {
   @discardableResult
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
+}
+
+extension ScenarioHost {
+  /// Delivers one event and returns once the resulting frame is committed.
+  func send(_ event: InputEvent) async throws {
+    try await send(event, queued: [])
+  }
 }
 
 extension ScreenSnapshot {
@@ -92,6 +104,8 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   private let device: InMemoryTerminalDevice
   private let terminal: VirtualTerminal
   private let log: RecordLog
+  private let palette: ProbePalette?
+  private let drawsNoColor: Bool
 
   var size: TerminalSize {
     driver.size
@@ -106,7 +120,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var screen: ScreenGrid {
-    ScreenGrid(terminal.snapshot())
+    ScreenGrid(terminal.snapshot(), palette: palette, drawsNoColor: drawsNoColor)
   }
 
   var diagnostics: GraphDiagnostics {
@@ -131,20 +145,26 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     driver: Driver<App>,
     device: InMemoryTerminalDevice,
     terminal: VirtualTerminal,
-    log: RecordLog
+    log: RecordLog,
+    palette: ProbePalette?,
+    drawsNoColor: Bool
   ) {
     self.driver = driver
     self.device = device
     self.terminal = terminal
     self.log = log
+    self.palette = palette
+    self.drawsNoColor = drawsNoColor
   }
 
   /// Builds the application, opens a headless session at `viewport`, and runs `body` against
   /// it once the first frame is drawn.
   ///
-  /// The session renders with the profile's colour level and gets the profile's colours when
-  /// it asks for them. The factory runs once, on the main actor, so every run starts from a
-  /// fresh application. The session closes when `body` returns or throws.
+  /// The session renders with the profile's colour level, sees the profile's environment, and
+  /// gets the profile's colours when it asks for them: with a theme, the host asks once before
+  /// the first frame, so the application's style roles start from the theme's colours. The
+  /// factory runs once, on the main actor, so every run starts from a fresh application. The
+  /// session closes when `body` returns or throws.
   static func run(
     name: String,
     viewport: Viewport,
@@ -168,17 +188,33 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     // actor, so the application's conformance never crosses out of it.
     let scope: @MainActor (TerminalSession) async throws -> Void = { session in
       let log = RecordLog()
+      if profile.theme != nil {
+        try await session.queryActiveCapabilities()
+      }
+      let colorFGBG = profile.environment["COLORFGBG"]
+      let probing = profile.theme == .probe
+      let makeRoles: (TerminalColorInputs) -> StyleRoles =
+        probing ? { ProbePalette.roles(for: $0) } : { StyleRoles($0) }
+      var environment = EnvironmentValues()
+      environment.charset = profile.glyphs.charset
       let driver = Driver(
-        app: app, size: size, session: session
-      ) { log.records.append($0) }
+        app: app, size: size, session: session, environment: environment,
+        colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
+        colorFGBG: colorFGBG,
+        onRecord: { log.records.append($0) },
+        makeRoles: makeRoles
+      )
       try await driver.start()
       try await body(
-        HeadlessHost(driver: driver, device: device, terminal: terminal, log: log))
+        HeadlessHost(
+          driver: driver, device: device, terminal: terminal, log: log,
+          palette: probing ? ProbePalette.shared : nil,
+          drawsNoColor: profile.colors == .none))
     }
     do {
       try await InMemoryTerminalSession(device: device).withApplicationTerminal(
         configuration: configuration,
-        environment: [:]
+        environment: profile.environment
       ) { session in
         session.outputTap = { terminal.feed($0) }
         try await scope(session)
@@ -190,12 +226,16 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     await device.closeInput()
   }
 
-  func send(_ event: InputEvent) async throws {
-    if case .resize(let newSize) = event {
+  func writtenBytes() async -> [UInt8] {
+    await device.bytes
+  }
+
+  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+    for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event)
+    try await driver.step(event, queued: queued)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws

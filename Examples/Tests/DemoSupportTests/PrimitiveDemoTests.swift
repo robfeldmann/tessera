@@ -10,7 +10,9 @@ import Testing
 @MainActor
 struct PrimitiveDemoTests {
   nonisolated static let demos = [
-    "flex", "foreach", "frame-padding", "stacks", "text", "text-truncation", "zstack",
+    "flex", "foreach", "frame-padding", "stacks", "text", "text-truncation",
+    "view-that-fits",
+    "zstack",
   ]
 
   /// The rules a demo keeps with no help: every rule, except for the demos that overflow or clip
@@ -75,7 +77,7 @@ struct PrimitiveDemoTests {
   {
     let keys: [String: Character] = [
       "flex": "w", "foreach": "r", "frame-padding": "a", "stacks": "s", "text": "n",
-      "text-truncation": "m", "zstack": "s",
+      "text-truncation": "m", "view-that-fits": "p", "zstack": "s",
     ]
     try await Demos.registry().withHeadlessHost(demo, at: .desktop) { host in
       let before = host.screenRows

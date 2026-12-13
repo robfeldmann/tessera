@@ -1,29 +1,38 @@
 ── chars ──
-┌╌ card ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎              ┌╌ text ╌┐              ╎
-╎              ╎omp     ╎              ╎
-╎┌╌ image ╌┐   └╌╌╌╌╌╌╌╌┘              ╎
-╎└╌╌╌╌╌╌╌╌╌┘   ┌╌ text ╌┐              ╎
-╎              ╎v19.0.1 ╎              ╎
-╎              └╌╌╌╌╌╌╌╌┘              ╎
-╎┌╌ icon ╌┐  ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎└╌╌╌╌╌╌╌╌┘  ╎Start your prompt with …╎╎
-╎            └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card ╌┐
-╎┌╌ md ╌┐╎
-╎└╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌┘
-┌╌ card · Build ╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎Every step passed.╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ card · Failed run ╌┐
-╎┌╌ text ╌┐           ╎
-╎╎exit 1  ╎           ╎
-╎└╌╌╌╌╌╌╌╌┘           ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────╮
+│ ┌╌ image ╌┐   omp                    │
+│ └╌╌╌╌╌╌╌╌╌┘   v19.0.1                │
+│ ☀  Start your prompt with `!` to run │
+│    it as bash                        │
+╰──────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ┌╌ md ╌┐                             ┃
+┃ └╌╌╌╌╌╌┘                             ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╭─ ▾ Build  3 steps ────────── ✔ Done ─╮
+│ Every step passed.                   │
+╰──────────────────────────────────────╯
+╭─ Failed run ────────────── ✘ Failed ─╮
+│ exit 1                               │
+╰──────────────────────────────────────╯
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...............BBB....................A
+A...............AAAAAAA................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AA.AABBBBB..AAAAAAA.AAAAAAAAAA........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.BBBBBBBBBB.AAAAAAAAAAAAAA..........AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

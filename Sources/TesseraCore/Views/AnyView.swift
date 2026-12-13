@@ -18,7 +18,7 @@ public struct AnyView: View, _StructuralView, _AnyViewIdentityBarrier {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     visit(

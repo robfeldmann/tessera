@@ -7,7 +7,7 @@ public struct EmptyView: View, _StructuralView, _ViewList {
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {}
 }

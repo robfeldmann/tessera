@@ -1,12 +1,19 @@
 ── chars ──
-┌╌ avatars · 5 reviewers ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars · acme/infra - 5 repos ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ avatars · 9 watching ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▐ AD ▌▐ GR ▌▐ LI ▌▐ EV ▌▐ BE ▌  5 reviewers
+▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
+▐ AN ▌▐ OP ▌▐ LL ▌
+▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
+▐in▌▐we▌▐ap▌▐+2▌  acme/infra - 5 repos
+AD EV +2  9 watching
 ── style ──
+.AAAA..AAAA..AAAA..AAAA..AAAA...BBBBBBBBBBB
+
+.AAAA..AAAA..AAAA
+
+.CC..CC..CC..CC...BBBBBBBBBBBBBBBBBBBB
+AA.AA.CC..BBBBBBBBBB
 ── legend ──
 .  default
+A  bold reverse
+B  dim
+C  reverse

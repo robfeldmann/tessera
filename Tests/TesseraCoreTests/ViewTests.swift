@@ -120,7 +120,7 @@ func `text measures source rows in terminal cells`(
 ) {
   var state: Void = ()
   let measured = Text(content).sizeThatFits(
-    ProposedSize(width: 1, height: 1),
+    .unspecified,
     state: &state,
     environment: EnvironmentValues()
   )

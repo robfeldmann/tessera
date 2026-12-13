@@ -268,6 +268,29 @@ struct ChecksTests {
   }
 
   @Test
+  func `a border's ring and a layer's decoration overlap their content by contract`() {
+    func found(layout: String, module: String) -> [String] {
+      run(
+        .siblingsDisjoint,
+        projection([
+          node(
+            "root", children: ["root/a", "root/b"], type: "_LayoutContainer",
+            module: module, layout: layout, frame: (0, 0, 6, 3)),
+          node("root/a", parent: "root", frame: (0, 0, 6, 3)),
+          node("root/b", parent: "root", frame: (1, 1, 4, 1)),
+        ])
+      ).map(\.node)
+    }
+
+    #expect(found(layout: "_BorderLayout", module: "TesseraLayout").isEmpty)
+    #expect(found(layout: "_LayeredLayout", module: "TesseraLayout").isEmpty)
+    #expect(found(layout: "_BoxLayout", module: "TesseraLayout").isEmpty)
+    #expect(found(layout: "_BoxLayout", module: "Notes") == ["root/b"])
+    #expect(found(layout: "_BorderLayout", module: "Notes") == ["root/b"])
+    #expect(found(layout: "_StackedLayout", module: "TesseraLayout") == ["root/b"])
+  }
+
+  @Test
   func `an app's own type or layout named ZStack is held to disjoint children`() {
     func found(type: String, module: String, layout: String? = nil) -> [String] {
       run(

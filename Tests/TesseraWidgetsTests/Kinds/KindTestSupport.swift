@@ -1,9 +1,13 @@
 import Foundation
 import TesseraCore
+import TesseraLayout
+import TesseraRuntime
 import TesseraTerminalBuffer
 import TesseraTerminalCore
+import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// One prop of a kind as its reference page lists it, beside the name and the values the
@@ -482,4 +486,155 @@ private func check(_ value: DescriptionValue, of prop: StatedProp, at path: Stri
       break
     }
   }
+}
+
+/// What a headless terminal shows of a view: its rows of text, and the grid of styles under
+/// them in the dialect of the design pages.
+struct DrawnPicture {
+  /// The screen's rows, trailing blanks trimmed.
+  var rows: [String]
+  /// The styled grid, the style rows and their legend.
+  var styles: String
+
+  /// The rows joined by newlines.
+  var text: String {
+    rows.joined(separator: "\n")
+  }
+}
+
+/// How a picture is drawn: with the probe palette, which names each colour by its role, or
+/// with no colour, and in the Unicode or the ASCII glyphs.
+enum PictureProfile {
+  case ascii
+  case noColor
+  case roles
+  case unicode
+
+  fileprivate var terminal: TerminalProfile {
+    switch self {
+    case .ascii: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
+    case .noColor: TerminalProfile(colors: .none)
+    case .roles, .unicode: TerminalProfile(colors: .truecolor, theme: .probe)
+    }
+  }
+}
+
+private final class PictureBox {
+  var picture: DrawnPicture?
+}
+
+/// `content` drawn on a screen `columns` wide and `rows` tall.
+@MainActor
+func drawnPicture<Content: View>(
+  _ content: Content, columns: Int, rows: Int, profile: PictureProfile = .roles
+) async throws -> DrawnPicture {
+  var registry = ApplicationRegistry()
+  registry.register(
+    "picture", viewports: [.custom(TerminalSize(columns: columns, rows: rows))]
+  ) {
+    ViewApp { content }
+  }
+  let box = PictureBox()
+  try await registry.entry(named: "picture").headless(
+    .custom(TerminalSize(columns: columns, rows: rows)), profile.terminal
+  ) { host in
+    box.picture = DrawnPicture(
+      rows: host.screenRows, styles: (try? host.screen.styledGridText()) ?? "")
+  }
+  return try #require(box.picture)
+}
+
+/// The size a ``MeasuringProbe``'s child last measured.
+private final class Measurement {
+  var size = TerminalSize(columns: 0, rows: 0)
+}
+
+/// Measures its one child under `proposal`.
+private struct MeasuringProbe: Layout {
+  let proposal: ProposedSize
+  let measurement: Measurement
+
+  func sizeThatFits(_ offered: ProposedSize, subviews: Subviews) -> TerminalSize {
+    measurement.size = subviews[0].sizeThatFits(proposal)
+    return measurement.size
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {}
+}
+
+/// What `view` measures under `proposal`.
+@MainActor
+func measuredSize(_ view: some View, _ proposal: ProposedSize) -> TerminalSize {
+  let measurement = Measurement()
+  let probe = MeasuringProbe(proposal: proposal, measurement: measurement)
+  _ = drawnText(probe { view }, columns: 40, rows: 10)
+  return measurement.size
+}
+
+/// An application whose root view is `root`, to draw a view on the harness's terminal.
+@MainActor
+private final class ViewApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The screen a host's closure saw, handed out of it.
+@MainActor
+private final class Shot {
+  var screen: ScreenGrid?
+}
+
+/// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
+@MainActor
+func screen<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int,
+  profile: TerminalProfile = TerminalProfile()
+) async throws -> ScreenGrid {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let shot = Shot()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    shot.screen = host.screen
+  }
+  return try #require(shot.screen)
+}
+
+/// The violations a check found, handed out of a host's closure.
+@MainActor
+final class Found {
+  var violations: [Violation] = []
+}
+
+/// The violations of every invariant rule when `root` is shown at `columns` by `rows`.
+@MainActor
+func violations<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int
+) async throws -> [Violation] {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let found = Found()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows))
+  ) { host in
+    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
+  }
+  return found.violations
+}
+
+/// The violations of `found` that fail a check; the warnings do not.
+func errors(in found: [Violation]) -> [Violation] {
+  found.filter { $0.severity == CheckRule.Severity.error.rawValue }
 }

@@ -1,0 +1,13 @@
+# The status kind's `transparent` state is the wireframes of docs/design/kinds/status.md at
+# 80 and at 40 columns: with nothing behind the strip it draws as the default strip does,
+# one segment in each group and the gap between them.
+app kinds/status/transparent
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/status.md transparent-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/status.md transparent-40
+check

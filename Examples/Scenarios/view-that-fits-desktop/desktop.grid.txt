@@ -1,0 +1,14 @@
+── chars ──
+ViewThatFits
+────────────────────────────────────────────────────────────────────────────────
+Region Frankfurt  Release 2.4.1  Deploying 3 of 5
+────────────────────────────────────────────────────────────────────────────────
+Deploying to Frankfurt: 3 of 5 services up
+────────────────────────────────────────────────────────────────────────────────
+Downloading model weights for the release build
+────────────────────────────────────────────────────────────────────────────────
+priority 0
+p priority   q quit
+── style ──
+── legend ──
+.  default

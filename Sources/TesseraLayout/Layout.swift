@@ -38,7 +38,7 @@ public struct Subviews: RandomAccessCollection {
       self[_SpacerLayoutValueKey.self]
     }
 
-    private let proxy: _LayoutSubviewProxy
+    fileprivate let proxy: _LayoutSubviewProxy
 
     package init(_ proxy: _LayoutSubviewProxy) {
       self.proxy = proxy
@@ -82,6 +82,22 @@ public struct Subviews: RandomAccessCollection {
     self.proxy = proxy
   }
 
+  /// The subviews of `subviews` in order, each placed clipped to `clip` when it is given.
+  package init(_ subviews: some Sequence<Subview>, clip: Rect? = nil) {
+    proxy = _LayoutSubviewsProxy(
+      subviews.map { subview in
+        guard let clip else {
+          return subview.proxy
+        }
+        let inner = subview.proxy
+        return _LayoutSubviewProxy(
+          measure: inner.measure,
+          place: { origin, proposal, _ in inner.placeClipped(origin, proposal, clip) },
+          value: inner.value
+        )
+      })
+  }
+
   /// Accesses the child at `position`.
   public subscript(position: Int) -> Subview {
     Subview(proxy[position])
@@ -103,9 +119,13 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
   let layout: Algorithm
   let content: Content
 
+  package var _modifiesEachSubview: Bool {
+    Algorithm.self is any _SubviewModifierLayout.Type
+  }
+
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(
@@ -144,3 +164,9 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
     return _isEqual(layout, other.layout)
   }
 }
+
+/// A layout that modifies the one view it holds, as a frame or padding does.
+///
+/// When what such a layout holds gives several subviews, as a `ForEach` does, the layout
+/// around it lays each of them out through this layout on its own.
+package protocol _SubviewModifierLayout: Layout {}

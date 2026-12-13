@@ -56,7 +56,8 @@ struct DecodedPropsTests {
       [
         [0]: "row {alignment: name(center), justify: name(between), spacing: name(sm), wrap: true}",
         [1]: #"empty {framed: true, icon: name(bell), over: true, text: spans("Drop files"), title: spans("Nothing"), variant: name(drop)}"#,
-        [2]: #"rule {icon: name(bell), label: spans("Today"), time: "09:41", variant: name(note)}"#
+        [2]: #"rule {icon: name(bell), label: spans("Today"), time: "09:41", variant: name(note)}"#,
+        [3]: "icon {name: name(bell)}"
       ]
       """
     }
@@ -111,8 +112,9 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
-        [2]: #"kbd {keys: ["ctrl", "c"]}"#
+        [1]: "row {alignment: name(top), spacing: cells(0)}",
+        [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
+        [3]: #"kbd {keys: ["ctrl", "c"]}"#
       ]
       """
     }
@@ -185,7 +187,8 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
+        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
+        [2]: "row {alignment: name(top), spacing: cells(0)}"
       ]
       """
     }

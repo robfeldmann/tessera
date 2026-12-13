@@ -1,0 +1,19 @@
+# The list of picks with more questions than the screen holds at 80x24, the first, the second
+# and the last picked: every row on its own line with its pick first, a mark where rows lie
+# beyond the screen, and the last pick in the bottom block.
+app looks/test-list
+size 80x24
+term colors=256 theme=dark
+
+key b
+key a
+expect text "Last pick: A · test · A title thirty characters long"
+type "nnnnnnnnnnnnnnnnnnnnn"
+key a
+expect text 0 "looks · Your picks"
+expect text "B  test · Short"
+expect text "A  test · A title thirty characters long"
+expect text "Last pick: A · test · Stand-in 24"
+check
+shot picks
+key q

@@ -1,0 +1,53 @@
+── chars ──
+╭─ ▾ Open ──────────────────── ✔ Done ─╮
+│ check 1: ok                          │
+│ check 2: ok                          │
+│ check 3: ok                          │
+│ check 4: ok                          │
+│ check 5: ok                          │
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed ─────────────── ✔ Done ─╮
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed, showing 2 lines ─── ✘ ─╮
+│ check 1: ok                          │
+│ check 2: ok                          │
+│ ▸ 3 more lines                       │
+╰──────────────────────────────────────╯
+
+╭─ ▸ Collapsed, preview auto ──────────╮
+│ line one                             │
+│ line two                             │
+│ line three                           │
+╰──────────────────────────────────────╯
+── style ──
+AA.BBCCCC.AAAAAAAAAAAAAAAAAAAA.DDDDDD.AA
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBCCCCCCCCC.AAAAAAAAAAAAAAA.DDDDDD.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+EE.BBCCCCCCCCCCCCCCCCCCCCCCCCCC.EEE.E.EE
+E......................................E
+E......................................E
+E.BBBBBBBBBBBBBB.......................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+AA.BBCCCCCCCCCCCCCCCCCCCCCCC.AAAAAAAAAAA
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(10)
+E  fg=#ff8080

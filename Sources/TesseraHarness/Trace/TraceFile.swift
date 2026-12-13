@@ -54,7 +54,7 @@ enum TraceFile {
   }
 
   /// The records in `text`, in order. A blank line is skipped; a line that is not a record, or
-  /// that has another schema version, throws.
+  /// that has a schema version this harness does not read, throws.
   static func records(in text: String) throws -> [TraceRecord] {
     let decoder = JSONDecoder()
     var records: [TraceRecord] = []
@@ -73,12 +73,13 @@ enum TraceFile {
         throw ReadError(
           line: number, message: "this line is not a trace record (\(describe(error)))")
       }
-      guard version == TraceRecord.currentVersion else {
+      let readable = TraceRecord.readableVersions
+      guard readable.contains(version) else {
         throw ReadError(
           line: number,
           message:
-            "the record has version \(version); this harness reads version "
-            + "\(TraceRecord.currentVersion)")
+            "the record has version \(version); this harness reads versions "
+            + "\(readable.lowerBound) to \(readable.upperBound)")
       }
       let record: TraceRecord
       do {

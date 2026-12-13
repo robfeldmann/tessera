@@ -1,0 +1,18 @@
+# The relaunch at 40x30: a picks file that holds a pick for the first question and one for a
+# question no page has shows the pick on the first page and on the last, and the unknown one
+# is not counted.
+app looks/test-seeded
+size 40x30
+term colors=256 theme=dark
+
+expect text "B · alternative  picked"
+expect text "Page 1 of 3 · 1 of 2 picked"
+check
+shot relaunched
+
+key Enter
+key Enter
+expect text "B  test · A tall sample"
+expect text "–  test · A ring in every mode"
+shot picks
+key q

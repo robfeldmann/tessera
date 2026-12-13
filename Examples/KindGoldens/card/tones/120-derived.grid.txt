@@ -1,0 +1,51 @@
+── chars ──
+╭─ untoned ─────────────────────────────────── ⠋ Running ─╮  ╭─ neutral ───────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
+
+╭─ accent ────────────────────────────────────────────────╮  ╭─ info ──────────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
+
+╭─ success ────────────────────────────────────── ✔ Done ─╮  ╭─ warning ───────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
+
+╭─ error ────────────────────────────────────── ✘ Failed ─╮  ╭─ pending ─────────────────────────────────── ◷ Pending ─╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
+
+╭─ muted ──────────────────────────────────── ■ Canceled ─╮  ╭─ user ──────────────────────────────────────────────────╮
+│ Body                                                    │  │ Body                                                    │
+╰─────────────────────────────────────────────────────────╯  ╰─────────────────────────────────────────────────────────╯
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCC.AA..AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.........................................................A..A.........................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+CC.BBBBBB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..DD.BBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+C.........................................................C..D.........................................................D
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+EE.BBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEE.EE..FF.BBBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+E.........................................................E..F.........................................................F
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+GG.BBBBB.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.GGGGGGGG.GG..HH.BBBBBBB.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.HHHHHHHHH.HH
+G.........................................................G..H.........................................................H
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+
+II.BBBBB.IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII.IIIIIIIIII.II..AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+I.........................................................I..A.........................................................A
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  fg=#ff8080
+H  fg=#ff66ff
+I  fg=#8b8b8b

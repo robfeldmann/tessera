@@ -1,3 +1,4 @@
+import TesseraCore
 import TesseraTerminal
 
 /// The colour level a headless session renders with: the `colors=` option of the `term`
@@ -22,6 +23,25 @@ package enum TerminalColors: String, CaseIterable, Equatable, Sendable {
   }
 }
 
+/// The glyph family the application draws in: the `glyphs=` option of the `term` header.
+package enum TerminalGlyphs: String, CaseIterable, Equatable, Sendable {
+  case ascii
+  case nerdFont = "nerdfont"
+  case unicode
+
+  /// The accepted spellings, in declaration order.
+  package static var spellings: [String] { allCases.map(\.rawValue) }
+
+  /// The charset the application's environment carries.
+  var charset: Charset {
+    switch self {
+    case .ascii: .ascii
+    case .nerdFont: .nerdFont
+    case .unicode: .unicode
+    }
+  }
+}
+
 /// The colour scheme the harness reports when a session asks the terminal for its colours:
 /// the `theme=` option of the `term` header.
 ///
@@ -31,6 +51,10 @@ package enum TerminalColors: String, CaseIterable, Equatable, Sendable {
 package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   case dark
   case light
+
+  /// The colours of ``ProbePalette``: every style role resolves to a colour of its own, so a
+  /// shot names the role that drew a cell.
+  case probe
 
   /// An 8-bit colour.
   struct RGB: Equatable, Sendable {
@@ -46,7 +70,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
   }
 
   /// The accepted spellings, in the order the grammar lists them.
-  package static let spellings = ["light", "dark"]
+  package static let spellings = ["light", "dark", "probe"]
 
   /// ANSI slots 0 through 15 (OSC 4), xterm's defaults in both themes.
   static let palette: [RGB] = [
@@ -63,6 +87,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
     switch self {
     case .dark: RGB(0xD4, 0xD4, 0xD4)
     case .light: RGB(0x1E, 0x1E, 0x1E)
+    case .probe: ProbePalette.foreground
     }
   }
 
@@ -71,6 +96,7 @@ package enum TerminalTheme: String, CaseIterable, Equatable, Sendable {
     switch self {
     case .dark: RGB(0x1E, 0x1E, 0x1E)
     case .light: RGB(0xFF, 0xFF, 0xFF)
+    case .probe: ProbePalette.background
     }
   }
 }
@@ -81,11 +107,24 @@ package struct TerminalProfile: Equatable, Sendable {
   /// The colour level the session renders with. Plain cells, with no colour, by default.
   package var colors: TerminalColors
 
+  /// The glyph family the application draws in. Unicode by default.
+  package var glyphs: TerminalGlyphs
+
   /// The colour scheme the harness reports to colour queries, or `nil` for unknown colours.
   package var theme: TerminalTheme?
 
-  package init(colors: TerminalColors = .none, theme: TerminalTheme? = nil) {
+  /// The environment variables the session starts with, such as `NO_COLOR`. None by default.
+  package var environment: [String: String]
+
+  package init(
+    colors: TerminalColors = .none,
+    glyphs: TerminalGlyphs = .unicode,
+    theme: TerminalTheme? = nil,
+    environment: [String: String] = [:]
+  ) {
     self.colors = colors
+    self.glyphs = glyphs
     self.theme = theme
+    self.environment = environment
   }
 }

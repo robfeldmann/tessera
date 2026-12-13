@@ -1,37 +1,38 @@
 ── chars ──
-┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎avatar:                       ╎
-╎┌╌ avatar ╌┐                  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                  ╎
-╎┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎The lockfile is out of date.╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌┐
-╎avatar:     ╎
-╎┌╌ avatar ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ md ╌┐    ╎
-╎└╌╌╌╌╌╌┘    ╎
-╎┌╌ code ╌┐  ╎
-╎└╌╌╌╌╌╌╌╌┘  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ message ╌╌╌╌╌╌╌╌┐
-╎┌╌ text ╌╌╌╌╌╌╌╌╌┐╎
-╎╎Thanks, merging.╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎avatar:                     ╎
+╎▗▄▄▄▄▖                      ╎
+╎▐ LI ▌                      ╎
+╎▝▀▀▀▀▘                      ╎
+╎The lockfile is out of date.╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌┐
+╎avatar:    ╎
+╎▗▄▄▄▄▖     ╎
+╎▐ om ▌     ╎
+╎▝▀▀▀▀▘     ╎
+╎┌╌ md ╌┐   ╎
+╎└╌╌╌╌╌╌┘   ╎
+╎┌╌ code ╌┐ ╎
+╎└╌╌╌╌╌╌╌╌┘ ╎
+└╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ message ╌╌╌╌╌╌┐
+╎Thanks, merging.╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 
 .AAAAAAA
 
-
-
+..BBBB
 
 
 
 
 .AAAAAAA
+
+..CCCC
 ── legend ──
 .  default
 A  dim
+B  bold reverse
+C  reverse

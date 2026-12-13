@@ -1,0 +1,21 @@
+── chars ──
+
+
+                  [!]
+
+        Could not load releases
+  The API said 503 Service Unavailable
+
+       +- button -+  +- button -+
+       +----------+  +----------+
+── style ──
+
+
+
+
+........AAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim

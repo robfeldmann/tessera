@@ -109,6 +109,21 @@ A kind never chooses its label, which is also the box's title. `KindView` takes 
 - A box offered or given one row draws a single `…`; offered or given none, nothing.
 - A named slot that holds content starts with a dim `<label>:` line, so it never reads as part of the body; an empty slot draws nothing.
 
+## Drawing with the glyph tables
+
+The design catalog's [glyph tokens](../design/tokens.md#glyph-tokens) are data in `Sources/TesseraWidgets/Shared/Glyph.swift` and `IconGlyphs.swift`. A kind reads the charset from the environment (`environment.charset`: `unicode`, `nerdFont` or `ascii`) and asks a table for its glyph; it never writes a symbol or a charset switch of its own. Borders, rules and the truncation mark stay with `Box`, `Divider` and `Text`, which pick their own glyphs.
+
+A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-use glyph and one blank cell, so its `cells` is 2 and `endsInGap` is true. `Glyph.none` (`isNone`) is a glyph the charset lacks: draw nothing and take no cell. `beforeLabel` is the glyph with the one gap cell a label after it needs, and the empty string for `none`.
+
+- `IconName.glyph(in:)` gives an icon's glyph, and `defaultRole` the role it takes where its container gives none: `IconName.check.glyph(in: environment.charset).beforeLabel` is `"✔ "` under Unicode and `"[ok] "` under ASCII. Program icons, `logo`, `tern`, Material glyphs and provider logos are `none` in every charset. `IconName.unlisted` holds the catalog's icons that Tern lacks, such as `mail` and `idle`; they draw like any other icon. `IconName(nerdFont:)` names the Tern icon a Nerd Font codepoint draws, so a codepoint an unlisted icon shares names the Tern icon.
+- `Tone.mark(in:)` gives a tone's status mark, drawn in the tone's `role`: `Tone.pending.mark(in: .unicode).text` is `"◷"`; `accent`, `muted`, `neutral` and `user` have none. `markIcon` is the mark's icon.
+- `GlyphMark.glyph(in:)` gives the marks that are no icon, such as the disclosure triangles, the selection bar, the sort arrows, the separator and the hairline, tee and rail of a rule and a section: `GlyphMark.disclosureCollapsed.glyph(in: .ascii).text` is `"+"`.
+- `BarGlyph.glyph(in:)` gives a one-cell bar part for `progress` and `meter`, such as `fill`, `track`, `blockLit` or `tick`: `BarGlyph.fill.glyph(in: .ascii).text` is `"#"`.
+- `Ramp.steps(in:)` gives a ramp from empty to full, and `step(_:in:)` the step for a fraction between 0 and 1: `Ramp.ring.step(0.5, in: .unicode).text` is `"◑"`.
+- `SpinnerFrames.frame(_:in:)` gives the frame of a tick index, the frames repeating, and `interval(in:)` how long each shows; a set the charset cannot draw falls back by itself: `SpinnerFrames.braille.frame(0, in: .unicode).text` is `"⠋"` and `"|"` under ASCII. A spinner reads no clock; the kind counts the ticks.
+- `CapShape.caps(in:)` gives the ends of a badge, chip, or avatar tile and whether they draw in the fill's colour: `CapShape.squared.caps(in: .unicode)` is `▐` and `▌` in the fill, and `[` and `]` with no fill under ASCII.
+- `KeyGlyph.label(_:in:)` gives a key id's keycap label: `KeyGlyph.label("cmd", in: .unicode)` is `"⌘"` and `"cmd"` under ASCII; `StyleRoles.keycap` is the keycap's style.
+
 ## The test table
 
 Each page's test file holds:
@@ -116,7 +131,7 @@ Each page's test file holds:
 1. `<page>Table` (`layoutTable`, `textTable`), shared with the other tests of the kinds: one `KindTableRow("<reference name>", <Kind>.self, props: [...], slots: [...], common: [...])` per kind, in the reference's order. Each prop is `TableProp("<reference name>", "<Swift label>", <kinds>, names: [...], fields: [...])`, or `TableProp(["min", "max"], "bounds", …)` when one Swift prop stands for several reference props; `names` and `fields` map reference spellings to Swift ones, and `keyed: true` marks data keyed by its own keys. `common` lists the reference props the kind's table repeats that every kind takes. This table is the one place reference spellings meet Swift ones; the emitter's lowering is built from it.
 2. `samples`: views that together set every prop and fill every named slot.
 3. Fallback snapshots, one kind of the page at 80 and 40 columns.
-4. The count test, `fallbackCount(<Page>Kinds.kinds) == n`, where `n` is the page's kinds that do not draw yet. It is an equality, so a kind that gains a drawing, or joins the page, fails it until `n` moves with it, as does `fallbackKindCount` in `Tests/TesseraWidgetsTests/Kinds/KindPageTests.swift`, which holds the total.
+4. The count test, `fallbackCount(<Page>Kinds.kinds) == n`, where `n` is the page's kinds that do not draw. It is an equality, so a kind that gains a drawing, or joins the page, fails it until `n` moves with it, as does `fallbackKindCount` in `Tests/TesseraWidgetsTests/Kinds/KindPageTests.swift`, which holds the total.
 
 `checkTable(<page>Table, page:, samples:)` checks that the page index lists the table's kinds in order, that each role follows the naming rule, that each design page's frontmatter (`wire`, `swift`, `cells`, `described`) matches, that each kind states exactly the table's props, value kinds, names and fields, that no prop every kind takes is stated, and that the samples describe every prop and slot with Swift names only.
 

@@ -1,0 +1,19 @@
+# `looks` with no open look at 40x24: one page that says so and how to quit, with no keys that
+# have nothing to act on, and keys that turn or pick doing nothing.
+app looks/test-empty
+size 40x24
+term colors=256 theme=dark
+
+expect text 0 "looks · No look is open"
+expect text 1 "Every kind draws the one look its design"
+expect text "q quit"
+check
+shot empty
+
+key a
+key n
+key p
+key u
+expect text 0 "looks · No look is open"
+check
+key q

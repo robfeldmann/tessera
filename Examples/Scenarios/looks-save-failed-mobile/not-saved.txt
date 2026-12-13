@@ -1,0 +1,30 @@
+looks · Your picks
+Each question with the version you
+picked.
+
+B  test · A tall sample
+A  test · A ring in every mode
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+Last pick: A · test · A ring in every
+mode
+Not saved: cannot write …/picks.json
+p ← back  q quit

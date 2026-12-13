@@ -1,0 +1,49 @@
+── chars ──
+╭─ Pending ──────────────── ◷ Pending ─╮
+│ queued                               │
+╰──────────────────────────────────────╯
+
+╭─ Running ──────────────── ⠋ Running ─╮
+│ building now                         │
+╰──────────────────────────────────────╯
+
+╭─ Done ────────────────────── ✔ Done ─╮
+│ finished                             │
+╰──────────────────────────────────────╯
+
+╭─ Failed ────────────────── ✘ Failed ─╮
+│ exit 2                               │
+╰──────────────────────────────────────╯
+
+╭─ Canceled ────────────── ■ Canceled ─╮
+│ stopped by the user                  │
+╰──────────────────────────────────────╯
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAA.CCCCCCCCC.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAA.DDDDDDDDD.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+FF.BBBBBB.FFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
+F......................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+AA.BBBBBBBB.AAAAAAAAAAAAAA.GGGGGGGGGG.AA
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#ff66ff
+D  fg=indexed(14)
+E  fg=indexed(10)
+F  fg=#ff8080
+G  fg=#8b8b8b

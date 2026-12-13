@@ -18,7 +18,7 @@ public struct ConditionalView<TrueContent: View, FalseContent: View>: View,
 
   package func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     switch storage {

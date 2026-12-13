@@ -19,7 +19,7 @@ private struct FirstOnlyStack<Content: View>: View, _LayoutView {
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(
@@ -64,7 +64,7 @@ private struct Column<Content: View>: View, _LayoutView {
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(
@@ -129,7 +129,7 @@ private struct ProbingStack<Content: View>: View, _LayoutView {
 
   func _visitChildren(
     in environment: EnvironmentValues,
-    environmentOverrides: [String],
+    environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
     _visitLayoutChildren(

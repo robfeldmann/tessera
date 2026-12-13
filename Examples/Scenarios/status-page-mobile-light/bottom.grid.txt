@@ -1,0 +1,78 @@
+── chars ──
+│ ✔ Smoke tests               ▐passed▌ │
+│ ✔ Contract tests            ▐passed▌ │
+│ ✔ Migrations                ▐passed▌ │
+│ ◷ Soak, 30 min             ▐running▌ │
+╰──────────────────────────────────────╯
+
+▾ Recent deploys
+│ ─────────────── Today ────────────────
+│ GH Fix tax rounding on refunds  ▐live▌
+│    v2.13.2  11:40
+│ AL Retry payment webhooks   ▐reverted▌
+│    v2.13.1  09:15
+│ ───────────── Yesterday ──────────────
+│ KJ Split the cart service   ▐replaced▌
+│    v2.13.0  16:20
+│ GH Bump the TLS library     ▐replaced▌
+│    v2.12.9  10:05
+│
+│ Older deploys are in the deploy log.
+
+▾ Resources
+│ ███████████░░░░░░░ CPU 62% of 24 cores
+│ ████████████░░░ ⚠ Memory 81% of 48 GiB
+│ ██████░░░░░░░░░░░░ Disk 34% of 600 GiB
+
+▾ Incidents
+│ ✔ No open incidents  Last one closed 6
+│   days ago.
+────────────────────────────────────────
+              C  mode: colour   Q  quit
+── style ──
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A.............................BCCCCCCB.A
+A............................DEEEEEEED.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+F
+A.AAAAAAAAAAAAAAA.FFFFF.AAAAAAAAAAAAAAAA
+A.GG..............................BCCCCB
+A.............FFFFF
+A.GG..........................HIIIIIIIIH
+A.............FFFFF
+A.AAAAAAAAAAAAA.FFFFFFFFF.AAAAAAAAAAAAAA
+A.GG...........................JJJJJJJJ
+A.............FFFFF
+A.GG...........................JJJJJJJJ
+A.............FFFFF
+A
+A.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+F
+A.KKKKKKKKKKKAAAAAAA.FFF.FFFFFFFFFFFFFFF
+A.LLLLLLLLLLLLAAA.L.FFFFFF.FFFFFFFFFFFFF
+A.KKKKKKAAAAAAAAAAAA.FFFF.FFFFFFFFFFFFFF
+
+F
+A.BBMMMMMMMMMMMMMMMMM..FFFFFFFFFFFFFFFFF
+A...FFFFFFFFF
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.............NNN.FFFFFFFFFFFF..NNN.FFFF
+── legend ──
+.  default
+A  fg=#8f8f8f
+B  fg=#007100
+C  fg=#ffffff bg=#007100 bold
+D  fg=indexed(4)
+E  fg=#ffffff bg=indexed(4) bold
+F  fg=#6d6d6d
+G  bg=#e8e8e8 bold
+H  fg=#c30000
+I  fg=#ffffff bg=#c30000 bold
+J  bold reverse
+K  fg=#006767
+L  fg=#5c5c00
+M  bold
+N  bg=#ededed

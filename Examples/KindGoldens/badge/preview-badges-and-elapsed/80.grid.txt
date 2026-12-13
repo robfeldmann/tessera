@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ badge ╌┐  ┌╌ badge ╌┐
-└╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌┘
+▐passed▌  ▐untoned▌
 ── style ──
+.AAAAAA....AAAAAAA
 ── legend ──
 .  default
+A  bold reverse

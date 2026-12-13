@@ -63,8 +63,18 @@ enum SharedSpellings {
     "vim": "vim",
   ]
 
+  /// The listed icons, and the icons the reference does not have, each as the text that
+  /// stands in for it.
+  static let icon = listedIcon.merging(unlistedIcon) { listed, _ in listed }
+
+  /// The icons the reference does not have, each spelled as the text sent in its place.
+  static let unlistedIcon = [
+    "home": "home", "[**]": "secret", "○": "idle", "▤": "fileDiff", "⏸": "parked",
+    "⏹": "stopped", "✉": "mail", "●": "enabled",
+  ]
+
   /// The listed icons.
-  static let icon: [String: String] = [
+  static let listedIcon: [String: String] = [
     "activity": "activity",
     "align-center": "alignCenter",
     "align-justify": "alignJustify",
