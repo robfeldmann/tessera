@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 69    |
+| fallback | 67    |
 | stand-in | 0     |
-| drawn    | 7     |
+| drawn    | 9     |
 
 ## Kinds
 
@@ -75,8 +75,8 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | sketch      |
 | [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`elapsed`](kinds/elapsed.md)         | `Elapsed`      | Motion | motion               | 4         | fallback | yes       | sketch      |
-| [`meter`](kinds/meter.md)             | `Meter`        | Motion | data                 | 1         | fallback | yes       | ready       |
-| [`progress`](kinds/progress.md)       | `ProgressView` | Motion | data                 | 1         | fallback | yes       | ready       |
+| [`meter`](kinds/meter.md)             | `Meter`        | Motion | data                 | 1         | drawn    | yes       | implemented |
+| [`progress`](kinds/progress.md)       | `ProgressView` | Motion | data                 | 1         | drawn    | yes       | implemented |
 | [`rate`](kinds/rate.md)               | `Rate`         | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | sketch      |

@@ -1,0 +1,223 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The bar's glyphs in each profile: `NO_COLOR` keeps the Unicode glyphs, which are what
+/// tell the fill from the track there.
+private let profiles: [(PictureProfile, fill: Character, track: Character)] = [
+  (.unicode, "█", "░"),
+  (.noColor, "█", "░"),
+  (.ascii, "#", "."),
+]
+
+/// A value, and the fraction the bar fills for it: 0 and 1, a fraction that lands between
+/// cells, and a value below 0 and one above 1, which clamp.
+private let values: [(value: Double, fraction: Double)] = [
+  (0, 0), (1, 1), (0.37, 0.37), (-0.5, 0), (1.5, 1),
+]
+
+/// The row the page draws: a bar of `columns` less the label and its blank cell, filling
+/// `round(fraction × cells)` cells, then the label.
+private func expectedRow(
+  columns: Int, fraction: Double, label: String?, fill: Character, track: Character
+) -> String {
+  let gap = label.map { $0.count + 1 } ?? 0
+  let cells = columns - gap
+  let filled = Int((fraction * Double(cells)).rounded())
+  return String(repeating: fill, count: filled)
+    + String(repeating: track, count: cells - filled)
+    + (label.map { " " + $0 } ?? "")
+}
+
+@MainActor
+@Suite
+struct `Progress kind` {
+  @Test
+  func `draws the bar first and the label after one blank cell in secondary`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      ProgressView(0.5, label: "40%"), columns: 20, rows: 1)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ████████░░░░░░░░ 40%
+      ── style ──
+      AAAAAAAABBBBBBBB.CCC
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+      C  fg=secondary
+
+      """
+    }
+  }
+
+  @Test
+  func `keeps the tokens of the label's spans`() async throws {
+    let label = [
+      TextSpan("40% ", tokens: [.strong]), TextSpan("12 MB", tokens: [.muted]),
+    ]
+    let picture = try await drawnPicture(
+      ProgressView(0.5, label: label), columns: 20, rows: 1)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      █████░░░░░ 40% 12 MB
+      ── style ──
+      AAAAABBBBB.CCCCDDDDD
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+      C  fg=primary bold
+      D  fg=secondary
+
+      """
+    }
+  }
+
+  @Test(arguments: [80, 40], profiles)
+  func `fills round(value × cells) cells and clamps the value to 0 through 1`(
+    columns: Int, profile: (PictureProfile, fill: Character, track: Character)
+  ) async throws {
+    for (value, fraction) in values {
+      for label in [nil, "40%"] {
+        let picture = try await drawnPicture(
+          ProgressView(value, label: label), columns: columns, rows: 1, profile: profile.0
+        )
+        #expect(
+          picture.text
+            == expectedRow(
+              columns: columns, fraction: fraction, label: label, fill: profile.fill,
+              track: profile.track),
+          "\(value) of \(columns)")
+      }
+    }
+  }
+
+  @Test
+  func `draws a bar with no label across the whole row`() async throws {
+    for columns in [80, 40] {
+      let picture = try await drawnPicture(
+        ProgressView(0.5), columns: columns, rows: 1)
+      #expect(picture.text.count == columns)
+      #expect(!picture.text.contains(" "))
+    }
+  }
+
+  @Test
+  func `keeps at least four track cells`() async throws {
+    for columns in [5, 6, 7] {
+      let picture = try await drawnPicture(
+        ProgressView(0.5, label: "40%"), columns: columns, rows: 3)
+      #expect(picture.rows.first?.hasPrefix("██░░") == true, "\(columns) columns")
+    }
+    #expect(
+      measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).columns == 4)
+    #expect(
+      measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).rows == 1)
+  }
+
+  @Test
+  func `draws without a value a fill 30% of the track wide from the left edge`()
+    async throws
+  {
+    for columns in [80, 40] {
+      for (profile, fill, track) in profiles {
+        let picture = try await drawnPicture(
+          ProgressView(nil, label: "wait"), columns: columns, rows: 1, profile: profile)
+        #expect(
+          picture.text
+            == expectedRow(
+              columns: columns, fraction: 0.3, label: "wait", fill: fill, track: track),
+          "\(columns) columns")
+      }
+    }
+  }
+
+  @Test
+  func `colours the fill by tone, and neutral and no tone fill in accent`() async throws {
+    let picture = try await drawnPicture(
+      VStack(alignment: .leading, spacing: 0) {
+        ProgressView(0.5).tone(.success)
+        ProgressView(0.5).tone(.warning)
+        ProgressView(0.5).tone(.error)
+        ProgressView(0.5).tone(.info)
+        ProgressView(0.5).tone(.neutral)
+        ProgressView(0.5)
+      },
+      columns: 8, rows: 6)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ████░░░░
+      ████░░░░
+      ████░░░░
+      ████░░░░
+      ████░░░░
+      ████░░░░
+      ── style ──
+      AAAABBBB
+      CCCCBBBB
+      DDDDBBBB
+      EEEEBBBB
+      FFFFBBBB
+      FFFFBBBB
+      ── legend ──
+      .  default
+      A  fg=success
+      B  fg=border
+      C  fg=warning
+      D  fg=error
+      E  fg=info
+      F  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `tells fill from track by glyph and draws the fill bold under NO_COLOR`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      ProgressView(0.5, label: "40%"), columns: 12, rows: 1, profile: .noColor)
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ████░░░░ 40%
+      ── style ──
+      AAAABBBB.BBB
+      ── legend ──
+      .  default
+      A  bold
+      B  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `measures as the sizing table says`() {
+    let row = ProgressView(0.4, label: "40% 12 MB")
+    for (width, expected) in [(nil, 14), (14, 14), (40, 40), (80, 80)] as [(Int?, Int)] {
+      let size = measuredSize(row, ProposedSize(width: width, height: nil))
+      #expect(size.columns == expected, "\(String(describing: width))")
+      #expect(size.rows == 1)
+    }
+  }
+
+  @Test
+  func `draws the first cells of the bar at a width of 1`() async throws {
+    for (value, expected) in [(0.0, "░"), (1.0, "█"), (0.5, "█"), (-1.0, "░")] {
+      let picture = try await drawnPicture(
+        ProgressView(value, label: "x"), columns: 1, rows: 1)
+      #expect(picture.text == expected, "\(value)")
+    }
+  }
+}

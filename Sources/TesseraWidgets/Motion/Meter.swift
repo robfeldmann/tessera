@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// A level drawn as a bar, a ring or a block grid, or stacked parts that split a whole
 /// (`meter`).
@@ -8,7 +9,7 @@ import TesseraCore
 @_spi(Kinds) public struct Meter: KindView {
   package static var role: String { "meter" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -44,7 +45,24 @@ import TesseraCore
   public var total: Spans?
 
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      let roles = environment.styleRoles
+      let tone = environment.commonProps.tone
+      let level = tone == nil ? level : nil
+      barRow {
+        BarLeaf(shape: shape(tone: tone, level: level, in: environment)).inRow
+        if let level {
+          TesseraCore.Text(levelMark(level, in: environment.charset))
+            .style(roles[level.role])
+        }
+        if let label {
+          barText(label, in: roles)
+        }
+        if let total {
+          barText(total, in: roles)
+        }
+      }
+    }
   }
 
   /// A meter at `value`, unknown when it is `nil`.
@@ -91,5 +109,107 @@ import TesseraCore
   /// This meter with `total` after its label.
   public func total(_ total: some SpansConvertible) -> Self {
     setting(\.total, total.spans)
+  }
+}
+
+// MARK: - Drawing
+
+extension Meter {
+  /// The least cells of a bar's track.
+  private static let minimumTrack = 8
+  /// The cells in a row of a block grid.
+  private static let gridColumns = 10
+
+  /// What the thresholds make of the level: `warning` or `error`, or none.
+  private var level: Tone? {
+    guard let thresholds, let level = value ?? partsTotal else {
+      return nil
+    }
+    if let bad = thresholds.bad, level >= bad {
+      return .error
+    }
+    if let warn = thresholds.warn, level >= warn {
+      return .warning
+    }
+    return nil
+  }
+
+  /// The sum of the parts, none without parts.
+  private var partsTotal: Double? {
+    parts.isEmpty ? nil : parts.reduce(0) { $0 + $1.value }
+  }
+
+  /// The glyph of a level's mark, without the blank cell a Nerd Font glyph ends in.
+  private func levelMark(_ level: Tone, in charset: Charset) -> String {
+    let glyph = level.mark(in: charset)
+    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+  }
+
+  /// The shape the meter's `style` asks for.
+  private func shape(tone: Tone?, level: Tone?, in environment: EnvironmentValues)
+    -> BarShape
+  {
+    let fill = tone?.role ?? level?.role ?? .accent
+    let parts = barParts(fill: fill)
+    switch style ?? .bar {
+    case .bar:
+      return .bar(bar(parts: parts))
+    case .blocks:
+      return .grid(grid(parts: parts))
+    case .ring:
+      let largest = self.parts.indices.max { self.parts[$0].value < self.parts[$1].value }
+      return .ring(
+        fraction: (value ?? partsTotal).map(clamped),
+        role: largest.map { parts[$0].role } ?? fill)
+    }
+  }
+
+  /// The parts of the track, each drawn in its token's role, or in `fill` without one; a
+  /// single value is one part. Nothing when the level is unknown.
+  private func barParts(fill: StyleRole) -> [BarPart] {
+    guard !parts.isEmpty else {
+      return value.map { [BarPart(fraction: $0, role: fill)] } ?? []
+    }
+    return parts.map { part in
+      var drawn = BarPart(fraction: part.value, role: fill, hatched: part.hatch)
+      guard let token = part.token else {
+        return drawn
+      }
+      if token.name == "track" {
+        drawn.gap = true
+      } else if case .role(let role)? = TextSpan("", tokens: [token]).look {
+        drawn.role = role
+      }
+      return drawn
+    }
+  }
+
+  private func bar(parts: [BarPart]) -> Bar {
+    var bar = Bar(
+      minimum: Self.minimumTrack,
+      content: value == nil && self.parts.isEmpty ? .unknown : .parts(parts),
+      marks: marks.map {
+        BarMark(at: $0.at, role: $0.tone?.role ?? .secondary, icon: $0.icon)
+      })
+    switch size ?? .md {
+    case .sm: bar.slim = true
+    case .md: break
+    case .lg: bar.rows = 2
+    }
+    return bar
+  }
+
+  private func grid(parts: [BarPart]) -> BlockGrid {
+    if let steps {
+      return BlockGrid(
+        columns: min(max(steps, 1), 20), rows: 1, steps: true, parts: parts)
+    }
+    let rows =
+      switch size ?? .md {
+      case .sm: 2
+      case .md: 5
+      case .lg: 10
+      }
+    return BlockGrid(columns: Self.gridColumns, rows: rows, parts: parts)
   }
 }
