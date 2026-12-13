@@ -1,0 +1,746 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraHarness
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// An application whose root view is `root`, to draw a view on the harness's terminal.
+@MainActor
+private final class ViewApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The screen a host's closure saw, handed out of it.
+@MainActor
+private final class Shot {
+  var screen: ScreenGrid?
+}
+
+/// The screen `root` draws at `columns` by `rows` on a terminal of `profile`.
+@MainActor
+private func screen<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int,
+  profile: TerminalProfile = TerminalProfile()
+) async throws -> ScreenGrid {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let shot = Shot()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    shot.screen = host.screen
+  }
+  return try #require(shot.screen)
+}
+
+/// The error-severity violations of every invariant rule on what `root` draws at `columns`
+/// by `rows`.
+@MainActor
+private func errors<Root: View>(
+  of root: @escaping @MainActor () -> Root, columns: Int, rows: Int
+) async throws -> [String] {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { ViewApp(root) }
+  let found = Violations()
+  try await registry.withHeadlessHost(
+    "view", at: .custom(TerminalSize(columns: columns, rows: rows))
+  ) { host in
+    found.errors = Checker.run(CheckRule.allCases, on: host.projection)
+      .filter { $0.severity == CheckRule.Severity.error.rawValue }.map(\.text)
+  }
+  return found.errors
+}
+
+@MainActor
+private final class Violations {
+  var errors: [String] = []
+}
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+/// A terminal with no colour.
+private let noColour = TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
+
+/// A terminal with ASCII glyphs and no colour.
+private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
+
+/// A stand-in for a Button, which the page draws and a fallback box does not yet: a cap
+/// around a label.
+@MainActor
+private func button(_ label: String) -> TesseraCore.Text {
+  TesseraCore.Text("▐\(label)▌")
+}
+
+/// The page's mail example: icon, title, description, and one action.
+@MainActor
+private func mail() -> some View {
+  Empty("No messages", icon: .mail, text: "Messages from your team appear here.") {
+    button("New Message")
+  }
+}
+
+/// The page's error state: a warning icon, a message, and two actions.
+@MainActor
+private func errorState() -> some View {
+  Empty(
+    "Can't reach the server", icon: .warn,
+    text: "Changes are saved here and sent when the connection returns."
+  ) {
+    button("Retry")
+    TesseraCore.Text("Settings")
+  }
+  .tone(.error)
+}
+
+/// Whether every row holds only printable ASCII bytes.
+private func isPrintableASCII(_ rows: [String]) -> Bool {
+  rows.allSatisfy { $0.utf8.allSatisfy { (0x20...0x7E).contains($0) } }
+}
+
+/// An inline empty state framed, and one in the error tone.
+@MainActor
+private func inlineLooks() -> some View {
+  Col(spacing: .none) {
+    Empty(icon: .search, text: "Nothing matches “acme”") { button("Clear") }
+      .variant(.inline).framed()
+    Empty(
+      TextSpan("Offline", tokens: [.strong]), icon: .warn,
+      text: "Could not reach acme-api"
+    ) {
+      button("↻ Retry")
+    }
+    .variant(.inline).tone(.error)
+  }
+}
+
+/// A drop zone and one with a file over it.
+@MainActor
+private func dropLooks() -> some View {
+  Col(spacing: .none) {
+    Empty("No config yet", icon: .filePlus, text: "Drop a .toml file here, or") {
+      button("Create  n")
+    }
+    .variant(.drop)
+    Empty("No config yet", icon: .filePlus, text: "Let go to import") {
+      button("Create  n")
+    }
+    .variant(.drop).over()
+  }
+}
+
+/// The rows of `view` drawn at `columns` by `rows`, trailing spaces kept.
+@MainActor
+private func draw<Root: View>(
+  _ view: @escaping @MainActor () -> Root, columns: Int, rows: Int,
+  profile: TerminalProfile = noColour
+) async throws -> [String] {
+  try await screen(of: view, columns: columns, rows: rows, profile: profile).textRows
+}
+
+@MainActor
+@Suite
+struct `Empty kind` {
+  // MARK: Anatomy and sizing
+
+  @Test
+  func `empty state centres the icon, title, description, and actions in the proposal`()
+    async throws
+  {
+    let rows = try await draw(mail, columns: 40, rows: 12)
+    #expect(
+      rows == [
+        "", "", "",
+        "                   ✉",
+        "",
+        "              No messages",
+        "  Messages from your team appear here.",
+        "",
+        "             ▐New Message▌",
+        "", "", "",
+      ])
+  }
+
+  @Test
+  func `a wider proposal centres the same column`() async throws {
+    let rows = try await draw(mail, columns: 80, rows: 12)
+    #expect(rows[3] == String(repeating: " ", count: 39) + "✉")
+    #expect(rows[5] == String(repeating: " ", count: 34) + "No messages")
+    #expect(
+      rows[6] == String(repeating: " ", count: 22)
+        + "Messages from your team appear here.")
+    #expect(rows[8] == String(repeating: " ", count: 33) + "▐New Message▌")
+  }
+
+  @Test
+  func `an unproposed empty state is as wide as its description and as tall as its rows`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Col(spacing: .none) {
+          Row(spacing: .none) { mail() }
+          TesseraCore.Text("end")
+        }
+      }, columns: 80, rows: 8)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+                       ✉
+
+                  No messages
+      Messages from your team appear here.
+
+                 ▐New Message▌
+      end
+
+      """
+    }
+  }
+
+  @Test
+  func `the description wraps to the width less one-cell margins and stays centred`()
+    async throws
+  {
+    let rows = try await draw(mail, columns: 24, rows: 7)
+    #expect(
+      rows == [
+        "           ✉",
+        "",
+        "      No messages",
+        "   Messages from your",
+        "   team appear here.",
+        "",
+        "     ▐New Message▌",
+      ])
+  }
+
+  @Test
+  func
+    `mobile state draws the content at 40 columns and natural height, with no blank rows`()
+    async throws
+  {
+    let rows = try await draw(mail, columns: 40, rows: 6)
+    #expect(
+      rows == [
+        "                   ✉",
+        "",
+        "              No messages",
+        "  Messages from your team appear here.",
+        "",
+        "             ▐New Message▌",
+      ])
+  }
+
+  @Test
+  func
+    `content column is capped at the readable width and the view centres it when the proposal is wider`()
+    async throws
+  {
+    let long = "word " + String(repeating: "wide ", count: 20) + "end"
+    let rows = try await draw(
+      { Empty("Title", icon: .mail, text: long) { button("Go") } }, columns: 100, rows: 12
+    )
+    // A 72-cell column leaves the description 70 cells; it is centred in the 100.
+    let description = rows.filter { $0.contains("wide") }
+    #expect(description.count == 2)
+    #expect(description.allSatisfy { $0.count <= 15 + 100 })
+    let widest =
+      description.map { $0.trimmingCharacters(in: .whitespaces).count }.max() ?? 0
+    #expect(widest <= 70 && widest > 60)
+    let leading = description.map { $0.prefix { $0 == " " }.count }.min() ?? 0
+    #expect(leading >= 15 && leading <= 16)
+  }
+
+  @Test
+  func `view fills a finite proposal`() async throws {
+    let rows = try await draw(mail, columns: 100, rows: 30)
+    #expect(rows.count == 30)
+    // Six rows of content, centred in thirty: twelve blank rows above.
+    let blank = rows.prefix(12).allSatisfy(\.isEmpty)
+    #expect(blank)
+    #expect(rows[12].hasSuffix("✉"))
+    #expect(rows[17].hasSuffix("▐New Message▌"))
+  }
+
+  @Test
+  func
+    `under the 13x3 floor the title wraps and the description, icon, then later actions give up rows first`()
+    async throws
+  {
+    let floor = try await draw(mail, columns: 13, rows: 3)
+    #expect(floor == [" No messages", "", "▐New Message▌"])
+    let tight = try await draw(mail, columns: 11, rows: 2)
+    assertInlineSnapshot(of: tight.joined(separator: "\n"), as: .lines) {
+      """
+       N…
+      ▐New Messa…
+      """
+    }
+  }
+
+  @Test
+  func `an empty state keeps every invariant rule in each look at any size`() async throws
+  {
+    let looks: [(String, @MainActor () -> AnyView)] = [
+      (
+        "centre",
+        { AnyView(Empty("Title", icon: .mail, text: "A line.") { button("Go") }) }
+      ),
+      (
+        "inline",
+        {
+          AnyView(
+            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.variant(.inline)
+          )
+        }
+      ),
+      (
+        "drop",
+        {
+          AnyView(
+            Empty("Title", icon: .mail, text: "A line.") { button("Go") }.variant(.drop))
+        }
+      ),
+    ]
+    for (name, look) in looks {
+      for (columns, rows) in [(80, 12), (40, 12), (40, 3), (13, 3), (12, 2), (6, 1)] {
+        let found = try await errors(of: { look() }, columns: columns, rows: rows)
+        #expect(found.isEmpty, "\(name) at \(columns)x\(rows): \(found)")
+      }
+    }
+  }
+
+  // MARK: States
+
+  @Test
+  func `search state shows the framework no-results title and description`()
+    async throws
+  {
+    let rows = try await draw(
+      { Empty.search(text: "deploy") }, columns: 40, rows: 12,
+      profile: TerminalProfile(colors: .none, glyphs: .unicode))
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+
+
+
+
+              No results for "deploy"
+          Check the spelling or try a new
+                      search.
+
+
+
+
+
+      """
+    }
+  }
+
+  @Test
+  func
+    `search state collapses the glyphless icon row and its gap under the unicode charset`()
+    async throws
+  {
+    let unicode = try await draw(
+      { Empty.search(text: "deploy") }, columns: 40, rows: 12,
+      profile: TerminalProfile(colors: .none, glyphs: .unicode))
+    // Without the icon row and its gap the stack is three rows, centred in twelve.
+    #expect(unicode.firstIndex { !$0.isEmpty } == 4)
+    #expect(unicode.lastIndex { !$0.isEmpty } == 6)
+    #expect(unicode.joined().contains("[/]") == false)
+    let withIcon = try await draw(
+      {
+        Empty(
+          "No results for \"deploy\"", icon: .inbox,
+          text: "Check the spelling or try a new search.")
+      },
+      columns: 40, rows: 12)
+    // An icon that does draw adds its row and the gap, and the stack recentres.
+    #expect(withIcon.firstIndex { !$0.isEmpty } == 3)
+    #expect(withIcon.lastIndex { !$0.isEmpty } == 7)
+  }
+
+  @Test
+  func `search state draws the search icon row under the ascii and nerd font charsets`()
+    async throws
+  {
+    let asciiRows = try await draw(
+      { Empty.search(text: "deploy") }, columns: 40, rows: 12, profile: ascii)
+    let nerd = try await draw(
+      { Empty.search(text: "deploy") }, columns: 40, rows: 12,
+      profile: TerminalProfile(colors: .none, glyphs: .nerdFont))
+    #expect(asciiRows.joined().contains("[/]"))
+    #expect(nerd.joined().contains("\u{F002}"))
+    assertInlineSnapshot(of: asciiRows.joined(separator: "\n"), as: .lines) {
+      """
+
+
+
+                        [/]
+
+              No results for "deploy"
+          Check the spelling or try a new
+                      search.
+
+
+
+
+      """
+    }
+  }
+
+  @Test
+  func `error state draws a warning-toned icon above two actions`() async throws {
+    let rows = try await draw(errorState, columns: 40, rows: 12)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+
+
+                         ⚠
+
+               Can't reach the server
+        Changes are saved here and sent when
+              the connection returns.
+
+                 ▐Retry▌  Settings
+
+
+
+      """
+    }
+    let styled = try await screen(of: errorState, columns: 40, rows: 12, profile: probe)
+    assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+
+
+                         ⚠
+
+               Can't reach the server
+        Changes are saved here and sent when
+              the connection returns.
+
+                 ▐Retry▌  Settings
+      ── style ──
+
+
+      ...................A
+
+      .........BBBBBBBBBBBBBBBBBBBBBB
+      ..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+      ........CCCCCCCCCCCCCCCCCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=error
+      B  fg=primary bold
+      C  fg=secondary
+
+      """
+    }
+  }
+
+  @Test
+  func `the error tone and the warning tone draw their own marks when no icon is named`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Col(spacing: .none) {
+          Empty("Failed", text: "Try again.").tone(.error)
+          Empty("Careful", text: "Slowly.").tone(.warning)
+        }
+      }, columns: 20, rows: 10)
+    #expect(rows[0].contains("✘"))
+    #expect(rows[4].contains("⚠"))
+  }
+
+  // MARK: Looks
+
+  @Test
+  func `the inline look is one row, framed or not, at 80 columns`() async throws {
+    let rows = try await draw(inlineLooks, columns: 80, rows: 6)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╭──────────────────────────────────────────────────────────────────────────────╮
+      │ Nothing matches “acme”                                               ▐Clear▌ │
+      ╰──────────────────────────────────────────────────────────────────────────────╯
+      ⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
+
+
+      """
+    }
+  }
+
+  @Test
+  func `the inline look drops its actions under the text at 40 columns`() async throws {
+    let rows = try await draw(inlineLooks, columns: 40, rows: 6)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╭──────────────────────────────────────╮
+      │ Nothing matches “acme”       ▐Clear▌ │
+      ╰──────────────────────────────────────╯
+      ⚠ Offline  Could not reach acme-api
+                                     ▐↻ Retry▌
+
+      """
+    }
+  }
+
+  @Test
+  func
+    `the drop look is a dashed ring and a heavy dashed one when a file is over it at 80 columns`()
+    async throws
+  {
+    let rows = try await draw(dropLooks, columns: 80, rows: 16)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      ╎                                                                              ╎
+      ╎                                      ▯                                       ╎
+      ╎                                                                              ╎
+      ╎                                No config yet                                 ╎
+      ╎                    Drop a .toml file here, or ▐Create  n▌                    ╎
+      ╎                                                                              ╎
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+      ╏                                                                              ╏
+      ╏                                      ▯                                       ╏
+      ╏                                                                              ╏
+      ╏                                No config yet                                 ╏
+      ╏                         Let go to import ▐Create  n▌                         ╏
+      ╏                                                                              ╏
+      ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+      """
+    }
+  }
+
+  @Test
+  func
+    `the drop look is a dashed ring and a heavy dashed one when a file is over it at 40 columns`()
+    async throws
+  {
+    let rows = try await draw(dropLooks, columns: 40, rows: 16)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      ╎                                      ╎
+      ╎                  ▯                   ╎
+      ╎                                      ╎
+      ╎            No config yet             ╎
+      ╎             ▐Create  n▌              ╎
+      ╎                                      ╎
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+      ╏                                      ╏
+      ╏                  ▯                   ╏
+      ╏                                      ╏
+      ╏            No config yet             ╏
+      ╏     Let go to import ▐Create  n▌     ╏
+      ╏                                      ╏
+      ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+      """
+    }
+  }
+
+  @Test
+  func `a held drop zone draws its ring in accent and a dashed one in border`()
+    async throws
+  {
+    let styled = try await screen(
+      of: {
+        Col(spacing: .none) {
+          Empty("a", text: "b").variant(.drop)
+          Empty("a", text: "b").variant(.drop).over()
+        }
+      }, columns: 12, rows: 12, profile: probe)
+    assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ╌╌╌╌╌╌╌╌╌╌╌╌
+      ╎          ╎
+      ╎    a     ╎
+      ╎          ╎
+      ╎          ╎
+      ╌╌╌╌╌╌╌╌╌╌╌╌
+      ╍╍╍╍╍╍╍╍╍╍╍╍
+      ╏          ╏
+      ╏    a     ╏
+      ╏          ╏
+      ╏          ╏
+      ╍╍╍╍╍╍╍╍╍╍╍╍
+      ── style ──
+      AAAAAAAAAAAA
+      A..........A
+      A....B.....A
+      A..........A
+      A..........A
+      AAAAAAAAAAAA
+      CCCCCCCCCCCC
+      C..........C
+      C....B.....C
+      C..........C
+      C..........C
+      CCCCCCCCCCCC
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary bold
+      C  fg=accent
+
+      """
+    }
+  }
+
+  // MARK: Colour
+
+  @Test
+  func
+    `the icon takes secondary, a tone icon its tone's role, the title is primary bold, the text secondary`()
+    async throws
+  {
+    let styled = try await screen(
+      of: {
+        Col(spacing: .none) {
+          Empty("Title", icon: .mail, text: "Text")
+          Empty("Warn", icon: .warn, text: "Text").tone(.warning)
+        }
+      }, columns: 12, rows: 10, profile: probe)
+    assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+           ✉
+
+         Title
+          Text
+           ⚠
+
+          Warn
+          Text
+      ── style ──
+      .....A
+
+      ...BBBBB
+      ....AAAA
+      .....C
+
+      ....BBBB
+      ....AAAA
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=primary bold
+      C  fg=warning
+
+      """
+    }
+  }
+
+  // MARK: Degradation
+
+  @Test
+  func `icons render their ASCII text forms when the icon catalog is ASCII`() async throws
+  {
+    let rows = try await draw(
+      {
+        Col(spacing: .none) {
+          Empty("Mail", icon: .mail, text: "Text")
+          Empty("Warn", icon: .warn, text: "Text")
+        }
+      }, columns: 20, rows: 12, profile: ascii)
+    #expect(rows.contains { $0.contains("[@]") })
+    #expect(rows.contains { $0.contains("[!]") })
+    #expect(isPrintableASCII(rows))
+  }
+
+  @Test
+  func
+    `the default inbox icon has no ASCII form, so its row and gap collapse, and file-plus is a plus`()
+    async throws
+  {
+    let center = try await draw(
+      { Empty("No releases yet", text: "Push to main.") }, columns: 24, rows: 6,
+      profile: ascii)
+    #expect(center.filter { !$0.isEmpty }.count == 2)
+    let drop = try await draw(
+      { Empty("No config", text: "Drop a file.").variant(.drop) }, columns: 20, rows: 8,
+      profile: ascii)
+    assertInlineSnapshot(of: drop.joined(separator: "\n"), as: .lines) {
+      """
+      +------------------+
+      :                  :
+      :        +         :
+      :                  :
+      :    No config     :
+      :   Drop a file.   :
+      :                  :
+      +------------------+
+      """
+    }
+  }
+
+  @Test
+  func `without colour the ring weight, the marks and the words carry everything`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Col(spacing: .none) {
+          Empty("a", text: "b").variant(.drop).over()
+          Empty("c", text: "d").tone(.warning)
+        }
+      }, columns: 12, rows: 12)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╍╍╍╍╍╍╍╍╍╍╍╍
+      ╏          ╏
+      ╏    ▯     ╏
+      ╏          ╏
+      ╏    a     ╏
+      ╏    b     ╏
+      ╏          ╏
+      ╍╍╍╍╍╍╍╍╍╍╍╍
+           ⚠
+
+           c
+           d
+      """
+    }
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func `an empty state owns no keys, responder or pointer regions`() throws {
+    let graph = ViewGraph(root: { mail() }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    let empty = try #require(
+      graph.describedNodes().first { $0.viewDescription?.role == "empty" })
+
+    #expect(
+      try graph.deliver(DescribedEvent(name: "activate"), to: empty.identity) == .ignored)
+    #expect(
+      try graph.deliver(DescribedEvent(name: "select"), to: empty.identity) == .ignored)
+    #expect(graph.dispatch(.key(Key(code: .enter))) == .ignored)
+    #expect(graph.dispatch(.key(Key(code: .tab))) == .ignored)
+    let click = TerminalPosition(column: 19, row: 3)
+    #expect(
+      graph.dispatch(.mouse(MouseEvent(kind: .press(.left), position: click))) == .ignored
+    )
+  }
+}

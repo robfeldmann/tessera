@@ -1,0 +1,69 @@
+── chars ──
+╭─ Pending ──────────────────────────────────────────────────────────────────────────────────────────────── ◷ Pending ─╮
+│ ┌╌ text ╌┐                                                                                                           │
+│ ╎queued  ╎                                                                                                           │
+│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Running ──────────────────────────────────────────────────────────────────────────────────────────────── ⠋ Running ─╮
+│ ┌╌ text ╌╌╌╌╌┐                                                                                                       │
+│ ╎building now╎                                                                                                       │
+│ └╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Done ────────────────────────────────────────────────────────────────────────────────────────────────────── ✔ Done ─╮
+│ ┌╌ text ╌┐                                                                                                           │
+│ ╎finished╎                                                                                                           │
+│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Failed ────────────────────────────────────────────────────────────────────────────────────────────────── ✘ Failed ─╮
+│ ┌╌ text ╌┐                                                                                                           │
+│ ╎exit 2  ╎                                                                                                           │
+│ └╌╌╌╌╌╌╌╌┘                                                                                                           │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Canceled ────────────────────────────────────────────────────────────────────────────────────────────── ■ Canceled ─╮
+│ ┌╌ text ╌╌╌╌╌╌╌╌╌╌╌╌┐                                                                                                │
+│ ╎stopped by the user╎                                                                                                │
+│ └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.CCCCCCCCC.AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDDDDDDDD.AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.EEEEEE.AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+FF.BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FF
+F......................................................................................................................F
+F......................................................................................................................F
+F......................................................................................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGGGGGGGGG.AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#ff66ff
+D  fg=indexed(14)
+E  fg=indexed(10)
+F  fg=#ff8080
+G  fg=#8b8b8b

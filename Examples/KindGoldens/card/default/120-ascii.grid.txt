@@ -1,0 +1,99 @@
+── chars ──
++- Services  18 · 3 slow ----------------------------------------------------------------- +- button -+  +- button -+ -+
+| +- text -------------------------+                                                                                   |
+| :queue, mailer, cache and 15 more:                                                                                   |
+| +--------------------------------+                                                                                   |
++----------------------------------------------------------------------------------------------------------------------+
+
++- Notes  draft  updated 5 min ago ------------------------------------------------------------------------------------+
+| +- text ------------------------------+                                                                              |
+| :Body text sits beneath the head text.:                                                                              |
+| +-------------------------------------+                                                                              |
++----------------------------------------------------------------------------------------------------------------------+
+
++- git: git log -------------------------------------------------------------------------------------------------------+
+| +- text --------------------------------+                                                                            |
+| :role lens.git.log implies a branch icon:                                                                            |
+| +---------------------------------------+                                                                            |
++----------------------------------------------------------------------------------------------------------------------+
+
++- +- text -------+ ---------------------------------------------------------------------------------------------------+
+| +- text ---------------------------+                                                                                 |
+| :the head child is a node, not text:                                                                                 |
+| +----------------------------------+                                                                                 |
++----------------------------------------------------------------------------------------------------------------------+
+
++- selected -----------------------------------------------------------------------------------------------------------+
+| +- text ----------------+                                                                                            |
+| :an accent ring and halo:                                                                                            |
+| +-----------------------+                                                                                            |
++----------------------------------------------------------------------------------------------------------------------+
+
++- inset --------------------------------------------------------------------------------------------------------------+
+|+- text -------------------------+                                                                                    |
+|:the body is flush with the edges:                                                                                    |
+|+--------------------------------+                                                                                    |
++----------------------------------------------------------------------------------------------------------------------+
+
+- the bare variant                                                                                             [ok] Done
+  +- text -------------------------------+
+  :a plain head row over an indented body:
+  +--------------------------------------+
+
++----------------------------------------------------------------------------------------------------------------------+
+| +- text -------------------------+                                                                                   |
+| :No head: nothing above the body.:                                                                                   |
+| +--------------------------------+                                                                                   |
++----------------------------------------------------------------------------------------------------------------------+
+── style ──
+AA.BBBBBBBB..AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBB.....BBBBBBBBB...AA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBCCCCCCC..AAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA......BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA..BBBBBBB.........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................................................................................................B
+B......................................................................................................................B
+B......................................................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................................................................................................A
+A......................................................................................................................A
+A......................................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim

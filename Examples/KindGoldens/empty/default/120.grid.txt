@@ -1,21 +1,42 @@
 ── chars ──
-┌╌ empty · No releases yet ╌┐
-╎┌╌ button ╌┐               ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘               ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                                                           ⌸
 
-┌╌ empty ╌╌╌╌┐
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+                                                    No releases yet
+                                             Push to main or run make ship.
 
-┌╌ empty · Offline ╌┐
-╎┌╌ button ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                                                      ┌╌ button ╌┐
+                                                      └╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ empty · Nothing indexed ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Nothing matches “acme”                                                                                  ┌╌ button ╌┐ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠ Offline  Could not reach acme-api                                                                         ┌╌ button ╌┐
+
+                                                           ⚠
+
+                                                    Nothing indexed
+                                                 Run the indexer first.
 ── style ──
+...........................................................A
+
+....................................................BBBBBBBBBBBBBBB
+.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAAAAAAAAAAAAAAAAA...............................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..BBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+....................................................BBBBBBBBBBBBBBB
+.................................................AAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

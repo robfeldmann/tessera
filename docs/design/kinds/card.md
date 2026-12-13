@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: card
 swift: Card
 page: Layout
 group: layout
 milestone: 1
-cells: fallback
+cells: drawn
 described: true
 props:
 - collapsed

@@ -1,0 +1,64 @@
+── chars ──
++- Pending ------------------------------------------------------ [*] Pending -+
+| +- text -+                                                                   |
+| :queued  :                                                                   |
+| +--------+                                                                   |
++------------------------------------------------------------------------------+
+
++- Running -------------------------------------------------------- | Running -+
+| +- text -----+                                                               |
+| :building now:                                                               |
+| +------------+                                                               |
++------------------------------------------------------------------------------+
+
++- Done ----------------------------------------------------------- [ok] Done -+
+| +- text -+                                                                   |
+| :finished:                                                                   |
+| +--------+                                                                   |
++------------------------------------------------------------------------------+
+
++- Failed ------------------------------------------------------- [!!] Failed -+
+| +- text -+                                                                   |
+| :exit 2  :                                                                   |
+| +--------+                                                                   |
++------------------------------------------------------------------------------+
+
++- Canceled ---------------------------------------------------- [#] Canceled -+
+| +- text ------------+                                                        |
+| :stopped by the user:                                                        |
+| +-------------------+                                                        |
++------------------------------------------------------------------------------+
+── style ──
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBB.AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.AA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

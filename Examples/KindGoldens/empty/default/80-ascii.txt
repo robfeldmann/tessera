@@ -1,0 +1,16 @@
+                                No releases yet
+                         Push to main or run make ship.
+
+                                  +- button -+
+                                  +----------+
+
++------------------------------------------------------------------------------+
+| [/] Nothing matches “acme”                                      +- button -+ |
++------------------------------------------------------------------------------+
+
+[!] Offline  Could not reach acme-api                               +- button -+
+
+                                      [!]
+
+                                Nothing indexed
+                             Run the indexer first.

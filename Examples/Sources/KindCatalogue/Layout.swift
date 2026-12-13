@@ -35,14 +35,14 @@ extension LayoutPage {
       KindState("scroll", "preview") { scrollPreview() },
 
       KindState("empty", "default") { empty() },
-      KindState("empty", "drop") {
+      KindState("empty", "drop", rows: 10) {
         emptyDrop(text: "Drop a .toml file here, or", over: false)
       },
-      KindState("empty", "drop-step-1") {
+      KindState("empty", "drop-step-1", rows: 8) {
         emptyDrop(text: "Let go to import", over: true)
       },
-      KindState("empty", "blank-pane") { blankPane() },
-      KindState("empty", "preview") { emptyPreview() },
+      KindState("empty", "blank-pane", rows: 12) { blankPane() },
+      KindState("empty", "preview", rows: 27) { emptyPreview() },
 
       KindState("rule", "default", contentCharacters: "·→") { rule() },
 

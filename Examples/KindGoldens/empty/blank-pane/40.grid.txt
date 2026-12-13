@@ -1,10 +1,21 @@
 ── chars ──
-┌╌ empty · Could not load releases ╌┐
-╎┌╌ button ╌┐                       ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
-╎┌╌ button ╌┐                       ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                       ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+
+                   ⚠
+
+        Could not load releases
+  The API said 503 Service Unavailable
+
+       ┌╌ button ╌┐  ┌╌ button ╌┐
+       └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+
+
+
+
+........AAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim

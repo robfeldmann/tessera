@@ -1,20 +1,57 @@
 ── chars ──
-┌╌ empty · No deployments yet ╌┐
-╎┌╌ button ╌┐                  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ empty ╌╌╌╌┐
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ empty · No environment yet ╌┐
-╎┌╌ button ╌┐                  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                  ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ empty · Could not load deployments ╌┐
-╎┌╌ button ╌┐                          ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                          ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+                   ⌸
+
+           No deployments yet
+    Push to main or run tern deploy.
+
+              ┌╌ button ╌┐
+              └╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────────────────────────────╮
+│ Nothing matches “zzz”   ┌╌ button ╌┐ │
+╰──────────────────────────────────────╯
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+╎                                      ╎
+╎                  ▯                   ╎
+╎                                      ╎
+╎          No environment yet          ╎
+╎      Drop a .env file here, or       ╎
+╎             ┌╌ button ╌┐             ╎
+╎             └╌╌╌╌╌╌╌╌╌╌┘             ╎
+╎                                      ╎
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+                   ✘
+
+       Could not load deployments
+  The API said 503 Service Unavailable
+
+              ┌╌ button ╌┐
+              └╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+...................A
+
+...........BBBBBBBBBBBBBBBBBB
+....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAAAAAAAAAAAAAAAAAAA................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+A..................A...................A
+A......................................A
+A..........BBBBBBBBBBBBBBBBBB..........A
+A......AAAAAAAAAAAAAAAAAAAAAAAAA.......A
+A......................................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+.......BBBBBBBBBBBBBBBBBBBBBBBBBB
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
