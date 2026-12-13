@@ -27,8 +27,6 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
-  /// What a selected card is drawn with.
-  public var cardSelected: CardSelected = .drawn
   /// Whether the sizes of a meter's bar differ in glyph and height or share one row.
   public var meterBarSizes: MeterBarSizes = .drawn
   /// Whether a meter's level is marked before its label or told by colour alone.
@@ -55,13 +53,6 @@ extension KindLook {
 }
 
 // MARK: - The open looks
-
-/// A selected card: a heavy ring in `accent`, or no ring of its own, so that only a focused
-/// card takes the heavy ring, in `focus`.
-@_spi(Looks) public enum CardSelected: KindLook {
-  case accentRing
-  case focusRingOnly
-}
 
 /// The sizes of a meter's bar: different in glyph and height, or one row for every size.
 @_spi(Looks) public enum MeterBarSizes: KindLook {
