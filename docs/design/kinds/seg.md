@@ -61,7 +61,7 @@ Callouts (80x3, 0-based):
 8. r2 c45-c53  error -- `warn` icon in `error`
 9. r2 c54-c64  pending -- `clock` icon in `pending`, text lifted to `primary`
 10. r2 c65-c71  muted -- text in `secondary`
-11. r2 c72-c77  user -- text lifted to `primary`, the `user` role's default
+11. r2 c72-c77  user -- no icon, so the tone colours the text in the `user` role
 ```
 
 ```text
@@ -72,7 +72,7 @@ Callouts (80x3, 0-based):
 ── style ──
 .A.BBBBBBBBBBBBBBBB
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.BBBBBBB..DDDDDD..E.BBBB..FFFFFFF..G.BBBBBBB..H.BBBBB..I.BBBBBBB..AAAAA..BBBB
+.BBBBBBB..DDDDDD..E.BBBB..FFFFFFF..G.BBBBBBB..H.BBBBB..I.BBBBBBB..AAAAA..JJJJ
 ── legend ──
 .  default
 A  fg=secondary -- untoned segment text and icons, and the lone segment's icon
@@ -84,6 +84,7 @@ F  fg=success -- the success tone
 G  fg=warning -- the warning tone
 H  fg=error -- the error tone
 I  fg=pending -- the pending icon
+J  fg=user -- the user tone
 ```
 
 #### 40 columns

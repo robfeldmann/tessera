@@ -1,5 +1,6 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraHarness
 import TesseraLayout
 import TesseraTerminalCore
 import Testing
@@ -451,25 +452,37 @@ struct `Status kind` {
   // MARK: Fill
 
   @Test
+  func `draws the default strip over text as the over text wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/status.md", "over-text-80")
+    try await expectDrawing(overText(transparent: false), is: wireframe)
+  }
+
+  @Test
+  func `draws the transparent strip over text as its wireframe`() async throws {
+    let f = try Wireframe.fence("docs/design/kinds/status.md", "over-text-transparent-80")
+    try await expectDrawing(overText(transparent: true), is: f)
+  }
+
+  @Test
   func `hides the view behind it with its fill`() async throws {
     let picture = try await drawnPicture(
       overText(transparent: false), columns: 80, rows: 3)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-                Deployments: api-gateway, billing, search
+      Deployments: api-gateway, billing, search
       ────────────────────────────────────────────────────────────────────────────────
        ⎇ main                                                                     ⚠ 2
       ── style ──
-
-      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      .B.BBBB.....................................................................C.D
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .C.CCCC.....................................................................D.A
       ── legend ──
       .  default
-      A  fg=border
-      B  fg=secondary
-      C  fg=error
-      D  fg=primary
+      A  fg=primary
+      B  fg=border
+      C  fg=secondary
+      D  fg=error
 
       """
     }
@@ -484,19 +497,19 @@ struct `Status kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-                Deployments: api-gateway, billing, search
+      Deployments: api-gateway, billing, search
       ────────────────────────────────────────────────────────────────────────────────
-       ⎇ main            billing: 3 jobs queued, cache warm, search indexed       ⚠ 2
+       ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
       ── style ──
-
-      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      .B.BBBB.....................................................................C.D
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .C.CCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................D.A
       ── legend ──
       .  default
-      A  fg=border
-      B  fg=secondary
-      C  fg=error
-      D  fg=primary
+      A  fg=primary
+      B  fg=border
+      C  fg=secondary
+      D  fg=error
 
       """
     }
@@ -507,12 +520,14 @@ struct `Status kind` {
 /// the first above the strip, the third behind its segment row.
 @MainActor
 private func overText(transparent: Bool) -> some View {
-  ZStack(alignment: .bottom) {
-    VStack(alignment: .leading, spacing: 0) {
-      TesseraCore.Text("Deployments: api-gateway, billing, search")
-      TesseraCore.Text(" ")
-      TesseraCore.Text(
-        "         billing: 3 jobs queued, cache warm, search indexed")
+  ZStack(alignment: .bottomLeading) {
+    EnvironmentReader { environment in
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("Deployments: api-gateway, billing, search")
+        TesseraCore.Text(" ")
+        TesseraCore.Text("         billing: 3 jobs queued, cache warm, search indexed")
+      }
+      .style(environment.styleRoles[.primary])
     }
     Status {
       Seg("main", icon: .branch, priority: 3)
@@ -521,4 +536,21 @@ private func overText(transparent: Bool) -> some View {
     }
     .transparent(transparent)
   }
+}
+
+/// Expects `content` at 80 columns to draw `wireframe`, characters and styles, on a terminal
+/// that tells every role apart.
+@MainActor
+private func expectDrawing(
+  _ content: some View, is wireframe: Wireframe,
+  sourceLocation: SourceLocation = #_sourceLocation
+) async throws {
+  let screen = try await screen(
+    of: { content }, columns: 80, rows: wireframe.rowCount,
+    profile: TerminalProfile(colors: .truecolor, theme: .probe))
+  let difference = wireframe.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: true)
+  #expect(
+    difference == nil, "\(difference.map { "\($0)" } ?? "")",
+    sourceLocation: sourceLocation)
 }

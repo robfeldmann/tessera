@@ -205,7 +205,7 @@ The catalogue has no view behind the strip, so the drawings above show no differ
 ```wireframe 80x3 id=over-text-80
 Deployments: api-gateway, billing, search
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main                                                                  ⚠ 2
+ ⎇ main                                                                     ⚠ 2
 ```
 
 ```text
@@ -213,24 +213,24 @@ Callouts (80x3, 0-based):
 1. r0 c0-c40  Text -- the view behind the strip, in `primary`; the strip does not cover this row
 2. r1 c0-c79  Rule -- `─` in `border`, drawn over the text in both states
 3. r2 c1-c6  Branch -- `⎇ main`, untoned segment text in `secondary`
-4. r2 c73-c75  Warnings -- `⚠ 2` in `error`; the blank cells between the segments are the page background
+4. r2 c76-c78  Warnings -- `⚠` in `error` and `2` lifted to `primary`; the blank cells between the segments are the page background
 ```
 
 ```text
 ── chars ──
 Deployments: api-gateway, billing, search
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main                                                                  ⚠ 2
+ ⎇ main                                                                     ⚠ 2
 ── style ──
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.B.BBBB..................................................................C.C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB.....................................................................C.D
 ── legend ──
 .  default
 A  fg=border -- the strip's top rule
 B  fg=secondary -- untoned segment text and icons
 C  fg=error -- the error tone
-D  fg=primary -- text behind or above the strip
+D  fg=primary -- text behind or above the strip, and the lifted text of the toned segment
 ```
 
 With `transparent`, the same row:
@@ -238,7 +238,7 @@ With `transparent`, the same row:
 ```wireframe 80x3 id=over-text-transparent-80
 Deployments: api-gateway, billing, search
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  billing: 3 jobs queued, cache warm, search indexed              ⚠ 2
+ ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ```
 
 ```text
@@ -247,24 +247,24 @@ Callouts (80x3, 0-based):
 2. r1 c0-c79  Rule -- as in the default
 3. r2 c1-c6  Branch -- as in the default
 4. r2 c9-c58  Build text -- the text behind the strip shows in its blank cells, which the default strip draws blank
-5. r2 c73-c75  Warnings -- as in the default
+5. r2 c76-c78  Warnings -- as in the default
 ```
 
 ```text
 ── chars ──
 Deployments: api-gateway, billing, search
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  billing: 3 jobs queued, cache warm, search indexed              ⚠ 2
+ ⎇ main  billing: 3 jobs queued, cache warm, search indexed                 ⚠ 2
 ── style ──
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.B.BBBB..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..............C.C
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBB..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.................C.D
 ── legend ──
 .  default
 A  fg=border -- the strip's top rule
 B  fg=secondary -- untoned segment text and icons
 C  fg=error -- the error tone
-D  fg=primary -- text behind or above the strip
+D  fg=primary -- text behind or above the strip, and the lifted text of the toned segment
 ```
 
 ## Degradation
