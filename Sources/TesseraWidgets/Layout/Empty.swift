@@ -100,7 +100,7 @@ import TesseraTerminalCore
           .lineLimit(1)
         }
         _Clamped(forwardsHeight: true) {
-          TesseraCore.Text(lead.spans).truncationMode(.tail)
+          TesseraCore.Text(lead.spans)
         }
         actions
       }

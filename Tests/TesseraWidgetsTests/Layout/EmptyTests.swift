@@ -532,6 +532,70 @@ struct `Empty kind` {
   }
 
   @Test
+  func `the inline look under a fixed height keeps the actions' row and cuts the text`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Empty(
+          "No open incidents", icon: .check,
+          text: "Last one closed 6 days ago, by Ana, after a rollback."
+        ) {
+          button("Open")
+        }
+        .variant(.inline)
+        .frame(height: 3)
+      }, columns: 30, rows: 4)
+    // The text wants three rows; the actions keep the third, so the text's second ends in
+    // the truncation mark.
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ✔ No open incidents  Last one
+        closed 6 days ago, by Ana, …
+                              ▐Open▌
+
+      """
+    }
+  }
+
+  @Test
+  func `the inline look honours a head truncation mode under a fixed height`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
+          .variant(.inline)
+          .truncationMode(.head)
+          .frame(height: 1)
+      }, columns: 30, rows: 2)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ✔ …Last one closed 6 days ago.
+
+      """
+    }
+  }
+
+  @Test
+  func `the inline look in ASCII hangs its wrapped text past the icon's text form`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
+          .variant(.inline)
+      }, columns: 30, rows: 3, profile: ascii)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      [ok] No open incidents  Last
+           one closed 6 days ago.
+
+      """
+    }
+  }
+
+  @Test
   func
     `the drop look is a dashed ring and a heavy dashed one when a file is over it at 80 columns`()
     async throws

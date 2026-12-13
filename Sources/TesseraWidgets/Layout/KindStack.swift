@@ -14,8 +14,8 @@ import TesseraTerminalCore
 ///   clamps a basis to the least size. When there is room to spare, a child with `grow`
 ///   takes its share of it, by its `grow` against its siblings'. When the children do not
 ///   fit, those whose `shrink` is not 0 and whose `basis` is not `content` give up room
-///   in proportion to their `shrink` times their size, none below the size a row's child
-///   takes when offered none and a column's takes alone; the others keep theirs, and the
+///   in proportion to their `shrink` times their size, none below a row's child's least
+///   width and a column's child's size alone; the others keep theirs, and the
 ///   cells rounding leaves go to the largest fractions. A column's children keep at least
 ///   their content's height, as the reference's column items are as tall as their
 ///   content; only a child whose `basis` makes it taller gives rows back. The stack takes

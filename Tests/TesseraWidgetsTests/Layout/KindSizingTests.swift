@@ -9,6 +9,17 @@ import Testing
 /// The core text view, which the Text page's kind of the same name would hide.
 private typealias Text = TesseraCore.Text
 
+/// Two cards side by side that may shrink, each no narrower than 30 cells.
+@MainActor
+private func shrinkingCards() -> some View {
+  Row(alignment: .start, spacing: .sm) {
+    Card("Deploys") { Text("Three today, all green.") }
+      .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
+    Card("Incidents") { Text("None open.") }
+      .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
+  }
+}
+
 @MainActor
 @Suite
 struct `Layout kinds sizing` {
@@ -450,6 +461,27 @@ struct `Layout kinds sizing` {
       4
       5
       """
+    }
+  }
+
+  @Test
+  func `a row's fractional basis starts no lower than the child's least width`() {
+    let row = Row(spacing: .none) {
+      Text("a").basis(.fraction(0.2)).frame(minWidth: .characters(30))
+      Text("b").basis(.fraction(0.2)).frame(minWidth: .characters(30))
+      Text("c")
+    }
+    // 0.2 of 80 is 16 cells, below the least width of 30, so each child takes 30.
+    #expect(
+      drawnText(row, columns: 80, rows: 1)
+        == "a\(String(repeating: " ", count: 29))b\(String(repeating: " ", count: 29))c")
+  }
+
+  @Test
+  func `cards that shrink past their least width break no invariant`() async throws {
+    for columns in [20, 40] {
+      let found = try await violations(of: shrinkingCards, columns: columns, rows: 10)
+      #expect(errors(in: found).isEmpty, "\(columns) columns: \(found)")
     }
   }
 }
