@@ -37,6 +37,10 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 
 `mise run dev:launch counter` opens the counter in your terminal. Each demo quits on `q`, matched by `isQuitKey` in `Examples/Sources/DemoSupport`. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
 
+## Pick between two looks
+
+`mise run dev:launch looks` shows each kind's undecided look twice, drawn by the kind itself, as `A · as drawn` over `B · alternative`; `a` and `b` pick, the arrows turn pages, and the last page lists every pick. Picks are saved on every change to the JSON file named by `TESSERA_LOOKS_PICKS`, `~/.local/state/tessera/looks-picks.json` by default, and a page for a new question is one entry in `Examples/Sources/DemoSupport/Looks/LooksPages+<Kind>.swift`.
+
 ## Replay a recording
 
 The replay bench shows what a program said to a terminal as the kind views of Tessera. `TESSERA_RECORDINGS=DIR` names a folder of `.jsonl` recordings, and `Demos.registry()` registers each one that has a step as the app `replay/NAME`, at the width of the terminal it was recorded against and the height its last shown surface measures to at that width. Every `dev:*` task that takes an app name then takes it: `TESSERA_RECORDINGS=.build/tern-recordings mise run dev:shot replay/tessera-kinds-text`, `dev:tree`, `dev:check`, and `dev:apps` to list them. A folder or recording that cannot be read is named on standard error and nothing is registered; with the variable unset the registry holds the demos alone. `mise run tern:record` writes the folder to start from. The code is `Examples/Sources/ReplayBench` (reading a recording, decoding its nodes) and `Examples/Sources/DemoSupport/ReplayApp.swift`; it is not the trace `dev:replay` runs again, which is a `tessera` trace of a session. [Developer tooling](../../../docs/architecture/developer-tooling.md) lists it among the tools.
