@@ -41,18 +41,3 @@ import TesseraLayout
     self.init([first] + more)
   }
 }
-
-/// One key of a ``Kbd``: its glyph with one padding cell each side, in the keycap style.
-private struct Keycap: View {
-  let key: String
-
-  var body: some View {
-    EnvironmentReader { environment in
-      TesseraCore.Text(
-        " \(KeyGlyph.label(key, in: environment.charset)) ",
-        style: environment.styleRoles.keycap
-      )
-      .lineLimit(1)
-    }
-  }
-}

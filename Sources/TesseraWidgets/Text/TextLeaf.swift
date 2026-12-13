@@ -285,7 +285,7 @@ struct TextLeaf: LeafView {
       switch span.form {
       case .keycap:
         var cap = span
-        cap.content = " " + Self.chord(span.content, in: environment.charset) + " "
+        cap.content = Keycap.padded(Self.chord(span.content, in: environment.charset))
         drawn.append(cap)
       case .icon:
         var icon = span
