@@ -453,11 +453,13 @@ struct `Progress kind with the label first and the percent last` {
         if !Self.labelWords(Self.lines(drawn)).isEmpty {
           #expect(!labelWords.isEmpty, "\(context): the label A keeps")
         }
-        let found = try await violations(
-          of: {
-            ProgressView(0.5, label: label).environment(\.kindLooks, labelFirst)
-          }, columns: columns, rows: 40)
-        #expect(errors(in: found).isEmpty, "\(context): \(found)")
+        for height in [1, 2, 40] {
+          let found = try await violations(
+            of: {
+              ProgressView(0.5, label: label).environment(\.kindLooks, labelFirst)
+            }, columns: columns, rows: height)
+          #expect(errors(in: found).isEmpty, "\(context), \(height) rows: \(found)")
+        }
       }
     }
   }

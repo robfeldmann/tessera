@@ -108,6 +108,10 @@ import TesseraTerminalCore
 /// needs, so the bar is next to it with no blank cells between; if a word still does not
 /// fit, the percent drops whole; and only then does the label break inside a word or go
 /// altogether, as the drawn row's label does.
+///
+/// It is a layout of its own because it measures the label again at the width it is
+/// allotted to hand the width the wrapped label leaves unused to the bar, which the priority
+/// fit, working from the widths the children report, cannot.
 private struct LabelFirstRow: Layout {
   /// What a child of the row is.
   enum Part {
@@ -140,7 +144,7 @@ private struct LabelFirstRow: Layout {
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let widths = widths(offered: proposal.width, subviews)
-    let rows = labelRows(widths, subviews)
+    let rows = labelRows(widths, height: proposal.height, subviews)
     return TerminalSize(columns: proposal.width ?? used(widths), rows: rows)
   }
 
@@ -157,7 +161,7 @@ private struct LabelFirstRow: Layout {
         row: bounds.origin.row)
       subview.place(
         at: origin,
-        proposal: ProposedSize(width: width, height: nil),
+        proposal: ProposedSize(width: width, height: rows),
         clip: Rect(
           origin: origin,
           size: TerminalSize(
@@ -178,13 +182,13 @@ private struct LabelFirstRow: Layout {
       + (widths.label > 0 ? 1 : 0) + (widths.percent > 0 ? 1 : 0)
   }
 
-  private func labelRows(_ widths: Widths, _ subviews: Subviews) -> Int {
+  private func labelRows(_ widths: Widths, height: Int?, _ subviews: Subviews) -> Int {
     guard widths.label > 0,
       let label = subviews.first(where: { $0[PartKey.self] == .label })
     else {
       return 1
     }
-    let size = label.sizeThatFits(ProposedSize(width: widths.label, height: nil))
+    let size = label.sizeThatFits(ProposedSize(width: widths.label, height: height))
     return max(size.rows, 1)
   }
 
