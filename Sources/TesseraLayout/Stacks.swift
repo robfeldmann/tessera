@@ -708,6 +708,11 @@ private struct _ClampedLayout: Equatable, Layout {
   let forwardsHeight: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    // A view offered no columns is not measured: many measure a least width whatever they
+    // are offered, and this one draws nothing.
+    guard proposal.width != 0 else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
     let content =
       subviews.first?.sizeThatFits(
         ProposedSize(
@@ -721,6 +726,10 @@ private struct _ClampedLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    // Left unplaced, a view in no columns takes no size, and nothing below it keeps one.
+    guard bounds.size.columns > 0 else {
+      return
+    }
     subviews.first?.place(
       at: bounds.origin,
       proposal: ProposedSize(

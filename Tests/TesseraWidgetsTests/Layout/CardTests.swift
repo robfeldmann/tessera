@@ -541,16 +541,44 @@ struct `Card kind` {
       switch state {
       case 0:
         AnyView(
-          Card("Title", icon: .branch, meta: "meta") { TesseraCore.Text("body") }
-            .status(.running).selected())
+          Card("Title", icon: .branch, meta: "meta") {
+            TesseraCore.Text("body")
+          } end: {
+            Row(spacing: .sm) {
+              Button("Refresh", icon: .repeat).keyboardShortcut("r")
+              Button("More").variant(.quiet).controlSize(.sm)
+            }
+          }.status(.running).selected())
       case 1:
         AnyView(
-          Card("Folded", meta: "m") { TesseraCore.Text("a\nb") }
-            .collapsible().collapsed().preview(.lines(1)))
+          Card("Folded", meta: "m") {
+            TesseraCore.Text("a\nb")
+          } end: {
+            Row(spacing: .sm) {
+              Button("Refresh", icon: .repeat).keyboardShortcut("r")
+              Button("More").variant(.quiet).controlSize(.sm)
+            }
+          }.collapsible().collapsed().preview(.lines(1)))
       case 2:
-        AnyView(Card("Bare", meta: "m") { TesseraCore.Text("body") }.variant(.bare))
+        AnyView(
+          Card("Bare", meta: "m") {
+            TesseraCore.Text("body")
+          } end: {
+            Row(spacing: .sm) {
+              Button("Refresh", icon: .repeat).keyboardShortcut("r")
+              Button("More").variant(.quiet).controlSize(.sm)
+            }
+          }.variant(.bare))
       default:
-        AnyView(Card("Inset") { TesseraCore.Text("body") }.inset())
+        AnyView(
+          Card("Inset") {
+            TesseraCore.Text("body")
+          } end: {
+            Row(spacing: .sm) {
+              Button("Refresh", icon: .repeat).keyboardShortcut("r")
+              Button("More").variant(.quiet).controlSize(.sm)
+            }
+          }.inset())
       }
     }
     for state in 0..<4 {
