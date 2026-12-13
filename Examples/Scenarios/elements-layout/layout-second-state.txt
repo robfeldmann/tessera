@@ -6,13 +6,13 @@ Children stretch to the column's width,
 
 10 points apart with gap md.
 
-A centered column
- 2 points apart
+                               A centered column
+                                 2 points apart
 
 row/flex-sizing
 grow 1, shrink 0                 shrink 1                  pushed to the far end
 
-basis 0.5  basis content  basis 0.25
+basis 0.5                                 basis content  basis 0.25
 
                                           min h 10lines
 

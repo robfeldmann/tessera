@@ -56,7 +56,8 @@ struct DecodedPropsTests {
       [
         [0]: "row {alignment: name(center), justify: name(between), spacing: name(sm), wrap: true}",
         [1]: #"empty {framed: true, icon: name(bell), over: true, text: spans("Drop files"), title: spans("Nothing"), variant: name(drop)}"#,
-        [2]: #"rule {icon: name(bell), label: spans("Today"), time: "09:41", variant: name(note)}"#
+        [2]: #"rule {icon: name(bell), label: spans("Today"), time: "09:41", variant: name(note)}"#,
+        [3]: "icon {name: name(bell)}"
       ]
       """
     }
