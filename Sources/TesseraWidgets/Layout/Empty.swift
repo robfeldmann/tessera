@@ -426,7 +426,7 @@ private struct _EmptyColumnLayout: Equatable, Layout {
 
     var rows: Int {
       2 * edge + iconRows + iconGap + titleRows + textRows + actionGap
-        + (shared ? 0 : actionRows)
+        + (shared ? max(actionRows - textRows, 0) : actionRows)
     }
 
     var widest: Int {
@@ -453,7 +453,8 @@ private struct _EmptyColumnLayout: Equatable, Layout {
     }
     let plan = plan(width: proposal.width, height: proposal.height, subviews)
     return TerminalSize(
-      columns: proposal.width ?? plan.widest, rows: proposal.height ?? plan.rows)
+      columns: proposal.width ?? (plan.widest > 0 ? plan.widest + 2 * margin : 0),
+      rows: proposal.height ?? plan.rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
@@ -523,19 +524,6 @@ private struct _EmptyColumnLayout: Equatable, Layout {
     plan.width = min(width ?? Self.readableWidth, Self.readableWidth)
     plan.wrapWidth = max(plan.width - 2 * margin, 0)
     plan.edge = edge
-    // The rows' own widest, at the readable width less the margins: a column exactly that
-    // wide, as a nil width measures it, keeps its rows whole rather than wrap them to its
-    // margins and grow a row.
-    if width != nil, margin > 0 {
-      let natural = ProposedSize(
-        width: max(Self.readableWidth - 2 * margin, 0), height: nil)
-      let widest = max(
-        hasTitle ? subviews[1].sizeThatFits(natural).columns : 0,
-        hasText ? subviews[2].sizeThatFits(natural).columns : 0)
-      if widest == plan.width {
-        plan.wrapWidth = widest
-      }
-    }
     let wrap = ProposedSize(width: plan.wrapWidth, height: nil)
     if hasIcon {
       let size = subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1))
@@ -573,11 +561,9 @@ private struct _EmptyColumnLayout: Equatable, Layout {
   /// Takes rows out of `plan` until it fits `height`, or nothing more may go.
   private func shrink(_ plan: inout Plan, to height: Int) {
     var excess = plan.rows - height
-    if plan.shared {
-      plan.shared = false
-      plan.textRows = 0
-      plan.actionGap = 0
-    } else {
+    // A row the text shares with an action is the action's too, so cutting the text gives
+    // no row back.
+    if !plan.shared {
       let cut = min(excess, plan.textRows)
       plan.textRows -= cut
       excess -= cut

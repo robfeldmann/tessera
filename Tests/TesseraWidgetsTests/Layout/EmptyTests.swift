@@ -126,7 +126,8 @@ struct `Empty kind` {
   }
 
   @Test
-  func `an unproposed empty state is as wide as its description and as tall as its rows`()
+  func
+    `an unproposed empty state is as wide as its description and margins, and as tall as its rows`()
     async throws
   {
     let rows = try await draw(
@@ -138,12 +139,12 @@ struct `Empty kind` {
       }, columns: 80, rows: 8)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
-                       ✉
+                        ✉
 
-                  No messages
-      Messages from your team appear here.
+                   No messages
+       Messages from your team appear here.
 
-                 ▐New Message▌
+                  ▐New Message▌
       end
 
       """
@@ -202,6 +203,53 @@ struct `Empty kind` {
     #expect(widest <= 70 && widest > 60)
     let leading = description.map { $0.prefix { $0 == " " }.count }.min() ?? 0
     #expect(leading >= 15 && leading <= 16)
+  }
+
+  @Test
+  func `the description wraps to the width less two, so wider never draws more rows`()
+    async throws
+  {
+    // The description is 36 cells: it fits from a 38-column view, and wraps below it.
+    var rowCounts: [Int] = []
+    for columns in [36, 37, 38] {
+      let rows = try await draw(
+        {
+          Empty("No messages", icon: .mail, text: "Messages from your team appear here.")
+        },
+        columns: columns, rows: 8)
+      rowCounts.append(
+        rows.filter { $0.contains("Messages") || $0.contains("here.") }.count)
+    }
+    #expect(rowCounts == [2, 2, 1])
+  }
+
+  @Test
+  func `a row shared by the description and a tall action is as tall as the action`()
+    async throws
+  {
+    let rows = try await draw(
+      {
+        Empty("Title", icon: .mail, text: "Drop it, or") {
+          Col(spacing: .none) {
+            TesseraCore.Text("┌──┐")
+            TesseraCore.Text("└──┘")
+          }
+        }.variant(.drop)
+      }, columns: 30, rows: 10)
+    assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
+      """
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      ╎                            ╎
+      ╎             ✉              ╎
+      ╎                            ╎
+      ╎           Title            ╎
+      ╎      Drop it, or ┌──┐      ╎
+      ╎                  └──┘      ╎
+      ╎                            ╎
+      ╎                            ╎
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+      """
+    }
   }
 
   @Test
