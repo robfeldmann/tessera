@@ -1,6 +1,5 @@
 import Foundation
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
