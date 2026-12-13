@@ -47,12 +47,12 @@ struct `Wrapping row` {
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 3) == "a\nabcdefg…\nb")
     #expect(
-      measured(row, ProposedSize(width: 8, height: nil))
+      measuredSize(row, ProposedSize(width: 8, height: nil))
         == TerminalSize(columns: 8, rows: 3))
     // Offered no width, the row is as long as the widest of its children's least widths.
     // Text's is zero, so the three children share one empty line.
     #expect(
-      measured(row, ProposedSize(width: 0, height: nil))
+      measuredSize(row, ProposedSize(width: 0, height: nil))
         == TerminalSize(columns: 0, rows: 1))
   }
 
@@ -87,7 +87,7 @@ struct `Wrapping row` {
     }
     .wrap()
     let rows = [nil, 0, 1, 2, 3, 5].map { height in
-      measured(row, ProposedSize(width: 30, height: height)).rows
+      measuredSize(row, ProposedSize(width: 30, height: height)).rows
     }
     // Offered none, it answers with its four lines, as a stack does with its least.
     #expect(rows == [4, 4, 1, 2, 3, 4])
@@ -127,15 +127,16 @@ struct `Wrapping row` {
       Text("cc")
     }
     .wrap()
-    #expect(measured(plain, proposal) == TerminalSize(columns: 12, rows: 1))
-    #expect(measured(plain.justify(.end), proposal) == TerminalSize(columns: 20, rows: 1))
+    #expect(measuredSize(plain, proposal) == TerminalSize(columns: 12, rows: 1))
+    #expect(
+      measuredSize(plain.justify(.end), proposal) == TerminalSize(columns: 20, rows: 1))
     let fractional = Row(spacing: .xs) {
       Text("aaaa").basis(.fraction(0.5))
       Text("bbbb").basis(.fraction(0.5))
       Text("cc")
     }
     .wrap()
-    #expect(measured(fractional, proposal) == TerminalSize(columns: 20, rows: 2))
+    #expect(measuredSize(fractional, proposal) == TerminalSize(columns: 20, rows: 2))
   }
 
   @Test
@@ -152,30 +153,4 @@ struct `Wrapping row` {
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 3) == "ax\n y\n zq")
   }
-
-  /// What `view` measures under `proposal`.
-  private func measured(_ view: some View, _ proposal: ProposedSize) -> TerminalSize {
-    let measurement = Measurement()
-    let probe = MeasuringProbe(proposal: proposal, measurement: measurement)
-    _ = drawnText(probe { view }, columns: 40, rows: 10)
-    return measurement.size
-  }
-}
-
-/// The size a ``MeasuringProbe``'s child last measured.
-private final class Measurement {
-  var size = TerminalSize(columns: 0, rows: 0)
-}
-
-/// Measures its one child under `proposal`.
-private struct MeasuringProbe: Layout {
-  let proposal: ProposedSize
-  let measurement: Measurement
-
-  func sizeThatFits(_ offered: ProposedSize, subviews: Subviews) -> TerminalSize {
-    measurement.size = subviews[0].sizeThatFits(proposal)
-    return measurement.size
-  }
-
-  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {}
 }
