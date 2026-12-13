@@ -72,7 +72,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 1, on `kind-layer/m1`. The substrate (1.2 through 1.6) and the 19 kinds (1.7) are built. The `looks` program shows each of the 19 open looks beside its alternative (`2245c54` to `1b52f42`, each change read by a critic; gated at `1b52f42`, 1961 tests in 117 suites) and waits for the owner's picks in `~/.local/state/tessera/looks-picks.json`. Now: each kind he flips is redrawn and its page updated; the switch, the losing looks, and the program are deleted; and 1.8 follows. The Linux and Windows suites run before the milestone's review.
+Next: milestone 1, on `kind-layer/m1`. The substrate (1.2 through 1.6) and the 19 kinds (1.7) are built. The `looks` program shows each of the 19 open looks beside its alternative (`2245c54` to `1b52f42`, each change read by a critic; gated at `1b52f42`, 1961 tests in 117 suites) and waits for the owner's picks in `~/.local/state/tessera/looks-picks.json`. The Linux guest's suite passed at `1b52f42` (1954 tests in 116 suites). Now: 1.8's `status-page` demo is being built on the default looks; each kind he flips is redrawn, its page updated, and the demo's goldens re-recorded; the switch, the losing looks, and the program are deleted. The Windows suite runs before the milestone's review.
 
 ## Approach
 
