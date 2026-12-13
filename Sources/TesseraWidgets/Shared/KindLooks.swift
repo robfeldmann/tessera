@@ -47,8 +47,6 @@ extension KindLook {
   public var segNeutral: SegNeutral = .drawn
   /// How a segment's tone shows when the segment has no icon.
   public var segToneNoIcon: SegToneNoIcon = .drawn
-  /// How many rows each size of a spacer takes.
-  public var spacerSizes: SpacerSizes = .drawn
   /// How the rows of a wrapped stats strip place their tiles.
   public var statsWrapColumns: StatsWrapColumns = .drawn
   /// How the status strip is set off from the content above it.
@@ -120,13 +118,6 @@ extension KindLook {
 @_spi(Looks) public enum SegToneNoIcon: KindLook {
   case tintedText
   case liftOnly
-}
-
-/// The sizes of a spacer: `sm` and `md` both one row, or `sm` one row, `md` two and `lg`
-/// three.
-@_spi(Looks) public enum SpacerSizes: KindLook {
-  case smAndMdAlike
-  case stepped
 }
 
 /// The rows of a wrapped stats strip: each sized by its own tiles, or sharing columns so

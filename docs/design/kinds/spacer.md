@@ -88,8 +88,4 @@ Callouts (40x7, 0-based):
 1. r0-r6             The same at 40 columns
 ```
 
-The reference's `xs` is 2 pixels and draws as nothing at cell size; a screen that wants a visible small gap uses `sm`.
-
-## Open questions
-
-- **Sizes `sm` and `md`.** Both draw one row, so the reference's 6 px and 12 px cannot be told apart in the drawing above. Alternative: `sm` one row, `md` two rows and `lg` three, so each size draws differently.
+The reference's `xs` is 2 pixels and draws as nothing at cell size; a screen that wants a visible small gap uses `sm`. The reference's `sm` (6 px) and `md` (12 px) both round to one row, so they draw alike, and `lg` is the one size that leaves two.

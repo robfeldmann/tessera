@@ -19,10 +19,7 @@ import TesseraLayout
 
   /// As many blank rows as the size gives down a column, `md` when it is not set.
   public var body: some View {
-    EnvironmentReader { environment in
-      EmptyView().frame(
-        width: 0, height: (size ?? .md).spacerRows(given: environment.kindLooks))
-    }
+    EmptyView().frame(width: 0, height: (size ?? .md).cells(along: .vertical))
   }
 
   /// A spacer the surface's own height.
