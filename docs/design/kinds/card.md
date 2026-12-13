@@ -449,4 +449,4 @@ The card's tone sets its ring, its status sets its chip, and a selected card's r
 
 ## Open questions
 
-- **Selected or focused.** A selected card has a heavy ring in `accent`, and [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so without colour a selected card and a focused card look alike, and a card that is both has no drawing of its own. A card does not take focus; the look of a focused card is settled with focus.
+- **Selected or focused.** A card does not take focus, so only selection draws a ring: heavy, in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so once a card can take focus, a selected card and a focused card look alike without colour, and a card that is both has no drawing.
