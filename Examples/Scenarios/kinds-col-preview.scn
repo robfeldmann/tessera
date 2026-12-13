@@ -1,0 +1,8 @@
+# The `col` kind's `preview` state, held to the wireframes of docs/design/kinds/col.md.
+app kinds/col/preview
+size 80x6
+
+expect wireframe docs/design/kinds/col.md preview-80
+
+resize 40x6
+expect wireframe docs/design/kinds/col.md preview-40

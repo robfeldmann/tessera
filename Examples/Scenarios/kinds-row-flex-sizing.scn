@@ -1,0 +1,8 @@
+# The `row` kind's `flex-sizing` state, held to the wireframes of docs/design/kinds/row.md.
+app kinds/row/flex-sizing
+size 80x20
+
+expect wireframe docs/design/kinds/row.md flex-sizing-80
+
+resize 40x22
+expect wireframe docs/design/kinds/row.md flex-sizing-40

@@ -1,0 +1,8 @@
+# The `section` kind's `preview` state, held to the wireframes of docs/design/kinds/section.md.
+app kinds/section/preview
+size 80x3
+
+expect wireframe docs/design/kinds/section.md preview-80
+
+resize 40x4
+expect wireframe docs/design/kinds/section.md preview-40
