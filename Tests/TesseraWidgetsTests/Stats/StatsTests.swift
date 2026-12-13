@@ -26,6 +26,23 @@ private let service = [
   StatsItem("Deploys today", value: "3", sub: "1 reverted"),
 ]
 
+/// Expects `content` at the wireframe's width to draw `wireframe`, on a terminal that tells
+/// every role apart.
+@MainActor
+private func expectDrawing(
+  _ content: some View, is wireframe: Wireframe,
+  sourceLocation: SourceLocation = #_sourceLocation
+) async throws {
+  let screen = try await screen(
+    of: { content }, columns: wireframe.columns, rows: wireframe.rowCount,
+    profile: TerminalProfile(colors: .truecolor, theme: .probe))
+  let difference = wireframe.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: true)
+  #expect(
+    difference == nil, "\(difference.map { "\($0)" } ?? "")",
+    sourceLocation: sourceLocation)
+}
+
 @MainActor
 @Suite
 struct `Stats kind` {
@@ -91,18 +108,8 @@ struct `Stats kind` {
 
   @Test
   func `lines the hairlines up across wrapped rows at 40 columns`() async throws {
-    let picture = try await drawnPicture(Stats(service), columns: 40, rows: 7)
-    assertInlineSnapshot(of: picture.text, as: .lines) {
-      """
-      Requests          │  Error rate
-      1.2k/s            │  0.42%
-      +4% on last hour  │  SLO 0.50%
-
-      p95 latency       │  Deploys today
-      182 ms            │  3
-      target 250 ms     │  1 reverted
-      """
-    }
+    let wireframe = try Wireframe.fence("docs/design/kinds/stats.md", "shared-columns-40")
+    try await expectDrawing(Stats(service), is: wireframe)
   }
 
   @Test

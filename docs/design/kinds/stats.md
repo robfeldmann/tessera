@@ -28,7 +28,7 @@ When the tiles do not fit one row, the strip wraps whole tiles onto new rows, ea
 
 Four tiles whose first and third differ in width wrap at 40 columns into two rows of two, and the narrower third tile takes the first column's width, so both hairlines sit at column 18:
 
-```text
+```wireframe 40x7 id=shared-columns-40
 Requests          │  Error rate
 1.2k/s            │  0.42%
 +4% on last hour  │  SLO 0.50%
@@ -247,4 +247,4 @@ D  fg=warning bold -- a value with the warning tone
 
 ## Drawing
 
-Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know; the strip shares the line-breaking rule of `Flex` for a strip that fits one row, and takes the hairline placement, the shared columns of a wrapped strip, and the tile widths for itself.
+Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know. The strip's layout breaks the rows into columns that every row shares, which keeps a strip that fits one row at its tiles' own widths, and places each hairline in the gap before a tile.
