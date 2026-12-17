@@ -44,7 +44,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 2.1 Drawing sheet for the dashboard
   - [ ] 2.2 Focus and key routing
   - [ ] 2.3 Mouse and hit testing
-  - [ ] 2.4 Column sizing
+  - [x] 2.4 Column sizing — `c99e99d` on `kind-layer/m2`: `ColumnFit` in `TesseraLayout`, the reference's rule over the priority solver, for `table` alone, since the reference's `tree` has no columns; one critic round, a ship after fixes, which the lead checked from the author's report and the gate (1898 tests in 99 suites, `quality:format`, `quality:lint`). The owner's choice between this rule and the table widget page's `Flex` widths is open in the Plannotator Inbox (Decisions)
   - [ ] 2.5 The 11 kinds of the dashboard
   - [ ] 2.6 The dashboard demo and its review
 - [ ] 3 A settings form
@@ -72,7 +72,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: milestone 2, "A dashboard you drive", starting with 2.1, its drawing sheet. Milestone 1 is approved and merges as pull request 105. Carried into later milestones: the status page's spinner turns once the clock exists (4.4), the mouse wheel reaches a launched app with 2.3, and the card question returns at 2.2 with a third option.
+Next: milestone 2, "A dashboard you drive": 2.1's drawing sheet is drawn for all 11 kinds and goes to the owner once its review's findings are fixed, 2.2's focus model and routing are being built, and 2.2's tooling and 2.3 follow it. Carried into later milestones: the status page's spinner turns once the clock exists (4.4), the mouse wheel reaches a launched app with 2.3, and the card question returns at 2.2 with a third option.
 
 ## Approach
 
@@ -107,7 +107,7 @@ The shared things every slice compiles against. Slices 0.7 through 0.14 write th
 11. **The emitter.** `TesseraTern` imports the SDK's `TernCore` and `TernWire`; `TesseraCore` and `TesseraRuntime`; the terminal leaves it renders a cells node with (`TesseraTerminalBuffer`, `TesseraTerminalCore`, `TesseraTerminalANSI`, `TesseraTerminalRendering`) and parses a raw key with (`TesseraTerminalInput`); `TesseraLayout`, for `Axis`; and `TesseraWidgets`, for the `Spacing` table that names a gap from its cells. Nothing imports it but its own tests, and no module of the view layer imports a `Tern*` module. It derives wire ids by calling the SDK's public `SurfaceRegions.childID`, never by restating the rule. The SDK is pinned with `exact:` to a tag. Two wire conventions live here: a region's root that is not a `col` is wrapped in one, and a named slot becomes the wire id of the child it holds or is left out when empty. A lowering table turns each role and prop into its wire form, and a test fails on a role or prop of any catalogue state that is neither lowered nor listed as dropped.
 12. **Names.** A kind takes the name swift-tern-sdk gives its builder at the pinned tag: the reference name capitalised (`Button`, `Tabs`), with the SDK's exceptions (`CalendarView`, `DateView`, `ProgressView`), and a styled run of text is a `TextSpan`. A kind whose SDK builder is not in the pinned tag stays `package` until it is.
 13. **What "right" means.** For a cell drawing: the approved wireframes on the kind's page, then Tessera's design guide, then the reference page's behaviour. For a description: the reference page, checked against recordings of real programs and against swift-tsp's offscreen render.
-14. **Measuring.** A kind's cells are measured by stacks, `Flex`, the text leaf, and the layout that fits by priority (slice 1.5); `table` and `tree` size their columns through that layout's solver (slice 2.4). A kind that needs a `Layout` of its own says why on its page, and a second kind with the same need moves the rule into `TesseraLayout`.
+14. **Measuring.** A kind's cells are measured by stacks, `Flex`, the text leaf, and the layout that fits by priority (slice 1.5); `table` sizes its columns through that layout's solver (slice 2.4). A kind that needs a `Layout` of its own says why on its page, and a second kind with the same need moves the rule into `TesseraLayout`.
 
 ## Slices
 
@@ -233,7 +233,7 @@ Plan 036's Slice 11: clipped, deepest-first hit testing, click to focus, capture
 
 #### 2.4 Column sizing
 
-Delivers: a column solver for `table` and `tree` over 1.5's solver: natural widths from the rows, columns dropped by priority, the remainder to the growing column, the same answer for every row. Verify: tables at 120, 80, and 40 columns; the spike's deploys table keeps Service, State, p95, and Errors at 40. Depends on: 1.5. (engineer)
+Delivers: a column solver for `table` over 1.5's solver (the reference's `tree` has no columns): natural widths from the rows, columns dropped by priority, the remainder to the growing column, the same answer for every row. Verify: tables at 120, 80, and 40 columns; the spike's deploys table keeps Service, State, p95, and Errors at 40. Depends on: 1.5. (engineer)
 
 #### 2.5 The 11 kinds of the dashboard
 
