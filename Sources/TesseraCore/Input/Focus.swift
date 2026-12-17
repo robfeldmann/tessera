@@ -17,7 +17,8 @@ package struct FocusChange: Equatable, Sendable {
     case click
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
     case programmatic
-    /// The focused view left the focus order: it was removed, hidden, or given no room.
+    /// The focused view left the focus order: it was removed, hidden, disabled, clipped
+    /// out of sight, or given no room.
     case removed
     /// Tab or Shift-Tab.
     case tab

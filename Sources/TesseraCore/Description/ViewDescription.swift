@@ -91,8 +91,9 @@ package protocol DescribedView: View {
   /// focused view, or `nil` when it sends none.
   ///
   /// This covers input a declaration cannot spell, such as a paste or a typed character.
-  /// The graph hands the event to ``receive(_:)``. By default a key sends the event of the
-  /// first of ``declaredKeys`` that matches it, and any other input sends nothing.
+  /// The graph hands the event to ``receive(_:)``. For a key this gives no event for, the
+  /// graph sends the event of the first of ``declaredKeys`` that matches it, so a view
+  /// that adds paste here keeps its declared keys. By default the view gives no event.
   func describedEvent(for input: InputEvent) -> DescribedEvent?
 }
 
@@ -112,11 +113,8 @@ extension DescribedView {
     .ignored
   }
 
-  /// The event of the first declared key `input` matches, when it is a key.
+  /// A view whose only keys are the ones it declares.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard case .key(let key) = input else {
-      return nil
-    }
-    return declaredKeys.first { $0.key.matches(key) }?.event
+    nil
   }
 }

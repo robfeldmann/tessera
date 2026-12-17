@@ -54,6 +54,7 @@ private struct Tally: InteractiveKind {
 private final class TallyApp: Application {
   var counts = [3, 7]
   var isSecondDisabled = false
+  var isSecondHidden = false
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
@@ -62,6 +63,7 @@ private final class TallyApp: Application {
       Tally(label: "b", count: counts[1], isDisabled: isSecondDisabled) {
         self.counts[1] = $0
       }
+      .hidden(isSecondHidden)
     }
   }
 
@@ -140,6 +142,34 @@ struct InteractiveKindTests {
 
     #expect(labels == ["a"])
     #expect(declared == ["bump", "reset"])
+    #expect(app.counts == [4, 7])
+  }
+
+  @Test(arguments: ["disabled", "hidden"])
+  func `focus clears when the focused kind is disabled or hidden`(change: String) {
+    let app = TallyApp()
+    let graph = makeGraph(for: app)
+    for event in [tab, tab] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let second = graph.focusedIdentity
+    _ = graph.takeFocusChanges()
+
+    if change == "disabled" {
+      app.isSecondDisabled = true
+    } else {
+      app.isSecondHidden = true
+    }
+    graph.update()
+    let changes = graph.takeFocusChanges()
+    let disposition = Step.run(
+      app, graph: graph, event: key("+"), isolation: MainActor.shared)
+
+    #expect(second != nil)
+    #expect(changes == [FocusChange(from: second, to: nil, cause: .removed)])
+    #expect(graph.focusOrder.count == 1)
+    #expect(graph.diagnostics.nodes.allSatisfy { !$0.isFocused })
+    #expect(disposition == .handled)
     #expect(app.counts == [4, 7])
   }
 }

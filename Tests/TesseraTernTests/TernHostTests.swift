@@ -17,6 +17,59 @@ final class ChoicesApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A focusable view that declares `s`, recording what it received and the focus its body
+/// last read.
+struct Knob: DescribedView {
+  let app: KnobApp
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "knob", label: "knob")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("s")), label: "spin", event: .init(name: "spin"))
+    ]
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(app.read(focused: environment.isFocused))
+    }
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    app.received.append(event.name)
+    return .handled
+  }
+}
+
+/// An application whose one view is a focusable knob, recording the input it applied.
+final class KnobApp: Application {
+  var applied: [InputEvent] = []
+  var received: [String] = []
+  var focusRead: [Bool] = []
+
+  var body: some View {
+    Knob(app: self)
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+
+  /// The knob's text, recording that its body read `focused`.
+  func read(focused: Bool) -> String {
+    focusRead.append(focused)
+    return "knob"
+  }
+}
+
 /// An application whose one view has no wire form.
 final class BannerApp: Application {
   var body: some View {
@@ -139,6 +192,25 @@ struct TernHostTests {
       ])
     #expect(output.rejected.isEmpty)
     #expect(output.writes.isEmpty)
+  }
+
+  @Test
+  func `a raw key reaches the app untouched by focus or declared keys`() throws {
+    let app = KnobApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20))
+    var reconciler = Reconciler(surface: "s1")
+    _ = try reconciler.reconcile(host.frame.regions)
+
+    _ = try host.read(Array("\ts".utf8))
+
+    #expect(
+      app.applied == [.key(Key(code: .tab)), .key(Key(code: .character("s")))])
+    #expect(app.received.isEmpty)
+    #expect(!app.focusRead.isEmpty)
+    #expect(!app.focusRead.contains(true))
+    #expect(try reconciler.reconcile(host.frame.regions).isEmpty)
   }
 
   @Test

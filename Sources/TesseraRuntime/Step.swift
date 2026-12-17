@@ -40,12 +40,45 @@ package enum Step {
     event: InputEvent,
     isolation: isolated any Actor
   ) -> EventDisposition {
+    step(app, graph: graph, event: event, routes: true, isolation: isolation)
+  }
+
+  /// Delivers one input event to the application without routing it to views, then
+  /// updates the graph.
+  ///
+  /// This is the step for a host whose views draw on a described surface, where the
+  /// terminal owns focus and sends a view its events itself: the graph moves no focus and
+  /// offers no key to a view, so every event reaches ``Application/apply(_:)``, Tab
+  /// included. A resize resizes the graph first, as in ``run(_:graph:event:isolation:)``.
+  ///
+  /// - Parameters:
+  ///   - app: The application, owned by the host.
+  ///   - graph: The view graph that lowers `app.body`, owned by the host.
+  ///   - event: The input event to deliver.
+  ///   - isolation: The host's isolation; the host passes its own.
+  package static func runUnrouted<App: Application>(
+    _ app: App,
+    graph: ViewGraph,
+    event: InputEvent,
+    isolation: isolated any Actor
+  ) {
+    step(app, graph: graph, event: event, routes: false, isolation: isolation)
+  }
+
+  @discardableResult
+  private static func step<App: Application>(
+    _ app: App,
+    graph: ViewGraph,
+    event: InputEvent,
+    routes: Bool,
+    isolation: isolated any Actor
+  ) -> EventDisposition {
     var isResize = false
     if case .resize(let size) = event {
       isResize = true
       graph.resize(to: size)
     }
-    let disposition = graph.dispatch(event)
+    let disposition = routes ? graph.dispatch(event) : .ignored
     if disposition == .ignored || isResize {
       app.apply(event)
     }

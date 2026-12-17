@@ -4,7 +4,10 @@ import TesseraTerminalInput
 ///
 /// A pattern matches a press or a repeat of the key, never its release. Caps Lock and Num
 /// Lock never take part in a match, and neither does Shift for a printed character, whose
-/// case already says whether Shift was held.
+/// case already says whether Shift was held: a key the terminal reports as its base
+/// character with Shift held and the character Shift gives, as the kitty keyboard
+/// protocol does, matches as that shifted character, so `Alt-A` matches Alt and Shift
+/// with `a` under every encoding.
 package struct KeyPattern: Equatable, Sendable {
   /// The key's code.
   package var code: KeyCode
@@ -20,7 +23,13 @@ package struct KeyPattern: Equatable, Sendable {
 
   /// Whether `key` is a press or a repeat of this key with these modifiers.
   package func matches(_ key: Key) -> Bool {
-    guard key.kind != .release, key.code == code else {
+    var pressed = key.code
+    if key.modifiers.contains(.shift), let shifted = key.shiftedCode,
+      case .character = shifted
+    {
+      pressed = shifted
+    }
+    guard key.kind != .release, pressed == code else {
       return false
     }
     var ignored: Modifiers = [.capsLock, .numLock]

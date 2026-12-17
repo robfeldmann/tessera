@@ -9,15 +9,18 @@ private final class Told {
   var focusSeen: [String: Bool] = [:]
   var showsSecond = true
   var wide = true
+  var names: [String] = []
+  var scrollRow = 0
 }
 
 /// A view that may take focus, declares keys, and takes the events its keys send, and the
-/// text a paste sends while it is focused.
+/// text a paste sends while it is focused, unless it is told to ignore every event.
 private struct Field: DescribedView {
   let name: String
   let told: Told
   var takesFocus = true
   var keys: [Character: String] = [:]
+  var takesEvents = true
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "field", label: name)
@@ -40,19 +43,17 @@ private struct Field: DescribedView {
     }
   }
 
+  /// A paste only: the field's keys are the ones it declares.
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    if case .paste(let text) = input {
-      return DescribedEvent(name: "change", value: .string(text))
-    }
-    guard case .key(let key) = input else {
+    guard case .paste(let text) = input else {
       return nil
     }
-    return declaredKeys.first { $0.key.matches(key) }?.event
+    return DescribedEvent(name: "change", value: .string(text))
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
     told.lines.append("\(name): \(event.name)")
-    return .handled
+    return takesEvents ? .handled : .ignored
   }
 
   /// The text the field shows, recording that its body read `focused`.
@@ -108,6 +109,40 @@ private func key(_ character: Character) -> InputEvent {
 
 private let tab = InputEvent.key(Key(code: .tab))
 private let backTab = InputEvent.key(Key(code: .tab, modifiers: .shift))
+
+/// An app showing the fields `told` names, the second of the first two only while
+/// `told.showsSecond` holds, that hides it for `q` and records the input it applied.
+private final class FieldsApp: Application {
+  let told: Told
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Field(name: "first", told: told)
+      if told.showsSecond {
+        Field(name: "second", told: told)
+      }
+      Field(name: "button", told: told, takesFocus: false, keys: ["s": "press"])
+    }
+  }
+
+  init(told: Told) {
+    self.told = told
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+    if event == key("q") {
+      told.showsSecond = false
+    }
+  }
+}
+
+/// The events the input decoder reads from `bytes`.
+private func decoded(_ bytes: String) -> [InputEvent] {
+  var parser = InputParser()
+  return parser.feed(contentsOf: Array(bytes.utf8))
+}
 
 /// The label of the described view at `identity`, or its identity when it has none.
 @MainActor
@@ -318,7 +353,7 @@ struct FocusRoutingTests {
     told.showsSecond = false
     graph.update()
     graph.layoutIfNeeded()
-    let changes = graph.recentFocusChanges
+    let changes = graph.takeFocusChanges()
     let table = routingTable([key("j")], in: graph)
 
     #expect(graph.focusedIdentity == nil)
@@ -348,7 +383,7 @@ struct FocusRoutingTests {
 
     #expect(graph.focusedIdentity == nil)
     #expect(
-      graph.recentFocusChanges == [
+      graph.takeFocusChanges() == [
         FocusChange(from: nil, to: wide, cause: .tab),
         FocusChange(from: wide, to: nil, cause: .removed),
       ])
@@ -414,5 +449,247 @@ struct FocusRoutingTests {
       handlers == [
         #"pane ["key"]"#, #"list ["focus", "key"]"#, #"save ["key"]"#, #"gone ["key"]"#,
       ])
+  }
+
+  @Test
+  func `a view scrolled out of sight takes neither focus nor a key until scrolled back`()
+  {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "top", told: told)
+          ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow)))
+          {
+            VStack(spacing: 0) {
+              Field(name: "r0", told: told, takesFocus: false)
+              Field(name: "r1", told: told, takesFocus: false)
+              Field(name: "r2", told: told, takesFocus: false)
+              Field(name: "away", told: told, keys: ["d": "delete"])
+            }
+          }
+          .frame(height: 2)
+          Field(name: "visible", told: told, takesFocus: false, keys: ["d": "delete"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let hidden = graph.focusOrder.map { label($0, in: graph) }
+    let declared = graph.keyDeclarations().map { label($0.node, in: graph) }
+    let table = routingTable([key("d"), tab, tab], in: graph)
+    told.scrollRow = 3
+    graph.update()
+    let shown = graph.focusOrder.map { label($0, in: graph) }
+    _ = graph.dispatch(tab)
+    let focusedWhenShown = label(graph.focusedIdentity, in: graph)
+    let away = graph.focusedIdentity
+    _ = graph.takeFocusChanges()
+    told.scrollRow = 0
+    graph.update()
+
+    #expect(hidden == ["top"])
+    #expect(declared == ["visible"])
+    #expect(
+      table == [
+        "d handled declared visible [visible]",
+        "tab handled focusMove - []",
+        "tab handled focusMove - []",
+      ])
+    #expect(shown == ["top", "away"])
+    #expect(focusedWhenShown == "away")
+    #expect(
+      graph.takeFocusChanges() == [FocusChange(from: away, to: nil, cause: .removed)])
+  }
+
+  @Test
+  func `focus changes a step's update makes are read after the step`() {
+    let told = Told()
+    let app = FieldsApp(told: told)
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    for event in [tab, tab, key("q")] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let changes = graph.takeFocusChanges().map {
+      "\(label($0.from, in: graph))>\(label($0.to, in: graph)) \($0.cause)"
+    }
+    let first = graph.focusedIdentity
+    told.showsSecond = true
+    graph.update()
+    let second = graph.diagnostics.nodes.first { $0.viewDescription?.label == "second" }
+
+    // The removed field has no node left to name, so the change shows its identity.
+    #expect(changes.count == 3)
+    #expect(changes.prefix(1) == ["->first tab"])
+    #expect(changes.last?.hasSuffix(">- removed") == true)
+    #expect(first == nil)
+    #expect(graph.focus(second?.identity))
+    #expect(label(graph.focusedIdentity, in: graph) == "second")
+  }
+
+  @Test
+  func `a view that adds paste to its keys keeps its declared keys while focused`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: { Field(name: "field", told: told, keys: ["s": "submit"]) },
+      size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+
+    let table = routingTable([key("s"), tab, key("s"), .paste("hi")], in: graph)
+
+    #expect(
+      table == [
+        "s handled declared field [field]",
+        "tab handled focusMove - []",
+        "s handled focused field [field]",
+        "paste(hi) handled focused field [field]",
+      ])
+    #expect(told.lines == ["field: submit", "field: submit", "field: change"])
+  }
+
+  @Test
+  func `views sharing an identity are focused once, as the first of them`() {
+    let told = Told()
+    told.names = ["x", "dup", "dup", "y"]
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          ForEach(told.names, id: \.self) { name in
+            Field(name: name, told: told)
+          }
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    var walk: [String] = []
+    var focusedNodes: [Int] = []
+    for _ in 0..<4 {
+      _ = graph.dispatch(tab)
+      graph.update()
+      walk.append(label(graph.focusedIdentity, in: graph))
+      focusedNodes.append(graph.diagnostics.nodes.filter(\.isFocused).count)
+    }
+
+    #expect(walk == ["x", "dup", "y", "x"])
+    #expect(focusedNodes == [1, 1, 1, 1])
+  }
+
+  @Test
+  func `the first view that declares a key and ignores it passes it to the next`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(
+            name: "first", told: told, takesFocus: false, keys: ["s": "press"],
+            takesEvents: false)
+          Field(name: "second", told: told, takesFocus: false, keys: ["s": "press"])
+          Field(name: "flat", told: told, takesFocus: false, keys: ["g": "go"])
+            .frame(height: 0)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let table = routingTable([key("s"), key("g")], in: graph)
+
+    #expect(
+      table == [
+        "s handled declared second [first,second]",
+        "g ignored - - []",
+      ])
+    #expect(told.lines == ["first: press", "second: press"])
+  }
+
+  @Test
+  func `tab and shift-tab reach the app when nothing is focusable`() {
+    let told = Told()
+    let app = FieldsApp(told: told)
+    let graph = ViewGraph(
+      root: { Field(name: "button", told: told, takesFocus: false) },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let dispositions = [tab, backTab].map {
+      Step.run(app, graph: graph, event: $0, isolation: MainActor.shared)
+    }
+
+    #expect(dispositions == [.ignored, .ignored])
+    #expect(app.applied == [tab, backTab])
+    #expect(graph.focusedIdentity == nil)
+  }
+
+  @Test
+  func `shift-tab and its release arrive from the decoder in every encoding`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "a", told: told)
+          Field(name: "b", told: told)
+          Field(name: "c", told: told)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    // Kitty Shift-Tab, its release, then legacy Shift-Tab.
+    let events = decoded("\u{1B}[9;2u\u{1B}[9;2:3u\u{1B}[Z")
+    var steps: [String] = []
+    for event in events {
+      let disposition = graph.dispatch(event)
+      steps.append("\(disposition) \(label(graph.focusedIdentity, in: graph))")
+    }
+
+    #expect(steps == ["handled c", "ignored c", "handled b"])
+  }
+
+  @Test
+  func `a shifted character matches under the kitty and the legacy encodings`() {
+    let shiftedA = KeyPattern(.character("A"), modifiers: .alt)
+    let plainA = KeyPattern(.character("a"), modifiers: .alt)
+    // Kitty with alternate keys: base `a`, shifted `A`, Alt and Shift; then legacy `ESC A`.
+    let keys = decoded("\u{1B}[97:65;4u\u{1B}A").compactMap { event -> Key? in
+      guard case .key(let key) = event else {
+        return nil
+      }
+      return key
+    }
+
+    #expect(keys.count == 2)
+    #expect(keys.map { shiftedA.matches($0) } == [true, true])
+    #expect(keys.map { plainA.matches($0) } == [false, false])
+  }
+
+  @Test
+  func `focus stays on a keyed view when its siblings reorder`() {
+    let told = Told()
+    told.names = ["x", "y", "z"]
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          ForEach(told.names, id: \.self) { name in
+            Field(name: name, told: told)
+          }
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+    _ = graph.dispatch(tab)
+    _ = graph.takeFocusChanges()
+
+    told.names = ["z", "y", "x"]
+    graph.update()
+    let kept = label(graph.focusedIdentity, in: graph)
+    let changes = graph.takeFocusChanges()
+    _ = graph.dispatch(tab)
+
+    #expect(kept == "y")
+    #expect(changes.isEmpty)
+    #expect(label(graph.focusedIdentity, in: graph) == "x")
   }
 }
