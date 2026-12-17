@@ -27,7 +27,7 @@ Each tab is its label with one blank cell on each side; the tabs abut, so labels
 - `segmented`: one row, as wide as its segments, on the `surface` well. The selected segment is `solid(accent)` and its padding cells draw as the `▐` `▌` [caps](../tokens.md#caps), so the strip keeps its width whichever segment is selected; this is the [segmented control](../tokens.md#text-roles) rule.
 - `underline` (the default): two rows. The labels, then a hairline in `border` across the full width; under the active tab, padding included, the hairline turns to `━` in `accent`. The active label is `primary` and bold, the others `secondary`.
 
-Tabs do not take focus. The strip declares `[` and `]`, so they switch tabs whatever has focus, unless the focused view or its ancestors take them first. A click or a key sends `select` with the tab's id, the active one included; the strip moves when the program sets `active`. A strip too narrow for its tabs drops whole tabs from the end, never the active one, as a [priority row](../primitives/priority-row.md) does; the reference clips them instead.
+Tabs do not take focus. The strip declares `[` and `]`, and binds them itself, so the keys are its own and not the program's; so they switch tabs whatever has focus, unless the focused view or its ancestors take them first. A click or a key sends `select` with the tab's id, the active one included; the strip moves when the program sets `active`. A strip too narrow for its tabs drops whole tabs from the end, never the active one, as a [priority row](../primitives/priority-row.md) does; the reference clips them instead.
 
 ## States
 
@@ -203,6 +203,45 @@ P  fg=contrast bg=accent bold -- the selected segment, solid(accent)
 C  fg=accent -- the selected segment's caps
 ```
 
+#### 40 columns, ASCII
+
+The underline strip, then the segmented strip, one row apart: the hairline is `-`, the underline `=`, and the caps `[` `]`.
+
+```wireframe 40x4 id=ascii-40
+ Files  Commits 12  Checks
+=======---------------------------------
+
+ All [Failed] Running
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r1 c0-c6  Underline -- `=` under the active tab, on a `-` hairline
+2. r3 c5-c12  Segment -- caps `[` `]` around the selected segment; reverse video carries the solid
+```
+
+```text
+── chars ──
+ Files  Commits 12  Checks
+=======---------------------------------
+
+ All [Failed] Running
+── style ──
+.AAAAA..dddddddddd..dddddd
+UUUUUUULLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+
+wwwwwCPPPPPPCwwwwwwww
+── legend ──
+.  default
+A  fg=primary bold -- the active tab's label
+d  fg=secondary -- an inactive tab, a muted count
+U  fg=accent -- the active tab's underline
+L  fg=border -- the strip's hairline
+w  fg=secondary bg=surface -- an unselected segment, on the well
+P  fg=contrast bg=accent bold -- the selected segment, solid(accent)
+C  fg=accent -- the selected segment's caps
+```
+
 ### preview
 
 The underlined strip with `Files` active, and the segmented filter, one row apart.
@@ -315,7 +354,7 @@ The strip is no focus stop; it declares its keys, which reach it after the focus
 
 ## Open questions
 
-- **Active tab mark.** A `━` under the active tab on the hairline. The alternative is the old TabView's chip, `solid(accent)` behind the label, which takes no second row but is a second look beside the segmented one.
-- **Wrapping keys.** `]` on the last tab goes to the first, as the old TabView did. The alternative stops at the ends, as a list's ↓ does.
+- **Active tab mark.** A `━` under the active tab on the hairline. The alternative is a chip, `solid(accent)` behind the label, which takes no second row but is a second look beside the segmented one.
+- **Wrapping keys.** `]` on the last tab goes to the first. The alternative stops at the ends, as a list's Down does.
 - **Keys on a segmented strip.** It declares none, so two strips on a screen never both claim `[` and `]`. The alternative gives it `[` and `]` when it is the only strip visible.
 - **Dropping tabs.** A narrow strip drops whole tabs from the end. The alternative is the reference's clip, which can cut a label in half.

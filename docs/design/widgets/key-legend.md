@@ -214,7 +214,7 @@ S  fg=border
 
 ## Key table
 
-None. The legend takes no focus and consumes no keys. It reads the bindings the focused responders already declare, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
+None. The legend takes no focus and consumes no keys. It reads the bindings the focused responders and the visible kinds that take no focus, such as a Button or a Tabs strip, already declare, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
 
 ## Mouse table
 
@@ -224,10 +224,10 @@ None. The legend takes no pointer input.
 
 Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so both rows are `derived` and nothing is mirrored into `NodeState` (key ownership rule 4; key E8).
 
-| State    | Owner   | Type                                                                 | Reset or clamp rule                                                                            |
-| -------- | ------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| bindings | derived | key, description, and priority from the focused chain's declarations | recomputed on every focus change and render; never stored                                      |
-| entries  | derived | the bindings that fit, in declared order                             | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+| State    | Owner   | Type                                                                                                                               | Reset or clamp rule                                                                            |
+| -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| bindings | derived | key, description, and priority from the focused chain's declarations and the declared keys of the visible kinds that take no focus | recomputed on every focus change and render; never stored                                      |
+| entries  | derived | the bindings that fit, in declared order                                                                                           | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
 
 A key that a visible button already shows on screen is left out of the legend, so a screen never shows one key twice. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back.
 

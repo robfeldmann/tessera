@@ -223,7 +223,7 @@ Degradation is glyph-only: the collapsed/expanded disclosure becomes `+`/`-` in 
 | header line limit | Environment | `Int?` pinned to 1      | Section pins `lineLimit(1)` on the header Text (Wrap exception); an inherited app `lineLimit` reaches the grouped rows and never the header |
 | disclosure glyphs | Environment | `disclosure.*` tokens   | expanded/collapsed pair; ASCII pair below capability                                                                                        |
 
-Collapsing while a grouped row is selected is the host List's "hidden selection" case: the List renders no selection and never mutates its binding ([List state model](list.md#state-model)). Section holds no `NodeState` at all.
+Collapsing while a grouped row is selected is the host List's "hidden selection" case: the List renders no selection and never mutates its binding ([List](list.md#anatomy)). Section holds no `NodeState` at all.
 
 ## Key table
 
@@ -278,7 +278,7 @@ An empty section is header + 0 rows (height 1); a headerless section is rows onl
 - `empty section renders header and reserves no body space` (states: mobile callout 4)
 - `headerless section contributes rows only` (states: mobile callout 2)
 - `absent expansion binding means always expanded with no disclosure glyph` (state model: collapsibility)
-- `collapsing never mutates the host lists selection binding` (state model: expansion; [List state model](list.md#state-model))
+- `collapsing never mutates the host lists selection binding` (state model: expansion; [List](list.md#anatomy))
 - `header truncates with the truncation mark at the floor` (states: min)
 - `header stays one row and tail-truncates under an inherited line limit` (anatomy: wrap exception; state model: header line limit)
 - `grouped rows wrap like List rows and take every row they need` (anatomy: callout 3; sizing: 12 x nil)

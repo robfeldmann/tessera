@@ -24,9 +24,9 @@ TSP reference: `elements/lists.md#list`.
 
 ## Anatomy
 
-A list is a focus stop. Each row is one line: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph in the charset, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. A capped list that overflows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
+A list is a focus stop. Each row is one line: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph in the charset, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. List is one focus stop: rows are not individually focusable, and Tab moves past the whole list. A capped list that overflows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
 
-The program owns the selection. A key or a click sends `select` and the bar moves when the program sets `selected`, as the reference has it. The list marks the matches of `filter` in each label and hides nothing: the program passes the rows already filtered. With no items it draws its `empty` spans, and with no `empty` it draws nothing.
+The program owns the selection. A key or a click sends `select` and the bar moves when the program sets `selected`, as the reference has it; a `selected` id that is not among the rows draws no selection, and the list never writes it back. The row under the pointer is read from the pointer at render and never stored. The list marks the matches of `filter` in each label and hides nothing: the program passes the rows already filtered. With no items it draws its `empty` spans, and with no `empty` it draws nothing.
 
 When a row is too narrow, the detail truncates first and goes once fewer than four cells are left for it; the label truncates last, with `…`.
 
@@ -142,9 +142,63 @@ T  fg=accent -- the scroll thumb
 L  fg=border -- the scroll track
 ```
 
+#### 40 columns, ASCII
+
+The kind's glyphs take their ASCII forms; the program's text is drawn as given.
+
+```wireframe 40x6 id=default-ascii-40
+  session-log  logs/session.log   2.1k #
+> git: fix-login  origin/fix-login  ↑2 #
+  [D] catalog  no remote               #
+  release-log  tags/v2~   cmd   enter  |
+
+  No results for “zzz”
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r1 c0-c0  Bar -- `>` in the gutter; the fill is reverse video from the next cell
+2. r1 c2-c5  Icon -- `branch` is `git:` in ASCII, four cells, so the label starts three cells later
+3. r2 c2-c4  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode
+4. r3 c15-c22  Detail -- `history` has no ASCII form and takes no cell; the wider keycaps cut the detail, ending in `~`
+5. r3 c25-c37  Hint -- keycaps spell their keys, `cmd` and `enter`
+6. r0-r3 c39-c39  Scroll indicator -- `#` thumb on a `|` track
+7. r1-r5  Program text -- the value `↑2` and the empty line's quotes are the program's text, drawn as given
+```
+
+```text
+── chars ──
+  session-log  logs/session.log   2.1k #
+> git: fix-login  origin/fix-login  ↑2 #
+  [D] catalog  no remote               #
+  release-log  tags/v2~   cmd   enter  |
+
+  No results for “zzz”
+── style ──
+..........mmm..dddddddddddddddd...dddd.T
+BSWWWWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSDDST
+..xxx.xxxxxxx..xxxxxxxxx...............T
+..........mmm..dddddddd..KKKKK.KKKKKKK.L
+
+..dddddddddddddddddddd
+── legend ──
+.  default
+B  fg=accent -- the selection bar, the list focused
+S  bg=selection.fill -- the selected row: the fill starts after the bar; its text keeps its own role
+D  fg=secondary bg=selection.fill -- detail and value on the selected row
+M  fg=accent bg=selection.fill bold -- a filter match on the selected row
+W  fg=warning bg=selection.fill -- the warning tone on the selected row
+d  fg=secondary -- detail, value, and the empty line
+m  fg=accent bold -- a filter match
+x  fg=disabled -- a disabled row
+K  fg=primary bg=surface -- a hint keycap
+T  fg=accent -- the scroll thumb
+L  fg=border -- the scroll track
+```
+
 ### default-step-1
 
-After ↓ three times: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
+After Down three times: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
 
 ```wireframe 80x4 id=default-step-1-80
   ⎇ fix-login  origin/fix-login                                             ↑2 │
@@ -320,7 +374,7 @@ M  fg=accent bg=selection.fill bold -- a filter match on the selected row
 
 ### virtual-step-1
 
-After ↓ four times: step 7 is selected. All eight rows are in view, so nothing scrolls.
+After Down four times: step 7 is selected. All eight rows are in view, so nothing scrolls.
 
 ```wireframe 80x8 id=virtual-step-1-80
   step 1 · checkout
@@ -410,51 +464,110 @@ S  bg=selection.fill -- the selected row: the fill starts after the bar; its tex
 m  fg=accent bold -- a filter match
 ```
 
-## Row badges
+#### Unfocused
 
-Owner decision, omp2 review, 2026-10: a row takes `.badge(_:)` for a count or short label, as in SwiftUI. The badge is a [Badge](../primitives/badge.md) and trails the row content at the trailing edge; it is row content, not List chrome. The default tone is neutral, so a count stays quiet; an app passes another tone for a row that needs attention. Tab items take the same modifier ([TabView](tabs.md)).
+The same frame after focus moves on: the bar and the fill keep their place and turn quiet.
 
-Two unselected rows with neutral count badges, as apps use them.
-
-```wireframe 40x2
-Inbox                               ▐12▌
-Drafts                               ▐3▌
+```wireframe 80x8 id=virtual-step-1-unfocused-80
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
 ```
 
 ```text
-Callouts (40x2, 0-based):
-1. r0 c36-c39  Count badge, neutral -- trailing row content from `.badge(_:)`; the Inbox
-               count, default tone
-2. r1 c37-c39  Count badge, neutral -- the Drafts count
+Callouts (80x8, 0-based):
+1. r6 c0-c79  Row -- selected (`l7`) while the list does not have focus: `▌` in `secondary`, the row on `selection.inactive`
 ```
 
-## State model
+```text
+── chars ──
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+── style ──
 
-| State         | Owner     | Type                                    | Reset or clamp rule                                                                                                                                            |
-| ------------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| hovered row   | derived   | `Int?` (row index under the pointer)    | derived at render from the graph-owned hover point; never stored in NodeState or a binding; a selected row keeps `selection.fill` under the pointer            |
-| row heights   | derived   | `[Int]` (rows per item)                 | each item is measured at the content width; re-measured whenever the width changes; never stored                                                               |
-| scroll offset | NodeState | `Int` (content rows above the viewport) | clamps to `0...max(0, C - V)` for C content rows and V viewport rows on every update; a move reveals the selected row with the fewest rows                     |
-| selection     | program   | the selected row's id, or none          | the list sends `select` and draws the bar where the program puts it; an id that vanishes from the rows renders no selection, and the list never writes it back |
 
-List is one focus stop: rows are not individually focusable, and Tab moves past the whole list.
+.................mmmm
+
+
+
+bIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+
+── legend ──
+.  default
+b  fg=secondary -- the selection bar, the list unfocused
+I  bg=selection.inactive -- the selected row of an unfocused list
+m  fg=accent bold -- a filter match
+```
+
+```wireframe 40x8 id=virtual-step-1-unfocused-40
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+```
+
+```text
+Callouts (40x8, 0-based):
+1. r6 c0-c39  Row -- selected (`l7`) while the list does not have focus: `▌` in `secondary`, the row on `selection.inactive`
+```
+
+```text
+── chars ──
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+── style ──
+
+
+.................mmmm
+
+
+
+bIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+
+── legend ──
+.  default
+b  fg=secondary -- the selection bar, the list unfocused
+I  bg=selection.inactive -- the selected row of an unfocused list
+m  fg=accent bold -- a filter match
+```
 
 ## Key table
 
 The keys reach the list while it has focus. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
 
-| Key            | Precondition                                 | Effect                                                                                       | Consumed |
-| -------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| ↓, `j`         | focused, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
-| ↑, `k`         | focused, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
-| ↓, ↑, `j`, `k` | focused, no row further that way             | nothing moves; the key stops here                                                            | yes      |
-| ↓, `j`         | focused, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
-| Home, End      | focused, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
-| PgDn, PgUp     | focused, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
-| Return         | focused, a row selected                      | sends `activate` for the selected row                                                        | yes      |
-| Return         | focused, nothing selected                    | none                                                                                         | no       |
-| Tab, Shift-Tab | focused                                      | none; focus moves to the next or the previous stop                                           | no       |
-| other keys     | focused                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
+| Key                | Precondition                                 | Effect                                                                                       | Consumed |
+| ------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
+| Down, `j`          | focused, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
+| Up, `k`            | focused, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
+| Down, Up, `j`, `k` | focused, no row further that way             | nothing moves; the key stops here                                                            | yes      |
+| Down, `j`          | focused, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
+| Home, End          | focused, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
+| PageDown, PageUp   | focused, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
+| Enter              | focused, a row selected                      | sends `activate` for the selected row                                                        | yes      |
+| Enter              | focused, nothing selected                    | none                                                                                         | no       |
+| Tab, Shift-Tab     | focused                                      | none; focus moves to the next or the previous stop                                           | no       |
+| other keys         | focused                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
 
 ## Mouse table
 
