@@ -1,6 +1,6 @@
 ---
 kind: view
-status: sketch
+status: wireframed
 wire: buttons
 swift: Buttons
 page: Input
@@ -16,6 +16,154 @@ props:
 
 # Buttons
 
-Buttons drawn as one control: joined, split or a toolbar well.
+A few [buttons](button.md) drawn as one control: joined, split or a toolbar well.
 
 TSP reference: `elements/input.md#buttons`.
+
+The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its variant and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
+
+## Shape
+
+| Variant            | Drawing             | Children                                                                                                |
+| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `joined` (default) | `▐↶ Undo ┊ ↷ Redo▌` | one pair of caps around them all, a divider `┊` with a blank cell each side between them                |
+| `split`            | `▐⇑ Deploy ┊ ˅▌`    | `joined` for two: the action, then its menu part, usually the icon-only `chev`                          |
+| `toolbar`          | `▐ Find  ◉  ⋯  ⌫ ▌` | a raised well holding bare buttons, each with a blank cell each side, so neighbours sit two cells apart |
+
+- Children lose their own caps and keep their colours: inside the group's `surface` fill a `default` child draws as it would alone, a `danger` child keeps its tint, a pressed child takes the accent tint over its own cells, a disabled one is dim, and a busy one shows the spinner. Two `primary` children, as in a primary split button, read as one solid pill, the divider in `contrast`.
+- The divider is `divider.dotted` from the [divider glyphs](../tokens.md#divider-glyphs): a hairline inside a chip, lighter than the light line that frames panes, so stacked groups never read as one box.
+- A child's key draws after its label inside the group, as on a lone button.
+- An icon-only child whose icon has no glyph draws its `title` (`help`) instead: the `search` icon has no Unicode glyph, so the toolbar's first button draws `Find`.
+
+## Fitting
+
+The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. A dropped child's key stays declared and moves to the key legend, so an action that loses its button keeps its key; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
+
+## States
+
+The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw the glyphs of the [icon catalog](../tokens.md#icon-catalog): `undo` ↶, `redo` ↷, `arrow-left` ←, `arrow-right` →, `rocket` ⇑, `chev` ˅, `run` ▶, `eye` ◉, `more` ⋯, `trash` ⌫, `bold` B, `italic` I and `code` ⟨; `search` has no Unicode glyph. A busy child draws the first braille [spinner](../tokens.md#spinners) frame, `⠋`.
+
+### default
+
+Two joined groups and a joined compact group with a danger, a disabled and a busy child; a primary and a default split button; a toolbar with a pressed, a disabled and a danger child; and a compact group with no variant, so joined, with a pressed child. The groups in a row are [`lg`](../tokens.md#spacing-scale) apart and the rows `md` apart.
+
+```wireframe 80x5 id=default-80
+▐↶ Undo ┊ ↷ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+
+▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+
+▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic ┊ ⟨ Mono▌
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0 c0-c16   Joined -- `History`: one raised chip, the children divided by `┊`; the label draws nothing
+2. r0 c21-c35  Stepper -- `Dates`: two icon-only children around `Today`; `Previous` and `Next` are their tooltips
+3. r0 c40-c75  Children keep their state -- `Discard` tinted in `destructive`, `Commit` dim, `Saving` with the spinner leading its label
+4. r2 c0-c13   Primary split -- one solid accent pill; the divider and the `chev` in `contrast`
+5. r2 c18-c28  Default split -- `Run` and its menu part on the raised fill
+6. r4 c0-c16   Toolbar -- the well; `Find` for the glyphless `search`, `◉` pressed in the accent tint, `⋯` disabled, `⌫` in `destructive`
+7. r4 c21-c48  Joined, compact -- `Bold` pressed: its cells take the accent tint inside the chip
+```
+
+```text
+── chars ──
+▐↶ Undo ┊ ↷ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+
+▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+
+▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic ┊ ⟨ Mono▌
+── style ──
+DEFFFFFMMMEFFFFFD....DEMMMFFFFFMMMED....DFFFFMMMKKKKKKKMMMNNNNNNMMMEFFFFFFFD
+
+ACCBBBBBBCCCCA....DEFFFFMMMED
+
+DFFFFFFIIINNNOOOD....DIIIIIIMMMEFFFFFFFMMMEFFFFFD
+── legend ──
+.  default
+A  fg=accent -- the caps of a primary split button
+B  fg=contrast bg=accent bold -- a primary label, `solid(accent)`
+C  fg=contrast bg=accent -- an icon, the divider and the menu part on the solid fill
+D  fg=surface -- the group's caps, in its fill colour
+E  fg=accent bg=surface -- an icon or spinner on the raised fill
+F  fg=primary bg=surface -- a label on the raised fill
+I  fg=accent bg=faint(accent) -- a pressed child, `faint(accent)`
+K  fg=destructive bg=faint(destructive) -- a danger child, `faint(destructive)`
+M  fg=border bg=surface -- a divider and its blank cells
+N  fg=disabled bg=surface -- a disabled child
+O  fg=destructive bg=surface -- a danger icon in the toolbar's well
+```
+
+```wireframe 40x5 id=default-40
+▐↶ Undo▌    ▐←▌    ▐Keep ┊ Discard▌
+
+▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+
+▐ Find  ◉  ⋯ ▌    ▐B Bold ┊ I Italic▌
+```
+
+```text
+Callouts (40x5, 0-based):
+1. r0          Dropped -- the row shrinks its three groups in proportion to their widths, and each drops its trailing children to fit: `Redo`; `Today` and `Next`; `Commit` and `Saving`
+2. r0 c12-c14  Stepper -- `Dates` keeps only `Previous`: a group whose children only make sense together drops them apart (see Open questions)
+3. r2          The split buttons fit
+4. r4          Dropped -- `Delete` from the toolbar, `Mono` from the compact group
+```
+
+The row's division of its width is approximate here; the goldens hold the exact cells, as on [Row](row.md).
+
+### preview
+
+A joined group, a decision group, a primary split button and a toolbar, stacked with no gap.
+
+```wireframe 80x4 id=preview-80
+▐↶ Undo ┊ ↷ Redo▌
+▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐⇑ Deploy ┊ ˅▌
+▐ Find  ◉  ⋯ ▌
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r0 c0-c16   Joined -- `History`
+2. r1 c0-c35   Decision -- `Keep`, the danger `Discard`, `Commit` disabled with the reason `Nothing to commit` as its tooltip, and the busy `Saving`
+3. r2 c0-c13   Primary split -- `Deploy` and `Deploy options`
+4. r3 c0-c13   Toolbar -- `Find`, `Preview` pressed, `More`
+```
+
+```wireframe 40x4 id=preview-40
+▐↶ Undo ┊ ↷ Redo▌
+▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐⇑ Deploy ┊ ˅▌
+▐ Find  ◉  ⋯ ▌
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r1 c0-c35   The widest group takes 36 cells, so nothing drops
+```
+
+## Colour
+
+The group's fill is a `default` button's: caps in `surface`, labels `primary` on `surface`, icons `accent`. The dividers are `border` on the fill. A primary split button is `solid(accent)` throughout, with its icon, divider and menu part in `contrast`, not bold. Each child's own look, pressed, danger, disabled or busy, is [Button's](button.md#colour) over its own cells; a toolbar's danger child colours its icon `destructive` on the well.
+
+## Degradation
+
+- **`NO_COLOR`.** The group draws as a lone `default` button does: caps and dividers around plain labels. A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. A danger child is plain, its verb or its tooltip carrying it.
+- **ASCII.** The caps become `[` and `]`, the divider `|`, icons their ASCII forms or none, and the spinner `|`: `[< Undo | > Redo]`, `[^ Deploy | v]`, `[ [/]  o  ... ]`.
+
+## Key table
+
+Schema: [README](../../design.md#key-table). None. The group declares no keys; each child declares its own ([Button](button.md#key-table)).
+
+## Mouse table
+
+Schema: [README](../../design.md#mouse-table). None of the group's own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click`; the caps, dividers and the well's padding belong to the nearest child.
+
+## Open questions
+
+- **Folding instead of dropping.** Proposed: dropped children are gone until the width returns, their keys in the legend. The alternative folds them into a `⋯` child at the end that opens a [menu](menu.md) of the dropped actions, which keeps them under the pointer at the cost of one more child and a layer. (owner to weigh)
+- **Labels before buttons.** A labelled child with an icon could drop its label and keep its icon (`▐↶ ┊ ↷▌`) before any child drops, which keeps every action at a smaller width. The cost is a second fitting step the priority row does not have. (owner to weigh)
+- **Groups that drop together.** A stepper (`← Today →`) is meaningless in part. The alternative gives its children one priority, so they drop as one, as the key legend drops equal priorities; the priority row today drops equals one at a time. (owner to weigh)
+- **The divider.** Proposed: `divider.dotted` (`┊`). The alternative is the light line (`│`), closer to the reference's hairline, which reads as a pane edge when groups stack and draws a broken box where their dividers fall a cell or two apart. (owner to weigh)
+- **The toolbar's glyphless icon.** `Find` for `search` makes the toolbar uneven. The alternative gives `search` a Unicode glyph in the icon catalog. (owner to weigh)
