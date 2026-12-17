@@ -39,7 +39,7 @@ The group never takes focus, and neither do its buttons. Each child keeps its ow
 
 ### Fitting
 
-The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. A dropped child's key stays declared and moves to the key legend, so an action that loses its button keeps its key; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
+The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. The group stays visible, so it declares the keys of its dropped children: such a key still sends that child's `click`, and the key legend lists it, so an action that loses its button keeps its key; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
 
 ## States
 

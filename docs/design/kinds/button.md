@@ -69,11 +69,11 @@ Every variant is one row, as wide as its content, and never stretches. The label
 
 ### Keys
 
-A key shown on a button is bound by the button: pressing it sends the button's `click`, wherever focus is. This is unlike an [Item's](item.md) hint, which shows a key the program binds. A key resolves to the focused kind, then its ancestors, then a visible kind that declares it, then `Application.apply`, so a button's key works without moving focus. The [key legend](../widgets/key-legend.md) reads the keys declared by the focused chain and by visible kinds; it leaves out a key a visible button already shows and takes back the key of a button that is dropped or clipped, so every declared key is on screen once.
+A key shown on a button is bound by the button: pressing it sends the button's `click`, wherever focus is. This is unlike an [Item's](item.md) hint, which shows a key the program binds. A key resolves to the focused kind, then its ancestors, then a visible kind that declares it, then `Application.apply`, so a button's key works without moving focus; a visible [`Buttons`](buttons.md#fitting) group declares the keys of the children it dropped and passes each to its child. The [key legend](../widgets/key-legend.md) reads the keys declared by the focused chain and by visible kinds, a group's dropped children included; it leaves out a key a visible button already shows and takes back the key of a button that is dropped or clipped, so every declared key is on screen once.
 
 A button with no declared key draws no key, here `Logs`, and is reached by the pointer only; `tessera check` reports it as an action the keyboard cannot reach, so an app gives it a key or puts the same action under a key elsewhere. The alternatives are under [Open questions](#open-questions).
 
-The catalogue's `Deploy` declares `cmd+enter`, which a terminal delivers only under the kitty keyboard protocol; it is drawn because it is the catalogue's data.
+The catalogue's `Deploy` declares Cmd-Enter, which a terminal delivers only under the kitty keyboard protocol; it is drawn because it is the catalogue's data.
 
 ```wireframe 80x5 id=keys-80
 Deploy acme-api 1.4.2 to production?
@@ -261,12 +261,12 @@ Callouts (40x1, 0-based):
 
 ## Key table
 
-The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd+Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them.
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them.
 
 | Key       | Precondition              | Effect                        | Consumed |
 | --------- | ------------------------- | ----------------------------- | -------- |
 | `r`       | not disabled and not busy | sends `click` for `Refresh`   | yes      |
-| Cmd+Enter | not disabled and not busy | sends `click` for `Deploy`    | yes      |
+| Cmd-Enter | not disabled and not busy | sends `click` for `Deploy`    | yes      |
 | `r`       | disabled or busy          | none; the key does nothing    | yes      |
 | Tab       | always                    | none; a button takes no focus | no       |
 
@@ -302,10 +302,10 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 ## Degradation
 
 - **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` caps around a plain label, `quiet` a plain label, and disabled dim. Primary against default is reverse against caps; enabled against disabled is plain or reversed against dim.
-- **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take Kbd's ASCII words, one cell apart within a chord (`cmd enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one. The widths change, so the default state at 40 columns clips sooner:
+- **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take Kbd's ASCII words, a chord's words joined by a hyphen (`cmd-enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one. The widths change, so the default state at 40 columns clips sooner:
 
 ```wireframe 40x5 id=default-ascii-40
-[Deploy  cmd enter]  [Refresh  r]  [Foll
+[Deploy  cmd-enter]  [Refresh  r]  [Foll
 
 [Approve]  [Retry]  [| Saving]  [Publish
 
