@@ -57,7 +57,7 @@ An open folder holding two files and a closed folder, an open folder with no chi
       docs
       Cargo.toml
 ── style ──
-abcbbbddd
+abcbbbdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ..e...a.fffffff
 ..e...a.gggggg
 ..e.g...fffff
@@ -136,7 +136,7 @@ The preview: an open folder with a file and a closed folder, and a file.
   │ ▸   kinds
       Cargo.toml
 ── style ──
-abcbbbddd
+abcbbbdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ..e...f.ggggggg
 ..e.a...ggggg
 ......gggggggggg
@@ -173,21 +173,21 @@ Callouts (40x4, 0-based):
 
 The keys reach the tree while it has focus; it takes focus as a single stop. Moves change only the tree's own cursor and send nothing; opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`.
 
-| Key              | Precondition                                                 | Effect                                                                | Consumed |
-| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- | -------- |
-| Down, Up         | a row after or before the cursor                             | moves the kind's own cursor to the next or the previous row, no event | yes      |
-| Down, Up         | no row further that way                                      | nothing moves; the key stops here                                     | yes      |
-| Home, End        | always                                                       | moves the kind's own cursor to the first or the last row, no event    | yes      |
-| Right            | the cursor on a closed parent                                | sends `toggle` with `collapsed = false`; the parent opens             | yes      |
-| Right            | the cursor on an open parent                                 | moves the kind's own cursor to its first child, no event              | yes      |
-| Right            | the cursor on a leaf                                         | none                                                                  | no       |
-| Left             | the cursor on an open parent                                 | sends `toggle` with `collapsed = true`; the parent closes             | yes      |
-| Left             | the cursor on a closed parent or a leaf, below the top level | moves the kind's own cursor to the item's parent, no event            | yes      |
-| Left             | the cursor on a closed parent or a leaf at the top level     | none                                                                  | no       |
-| Enter, Space     | the cursor on a parent                                       | sends `toggle` with the new `collapsed`; the parent opens or closes   | yes      |
-| Enter, Space     | the cursor on a leaf                                         | none                                                                  | no       |
-| PageDown, PageUp | always                                                       | none; the tree does not scroll itself                                 | no       |
-| Tab, Shift-Tab   | always                                                       | none; focus moves to the next or the previous stop                    | no       |
+| Key            | Precondition                                                 | Effect                                                                | Consumed |
+| -------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- | -------- |
+| ↓, ↑           | a row after or before the cursor                             | moves the kind's own cursor to the next or the previous row, no event | yes      |
+| ↓, ↑           | no row further that way                                      | nothing moves; the key stops here                                     | yes      |
+| Home, End      | always                                                       | moves the kind's own cursor to the first or the last row, no event    | yes      |
+| →              | the cursor on a closed parent                                | sends `toggle` with `collapsed = false`; the parent opens             | yes      |
+| →              | the cursor on an open parent                                 | moves the kind's own cursor to its first child, no event              | yes      |
+| →              | the cursor on a leaf                                         | none                                                                  | no       |
+| ←              | the cursor on an open parent                                 | sends `toggle` with `collapsed = true`; the parent closes             | yes      |
+| ←              | the cursor on a closed parent or a leaf, below the top level | moves the kind's own cursor to the item's parent, no event            | yes      |
+| ←              | the cursor on a closed parent or a leaf at the top level     | none                                                                  | no       |
+| Enter, Space   | the cursor on a parent                                       | sends `toggle` with the new `collapsed`; the parent opens or closes   | yes      |
+| Enter, Space   | the cursor on a leaf                                         | none                                                                  | no       |
+| PgDn, PgUp     | always                                                       | none; the tree does not scroll itself                                 | no       |
+| Tab, Shift-Tab | always                                                       | none; focus moves to the next or the previous stop                    | no       |
 
 ## Mouse table
 
@@ -217,5 +217,5 @@ The keys reach the tree while it has focus; it takes focus as a single stop. Mov
 ## Open questions
 
 - **Blank folders.** In the Unicode charset `folder`, `folder-open` and `file` have no glyph, so a tree of folders and files draws blank icon slots until a Nerd Font is in use; folders still read by their chevrons, but an empty folder reads as a file (owner to weigh).
-- **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree keeps a cursor of its own and sends `toggle` from Enter, Space, Left and Right.
+- **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree keeps a cursor of its own and sends `toggle` from Enter, Space, ← and →.
 - **Kept slot.** The [Icon](icon.md) page closes a row up around an icon with no glyph; the tree keeps the two cells, as the reference keeps an empty slot for an unknown name, so labels at one depth line up (owner to weigh).
