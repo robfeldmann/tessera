@@ -294,7 +294,7 @@ In `slots`, `fg R` plus reverse paints the cell in `R` with the terminal's own b
 Composite uses in the catalog:
 
 - **Badge tones:** `neutral` and an untoned badge are `solid(primary)`; `accent`, `info`, `success`, `warning` and `error` are `solid` of the same-named role; `pending`, `muted` and `user` are `faint` of their roles ([Tone marks](#tone-marks), [badge](kinds/badge.md)).
-- **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. Focused, `C` becomes `focus`: filled is `solid(focus)`, a chip in the default foreground (owner decision, 2026-10-19); tinted is `faint(focus)` with a bold label; plain underlines its label in `focus`. Disabled: `disabled.fill` and `disabled.label`, unfilled glyphs in `disabled`. Hovered: underline only. `destructive` never underlines.
+- **Button:** the intent colour `C` is `accent` (normal and default action), `secondary` (cancel) or `destructive`. `.filled` is `solid(C)`, `.tinted` is `faint(C)`, `.plain` draws its label in `primary` (normal) or `C`. Focused, `C` becomes `focus`: filled is `solid(focus)`, a chip in the default foreground (owner decision, 2026-10-19); tinted is `faint(focus)` with a bold label; plain underlines its label in `focus`. Disabled: `disabled.fill` and `disabled.label`, unfilled glyphs in `disabled`. Hovered: underline only. `destructive` never underlines. A default button, with no style given, is a neutral chip, `primary` on `surface` between caps; pressed, it is `faint(accent)`. Whether a hovered destructive button underlines is open: [Button](kinds/button.md) underlines every enabled button under the pointer, which this rule forbids for `destructive`.
 - **Callout:** rail, icon and body in the kind's role; the header badge is `solid(kind)`; without a kind the rail is `info` and the body `primary`.
 - **KeyLegend keycaps:** `primary` on `surface`, padded one cell each side. Where `surface` has no fill (`NO_COLOR`, slots light) the legend falls back to the plain look (owner decisions, 2026-10-10 for `NO_COLOR` and 2026-10-19 for slots light).
 - **Picker radio group:** the selected chip is `solid(accent)` between pill caps, and underlines while the group is focused.
@@ -679,7 +679,7 @@ A focused heavy line takes its own set's junctions where it meets a light line, 
 | `dotted` | ┈          | ┊        |
 | `ascii`  | -          | \|       |
 
-`dotted` joins the table because the `dotted` scroll preset already draws it. Leading rails use `light`, `heavy` and `ascii` verticals. Callouts cite a row as `divider.<style>`, for example `divider.light`.
+`dotted` joins the table because the `dotted` scroll preset already draws it. A [Buttons](kinds/buttons.md) group divides its buttons with the `dotted` vertical, `┊`. Leading rails use `light`, `heavy` and `ascii` verticals. Callouts cite a row as `divider.<style>`, for example `divider.light`.
 
 ### Scroll indicators
 
@@ -743,6 +743,13 @@ The spinner glyph is `accent`. Frames derive from the injected clock; a spinner 
 | policies          | `tail`, `head`, `middle` | `tail` default; grapheme-safe boundaries |
 
 Kind pages name the policies `end`, `start` and `middle`: `end` is `tail`, `start` is `head`, and `middle` is `middle`.
+
+### Keys
+
+A key shown on screen, on a button, a menu row, a tab, a pager or a [Kbd](kinds/kbd.md) keycap, follows two rules.
+
+- **Case.** A one-letter key draws lower case, as typed: `n`, not `N`, since a capital reads as Shift held. Shift draws as `⇧`. Kbd upper-cases one-letter keys; which rule holds is open.
+- **Gap.** A key after its label stands two cells clear of it: `Clear  esc`. A menu row puts its keys at the right edge, at least two cells clear. [Empty](kinds/empty.md) draws one cell, `Clear esc`; which gap holds is open.
 
 ## Degradation ladder
 

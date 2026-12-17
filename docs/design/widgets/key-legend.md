@@ -229,6 +229,8 @@ Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so bo
 | bindings | derived | key, description, and priority from the focused chain's declarations | recomputed on every focus change and render; never stored                                      |
 | entries  | derived | the bindings that fit, in declared order                             | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
 
+A key that a visible button already shows on screen is left out of the legend, so a screen never shows one key twice. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back.
+
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
@@ -297,6 +299,7 @@ This design was reviewed against the [Phase 4 theses](../../spec/phase-4.md): th
 
 ## Open questions
 
+- **Keys a button shows.** The legend leaves out a key that a visible button shows and takes back the key of a dropped or clipped button. The alternative lists every declared key, which repeats a button's key but keeps the legend the same whatever fits.
 - **Key glyphs (deferred to plan 032 step 10.3).** The legend draws `⏎`, `⇥`, `↑↓`, `/` and `esc`, and ASCII spells `enter`, `tab` and `up/down`. No table yet gives the glyph and the ASCII spelling of the other keys in the README's [key notation](../../design.md#key-table) (`Home`, `End`, `PgUp`, `PgDn`, `Backspace`, `Delete`, `Space`, and modifier chords), or says whether `↑↓` is one declaration or two merged entries. Step 10.3 settles them with the declaration's Swift spelling.
 
 ## Inspiration
