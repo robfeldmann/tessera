@@ -13,42 +13,48 @@ This slice delivers focus identity, traversal, and responder routing; focus appe
 
 ## Focus model
 
+The graph owns focus. A described view takes part through three members of its hook, each with a default that takes no part:
+
 ```swift
-public struct FocusID: Hashable, Sendable {
-    public init(_ value: some Hashable & Sendable)
+package protocol DescribedView: View {
+    var isFocusable: Bool { get }                  // a field, a list, a pane; never a button
+    var declaredKeys: [KeyDeclaration] { get }     // key, legend label, described event
+    func describedEvent(for input: InputEvent) -> DescribedEvent?
+    func receive(_ event: DescribedEvent) -> EventDisposition
 }
 
-public final class FocusManager {
-    public private(set) var focused: FocusID?
-    public func focus(_ id: FocusID?)                  // nil = clear
-    public func advance(_ direction: FocusDirection)   // .forward / .backward, wraps
-    public var focusableIDs: [FocusID] { get }          // document order (DFS)
-}
+package struct KeyDeclaration { let key: KeyPattern; let label: String; let event: DescribedEvent }
 
-extension View {
-    public func focusable(_ id: FocusID) -> some View
-    public func focused(_ binding: Binding<FocusID?>, equals id: FocusID) -> some View
+extension EnvironmentValues { package var isFocused: Bool { get } }
+
+extension ViewGraph {
+    package private(set) var focusedIdentity: NodeIdentity?
+    package var focusOrder: [NodeIdentity] { get }      // document order
+    package func focus(_ identity: NodeIdentity?) -> Bool
+    package func advanceFocus(_ direction: FocusDirection)
 }
 ```
 
-Focus IDs are explicit. Auto-derived focus identity is a footgun (it silently changes when structure changes); requiring an ID is one argument and removes a whole bug class. The focus order is the depth-first document order of `.focusable` nodes after layout — `focusableIDs` _is_ the debug tool. Only placed nodes count: a node its parent never places, such as an unchosen `ViewThatFits` candidate, is not in `focusableIDs`. When the focused node leaves the focus order, focus clears to `nil` and the graph records it in `statistics`; it does not guess a neighbor. That check runs after every layout pass, a resize included, not only after an update.
+A kind states the first two once, through the shared `InteractiveKind` hook: whether it takes focus and which keys it handles. A kind whose `disabled` prop holds a value takes no focus and declares no keys. Fields, lists and panes take focus. A button does not: focus moves among the things a person works in, and an action is reached by the key it declares, which the key legend shows. A focusable view reads `isFocused` from the environment in its body to draw its focused form; the graph reconciles the views that gain and lose focus on the next update, even under a view it would otherwise skip as unchanged.
 
-**No implicit Tab handling.** The graph never swallows keys. The app (or the Phase 5 runtime, as a default policy) opts in:
+Focus identity is the node's identity, which follows its place and key, so a keyed row keeps focus when rows reorder. The focus order is the depth-first document order, after layout, of the focusable views that are placed and have room, along with every view that holds them. A view the layout does not place, such as a hidden kind or an unchosen `ViewThatFits` candidate, is not in the order, nor is one inside a zero-width or zero-height frame; a view clipped out of sight, such as a field scrolled away, stays in. When the focused view leaves the order, because it was removed, hidden, or left without room, focus clears to `nil` and the change is recorded with the cause `removed`; the graph does not guess a neighbor. That check runs after every layout pass, a resize included, not only after an update. Nothing takes focus at launch; the first Tab focuses the first view of the order.
 
-```swift
-content.onKey(.tab) { context in context.focusAdvance(.forward) }
-       .onKey(.shift(.tab)) { context in context.focusAdvance(.backward) }
-```
+**Tab and Shift-Tab move focus.** While the focus order is not empty, the graph takes Tab and Shift-Tab before any view sees them and moves focus forward or back, wrapping at the ends; with nothing focused, Tab focuses the first view and Shift-Tab the last. With an empty order they are ordinary keys. No other key moves focus implicitly.
 
 ## Event routing (normative)
 
-`graph.dispatch(event)` for a key event:
+`graph.dispatch(event)` for a key or a paste lays out first when layout is pending, so the event meets the views as they are drawn, and then:
 
-1. If a focused node exists, deliver to its `handleEvent` (leaf/widget) and its `.onKey` handlers, innermost first.
-2. While `.ignored`, bubble through ancestors' handlers up to the root.
-3. Return the final disposition; the app decides what unhandled events mean (quit keys, global shortcuts). The graph never exits the process.
+1. Tab and Shift-Tab move focus, as above.
+2. The focused view, then each described view that holds it, innermost first, is asked for the described event the input sends it (`describedEvent(for:)`, which by default is the event of its first declared key that matches) and, when it gives one, takes that event in its `receive`.
+3. For a key, each visible view that declares a matching key and was not asked in step 2, in document order, takes the declared event in its `receive`. A view is visible when it is placed and has room along with every view that holds it. On a tie, two views declaring the same key, the first in document order whose `receive` answers `.handled` takes it; a view that answers `.ignored` passes it to the next.
+4. Otherwise the event is `.ignored`, and the step hands it to `Application.apply`, where the app decides what unhandled events mean (quit keys, global shortcuts). The graph never exits the process.
 
-Non-key events: `.resize` is never routed. The host calls `resize(to:)` and then hands the event to the app, so the app sees every resize through `apply` whatever `dispatch` returned (the [canonical step](../phase-5-runtime-and-polish.md#the-canonical-step)), and routing work cannot take resizes away from apps; paste events route like key events to the focused node; mouse is slice 5; focus-in/out terminal events are surfaced as graph-level callbacks, not routed.
+The first `receive` that answers `.handled` ends routing. Whichever view takes the input turns it into a described event and passes it to its own `receive`, the one place a kind changes the app's state, so a key and a described event delivered by identity end in the same model.
+
+Non-key events: `.resize` is never routed. The host calls `resize(to:)` and then hands the event to the app, so the app sees every resize through `apply` whatever `dispatch` returned (the [canonical step](../phase-5-runtime-and-polish.md#the-canonical-step)), and routing work cannot take resizes away from apps; a paste routes like a key through steps 2 and 4, as declared keys cannot spell it; mouse is slice 5; focus-in/out terminal events are surfaced as graph-level callbacks, not routed.
+
+The graph records what it did for the tooling: per node whether it is focusable and focused, the focus order, the keys the visible views declare with the routing stage each is offered at, each dispatch's disposition with the node that took it and every view offered it in order, and each focus change with its cause (`tab`, `click`, `removed`, `programmatic`).
 
 ## Handler modifiers and `ResponderContext`
 
@@ -77,7 +83,7 @@ public struct ResponderContext: ~Copyable {
 
 Focus appearance is delegated: a focus-appearance host, such as a bordered container or a control that paints its own focus cue, applies the Slice 3 focus border while focus is on it or within it. A focus scope traps traversal inside an overlay: `focusAdvance` cycles within the scope while it is presented, and dismissing the overlay restores focus to where it was ([docs/design/inbox.md](../../design/inbox.md)).
 
-Responders declare the keys they handle, each with a short description. A declaration describes a handler that exists; it installs no behavior and remaps no key, so the graph still routes without interpreting. [`KeyLegend`](../../design/widgets/key-legend.md) renders the focused responder chain's declared bindings, `plain` by default with `keycaps` as an option, and drops whole entries by priority when narrow. This slice settles the Swift spellings.
+Views declare the keys they handle, each with a key legend label and the described event the key sends. A declaration is what the view does with the key: the graph routes the key to the view and hands the declared event to its `receive`, and the same declaration feeds [`KeyLegend`](../../design/widgets/key-legend.md), which renders the declared keys of the visible views, `plain` by default with `keycaps` as an option, and drops whole entries by priority when narrow.
 
 ## Terminal requirements aggregation
 
@@ -111,8 +117,8 @@ The Slice 2 [`ScrollView`](../../design/kinds/scroll.md) viewport gains keyboard
 
 ## Definition of done for slice 4
 
-1. `FocusManager`, `focusable`, `focused`, `onKey`, `ResponderContext`, `EventDisposition` ship with the normative routing order tested.
-2. No key is consumed by the graph without a user-installed handler.
+1. Graph-owned focus, the focus and key members of the described-view hook, `onKey`, `ResponderContext`, `EventDisposition` ship with the normative routing order tested.
+2. The graph consumes no key but Tab and Shift-Tab, and those only while something can take focus.
 3. Button, Toggle, Picker, MultiPicker, Stepper, TextField, ScrollView keyboard movement, and focused-divider SplitView keyboard resize obey their controlled binding and routing rules.
 4. `TerminalRequirements` aggregation works end-to-end against a real `TerminalSession` in the focus demo (focus two widgets, Tab between them).
 5. A focus scope traps traversal and restores focus on dismissal, and `KeyLegend` renders the focused chain's declared bindings.

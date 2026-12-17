@@ -26,8 +26,9 @@ Input flows the opposite direction and never bypasses the graph:
 
 ```text
 PlatformIO bytes → InputParser → InputEvent → graph.dispatch(event)
-  → focus/hit-test routing → user handler closures → app mutates its own state
-  → app calls graph.update() → passes 2–4 run on the next draw
+  → Tab/Shift-Tab move focus, or focused view → its ancestors → a view declaring the key
+  → that view's receive(described event) → app mutates its own state
+  → unrouted input → Application.apply → graph.update() → passes 2–4 on the next draw
 ```
 
 Each pass is synchronous and pure-ish over the tree:
@@ -41,7 +42,7 @@ This split is the transparency story: correctness lives in simple full passes pl
 
 ## Where the description is read
 
-On a described surface the same three layers and the first two passes run unchanged: every step runs update and then layout over the whole tree. In place of present, the walk of [the kind layer](the-kind-layer.md#slots) reads each described node's description, the render pass draws only the opaque cells nodes into rows at the surface's width, and the `TesseraTern` emitter sends the described tree through swift-tern-sdk. Input from a described surface enters as a wire event that the emitter turns into a described event for one node, the same event a kind's key and pointer handlers produce in cells, so both surfaces change app state through the kind's one event path.
+On a described surface the same three layers and the first two passes run unchanged: every step runs update and then layout over the whole tree. In place of present, the walk of [the kind layer](the-kind-layer.md#slots) reads each described node's description, the render pass draws only the opaque cells nodes into rows at the surface's width, and the `TesseraTern` emitter sends the described tree through swift-tern-sdk. Input from a described surface enters as a wire event that the emitter turns into a described event for one node, the same event a kind makes of the key or pointer input the graph routes to it in cells, so both surfaces change app state through the kind's one event path.
 
 ## Implementation order
 
