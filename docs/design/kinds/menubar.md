@@ -26,13 +26,13 @@ TSP reference: `elements/lists.md#menubar`.
 
 Each title is its label with one blank cell on each side, so titles sit two cells apart. An open menu hangs under its title, its left edge on the title's first cell, moved left when it would cross the right edge; it is drawn over what is below, in a rounded ring.
 
-- `dock`: the strip pinned to an edge of the window by the program's layout. The catalogue draws it as a strip; docked at the bottom, its menus open upward.
+- `dock`: the strip pinned to the top or bottom edge of the window. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. The kind knows which edge it is docked to from its place in the layout: a dock whose row is in the lower half of the window opens upward.
 - `pill`: one row in a rounded ring as wide as its titles, led by the `mark` glyph in `accent`. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
-A menu row is a cursor column, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The active row shows the `❯` cursor and a bold `focus` label; a disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A row's keys are shown, never bound: the program binds them. One-letter keys are drawn as typed, lower case, by the [key rule](../tokens.md#keys).
+A menu row is the bar's cell and a blank cell, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown only; the program binds them ([key rules](../tokens.md#keys)). One-letter keys draw lower case.
 
-The menubar does not take focus. It declares F10, which opens the first menu; while a menu is open it takes the keys below, and closing it gives them back. A click or Enter on a row sends `action` with the row's id and closes the menu; opening or closing a menu sends `toggle` with the title's id, and the program owns which menu is open.
+The menubar does not take focus. It declares F10; while a menu is open it also takes the keys below, and closing the menu gives them back. The program owns which menu is open: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
 
 ## States
 
@@ -40,57 +40,58 @@ The catalogue's states at 80 and 40 columns. Every strip fits at 40 columns, so 
 
 ### strip
 
-A strip with the View menu open and `Zoom out` active; Sidebar and Footer are checked.
+A strip with the View menu open and the cursor on `Zoom out`; Sidebar and Footer are checked. The keys `⌘+`, `⌘-` and `⌘0` are the catalogue's own sample data; a terminal delivers `⌘` only under the kitty keyboard protocol.
 
 ```wireframe 80x10 id=strip-80 waits=menu
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────────────────────────────────────────────
-            ╭────────────────────╮
-            │     Zoom in     ⌘+ │
-            │ ❯   Zoom out    ⌘- │
-            │     Reset zoom  ⌘0 │
-            ├────────────────────┤
-            │   ✔ Sidebar        │
-            │   ✔ Footer         │
-            ╰────────────────────╯
+            ╭───────────────────╮
+            │    Zoom in     ⌘+ │
+            │▌   Zoom out    ⌘- │
+            │    Reset zoom  ⌘0 │
+            ├───────────────────┤
+            │  ✔ Sidebar        │
+            │  ✔ Footer         │
+            ╰───────────────────╯
 ```
 
 ```text
 Callouts (80x10, 0-based):
 1. r1 c0-c79  Hairline -- the strip's rule, in `border`
-2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r9 c12-c33  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`, checks `✔` in `accent`
-4. r4 c14-c31  Menu row -- `Zoom out` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface` between `▐` `▌` caps
+3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them, checks `✔` in `accent` from the rows' `checked`
+4. r4 c13-c31  Current row -- `Zoom out`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────────────────────────────────────────────
-            ╭────────────────────╮
-            │     Zoom in     ⌘+ │
-            │ ❯   Zoom out    ⌘- │
-            │     Reset zoom  ⌘0 │
-            ├────────────────────┤
-            │   ✔ Sidebar        │
-            │   ✔ Footer         │
-            ╰────────────────────╯
+            ╭───────────────────╮
+            │    Zoom in     ⌘+ │
+            │▌   Zoom out    ⌘- │
+            │    Reset zoom  ⌘0 │
+            ├───────────────────┤
+            │  ✔ Sidebar        │
+            │  ✔ Footer         │
+            ╰───────────────────╯
 ── style ──
 ............COOOOC
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............LLLLLLLLLLLLLLLLLLLLLL
-............L.................dd.L
-............L.c...FFFFFFFF....dd.L
-............L.................dd.L
-............LLLLLLLLLLLLLLLLLLLLLL
-............L...k................L
-............L...k................L
-............LLLLLLLLLLLLLLLLLLLLLL
+............LLLLLLLLLLLLLLLLLLLLL
+............L................dd.L
+............LBSSSSSSSSSSSSSSSTTSL
+............L................dd.L
+............LLLLLLLLLLLLLLLLLLLLL
+............L..k................L
+............L..k................L
+............LLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 k  fg=accent -- a check mark
 O  fg=primary bg=surface bold -- the open title of a strip
@@ -100,52 +101,112 @@ C  fg=surface -- its caps
 ```wireframe 40x10 id=strip-40 waits=menu
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────
-            ╭────────────────────╮
-            │     Zoom in     ⌘+ │
-            │ ❯   Zoom out    ⌘- │
-            │     Reset zoom  ⌘0 │
-            ├────────────────────┤
-            │   ✔ Sidebar        │
-            │   ✔ Footer         │
-            ╰────────────────────╯
+            ╭───────────────────╮
+            │    Zoom in     ⌘+ │
+            │▌   Zoom out    ⌘- │
+            │    Reset zoom  ⌘0 │
+            ├───────────────────┤
+            │  ✔ Sidebar        │
+            │  ✔ Footer         │
+            ╰───────────────────╯
 ```
 
 ```text
 Callouts (40x10, 0-based):
 1. r1 c0-c39  Hairline -- the strip's rule, in `border`
-2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r9 c12-c33  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`, checks `✔` in `accent`
-4. r4 c14-c31  Menu row -- `Zoom out` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface` between `▐` `▌` caps
+3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them, checks `✔` in `accent` from the rows' `checked`
+4. r4 c13-c31  Current row -- `Zoom out`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────
-            ╭────────────────────╮
-            │     Zoom in     ⌘+ │
-            │ ❯   Zoom out    ⌘- │
-            │     Reset zoom  ⌘0 │
-            ├────────────────────┤
-            │   ✔ Sidebar        │
-            │   ✔ Footer         │
-            ╰────────────────────╯
+            ╭───────────────────╮
+            │    Zoom in     ⌘+ │
+            │▌   Zoom out    ⌘- │
+            │    Reset zoom  ⌘0 │
+            ├───────────────────┤
+            │  ✔ Sidebar        │
+            │  ✔ Footer         │
+            ╰───────────────────╯
 ── style ──
 ............COOOOC
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............LLLLLLLLLLLLLLLLLLLLLL
-............L.................dd.L
-............L.c...FFFFFFFF....dd.L
-............L.................dd.L
-............LLLLLLLLLLLLLLLLLLLLLL
-............L...k................L
-............L...k................L
-............LLLLLLLLLLLLLLLLLLLLLL
+............LLLLLLLLLLLLLLLLLLLLL
+............L................dd.L
+............LBSSSSSSSSSSSSSSSTTSL
+............L................dd.L
+............LLLLLLLLLLLLLLLLLLLLL
+............L..k................L
+............L..k................L
+............LLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
+d  fg=secondary -- keys, details and headers
+k  fg=accent -- a check mark
+O  fg=primary bg=surface bold -- the open title of a strip
+C  fg=surface -- its caps
+```
+
+#### 40 columns, ASCII
+
+Rings, caps, the bar and the checks take their ASCII forms; `⌘` is spelled `cmd-`, so the menu is three cells wider.
+
+```wireframe 40x10 id=strip-ascii-40 waits=menu
+ File  Edit [View] Go  Help
+----------------------------------------
+            +----------------------+
+            |    Zoom in     cmd-+ |
+            |>   Zoom out    cmd-- |
+            |    Reset zoom  cmd-0 |
+            +----------------------+
+            |  x Sidebar           |
+            |  x Footer            |
+            +----------------------+
+```
+
+```text
+Callouts (40x10, 0-based):
+1. r0 c12-c17  Title -- `View` open between `[` `]`
+2. r4 c13-c13  Current row -- `>` marks the current row in the bar's cell; the fill is reverse video, from the next cell
+3. r2-r9 c12-c34  Menu -- rings in `+`, `-` and `|`; checks `x`; `⌘` spelled `cmd-`
+```
+
+```text
+── chars ──
+ File  Edit [View] Go  Help
+----------------------------------------
+            +----------------------+
+            |    Zoom in     cmd-+ |
+            |>   Zoom out    cmd-- |
+            |    Reset zoom  cmd-0 |
+            +----------------------+
+            |  x Sidebar           |
+            |  x Footer            |
+            +----------------------+
+── style ──
+............COOOOC
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+............LLLLLLLLLLLLLLLLLLLLLLLL
+............L................ddddd.L
+............LBSSSSSSSSSSSSSSSTTTTTSL
+............L................ddddd.L
+............LLLLLLLLLLLLLLLLLLLLLLLL
+............L..k...................L
+............L..k...................L
+............LLLLLLLLLLLLLLLLLLLLLLLL
+── legend ──
+.  default
+L  fg=border -- rings, hairlines and menu separators
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 k  fg=accent -- a check mark
 O  fg=primary bg=surface bold -- the open title of a strip
@@ -154,51 +215,52 @@ C  fg=surface -- its caps
 
 ### strip-step-1
 
-After ←: the File menu is open, and the active row keeps its place, the second row.
+After Left: the kind sends `toggle` for File, the program opens it, and the cursor starts on `Open…`, the row the catalogue's `active` names.
 
 ```wireframe 80x8 id=strip-step-1-80 waits=menu
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ```
 
 ```text
 Callouts (80x8, 0-based):
 1. r1 c0-c79  Hairline -- the strip's rule, in `border`
-2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r7 c0-c21  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`
-4. r4 c2-c19  Menu row -- `Open…` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface` between `▐` `▌` caps
+3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them
+4. r4 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ── style ──
 COOOOC
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-L.c.FFFFF.........dd.L
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-LLLLLLLLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LBSSSSSSSSSSSSSSSTTSL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
@@ -207,46 +269,47 @@ C  fg=surface -- its caps
 ```wireframe 40x8 id=strip-step-1-40 waits=menu
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ```
 
 ```text
 Callouts (40x8, 0-based):
 1. r1 c0-c39  Hairline -- the strip's rule, in `border`
-2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r7 c0-c21  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`
-4. r4 c2-c19  Menu row -- `Open…` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface` between `▐` `▌` caps
+3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them
+4. r4 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ── style ──
 COOOOC
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-L.c.FFFFF.........dd.L
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-LLLLLLLLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LBSSSSSSSSSSSSSSSTTSL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
@@ -310,27 +373,27 @@ m  fg=accent -- the app's mark
 
 ### pill-step-1
 
-After a click on Services: its menu is open, `Degraded` active.
+After a click on Services: its menu is open and the cursor is on `Degraded`.
 
 ```wireframe 80x10 id=pill-step-1-80 waits=menu
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
-            ╭──────────────────────╮
-            │   ≡ Every service    │
-            │ ❯ ⚠ Degraded         │
-            │   ↺ Paused           │
-            ├──────────────────────┤
-            │   New host…        n │
-            ╰──────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
 ```
 
 ```text
 Callouts (80x10, 0-based):
 1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
-3. r3-r9 c12-c35  Menu -- icons in their default role; `warn` in `warning`
-4. r5 c14-c33  Menu row -- `Degraded` active
+3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
+4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
@@ -338,32 +401,32 @@ Callouts (80x10, 0-based):
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
-            ╭──────────────────────╮
-            │   ≡ Every service    │
-            │ ❯ ⚠ Degraded         │
-            │   ↺ Paused           │
-            ├──────────────────────┤
-            │   New host…        n │
-            ╰──────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.m.........qQQQQQQQQq................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............LLLLLLLLLLLLLLLLLLLLLLLL
-............L...i..................L
-............L.c.w.FFFFFFFF.........L
-............L...i..................L
-............LLLLLLLLLLLLLLLLLLLLLLLL
-............L....................d.L
-............LLLLLLLLLLLLLLLLLLLLLLLL
+............LLLLLLLLLLLLLLLLLLLLLLL
+............L..i..................L
+............LBSJSSSSSSSSSSSSSSSSSSL
+............L..i..................L
+............LLLLLLLLLLLLLLLLLLLLLLL
+............L...................d.L
+............LLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+J  fg=accent bg=selection.fill -- an icon or check on the current row
 d  fg=secondary -- keys, details and headers
 i  fg=accent -- an icon, in its default role
-w  fg=warning -- the `warn` icon
 Q  fg=accent bg=faint(accent) bold -- the open title of a pill
 q  fg=faint(accent) -- its caps
 m  fg=accent -- the app's mark
@@ -373,21 +436,21 @@ m  fg=accent -- the app's mark
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
-            ╭──────────────────────╮
-            │   ≡ Every service    │
-            │ ❯ ⚠ Degraded         │
-            │   ↺ Paused           │
-            ├──────────────────────┤
-            │   New host…        n │
-            ╰──────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
 ```
 
 ```text
 Callouts (40x10, 0-based):
 1. r0-r2 c0-c38  Pill -- a rounded ring as wide as its titles, led by the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
-3. r3-r9 c12-c35  Menu -- icons in their default role; `warn` in `warning`
-4. r5 c14-c33  Menu row -- `Degraded` active
+3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
+4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
@@ -395,32 +458,32 @@ Callouts (40x10, 0-based):
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
-            ╭──────────────────────╮
-            │   ≡ Every service    │
-            │ ❯ ⚠ Degraded         │
-            │   ↺ Paused           │
-            ├──────────────────────┤
-            │   New host…        n │
-            ╰──────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.m.........qQQQQQQQQq................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............LLLLLLLLLLLLLLLLLLLLLLLL
-............L...i..................L
-............L.c.w.FFFFFFFF.........L
-............L...i..................L
-............LLLLLLLLLLLLLLLLLLLLLLLL
-............L....................d.L
-............LLLLLLLLLLLLLLLLLLLLLLLL
+............LLLLLLLLLLLLLLLLLLLLLLL
+............L..i..................L
+............LBSJSSSSSSSSSSSSSSSSSSL
+............L..i..................L
+............LLLLLLLLLLLLLLLLLLLLLLL
+............L...................d.L
+............LLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+J  fg=accent bg=selection.fill -- an icon or check on the current row
 d  fg=secondary -- keys, details and headers
 i  fg=accent -- an icon, in its default role
-w  fg=warning -- the `warn` icon
 Q  fg=accent bg=faint(accent) bold -- the open title of a pill
 q  fg=faint(accent) -- its caps
 m  fg=accent -- the app's mark
@@ -428,99 +491,101 @@ m  fg=accent -- the app's mark
 
 ### dock
 
-A dock with the File menu open. Docked at the top it hangs down, as drawn; at the bottom, the menu opens upward over the content.
+A dock at the bottom of the window with the File menu open: the menu opens upward over the content, its last row above the hairline. The catalogue's dock state sets `.variant(.strip)`; it is drawn here as the reference draws a dock.
 
 ```wireframe 80x8 id=dock-80 waits=menu
-▐File▌ Help
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+▐File▌ Help
 ```
 
 ```text
 Callouts (80x8, 0-based):
-1. r1 c0-c79  Hairline -- the strip's rule, in `border`
-2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r7 c0-c21  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`
-4. r4 c2-c19  Menu row -- `Open…` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+1. r6 c0-c79  Hairline -- the strip's rule, in `border`
+2. r7 c0-c5  Title -- `File` open, on the bottom row
+3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; docked at the bottom, it opens upward, its last row on the hairline's row above
+4. r2 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
-▐File▌ Help
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+▐File▌ Help
 ── style ──
-COOOOC
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LBSSSSSSSSSSSSSSSTTSL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LLLLLLLLLLLLLLLLLLLLL
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-L.c.FFFFF.........dd.L
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-LLLLLLLLLLLLLLLLLLLLLL
+COOOOC
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
 ```
 
 ```wireframe 40x8 id=dock-40 waits=menu
-▐File▌ Help
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+▐File▌ Help
 ```
 
 ```text
 Callouts (40x8, 0-based):
-1. r1 c0-c39  Hairline -- the strip's rule, in `border`
-2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface`, its padding drawn as `▐` `▌` caps; the other titles are `primary`
-3. r2-r7 c0-c21  Menu -- the open menu hangs under its title: a rounded ring, keys at the right in `secondary`
-4. r4 c2-c19  Menu row -- `Open…` active: the `❯` cursor and a bold label, the [cursor row](../tokens.md#focus) look
+1. r6 c0-c39  Hairline -- the strip's rule, in `border`
+2. r7 c0-c5  Title -- `File` open, on the bottom row
+3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; docked at the bottom, it opens upward, its last row on the hairline's row above
+4. r2 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
 ```text
 ── chars ──
-▐File▌ Help
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ────────────────────────────────────────
-╭────────────────────╮
-│   New terminal  ⌘N │
-│ ❯ Open…         ⌘O │
-├────────────────────┤
-│   Close         ⌘W │
-╰────────────────────╯
+▐File▌ Help
 ── style ──
-COOOOC
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LBSSSSSSSSSSSSSSSTTSL
+LLLLLLLLLLLLLLLLLLLLL
+L................dd.L
+LLLLLLLLLLLLLLLLLLLLL
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-L.c.FFFFF.........dd.L
-LLLLLLLLLLLLLLLLLLLLLL
-L.................dd.L
-LLLLLLLLLLLLLLLLLLLLLL
+COOOOC
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
+B  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
+T  fg=secondary bg=selection.fill -- keys and details on the current row
 d  fg=secondary -- keys, details and headers
 O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
@@ -604,34 +669,36 @@ m  fg=accent -- the app's mark
 
 ## Key table
 
-| Key           | Precondition                       | Effect                                                               | Consumed |
-| ------------- | ---------------------------------- | -------------------------------------------------------------------- | -------- |
-| F10           | declared: no menu open             | opens the first menu; sends `toggle`                                 | yes      |
-| →             | a menu open                        | opens the next title's menu, from the last the first; sends `toggle` | yes      |
-| ←             | a menu open                        | opens the previous title's menu; sends `toggle`                      | yes      |
-| ↓             | a menu open                        | moves the active row down, skipping disabled rows and separators     | yes      |
-| ↑             | a menu open                        | moves the active row up                                              | yes      |
-| Enter         | a menu open, an enabled row active | sends `action` with the row's id; closes the menu                    | yes      |
-| Esc           | a menu open                        | closes the menu; sends `toggle`                                      | yes      |
-| a row's keys  | always                             | none; the program binds them                                         | no       |
-| any other key | a menu open                        | none; the menu stays open                                            | yes      |
+The menubar declares F10, and the keys below only while a menu is open.
+
+| Key           | Precondition                              | Effect                                                                       | Consumed |
+| ------------- | ----------------------------------------- | ---------------------------------------------------------------------------- | -------- |
+| F10           | declared: no menu open                    | sends `toggle` with the first title's id                                     | yes      |
+| Right         | a menu open                               | sends `toggle` with the next title's id, from the last the first             | yes      |
+| Left          | a menu open                               | sends `toggle` with the previous title's id, from the first the last         | yes      |
+| Down          | a menu open                               | moves the kind's own cursor to the next enabled row, no event                | yes      |
+| Up            | a menu open                               | moves the kind's own cursor to the previous enabled row, no event            | yes      |
+| Enter         | a menu open, the cursor on an enabled row | sends `action` with the row's id, then `toggle` with the title's id to close | yes      |
+| Esc           | a menu open                               | sends `toggle` with the open title's id to close                             | yes      |
+| a row's keys  | always                                    | none; the program binds them                                                 | no       |
+| any other key | a menu open                               | none; the menu stays open                                                    | yes      |
 
 ## Mouse table
 
-| Event | Region       | Precondition | Effect                                                     | Consumed |
-| ----- | ------------ | ------------ | ---------------------------------------------------------- | -------- |
-| click | Title        | always       | opens its menu, or closes it when open; sends `toggle`     | yes      |
-| move  | Title        | a menu open  | opens that title's menu instead                            | yes      |
-| move  | Menu row     | enabled      | makes the row active                                       | yes      |
-| click | Menu row     | enabled      | sends `action`; closes the menu                            | yes      |
-| click | Disabled row | always       | none                                                       | yes      |
-| click | Outside      | a menu open  | closes the menu; sends `toggle`; the click goes no further | yes      |
+| Event | Region       | Precondition | Effect                                                   | Consumed |
+| ----- | ------------ | ------------ | -------------------------------------------------------- | -------- |
+| click | Title        | always       | sends `toggle` with the title's id                       | yes      |
+| move  | Title        | a menu open  | sends `toggle` with that title's id                      | yes      |
+| move  | Menu row     | enabled      | moves the kind's own cursor to the row, no event         | yes      |
+| click | Menu row     | enabled      | sends `action` with the row's id, then `toggle` to close | yes      |
+| click | Disabled row | always       | none                                                     | yes      |
+| click | Outside      | a menu open  | sends `toggle` to close; the click goes no further       | yes      |
 
 ## Colour
 
 | Part                 | Role                                                 |
 | -------------------- | ---------------------------------------------------- |
-| active row           | `❯` in `accent`; label `focus`, bold                 |
+| current row          | `▌` in `accent`; `selection.fill` to the ring        |
 | check                | `accent`                                             |
 | disabled row         | `disabled`                                           |
 | danger row           | `destructive`                                        |
@@ -645,12 +712,15 @@ m  fg=accent -- the app's mark
 
 ## Degradation
 
-- `NO_COLOR`: the open title keeps its caps and turns reverse; the active row keeps its `❯` and bold label; disabled rows are dim.
-- ASCII: rings are `+-|`, caps `[` `]`, the cursor `>`, checks `x`, and keys spell their names (`cmd`, `shift`).
+- `NO_COLOR`: the open title keeps its caps and turns reverse; the current row keeps its `▌` and its fill turns reverse video from the next cell; disabled rows are dim.
+- ASCII: rings are `+-|`, caps `[` `]`, the bar `>`, checks `x`, and `⌘` is spelled `cmd-`, as the strip's ASCII fence draws.
 
 ## Open questions
 
-- **Menu under a docked bar.** A bottom dock opens its menus upward. The alternative always opens down and lets a bottom menu cover the bar.
+- **Menu under a docked bar.** A bottom dock opens its menus upward, and the kind tells the bottom from its row's place in the window. The alternatives always open down, or take the edge from a prop. The catalogue's dock state sets `.variant(.strip)` and needs `.variant(.dock)` to match the drawing.
+- **The menu cursor.** The kind keeps its own cursor, starting on `active`, since the reference sends no event for it. The alternative leaves `active` to the program, which would need an event for every move.
+- **Keys beyond the reference.** The reference's menubar is driven by the pointer and by the program's keys; in a terminal the kind takes F10, the arrows, Enter and Esc so a menu is reachable by keyboard.
+- **Current row look.** `▌` and `selection.fill`, one look with List. The alternative is the `❯` cursor and a bold label, the look of a Picker menu.
 - **Opening on hover.** With a menu open, moving the pointer to another title opens it, as desktop menu bars do. The alternative opens menus only on a click.
 - **Strip open title.** `primary` bold on `surface`. The alternative uses the pill's `faint(accent)`, one look for both variants.
 - **The F10 key.** The bar declares F10, which some terminals take for themselves. The alternative leaves the opening key to the program.

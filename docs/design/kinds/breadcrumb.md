@@ -24,13 +24,13 @@ TSP reference: `elements/lists.md#breadcrumb`.
 
 ## Anatomy
 
-One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). Each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. A crumb with an `href` is an OSC 8 hyperlink and is underlined.
+One row: the crumbs, separated by `›` (`chevron`, the default) or `/` (`path`). In a chevron trail each crumb is its icon and one blank cell, then its label; an icon with no glyph in the charset takes no cell. A path draws no icons: each crumb is its label. Parents are `secondary`; the current crumb, the last, is `primary` and bold. The `active` crumb, the one the program points at, shows the `hover` fill and an underline. A crumb with an `href` is an OSC 8 hyperlink and is underlined.
 
-With `max`, the trail keeps the first crumb and the last `max − 1`, and folds the rest into one fold: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. A chevron fold opens as a menu of the folded crumbs, the [Menubar](menubar.md) menu.
+With `max`, the trail keeps the first crumb and the last `max − 1`, and folds the rest into one fold: the `▐…▌` chip on `surface` in a chevron trail, a bare `…` in `secondary` in a path. A chevron fold opens as a menu of the folded crumbs, the [Menubar](menubar.md) menu, which the breadcrumb opens and closes by itself, since the reference sends no event for it. The reference describes no event for moving in that menu either, so the kind keeps a cursor of its own: it starts on the `active` crumb when that crumb is folded, or on the first, and it draws as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. The kind never writes `active`.
 
 A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; then cut the current crumb in the middle to the cells left. The current crumb is the last to give way, since it says where the user is.
 
-A breadcrumb does not take focus and declares no keys. A click on a crumb sends `select` with its id; a click on the fold opens or closes its menu.
+A breadcrumb does not take focus. It declares Up, Down, Enter and Esc while its fold is open, and no other key. A click on a parent crumb sends `select` with its id; the current crumb sends nothing. A crumb with an `href` sends `select` on a click, and opens its link on the terminal's own link gesture (a modified click, such as ⌘-click or ctrl-click), which sends nothing.
 
 ## States
 
@@ -51,7 +51,7 @@ Callouts (80x3, 0-based):
 1. r0 c0-c17  Parents -- `secondary`, ` › ` between; the `folder` icon has no Unicode glyph, so it takes no cell
 2. r0 c21-c28  Active -- `clusters`: the `hover` fill and an underline
 3. r0 c32-c38  Current -- `prod-eu` bold; it has an `href`, so it is a link and underlined
-4. r2  Path -- the `path` variant: ` / ` between
+4. r2  Path -- the `path` variant: ` / ` between, and no icons
 ```
 
 ```text
@@ -82,7 +82,7 @@ Callouts (40x3, 0-based):
 1. r0 c0-c17  Parents -- `secondary`, ` › ` between; the `folder` icon has no Unicode glyph, so it takes no cell
 2. r0 c21-c28  Active -- `clusters`: the `hover` fill and an underline
 3. r0 c32-c38  Current -- `prod-eu` bold; it has an `href`, so it is a link and underlined
-4. r2  Path -- the `path` variant: ` / ` between
+4. r2  Path -- the `path` variant: ` / ` between, and no icons
 ```
 
 ```text
@@ -110,17 +110,17 @@ A path folded to two crumbs, then a chevron trail folded to three with its menu 
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
-       ╭─────────╮
-       │ ❯ infra │
-       │   k8s   │
-       ╰─────────╯
+       ╭────────╮
+       │▌ infra │
+       │  k8s   │
+       ╰────────╯
 ```
 
 ```text
 Callouts (80x7, 0-based):
 1. r0 c7  Fold -- `max` 2: `…` in `secondary` holds the middle crumbs, `k8s` the active one among them
 2. r2 c7-c9  Fold chip -- `max` 3: the `▐…▌` chip on `surface`, open
-3. r3-r6 c7-c17  Menu -- the folded crumbs, `infra` active
+3. r3-r6 c7-c16  Menu -- the folded crumbs; the kind's own cursor on `infra`, the active crumb, as the current row: `▌` in `accent` and `selection.fill`
 ```
 
 ```text
@@ -128,44 +128,44 @@ Callouts (80x7, 0-based):
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
-       ╭─────────╮
-       │ ❯ infra │
-       │   k8s   │
-       ╰─────────╯
+       ╭────────╮
+       │▌ infra │
+       │  k8s   │
+       ╰────────╯
 ── style ──
 dddddddddddBBBBBBB
 
 dddddddkKkddddddddddddddBBBBBBB
-.......LLLLLLLLLLL
-.......L.c.FFFFF.L
-.......L.........L
-.......LLLLLLLLLLL
+.......LLLLLLLLLL
+.......LbSSSSSSSL
+.......L........L
+.......LLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 k  fg=surface -- its caps
 B  fg=primary bold -- the current crumb
 K  fg=secondary bg=surface -- the fold chip
+S  bg=selection.fill -- the current row: the fill runs to the ring
+b  fg=accent bg=selection.fill -- the selection bar on the current row
 ```
 
 ```wireframe 40x7 id=fold-40 waits=menu
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
-       ╭─────────╮
-       │ ❯ infra │
-       │   k8s   │
-       ╰─────────╯
+       ╭────────╮
+       │▌ infra │
+       │  k8s   │
+       ╰────────╯
 ```
 
 ```text
 Callouts (40x7, 0-based):
 1. r0 c7  Fold -- `max` 2: `…` in `secondary` holds the middle crumbs, `k8s` the active one among them
 2. r2 c7-c9  Fold chip -- `max` 3: the `▐…▌` chip on `surface`, open
-3. r3-r6 c7-c17  Menu -- the folded crumbs, `infra` active
+3. r3-r6 c7-c16  Menu -- the folded crumbs; the kind's own cursor on `infra`, the active crumb, as the current row: `▌` in `accent` and `selection.fill`
 ```
 
 ```text
@@ -173,27 +173,76 @@ Callouts (40x7, 0-based):
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
-       ╭─────────╮
-       │ ❯ infra │
-       │   k8s   │
-       ╰─────────╯
+       ╭────────╮
+       │▌ infra │
+       │  k8s   │
+       ╰────────╯
 ── style ──
 dddddddddddBBBBBBB
 
 dddddddkKkddddddddddddddBBBBBBB
-.......LLLLLLLLLLL
-.......L.c.FFFFF.L
-.......L.........L
-.......LLLLLLLLLLL
+.......LLLLLLLLLL
+.......LbSSSSSSSL
+.......L........L
+.......LLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
-c  fg=accent -- the cursor `❯` on the active row
-F  fg=focus bold -- the active row's label
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 k  fg=surface -- its caps
 B  fg=primary bold -- the current crumb
 K  fg=secondary bg=surface -- the fold chip
+S  bg=selection.fill -- the current row: the fill runs to the ring
+b  fg=accent bg=selection.fill -- the selection bar on the current row
+```
+
+#### 40 columns, ASCII
+
+The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; the trail is two cells wider.
+
+```wireframe 40x7 id=fold-ascii-40 waits=menu
+acme / ... / prod-eu
+
+acme > [...] > clusters > prod-eu
+       +--------+
+       |> infra |
+       |  k8s   |
+       +--------+
+```
+
+```text
+Callouts (40x7, 0-based):
+1. r0 c7-c9  Fold -- `...` in place of `…`, and ` / ` between crumbs
+2. r2 c7-c11  Fold chip -- `[...]`: the chip's caps become `[` `]`; separators are `>`
+3. r4 c8-c8  Current row -- `>` in the bar's cell; the fill is reverse video
+```
+
+```text
+── chars ──
+acme / ... / prod-eu
+
+acme > [...] > clusters > prod-eu
+       +--------+
+       |> infra |
+       |  k8s   |
+       +--------+
+── style ──
+dddddddddddddBBBBBBB
+
+dddddddkKKKkddddddddddddddBBBBBBB
+.......LLLLLLLLLL
+.......LbSSSSSSSL
+.......L........L
+.......LLLLLLLLLL
+── legend ──
+.  default
+d  fg=secondary -- a parent crumb, a separator, a bare fold
+k  fg=surface -- its caps
+K  fg=secondary bg=surface -- the fold chip
+B  fg=primary bold -- the current crumb
+L  fg=border -- rings, hairlines and menu separators
+b  fg=accent bg=selection.fill -- the selection bar on the current row
+S  bg=selection.fill -- the current row: the fill runs to the ring
 ```
 
 ### long
@@ -324,25 +373,26 @@ K  fg=secondary bg=surface -- the fold chip
 
 ## Key table
 
-A breadcrumb is no focus stop and declares no keys; the program binds a key to go up, such as Backspace in a file browser.
+A breadcrumb is no focus stop. It declares the keys below while its fold is open, and no key while it is closed; the program binds a key to go up, such as Backspace in a file browser.
 
-| Key     | Precondition    | Effect                                                   | Consumed |
-| ------- | --------------- | -------------------------------------------------------- | -------- |
-| ↓       | the fold open   | moves the active row down                                | yes      |
-| ↑       | the fold open   | moves the active row up                                  | yes      |
-| Enter   | the fold open   | sends `select` with the active row's id; closes the fold | yes      |
-| Esc     | the fold open   | closes the fold                                          | yes      |
-| any key | the fold closed | none                                                     | no       |
+| Key   | Precondition  | Effect                                                         | Consumed |
+| ----- | ------------- | -------------------------------------------------------------- | -------- |
+| Down  | the fold open | moves the kind's own cursor to the next folded crumb, no event | yes      |
+| Up    | the fold open | moves the kind's own cursor to the previous one, no event      | yes      |
+| Enter | the fold open | sends `select` with the cursor row's id; closes the fold       | yes      |
+| Esc   | the fold open | closes the fold, which the kind keeps; no event                | yes      |
 
 ## Mouse table
 
-| Event | Region     | Precondition  | Effect                                        | Consumed |
-| ----- | ---------- | ------------- | --------------------------------------------- | -------- |
-| click | Crumb      | not a link    | sends `select` with its id                    | yes      |
-| click | Fold       | chevron       | opens the fold's menu, or closes it when open | yes      |
-| click | Fold row   | the fold open | sends `select` with its id; closes the fold   | yes      |
-| click | Link crumb | always        | the terminal opens the link; sends `select`   | yes      |
-| move  | Crumb      | always        | the `hover` fill under the pointer            | no       |
+| Event          | Region        | Precondition  | Effect                                                  | Consumed |
+| -------------- | ------------- | ------------- | ------------------------------------------------------- | -------- |
+| click          | Crumb, parent | always        | sends `select` with its id                              | yes      |
+| click          | Crumb, last   | always        | none                                                    | yes      |
+| click          | Fold          | chevron       | opens the fold's menu, or closes it when open; no event | yes      |
+| click          | Fold row      | the fold open | sends `select` with its id; closes the fold             | yes      |
+| modified click | Link crumb    | always        | the terminal opens the link; no event                   | no       |
+| move           | Crumb         | always        | the `hover` fill under the pointer                      | no       |
+| move           | Fold row      | the fold open | moves the kind's own cursor to the row, no event        | yes      |
 
 ## Colour
 
@@ -356,11 +406,13 @@ A breadcrumb is no focus stop and declares no keys; the program binds a key to g
 
 ## Degradation
 
-- `NO_COLOR`: the current crumb keeps its bold; the active crumb keeps its underline.
-- ASCII: the separator is `>`, the fold `...`, the chip's caps `[` `]`, and cuts end in `~`.
+- `NO_COLOR`: the current crumb keeps its bold; the active crumb keeps its underline; the fold's current row keeps its `▌` and its fill turns reverse video.
+- ASCII: the separator is `>`, the fold `...`, the chip's caps `[` `]`, the fold's bar `>`, and cuts end in `~`.
 
 ## Open questions
 
 - **Fit order.** Folding before cutting keeps every label it shows whole. The alternative cuts every crumb evenly first, which keeps every step but can leave none readable.
 - **A fold in a path.** A bare `…`, which opens nothing. The alternative gives a path the chevron's chip and menu.
-- **Keys.** None declared. The alternative declares Backspace for the parent crumb, which a text field on the same screen would also want.
+- **Keys.** Only the open fold's keys. The alternative declares Backspace for the parent crumb, which a text field on the same screen would also want.
+- **Keys beyond the reference.** The reference's breadcrumb is driven by the pointer; in cells an open fold takes Up, Down, Enter and Esc, and a fold opens only by a click.
+- **Fold cursor look.** The current row of every kind, `▌` and `selection.fill`. The alternative is the `❯` cursor and a bold label.
