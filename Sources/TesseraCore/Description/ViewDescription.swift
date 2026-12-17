@@ -1,3 +1,5 @@
+import TesseraTerminalInput
+
 /// What a described view is, for a surface that draws its kinds itself.
 ///
 /// A description is neutral: its role and prop names are the view's own vocabulary, and its
@@ -61,20 +63,60 @@ package protocol DescribedView: View {
   /// What this view is.
   var viewDescription: ViewDescription { get }
 
+  /// Whether the view takes focus: a field, a list or a pane does; a button does not, and
+  /// is reached by the key it declares.
+  ///
+  /// The graph leaves a focusable view out of the focus order while it is hidden or has no
+  /// room, and reads this from the view's current value after each update.
+  var isFocusable: Bool { get }
+
+  /// The keys the view handles, each with its key legend label and the described event it
+  /// sends to ``receive(_:)``.
+  ///
+  /// A view that declares a key is offered it while it is visible, even when it is not
+  /// focused, after the focused view and its ancestors have ignored it.
+  var declaredKeys: [KeyDeclaration] { get }
+
   /// Takes a described event the view's node was sent, and says whether it did.
   ///
   /// This is the one place a kind changes the app's state: it writes through the app's
   /// ``Binding`` or calls the app's closure, as the kind's controlled contract says, and
-  /// answers ``EventDisposition/handled``. A kind's key and pointer handlers in cells only
-  /// translate input into described events and pass them here, so a surface that sends
-  /// events itself reaches the same code. An event the kind does not take, by name or by
-  /// value, is answered ``EventDisposition/ignored`` and changes nothing.
+  /// answers ``EventDisposition/handled``. In cells the graph routes a key or a paste to
+  /// the view, which only turns it into a described event that arrives here, so a surface
+  /// that sends events itself reaches the same code. An event the kind does not take, by
+  /// name or by value, is answered ``EventDisposition/ignored`` and changes nothing.
   func receive(_ event: DescribedEvent) -> EventDisposition
+
+  /// The described event `input` sends to this view while it is focused or holds the
+  /// focused view, or `nil` when it sends none.
+  ///
+  /// This covers input a declaration cannot spell, such as a paste or a typed character.
+  /// The graph hands the event to ``receive(_:)``. By default a key sends the event of the
+  /// first of ``declaredKeys`` that matches it, and any other input sends nothing.
+  func describedEvent(for input: InputEvent) -> DescribedEvent?
 }
 
 extension DescribedView {
+  /// A view that takes no focus.
+  package var isFocusable: Bool {
+    false
+  }
+
+  /// A view that declares no key.
+  package var declaredKeys: [KeyDeclaration] {
+    []
+  }
+
   /// A view that takes no event, such as a stack.
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
+  }
+
+  /// The event of the first declared key `input` matches, when it is a key.
+  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    guard case .key(let key) = input else {
+      return nil
+    }
+    return declaredKeys.first { $0.key.matches(key) }?.event
   }
 }

@@ -20,6 +20,11 @@ public struct NodeDiagnostics: Equatable, Sendable {
   /// Whether the node is one of the library's structural nodes (a view list, a slot, a
   /// modifier, or an identity wrapper), which has no role a tool can address it by.
   package var isStructural = false
+  /// Whether the node's view says it takes focus. A focusable view that is hidden or has no
+  /// room is still focusable, though it is not in the graph's focus order.
+  package var isFocusable = false
+  /// Whether the node holds the graph's focus.
+  package var isFocused = false
 
   public init(
     identity: NodeIdentity,
