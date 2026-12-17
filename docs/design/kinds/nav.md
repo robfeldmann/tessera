@@ -28,7 +28,7 @@ Each item is its icon and one blank cell, its label, then `˅` when it is a grou
 - `links`: the items on one row, then a hairline in `border` across the full width; under the active item, padding included, it turns to `━` in `accent`, the [Tabs](tabs.md) underline. The active label is bold; counts are `secondary`.
 - `pills` (the default): the items on the `surface` well. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
 
-An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The active sub-item is the [current row](../tokens.md#selection): `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. A nav too narrow for its items drops whole items from the end, never the active one.
+An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. A nav too narrow for its items drops whole items from the end, never the active one.
 
 A nav does not take focus. It declares Esc while a group is open and no other key; the program binds the keys it wants, such as digits for sections, and sets `active` itself. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it.
 
@@ -498,13 +498,17 @@ A nav is no focus stop. It declares Esc while a group is open, and no other key.
 
 ## Mouse table
 
-| Event | Region   | Precondition | Effect                                       | Consumed |
-| ----- | -------- | ------------ | -------------------------------------------- | -------- |
-| click | Group    | always       | opens its menu, or closes it when open       | yes      |
-| click | Item     | not a group  | sends `select` with its id                   | yes      |
-| click | Outside  | a group open | closes the group; the click goes on          | no       |
-| click | Sub-item | always       | sends `select` with its id; closes the group | yes      |
-| move  | Item     | always       | the `hover` fill under the pointer           | no       |
+The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows; the group stands for the menu's title.
+
+| Event | Region       | Precondition | Effect                                                | Consumed |
+| ----- | ------------ | ------------ | ----------------------------------------------------- | -------- |
+| click | Group        | always       | opens its menu, or closes it when open; no event      | yes      |
+| click | Item         | not a group  | sends `select` with its id                            | yes      |
+| move  | Item         | always       | the `hover` fill under the pointer                    | no       |
+| move  | Menu row     | enabled      | moves the kind's own cursor to the row, no event      | yes      |
+| click | Menu row     | enabled      | sends `select` with the row's id; closes the group    | yes      |
+| click | Disabled row | always       | none; the menu stays open                             | yes      |
+| click | Outside      | a group open | closes the group, no event; the click goes no further | yes      |
 
 ## Colour
 
@@ -527,5 +531,5 @@ A nav is no focus stop. It declares Esc while a group is open, and no other key.
 
 - **Active pill.** `solid(accent)`, the look of a selected segment. The alternative is a neutral raised pill, which keeps `accent` for the one primary action of a screen.
 - **Keys.** A nav declares none, so a screen with Tabs and a Nav never has two kinds claiming one key. The alternative declares digits for the first nine sections.
-- **Sub-item menu with no cursor.** The active sub-item is drawn as the current row, and the menu moves no cursor, since the nav takes no arrow keys. The alternatives mark it with a `✔`, or give an open group Up, Down and Enter, as a Menubar menu has.
+- **Sub-item menu cursor.** The current row starts on the active sub-item and follows only the pointer, since the nav takes no arrow keys. The alternatives mark the active sub-item with a `✔`, or give an open group ↑, ↓ and Enter, as a Menubar menu has.
 - **Keys beyond the reference.** The reference's nav is driven by the pointer; a nav in cells is reachable by keyboard only through the program's keys, and an open group closes on Esc.

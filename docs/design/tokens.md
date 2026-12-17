@@ -337,16 +337,16 @@ Borderless controls take the `focus` role on their own content. Controls may add
 
 ### Selection
 
-| Token                | Value                                                                                                                                    | Used by                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `selection.bar`      | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive (owner decision, 2026-10-19); ASCII `>` | List, Table, Outline            |
-| `selection.fill`     | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier                        | List, Table, Outline, SplitView |
-| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise                                                                                      | List, Table                     |
-| `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                                                   | Table                           |
+| Token                | Value                                                                                                             | Used by                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `selection.bar`      | `▌` in the leading gutter, in `accent` while the widget is focused and `secondary` when inactive; ASCII `>`       | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.fill`     | the [fill role](#fill-roles): `faint(accent)` when derived, reverse video at `indexed256` and in every other tier | List, Table, Outline, SplitView                      |
+| `selection.inactive` | the fill role: `fill16` when derived, dim otherwise                                                               | List, Table                                          |
+| `selection.member`   | `●` before each member of a multi-selection; ASCII `*`                                                            | Table                                                |
 
 The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wherever `selection.fill` is reverse video (`slots`, `indexed256`, `NO_COLOR`), the bar draws on the terminal background and the fill starts at the next cell: a bar inside a reverse cell would sit on its own colour (1.0:1 for cyan on Miniwinter Dark's foreground). In `derived` the faint fill covers the bar cell too.
 
-One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar.
+One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not. A menu opened from a kind that takes no focus (the Menubar, a Breadcrumb's fold, a Nav group) draws the focused form while it is open, because the open menu holds the keyboard; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar.
 
 ## Spacing
 
@@ -604,15 +604,15 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 ### Marks
 
-| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                  |
-| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------- |
-| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows |
-| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline                     |
-| `selection.member`                   | `●`       | `●`       | `*`       | Table                                    |
-| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                         |
-| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                |
-| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                    |
-| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                    |
+| Token                                | Nerd Font | Unicode   | ASCII     | Used by                                              |
+| ------------------------------------ | --------- | --------- | --------- | ---------------------------------------------------- |
+| `cursor`                             | U+F054    | `❯`       | `>`       | Form, Stepper host, Picker, TabView rows             |
+| `selection.bar`                      | `▌`       | `▌`       | `>`       | List, Table, Outline, Tree, Menubar, Breadcrumb, Nav |
+| `selection.member`                   | `●`       | `●`       | `*`       | Table                                                |
+| `disclosure.expanded` / `.collapsed` | `▾` / `▸` | `▾` / `▸` | `-` / `+` | Section, Outline                                     |
+| `dropdown`                           | `▾`       | `▾`       | `v`       | Form, Picker, MultiPicker                            |
+| `sort.ascending` / `.descending`     | `↑` / `↓` | `↑` / `↓` | `^` / `v` | Table                                                |
+| `truncation.mark`                    | `…`       | `…`       | `~`       | every truncating text                                |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 
@@ -749,8 +749,8 @@ Kind pages name the policies `end`, `start` and `middle`: `end` is `tail`, `star
 A key shown on screen, on a button, a menu row, a tab, a pager or a [Kbd](kinds/kbd.md) keycap, and a key a kind handles, follow these rules.
 
 - **Handling.** A kind translates a key into the event the reference describes for it, with its value, and receives that event itself; it never changes a value the program owns, such as `selected`, `active`, `open` or `page`, without sending that event. Where the reference describes no event for a movement, such as the current row of an open menu, the kind keeps a cursor of its own, draws it as the current row ([Selection](#selection)), and writes no prop of the program's. A key table names, on every row, the event it sends and its value, or says it moves the kind's own cursor and sends no event. A kind that declares no keys consumes none.
-- **Binding.** A key drawn on a button is bound by the button. A key drawn as an item's hint, or on a menu row, is shown only; the program binds it. A page that draws a key says which it is.
-- **Spelling.** Key tables name keys as the [key table schema](../design.md#key-table) does: Enter, Esc, Tab, Space, Up, Down, Left, Right, PageUp, PageDown, Home, End. Drawings show keys as Kbd keycaps, by the case and gap rules below. A sample key a terminal cannot deliver, such as `⌘`, appears only where the catalogue's own data has it, with a note.
+- **Binding.** A key drawn on a button is bound by the button. A key drawn as an item's hint, on a menu row, or as the keycap beside a selection bar's action (a table's `Clear`) is shown only; the program binds it. A page that draws a key says which it is.
+- **Spelling.** Key tables name keys as the [key table schema](../design.md#key-table) writes them. Drawings show keys as [Kbd](kinds/kbd.md) keycaps, by the case and gap rules below; an ASCII drawing spells a chord with Kbd's ASCII words, lower case and joined by a hyphen: `cmd-enter`, `cmd-a`. A sample key a terminal cannot deliver, such as `⌘`, appears only where the catalogue's own data has it, with a note.
 - **Case.** A one-letter key draws lower case, as typed: `n`, not `N`, since a capital reads as Shift held. Shift draws as `⇧`. Kbd upper-cases one-letter keys; which rule holds is open.
 - **Gap.** A key after its label stands two cells clear of it: `Clear  esc`. A menu row puts its keys at the right edge, at least two cells clear. [Empty](kinds/empty.md) draws one cell, `Clear esc`; which gap holds is open.
 

@@ -800,7 +800,7 @@ m  fg=surface -- its caps
 
 ## Key table
 
-A pager is no focus stop and declares no keys, so it has no key table rows. The program binds the paging keys it wants, such as PageUp and PageDown, and sets `page` itself.
+A pager is no focus stop and declares no keys, so it has no key table rows. The program binds the paging keys it wants, such as PgUp and PgDn, and sets `page` itself.
 
 ## Mouse table
 

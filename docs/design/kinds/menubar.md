@@ -156,7 +156,7 @@ C  fg=surface -- its caps
 
 #### 40 columns, ASCII
 
-Rings, caps, the bar and the checks take their ASCII forms; `⌘` is spelled `cmd-`, so the menu is three cells wider.
+Rings, caps, the bar and the checks take their ASCII forms; a chord spells as Kbd's ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
 
 ```wireframe 40x10 id=strip-ascii-40 waits=menu
  File  Edit [View] Go  Help
@@ -175,7 +175,7 @@ Rings, caps, the bar and the checks take their ASCII forms; `⌘` is spelled `cm
 Callouts (40x10, 0-based):
 1. r0 c12-c17  Title -- `View` open between `[` `]`
 2. r4 c13-c13  Current row -- `>` marks the current row in the bar's cell; the fill is reverse video, from the next cell
-3. r2-r9 c12-c34  Menu -- rings in `+`, `-` and `|`; checks `x`; `⌘` spelled `cmd-`
+3. r2-r9 c12-c34  Menu -- rings in `+`, `-` and `|`; checks `x`; chords spelled `cmd-+`
 ```
 
 ```text
@@ -674,10 +674,10 @@ The menubar declares F10, and the keys below only while a menu is open.
 | Key           | Precondition                              | Effect                                                                       | Consumed |
 | ------------- | ----------------------------------------- | ---------------------------------------------------------------------------- | -------- |
 | F10           | declared: no menu open                    | sends `toggle` with the first title's id                                     | yes      |
-| Right         | a menu open                               | sends `toggle` with the next title's id, from the last the first             | yes      |
-| Left          | a menu open                               | sends `toggle` with the previous title's id, from the first the last         | yes      |
-| Down          | a menu open                               | moves the kind's own cursor to the next enabled row, no event                | yes      |
-| Up            | a menu open                               | moves the kind's own cursor to the previous enabled row, no event            | yes      |
+| →             | a menu open                               | sends `toggle` with the next title's id, from the last the first             | yes      |
+| ←             | a menu open                               | sends `toggle` with the previous title's id, from the first the last         | yes      |
+| ↓             | a menu open                               | moves the kind's own cursor to the next enabled row, no event                | yes      |
+| ↑             | a menu open                               | moves the kind's own cursor to the previous enabled row, no event            | yes      |
 | Enter         | a menu open, the cursor on an enabled row | sends `action` with the row's id, then `toggle` with the title's id to close | yes      |
 | Esc           | a menu open                               | sends `toggle` with the open title's id to close                             | yes      |
 | a row's keys  | always                                    | none; the program binds them                                                 | no       |
@@ -685,14 +685,16 @@ The menubar declares F10, and the keys below only while a menu is open.
 
 ## Mouse table
 
-| Event | Region       | Precondition | Effect                                                   | Consumed |
-| ----- | ------------ | ------------ | -------------------------------------------------------- | -------- |
-| click | Title        | always       | sends `toggle` with the title's id                       | yes      |
-| move  | Title        | a menu open  | sends `toggle` with that title's id                      | yes      |
-| move  | Menu row     | enabled      | moves the kind's own cursor to the row, no event         | yes      |
-| click | Menu row     | enabled      | sends `action` with the row's id, then `toggle` to close | yes      |
-| click | Disabled row | always       | none                                                     | yes      |
-| click | Outside      | a menu open  | sends `toggle` to close; the click goes no further       | yes      |
+The rows for an open menu, from Menu row on, hold for every kind that draws this menu: [Nav](nav.md) and [Breadcrumb](breadcrumb.md) use the same rows. A press outside closes the menu, as the reference has it; the reference does not say whether that press goes further, and here it is consumed, so a click that closes a menu never also acts on what is under it.
+
+| Event | Region       | Precondition | Effect                                                     | Consumed |
+| ----- | ------------ | ------------ | ---------------------------------------------------------- | -------- |
+| click | Title        | always       | sends `toggle` with the title's id                         | yes      |
+| move  | Title        | a menu open  | sends `toggle` with that title's id                        | yes      |
+| move  | Menu row     | enabled      | moves the kind's own cursor to the row, no event           | yes      |
+| click | Menu row     | enabled      | sends `action` with the row's id, then `toggle` to close   | yes      |
+| click | Disabled row | always       | none; the menu stays open                                  | yes      |
+| click | Outside      | a menu open  | closes the menu: sends `toggle`; the click goes no further | yes      |
 
 ## Colour
 
@@ -713,7 +715,7 @@ The menubar declares F10, and the keys below only while a menu is open.
 ## Degradation
 
 - `NO_COLOR`: the open title keeps its caps and turns reverse; the current row keeps its `▌` and its fill turns reverse video from the next cell; disabled rows are dim.
-- ASCII: rings are `+-|`, caps `[` `]`, the bar `>`, checks `x`, and `⌘` is spelled `cmd-`, as the strip's ASCII fence draws.
+- ASCII: rings are `+-|`, caps `[` `]`, the bar `>`, checks `x`, and a chord spells as lower-case words joined by a hyphen (`cmd-0`), as the strip's ASCII fence draws.
 
 ## Open questions
 

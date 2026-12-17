@@ -198,7 +198,7 @@ L  fg=border -- the scroll track
 
 ### default-step-1
 
-After Down three times: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
+After ↓ three times: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
 
 ```wireframe 80x4 id=default-step-1-80
   ⎇ fix-login  origin/fix-login                                             ↑2 │
@@ -374,7 +374,7 @@ M  fg=accent bg=selection.fill bold -- a filter match on the selected row
 
 ### virtual-step-1
 
-After Down four times: step 7 is selected. All eight rows are in view, so nothing scrolls.
+After ↓ four times: step 7 is selected. All eight rows are in view, so nothing scrolls.
 
 ```wireframe 80x8 id=virtual-step-1-80
   step 1 · checkout
@@ -556,18 +556,18 @@ m  fg=accent bold -- a filter match
 
 The keys reach the list while it has focus. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
 
-| Key                | Precondition                                 | Effect                                                                                       | Consumed |
-| ------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| Down, `j`          | focused, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
-| Up, `k`            | focused, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
-| Down, Up, `j`, `k` | focused, no row further that way             | nothing moves; the key stops here                                                            | yes      |
-| Down, `j`          | focused, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
-| Home, End          | focused, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
-| PageDown, PageUp   | focused, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
-| Enter              | focused, a row selected                      | sends `activate` for the selected row                                                        | yes      |
-| Enter              | focused, nothing selected                    | none                                                                                         | no       |
-| Tab, Shift-Tab     | focused                                      | none; focus moves to the next or the previous stop                                           | no       |
-| other keys         | focused                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
+| Key            | Precondition                                 | Effect                                                                                       | Consumed |
+| -------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
+| ↓, `j`         | focused, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
+| ↑, `k`         | focused, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
+| ↓, ↑, `j`, `k` | focused, no row further that way             | nothing moves; the key stops here                                                            | yes      |
+| ↓, `j`         | focused, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
+| Home, End      | focused, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
+| PgDn, PgUp     | focused, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
+| Enter          | focused, a row selected                      | sends `activate` for the selected row                                                        | yes      |
+| Enter          | focused, nothing selected                    | none                                                                                         | no       |
+| Tab, Shift-Tab | focused                                      | none; focus moves to the next or the previous stop                                           | no       |
+| other keys     | focused                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
 
 ## Mouse table
 

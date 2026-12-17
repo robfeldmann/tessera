@@ -355,6 +355,6 @@ The strip is no focus stop; it declares its keys, which reach it after the focus
 ## Open questions
 
 - **Active tab mark.** A `━` under the active tab on the hairline. The alternative is a chip, `solid(accent)` behind the label, which takes no second row but is a second look beside the segmented one.
-- **Wrapping keys.** `]` on the last tab goes to the first. The alternative stops at the ends, as a list's Down does.
+- **Wrapping keys.** `]` on the last tab goes to the first. The alternative stops at the ends, as a list's ↓ does.
 - **Keys on a segmented strip.** It declares none, so two strips on a screen never both claim `[` and `]`. The alternative gives it `[` and `]` when it is the only strip visible.
 - **Dropping tabs.** A narrow strip drops whole tabs from the end. The alternative is the reference's clip, which can cut a label in half.
