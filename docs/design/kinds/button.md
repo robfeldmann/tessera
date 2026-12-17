@@ -26,7 +26,7 @@ A label, an optional leading icon and the key that does the same thing; a click 
 
 TSP reference: `elements/input.md#button`.
 
-A button never takes focus. Focus moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label and which the [key legend](../widgets/key-legend.md) is built from, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. A button with no key is reached by the pointer alone (see [Keys](#keys)).
+A button never takes focus. Focus moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. A button with no key is reached by the pointer alone (see [Keys](#keys)).
 
 ## Anatomy
 
@@ -42,7 +42,7 @@ Callouts (14x1, 0-based):
 2. r0 c0, c13  Caps -- the ends, `caps.squared` from the [caps](../tokens.md#caps) tokens, in the fill colour
 3. r0 c1       Icon -- `repeat` from the [icon catalog](../tokens.md#icon-catalog), one blank cell before the label
 4. r0 c3-c9    Label -- the text, a verb in sentence case
-5. r0 c12      Key -- the declared key, two cells after the label
+5. r0 c12      Key -- the declared key, two cells after the label; the button binds it
 ```
 
 ### Shape
@@ -51,7 +51,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 
 | Look           | Drawing                                    | Why it reads without colour           |
 | -------------- | ------------------------------------------ | ------------------------------------- |
-| `primary`      | `▐Deploy  ⌘⏎▌`, a solid fill               | the label is reversed and bold        |
+| `primary`      | `▐Deploy  ⌘ ⏎▌`, a solid fill              | the label is reversed and bold        |
 | `default`      | `▐↻ Refresh  r▌`, a quiet raised fill      | the caps stand; the label is plain    |
 | `quiet`        | `More`, the bare label                     | no caps                               |
 | `danger`       | `▐Delete▌`, a tinted fill in `destructive` | as `default`: the verb carries it     |
@@ -60,47 +60,62 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
-- **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
-- **Key.** The key draws two cells after the label, in the glyphs of [kbd](kbd.md) (`⌘⏎`, `⇧⇥`, `esc`), the keys of one chord side by side with no gap and no keycap fill. A single character draws as it is typed, lower case, because an upper-case letter in a terminal reads as `shift` with it. A button shows one key; when it declares more, the first is drawn and every one is in the legend.
-- **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
 - **Busy.** The spinner takes the icon's place; with no icon, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing.
-- **Disabled.** A disabled button keeps its shape and loses its fill, so its width never changes. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
+- **Disabled.** A disabled button keeps its shape and loses its fill, so its width never changes. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
+- **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
+- **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
+- **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
 
-## Keys
+### Keys
 
-The declared key is what makes a button an action of the keyboard. A key resolves to the focused kind, then its ancestors, then a visible kind that declares it, then `Application.apply`, so a button's key works wherever focus is, without moving it. The legend in the dock lists the screen's keys that are not drawn where their action is: a key on a drawn button is shown on the button and left out of the legend, and a button that is dropped, clipped or scrolled away hands its key to the legend, so every declared key is on screen once.
+A key shown on a button is bound by the button: pressing it sends the button's `click`, wherever focus is. This is unlike an [Item's](item.md) hint, which shows a key the program binds. A key resolves to the focused kind, then its ancestors, then a visible kind that declares it, then `Application.apply`, so a button's key works without moving focus. The [key legend](../widgets/key-legend.md) reads the keys declared by the focused chain and by visible kinds; it leaves out a key a visible button already shows and takes back the key of a button that is dropped or clipped, so every declared key is on screen once.
 
 A button with no declared key draws no key, here `Logs`, and is reached by the pointer only; `tessera check` reports it as an action the keyboard cannot reach, so an app gives it a key or puts the same action under a key elsewhere. The alternatives are under [Open questions](#open-questions).
+
+The catalogue's `Deploy` declares `cmd+enter`, which a terminal delivers only under the kitty keyboard protocol; it is drawn because it is the catalogue's data.
 
 ```wireframe 80x5 id=keys-80
 Deploy acme-api 1.4.2 to production?
 
-▐Deploy  ⌘⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
 
 ↑↓ move · ⇥ next pane · q quit
 ```
 
 ```text
 Callouts (80x5, 0-based):
-1. r2 c0-c11   Deploy -- the primary action, its key `⌘⏎` on the button
-2. r2 c14-c27  Refresh -- a default button with its icon and key `r`
-3. r2 c30-c35  Logs -- no declared key: reached by the pointer alone, and reported by `tessera check`
-4. r4          Legend -- the screen's other keys; `⌘⏎` and `r` are on their buttons, so the legend leaves them out
+1. r2 c0-c12   Deploy -- the primary action, its key `⌘ ⏎` on the button
+2. r2 c15-c28  Refresh -- a default button with its icon and key `r`
+3. r2 c31-c36  Logs -- no declared key: reached by the pointer alone, and reported by `tessera check`
+4. r4          Legend -- the screen's other keys; `⌘ ⏎` and `r` are on their buttons, so the legend leaves them out
 ```
 
 ```wireframe 40x5 id=keys-40
 Deploy acme-api 1.4.2 to production?
 
-▐Deploy  ⌘⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Logs▌
 
 ↑↓ move · ⇥ next pane · q quit
 ```
 
 ```text
 Callouts (40x5, 0-based):
-1. r2 c0-c35   The buttons fit in 36 cells, so nothing moves to the legend
+1. r2 c0-c36   The buttons fit in 37 cells, so nothing moves to the legend
 ```
+
+### State model
+
+The button stores nothing; every value is the app's, given again on every update.
+
+| State      | Owner   | Type                                    | Reset or clamp rule                                                        |
+| ---------- | ------- | --------------------------------------- | -------------------------------------------------------------------------- |
+| busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                   |
+| disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                    |
+| is hovered | derived | `Bool`                                  | read at render from the graph's hover target; false while disabled or busy |
+| keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared                       |
+| on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`            |
+| variant    | Binding | `default`, `primary`, `quiet`, `danger` | app-owned                                                                  |
 
 ## States
 
@@ -111,7 +126,7 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 Every variant with a key, a pressed quiet button, a danger and a disabled one; then the compact size with no keys, a busy, a disabled one with a reason, an icon-only button and a pressed quiet button with the accent tone; then a busy primary button and a default one.
 
 ```wireframe 80x5 id=default-80
-▐Deploy  ⌘⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
 
 ▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publish▌  ▐⋯▌  ▐Filter▌
 
@@ -120,11 +135,11 @@ Every variant with a key, a pressed quiet button, a danger and a disabled one; t
 
 ```text
 Callouts (80x5, 0-based):
-1. r0 c0-c11   Primary -- `Deploy`, a solid accent fill, its key `⌘⏎` (`cmd`, `enter`) two cells after the label
-2. r0 c14-c27  Default -- `Refresh` on the raised fill, with its icon and its key `r`
-3. r0 c30-c37  Pressed -- `Follow`, a quiet button that is `on`: a pressed button takes the accent tint and its caps, whatever its variant
-4. r0 c40-c47  Danger -- `Delete`, tinted in `destructive`; its `help` is a tooltip and draws nothing here
-5. r0 c50-c57  Disabled -- `Cancel`, no fill, every cell dim
+1. r0 c0-c12   Primary -- `Deploy`, a solid accent fill, its key `⌘ ⏎` (`cmd`, `enter`) two cells after the label
+2. r0 c15-c28  Default -- `Refresh` on the raised fill, with its icon and its key `r`
+3. r0 c31-c38  Pressed -- `Follow`, a quiet button that is `on`: a pressed button takes the accent tint and its caps, whatever its variant
+4. r0 c41-c48  Danger -- `Delete`, tinted in `destructive`; its `help` is a tooltip and draws nothing here
+5. r0 c51-c58  Disabled -- `Cancel`, no fill, every cell dim
 6. r2 c0-c8    No key -- `Approve`: the caps close on the label; reached by the pointer alone
 7. r2 c22-c31  Busy -- `Saving` has no icon and no key, so the spinner leads the label and the button grows by two cells
 8. r2 c34-c42  Disabled with a reason -- `Publish`; `Log in to publish` is its tooltip
@@ -136,13 +151,13 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-▐Deploy  ⌘⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
 
 ▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publish▌  ▐⋯▌  ▐Filter▌
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ── style ──
-ABBBBBBCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..LLLLLLLL
+ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..LLLLLLLL
 
 DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..LLLLLLLLL..DED..HIIIIIIH
 
@@ -151,7 +166,7 @@ ACCBBBBBBBBBA..DEFFFFFFD
 .  default
 A  fg=accent -- the caps of a primary button
 B  fg=contrast bg=accent bold -- a primary label, `solid(accent)`
-C  fg=contrast bg=accent -- a primary button's key, spinner and the gap before them, not bold
+C  fg=contrast bg=accent -- a primary button's key, spinner and the gaps around them, not bold
 D  fg=surface -- the caps of a default button, in its fill colour
 E  fg=accent bg=surface -- an icon or spinner on the raised fill
 F  fg=primary bg=surface -- a default label
@@ -164,7 +179,7 @@ L  fg=disabled -- a disabled button, every cell
 ```
 
 ```wireframe 40x5 id=default-40
-▐Deploy  ⌘⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
 
 ▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publi
 
@@ -173,7 +188,7 @@ L  fg=disabled -- a disabled button, every cell
 
 ```text
 Callouts (40x5, 0-based):
-1. r0 c0-c37   The first three buttons take 38 cells; `Delete` would start at c40, so the row clips it and `Cancel` whole
+1. r0 c0-c38   The first three buttons take 39 cells; `Delete` would start at c41, so the row clips it and `Cancel` whole
 2. r2 c34-c39  Clipped -- the catalogue's row does not wrap and a button does not narrow, so the row's edge cuts `Publish`; `⋯` and `Filter` fall past it
 3. r4          The third row fits
 ```
@@ -244,6 +259,27 @@ Callouts (40x1, 0-based):
 1. r0 c0-c5    The same at 40 columns
 ```
 
+## Key table
+
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd+Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them.
+
+| Key       | Precondition              | Effect                        | Consumed |
+| --------- | ------------------------- | ----------------------------- | -------- |
+| `r`       | not disabled and not busy | sends `click` for `Refresh`   | yes      |
+| Cmd+Enter | not disabled and not busy | sends `click` for `Deploy`    | yes      |
+| `r`       | disabled or busy          | none; the key does nothing    | yes      |
+| Tab       | always                    | none; a button takes no focus | no       |
+
+## Mouse table
+
+| Event | Region | Precondition              | Effect                                                                                                                   | Consumed |
+| ----- | ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------- |
+| click | Button | not disabled and not busy | sends `click`, the same as the key                                                                                       | yes      |
+| click | Button | disabled or busy          | none                                                                                                                     | yes      |
+| move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
+
+A click never moves focus: the keys stay where they were.
+
 ## Colour
 
 The look is set by the variant, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its variant or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
@@ -258,18 +294,18 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 | disabled  | `disabled`           | `disabled`                        | `disabled`             | `disabled`               | dim, no fill                                      |
 | hovered   | unchanged            | underlined                        | unchanged              | unchanged                | underlined                                        |
 
-- `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) it falls back to its caps around a plain label, as the [key legend's keycaps](../tokens.md#composite-styles) do.
 - `danger` without colour draws as `default` rather than as `faint`'s reverse video, which would read as pressed; the verb on the button is the warning.
+- `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) it falls back to its caps around a plain label, as the [key legend's keycaps](../tokens.md#composite-styles) do.
 - `quiet` is `primary`, not the reference's quieter text, so that without colour a quiet button stays apart from a disabled one.
 - A busy button keeps its variant's look.
 
 ## Degradation
 
 - **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` caps around a plain label, `quiet` a plain label, and disabled dim. Primary against default is reverse against caps; enabled against disabled is plain or reversed against dim.
-- **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take kbd's ASCII words, joined by `+` within a chord (`cmd+enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one. The widths change, so the default state at 40 columns clips sooner:
+- **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take Kbd's ASCII words, one cell apart within a chord (`cmd enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one. The widths change, so the default state at 40 columns clips sooner:
 
 ```wireframe 40x5 id=default-ascii-40
-[Deploy  cmd+enter]  [Refresh  r]  [Foll
+[Deploy  cmd enter]  [Refresh  r]  [Foll
 
 [Approve]  [Retry]  [| Saving]  [Publish
 
@@ -278,59 +314,26 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 
 ```text
 Callouts (40x5, 0-based):
-1. r0 c0-c18   Primary -- `[` and `]` in `accent`, the label reversed or filled; the key in kbd's ASCII words
+1. r0 c0-c18   Primary -- `[` and `]` in `accent`, the label reversed or filled; the key in Kbd's ASCII words, two cells after the label
 2. r0 c36-c39  Clipped -- `Follow` is cut at the edge
 3. r2 c11-c17  No icon -- `repeat` has no ASCII form, so `Retry` draws its label alone
 4. r2 c20-c29  Busy -- the `line` spinner `|`
 ```
 
-## State model
-
-Schema: [README](../../design.md#state-model-table). The button stores nothing; every value is the app's, given again on every update.
-
-| State      | Owner   | Type                                    | Reset or clamp rule                                                        |
-| ---------- | ------- | --------------------------------------- | -------------------------------------------------------------------------- |
-| busy       | Binding | `Bool`                                  | app-owned; while true the key and the click send nothing                   |
-| disabled   | Binding | `Bool` or reason string                 | app-owned; while set the key and the click send nothing                    |
-| is hovered | derived | `Bool`                                  | read at render from the graph's hover target; false while disabled or busy |
-| keys       | Binding | declared key chords                     | app-owned; the first is drawn, every one is declared to the legend         |
-| on         | Binding | `Bool`                                  | app-owned; the button never flips it, the app does in `receive`            |
-| variant    | Binding | `default`, `primary`, `quiet`, `danger` | app-owned                                                                  |
-
-## Key table
-
-Schema: [README](../../design.md#key-table). The button's key is the one it declares, `r` in the `Refresh` sample; it works with focus anywhere, because a key resolves to a visible kind that declares it after the focused kind and its ancestors.
-
-| Key | Precondition              | Effect                                                      | Consumed |
-| --- | ------------------------- | ----------------------------------------------------------- | -------- |
-| `r` | not disabled and not busy | sends the described event `click` to the button's `receive` | yes      |
-| `r` | disabled or busy          | sends nothing                                               | yes      |
-
-## Mouse table
-
-Schema: [README](../../design.md#mouse-table).
-
-| Event | Region | Precondition              | Effect                                                                                                                   | Consumed |
-| ----- | ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------- |
-| click | Button | not disabled and not busy | sends the described event `click`, the same as the key                                                                   | yes      |
-| click | Button | disabled or busy          | sends nothing                                                                                                            | yes      |
-| move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
-
-A click never moves focus: the keys stay where they were.
-
 ## Open questions
 
-- **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
-- **Keys in the legend.** Proposed: a key drawn on a visible button is left out of the legend. The alternative is a legend that lists every declared key, which repeats what the buttons show but stays in one place. (owner to weigh)
+- **A disabled button's key.** Proposed: still declared and consumed, so the key does nothing rather than reaching another kind; the legend would draw it dim. The alternative undeclares it, so the key falls through to `Application.apply`. (owner to weigh)
+- **Beyond the reference.** The reference's keys are display only and the program binds them; here the button binds the key it shows and sends `click`, because in a terminal a button without focus is reachable by keyboard only through its key.
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
+- **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
+- **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
+- **Keys in the legend.** Whether the legend leaves out a key a visible button shows is the [key legend's](../widgets/key-legend.md#open-questions) open question; this page follows its proposal.
 - **Size.** `sm` and `md` draw alike. The alternative pads `md` with one cell inside each cap (`▐ Deploy ▌`), which would widen every button the status page draws. (owner to weigh)
 - **Too narrow.** Proposed: a button never narrows and a row clips it. The alternative truncates the label with `…` inside the caps, as a [badge](badge.md) does; a cut verb (`Pub…`) is a weaker action than a clipped row that a screen fixes with `Buttons`. (owner to weigh)
-- **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
-- **A disabled button's key.** Proposed: still declared and consumed, so the key does nothing rather than reaching another kind; the legend would draw it dim. The alternative undeclares it, so the key falls through to `Application.apply`. (owner to weigh)
 
 ### If a button took focus
 
-The owner doubts that buttons without focus will feel right. If buttons took focus, the page would draw this: `⇥` moves focus through fields, lists and buttons in order; the focused button is `solid(focus)`, a chip in the default foreground with a bold, underlined label, and `⏎` or `space` presses it; buttons draw no key, because `⏎` presses whichever is focused, and the legend shows `⏎ press`. A primary button would lose its fill to the focused one, so primary and focused would differ only in colour, and the screen's main action would need `⇥` presses to reach. Here `Logs` has focus:
+If buttons took focus, the page would draw this: `⇥` moves focus through fields, lists and buttons in order; the focused button is `solid(focus)`, a chip in the default foreground with a bold, underlined label, and `⏎` or `space` presses it; buttons draw no key, because `⏎` presses whichever is focused, and the legend shows `⏎ press`. A primary button would lose its fill to the focused one, so primary and focused would differ only in colour, and the screen's main action would need `⇥` presses to reach. Here `Logs` has focus:
 
 ```wireframe 40x3 id=focus-alternative-40
 ▐Deploy▌  ▐↻ Refresh▌  ▐Logs▌

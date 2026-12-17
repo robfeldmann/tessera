@@ -22,7 +22,9 @@ TSP reference: `elements/input.md#buttons`.
 
 The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its variant and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
 
-## Shape
+## Anatomy
+
+### Shape
 
 | Variant            | Drawing             | Children                                                                                                |
 | ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -32,10 +34,10 @@ The group never takes focus, and neither do its buttons. Each child keeps its ow
 
 - Children lose their own caps and keep their colours: inside the group's `surface` fill a `default` child draws as it would alone, a `danger` child keeps its tint, a pressed child takes the accent tint over its own cells, a disabled one is dim, and a busy one shows the spinner. Two `primary` children, as in a primary split button, read as one solid pill, the divider in `contrast`.
 - The divider is `divider.dotted` from the [divider glyphs](../tokens.md#divider-glyphs): a hairline inside a chip, lighter than the light line that frames panes, so stacked groups never read as one box.
-- A child's key draws after its label inside the group, as on a lone button.
+- A child's key draws after its label inside the group, as on a lone button, and is bound by that child, as a [button's key](button.md#keys) is: pressing it sends the child's `click`. The catalogue's groups declare no keys.
 - An icon-only child whose icon has no glyph draws its `title` (`help`) instead: the `search` icon has no Unicode glyph, so the toolbar's first button draws `Find`.
 
-## Fitting
+### Fitting
 
 The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. A dropped child's key stays declared and moves to the key legend, so an action that loses its button keeps its key; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
 
@@ -143,6 +145,14 @@ Callouts (40x4, 0-based):
 1. r1 c0-c35   The widest group takes 36 cells, so nothing drops
 ```
 
+## Key table
+
+The group declares no keys and consumes none; each child binds its own ([Button](button.md#key-table)).
+
+## Mouse table
+
+The group handles no event of its own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click`; the caps, dividers and the well's padding belong to the nearest child.
+
 ## Colour
 
 The group's fill is a `default` button's: caps in `surface`, labels `primary` on `surface`, icons `accent`. The dividers are `border` on the fill. A primary split button is `solid(accent)` throughout, with its icon, divider and menu part in `contrast`, not bold. Each child's own look, pressed, danger, disabled or busy, is [Button's](button.md#colour) over its own cells; a toolbar's danger child colours its icon `destructive` on the well.
@@ -150,20 +160,27 @@ The group's fill is a `default` button's: caps in `surface`, labels `primary` on
 ## Degradation
 
 - **`NO_COLOR`.** The group draws as a lone `default` button does: caps and dividers around plain labels. A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. A danger child is plain, its verb or its tooltip carrying it.
-- **ASCII.** The caps become `[` and `]`, the divider `|`, icons their ASCII forms or none, and the spinner `|`: `[< Undo | > Redo]`, `[^ Deploy | v]`, `[ [/]  o  ... ]`.
+- **ASCII.** The caps become `[` and `]`, the divider the `ascii` vertical `|`, icons their ASCII forms or none, and the spinner the `line` set's `|`. `search` has an ASCII form, `[/]`, so the toolbar draws it instead of `Find`. The preview, at 40 columns:
 
-## Key table
+```wireframe 40x4 id=preview-ascii-40
+[< Undo | > Redo]
+[Keep | Discard | Commit | | Saving]
+[^ Deploy | v]
+[ [/]  o  ... ]
+```
 
-Schema: [README](../../design.md#key-table). None. The group declares no keys; each child declares its own ([Button](button.md#key-table)).
-
-## Mouse table
-
-Schema: [README](../../design.md#mouse-table). None of the group's own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click`; the caps, dividers and the well's padding belong to the nearest child.
+```text
+Callouts (40x4, 0-based):
+1. r0 c0-c16   Joined -- one pair of brackets, the children divided by `|` with a blank cell each side
+2. r1 c25-c27  Divider, then spinner -- the divider at c25 and the busy child's `line` frame at c27; the spinner turns, the divider does not
+3. r2 c0-c13   Split -- `^` for `rocket`, `v` for `chev`; reversed and bold without colour
+4. r3 c0-c14   Toolbar -- `[/]` for `search`, `o` for the pressed `eye`, `...` for `more`; bare children padded one cell each side inside the brackets
+```
 
 ## Open questions
 
 - **Folding instead of dropping.** Proposed: dropped children are gone until the width returns, their keys in the legend. The alternative folds them into a `⋯` child at the end that opens a [menu](menu.md) of the dropped actions, which keeps them under the pointer at the cost of one more child and a layer. (owner to weigh)
 - **Labels before buttons.** A labelled child with an icon could drop its label and keep its icon (`▐↶ ┊ ↷▌`) before any child drops, which keeps every action at a smaller width. The cost is a second fitting step the priority row does not have. (owner to weigh)
-- **Groups that drop together.** A stepper (`← Today →`) is meaningless in part. The alternative gives its children one priority, so they drop as one, as the key legend drops equal priorities; the priority row today drops equals one at a time. (owner to weigh)
+- **Groups that drop together.** A stepper (`← Today →`) is meaningless in part. The alternative gives its children one priority, so they drop as one, as the key legend drops equal priorities; the priority row drops equals one at a time. (owner to weigh)
 - **The divider.** Proposed: `divider.dotted` (`┊`). The alternative is the light line (`│`), closer to the reference's hairline, which reads as a pane edge when groups stack and draws a broken box where their dividers fall a cell or two apart. (owner to weigh)
 - **The toolbar's glyphless icon.** `Find` for `search` makes the toolbar uneven. The alternative gives `search` a Unicode glyph in the icon catalog. (owner to weigh)
