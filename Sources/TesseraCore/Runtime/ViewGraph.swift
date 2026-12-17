@@ -63,8 +63,8 @@ public final class ViewGraph {
   /// Whether an update changed whether a view is focusable since the focus order was
   /// collected.
   private var focusOrderIsStale = false
-  /// The focus changes not yet taken by ``takeFocusChanges()``, oldest first.
-  private var pendingFocusChanges: [FocusChange] = []
+  /// The focus changes made since ``beginStep()``, oldest first.
+  private var stepFocusChanges: [FocusChange] = []
   /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
   package private(set) var lastDispatch: DispatchRecord?
   /// Focus changes made outside a pass, which the next update counts in its statistics.
@@ -1293,8 +1293,8 @@ extension ViewGraph {
   /// through.
   ///
   /// A view is in the order when it is a described view that says it is focusable and it
-  /// is visible: its last layout placed it, and its frame, cut to the clip of every view
-  /// that holds it, keeps room. A view the layout did not place, such as a hidden kind or a
+  /// is visible: its last layout placed it and its clip keeps room, so the graph draws it.
+  /// A view the layout did not place, such as a hidden kind or a
   /// candidate a `ViewThatFits` did not choose, is left out, as is one inside a zero-height
   /// or zero-width frame and one clipped out of sight, such as a row a scroll view has
   /// scrolled away. Views that share an identity, as duplicate `ForEach` ids give, appear
@@ -1305,8 +1305,20 @@ extension ViewGraph {
     return focusableNodes.map(\.identity)
   }
 
-  /// Whether the last layout placed `node` and its frame, cut to the clip of every node
-  /// that holds it, keeps room.
+  /// The focus changes made since the current step began, oldest first.
+  ///
+  /// A host's step calls ``beginStep()`` before it delivers its event, so the list holds
+  /// the changes the step's event made and those its update and layout made, including
+  /// focus clearing because the update removed, hid, or clipped the focused view. The
+  /// graph lays out first when layout is pending. Reading does not consume the list, so
+  /// every reader of a step sees the same changes.
+  package var focusChangesThisStep: [FocusChange] {
+    layoutIfNeeded()
+    return stepFocusChanges
+  }
+
+  /// Whether the last layout placed `node` and its clip keeps room: whether the graph
+  /// draws it.
   private static func isVisible(_ node: RuntimeNode) -> Bool {
     !node.isHidden && node.clip.size.columns > 0 && node.clip.size.rows > 0
   }
@@ -1374,17 +1386,9 @@ extension ViewGraph {
     advanceFocus(direction, cause: .programmatic)
   }
 
-  /// Returns the focus changes made since the last call, oldest first, and forgets them.
-  ///
-  /// The graph lays out first when layout is pending, so the list holds focus clearing
-  /// because the latest update removed, hid, or clipped the focused view: read after a
-  /// step, it holds the changes the step's event made and those its update made.
-  package func takeFocusChanges() -> [FocusChange] {
-    layoutIfNeeded()
-    defer {
-      pendingFocusChanges.removeAll()
-    }
-    return pendingFocusChanges
+  /// Starts a step: forgets the focus changes the previous step made.
+  package func beginStep() {
+    stepFocusChanges.removeAll(keepingCapacity: true)
   }
 
   /// The keys the visible views declare, in document order, each with where routing
@@ -1507,17 +1511,20 @@ extension ViewGraph {
   /// Calls `body` with each visible node below and including `node`, in document order,
   /// whose view is described, until `body` answers `false`; answers whether it never did.
   ///
-  /// A node's clip lies within every clip above it, so the walk does not descend below a
-  /// node that is not visible.
+  /// The walk decides visibility the way rendering decides what to draw, by each node's
+  /// own clip: a list or a per-subview wrapper places its children with the clip it was
+  /// given, so a child can be drawn below a node with an empty clip. The walk skips only
+  /// a hidden subtree, whose every node the layout marked hidden.
   @discardableResult
   private func forEachVisibleDescribedNode(
     _ node: RuntimeNode,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
-    guard Self.isVisible(node) else {
+    guard !node.isHidden else {
       return true
     }
-    if let view = node.view as? any DescribedView, !body(node, view) {
+    if Self.isVisible(node), let view = node.view as? any DescribedView, !body(node, view)
+    {
       return false
     }
     for child in node.children where !forEachVisibleDescribedNode(child, body) {
@@ -1579,7 +1586,7 @@ extension ViewGraph {
     }
     Self.markNeedsFocusUpdate(focusNode)
     Self.markNeedsFocusUpdate(node)
-    pendingFocusChanges.append(
+    stepFocusChanges.append(
       FocusChange(from: focusIdentity, to: node?.identity, cause: cause))
     focusIdentity = node?.identity
     focusNode = node

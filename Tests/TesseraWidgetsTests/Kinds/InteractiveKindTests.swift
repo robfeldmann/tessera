@@ -153,7 +153,7 @@ struct InteractiveKindTests {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
     let second = graph.focusedIdentity
-    _ = graph.takeFocusChanges()
+    graph.beginStep()
 
     if change == "disabled" {
       app.isSecondDisabled = true
@@ -161,7 +161,7 @@ struct InteractiveKindTests {
       app.isSecondHidden = true
     }
     graph.update()
-    let changes = graph.takeFocusChanges()
+    let changes = graph.focusChangesThisStep
     let disposition = Step.run(
       app, graph: graph, event: key("+"), isolation: MainActor.shared)
 

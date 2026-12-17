@@ -73,6 +73,7 @@ package enum Step {
     routes: Bool,
     isolation: isolated any Actor
   ) -> EventDisposition {
+    graph.beginStep()
     var isResize = false
     if case .resize(let size) = event {
       isResize = true
@@ -112,6 +113,7 @@ package enum Step {
     isolation: isolated any Actor
   ) throws(EventDeliveryError) -> EventDisposition {
     let disposition = try graph.deliver(event, to: identity)
+    graph.beginStep()
     graph.update()
     return disposition
   }
