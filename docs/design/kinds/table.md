@@ -32,23 +32,26 @@ TSP reference: `elements/data.md#table`.
 
 From the top: the header row, a `─` rule in `border`, one row per item, and, while rows are picked, a second rule and the selection bar. Rows are one line high and cells never wrap. Columns sit two cells apart: the column gap is 2 cells, and it is not configurable.
 
-- **Gutter.** A table that is `selectable`, has a `selected` row, or picks rows in the `bar` variant keeps two cells on the left: `▌` and a blank on the selected or picked row, blank elsewhere. In the `check` variant the gutter holds the box instead: `☑`, `☐`, or on the header row `⊟` for some.
-- **Header.** Each head in `secondary`, aligned like its column. The sorted column's head is bold in `accent` and followed by `↑` (ascending) or `↓` (descending). A sortable head always keeps the two cells its arrow needs, so sorting never shifts a column.
-- **Rows.** Each cell aligned at the start, the centre or the end of its column. A selected or picked row draws a `faint(accent)` fill behind its cells. A disabled row draws every cell in `disabled` and sends nothing.
-- **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and `Clear` with an `esc` keycap at the right end. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
+- **Cursor.** The row the keys act on. On a `selectable` table it is the `selected` row, which the program owns; on a `multi` table that is not `selectable` it is a cursor the table keeps itself, starting on the first enabled row, and moving it sends nothing. A table that is both uses the `selected` row as the cursor, as the reference combines them.
 - **Empty.** With no rows, the empty text in `secondary` stands centred under the rule.
+- **Gutter.** A table that is `selectable` or has a `selected` row keeps two cells on the left: the `selection.bar` `▌` and a blank on the cursor row, blank elsewhere. A `multi` table keeps three: the bar, then the `selection.member` mark `●` on each picked row, then a blank. A picked row that is not the cursor carries `●` and no bar.
+- **Header.** Each head in `secondary`, aligned like its column. The sorted column's head is bold in `accent` with `↑` (ascending) or `↓` (descending): after the label in a start- or centre-aligned column, before it in an end-aligned one. A sortable head always keeps the two cells its arrow needs, so sorting never shifts a column or its label.
+- **Rows.** Each cell aligned at the start, the centre or the end of its column. The cursor row and every picked row draw the selection fill behind their cells, starting after the bar: `selection.fill` while the table is focused, `selection.inactive` otherwise. A disabled row draws every cell in `disabled` and sends nothing.
+- **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and `Clear` with an `esc` keycap at the right end. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
 
-## Sizing
+The `check` and `bar` variants draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
+
+### Sizing
 
 Columns are sized by one rule, and one answer holds for every row. A column's natural width is the widest of its head and its cells. A text cell is its text; a badge is its label and two caps; a button is its label, icon, key and caps; a meter or sparkline is 8 cells, and a meter past a threshold adds a blank and its level mark.
 
 1. **Hide.** While the natural widths, the gaps and the gutter are wider than the table, the column with the lowest `priority` hides whole (a column without one is `0`; of equal priorities the rightmost hides first), until the rest fit or one column is left. In this test a `grow` column counts as at most 24 cells.
-2. **Grow.** Width left over goes to the `grow` columns in proportion to their `grow` values. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
+2. **Grow.** Width left over goes to the `grow` columns in proportion to their `grow` values, each share rounded down; the last `grow` column takes what rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
 3. **Shrink.** When the columns that stay are still too wide, the `grow` columns give up width first, each down to 24 cells, then every column shrinks in proportion. A cell cut short truncates per its column's `truncation`: at the end, the start or the middle, marked with `…`.
 
 `TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit.
 
-## Cells
+### Cells
 
 | Cell               | Draws                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -61,44 +64,9 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 
 A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`; cells draw none of them.
 
-## Key table
-
-The table takes focus when it is `selectable` or `multi`. Focus shows in the selection: while the table is focused the selection bar is `accent` and the fill `faint(accent)` (`selection.fill`); otherwise the bar is `secondary` and the fill `fill16` (`selection.inactive`). In a `multi` table the cursor row's text draws bold in `focus` while the table is focused; the cursor row is view state the table keeps, not a prop. The wireframes below draw a focused table.
-
-| Input                 | Single (`selectable`)             | Several (`multi`)                       |
-| --------------------- | --------------------------------- | --------------------------------------- |
-| `↑` `↓`               | select the row above or below     | move the cursor                         |
-| `⏎`                   | activate the selected row         | activate the cursor row                 |
-| `space`               | --                                | pick or unpick the cursor row           |
-| `⌘A`                  | --                                | pick every enabled row                  |
-| `esc`                 | --                                | clear the picks                         |
-| click a row           | select it                         | pick or unpick it                       |
-| shift-click a row     | --                                | pick the range from the last picked row |
-| double-click a row    | activate it                       | activate it                             |
-| click the header box  | --                                | pick all, or none when all are picked   |
-| click a sortable head | sort by it                        | sort by it                              |
-| click a button cell   | the button's action, for that row | the same                                |
-| right-click a row     | open its menu                     | the same                                |
-
-Disabled rows are skipped by the arrows and take no clicks. Sorting by the column already sorted flips its direction; another column starts ascending. Hovering a row draws the `hover` fill behind it; where fills do not draw, the row's first text is underlined instead.
-
-## Events
-
-| Event      | When                       | Value                                                       |
-| ---------- | -------------------------- | ----------------------------------------------------------- |
-| `action`   | a bar button is pressed    | the button's `act` and the picks                            |
-| `action`   | a button cell is pressed   | the button's `act` and the row                              |
-| `action`   | a menu item is chosen      | the item and the row                                        |
-| `action`   | a sortable head is clicked | `sort` with the column and the new direction                |
-| `activate` | a row is activated         | the row                                                     |
-| `change`   | the picks change           | the picks, in the order they were picked; `{}` from `Clear` |
-| `select`   | a row is selected          | the row                                                     |
-
-Every row menu ends with `Copy row`, which the table handles itself.
-
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). Buttons, badges and keycaps draw as their own pages draw them.
+The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). Buttons, badges and keycaps draw as their own pages draw them. A table that takes focus is drawn focused, except the two previews, which draw the unfocused selection.
 
 ### pods
 
@@ -257,32 +225,33 @@ A selectable table with `billing` selected. A selectable or selected table keeps
 ..aaaaaaa.....................aaaaa......aaaaaaa.....aaa..aaaaaaa
 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 ..c.ddddddddddd...............ceeeec.....ddddd....ddd.dd..fffff
-f.ghiiiiiiihhhhhhhhhhhhhhhhhhhgjjjjjjjghhiiiiihhhhhiiiiihhggggghhhhhkllllllllllk
-..a.f.dddddd..................mjjjjjjjm..ddddd....ddd.dd..aaaaa........nkkkkkkkn
-..o.oooooo....................oooooo.....ooooo.........o..ooooo
+fghgiiiiiiiggggggggggggggggggghjjjjjjjhggiiiiigggggiiiiigghhhhhgggggkllllllllllk
+..a.f.dddddd..................mjjjjjjjm..ddddd....ddd.dd..aaaaa........nooooooon
+..p.pppppp....................pppppp.....ppppp.........p..ppppp
 ── legend ──
-a  fg=secondary -- header labels, muted text, the empty text, the hint
-b  fg=border -- the rules and meter tracks
+a  fg=secondary -- header labels, muted text
+b  fg=border -- the rules
 c  fg=success
 d  fg=primary -- cell text
 e  fg=contrast bg=success bold
-f  fg=accent -- sort arrow, selection bar, checked box, untoned spark and icon
-g  fg=pending bg=faint(accent)
-h  bg=faint(accent) -- the selected or picked row's fill
-i  fg=primary bg=faint(accent)
+f  fg=accent -- `selection.bar` while focused, untoned sparkline and icon
+g  bg=selection.fill -- the cursor row: the fill starts after the bar; each cell keeps its own role
+h  fg=pending bg=selection.fill
+i  fg=primary bg=selection.fill
 j  fg=contrast bg=pending bold
-k  fg=accent bg=faint(accent)
+k  fg=accent bg=selection.fill
 l  fg=contrast bg=accent bold
 m  fg=pending
 n  fg=faint(accent)
-o  fg=disabled -- a disabled row
+o  fg=accent bg=faint(accent)
+p  fg=disabled -- a disabled row
 ```
 
 ```text
 Callouts (80x6, 0-based):
 1. r0 c0-c1         Gutter -- the header row keeps the gutter blank
-2. r3 c0            Selection bar -- `▌` in `accent` beside the selected row
-3. r3 c2-c79        Selection fill -- `faint(accent)` behind the row; each cell keeps its own colours
+2. r3 c0            Cursor -- `selection.bar` (`▌`) beside the selected row, the table focused
+3. r3 c1-c79        Selection fill -- `selection.fill` from the cell after the bar; each cell keeps its own role
 4. r4 c2-c11        Dot and icon -- a `muted` dot, then `box` (`☐`) in `accent`
 5. r0 c53-c55       End-aligned head -- the head lines up with the figures under it
 6. r0 c68-c79       Unlabelled column -- the action column has no head
@@ -302,6 +271,22 @@ Callouts (80x6, 0-based):
 Callouts (40x6, 0-based):
 1. r0               Narrow -- `Latency` (1), `Version` (2) and `State` (6) hide; the name, `p95` (7) and the action (8) stay
 2. r3               The selected row keeps its bar and fill at every width
+```
+
+```wireframe 40x6 id=pick-ascii-40 waits=button
+  Service              p95
+----------------------------------------
+  * api-gateway     182 ms
+> * billing          96 ms  [Promote  p]
+  * legacy          340 ms     [Promote]
+  * worker               -
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r3 c0            ASCII cursor -- `>`; without colour the fill is reverse video, the bar cell excepted
+2. r4 c2-c9         ASCII dot -- `*`; `box` has no ASCII form, so the icon and its blank drop
+3. r3 c28-c39       ASCII button -- brackets in place of the caps; the button keeps its key
 ```
 
 ### empty
@@ -333,81 +318,81 @@ Callouts (40x3, 0-based):
 
 ### bulk
 
-Several rows to pick, in the default `check` variant: a leading box column, two rows picked, the table sorted by name descending, and the selection bar under the last row.
+Several rows to pick, in the default `check` variant: two rows picked, the cursor on the first, the table sorted by name descending, and the selection bar under the last row. The status cells are text with a dot.
 
 ```wireframe 80x8 id=bulk-80 waits=button
-⊟ Service ↓                                                Status        Updated
+   Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
-☑ billing                                                  ▐live▌         4m 12s
-☑ web                                                      ▐degraded▌        18m
-☐ api                                                      ▐live▌          1h 2m
-☐ worker                                                   ▐down▌             3d
+▌● billing                                                 ● live         4m 12s
+ ● web                                                     ● degraded        18m
+   api                                                     ● live          1h 2m
+   worker                                                  ● down             3d
 ────────────────────────────────────────────────────────────────────────────────
 2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold    Clear  esc
 ```
 
 ```text
 ── chars ──
-⊟ Service ↓                                                Status        Updated
+   Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
-☑ billing                                                  ▐live▌         4m 12s
-☑ web                                                      ▐degraded▌        18m
-☐ api                                                      ▐live▌          1h 2m
-☐ worker                                                   ▐down▌             3d
+▌● billing                                                 ● live         4m 12s
+ ● web                                                     ● degraded        18m
+   api                                                     ● live          1h 2m
+   worker                                                  ● down             3d
 ────────────────────────────────────────────────────────────────────────────────
 2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold    Clear  esc
 ── style ──
-a.bbbbbbb.a................................................cccccc........ccccccc
+...aaaaaaa.b...............................................cccccc........ccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-efgggggggffffffffffffffffffffffffffffffffffffffffffffffffffhiiiihfffffffffgggggg
-efgggffffffffffffffffffffffffffffffffffffffffffffffffffffffjkkkkkkkkjffffffffggg
-c.lll......................................................miiiim..........ll.ll
-n.nnnnnn...................................................nnnnnn.............nn
+befgggggggfffffffffffffffffffffffffffffffffffffffffffffffffhfggggfffffffffgggggg
+.efgggfffffffffffffffffffffffffffffffffffffffffffffffffffffifggggggggffffffffggg
+...jjj.....................................................k.jjjj..........jj.jj
+...llllll..................................................l.llll.............ll
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-o.oooooooo.c.ppppppp.cccccc.pppp.ccc..qeeeeeeeeeq..rssssssr..nnnn....lllll.pppp
+m.mmmmmmmm.c.nnnnnnn.cccccc.nnnn.ccc..opppppppppo..qrrrrrrq..llll....jjjjj.nnnn
 ── legend ──
-a  fg=accent -- sort arrow, selection bar, checked box, untoned spark and icon
-b  fg=accent bold -- the sorted column's header label
-c  fg=secondary -- header labels, muted text, the empty text, the hint
-d  fg=border -- the rules and meter tracks
-e  fg=accent bg=faint(accent)
-f  bg=faint(accent) -- the selected or picked row's fill
-g  fg=primary bg=faint(accent)
-h  fg=success bg=faint(accent)
-i  fg=contrast bg=success bold
-j  fg=warning bg=faint(accent)
-k  fg=contrast bg=warning bold
-l  fg=primary -- cell text
-m  fg=success
-n  fg=disabled -- a disabled row
-o  fg=primary bold -- strong text, the selection count
-p  fg=primary bg=surface -- a keycap
-q  fg=faint(accent)
-r  fg=faint(destructive)
-s  fg=destructive bg=faint(destructive)
+a  fg=accent bold -- the sorted column's header label
+b  fg=accent -- `selection.bar` while focused, the sort arrow
+c  fg=secondary -- header labels, the hint
+d  fg=border -- the rules
+e  fg=accent bg=selection.fill -- `selection.member` on a picked row
+f  bg=selection.fill -- the cursor and picked rows: the fill starts after the bar; each cell keeps its own role
+g  fg=primary bg=selection.fill
+h  fg=success bg=selection.fill
+i  fg=warning bg=selection.fill
+j  fg=primary -- cell text
+k  fg=success
+l  fg=disabled -- a disabled row
+m  fg=primary bold -- the selection count
+n  fg=primary bg=surface -- a keycap
+o  fg=faint(accent)
+p  fg=accent bg=faint(accent)
+q  fg=faint(destructive)
+r  fg=destructive bg=faint(destructive)
 ```
 
 ```text
 Callouts (80x8, 0-based):
-1. r0 c0            Header box -- `⊟` in `accent` while some enabled rows are picked, `☑` when all are, `☐` when none; a click picks all or none
-2. r0 c2-c10        Sorted header -- `↓` for descending
-3. r2-r3            Picked rows -- `☑` in `accent` and the `faint(accent)` fill
-4. r4 c0            Unpicked box -- `☐` in `secondary`
-5. r5               Disabled row -- `☐` and every cell in `disabled`; it cannot be picked
-6. r6 c0-c79        Bar rule -- `─` in `border` between the rows and the selection bar
-7. r7 c0-c9         Count -- the number picked, bold
-8. r7 c11-c35       Hint -- after a `·`, in `secondary`; its `key` spans are keycaps
-9. r7 c38-c64       Bar buttons -- a click sends the button's action with the picks; `Hold` is quiet and disabled
-10. r7 c69-c78       Clear -- at the right end with its `esc` keycap; it clears the picks
+1. r0 c0-c2         Gutter -- three cells in a `multi` table: the bar, the member mark and a blank
+2. r0 c3-c11        Sorted header -- `↓` after the label for descending
+3. r2 c0-c1         Cursor and pick -- `selection.bar` (`▌`), then `selection.member` (`●`) on the fill
+4. r3 c1            Picked row -- `●` and the fill, no bar
+5. r4 c59-c64       Status cell -- text with a `success` dot, not a badge
+6. r5               Disabled row -- every cell in `disabled`; it cannot be picked
+7. r6 c0-c79        Bar rule -- `─` in `border` between the rows and the selection bar
+8. r7 c0-c9         Count -- the number picked, bold
+9. r7 c11-c35       Hint -- the program's text after a `·`, in `secondary`; its `key` spans are keycaps
+10. r7 c38-c64      Bar buttons -- a click sends the button's action with the picks; `Hold` is quiet and disabled
+11. r7 c69-c78      Clear -- a click unpicks every row; its `esc` keycap is a hint for the program's key
 ```
 
 ```wireframe 40x9 id=bulk-40 waits=button
-⊟ Service ↓        Status        Updated
+   Service ↓       Status        Updated
 ────────────────────────────────────────
-☑ billing          ▐live▌         4m 12s
-☑ web              ▐degraded▌        18m
-☐ api              ▐live▌          1h 2m
-☐ worker           ▐down▌             3d
+▌● billing         ● live         4m 12s
+ ● web             ● degraded        18m
+   api             ● live          1h 2m
+   worker          ● down             3d
 ────────────────────────────────────────
 2 selected ·  space  picks,  ⌘A  all
 ▐↻ Restart▌  ▐Delete▌  Hold  Clear  esc
@@ -416,86 +401,108 @@ Callouts (80x8, 0-based):
 ```text
 Callouts (40x9, 0-based):
 1. r6-r7            Narrow -- the selection bar breaks after the hint: the count and hint on one row, the buttons and `Clear` on the next
+2. r7 c28-c31       `⌘A` -- the catalogue's sample hint; most terminals cannot deliver ⌘, and the hint is the program's text
+```
+
+```wireframe 40x9 id=bulk-ascii-40 waits=button
+   Service v       Status        Updated
+----------------------------------------
+>* billing         * live         4m 12s
+ * web             * degraded        18m
+   api             * live          1h 2m
+   worker          * down             3d
+----------------------------------------
+2 selected · space picks, cmd+a all
+[Restart]  [Delete]  Hold     Clear  esc
+```
+
+```text
+Callouts (40x9, 0-based):
+1. r2 c0-c1         ASCII cursor and pick -- `>` and `*`; without colour the fill is reverse video, the bar cell excepted
+2. r2 c19-c24       ASCII dot -- `*` before the status text
+3. r7 c13-c33       ASCII keys -- keycaps draw as their spelled names
+4. r8 c0-c18        ASCII buttons -- brackets; `repeat` has no ASCII form, so its icon drops
 ```
 
 ### bar
 
-Several rows to pick in the `bar` variant: no box column, the picked row marked with the selection bar and fill, the table sorted by `Updated` descending, and a protected first row that is disabled.
+Several rows to pick in the `bar` variant: the picked row carries the member mark and the fill, the cursor on it, the table sorted by `Updated` descending, and a protected first row that is disabled. The status cells are text with a dot or an icon.
 
 ```wireframe 80x9 id=bar-80 waits=button
-  Branch                                                  Status       Updated ↓
+   Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
-  main                                                    ⚿ protected         2d
-  feature/cache-warmup-for-large-monorepos                ● ahead 3          12m
-  fix/login-redirect                                      ▐merged▌            1h
-▌ chore/bump-deps                                         ● behind 1          3h
+   main                                                   ⚿ protected         2d
+   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
+   fix/login-redirect                                     ● merged            1h
+▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
-1 selected · Enter opens the chosen row
+1 selected ·  ⏎  opens the chosen row
 ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase                                       Clear  esc
 ```
 
 ```text
 ── chars ──
-  Branch                                                  Status       Updated ↓
+   Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
-  main                                                    ⚿ protected         2d
-  feature/cache-warmup-for-large-monorepos                ● ahead 3          12m
-  fix/login-redirect                                      ▐merged▌            1h
-▌ chore/bump-deps                                         ● behind 1          3h
+   main                                                   ⚿ protected         2d
+   feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
+   fix/login-redirect                                     ● merged            1h
+▌● chore/bump-deps                                        ● behind 1          3h
 ────────────────────────────────────────────────────────────────────────────────
-1 selected · Enter opens the chosen row
+1 selected ·  ⏎  opens the chosen row
 ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase                                       Clear  esc
 ── style ──
-..aaaaaa..................................................aaaaaa.......bbbbbbb.c
+...aaaaaa.................................................aaaaaa.......b.ccccccc
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-..eeee....................................................e.eeeeeeeee.........ee
-..ffffffffffffffffffffffffffffffffffffffff................g.fffff.f..........fff
-..ffffffffffffffffff......................................hiiiiiih............ff
-c.jjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkjjjjjjjjkkkkkkkkkkjj
+...eeee...................................................e.eeeeeeeee.........ee
+...ffffffffffffffffffffffffffffffffffffffff...............g.fffff.f..........fff
+...ffffffffffffffffff.....................................h.ffffff............ff
+bijkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjljkkkkkkkkjjjjjjjjjjkk
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-m.mmmmmmmm.a.aaaaa.aaaaa.aaa.aaaaaa.aaa
-nooooooon..pqqqqqqqqqp..eeeeee.......................................fffff.rrrr
+m.mmmmmmmm.a.nnn.aaaaa.aaa.aaaaaa.aaa
+opppppppo..qrrrrrrrrrq..eeeeee.......................................fffff.nnnn
 ── legend ──
-a  fg=secondary -- header labels, muted text, the empty text, the hint
-b  fg=accent bold -- the sorted column's header label
-c  fg=accent -- sort arrow, selection bar, checked box, untoned spark and icon
-d  fg=border -- the rules and meter tracks
-e  fg=disabled -- a disabled row
+a  fg=secondary -- header labels, the hint
+b  fg=accent -- `selection.bar` while focused, the sort arrow
+c  fg=accent bold -- the sorted column's header label
+d  fg=border -- the rules
+e  fg=disabled -- a disabled row, a disabled button
 f  fg=primary -- cell text
 g  fg=info
 h  fg=success
-i  fg=contrast bg=success bold
-j  fg=primary bg=faint(accent)
-k  bg=faint(accent) -- the selected or picked row's fill
-l  fg=warning bg=faint(accent)
-m  fg=primary bold -- strong text, the selection count
-n  fg=faint(accent)
-o  fg=accent bg=faint(accent)
-p  fg=faint(destructive)
-q  fg=destructive bg=faint(destructive)
-r  fg=primary bg=surface -- a keycap
+i  fg=accent bg=selection.fill -- `selection.member` on a picked row
+j  bg=selection.fill -- the cursor and picked rows: the fill starts after the bar; each cell keeps its own role
+k  fg=primary bg=selection.fill
+l  fg=warning bg=selection.fill
+m  fg=primary bold -- the selection count
+n  fg=primary bg=surface -- a keycap
+o  fg=faint(accent)
+p  fg=accent bg=faint(accent)
+q  fg=faint(destructive)
+r  fg=destructive bg=faint(destructive)
 ```
 
 ```text
 Callouts (80x9, 0-based):
-1. r2               Disabled row -- `main`, with `lock` (`⚿`) and its text in `disabled`
-2. r3 c58-c66       Text with a dot -- `info`
-3. r5 c0            Picked row -- `▌` in `accent` and the `faint(accent)` fill, the same mark as a selected row
-4. r0 c71-c79       Sorted header -- in `accent` with `↓`
-5. r7               Count and hint -- the bar is too wide for one row at 80 columns, so it breaks after the hint
-6. r8 c11-c21       Danger button with a key -- `delete` draws as `⌦`
-7. r8 c69-c78       Clear -- at the right end of the buttons' row
+1. r0 c71-c79       Sorted end-aligned header -- `↓` before the label, so the label keeps its place sorted or not
+2. r2               Disabled row -- `main`, with `lock` (`⚿`) and its text in `disabled`
+3. r3 c58-c66       Text with a dot -- `info`
+4. r4 c58-c65       Text with a dot -- `success`, not a badge
+5. r5 c0-c1         Cursor on a picked row -- `selection.bar` (`▌`) and `selection.member` (`●`) on the fill
+6. r7 c13-c15       Hint key -- the program's `Enter` drawn as a `⏎` keycap; the table also binds Enter, to `activate`
+7. r8 c11-c21       Danger button with a key -- `delete` draws as `⌦`; the button binds it
+8. r8 c69-c78       Clear -- at the right end of the buttons' row
 ```
 
 ```wireframe 40x10 id=bar-40 waits=button
-  Branch                       Updated ↓
+   Branch                      ↓ Updated
 ────────────────────────────────────────
-  main                                2d
-  …warmup-for-large-monorepos        12m
-  fix/login-redirect                  1h
-▌ chore/bump-deps                     3h
+   main                               2d
+   …armup-for-large-monorepos        12m
+   fix/login-redirect                 1h
+▌● chore/bump-deps                    3h
 ────────────────────────────────────────
-1 selected · Enter opens the chosen row
+1 selected ·  ⏎  opens the chosen row
 ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase
                              Clear  esc
 ```
@@ -503,13 +510,13 @@ Callouts (80x9, 0-based):
 ```text
 Callouts (40x10, 0-based):
 1. r0               Narrow -- `Status` (5) hides; `Branch` (9) and `Updated` (7) stay
-2. r3 c2-c28        Start truncation -- the branch keeps its end, `…` marks the cut
+2. r3 c3-c28        Start truncation -- the branch keeps its end, `…` marks the cut
 3. r8-r9            The buttons fill one row, so `Clear` takes the next, at the right edge
 ```
 
 ### preview-selectable
 
-The preview of a selectable table: a dot in every name, badges, a sparkline, a default button, and a disabled row with only two cells.
+The preview of a selectable table, unfocused: a dot in every name, badges, a sparkline, a default button, and a disabled row with only two cells.
 
 ```wireframe 80x5 id=preview-selectable-80 waits=button
   Service                              State         p95  Latency
@@ -521,8 +528,8 @@ The preview of a selectable table: a dot in every name, badges, a sparkline, a d
 
 ```text
 Callouts (80x5, 0-based):
-1. r3               Selected row -- bar and fill
-2. r3 c68-c79       Default button -- `accent` on its faint chip, with its key
+1. r3               Selected row, unfocused -- `selection.bar` in `secondary` and the `selection.inactive` fill
+2. r3 c68-c79       Default button -- `accent` on its faint chip, with its key, which the button binds while its row is selected
 3. r4               Missing cells -- a row without a cell for a column leaves it blank
 ```
 
@@ -541,30 +548,31 @@ Callouts (40x5, 0-based):
 
 ### preview-multi
 
-The preview of a table to pick from, in the `check` variant, with columns that carry no priority: every column counts as priority `0`.
+The preview of a table to pick from, unfocused, in the `check` variant, with columns that carry no priority: every column counts as priority `0`.
 
 ```wireframe 80x7 id=preview-multi-80 waits=button
-⊟ Service ↓                                                Status        Updated
+   Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
-☑ web                                                      ● degraded        18m
-☑ billing                                                  ● live             4m
-☐ api                                                      ● live             1h
+▌● web                                                     ● degraded        18m
+ ● billing                                                 ● live             4m
+   api                                                     ● live             1h
 ────────────────────────────────────────────────────────────────────────────────
 2 selected ·  space  picks  ▐↻ Restart▌  ▐Delete▌                    Clear  esc
 ```
 
 ```text
 Callouts (80x7, 0-based):
-1. r0 c0            Header box -- some picked
-2. r6               Selection bar -- count, hint, two buttons, and `Clear` on one row
+1. r2 c0            Cursor, unfocused -- `selection.bar` in `secondary`; the picked rows take the `selection.inactive` fill
+2. r3 c1            Picked row -- `selection.member` (`●`) in `accent`, no bar
+3. r6               Selection bar -- count, hint, two buttons, and `Clear` on one row
 ```
 
 ```wireframe 40x8 id=preview-multi-40 waits=button
-⊟ Service ↓        Status        Updated
+   Service ↓       Status        Updated
 ────────────────────────────────────────
-☑ web              ● degraded        18m
-☑ billing          ● live             4m
-☐ api              ● live             1h
+▌● web             ● degraded        18m
+ ● billing         ● live             4m
+   api             ● live             1h
 ────────────────────────────────────────
 2 selected ·  space  picks
 ▐↻ Restart▌  ▐Delete▌        Clear  esc
@@ -610,34 +618,71 @@ Callouts (40x4, 0-based):
 The reference sizes columns from pixels and gives the table no width props; the page states its rule in cells and adds nothing. Also left out of the cell drawing:
 
 - **Column tint.** In the `bar` variant the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` variant and leave the column untinted.
+- **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself.
 - **Tooltips.** Cell, row and disabled-reason help.
 - **Wrapping.** Cells never wrap and rows are one line high.
 
+## Key table
+
+The table takes focus when it is `selectable` or `multi`; the keys below reach it while it is focused. It translates them into the reference's events and never writes `selected` or `picked` itself: a move sends `select`, and the bar follows once the program sets `selected`. Disabled rows are skipped. The table draws two kinds of key: a key on a button cell or a bar button is bound by that button, and a key in the `hint` is the program's, which the hint only names.
+
+| Key                 | Precondition                                                 | Effect                                                                                                                              | Consumed |
+| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Down, Up            | `selectable`, an enabled row after or before the cursor      | sends `select` for the next or the previous enabled row                                                                             | yes      |
+| Down, Up            | `multi` and not `selectable`, an enabled row after or before | moves the kind's own cursor to the next or the previous enabled row, no event                                                       | yes      |
+| Down, Up            | no enabled row further that way                              | nothing moves; the key stops here                                                                                                   | yes      |
+| Home, End           | an enabled row                                               | as Down and Up, to the first or the last enabled row                                                                                | yes      |
+| PageDown, PageUp    | an enabled row further that way                              | as Down and Up, to the enabled row one view further, where a view is the rows the table's frame shows, clamped to the last or first | yes      |
+| PageDown, PageUp    | the cursor on the last or the first enabled row              | none; the key goes on to the program, which can turn a [Pager](pager.md)'s page                                                     | no       |
+| Enter               | the cursor on an enabled row                                 | sends `activate` for the cursor row                                                                                                 | yes      |
+| Space               | `multi`, the cursor on an enabled row                        | sends `change` with the picks, the cursor row added or removed                                                                      | yes      |
+| Space               | not `multi`                                                  | none                                                                                                                                | no       |
+| a button cell's key | the cell's row is the cursor row, the button enabled         | sends `action` with the button's `act` and the row as `item`                                                                        | yes      |
+| a bar button's key  | rows picked, the button enabled                              | sends `action` with the button's `act` and the picks as `value`                                                                     | yes      |
+| Esc                 | always                                                       | none; the `esc` keycap beside `Clear` is a hint, and the program clears `picked` on Esc                                             | no       |
+| Tab, Shift-Tab      | always                                                       | none; focus moves to the next or the previous stop                                                                                  | no       |
+| other keys          | always                                                       | none; they go on to the program, such as the keys a `hint` names                                                                    | no       |
+
+## Mouse table
+
+| Event        | Region        | Precondition                       | Effect                                                                                                                                    | Consumed |
+| ------------ | ------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | Row           | `selectable`, not `multi`, enabled | focuses the table and sends `select` for the row                                                                                          | yes      |
+| click        | Row           | `multi`, enabled                   | focuses the table and sends `change` with the row picked or unpicked; on a table also `selectable`, then `select`                         | yes      |
+| shift-click  | Row           | `multi`, enabled                   | sends `change` with every enabled row between the row clicked last and this one picked                                                    | yes      |
+| double-click | Row           | `selectable` or `multi`, enabled   | sends `activate` for the row; its second click leaves the pick alone                                                                      | yes      |
+| right-click  | Row           | enabled                            | opens the row's menu; an item sends `action` with the item and the row, and `Copy row` copies the row's text                              | yes      |
+| click        | Disabled row  | always                             | none                                                                                                                                      | no       |
+| click        | Sortable head | always                             | sends `action` `sort` with the column and the direction: the other way when it is already sorted, else ascending; the arrow turns at once | yes      |
+| click        | Button cell   | the button enabled                 | sends `action` with the button's `act` and the row as `item`; the row is not selected                                                     | yes      |
+| click        | Bar buttons   | the button enabled                 | sends `action` with the button's `act` and the picks as `value`                                                                           | yes      |
+| click        | Clear         | rows picked                        | sends `change` with `{}`                                                                                                                  | yes      |
+| move         | Row           | enabled                            | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                  | no       |
+
 ## Colour
 
-| Part                                  | Role                                                             |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| box, checked or some                  | `accent`                                                         |
-| box, unchecked                        | `secondary`                                                      |
-| disabled row                          | `disabled` for every cell, badges and buttons without their fill |
-| empty text, hint, `·`                 | `secondary`                                                      |
-| header labels                         | `secondary`                                                      |
-| keycaps                               | `primary` on `surface`                                           |
-| rules, meter tracks                   | `border`                                                         |
-| selected or picked row, focused       | `▌` in `accent`, fill `faint(accent)`                            |
-| selected or picked row, not focused   | `▌` in `secondary`, fill `fill16`                                |
-| selection count                       | `primary`, bold                                                  |
-| sorted head and its arrow             | `accent`, the head bold                                          |
-| text, dots, icons, sparklines, meters | the cell's tone; untoned text `primary`, untoned glyphs `accent` |
+| Part                                  | Role                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| cursor row, focused                   | `selection.bar` in `accent`, then `selection.fill`                                               |
+| cursor row, not focused               | `selection.bar` in `secondary`, then `selection.inactive`                                        |
+| disabled row                          | `disabled` for every cell, badges and buttons without their fill                                 |
+| empty text, hint, `·`                 | `secondary`                                                                                      |
+| header labels                         | `secondary`                                                                                      |
+| keycaps                               | `primary` on `surface`                                                                           |
+| picked row                            | `selection.member` in `accent`, then `selection.fill`, or `selection.inactive` while not focused |
+| rules, meter tracks                   | `border`                                                                                         |
+| selection count                       | `primary`, bold                                                                                  |
+| sorted head and its arrow             | `accent`, the head bold                                                                          |
+| text, dots, icons, sparklines, meters | the cell's tone; untoned text `primary`, untoned glyphs `accent`                                 |
 
 ## Degradation
 
-- `NO_COLOR`: the selection fill is reverse video, the bar cell excepted, so the selected row still stands out; the `▌` bar, the boxes and the sort arrow carry selection, picks and sort without hue. Tones lose their hue; badges keep their words and meters their level marks.
-- ASCII: the rules are `-`, the bar `>`, the boxes `[x]`, `[ ]` and `[-]`, the sort arrows `^` and `v`, the truncation mark `~`, meters `=` on `-`, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog).
+- ASCII: the rules are `-`, the bar `>`, the member mark `*`, the sort arrows `^` and `v`, the truncation mark `~`, meters `=` on `-`, button caps brackets, keycaps their spelled names, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog); an icon with none drops with its blank.
 - Hover: where fills do not draw, the row's first text is underlined instead of filled.
+- `NO_COLOR`: the selection fill is reverse video, the bar cell excepted, so the cursor and picked rows still stand out; the bar, the member mark and the sort arrow carry cursor, picks and sort without hue. Tones lose their hue; badges keep their words and meters their level marks.
 
 ## Open questions
 
-- **Boxes or member marks.** The [tokens](../tokens.md#glyph-tokens) still list `selection.member` (`●`) as Table's multi-selection mark; the reference's `check` variant draws boxes, and this page follows the reference. The token row goes once the owner confirms (owner to weigh).
+- **Boxes for the `check` variant.** The reference's `check` variant draws a column of checkboxes and a tri-state header box that picks all or none; this page draws `selection.member` in both variants, as every multi-select in cells does. The alternative draws `☑`, `☐` and `⊟` in the gutter and adds the header box click (owner to weigh).
+- **Keys beyond the reference.** The reference leaves a table's keys to the program; in a terminal the table must be reachable by keyboard, so it binds the moves, Enter and Space and sends the reference's events for them.
 - **Sparkline glyphs.** No page draws a sparkline yet; this page uses the eight block heights `▁`…`█`, one cell per value. The [Chart](chart.md) page owns the glyphs and their ASCII form when it is drawn.
-- **The some-picked box.** `⊟` marks a header box with some rows picked; no other page draws a mixed checkbox yet (owner to weigh).
