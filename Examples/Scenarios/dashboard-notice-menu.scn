@@ -6,7 +6,7 @@ size 80x24
 term colors=true theme=dark
 
 click role=crumb label=acme
-expect text 23 " ℹ The services list is not part of this demo"
+expect text 23 " ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
 key F10
 expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
 shot menu-over-notice

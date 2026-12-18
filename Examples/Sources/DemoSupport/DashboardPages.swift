@@ -22,7 +22,7 @@ extension DashboardDemo {
       self.quit()
     }
     .keyBinding(
-      "esc", label: "cancel", priority: 3, isEnabled: editing && tab == "config"
+      "esc", label: "cancel", priority: 3, isEnabled: editorShows
     ) { self.cancel() }
     .keyBinding("1", label: "section", isEnabled: tab == "config") { self.pickSection(1) }
     .keyBinding("2", label: "section", isEnabled: tab == "config") { self.pickSection(2) }
@@ -531,6 +531,7 @@ extension DashboardDemo {
         }
       } else if let notice {
         Seg(notice, icon: .info, priority: 9)
+        legend
       } else {
         legend
       }
