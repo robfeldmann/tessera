@@ -240,7 +240,9 @@ extension Card: ButtonHosting {
   func _visitHostedChildren(_ visit: (any View) -> Void) {
     visitHosted(head, visit)
     visitHosted(end, visit)
-    visitHosted(content, visit)
+    if !(isCollapsible && isCollapsed && preview == nil) {
+      visitHosted(content, visit)
+    }
   }
 }
 

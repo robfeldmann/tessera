@@ -690,11 +690,20 @@ private func expectDrawing(
 
 /// What holds the button inside the second segment of the confirm strip.
 enum ConfirmHolder: CaseIterable {
-  case bare, buttons, card, column, row, stack
+  case bare, buttons, card, column, foldedCard, previewedCard, row, stack
+
+  /// The holders whose button is shown or pressable: a folded card with no preview
+  /// shows no body.
+  static let pressable = allCases.filter { $0 != .foldedCard }
 
   /// The rows the graph gives the strip: a card takes three at the least, as its head, a
   /// body row and its bottom edge, and is clipped to fewer.
-  var rows: Int { self == .card ? 6 : 2 }
+  var rows: Int {
+    switch self {
+    case .card, .foldedCard, .previewedCard: 6
+    default: 2
+    }
+  }
 }
 
 /// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
@@ -714,6 +723,9 @@ private final class ConfirmApp: @MainActor Application {
         case .buttons: Buttons { ok }
         case .card: Card("Confirm") { ok }
         case .column: Col { ok }
+        case .foldedCard: Card("Confirm") { ok }.collapsible().collapsed()
+        case .previewedCard:
+          Card("Confirm") { ok }.collapsible().collapsed().preview(.lines(1))
         case .row: Row { ok }
         case .stack: HStack { ok }
         }
@@ -788,7 +800,7 @@ struct `Status keys` {
     #expect(entries.isEmpty)
   }
 
-  @Test(arguments: ConfirmHolder.allCases)
+  @Test(arguments: ConfirmHolder.pressable)
   func `a holder in a dropped segment is pressed once and its keys listed once`(
     holder: ConfirmHolder
   ) {
@@ -803,7 +815,20 @@ struct `Status keys` {
     #expect(entries.map(\.label) == ["ok"], "\(holder)")
   }
 
-  @Test(arguments: ConfirmHolder.allCases)
+  @Test
+  func `a folded card with no preview in a segment declares no key for its body`() {
+    let app = ConfirmApp(holder: .foldedCard)
+    let graph = makeGraph(for: app, columns: 44)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .ignored)
+    #expect(app.confirms == 0)
+    #expect(entries.isEmpty)
+  }
+
+  @Test(arguments: ConfirmHolder.pressable)
   func `a holder the strip draws is pressed once and its keys are not listed`(
     holder: ConfirmHolder
   ) {
