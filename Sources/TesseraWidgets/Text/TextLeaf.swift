@@ -19,9 +19,6 @@ struct TextLeaf: LeafView {
   /// The cells of a `measure: prose` line.
   private static let proseWidth = 80
 
-  /// The ids the key table names, which spell as their glyph or word in a keycap.
-  private static let namedKeys = Set(KeyGlyph.ids)
-
   var spans: [TextSpan]
   var wrap: TextWrap?
   var truncation: Truncation?
@@ -83,21 +80,6 @@ struct TextLeaf: LeafView {
       }
     }
     return result
-  }
-
-  // MARK: Glyphs
-
-  /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by the
-  /// key table, any other text as written. In ASCII a chord with a named key keeps its `+`.
-  private static func chord(_ content: String, in charset: Charset) -> String {
-    guard !content.contains(" ") else {
-      return content
-    }
-    let parts = content.split(separator: "+", omittingEmptySubsequences: false)
-      .map(String.init)
-    let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
-    let separator = charset == .ascii && isNamed ? "+" : ""
-    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
   }
 
   /// The core text of `spans`, cut as a kind that shows words cuts: ending a clamped text
@@ -253,8 +235,7 @@ struct TextLeaf: LeafView {
   /// The spans as they draw: keycaps padded and spelled, icons followed by their gap, paths
   /// split at their last `/`, and a private-use character that no icon draws gone.
   private func drawnSpans(_ environment: EnvironmentValues) -> [TextSpan] {
-    let charset = environment.charset
-    return spans.drawn(in: charset) { Keycap.padded(Self.chord($0, in: charset)) }
+    spans.drawnAsText(in: environment.charset)
   }
 
   /// `line` with whole leading directories of its first path replaced by one `…/` while the

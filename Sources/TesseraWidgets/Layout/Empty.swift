@@ -82,8 +82,10 @@ import TesseraTerminalCore
     let shown = icon ?? defaultIcon(look, tone: tone)
     let glyph = shown?.glyph(in: charset) ?? .none
     let iconRole = iconRole(of: shown, tone: tone)
-    let titleSpans = styled(title?.runs ?? [], role: .primary, bold: true)
-    let textSpans = styled(text?.runs ?? [], role: .secondary, bold: false)
+    let titleSpans = styled(
+      title?.runs.drawnAsText(in: charset) ?? [], role: .primary, bold: true)
+    let textSpans = styled(
+      text?.runs.drawnAsText(in: charset) ?? [], role: .secondary, bold: false)
     let actions = _Clamped(forwardsHeight: true) {
       KindStack(
         .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,

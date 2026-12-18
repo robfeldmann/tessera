@@ -65,6 +65,25 @@ extension TextSpan {
   }
 }
 
+/// The ids the key table names, which spell as their glyph or word in a keycap.
+private let namedKeys = Set(KeyGlyph.ids)
+
+/// A run of spans drawn as a ``Text`` draws them in the charset of the environment it sits
+/// in, so that a kind places it where it holds spans and its width follows the drawn text.
+struct DrawnText: View {
+  let spans: [TextSpan]
+
+  var body: some View {
+    EnvironmentReader { environment in
+      TesseraCore.Text(spans.drawnAsText(in: environment.charset))
+    }
+  }
+
+  init(_ spans: [TextSpan]) {
+    self.spans = spans
+  }
+}
+
 extension Array where Element == TextSpan {
   /// The name a person reads for these runs, `nil` when there is none. With no `icon` run
   /// it is the runs' text as written. Otherwise the icons, whose codepoints are glyphs and
@@ -104,6 +123,26 @@ extension Array where Element == TextSpan {
       name = map(\.content).joined()
     }
     return name.isEmpty ? nil : name
+  }
+
+  /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by
+  /// the key table, any other text as written. In ASCII a chord with a named key keeps its
+  /// `+`.
+  private static func chord(_ content: String, in charset: Charset) -> String {
+    guard !content.contains(" ") else {
+      return content
+    }
+    let parts = content.split(separator: "+", omittingEmptySubsequences: false)
+      .map(String.init)
+    let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
+    let separator = charset == .ascii && isNamed ? "+" : ""
+    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
+  }
+
+  /// The spans as ``Text`` draws them in `charset`, which is how a kind draws a run of
+  /// spans that is not a row of a table or a list: a keycap spelled by its chord and padded.
+  func drawnAsText(in charset: Charset) -> [TextSpan] {
+    drawn(in: charset) { Keycap.padded(Self.chord($0, in: charset)) }
   }
 
   /// The spans as a kind draws them in `charset`, one rule for every kind that writes

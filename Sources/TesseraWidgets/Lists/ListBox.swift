@@ -317,14 +317,19 @@ private struct ListEmptyLine: Equatable, LeafView {
   var spans: Spans
   var look: ListEmptyLook
 
-  private var width: Int {
-    cellWidth(of: spans.plainText)
+  /// The spans as a row of a list draws them in `charset`.
+  private func drawn(in charset: Charset) -> [TextSpan] {
+    spans.runs.drawnInRow(in: charset)
+  }
+
+  private func width(in charset: Charset) -> Int {
+    cellWidth(of: drawn(in: charset).map(\.content).joined())
   }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 2 + width, rows: 1)
+    TerminalSize(columns: proposal.width ?? 2 + width(in: environment.charset), rows: 1)
   }
 
   func render(
@@ -334,9 +339,10 @@ private struct ListEmptyLine: Equatable, LeafView {
     var column =
       switch look {
       case .atLabelColumn: 2
-      case .centred: max((region.bounds.size.columns - width) / 2, 0)
+      case .centred:
+        max((region.bounds.size.columns - width(in: environment.charset)) / 2, 0)
       }
-    for span in spans.runs {
+    for span in drawn(in: environment.charset) {
       let style = roles[.secondary].merging(span.resolvedStyle(in: roles))
       region.write(
         span.content, at: TerminalPosition(column: column, row: 0), style: style)

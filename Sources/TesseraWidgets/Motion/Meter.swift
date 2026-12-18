@@ -56,10 +56,10 @@ import TesseraLayout
             .style(roles[level.role])
         }
         if let label {
-          barText(label, in: roles)
+          barText(label, in: environment)
         }
         if let total {
-          barText(total, in: roles)
+          barText(total, in: environment)
         }
       }
     }

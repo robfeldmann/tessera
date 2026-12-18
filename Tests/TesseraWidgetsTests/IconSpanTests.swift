@@ -424,3 +424,161 @@ struct IconSpanFilterTests {
     }
   }
 }
+
+// MARK: - The kinds that draw spans
+
+/// Each kind that draws a run of spans, built around `spans` as the one run it shows.
+@MainActor
+private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
+  ("tabs", { AnyView(Tabs([TabsItem($0, id: "a")], selection: "a")) }),
+  ("card title", { AnyView(Card($0) { TesseraWidgets.Text("body") }) }),
+  ("card meta", { AnyView(Card("t", meta: $0) { TesseraWidgets.Text("body") }) }),
+  ("kv key", { AnyView(KV([KVItem($0, "v")])) }),
+  ("kv value", { AnyView(KV([KVItem("k", $0)])) }),
+  ("kv inline", { AnyView(KV([KVItem("k", $0)], layout: .inline)) }),
+  ("section", { AnyView(Section($0) { TesseraWidgets.Text("body") }) }),
+  ("rule", { AnyView(Rule($0)) }),
+  ("rule note", { AnyView(Rule($0).variant(.note)) }),
+  ("rule pin", { AnyView(Rule($0).variant(.pin)) }),
+  ("seg", { spans in AnyView(Status { Seg(spans) }) }),
+  ("stats label", { AnyView(Stats([StatsItem($0, value: "1")])) }),
+  ("stats value", { AnyView(Stats([StatsItem("l", value: $0)])) }),
+  ("stats sub", { AnyView(Stats([StatsItem("l", value: "1", sub: $0)])) }),
+  ("empty title", { AnyView(Empty($0)) }),
+  ("empty text", { AnyView(Empty("t", text: $0)) }),
+  ("empty inline", { AnyView(Empty($0).variant(.inline)) }),
+  ("meter label", { AnyView(Meter(0.5).label($0)) }),
+  ("meter total", { AnyView(Meter(0.5).total($0)) }),
+  ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
+  ("list empty", { AnyView(List(selection: nil) {}.empty($0)) }),
+]
+
+/// The runs a kind may be handed: an icon span with and without a blank after it, a plain
+/// span and a path span holding a private-use character, and a key span.
+private let spanForms: [[TextSpan]] = [
+  [TextSpan(checkIcon, tokens: [.icon]), TextSpan("x")],
+  [TextSpan(checkIcon, tokens: [.icon]), TextSpan(" x")],
+  [TextSpan("\u{F121} build")],
+  [TextSpan("src/\u{F121}app/main.swift", tokens: [.path])],
+  [TextSpan("ctrl+r", tokens: [.key]), TextSpan(" run")],
+]
+
+/// The rows `content` draws, in the cells of `glyphs`, at 60 columns.
+@MainActor
+private func kindRows(
+  _ content: @escaping @MainActor () -> some View, glyphs: TerminalGlyphs
+) async throws -> [String] {
+  try await drawnRows(content, glyphs: glyphs, columns: 60, rows: 10)
+}
+
+@MainActor @Suite struct IconSpanKindTests {
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `every kind that draws spans draws them as a text does`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    for form in spanForms {
+      let spans = Spans(form)
+      let text = try await kindRows({ TesseraWidgets.Text(spans) }, glyphs: glyphs)
+      let want =
+        text.first { !$0.allSatisfy { $0 == " " } }?
+        .reversed().drop { $0 == " " }.reversed().map(String.init).joined() ?? ""
+      for (name, make) in spanKinds {
+        // A list's line spells a keycap as a row of a list does.
+        if name == "list empty", form.contains(where: { $0.form == .keycap }) {
+          continue
+        }
+        let rows = try await kindRows({ make(spans) }, glyphs: glyphs)
+        let joined = rows.joined(separator: "\n")
+        #expect(
+          joined.contains(want),
+          "\(glyphs) \(name): \(want.debugDescription) in \(rows.debugDescription)")
+        if charset(of: glyphs) != .nerdFont {
+          #expect(
+            !joined.contains("\u{F00C}") && !joined.contains("\u{F121}"),
+            "\(glyphs) \(name): a private-use character in \(rows.debugDescription)")
+        }
+      }
+    }
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a list's empty line draws its spans as a row of the list does`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    for form in spanForms {
+      let spans = Spans(form)
+      let row = try await kindRows(
+        { List(selection: nil) { Item(spans) } }, glyphs: glyphs)
+      let empty = try await kindRows(
+        { List(selection: nil) {}.empty(spans) }, glyphs: glyphs)
+      #expect(
+        empty[0].contains(
+          row[0].drop { $0 == " " }.reversed().drop { $0 == " " }.reversed()
+            .map(String.init).joined()),
+        "\(glyphs): \(empty.debugDescription) against \(row.debugDescription)")
+    }
+  }
+
+  /// The cells a label of an icon span and `text` takes, as it draws in `glyphs`.
+  private func labelWidth(_ text: String, glyphs: TerminalGlyphs) -> Int {
+    let glyph = drawnGlyph("\u{F00C}", in: charset(of: glyphs))
+    return glyph.count + (glyph.isEmpty || text.hasPrefix(" ") ? 0 : 1) + text.count
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a tab bar places its tabs by the width of the drawn labels`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
+    let tabs: @MainActor @Sendable () -> Tabs = {
+      Tabs(
+        [TabsItem(first, id: "a"), TabsItem("Logs", id: "b"), TabsItem("More", id: "c")],
+        selection: "a")
+    }
+    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6
+    let fits = try await drawnRows(tabs, glyphs: glyphs, columns: both, rows: 2)
+    let short = try await drawnRows(tabs, glyphs: glyphs, columns: both - 1, rows: 2)
+    #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")
+    #expect(!short[0].contains("Logs"), "\(glyphs): \(short.debugDescription)")
+    #expect(short[0].contains("ok"), "\(glyphs): \(short.debugDescription)")
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a status drops a segment at the width of its drawn text`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    let lead = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
+    let strip:
+      @MainActor @Sendable () -> Status<TupleView<Seg<EmptyView>, Seg<EmptyView>>> = {
+        Status {
+          Seg(lead, priority: 2)
+          Seg("tail", priority: 1)
+        }
+      }
+    let wide = try await drawnRows(strip, glyphs: glyphs, columns: 40, rows: 2)
+    let row = wide.first { $0.contains("tail") } ?? ""
+    // The strip pads each end by one blank cell.
+    let natural = row.reversed().drop { $0 == " " }.count + 1
+    let fits = try await drawnRows(strip, glyphs: glyphs, columns: natural, rows: 2)
+    let short = try await drawnRows(strip, glyphs: glyphs, columns: natural - 1, rows: 2)
+    #expect(fits.contains { $0.contains("tail") }, "\(glyphs): \(fits.debugDescription)")
+    #expect(
+      !short.contains { $0.contains("tail") }, "\(glyphs): \(short.debugDescription)")
+    #expect(short.contains { $0.contains("ok") }, "\(glyphs): \(short.debugDescription)")
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a key value grid wraps a value at the width of its drawn text`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    let value = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("abcdefg")])
+    let grid: @MainActor @Sendable () -> KV = { KV([KVItem("k", value)]) }
+    let natural = 1 + 2 + labelWidth("abcdefg", glyphs: glyphs)
+    let fits = try await drawnRows(grid, glyphs: glyphs, columns: natural, rows: 4)
+    let short = try await drawnRows(grid, glyphs: glyphs, columns: natural - 1, rows: 4)
+    let glyph = drawnGlyph("\u{F00C}", in: charset(of: glyphs))
+    let whole = (glyph.isEmpty ? "" : glyph + " ") + "abcdefg"
+    #expect(fits[0].contains(whole), "\(glyphs): \(fits.debugDescription)")
+    #expect(!short[0].contains(whole), "\(glyphs): \(short.debugDescription)")
+  }
+}

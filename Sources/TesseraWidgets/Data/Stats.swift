@@ -46,9 +46,9 @@ import TesseraTerminalBuffer
     var value = roles[item.tone?.role ?? .primary]
     value.attributes.insert(.bold)
     return VStack(alignment: .leading) {
-      row(item.label, in: roles[.secondary])
-      row(valueSpans(item, in: roles, charset: charset), in: value)
-      row(item.sub ?? "", in: roles[.secondary])
+      row(item.label, in: roles[.secondary], charset: charset)
+      row(valueSpans(item, in: roles, charset: charset), in: value, charset: charset)
+      row(item.sub ?? "", in: roles[.secondary], charset: charset)
     }
     .frame(minHeight: 3)
   }
@@ -68,7 +68,9 @@ import TesseraTerminalBuffer
     return Spans([TextSpan(mark.beforeLabel)] + item.value.runs)
   }
 
-  private func row(_ spans: Spans, in style: Style) -> some View {
-    TesseraCore.Text(spans.runs).lineLimit(1).truncationMode(.tail).style(style)
+  private func row(_ spans: Spans, in style: Style, charset: Charset) -> some View {
+    TesseraCore.Text(spans.runs.drawnAsText(in: charset)).lineLimit(1).truncationMode(
+      .tail
+    ).style(style)
   }
 }

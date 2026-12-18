@@ -104,7 +104,7 @@ extension Tabs {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     let placements = TabsStrip.placements(
-      of: items, selection: selection, within: size.columns)
+      of: items, selection: selection, within: size.columns, charset: charset)
     return placements.map { placed in
       let item = items[placed.index]
       return DescribedPart(
@@ -114,10 +114,13 @@ extension Tabs {
     }
   }
 
+  /// A press is placed as the Unicode charset draws the strip, for a pointer event carries
+  /// no charset: a label that draws a different width in another charset hits as it would
+  /// in Unicode.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     guard pointer.kind == .press(.left), pointer.position.row == 0,
       let placed = TabsStrip.placements(
-        of: items, selection: selection, within: pointer.size.columns
+        of: items, selection: selection, within: pointer.size.columns, charset: .unicode
       ).first(where: {
         ($0.column..<($0.column + $0.width)).contains(pointer.position.column)
       })
@@ -147,9 +150,16 @@ package enum TabsStrip {
     package var width: Int
   }
 
-  /// The cells of each tab: its label and a blank cell on each side.
-  package static func widths(of items: [TabsItem]) -> [Int] {
-    items.map { cellWidth(of: $0.label.plainText) + 2 }
+  /// The cells of each tab: its label as it draws in `charset` and a blank cell on each
+  /// side.
+  package static func widths(of items: [TabsItem], charset: Charset) -> [Int] {
+    items.map { cellWidth(of: drawnLabel($0, in: charset).map(\.content).joined()) + 2 }
+  }
+
+  /// The spans of `item`'s label as the strip draws them in `charset`.
+  fileprivate static func drawnLabel(_ item: TabsItem, in charset: Charset) -> [TextSpan]
+  {
+    item.label.runs.drawnAsText(in: charset)
   }
 
   /// The indices of the tabs that stay when the strip has `available` cells: tabs leave
@@ -166,9 +176,9 @@ package enum TabsStrip {
 
   /// The tabs that stay in `available` cells, abutting from the first column.
   package static func placements(
-    of items: [TabsItem], selection: String?, within available: Int
+    of items: [TabsItem], selection: String?, within available: Int, charset: Charset
   ) -> [Placement] {
-    let widths = widths(of: items)
+    let widths = widths(of: items, charset: charset)
     let active = selection.flatMap { id in items.firstIndex { $0.id == id } }
     var column = 0
     var placed: [Placement] = []
@@ -193,7 +203,7 @@ private struct TabsLeaf: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let natural = TabsStrip.widths(of: items).reduce(0, +)
+    let natural = TabsStrip.widths(of: items, charset: environment.charset).reduce(0, +)
     let width: Int
     if isSegmented {
       width = min(natural, proposal.width ?? natural)
@@ -208,7 +218,7 @@ private struct TabsLeaf: Equatable, LeafView {
   ) {
     let columns = region.bounds.size.columns
     let placements = TabsStrip.placements(
-      of: items, selection: selection, within: columns)
+      of: items, selection: selection, within: columns, charset: environment.charset)
     if isSegmented {
       drawSegments(placements, in: &region, environment: environment)
     } else {
@@ -221,10 +231,10 @@ private struct TabsLeaf: Equatable, LeafView {
   /// count does.
   private func writeLabel(
     _ index: Int, at column: Int, base: Style, quiet: Style? = nil, flat: Bool,
-    roles: StyleRoles, in region: inout RenderRegion
+    roles: StyleRoles, charset: Charset, in region: inout RenderRegion
   ) {
     var column = column
-    for run in items[index].label.runs {
+    for run in TabsStrip.drawnLabel(items[index], in: charset) {
       let own = run.resolvedStyle(in: roles)
       let style = flat ? base : (own == Style() ? base : (quiet ?? base).merging(own))
       region.write(
@@ -250,13 +260,13 @@ private struct TabsLeaf: Equatable, LeafView {
           at: TerminalPosition(column: placed.column, row: 0), style: chip)
         writeLabel(
           placed.index, at: placed.column + 1, base: chip, flat: true, roles: roles,
-          in: &region)
+          charset: environment.charset, in: &region)
       } else {
         let base = isActive ? roles[.primary].merging(bold) : roles[.secondary]
         writeLabel(
           placed.index, at: placed.column + 1, base: base,
           quiet: isActive ? roles[.primary] : nil, flat: false, roles: roles,
-          in: &region)
+          charset: environment.charset, in: &region)
       }
     }
     guard !isChip else {
@@ -287,7 +297,7 @@ private struct TabsLeaf: Equatable, LeafView {
           String(repeating: " ", count: placed.width), at: position, style: well)
         writeLabel(
           placed.index, at: placed.column + 1, base: well, flat: false, roles: roles,
-          in: &region)
+          charset: environment.charset, in: &region)
         continue
       }
       let capStyle = caps.inFill ? solid.chipCaps : roles[.accent]
@@ -302,7 +312,7 @@ private struct TabsLeaf: Equatable, LeafView {
         style: capStyle ?? solid)
       writeLabel(
         placed.index, at: placed.column + 1, base: solid, flat: true, roles: roles,
-        in: &region)
+        charset: environment.charset, in: &region)
     }
   }
 }

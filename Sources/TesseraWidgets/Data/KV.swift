@@ -22,14 +22,17 @@ import TesseraLayout
   public var body: some View {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
+      let charset = environment.charset
       switch layout ?? .grid {
       case .grid:
         KeyValueGridLayout(gap: 2, minimumValue: 8) {
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(Self.keyRuns(items[index], in: roles))
+            TesseraCore.Text(
+              Self.keyRuns(items[index], in: roles).drawnAsText(in: charset))
           }
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(items[index].value.runs).style(roles[.primary])
+            TesseraCore.Text(items[index].value.runs.drawnAsText(in: charset))
+              .style(roles[.primary])
           }
         }
       case .inline:
@@ -39,7 +42,8 @@ import TesseraLayout
             if index > 0 {
               TesseraCore.Text(separator).style(roles[.border])
             }
-            TesseraCore.Text(Self.pairRuns(items[index], in: roles))
+            TesseraCore.Text(
+              Self.pairRuns(items[index], in: roles).drawnAsText(in: charset))
           }
         }
       }
@@ -72,7 +76,8 @@ extension KV {
     }
   }
 
-  /// One pair as the runs of a single paragraph: the key, a space, the value.
+  /// One pair as the runs of a single paragraph: the key, a space, the value. The space is
+  /// the gap after a key that ends in an icon.
   private static func pairRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
     var runs = keyRuns(item, in: roles)
     runs.append(TextSpan(" "))
