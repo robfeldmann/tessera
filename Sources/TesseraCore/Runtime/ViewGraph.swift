@@ -200,17 +200,34 @@ extension ViewGraph {
   /// Brings up to date, in place, each node whose state an event changed and no update
   /// has reconciled since: its body is evaluated again with the new state and nothing
   /// above it, so no other view's body runs.
+  ///
+  /// Ancestors come first, so a node whose ancestor also changed is brought up to date
+  /// once, by the ancestor's body, and then passed over.
   private func reconcileChangedViewStates() {
     guard !stateChangedNodes.isEmpty else {
       return
     }
-    let nodes = stateChangedNodes
+    var nodes = stateChangedNodes
     stateChangedNodes.removeAll(keepingCapacity: true)
+    if nodes.count > 1 {
+      nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }.map(\.1)
+    }
     for node in nodes where node.needsStateUpdate {
       _ = reconcile(
         node: node, view: node.view, environment: node.environment,
         environmentOverrides: node.environmentOverrides)
     }
+  }
+
+  /// How many ancestors `node` has.
+  private func depth(of node: RuntimeNode) -> Int {
+    var depth = 0
+    var ancestor = node.parent
+    while let next = ancestor {
+      depth += 1
+      ancestor = next.parent
+    }
+    return depth
   }
 
   /// Measures and places dirty nodes using the graph's vertical composition rule.
@@ -433,7 +450,7 @@ extension ViewGraph {
     environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
-    let view = withViewState(view, identity: identity, from: nil)
+    let view = startingViewState(view, identity: identity)
     let node = RuntimeNode(
       identity: identity,
       slot: slot,
@@ -500,7 +517,7 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
-    let view = sameType ? withViewState(view, identity: node.identity, from: node) : view
+    var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
@@ -532,6 +549,9 @@ extension ViewGraph {
       )
     }
 
+    if node.holdsViewState {
+      view = reconcilingViewState(view, at: node)
+    }
     let oldView = node.view
     let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
@@ -603,23 +623,51 @@ extension ViewGraph {
     return node
   }
 
-  /// `view` holding the state of the ``StatefulView`` it is: `node`'s state when the node
-  /// already holds a value of it, a new state otherwise, reconciled with `view`. Any other
-  /// view is answered as it is.
-  private func withViewState<Content: View>(
-    _ view: Content, identity: NodeIdentity, from node: RuntimeNode?
+  /// `view`, for a new node with `identity`, holding the new state of the
+  /// ``StatefulView`` it is, reconciled with it. Any other view is answered as it is.
+  private func startingViewState<Content: View>(
+    _ view: Content, identity: NodeIdentity
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
       return view
     }
-    let isFocused = identity == focusIdentity && (focusNode == nil || focusNode === node)
-    guard
-      let prepared = stateful._withViewState(from: node?.view, isFocused: isFocused)
-        as? Content
-    else {
+    let isFocused = identity == focusIdentity && focusNode == nil
+    return unerased(
+      stateful._adoptingViewState(from: nil)._reconciled(isFocused: isFocused), as: view)
+  }
+
+  /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
+  /// is, so the view compares with the node's view on equal terms.
+  private func adoptingViewState<Content: View>(
+    _ view: Content, of node: RuntimeNode
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      preconditionFailure("A node that holds state holds a stateful view.")
+    }
+    return unerased(stateful._adoptingViewState(from: node.view), as: view)
+  }
+
+  /// `view`, holding `node`'s state, with that state reconciled with it and with whether
+  /// `node` has focus.
+  private func reconcilingViewState<Content: View>(
+    _ view: Content, at node: RuntimeNode
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      preconditionFailure("A node that holds state holds a stateful view.")
+    }
+    let isFocused =
+      node.identity == focusIdentity && (focusNode == nil || focusNode === node)
+    return unerased(stateful._reconciled(isFocused: isFocused), as: view)
+  }
+
+  /// `stateful` as the type of `view`, which it is a value of.
+  private func unerased<Content: View>(
+    _ stateful: any StatefulView, as view: Content
+  ) -> Content {
+    guard let typed = stateful as? Content else {
       preconditionFailure("A stateful view keeps its type when it takes its state.")
     }
-    return prepared
+    return typed
   }
 
   /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
@@ -630,7 +678,7 @@ extension ViewGraph {
   private func receive(
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
-    guard let stateful = view as? any StatefulView else {
+    guard node.holdsViewState, let stateful = view as? any StatefulView else {
       return view.receive(event)
     }
     var disposition = EventDisposition.ignored
@@ -643,6 +691,10 @@ extension ViewGraph {
       inputTargetsAreStale = true
     }
     node.view = changed
+    if node === focusNode, !changed.isFocusable {
+      // Focus leaves at once, so the node reconciles and draws unfocused in this step.
+      changeFocus(to: nil, cause: .removed, inPass: false)
+    }
     if !node.needsStateUpdate {
       node.needsStateUpdate = true
       stateChangedNodes.append(node)
@@ -1329,7 +1381,9 @@ extension ViewGraph {
     diagnostics.isFocusable = (node.view as? any DescribedView)?.isFocusable == true
     diagnostics.isFocused = node === focusNode
     diagnostics.pointerInterest = (node.view as? any DescribedView)?.pointerInterest ?? []
-    diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
+    if node.holdsViewState {
+      diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
+    }
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)

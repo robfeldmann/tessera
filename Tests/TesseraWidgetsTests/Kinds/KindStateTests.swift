@@ -315,3 +315,406 @@ struct KindStateTests {
     #expect(cursor(in: graph) == .integer(0))
   }
 }
+
+// MARK: - An equatable tree
+
+/// What the graph asked of one fold: how often it reconciled the state and evaluated the
+/// body, and whether each reconcile was told the fold has focus.
+private final class FoldLog {
+  var reconciles = 0
+  var bodies = 0
+  var focus: [Bool] = []
+}
+
+/// A fold's cursor over its visible rows, its open branches, and whether it is locked,
+/// which takes it out of the focus order.
+private struct FoldState: Equatable, Sendable {
+  var cursor = 0
+  var open: Set<String> = []
+  var locked = false
+}
+
+/// A branch of a fold and the leaves it shows when open.
+private struct Branch: Equatable {
+  let id: String
+  let leaves: [String]
+}
+
+/// A two-level tree that owns its cursor and open branches and compares equal by value, so
+/// the graph skips it when the app builds it again unchanged. Its first row shows `*` while
+/// it has focus; its reconcile reads its visible rows, which the open branches decide.
+private struct Fold: Equatable, InteractiveKind, StatefulView {
+  static var role: String { "fold" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] {
+    [KindProp("label", \.label)]
+  }
+
+  let label: String
+  let branches: [Branch]
+  let log: FoldLog
+  var viewState = FoldState()
+
+  /// The ids of the rows the fold shows: each branch, followed by its leaves when open.
+  var visibleIDs: [String] {
+    branches.flatMap { [$0.id] + (viewState.open.contains($0.id) ? $0.leaves : []) }
+  }
+
+  var takesFocus: Bool {
+    !viewState.locked
+  }
+
+  var keys: [KeyDeclaration] {
+    [
+      KeyDeclaration(KeyPattern(.down), label: "down", event: .init(name: "down")),
+      KeyDeclaration(
+        KeyPattern(.character("o")), label: "open", event: .init(name: "open")),
+      KeyDeclaration(
+        KeyPattern(.character("l")), label: "lock", event: .init(name: "lock")),
+    ]
+  }
+
+  var pointerEvents: PointerInterest {
+    .presses
+  }
+
+  var stateDescription: [String: DescriptionValue] {
+    ["cursor": .integer(viewState.cursor)]
+  }
+
+  var body: some View {
+    log.bodies += 1
+    return EnvironmentReader { environment in
+      let rows = visibleIDs.enumerated().map {
+        ($0.offset == viewState.cursor ? ">" : " ") + $0.element
+      }
+      return TesseraCore.Text(
+        ([environment.isFocused ? "*" : "-"] + rows).joined(separator: "\n"))
+    }
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.label == rhs.label && lhs.branches == rhs.branches
+      && lhs.viewState == rhs.viewState
+  }
+
+  func reconcile(_ state: inout FoldState, isFocused: Bool) {
+    log.reconciles += 1
+    log.focus.append(isFocused)
+    state.cursor = max(0, min(state.cursor, visibleIDs.count - 1))
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    switch pointer.kind {
+    case .press(.left), .drag(.left):
+      DescribedEvent(name: "set", value: .integer(pointer.position.row - 1))
+    default: nil
+    }
+  }
+
+  func receive(_ event: DescribedEvent, state: inout FoldState) -> EventDisposition {
+    let rows = visibleIDs
+    switch (event.name, event.value) {
+    case ("down", _): state.cursor = min(state.cursor + 1, rows.count - 1)
+    case ("open", _) where rows.indices.contains(state.cursor):
+      state.open.formSymmetricDifference([rows[state.cursor]])
+    case ("lock", _): state.locked = true
+    case ("set", .integer(let row)?) where rows.indices.contains(row): state.cursor = row
+    default: return .ignored
+    }
+    return .handled
+  }
+}
+
+/// An app holding a column of folds, named by their labels, each with the same branches.
+private final class FoldApp: Application {
+  var names = ["p"]
+  var logs: [String: FoldLog] = [:]
+  let branches = [Branch(id: "a", leaves: ["a1", "a2"]), Branch(id: "b", leaves: [])]
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ForEach(names, id: \.self) { name in
+        Fold(label: name, branches: self.branches, log: self.log(name))
+      }
+    }
+  }
+
+  func log(_ name: String) -> FoldLog {
+    if let log = logs[name] {
+      return log
+    }
+    let log = FoldLog()
+    logs[name] = log
+    return log
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  func graph() -> ViewGraph {
+    let graph = ViewGraph(root: { self.body }, size: TerminalSize(columns: 8, rows: 5))
+    graph.layoutIfNeeded()
+    return graph
+  }
+}
+
+/// The cursor of the fold labelled `name`, as the projection reads it.
+@MainActor
+private func cursor(of name: String, in graph: ViewGraph) -> DescriptionValue? {
+  graph.diagnostics.nodes.first { $0.viewDescription?.label == name }?.viewState["cursor"]
+}
+
+/// Runs each of `events` as one step of `app`.
+@MainActor
+private func run(_ events: [InputEvent], _ app: some Application, _ graph: ViewGraph) {
+  for event in events {
+    Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+  }
+}
+
+private func character(_ character: Character) -> InputEvent {
+  .key(Key(code: .character(character)))
+}
+
+// MARK: - Nested kinds
+
+/// Counts the body evaluations of a nested pair.
+private final class NestCounts {
+  var outer = 0
+  var inner = 0
+}
+
+/// A kind that counts X presses it ignores, inside a kind that counts them too.
+private struct Inner: InteractiveKind, StatefulView {
+  static var role: String { "inner" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] { [] }
+
+  let counts: NestCounts
+  var viewState = 0
+
+  var takesFocus: Bool {
+    true
+  }
+
+  var keys: [KeyDeclaration] {
+    [KeyDeclaration(KeyPattern(.character("x")), label: "x", event: .init(name: "x"))]
+  }
+
+  var body: some View {
+    counts.inner += 1
+    return TesseraCore.Text("inner \(viewState)")
+  }
+
+  func receive(_ event: DescribedEvent, state: inout Int) -> EventDisposition {
+    state += 1
+    return .ignored
+  }
+}
+
+/// A kind that counts X presses and holds an ``Inner``.
+private struct Outer: InteractiveKind, StatefulView {
+  static var role: String { "outer" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] { [] }
+
+  let counts: NestCounts
+  var viewState = 0
+
+  var keys: [KeyDeclaration] {
+    [KeyDeclaration(KeyPattern(.character("x")), label: "x", event: .init(name: "x"))]
+  }
+
+  var body: some View {
+    counts.outer += 1
+    return VStack(spacing: 0) {
+      TesseraCore.Text("outer \(viewState)")
+      Inner(counts: counts)
+    }
+  }
+
+  func receive(_ event: DescribedEvent, state: inout Int) -> EventDisposition {
+    state += 1
+    return .handled
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct FoldStateTests {
+  @Test
+  func `reconcile reads what the current state derives, not the placeholder`() {
+    let app = FoldApp()
+    let graph = app.graph()
+
+    run([key(.tab), character("o"), key(.down), key(.down), key(.down)], app, graph)
+
+    #expect(cursor(of: "p", in: graph) == .integer(3))
+    #expect(screen(of: graph) == ["*", " a", " a1", " a2", ">b"])
+  }
+
+  @Test
+  func `steps that change nothing reconcile no state`() {
+    let app = FoldApp()
+    let graph = app.graph()
+    run([key(.tab), key(.down)], app, graph)
+    let log = app.log("p")
+    let reconciles = log.reconciles
+    let bodies = log.bodies
+
+    run(Array(repeating: character("z"), count: 10), app, graph)
+
+    #expect(log.reconciles == reconciles)
+    #expect(log.bodies == bodies)
+    #expect(screen(of: graph) == ["*", " a", ">b", "", ""])
+  }
+
+  @Test
+  func `a change of an equatable kind draws through a step`() {
+    let app = FoldApp()
+    let graph = app.graph()
+
+    run([key(.tab), key(.down)], app, graph)
+
+    #expect(screen(of: graph) == ["*", " a", ">b", "", ""])
+  }
+
+  @Test
+  func `a reordered fold keeps its state and one added again starts afresh`() {
+    let app = FoldApp()
+    app.names = ["p", "q"]
+    let graph = app.graph()
+    run([key(.tab), key(.down)], app, graph)
+
+    app.names = ["q", "p"]
+    graph.update()
+    let reordered = (cursor(of: "p", in: graph), cursor(of: "q", in: graph))
+    app.names = ["q"]
+    graph.update()
+    app.names = ["q", "p"]
+    graph.update()
+
+    #expect(reordered.0 == .integer(1))
+    #expect(reordered.1 == .integer(0))
+    #expect(cursor(of: "p", in: graph) == .integer(0))
+  }
+
+  @Test
+  func `moving focus away tells reconcile the fold lost it`() {
+    let app = FoldApp()
+    app.names = ["p", "q"]
+    let graph = app.graph()
+
+    run([key(.tab)], app, graph)
+    let focused = app.log("p").focus.last
+    run([key(.tab)], app, graph)
+
+    #expect(focused == true)
+    #expect(app.log("p").focus.last == false)
+    #expect(app.log("q").focus.last == true)
+  }
+
+  @Test
+  func `a drag under capture moves the cursor`() {
+    let app = FoldApp()
+    let graph = app.graph()
+    run([key(.tab), character("o")], app, graph)
+
+    run(
+      [
+        .mouse(
+          MouseEvent(kind: .press(.left), position: TerminalPosition(column: 1, row: 1))),
+        .mouse(
+          MouseEvent(kind: .drag(.left), position: TerminalPosition(column: 9, row: 3))),
+      ], app, graph)
+
+    #expect(cursor(of: "p", in: graph) == .integer(2))
+    #expect(screen(of: graph) == ["*", " a", " a1", ">a2", " b"])
+  }
+
+  @Test
+  func `a click below the last row changes nothing`() {
+    let app = FoldApp()
+    let graph = app.graph()
+
+    let disposition = graph.dispatch(click(row: 4))
+
+    #expect(disposition == .ignored)
+    #expect(cursor(of: "p", in: graph) == .integer(0))
+  }
+
+  @Test
+  func `a change that makes the focused fold unfocusable clears focus in the same step`()
+  {
+    let app = FoldApp()
+    let graph = app.graph()
+    run([key(.tab)], app, graph)
+
+    run([character("l")], app, graph)
+
+    #expect(graph.focusedIdentity == nil)
+    #expect(app.log("p").focus.last == false)
+    #expect(screen(of: graph) == ["-", ">a", " b", "", ""])
+  }
+
+  @Test
+  func `a change to a kind and the kind around it evaluates each body once`() {
+    let counts = NestCounts()
+    let graph = ViewGraph(
+      root: { Outer(counts: counts) }, size: TerminalSize(columns: 8, rows: 5))
+    graph.layoutIfNeeded()
+    graph.focus(graph.focusOrder.first)
+    graph.update()
+    _ = screen(of: graph)
+    let before = (counts.outer, counts.inner)
+
+    let disposition = graph.dispatch(character("x"))
+    let drawn = screen(of: graph)
+
+    #expect(disposition == .handled)
+    #expect(drawn == ["outer 1", "inner 1", "", "", ""])
+    #expect(counts.outer == before.0 + 1)
+    #expect(counts.inner == before.1 + 1)
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct KindStateContractExampleTests {
+  @Test
+  func
+    `the worked example opens a branch and survives clicks below it and an empty tree`()
+  {
+    var selected: [String] = []
+    let empty = ViewGraph(
+      root: { ExampleTree(branches: []) }, size: TerminalSize(columns: 8, rows: 5))
+    empty.layoutIfNeeded()
+    let tree = ViewGraph(
+      root: {
+        ExampleTree(branches: [("a", ["a1"]), ("b", [])]) { selected.append($0) }
+      },
+      size: TerminalSize(columns: 8, rows: 5))
+    tree.layoutIfNeeded()
+
+    for event in [key(.tab), key(.enter), key(.down), click(row: 4)] {
+      _ = empty.dispatch(event)
+    }
+    for event in [key(.tab), key(.enter), click(row: 4), click(row: 2)] {
+      _ = tree.dispatch(event)
+    }
+
+    #expect(screen(of: empty) == ["", "", "", "", ""])
+    #expect(screen(of: tree) == ["a", "a1", "b", "", ""])
+    #expect(selected == ["b"])
+    #expect(
+      tree.diagnostics.nodes.first { $0.viewDescription?.role == "exampleTree" }?
+        .viewState
+        == ["cursor": .integer(2), "open": .list([.string("a")])])
+  }
+}

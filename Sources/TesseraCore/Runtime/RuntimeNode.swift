@@ -27,6 +27,9 @@ package final class RuntimeNode {
   /// last brought the node up to date, so the graph reconciles it even when its view is
   /// unchanged.
   package var needsStateUpdate = false
+  /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
+  /// view without state is never cast to find out.
+  package let holdsViewState: Bool
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?
@@ -53,6 +56,7 @@ package final class RuntimeNode {
     self.view = view
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
+    holdsViewState = Content.self is any StatefulView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)

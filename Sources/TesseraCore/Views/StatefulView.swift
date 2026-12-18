@@ -32,10 +32,15 @@ package protocol StatefulView: DescribedView {
 
   /// Brings `state` in line with this value of the view, before the body reads it.
   ///
-  /// The graph calls this whenever it brings the node up to date: a new value of the
-  /// view, a change of focus, and a change ``receive(_:state:)`` made. `isFocused` is
-  /// whether the view holds the graph's focus, so a view can close what it opened when
-  /// focus leaves it. It must be idempotent; it does nothing unless the view says so.
+  /// The graph calls this only when it is about to evaluate the node's body: a new node,
+  /// a value of the view unequal to the last, a change of focus, and a change
+  /// ``receive(_:state:)`` made. A value equal to the last costs no call. The view this
+  /// is called on already holds `state` as ``viewState``, so what it derives from the
+  /// state, such as a tree's visible rows, is current. `isFocused` is whether the view
+  /// holds the graph's focus, so a view can close what it opened when focus leaves it; a
+  /// graph that routes no input, under a described surface, always says `false`, so a view
+  /// must not read that as focus leaving. It must be idempotent; it does nothing unless
+  /// the view says so.
   func reconcile(_ state: inout ViewState, isFocused: Bool)
 
   /// Takes a described event, as ``DescribedView/receive(_:)`` does, and may change
@@ -69,10 +74,21 @@ extension StatefulView {
   }
 
   /// This value holding the state of `old` when it is a value of the same view, or a new
-  /// state otherwise, reconciled with this value.
-  func _withViewState(from old: (any View)?, isFocused: Bool) -> Self {
-    var state = (old as? Self)?.viewState ?? makeViewState()
+  /// state otherwise.
+  func _adoptingViewState(from old: (any View)?) -> Self {
+    var copy = self
+    copy.viewState = (old as? Self)?.viewState ?? makeViewState()
+    return copy
+  }
+
+  /// This value, which already holds the node's state, with that state reconciled with
+  /// it, so what ``reconcile(_:isFocused:)`` reads through ``viewState`` is current.
+  func _reconciled(isFocused: Bool) -> Self {
+    var state = viewState
     reconcile(&state, isFocused: isFocused)
+    guard state != viewState else {
+      return self
+    }
     var copy = self
     copy.viewState = state
     return copy
