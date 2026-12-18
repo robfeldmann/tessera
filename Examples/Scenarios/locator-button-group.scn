@@ -1,0 +1,11 @@
+# A button of a group is a node of its own, `button`, labelled with its text. An icon-only
+# button has no label, so `nth` picks it.
+app kinds/buttons/default
+size 80x6
+term colors=true theme=probe
+
+expect node role=button label=Commit frame 55,0,9x1
+click role=button label=Discard
+click role=button label=Today
+click role=button nth=2
+check

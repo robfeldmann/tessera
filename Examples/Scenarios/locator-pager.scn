@@ -1,0 +1,15 @@
+# The arrows and page slots of a pager are parts, `pagerArrow` labelled `previous` or `next` and
+# `pageSlot` labelled with the page number, and a more row's chip is `moreChip`. The state apps
+# do not change page, so the scenario reads where each part is and what a press there reaches.
+# The kind page draws several pagers, so `nth` picks one.
+app kinds/pager/pages
+size 80x8
+term colors=true theme=probe
+
+expect node role=pagerArrow label=previous nth=0 frame 0,0,1x1
+expect node role=pageSlot label=3 nth=0 frame 10,0,4x1
+expect node role=pagerArrow label=next nth=0 frame 31,0,1x1
+expect hit 31,0 role=pager nth=0
+click role=pageSlot label=4 nth=0
+click role=pagerArrow label=next nth=0
+check

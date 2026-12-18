@@ -1,0 +1,17 @@
+# A table's header cells and rows are parts: `headerCell` labelled with the column's head and
+# `tableRow` labelled with the row's id. A click on one is a press the table receives at that
+# cell, so it reaches the head's sort, which the table keeps, or the row's pick, which the
+# program owns. A disabled row takes no press and is no part.
+app kinds/table/bulk
+size 100x8
+term colors=true theme=probe
+
+expect node role=headerCell label=Status frame 79,0,10x1
+expect node role=tableRow label=billing frame 0,2,100x1
+expect node role=tableRow label=api frame 0,4,100x1
+expect hit 5,4 role=table
+click role=headerCell label=Status
+expect text 0 "   Service                                                                     Status ↑      Updated"
+click role=tableRow label=api
+click Shift role=tableRow label=api
+check

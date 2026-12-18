@@ -1,0 +1,14 @@
+# A nav's items are parts, `navPill` for each item of the bar and `navItem` for each row of the
+# open group's menu. The kind starts with the Deploys group open, so a click on its row
+# `History` chooses it and closes the menu, and a click on the pill opens it again.
+app kinds/nav/pills
+size 80x7
+term colors=true theme=probe
+
+expect node role=navPill label=Deploys frame 12,0,11x1
+click role=navItem label=History
+expect text 0 " ◉ Overview ▐Deploys ˅▌ Usage new  Issues 3"
+expect text 2 ""
+click role=navPill label=Deploys
+expect text 0 " ◉ Overview ▐Deploys ˄▌ Usage new  Issues 3"
+check
