@@ -53,7 +53,7 @@ struct NewStatementParserTests {
     ) {
       """
       [
-        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled",
+        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids",
         [1]: "check rule `siblings-disjoint` is named twice"
       ]
       """
@@ -185,7 +185,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids"
           ],
           projection: nil
         )
@@ -227,7 +227,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids"
           ],
           projection: nil
         )
@@ -374,7 +374,7 @@ struct NewStatementPlayerTests {
             verb: "check",
             name: nil,
             lines: [
-              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled",
+              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids",
               [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil

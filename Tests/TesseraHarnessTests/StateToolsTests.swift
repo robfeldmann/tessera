@@ -563,8 +563,8 @@ struct LegendKeysHandledTests {
   }
 
   @Test
-  func `legend-keys-handled is an error that bare check runs last`() {
+  func `legend-keys-handled is an error that bare check runs`() {
     #expect(CheckRule.legendKeysHandled.severity == .error)
-    #expect(CheckRule.allCases.last == .legendKeysHandled)
+    #expect(CheckRule.allCases.contains(.legendKeysHandled))
   }
 }

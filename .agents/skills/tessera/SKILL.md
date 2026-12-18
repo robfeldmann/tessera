@@ -241,7 +241,7 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 
 ## Check an app
 
-`check` runs invariant rules over the projection: the app's view graph as of the last completed step, joined to the screen that step drew. It never passes by checking nothing, because every `check` names the rules it ran. `check` alone runs all ten, `check RULE...` the ones named, and `tessera check NAME [SIZE]` runs all ten over an app at a size with no input.
+`check` runs invariant rules over the projection: the app's view graph as of the last completed step, joined to the screen that step drew. It never passes by checking nothing, because every `check` names the rules it ran. `check` alone runs all eleven, `check RULE...` the ones named, and `tessera check NAME [SIZE]` runs all eleven over an app at a size with no input.
 
 | Rule | Severity | Catches |
 | --- | --- | --- |
@@ -254,6 +254,7 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 | `focus-resolves` | error | the graph's focused view, or a view of its focus order, that is not a node of the projection |
 | `focused-visible` | error | a focused node whose frame cut by its clip shows no cell |
 | `tab-cycle-terminates` | error | a focus order Tab cannot cycle through: a view listed twice, a view that does not ask for focus, a view that shows no cell, or a focused view that is not in the order; an empty order passes |
+| `unique-collection-ids` | error | two children of one collection with the same id, such as two `ForEach` items keyed alike, which share one identity so no event, focus, or state can tell them apart; the violation is on the collection and names the id and how many children carry it |
 | `legend-keys-handled` | error | a key the `KeyLegend` lists that no view handles: the declaring view is not in the tree, routing offers the key to no view, or the graph answers it by moving focus (Tab and Shift-Tab while any view takes focus). Handled means routing offers the key to a view; whether that view's `receive` takes it is known only by pressing the key, so `key` the key and read the `dispatch` of the trace for that |
 
 An error fails the statement (exit 1) and names the rule and the node. A warning is listed and does not fail a bare `check`, because the content it flags can be clipped on purpose; naming a rule asks for it to hold, so `check frame-inside-clip` fails on a warning. A rule can fire by contract: a fixed `frame(width:)` wider than the width its parent offered and a `Flex` child wider than its segment both measure more than they were offered. A scenario that shows such a thing on purpose names the rules that must hold (`check no-dirty-after-pass siblings-disjoint requirements-aggregate`). A body of several views with no container around them is placed on one frame, so `siblings-disjoint` reports it, and that is a true positive: put the views in a stack. A failing rule is a finding about your app, or about Tessera when the node it names is a Tessera view: in that case report a Tessera bug.

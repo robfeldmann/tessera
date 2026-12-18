@@ -46,6 +46,13 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// a cell, or the focused view is not one of them.
   case tabCycleTerminates = "tab-cycle-terminates"
 
+  /// Two children of one collection carry the same id.
+  ///
+  /// A `ForEach` keys each child by its id, so a repeated id gives two nodes with one
+  /// identity path, and nothing can tell them apart: an event, focus, or state kept for one
+  /// reaches the other. The collection is the node whose `children` list a path twice.
+  case uniqueCollectionIds = "unique-collection-ids"
+
   /// How a violation of a rule counts.
   package enum Severity: String, Sendable {
     case error
@@ -57,7 +64,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package static let allCases: [Self] = [
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .exactlyOneFocus, .focusResolves, .focusedVisible,
-    .tabCycleTerminates, .legendKeysHandled,
+    .tabCycleTerminates, .legendKeysHandled, .uniqueCollectionIds,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -76,7 +83,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
     case .frameInsideClip: .warning
     case .exactlyOneFocus, .focusResolves, .focusedVisible, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
-      .siblingsDisjoint, .tabCycleTerminates:
+      .siblingsDisjoint, .tabCycleTerminates, .uniqueCollectionIds:
       .error
     }
   }
@@ -313,6 +320,32 @@ private struct CheckContext {
     }
   }
 
+  /// A node whose children list one identity twice: two children of one collection carry the
+  /// same id. The violation is on the collection and names the id, which is the last step
+  /// of the repeated path (`id(a)` for a `ForEach` item keyed `a`).
+  func uniqueCollectionIds() -> [Violation] {
+    projection.nodes.flatMap { collection -> [Violation] in
+      var seen: Set<String> = []
+      var repeated: [String] = []
+      for child in collection.children where !seen.insert(child).inserted {
+        if !repeated.contains(child) {
+          repeated.append(child)
+        }
+      }
+      return repeated.map { path in
+        let count = collection.children.filter { $0 == path }.count
+        let step = path.split(separator: "/").last.map(String.init) ?? path
+        let id =
+          step.hasPrefix("id(") && step.hasSuffix(")")
+          ? String(step.dropFirst(3).dropLast()) : step
+        return violation(
+          .uniqueCollectionIds, collection,
+          "\(count) children of \(collection.type) carry the id \(id) (\(path)), so no "
+            + "event, focus, or state can tell them apart")
+      }
+    }
+  }
+
   /// A leaf with cells whose frame reaches past its clip: some of its content is not drawn.
   func frameInsideClip() -> [Violation] {
     projection.nodes.compactMap { node in
@@ -461,6 +494,7 @@ package enum Checker {
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()
       case .requirementsAggregate: context.requirementsAggregate()
+      case .uniqueCollectionIds: context.uniqueCollectionIds()
       }
     }
   }

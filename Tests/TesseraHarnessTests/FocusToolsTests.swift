@@ -643,7 +643,7 @@ struct FocusCheckPlayerTests {
     #expect(
       ran.hasSuffix(
         "exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, "
-          + "legend-keys-handled"))
+          + "legend-keys-handled, unique-collection-ids"))
   }
 }
 

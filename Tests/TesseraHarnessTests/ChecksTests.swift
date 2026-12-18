@@ -687,22 +687,64 @@ struct ChecksTests {
     #expect(Checker.run([], on: crafted).isEmpty)
   }
 
+  // MARK: unique-collection-ids
+
   @Test
-  func `the rule ids are the ten the catalog names, in the order bare check runs them`() {
+  func `one id in each of two collections passes and a repeat inside one fails`() {
+    func found(_ children: [String]) -> [Violation] {
+      run(
+        .uniqueCollectionIds,
+        projection([
+          node(
+            "root", children: ["root/id(a)", "root/id(b)"], type: "VStack",
+            frame: (0, 0, 4, 2)),
+          node(
+            "root/id(a)", parent: "root", children: ["root/id(a)/id(x)"], type: "ForEach",
+            list: true, frame: (0, 0, 4, 1)),
+          node(
+            "root/id(b)", parent: "root", children: children, type: "ForEach", list: true,
+            frame: (0, 1, 4, 1)),
+          node("root/id(a)/id(x)", parent: "root/id(a)", frame: (0, 0, 4, 1)),
+          node("root/id(b)/id(x)", parent: "root/id(b)", frame: (0, 1, 4, 1)),
+        ]))
+    }
+
+    #expect(found(["root/id(b)/id(x)"]).isEmpty)
+    assertInlineSnapshot(
+      of: found(["root/id(b)/id(x)", "root/id(b)/id(x)"]), as: .customDump
+    ) {
+      """
+      [
+        [0]: Violation(
+          rule: "unique-collection-ids",
+          severity: "error",
+          node: "root/id(b)",
+          detail: "2 children of ForEach carry the id x (root/id(b)/id(x)), so no event, focus, or state can tell them apart"
+        )
+      ]
+      """
+    }
+  }
+
+  @Test
+  func
+    `the rule ids are the eleven the catalog names, in the order bare check runs them`()
+  {
     expectNoDifference(
       CheckRule.allCases.map(\.rawValue),
       [
         "no-dirty-after-pass", "frame-inside-clip", "measured-within-proposal",
         "siblings-disjoint", "requirements-aggregate", "exactly-one-focus",
         "focus-resolves", "focused-visible", "tab-cycle-terminates",
-        "legend-keys-handled",
+        "legend-keys-handled", "unique-collection-ids",
       ]
     )
     #expect(
       CheckRule.accepted
         == "no-dirty-after-pass, frame-inside-clip, measured-within-proposal, "
         + "siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, "
-        + "focused-visible, tab-cycle-terminates, legend-keys-handled")
+        + "focused-visible, tab-cycle-terminates, legend-keys-handled, "
+        + "unique-collection-ids")
     expectNoDifference(
       CheckRule.allCases.filter { $0.severity == .warning }, [.frameInsideClip])
   }
