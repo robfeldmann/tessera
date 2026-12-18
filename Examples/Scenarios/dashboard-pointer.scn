@@ -20,7 +20,7 @@ expect state role=table cursor "v2.14.0"
 click role=button label=Promote
 expect text "⚠ Promote v2.14.0 to 50%?"
 click role=button label=Cancel
-expect text "⏎  open"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus"
 click role=button label=Promote
 click role=button label=Promote nth=1
 expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"

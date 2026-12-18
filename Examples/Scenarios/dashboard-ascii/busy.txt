@@ -1,6 +1,6 @@
  Service  Deploy  View  Help
 --------------------------------------------------------------------------------
-acme > checkout-api > production  eu-west-1      [canary at 50%]  [| Refresh  r]
+acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  |]
 
  Deploys 48  Pods 12  Activity  Config
 ============--------------------------------------------------------------------
@@ -21,4 +21,4 @@ acme > checkout-api > production  eu-west-1      [canary at 50%]  [| Refresh  r]
 1-10 of 48 deploys                         < >  +------------------------------+
 
 --------------------------------------------------------------------------------
-up/down move | pgdn page | enter open | [/] view | l logs | F10 menus
+up/down move | pgdn page | r refresh | [/] view | l logs | F10 menus

@@ -480,9 +480,12 @@ extension DashboardDemo {
     Status {
       if let confirm {
         let isRollBack = if case .rollBack = confirm { true } else { false }
-        Seg(confirmWords(confirm), icon: .warn, priority: 9).tone(
-          isRollBack ? .error : .warning)
-        Seg(priority: 9) {
+        // The buttons outlast the question, which gives way to its icon and a few words
+        // before the strip drops it, so the strip never offers a yes that is not drawn.
+        Seg(confirmWords(confirm), icon: .warn, priority: 9)
+          .frame(minWidth: .characters(6))
+          .tone(isRollBack ? .error : .warning)
+        Seg(priority: 10) {
           Row(alignment: .center, spacing: .sm) {
             Button(confirmTitle(confirm)) { self.accept() }
               .variant(isRollBack ? .danger : .primary)
