@@ -20,7 +20,9 @@ import TesseraTerminalCore
 ///   alone that draws less than the share it is given, as a group does that drops its last
 ///   children to fit, keeps what it draws and leaves no hole: the next child starts after
 ///   it and its gap, and the cells it frees go to the children that still give up room,
-///   by the same rule. A column's children keep at least their content's height, as the
+///   by the same rule. A row's child of more than one line, which may be a text that
+///   wraps, keeps its share, as the reference's flex item keeps its box around the lines
+///   it wraps. A column's children keep at least their content's height, as the
 ///   reference's column items are as tall as their content; only a child whose `basis`
 ///   makes it taller gives rows back. The stack takes at most the length it is offered,
 ///   and what still does not fit is cut at each child's edge.
@@ -539,7 +541,12 @@ private struct _LineLayout: Equatable, Layout {
       // last children to fit). It then keeps what it draws, so it leaves no hole before its
       // sibling, and the others share the cells it frees as they share the missing room;
       // those that draw less in turn keep what they draw, until every child draws its
-      // share. A child whose `basis` gives it more than it draws keeps its box.
+      // share. A child whose `basis` gives it more than it draws keeps its box, and so does
+      // a row's child of more than one line, which may be a text that wraps, as the
+      // reference's flex item keeps its box around the lines it wraps.
+      func keepsItsBox(at size: TerminalSize) -> Bool {
+        axis == .horizontal && crossOf(size) > 1
+      }
       var factors = subviews.indices.map {
         shown[$0] && children.flexes[$0].shrinks ? children.flexes[$0].shrink : 0
       }
@@ -567,7 +574,7 @@ private struct _LineLayout: Equatable, Layout {
               cross: cross
             ))
           let drawn = mainOf(size)
-          if drawn < allocations[index] {
+          if drawn < allocations[index], !keepsItsBox(at: size) {
             starts[index] = drawn
             factors[index] = 0
             settled = false
