@@ -114,12 +114,12 @@ enum Replayer {
         return
       }
       let queued = (expected.queued ?? []).compactMap(\.inputEvent)
-      let queuedTimes = (expected.queued ?? []).compactMap(\.at)
+      let queuedTimes = Self.times(of: expected)
       do {
         try await host.send(
-          event, at: expected.event.at.map(Duration.milliseconds), queued: queued,
-          queuedAt: queuedTimes.count == queued.count
-            ? queuedTimes.map(Duration.milliseconds) : [])
+          event, at: expected.event.at.map(PointerName.time(nanoseconds:)),
+          queued: queued,
+          queuedAt: queuedTimes)
       } catch {
         outcome.failures.append(
           ScenarioFailure(
@@ -133,6 +133,20 @@ enum Replayer {
       ScenarioObservation(
         line: 0, verb: "replay", name: nil,
         lines: host.screenRows.dropTrailingEmptyRows()))
+  }
+
+  /// The time of each queued event of `record`: the recorded time of the event, or the time
+  /// of the event before it when it has none, and none at all when no queued event has one.
+  private static func times(of record: TraceRecord) -> [Duration] {
+    let queued = record.queued ?? []
+    guard queued.contains(where: { $0.at != nil }) else {
+      return []
+    }
+    var last = record.event.at ?? 0
+    return queued.map { event in
+      last = event.at ?? last
+      return PointerName.time(nanoseconds: last)
+    }
   }
 
   /// The failure for a trace that cannot be replayed, or `nil` when every step can.

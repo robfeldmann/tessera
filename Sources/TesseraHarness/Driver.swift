@@ -68,6 +68,16 @@ final class Driver<App: Application> {
   /// The tracking the driver last asked the session for.
   private var tracking: MouseTrackingMode = .disabled
 
+  /// The pointer reporting the driver last asked the session for, which is what the terminal
+  /// is told, the configured floor included, and not what the graph asks for.
+  var requestedTracking: PointerTracking {
+    switch tracking {
+    case .disabled: .none
+    case .buttonEvents: .buttons
+    case .anyEvent: .motion
+    }
+  }
+
   /// Whether the application has asked its host to stop.
   var isFinished: Bool {
     app.isFinished

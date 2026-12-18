@@ -78,6 +78,11 @@ struct HitReading: Encodable, Equatable, Sendable {
 
     let paths = host.hitPath(at: position).map(\.description)
     let onChain = Set(paths)
+    // The graph offers a press to the views that ask for presses outside themselves in
+    // reverse document order, and skips a hidden view and everything under it. This reads
+    // the same set from the projection, so it relies on two facts of the graph: a hidden
+    // view has an empty clip, which is the test used here for "visible", and the node list
+    // of the projection is in document order, the order the graph walks.
     let outside = interests.reversed().filter { node in
       node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
         && !onChain.contains(node.identity.description)

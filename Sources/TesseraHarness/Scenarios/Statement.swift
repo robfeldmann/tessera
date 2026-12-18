@@ -48,16 +48,22 @@ package enum Statement: Equatable, Sendable {
   /// `check [RULE...]`; an empty list runs every rule.
   case check(rules: [CheckRule])
 
-  /// `click [BUTTON] TARGET [at TIME]`: a press and a release of `button` on the target.
-  case click(button: MouseButton, target: PointerTarget, time: Duration?)
+  /// `click [MODIFIERS+][BUTTON] TARGET [at TIME]`: a press and a release of `button` on the
+  /// target, with `modifiers` held.
+  case click(
+    button: MouseButton, modifiers: Modifiers, target: PointerTarget, time: Duration?)
 
-  /// `double-click [BUTTON] TARGET [at TIME]`: two clicks 100 ms apart on the target, the
-  /// second press within the click interval of the first, so it carries click count 2.
-  case clickTwice(button: MouseButton, target: PointerTarget, time: Duration?)
+  /// `double-click [MODIFIERS+][BUTTON] TARGET [at TIME]`: two clicks 100 ms apart on the
+  /// target, the second press within the click interval of the first, so it carries click
+  /// count 2.
+  case clickTwice(
+    button: MouseButton, modifiers: Modifiers, target: PointerTarget, time: Duration?)
 
-  /// `drag [BUTTON] TARGET to TARGET [at TIME]`: a press on the first target, a drag to the
-  /// second, and a release there.
-  case drag(button: MouseButton, from: PointerTarget, to: PointerTarget, time: Duration?)
+  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]`: a press on the first target, a
+  /// drag to the second, and a release there.
+  case drag(
+    button: MouseButton, modifiers: Modifiers, from: PointerTarget, to: PointerTarget,
+    time: Duration?)
   case dump
 
   /// `event SEL NAME [VALUE]`: a described event for the one node the locator selects.
@@ -95,10 +101,11 @@ package enum Statement: Equatable, Sendable {
   case tree
   case type(String)
 
-  /// `wheel up|down|left|right [N] TARGET [at TIME]`: `count` turns of the wheel over the
-  /// target.
+  /// `wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]`: `count` turns of the wheel
+  /// over the target.
   case wheel(
-    MouseScrollDirection, count: Int, target: PointerTarget, time: Duration?)
+    MouseScrollDirection, modifiers: Modifiers, count: Int, target: PointerTarget,
+    time: Duration?)
 
   /// The verb as it appears in reports.
   package var verb: String {

@@ -57,7 +57,7 @@ package protocol ScenarioHost: AnyObject {
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
-  /// The pointer reporting the views on screen ask the terminal for.
+  /// The pointer reporting the host last asked the terminal for.
   var pointerTracking: PointerTracking { get }
 
   /// Every byte the session has written to the terminal so far, the frames' escape
@@ -96,7 +96,7 @@ package protocol ScenarioHost: AnyObject {
 extension ScenarioHost {
   /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
   /// is committed.
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+  package func send(_ event: InputEvent, queued: [InputEvent]) async throws {
     try await send(event, at: nil, queued: queued, queuedAt: [])
   }
 
@@ -179,7 +179,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var pointerTracking: PointerTracking {
-    driver.graph.pointerTracking
+    driver.requestedTracking
   }
 
   private init(

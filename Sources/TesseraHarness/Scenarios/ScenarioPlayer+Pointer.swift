@@ -25,67 +25,73 @@ extension ScenarioPlayer {
   /// The gap between the two clicks of a `double-click`, inside the graph's click interval.
   static let doubleClickGap: Duration = .milliseconds(100)
 
-  /// The pause before an untimed `double-click` so it does not continue an earlier click.
-  static let untimedDoubleClickLead: Duration = .seconds(1)
+  /// The time an untimed `double-click` plays its first click at: a day before time 0, the
+  /// earliest an `at TIME` can name.
+  ///
+  /// The graph counts a press with the click before it when the two are on one cell and at
+  /// most its click interval apart, in time order. The scenario's own times start at 0, so a
+  /// click before the `double-click` is a day later than its first press and cannot be
+  /// continued by it, and a timed click after it is a day later than its second press and
+  /// cannot continue it. After an untimed `double-click`, the count starts again.
+  static let untimedDoubleClickStart: Duration = .zero - PointerName.longestTime
 
   /// The step a `click`, `double-click`, `wheel`, or `drag` plays.
-  ///
-  /// `clock` is the time the last pointer event of the scenario carried, so an untimed
-  /// `double-click` starts later than an earlier click and does not continue it.
-  static func pointerPlan(
-    for statement: Statement, host: any ScenarioHost, clock: inout Duration
-  ) -> PointerPlan {
-    func mouse(_ kind: MouseEventKind, at position: TerminalPosition) -> InputEvent {
-      .mouse(MouseEvent(kind: kind, position: position))
+  static func pointerPlan(for statement: Statement, host: any ScenarioHost) -> PointerPlan
+  {
+    func mouse(
+      _ kind: MouseEventKind, at position: TerminalPosition, _ modifiers: Modifiers
+    ) -> InputEvent {
+      .mouse(MouseEvent(kind: kind, position: position, modifiers: modifiers))
     }
 
     switch statement {
-    case .click(let button, let target, let time):
+    case .click(let button, let held, let target, let time):
       switch resolve(target, host: host) {
       case .failure(let message, let actual):
         return .failure(message: message, actual: actual)
       case .cell(let position):
         let events = [
-          mouse(.press(button), at: position), mouse(.release(button), at: position),
+          mouse(.press(button), at: position, held),
+          mouse(.release(button), at: position, held),
         ]
-        return .step(timed(events, at: time, clock: &clock))
+        return .step(timed(events, at: time))
       }
 
-    case .clickTwice(let button, let target, let time):
+    case .clickTwice(let button, let held, let target, let time):
       switch resolve(target, host: host) {
       case .failure(let message, let actual):
         return .failure(message: message, actual: actual)
       case .cell(let position):
         let click = [
-          mouse(.press(button), at: position), mouse(.release(button), at: position),
+          mouse(.press(button), at: position, held),
+          mouse(.release(button), at: position, held),
         ]
-        let first = time ?? clock + untimedDoubleClickLead
+        let first = time ?? untimedDoubleClickStart
         let second = first + doubleClickGap
-        clock = second
         return .step(
           PointerStep(events: click + click, times: [first, first, second, second]))
       }
 
-    case .wheel(let direction, let count, let target, let time):
+    case .wheel(let direction, let held, let count, let target, let time):
       switch resolve(target, host: host) {
       case .failure(let message, let actual):
         return .failure(message: message, actual: actual)
       case .cell(let position):
         let events = Array(
-          repeating: mouse(.scroll(direction), at: position), count: count)
-        return .step(timed(events, at: time, clock: &clock))
+          repeating: mouse(.scroll(direction), at: position, held), count: count)
+        return .step(timed(events, at: time))
       }
 
-    case .drag(let button, let from, let to, let time):
+    case .drag(let button, let held, let from, let to, let time):
       switch (resolve(from, host: host), resolve(to, host: host)) {
       case (.failure(let message, let actual), _), (_, .failure(let message, let actual)):
         return .failure(message: message, actual: actual)
       case (.cell(let start), .cell(let end)):
         let events = [
-          mouse(.press(button), at: start), mouse(.drag(button), at: end),
-          mouse(.release(button), at: end),
+          mouse(.press(button), at: start, held), mouse(.drag(button), at: end, held),
+          mouse(.release(button), at: end, held),
         ]
-        return .step(timed(events, at: time, clock: &clock))
+        return .step(timed(events, at: time))
       }
 
     default:
@@ -94,13 +100,10 @@ extension ScenarioPlayer {
   }
 
   /// `events` all at `time`, or with no times when the statement gives none.
-  private static func timed(
-    _ events: [InputEvent], at time: Duration?, clock: inout Duration
-  ) -> PointerStep {
+  private static func timed(_ events: [InputEvent], at time: Duration?) -> PointerStep {
     guard let time else {
       return PointerStep(events: events, times: [])
     }
-    clock = time
     return PointerStep(events: events, times: Array(repeating: time, count: events.count))
   }
 
@@ -109,7 +112,7 @@ extension ScenarioPlayer {
   ///
   /// The view's centre is tried first, then each cell of its clip in row order. A press at a
   /// cell hits the view when the view holds the cell, that is, is on the chain of views
-  /// there. A view hit nowhere fails, naming what covers its centre.
+  /// there. A view hit nowhere fails, naming what covers the first cell tried.
   static func resolve(_ target: PointerTarget, host: any ScenarioHost)
     -> PointerResolution
   {
@@ -153,7 +156,8 @@ extension ScenarioPlayer {
       let centre = TerminalPosition(
         column: node.frame.column + node.frame.columns / 2,
         row: node.frame.row + node.frame.rows / 2)
-      let first = clip.rect.contains(centre) ? centre : clip.rect.origin
+      let centreShows = clip.rect.contains(centre)
+      let first = centreShows ? centre : clip.rect.origin
       func holds(_ position: TerminalPosition) -> Bool {
         host.hitPath(at: position).contains { $0.description == node.path }
       }
@@ -171,19 +175,20 @@ extension ScenarioPlayer {
       return .failure(
         message: "no press reaches `\(node.path)` "
           + "(\(node.type)\(node.label.map { " \"\($0)\"" } ?? "")): "
-          + covering(first, host: host),
+          + covering(first, isCentre: centreShows, host: host),
         actual: "frame \(node.frame.text), clip \(clip.text)")
     }
   }
 
   /// What a press at `position` hits instead, for a failure.
-  private static func covering(_ position: TerminalPosition, host: any ScenarioHost)
-    -> String
-  {
+  private static func covering(
+    _ position: TerminalPosition, isCentre: Bool, host: any ScenarioHost
+  ) -> String {
     guard let top = HitReading.read(at: position, in: host).reaches else {
       return "nothing is hit at \(position.column),\(position.row)"
     }
-    return "at \(position.column),\(position.row), its centre, \(top.named) covers it"
+    let cell = isCentre ? "its centre" : "its first visible cell"
+    return "at \(position.column),\(position.row), \(cell), \(top.named) covers it"
   }
 
   /// Why a press at `column`,`row` does not reach the view `locator` selects as the

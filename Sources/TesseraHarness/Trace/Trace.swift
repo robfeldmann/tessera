@@ -84,9 +84,9 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   /// For a mouse event with modifiers held, their names joined with `+`, as `Ctrl+Shift`.
   package var modifiers: String?
 
-  /// For a mouse event that arrived with a time, the time in milliseconds on the host's
-  /// input clock; absent when the host gave none, and every press then counts as a single
-  /// click.
+  /// For an event that arrived with a time, the time in whole nanoseconds on the host's
+  /// input clock, which the graph counts double clicks by; absent when the host gave none,
+  /// and every press then counts as a single click.
   package var at: Int?
 
   /// For a paste, the pasted text.
@@ -170,17 +170,22 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     return MouseEvent(kind: eventKind, position: position, modifiers: held)
   }
 
+  /// ` @ 1500ms` for an event that has a time, and nothing for one that has none.
+  private var timeSuffix: String {
+    at.map { " @ \(PointerName.text(nanoseconds: $0))" } ?? ""
+  }
+
   /// The event as a statement reads, for a failure that names the step.
   package var summary: String {
     switch type {
-    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")"
-    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")"
-    case "resize": "resize \(size ?? "?")"
-    case "focusGained": "focus gained"
-    case "focusLost": "focus lost"
+    case "key": "key \(key ?? "?")\(kind.map { " (\($0))" } ?? "")\(timeSuffix)"
+    case "paste": "paste \(text.map { "\"\($0)\"" } ?? "")\(timeSuffix)"
+    case "resize": "resize \(size ?? "?")\(timeSuffix)"
+    case "focusGained": "focus gained\(timeSuffix)"
+    case "focusLost": "focus lost\(timeSuffix)"
     case "mouse":
       "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
-        + "\(position ?? "?")"
+        + "\(position ?? "?")\(modifiers.map { " held \($0)" } ?? "")\(timeSuffix)"
     case "event":
       "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
     case "focus": "focus on \(node ?? "?") (not replayable)"
@@ -203,9 +208,11 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   }
 
   /// The record of `event`, which arrived at `time` on the host's input clock when the host
-  /// keeps one. Only a mouse event keeps the time, which is what its click count follows.
+  /// keeps one. Every event keeps its time, so a queue that mixes keys and mouse events
+  /// replays with each event at the time it had.
   package init(_ event: InputEvent, at time: Duration? = nil) {
     type = "other"
+    at = time.map(PointerName.nanoseconds)
     switch event {
     case .key(let key):
       if let name = KeyName.name(of: key) {
@@ -236,7 +243,6 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       {
         type = "mouse"
         modifiers = held
-        at = time.map(PointerName.milliseconds)
         position = "\(mouse.position.column),\(mouse.position.row)"
         switch mouse.kind {
         case .drag(let pressed):

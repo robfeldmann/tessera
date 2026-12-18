@@ -191,12 +191,12 @@ key q
 | `expect screen <<WORD` | The screen is the lines that follow, up to a line holding only WORD. Trailing spaces and trailing empty rows are not compared. |
 | `focus SEL` | Gives focus to the one focusable node `SEL` selects, directly and not by pressing Tab; the trace records the move with the cause `programmatic`. Only focusable nodes are candidates, so `nth` counts them. It fails when `SEL` matches no node, several focusable ones, only nodes that take no focus, or a node that is hidden or has no room. |
 | `expect focused SEL\|none` | The node `SEL` selects holds focus, or with `none` no node does. It reads the last completed step, and fails with the same messages as `focus`, or with the identity that does hold focus. |
-| `click [BUTTON] TARGET [at TIME]` | A press and a release on `TARGET`, a cell `X,Y` (column, then row) or a selector; `BUTTON` is `left` (the default), `middle`, or `right`. A selector presses a cell of the node where a press hits that view, its centre when that hits it; a view that is covered fails the step and names what covers it. |
-| `double-click [BUTTON] TARGET [at TIME]` | Two clicks 100 ms apart with times, so the second press carries count 2. |
-| `wheel up\|down\|left\|right [N] TARGET [at TIME]` | `N` wheel turns (1 by default) over `TARGET`. |
-| `drag [BUTTON] TARGET to TARGET [at TIME]` | A press on the first target, a drag to the second, and a release there; only the view that took the press sees the drag and the release. |
+| `click [MODIFIERS+][BUTTON] TARGET [at TIME]` | A press and a release on `TARGET`, a cell `X,Y` (column, then row) or a selector; `BUTTON` is `left` (the default), `middle`, or `right`; `MODIFIERS` are `Ctrl`, `Alt`, `Meta`, `Shift`, `Super` joined with `+` (`Shift+left`, or `Shift` alone for the left button). A selector presses a cell of the node where a press hits that view, its centre when that hits it; a view that is covered fails the step and names the cell it tried and what covers it. |
+| `double-click [MODIFIERS+][BUTTON] TARGET [at TIME]` | Two clicks 100 ms apart with times, so the second press carries count 2. |
+| `wheel [MODIFIERS+]up\|down\|left\|right [N] TARGET [at TIME]` | `N` wheel turns (1 by default) over `TARGET`. |
+| `drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]` | A press on the first target, a drag to the second, and a release there; only the view that took the press sees the drag and the release. |
 | `expect hit X,Y SEL` | A press at the cell reaches the one view `SEL` selects, as the innermost described view there. |
-| `expect mouse-tracking none\|buttons\|motion` | The pointer reporting the app has asked the terminal for: `none` while no view asks for pointer input, `motion` while one asks for hover, otherwise `buttons`. |
+| `expect mouse-tracking none\|buttons\|motion` | The pointer reporting the driver last asked the terminal for: `none` while no view asks for pointer input, `motion` while one asks for hover, otherwise `buttons`. |
 | `expect node SEL frame X,Y,WxH` | The one node `SEL` selects has this frame, in screen cells. |
 | `expect cost NAME<=N...` | The last step took no more than each bound; see [Check an app](#check-an-app). |
 | `check [RULE...]` | The named invariant rules hold, or every rule when none is named. |
@@ -204,7 +204,7 @@ key q
 | `tree` | Add the node tree to the report's observations. |
 | `dump` | Add the whole projection, as a JSON object, to the report's observations. |
 
-A pointer step passes no time unless it says `at TIME` (`250ms` or `2s`), and an untimed press counts as a single click, so two plain `click` steps are two single clicks; `click ... at 0ms` and `click ... at 200ms` make a double click, and `at 0ms` and `at 2s` do not. A press outside an open menu is offered to the menu first, so clicking a view under an open menu may only close it.
+A pointer step passes no time unless it says `at TIME` (`250ms` or `2s`, at most a day, on a clock that starts at 0), and an untimed press counts as a single click, so two plain `click` steps are two single clicks; `click ... at 0ms` and `click ... at 200ms` make a double click, and `at 0ms` and `at 2s` do not. An untimed `double-click` plays a day before 0, so the count starts again after it. A press outside an open menu is offered to the menu first, so clicking a view under an open menu may only close it.
 
 Key names are case sensitive: `Enter`, `Escape`, `Tab`, `Space`, `Backspace`, `Delete`, `Home`, `End`, `PageUp`, `PageDown`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `F1` to `F12`, or one character; modifiers `Ctrl`, `Alt`, `Meta`, `Shift`, and `Super` join with `+`. Inside `"…"`, `\n`, `\t`, `\"`, `\\`, and `\xHH` (00 to 7f) are escapes; `'…'` is literal. Lines between `expect screen <<WORD` and the closing line are not tokenized, so pick a WORD no row equals.
 

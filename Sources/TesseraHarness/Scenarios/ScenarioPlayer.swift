@@ -139,7 +139,6 @@ enum ScenarioPlayer {
       outcome.trace = host.records
     }
     var finisher: ScenarioLine?
-    var pointerClock: Duration = .zero
     for line in scenario.lines {
       func failure(
         _ message: String, verb: String? = nil, expected: String? = nil,
@@ -274,7 +273,7 @@ enum ScenarioPlayer {
         }
 
       case .click, .clickTwice, .wheel, .drag:
-        switch pointerPlan(for: line.statement, host: host, clock: &pointerClock) {
+        switch pointerPlan(for: line.statement, host: host) {
         case .failure(let message, let actual):
           outcome.failures.append(failure(message, actual: actual))
         case .step(let step):

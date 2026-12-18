@@ -485,20 +485,26 @@ private struct Parse {
   ) throws -> Statement {
     let usage =
       switch verb {
-      case "wheel": "usage: wheel up|down|left|right [N] TARGET [at TIME]"
-      case "drag": "usage: drag [BUTTON] TARGET to TARGET [at TIME]"
-      default: "usage: \(verb) [BUTTON] TARGET [at TIME]"
+      case "wheel": "usage: wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]"
+      case "drag": "usage: drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]"
+      default: "usage: \(verb) [MODIFIERS+][BUTTON] TARGET [at TIME]"
       }
     let guide =
       usage + "; TARGET is X,Y (column, row) or a selector; "
       + (verb == "wheel" ? "" : "BUTTON is \(PointerName.buttonWords); ")
-      + "TIME is 250ms or 2s"
+      + "MODIFIERS are Ctrl, Alt, Meta, Shift, or Super joined with +; "
+      + "TIME is 250ms or 2s, at most a day"
 
     var words = arguments
     var time: Duration?
     if let index = words.lastIndex(of: "at") {
-      guard index == words.count - 2, let parsed = PointerName.duration(words[index + 1])
-      else {
+      guard index == words.count - 2 else {
+        throw fail(guide)
+      }
+      if PointerName.isTooLong(words[index + 1]) {
+        throw fail("a time is at most 86400s (a day), got `\(words[index + 1])`")
+      }
+      guard let parsed = PointerName.duration(words[index + 1]) else {
         throw fail(guide)
       }
       time = parsed
@@ -506,19 +512,25 @@ private struct Parse {
     }
 
     var button = MouseButton.left
-    if verb != "wheel", let first = words.first, let named = PointerName.buttons[first] {
-      button = named
+    var modifiers: Modifiers = []
+    if verb != "wheel", let first = words.first,
+      let lead = PointerName.lead(first, names: PointerName.buttons)
+    {
+      button = lead.name ?? .left
+      modifiers = lead.modifiers
       words.removeFirst()
     }
 
     switch verb {
     case "click":
       return .click(
-        button: button, target: try parseTarget(words, guide: guide, fail: fail),
+        button: button, modifiers: modifiers,
+        target: try parseTarget(words, guide: guide, fail: fail),
         time: time)
     case "double-click":
       return .clickTwice(
-        button: button, target: try parseTarget(words, guide: guide, fail: fail),
+        button: button, modifiers: modifiers,
+        target: try parseTarget(words, guide: guide, fail: fail),
         time: time)
     case "drag":
       guard let split = words.firstIndex(of: "to"), words.lastIndex(of: "to") == split
@@ -526,14 +538,18 @@ private struct Parse {
         throw fail(guide)
       }
       return .drag(
-        button: button,
+        button: button, modifiers: modifiers,
         from: try parseTarget(Array(words[..<split]), guide: guide, fail: fail),
         to: try parseTarget(Array(words[(split + 1)...]), guide: guide, fail: fail),
         time: time)
     default:
-      guard let name = words.first, let direction = PointerName.directions[name] else {
+      guard let first = words.first,
+        let lead = PointerName.lead(first, names: PointerName.directions),
+        let direction = lead.name
+      else {
         throw fail(guide)
       }
+      modifiers = lead.modifiers
       words.removeFirst()
       var count = 1
       if let first = words.first, !first.isEmpty,
@@ -546,7 +562,8 @@ private struct Parse {
         words.removeFirst()
       }
       return .wheel(
-        direction, count: count, target: try parseTarget(words, guide: guide, fail: fail),
+        direction, modifiers: modifiers, count: count,
+        target: try parseTarget(words, guide: guide, fail: fail),
         time: time)
     }
   }
