@@ -42,7 +42,8 @@ struct ButtonEntry {
       entry.button.keyBindings(help: entry.help, charset: .unicode).first.map {
         KeyDeclaration(
           $0.key, label: $0.label,
-          event: DescribedEvent(name: Button.click.name, value: .integer(index)))
+          event: DescribedEvent(name: Button.click.name, value: .integer(index)),
+          isListed: $0.isListed)
       }
     }
   }

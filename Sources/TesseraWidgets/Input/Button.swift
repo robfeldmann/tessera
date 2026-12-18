@@ -144,7 +144,8 @@ extension Button {
 
   /// The key the button binds, labelled in the key legend by its title, or, for an icon
   /// button, by `help`, its tooltip. Whether the key is drawn depends on whether the icon
-  /// is, which `charset` decides.
+  /// is, which `charset` decides. A busy button still declares its key, which it takes and
+  /// answers with nothing, and the legend does not list it, whether or not the key is drawn.
   func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
     guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
       return []
@@ -152,7 +153,7 @@ extension Button {
     return [
       KeyDeclaration(
         pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
-        isDrawn: drawsKey(in: charset))
+        isDrawn: drawsKey(in: charset), isListed: !isBusy)
     ]
   }
 

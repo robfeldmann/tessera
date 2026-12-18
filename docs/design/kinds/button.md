@@ -60,7 +60,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
-- **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing.
+- **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
 - **Disabled.** A disabled button keeps its shape and loses its fill, so its width never changes. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
@@ -267,7 +267,7 @@ The button binds the key it declares and sends the described event `click` (`{ev
 | --------- | ------------------------- | ------------------------------------------------------------------------ | -------- |
 | `r`       | not disabled and not busy | sends `click` for `Refresh`                                              | yes      |
 | Cmd-Enter | not disabled and not busy | sends `click` for `Deploy`                                               | yes      |
-| `r`       | busy                      | none; the key is taken                                                   | yes      |
+| `r`       | busy                      | none; the key is taken and the legend does not list it                   | yes      |
 | `r`       | disabled                  | none; the button declares no key, so the key reaches `Application.apply` | no       |
 | Tab       | always                    | none; a button takes no focus                                            | no       |
 
