@@ -137,34 +137,6 @@ Callouts (40x4, 0-based):
 
 ## Anatomy
 
-Two adjacent sections inside a List (gutter column and selection rendered by the host List): an expanded collapsible section with a badge row, then a collapsed one. Grouped rows indent two columns past the gutter -- Section geometry, applied uniformly whether or not the section has a header; sectionless List rows stay flush.
-
-```wireframe 24x6 waits=list
-▾ Mailboxes
-   Inbox            12
-▌  Drafts            3
-   Sent
-
-▸ Projects
-```
-
-```text
-Callouts (24x6, 0-based):
-1. r0       Header -- Text `secondary`; noninteractive except collapse; the
-            disclosure glyph `disclosure.expanded` occupies the host List's gutter column;
-            chrome, one row (wrap exception)
-2. r0 c0    Disclosure -- `disclosure.expanded` / `disclosure.collapsed`; rendered only
-            when an expansion binding is supplied, drawn in `secondary`
-            ([marks](../tokens.md#marks)); chrome, one row
-3. r1-r3    Grouped rows -- forwarded row content, indented two columns; selection and
-            focus belong to the host List and the rows themselves; content, wraps (as
-            List rows)
-4. r4       Section spacer -- host List chrome between adjacent sections, shown for
-            context; not Section geometry
-5. r5       Collapsed header -- rows hidden; header remains the only contribution;
-            chrome, one row
-```
-
 > Wrap exception (rule 1): the header stays on one row and tail-truncates. A wrapped header would break the gutter and row geometry under it.
 
 Section pins `lineLimit(1)` on the header Text, so an app's inherited `lineLimit` reaches the grouped rows and never the header. The header's `truncationMode` still comes from the environment (default tail).
@@ -173,44 +145,7 @@ Region names for the mouse table: header, grouped rows.
 
 ## States
 
-Mobile (40x16): grouped settings-style sections at the mobile viewport; a headerless section contributes rows only, and an empty section renders its header and reserves no body space.
-
-```wireframe 40x16 waits=list
-▾ Appearance
-   Theme                        System
-   Density                       Dense
-▌  Show borders                    [x]
-
-▾ Behavior
-   Confirm on delete               [x]
-   Autosave                        [ ]
-   Wrap long lines                 [ ]
-
-   Reset layout
-   Export settings
-
-▸ Advanced
-
-▾ Experiments
-```
-
-```text
-Callouts (40x16, 0-based):
-1. r0, r5      Expanded collapsible headers
-2. r10-r11     Headerless section -- rows only, no header row reserved; still indented
-3. r13         Collapsed header -- `Advanced` rows hidden
-4. r15         Empty section -- `Experiments` has zero rows; header only, no body space
-5. r4, r9, r12, r14 Section spacers -- host List chrome
-```
-
-Min (8x2, the declared floor): a truncated header above one row. The floor is derived from the primary content, the grouped rows: indent 3 plus the widest row word `Inbox` (5) is 8 cells, so every row word shows whole at 8. The header is chrome and does not set the floor; it tail-truncates with `truncation.mark` (`▾ Mailboxes` needs 11). The row is content and wraps in the cells after the indent.
-
-```wireframe 8x2 waits=list
-▾ Mailb…
-   Inbox
-```
-
-Degradation is glyph-only: the collapsed/expanded disclosure becomes `+`/`-` in ASCII (see [List's degraded state](list.md#states) for the composed picture); geometry never changes.
+Degradation is glyph-only: the collapsed/expanded disclosure becomes `+`/`-` in ASCII; geometry never changes.
 
 ## State model
 
@@ -223,16 +158,9 @@ Degradation is glyph-only: the collapsed/expanded disclosure becomes `+`/`-` in 
 | header line limit | Environment | `Int?` pinned to 1      | Section pins `lineLimit(1)` on the header Text (Wrap exception); an inherited app `lineLimit` reaches the grouped rows and never the header |
 | disclosure glyphs | Environment | `disclosure.*` tokens   | expanded/collapsed pair; ASCII pair below capability                                                                                        |
 
-Collapsing while a grouped row is selected is the host List's "hidden selection" case: the List renders no selection and never mutates its binding ([List](list.md#anatomy)). Section holds no `NodeState` at all.
-
 ## Key table
 
-Section consumes no keyboard input of its own; the host List dispatches these while focused, writing this Section's expansion binding ([List key table](list.md#key-table)).
-
-| Key   | Precondition                                                     | Effect                              | Consumed |
-| ----- | ---------------------------------------------------------------- | ----------------------------------- | -------- |
-| Left  | host List focused, selection in this section, expansion is true  | sets expansion to false via binding | yes      |
-| Right | host List focused, selection in this section, expansion is false | sets expansion to true via binding  | yes      |
+Section consumes no keyboard input. An app that folds a section from the keyboard binds its own chord and writes the expansion binding (see Open questions).
 
 ## Mouse table
 
@@ -244,7 +172,7 @@ Section consumes no keyboard input of its own; the host List dispatches these wh
 
 ## Sizing
 
-Section reports the extent of its current contribution to the host List's flattened rows; the List, not the Section, is greedy. Numbers use the anatomy's data set.
+Section reports the extent of its current contribution: its header and, while expanded, its rows. The numbers use a Mailboxes section holding `Inbox`, `Drafts` and `Sent`.
 
 | Proposal              | Result | Rule                                                                                                                                                                                   |
 | --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -270,25 +198,24 @@ An empty section is header + 0 rows (height 1); a headerless section is rows onl
 ## Primitive dependencies
 
 - [Text](../primitives/text.md#row-budget) (`ready`) -- header rendering with `lineLimit(1)` and tail truncation; row wrapping follows [List](list.md).
-- [List](list.md) (`ready`, a widget) -- host widget owning traversal, selection, spacing, hover, and scrolling.
+- [List](list.md) (`implemented`, a widget) -- a section's rows are rows as List's are: they wrap by default.
 
 ## Requirements
 
-- `collapsed section renders header only` (anatomy: callout 5)
-- `empty section renders header and reserves no body space` (states: mobile callout 4)
-- `headerless section contributes rows only` (states: mobile callout 2)
+- `collapsed section renders header only` (catalogue states)
+- `empty section renders header and reserves no body space` (catalogue states)
+- `headerless section contributes rows only` (catalogue states)
 - `absent expansion binding means always expanded with no disclosure glyph` (state model: collapsibility)
-- `collapsing never mutates the host lists selection binding` (state model: expansion; [List](list.md#anatomy))
-- `header truncates with the truncation mark at the floor` (states: min)
+- `header truncates with the truncation mark at the floor` (catalogue states)
 - `header stays one row and tail-truncates under an inherited line limit` (anatomy: wrap exception; state model: header line limit)
-- `grouped rows wrap like List rows and take every row they need` (anatomy: callout 3; sizing: 12 x nil)
+- `grouped rows wrap like List rows and take every row they need` (catalogue states; sizing: 12 x nil)
 - `narrow width wraps the rows and keeps the header on one row` (sizing: 12 x nil)
-- `ascii disclosure glyphs substitute below capability` (states: degradation)
-- `disclosure glyph draws in secondary` (anatomy: callout 2; [marks](../tokens.md#marks))
+- `ascii disclosure glyphs substitute below capability` (states)
+- `disclosure glyph draws in secondary` (catalogue states; [marks](../tokens.md#marks))
 
 ### Focus
 
-- `header is not focusable and not selectable` (anatomy: callout 1; [List traversal](list.md#key-table))
+- `header is not focusable and not selectable` (catalogue states; [List traversal](list.md#key-table))
 
 ### Pointer
 
@@ -303,12 +230,12 @@ An empty section is header + 0 rows (height 1); a headerless section is rows onl
 - ASCII-only: `disclosure.*` draws `-` expanded, `+` collapsed ([Marks](../tokens.md#marks)); `~` truncation mark.
 - Below `min` (8x2): tail-truncated header, rows breaking between graphemes, never a layout failure.
 
-The design follows the [Phase 4 theses](../../spec/phase-4.md): Section is a value that describes structure, expansion is the app's binding, it holds no `NodeState`, and its contribution to the host List's rows is recomputed on every update.
+The design follows the [Phase 4 theses](../../spec/phase-4.md): Section is a value that describes structure, expansion is the app's binding, it holds no `NodeState`, and its contribution is recomputed on every update.
 
 ## Open questions
 
 - **Footer.** Section draws no footer. Alternative: a footer slot below the rows that reserves no space when it is empty, as standalone use with Form would need.
-- **Standalone use.** The catalogue draws Section outside a List, as the reference does; the default states above are that drawing. Alternative: Section is legal only inside List, so every Section sits in a List's gutter, as the List-hosted drawing under [Anatomy](#anatomy) shows.
+- **Standalone use.** The catalogue draws Section outside a List, as the reference does; the default states above are that drawing. Alternative: Section is legal only inside List, so every Section sits in a List's gutter.
 - **Keyboard expansion without a selected row.** A fully collapsed List has nothing for Left and Right to anchor on. Section adds no keys: the app binds its own chord with `.onKey` on the List and writes the expansion bindings (keys C9 and E3). Alternative: a header cursor, so Section takes focus on its header and Left and Right fold it.
 
 ## Inspiration
