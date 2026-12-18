@@ -393,10 +393,13 @@ package struct TreeState: Equatable, Sendable {
     let rows = TreeRow.visible(of: nodes, open: state.open)
     let shown = self.shownCursor(for: source, in: nodes)
     var moved: String?
-    func rest(on id: String) {
+    // A move asks for a row unless the program already states it, so the row that stands
+    // in for a hidden cursor can be asked for; a fold asks only when the bar is elsewhere,
+    // so opening that row brings the bar to the hidden item without asking.
+    func rest(on id: String, isMove: Bool) {
       switch source {
       case .kept: state.cursor = id
-      case .stated: moved = id == shown ? nil : id
+      case .stated(let stated): moved = id == (isMove ? stated : shown) ? nil : id
       }
     }
     func handled(toggled: TreeToggle? = nil) -> TreeOutcome {
@@ -408,14 +411,14 @@ package struct TreeState: Equatable, Sendable {
       guard rows.contains(where: { $0.id == id }) else {
         return TreeOutcome(state: state, isHandled: false)
       }
-      rest(on: id)
+      rest(on: id, isMove: true)
       return handled()
     case .fold(let id, let collapsed):
       guard TreeRow.isParent(id, in: nodes) else {
         return TreeOutcome(state: state, isHandled: false)
       }
       if rows.contains(where: { $0.id == id }) {
-        rest(on: id)
+        rest(on: id, isMove: false)
       }
       guard (state.open[id] == true) == collapsed else {
         return handled()

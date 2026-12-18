@@ -1109,6 +1109,18 @@ struct TreeKindTests {
   }
 
   @Test
+  func `the row that stands in for a hidden cursor can be asked for`() throws {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(drawnCursor(graph) == "src/kinds")
+    #expect(told(app, graph, by: click(column: 9, row: 3)) == ["cursor src/kinds"])
+    #expect(app.cursor == "src/kinds")
+    // The row the program states is not asked for again.
+    #expect(told(app, graph, by: click(column: 9, row: 3)).isEmpty)
+  }
+
+  @Test
   func `a cursor the program does not own is not heard and the tree keeps its own`()
     throws
   {
