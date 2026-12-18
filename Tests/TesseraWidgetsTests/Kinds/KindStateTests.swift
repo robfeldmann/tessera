@@ -52,7 +52,7 @@ private struct CursorList: InteractiveKind, StatefulView {
     true
   }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
     if viewState.row > 0 {
       keys.append(KeyDeclaration(KeyPattern(.up), label: "up", event: .init(name: "up")))
@@ -366,7 +366,7 @@ private struct Fold: Equatable, InteractiveKind, StatefulView {
     !viewState.locked
   }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     [
       KeyDeclaration(KeyPattern(.down), label: "down", event: .init(name: "down")),
       KeyDeclaration(
@@ -501,7 +501,7 @@ private struct Inner: InteractiveKind, StatefulView {
     true
   }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     [KeyDeclaration(KeyPattern(.character("x")), label: "x", event: .init(name: "x"))]
   }
 
@@ -527,7 +527,7 @@ private struct Outer: InteractiveKind, StatefulView {
   let counts: NestCounts
   var viewState = 0
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     [KeyDeclaration(KeyPattern(.character("x")), label: "x", event: .init(name: "x"))]
   }
 

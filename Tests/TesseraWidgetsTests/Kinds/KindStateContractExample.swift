@@ -45,7 +45,7 @@ package struct ExampleTree: InteractiveKind, StatefulView {
   package var pointerEvents: PointerInterest { .presses }
 
   /// Down only where there is a row below, so the legend follows the cursor.
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     var keys = [
       KeyDeclaration(KeyPattern(.enter), label: "open", event: .init(name: "toggle"))
     ]
