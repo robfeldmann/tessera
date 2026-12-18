@@ -79,6 +79,7 @@ private struct Pager: SizeAwareView {
     return [
       "top": .integer(viewState.line),
       "size": .string(laidOutSize.map { "\($0.columns)x\($0.rows)" } ?? "nil"),
+      "charset": .string(laidOut.map { "\($0.charset)" } ?? "nil"),
       "visible": .string(
         visible.map {
           "\($0.origin.column),\($0.origin.row) \($0.size.columns)x\($0.size.rows)"
@@ -121,7 +122,7 @@ private struct Steady: SizeAwareView, Equatable {
 private func whole(_ columns: Int, _ rows: Int) -> LaidOutGeometry {
   LaidOutGeometry(
     size: TerminalSize(columns: columns, rows: rows),
-    visible: Rect(column: 0, row: 0, columns: columns, rows: rows))
+    visible: Rect(column: 0, row: 0, columns: columns, rows: rows), charset: .unicode)
 }
 
 private let pageDown = InputEvent.key(Key(code: .pageDown))
@@ -169,6 +170,19 @@ struct LaidOutSizeTests {
     graph.layoutIfNeeded()
 
     #expect(state(graph, "size") == .string("10x6"))
+  }
+
+  @Test
+  func `a view is told the charset its node is drawn in`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen).environment(\.charset, .ascii) },
+      size: TerminalSize(columns: 10, rows: 6))
+    #expect(state(graph, "charset") == .string("nil"))
+
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "charset") == .string("ascii"))
   }
 
   @Test

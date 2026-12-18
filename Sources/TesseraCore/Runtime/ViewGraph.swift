@@ -2164,7 +2164,10 @@ extension ViewGraph {
   /// empty visible part.
   private func tellLaidOut(_ node: RuntimeNode) {
     guard routesInput, let sized = node.view as? any SizeAwareView,
-      let told = sized._laidOut(at: LaidOutGeometry(frame: node.frame, clip: node.clip))
+      let told = sized._laidOut(
+        at:
+          LaidOutGeometry(
+            frame: node.frame, clip: node.clip, charset: node.environment.charset))
     else {
       return
     }

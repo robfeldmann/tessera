@@ -115,8 +115,8 @@ extension StatefulView {
   }
 }
 
-/// Where a node was last laid out: the size of its frame and the part of that frame that is
-/// on screen.
+/// Where a node was last laid out: the size of its frame, the part of that frame that is
+/// on screen, and the charset its environment draws it in.
 package struct LaidOutGeometry: Equatable, Sendable {
   /// The size of the node's frame, which is the size of its content: a view in a scroll
   /// view or one that overflows its parent has the whole frame here, not what shows.
@@ -127,14 +127,20 @@ package struct LaidOutGeometry: Equatable, Sendable {
   /// It is empty, with its origin at `(0, 0)`, when none of the view shows.
   package var visible: Rect
 
-  package init(size: TerminalSize, visible: Rect) {
+  /// The charset in the node's environment, the one its cells are drawn in: a view whose
+  /// layout depends on the glyphs it draws plans it again the way it was drawn.
+  package var charset: Charset
+
+  package init(size: TerminalSize, visible: Rect, charset: Charset) {
     self.size = size
     self.visible = visible
+    self.charset = charset
   }
 
-  /// The geometry of a node placed at `frame` and clipped to `clip`, both in the graph's
-  /// coordinates.
-  init(frame: Rect, clip: Rect) {
+  /// The geometry of a node placed at `frame`, clipped to `clip`, both in the graph's
+  /// coordinates, and drawn in `charset`.
+  init(frame: Rect, clip: Rect, charset: Charset) {
+    self.charset = charset
     size = frame.size
     if let shown = frame.intersection(clip) {
       visible = Rect(
