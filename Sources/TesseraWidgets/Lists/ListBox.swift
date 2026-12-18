@@ -67,6 +67,24 @@ enum ListScan {
     ) { flatten($0, path: "") }
   }
 
+  /// `child` as a list holds it: an item, bare or given an `.id`, without its own action,
+  /// so that a click on the row reaches the list and not the item.
+  static func listed(_ child: _ViewChild) -> _ViewChild {
+    if let item = child.view as? Item {
+      return replacing(child, with: item.listed())
+    }
+    if let identified = child.view as? any ListedRow {
+      return replacing(child, with: identified.listed())
+    }
+    return child
+  }
+
+  private static func replacing(_ child: _ViewChild, with view: some View) -> _ViewChild {
+    _ViewChild(
+      slot: child.slot, view: view, environment: child.environment,
+      environmentOverrides: child.environmentOverrides)
+  }
+
   /// The row `child` is, the `index`th of its list. A row's id is the one its `ForEach`
   /// keys it by or its `.id` gives it, and its position in the list otherwise; a row is
   /// enabled unless it is an item that is disabled.
@@ -102,12 +120,46 @@ enum ListScan {
   }
 }
 
+/// A row that holds an item inside a wrapper the list can see through.
+private protocol ListedRow: View {
+  /// This row with its item as a list holds it.
+  func listed() -> any View
+}
+
+extension _IDView: ListedRow where Content == Item {
+  fileprivate func listed() -> any View {
+    ListedItemID(item: content.listed(), id: AnyHashable(id))
+  }
+}
+
+/// An item given an `.id`, held as a list holds it: the same one child under the same slot
+/// as the `.id` makes, around the item without its own action.
+private struct ListedItemID: View, _StructuralView {
+  typealias Body = Never
+
+  let item: Item
+  let id: AnyHashable
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    visit(
+      _ViewChild(
+        slot: .explicit(id), view: item, environment: environment,
+        environmentOverrides: environmentOverrides))
+  }
+}
+
 /// The rows of a list, a scroll indicator beside them when they overflow, and the empty
 /// line when there are none.
 ///
 /// It places the rows from `offset`, one on each line and as wide as the list less the
 /// indicator's column, and leaves the rows outside the window unplaced, so they draw
-/// nothing. A virtual list does not build the rows outside the window at all.
+/// nothing. It does not build the rows outside the window at all: a row is one line tall,
+/// so the rows in view are known from the offset, and a row's own state is rebuilt when it
+/// scrolls back into view.
 struct ListBox<Content: View>: _LayoutView {
   typealias Body = Never
 
@@ -121,17 +173,15 @@ struct ListBox<Content: View>: _LayoutView {
   let cap: Int?
   /// The index of the first row in view.
   let offset: Int
-  /// Whether the rows outside the window are left unbuilt.
-  var isVirtual = false
 
   /// The index of the first row placed.
   private var first: Int {
     min(max(offset, 0), max(rows.count - visible, 0))
   }
 
-  /// The rows that become children: every row, or those in view when virtual.
+  /// The rows that become children: those in view.
   private var built: Range<Int> {
-    isVirtual ? first..<(first + visible) : 0..<rows.count
+    first..<(first + visible)
   }
 
   private var visible: Int {
@@ -151,8 +201,7 @@ struct ListBox<Content: View>: _LayoutView {
       return false
     }
     return rows == other.rows && cap == other.cap && offset == other.offset
-      && isVirtual == other.isVirtual && empty == other.empty
-      && emptyLook == other.emptyLook
+      && empty == other.empty && emptyLook == other.emptyLook
   }
 
   func _visitChildren(
@@ -162,9 +211,9 @@ struct ListBox<Content: View>: _LayoutView {
   ) {
     ListScan.visit(
       content, in: environment, environmentOverrides: environmentOverrides,
-      window: isVirtual ? built : nil
+      window: overflows ? built : nil
     ) { child, info in
-      var child = child
+      var child = ListScan.listed(child)
       child.environment.listRow = ListRowContext(
         isSelected: info.id == selection, filter: filter)
       child.environmentOverrides.append(.keyPath(\EnvironmentValues.listRow))

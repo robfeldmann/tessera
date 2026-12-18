@@ -301,7 +301,7 @@ A build log of eight steps, `virtual`, capped at half the window, filtered by `f
 Callouts (80x8, 0-based):
 1. r2 c0-c78  Row -- selected (`l3`) in the focused list
 2. r2 c17-c20  Filter match -- `fail` in `tests failed`; no other label holds an `f`, so nothing else is marked
-3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a virtual list draws only the rows in view, all one row tall
+3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a capped list builds and draws only the rows in view, all one row tall, so `virtual` names what a capped list does anyway; a row's own kind state is rebuilt when the row scrolls back into view
 ```
 
 ```text
@@ -345,7 +345,7 @@ M  fg=accent bg=selection.fill bold -- a filter match on the selected row
 Callouts (40x8, 0-based):
 1. r2 c0-c38  Row -- selected (`l3`) in the focused list
 2. r2 c17-c20  Filter match -- `fail` in `tests failed`; no other label holds an `f`, so nothing else is marked
-3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a virtual list draws only the rows in view, all one row tall
+3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a capped list builds and draws only the rows in view, all one row tall, so `virtual` names what a capped list does anyway; a row's own kind state is rebuilt when the row scrolls back into view
 ```
 
 ```text
@@ -393,7 +393,7 @@ After ↓ four times: step 7 is selected. All eight rows are in view, so nothing
 Callouts (80x8, 0-based):
 1. r6 c0-c78  Row -- selected (`l7`) in the focused list
 2. r2 c17-c20  Filter match -- `fail` in `tests failed`; no other label holds an `f`, so nothing else is marked
-3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a virtual list draws only the rows in view, all one row tall
+3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a capped list builds and draws only the rows in view, all one row tall, so `virtual` names what a capped list does anyway; a row's own kind state is rebuilt when the row scrolls back into view
 ```
 
 ```text
@@ -437,7 +437,7 @@ m  fg=accent bold -- a filter match
 Callouts (40x8, 0-based):
 1. r6 c0-c38  Row -- selected (`l7`) in the focused list
 2. r2 c17-c20  Filter match -- `fail` in `tests failed`; no other label holds an `f`, so nothing else is marked
-3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a virtual list draws only the rows in view, all one row tall
+3. r0-r7  Rows -- `max = 0.5` caps the list at half the window: twelve rows of a 24-row frame, so all eight show and no indicator draws; a capped list builds and draws only the rows in view, all one row tall, so `virtual` names what a capped list does anyway; a row's own kind state is rebuilt when the row scrolls back into view
 ```
 
 ```text

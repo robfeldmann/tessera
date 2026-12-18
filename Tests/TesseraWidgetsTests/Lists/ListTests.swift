@@ -183,23 +183,27 @@ private final class ThreeRowsApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A list of 3,000 rows capped at five, virtual or not.
+/// A list of rows capped at five, virtual or not.
 @MainActor
 private final class LongListApp: @MainActor Application {
   var selection: String? = "r0"
+  var count: Int
   let isVirtual: Bool
 
   var body: some View {
     List(selection: selection) {
-      ForEach((0..<3_000).map { "r\($0)" }, id: \.self) { id in
+      ForEach((0..<count).map { "r\($0)" }, id: \.self) { id in
         Item("row \(id)").id(id)
       }
     }
-    .max(.lines(5)).virtual(isVirtual).onSelect { self.selection = $0 }
+    .max(.lines(5))
+    .virtual(isVirtual)
+    .onSelect { self.selection = $0 }
   }
 
-  init(isVirtual: Bool) {
+  init(isVirtual: Bool, count: Int = 3_000) {
     self.isVirtual = isVirtual
+    self.count = count
   }
 
   func apply(_ event: InputEvent) {}
@@ -414,15 +418,19 @@ struct `List kind` {
     let app = FilesApp(selection: "f2")
     let graph = makeGraph(for: app)
 
-    let unfocused = Step.run(
-      app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
-    #expect(unfocused == .ignored)
-    #expect(app.selection == "f2")
+    for key in [listKey(.character("j")), down] {
+      let unfocused = Step.run(
+        app, graph: graph, event: key, isolation: MainActor.shared)
+      #expect(unfocused == .ignored)
+      #expect(app.selection == "f2")
+    }
 
     Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     Step.run(
       app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
-    #expect(app.selection != "f2")
+    #expect(app.selection == "f4")
+    Step.run(app, graph: graph, event: up, isolation: MainActor.shared)
+    #expect(app.selection == "f2")
   }
 
   @Test
@@ -441,12 +449,56 @@ struct `List kind` {
   }
 
   @Test
-  func `a virtual list builds only the rows in view and follows the selection`() throws {
-    let app = LongListApp(isVirtual: true)
+  func `two presses in quick succession on a row select it and then activate it`() {
+    let app = ThreeRowsApp()
+    let graph = makeGraph(for: app, rows: 3)
+    let press = listClick(column: 3, row: 1)
+
+    Step.run(
+      app, graph: graph, event: press, time: .milliseconds(1_000),
+      isolation: MainActor.shared)
+    #expect(app.selection == "b")
+    #expect(app.activated.isEmpty)
+
+    Step.run(
+      app, graph: graph, event: press, time: .milliseconds(1_100),
+      isolation: MainActor.shared)
+    #expect(app.selection == "b")
+    #expect(app.activated == ["b"])
+
+    Step.run(
+      app, graph: graph, event: press, time: .milliseconds(9_000),
+      isolation: MainActor.shared)
+    #expect(app.activated == ["b"])
+  }
+
+  @Test
+  func `a selected row that disappears and comes back is scrolled into view again`()
+    throws
+  {
+    let app = LongListApp(isVirtual: false, count: 40)
     let graph = makeGraph(for: app, rows: 5)
-    let whole = makeGraph(for: LongListApp(isVirtual: false), rows: 5)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: listKey(.end), isolation: MainActor.shared)
+    #expect(app.selection == "r39")
+    #expect(try scrolled(in: graph) == .integer(35))
+
+    app.count = 10
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try scrolled(in: graph) == .integer(5))
+
+    app.count = 40
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try scrolled(in: graph) == .integer(35))
+  }
+
+  @Test
+  func `a list builds only the rows in view and follows the selection`() throws {
+    let app = LongListApp(isVirtual: false)
+    let graph = makeGraph(for: app, rows: 5)
     #expect(graph.diagnostics.nodes.count < 100)
-    #expect(whole.diagnostics.nodes.count > 3_000)
 
     Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     Step.run(app, graph: graph, event: listKey(.end), isolation: MainActor.shared)
@@ -457,6 +509,49 @@ struct `List kind` {
     #expect(framedSelection(in: graph) == "r2999")
     #expect(graph.diagnostics.nodes.contains { $0.viewDescription?.label == "row r2999" })
     #expect(!graph.diagnostics.nodes.contains { $0.viewDescription?.label == "row r0" })
+  }
+
+  @Test
+  func `a virtual list and one that is not end in equal models over every input`() throws
+  {
+    let plain = LongListApp(isVirtual: false, count: 40)
+    let plainGraph = makeGraph(for: plain, rows: 5)
+    let virtual = LongListApp(isVirtual: true, count: 40)
+    let virtualGraph = makeGraph(for: virtual, rows: 5)
+
+    func same(_ step: String) throws {
+      #expect(plain.selection == virtual.selection, "\(step)")
+      #expect(
+        try scrolled(in: plainGraph) == scrolled(in: virtualGraph), "\(step)")
+      #expect(
+        framedSelection(in: plainGraph) == framedSelection(in: virtualGraph), "\(step)")
+      #expect(
+        plainGraph.diagnostics.nodes.map { $0.viewDescription?.label }
+          == virtualGraph.diagnostics.nodes.map { $0.viewDescription?.label }, "\(step)")
+    }
+
+    let steps: [(String, InputEvent?, Int?)] = [
+      ("tab", tab, nil), ("down", down, nil), ("page down", listKey(.pageDown), nil),
+      ("page down again", listKey(.pageDown), nil), ("end", listKey(.end), nil),
+      ("page up", listKey(.pageUp), nil), ("home", listKey(.home), nil),
+      ("wheel down", wheel(.down), nil), ("wheel down again", wheel(.down), nil),
+      ("click", listClick(column: 3, row: 2), nil), ("grow", nil, 90),
+      ("end after growing", listKey(.end), nil), ("shrink", nil, 12),
+      ("page up after shrinking", listKey(.pageUp), nil), ("shrink more", nil, 3),
+      ("down", down, nil), ("grow again", nil, 40), ("up", up, nil),
+    ]
+    for (step, event, count) in steps {
+      for (app, graph) in [(plain, plainGraph), (virtual, virtualGraph)] {
+        if let event {
+          Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+        } else if let count {
+          app.count = count
+          graph.update()
+          graph.layoutIfNeeded()
+        }
+      }
+      try same(step)
+    }
   }
 
   // MARK: Keys and described events end in equal models

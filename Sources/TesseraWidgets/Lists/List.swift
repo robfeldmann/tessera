@@ -42,7 +42,9 @@ import TesseraTerminalInput
   public var empty: Spans?
   /// The tallest the list grows before it scrolls.
   public var max: ListMax?
-  /// Whether only the rows in view are drawn.
+  /// Whether only the rows in view are drawn: a list capped by ``max`` builds and draws only
+  /// the rows in view whether or not this is set, so a row's own state is rebuilt when it
+  /// scrolls back into view.
   public var isVirtual = false
 
   /// What the list holds for its node: how far it is scrolled. The graph replaces this
@@ -58,7 +60,7 @@ import TesseraTerminalInput
       ListBox(
         content: content, rows: viewState.rows, selection: selection, filter: filter,
         empty: empty, emptyLook: environment.kindLooks.listEmpty, cap: cap,
-        offset: viewState.scroll.offset, isVirtual: isVirtual)
+        offset: viewState.scroll.offset)
     }
   }
 
@@ -83,7 +85,7 @@ import TesseraTerminalInput
     setting(\.max, height)
   }
 
-  /// This list drawing only the rows in view, when `virtual` is true.
+  /// This list naming that it draws only the rows in view, as a capped list does.
   public func virtual(_ virtual: Bool = true) -> Self {
     setting(\.isVirtual, virtual)
   }
@@ -201,13 +203,13 @@ extension List {
   package func reconcile(_ state: inout ListState, isFocused: Bool) {
     let rows = ListScan.rows(of: content)
     let visible = visibleRows(of: rows.count)
-    if state.shown != selection {
-      if let index = selectedIndex(in: rows) {
+    if let index = selectedIndex(in: rows) {
+      if state.shown != selection {
         state.shown = selection
         state.scroll = state.scroll.revealing(index, count: rows.count, visible: visible)
-      } else if selection == nil {
-        state.shown = nil
       }
+    } else {
+      state.shown = nil
     }
     state.rows = rows
     state.scroll = state.scroll.clamped(count: rows.count, visible: visible)
