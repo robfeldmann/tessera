@@ -62,6 +62,10 @@ package enum DispatchStage: Equatable, Sendable {
   /// A view that asks for presses outside it, offered a press elsewhere before the views
   /// under the pointer.
   case outside
+  /// A key the program declares on a view, which no view of the kinds took: offered after
+  /// the focused view, the views that hold it, and every visible view that declares the
+  /// key.
+  case program
 }
 
 /// What ``ViewGraph/dispatch(_:)`` did with one input event.
@@ -120,7 +124,8 @@ package struct DeclaredKey: Equatable, Sendable {
 
   /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
   /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
-  /// the focus chain, and otherwise ``DispatchStage/declared``.
+  /// the focus chain, ``DispatchStage/program`` for a key the program declares, and
+  /// otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
 
   /// Whether routing offers the key to the declaring view only while it is focused or
@@ -140,6 +145,31 @@ package struct DeclaredKey: Equatable, Sendable {
   }
 }
 
+/// A view that holds the program's own keys, which routing offers after every other view
+/// has passed on them.
+///
+/// The keys are not ``DescribedView/declaredKeys``: those are offered to a view by where it
+/// stands in focus, and a program's key never beats a key a kind or a button declares, so
+/// routing visits these views in a step of their own, ``DispatchStage/program``. The
+/// described tree looks through such a view: it holds no kind, so it is no node of the tree.
+package protocol _ProgramKeyView: DescribedView {
+  /// The keys the program declares on this view, each with the event it sends to
+  /// ``DescribedView/receive(_:)``.
+  var programKeys: [KeyDeclaration] { get }
+
+  /// Whether the keys are offered only while this view holds the focused view, or is it,
+  /// and not whenever the view is visible.
+  var isFocusScoped: Bool { get }
+}
+
+extension _ProgramKeyView {
+  /// A description no walk reads: the described tree looks through a view of the program's
+  /// keys.
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "programKeys")
+  }
+}
+
 extension DeclaredKey {
   /// The keys the key legend lists for `declared`, in the order it lists them.
   ///
@@ -150,7 +180,8 @@ extension DeclaredKey {
   /// document order. While no view has focus, that is every visible view. A key a visible view
   /// draws on screen is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
-  /// two declarations share is listed once, at its first. A key that is not listed, because
+  /// two declarations share is listed once, at its first. The keys a program declares come
+  /// after all of these, in the order routing offers them. A key that is not listed, because
   /// another entry stands for it, is left out, and still holds its key against a declaration
   /// of the same key further out, which routing never reaches.
   package static func legendKeys(from declared: [Self]) -> [Self] {
@@ -165,7 +196,8 @@ extension DeclaredKey {
         return key.declaration.isListed
       }
     }
-    let routedFirst = declared.filter { $0.stage != .declared }.map(\.declaration.key)
+    let routedFirst = declared.filter { $0.stage != .declared && $0.stage != .program }
+      .map(\.declaration.key)
     let drawn = declared.filter {
       $0.declaration.isDrawn && !routedFirst.contains($0.declaration.key)
     }.map(\.declaration.key)
@@ -179,10 +211,11 @@ extension DeclaredKey {
       }
     }
     let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
+    let program = declared.filter { $0.stage == .program }
 
     var seen: [KeyPattern] = []
     var listed: [Self] = []
-    for key in focused + held.reversed().flatMap(\.self) + others {
+    for key in focused + held.reversed().flatMap(\.self) + others + program {
       guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
         continue

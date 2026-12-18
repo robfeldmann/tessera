@@ -1593,7 +1593,9 @@ extension ViewGraph {
     if described.isFocusable {
       kinds.append("focus")
     }
-    if !described.declaredKeys.isEmpty {
+    if !described.declaredKeys.isEmpty
+      || !((described as? any _ProgramKeyView)?.programKeys.isEmpty ?? true)
+    {
       kinds.append("key")
     }
     if !described.pointerInterest.isEmpty {
@@ -1790,7 +1792,42 @@ extension ViewGraph {
       }
       return true
     }
+    for (node, view) in programKeyViews(chain: chain) {
+      for declaration in view.programKeys {
+        result.append(
+          DeclaredKey(
+            node: node.identity, declaration: declaration, stage: .program,
+            requiresFocus: false))
+      }
+    }
     return result
+  }
+
+  /// The views that hold the program's keys, in the order routing offers them: innermost
+  /// first, so a view's keys come before those of the views around it and the modifiers of
+  /// one view read in the order they are written, then the views side by side in document
+  /// order. A view whose keys are offered only while it holds focus is left out unless it
+  /// is on the focus chain.
+  private func programKeyViews(
+    chain: [(node: RuntimeNode, view: any DescribedView)]
+  ) -> [(node: RuntimeNode, view: any _ProgramKeyView)] {
+    var found: [(node: RuntimeNode, view: any _ProgramKeyView)] = []
+    func visit(_ node: RuntimeNode) {
+      inputWalkVisits += 1
+      guard !node.isHidden else {
+        return
+      }
+      for child in node.children {
+        visit(child)
+      }
+      if Self.isVisible(node), let program = node.view as? any _ProgramKeyView,
+        !program.isFocusScoped || chain.contains(where: { $0.node === node })
+      {
+        found.append((node, program))
+      }
+    }
+    visit(rootNode)
+    return found
   }
 
   /// The focused node and each ancestor whose view is described, innermost first.
@@ -1866,8 +1903,10 @@ extension ViewGraph {
   /// the `key` it declares, then each visible view off the chain that declares `key`, in
   /// document order. A view that takes focus is offered a key there only while no view has
   /// focus, so once any view has focus, only the focused view, the views that hold it, and
-  /// the views that take no focus are offered one. A chain view with no event for it is still visited, with `nil`, so a
-  /// dispatch record's path lists it; a declared view is visited only with its event.
+  /// the views that take no focus are offered one. A chain view with no event for it is
+  /// still visited, with `nil`, so a dispatch record's path lists it; a declared view is
+  /// visited only with its event. Last come the views that hold the program's keys, which
+  /// no kind's key gives way to.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
@@ -1895,6 +1934,15 @@ extension ViewGraph {
         return true
       }
       return body(node, view, declared, .declared)
+    }
+    for (node, view) in programKeyViews(chain: chain) {
+      guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
+      else {
+        continue
+      }
+      guard body(node, view, declared, .program) else {
+        return
+      }
     }
   }
 

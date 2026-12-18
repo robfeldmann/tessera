@@ -39,6 +39,23 @@ enum LegendPriority {
 
 The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities.
 
+A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. `priority` is on the kinds' scale (see the state model), and `when` is `.always` unless the program scopes the key to focus.
+
+```swift
+extension View {
+    func keyBinding(
+        _ first: String, _ more: String..., label: String, priority: Double = 0,
+        when scope: KeyBindingScope = .always, isEnabled: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View
+}
+
+enum KeyBindingScope {
+    case always
+    case focused
+}
+```
+
 ## Anatomy
 
 A single row of the `plain` look at its design width of 60 columns. Each entry is a key and a description in `Text`, chrome, one row; the legend composes the entries in one row.
@@ -214,7 +231,7 @@ S  fg=border
 
 ## Key table
 
-None. The legend takes no focus and consumes no keys. It reads the bindings the focused responders and the visible kinds that take no focus, such as a Button or a Tabs strip, already declare, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
+None. The legend takes no focus and consumes no keys; a program's key is taken by the view that declares it, not by the legend. It reads the bindings the focused responders and the visible kinds that take no focus, such as a Button or a Tabs strip, already declare, per [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings).
 
 ## Mouse table
 
@@ -224,16 +241,18 @@ None. The legend takes no pointer input.
 
 Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so both rows are `derived` and nothing is mirrored into `NodeState` (key ownership rule 4; key E8).
 
-| State    | Owner   | Type                                                                                                                                                                                                                 | Reset or clamp rule                                                                            |
-| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| bindings | derived | key, description, and priority from the focused chain's declarations, the declared keys of the visible kinds that take no focus, and the keys a visible button group or `Status` declares for the buttons it dropped | recomputed on every focus change and render; never stored                                      |
-| entries  | derived | the bindings that fit, in declared order                                                                                                                                                                             | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
+| State    | Owner   | Type                                                                                                                                                                                                                                                             | Reset or clamp rule                                                                            |
+| -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| bindings | derived | key, description, and priority from the focused chain's declarations, the declared keys of the visible kinds that take no focus, the keys a visible button group or `Status` declares for the buttons it dropped, and the keys the program declares on its views | recomputed on every focus change and render; never stored                                      |
+| entries  | derived | the bindings that fit, in declared order                                                                                                                                                                                                                         | drop whole entries, lowest priority first, until the row fits; equal priorities drop as a unit |
 
 The legend shows each key once, whatever declares it: a key declared by more than one source is one entry, the first in declared order. Keys that share a label merge into one entry only within one declaring view: one view's `↑` and `↓` declared as `move` read `↑↓ move`, while two views that each declare `delete` give two entries. A key already drawn on screen, on a visible button, as an item's hint, or beside a selection bar's action, is left out, unless the focused view or a view that holds it declares that key: the key reaches that view first, so the legend shows it. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back, unless the button is busy; a button group or a `Status` that drops a child declares the child's key, so the legend lists it.
 
 A kind can leave a key out of the legend when another entry stands for it: `j` and `k` under `↑↓ move`, Home and End under `move`, and Enter and Space under a tree's `open`. Such a key still routes as declared; the legend only does not list it. A busy button's key is left out too, whether or not it is drawn: the button takes the key and does nothing, so the legend does not list a key that does nothing.
 
-Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): `move` is 5, `view` is 4, `page` and `menus` are 3, `open`, `out` and `pick` are 2, and the rest are 1. A button's key, labelled by its title, declares none (0), except in a table, where the keys of the buttons in the cursor row and in the selection bar are 2. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits; as the row narrows the 1s go first, then the 2s, then the 3s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
+A program declares keys of its own, such as `q` to quit, on a view with `keyBinding`, usually the root, each with its label, its priority and the action it runs. They join the declared keys: the legend lists them, `legend-keys-handled` holds them to being handled, and they drop with the rest as the row narrows. A declared key and its action are one thing, so a key the legend lists is a key that runs. Routing offers a program's key after every other view has passed on it: the focused view, the views that hold it, and every visible view that declares the key come first, so a kind's or a button's key beats a program's key of the same key, which the legend then does not list, and a text field takes the characters typed into it. While a view captures input, as an open menu does, the program's keys are not offered and not listed. A program's keys are listed after the kinds', the keys of one view in the order its modifiers are written and the keys of a view before those of the views around it. A program's key is offered whenever its view is visible, or, when the program asks, only while the view holds the focused view, so a pane carries keys that show only while it has focus; while no view has focus, a key scoped to focus is not offered.
+
+Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): `move` is 5, `view` is 4, `page` and `menus` are 3, `open`, `out` and `pick` are 2, and the rest are 1. A button's key, labelled by its title, declares none (0), except in a table, where the keys of the buttons in the cursor row and in the selection bar are 2. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared with `keyBinding` on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits; as the row narrows the 1s go first, then the 2s, then the 3s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
 
 ## Sizing
 
@@ -288,6 +307,12 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - `legend with no focused responder bindings is empty and adds no overlay` (state model: bindings; API)
 - `legend bindings are recomputed on every focus change and stored nowhere` (state model: bindings)
 - `declaring a key binding installs no behaviour and keys route as before` (state model: bindings)
+- `the legend lists a program's keys after the views' keys, each at its priority` (state model: bindings; API: keyBinding)
+- `the legend drops a program's keys with the others, lowest priority first` (state model: entries; API: keyBinding)
+- `a view's own key is offered first and the program's key of it is not listed` (state model: bindings)
+- `a key scoped to focus is on offer only while the view holds the focused view` (state model: bindings; API: keyBinding)
+- `a program's key runs its action once and the program's own handler never sees it` (API: keyBinding)
+- `a view that captures input takes the key and the legend lists its keys alone` (state model: bindings)
 
 ### Pointer
 

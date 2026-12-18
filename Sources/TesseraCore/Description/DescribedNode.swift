@@ -250,7 +250,9 @@ enum DescriptionWalk {
     if node.isHidden, !hidden {
       return []
     }
-    if let described = node.view as? any DescribedView {
+    if let described = node.view as? any DescribedView,
+      !(node.view is any _ProgramKeyView)
+    {
       let description = described.viewDescription
       return [
         describedNode(

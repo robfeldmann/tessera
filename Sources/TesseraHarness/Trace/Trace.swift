@@ -563,6 +563,7 @@ extension DispatchStage {
     case .hit: "hit"
     case .inputCapture: "inputCapture"
     case .outside: "outside"
+    case .program: "program"
     }
   }
 }
