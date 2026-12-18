@@ -393,10 +393,16 @@ struct TreeDrawing: RowsDrawing {
   let isFocused: Bool
 
   func naturalWidth(in environment: EnvironmentValues) -> Int {
-    lines(width: .max / 2, in: environment).map(\.width).max() ?? 0
+    rows(width: nil, in: environment).map(\.width).max() ?? 0
   }
 
   func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
+    rows(width: width, in: environment)
+  }
+
+  /// The rows at `width` cells, or as long as their labels when `width` is `nil`, in which
+  /// case the cursor row's fill is not drawn.
+  private func rows(width: Int?, in environment: EnvironmentValues) -> [RowLine] {
     let roles = environment.styleRoles
     let charset = environment.charset
     let state = state.reconciled(with: nodes)
@@ -428,9 +434,14 @@ struct TreeDrawing: RowsDrawing {
       line.append(glyph.text, accent)
       line.append(String(repeating: " ", count: max(slot - glyph.cells, 0)))
       var label = row.label.rowLine(base: primary, in: environment)
-      let room = width - line.width
-      label = label.truncated(to: max(room, 0), mark: charset.truncationMark)
+      if let width {
+        label = label.truncated(
+          to: max(width - line.width, 0), mark: charset.truncationMark)
+      }
       line.append(label)
+      guard let width else {
+        return line
+      }
       line = line.cropped(to: width)
       guard isCursor else {
         return line

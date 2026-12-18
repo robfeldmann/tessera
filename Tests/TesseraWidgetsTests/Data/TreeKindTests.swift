@@ -494,6 +494,32 @@ struct TreeKindTests {
   }
 
   @Test
+  func `a tree measured with no width is as wide as its widest row`() {
+    let drawing = TreeDrawing(
+      nodes: defaultNodes, state: TreeState(), isFocused: true)
+
+    // The gutter, the chevron and the icon slot before `Cargo.toml`.
+    #expect(drawing.naturalWidth(in: EnvironmentValues()) == 2 + 2 + 2 + 10)
+  }
+
+  @Test
+  func `a tree in a row takes the width of its widest row and leaves the rest`() throws {
+    let graph = ViewGraph(
+      root: {
+        Row {
+          Tree(defaultNodes)
+          Text("beside")
+        }
+      },
+      size: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    let tree = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+    #expect(tree.frame.size == TerminalSize(columns: 16, rows: 6))
+  }
+
+  @Test
   func `a click on a chevron folds and a click on a label only moves the cursor`() {
     let app = TreeApp()
     let graph = makeGraph(for: app)
