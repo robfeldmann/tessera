@@ -66,6 +66,7 @@ private struct Dashboard: View {
         ], selection: tab.rawValue
       )
       .variant(.underline)
+      .onSelect { _ in }
       content
       ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
       Spacer().grow()
@@ -103,10 +104,14 @@ private struct Dashboard: View {
       )
       .selectable()
       .selected("v1")
+      .onSelect { _ in }
+      .onActivate { _ in }
       List(selection: nil as String?) {
         Item("Smoke tests").id("check0")
         Item("Contract tests").id("check1")
       }
+      .onSelect { _ in }
+      .onActivate { _ in }
       Buttons {
         Button("Roll back", icon: .undo) {}.keyboardShortcut("R")
         Button("Logs") {}.keyboardShortcut("l")
@@ -129,6 +134,8 @@ private struct Dashboard: View {
           Item("Event \(row)").hint("⏎").id("event\(row)")
         }
       }
+      .onSelect { _ in }
+      .onActivate { _ in }
     case .config:
       Nav(
         [NavItem("General", id: "general"), NavItem("Hooks", id: "hooks")],
@@ -361,6 +368,7 @@ struct DashboardLegendTests {
             Item("a").id("a")
             Item("b").id("b")
           }
+          .onSelect { _ in }
           ProgramKeys(
             keys: [
               ProgramKeys.key(.home, "top", priority: 4),

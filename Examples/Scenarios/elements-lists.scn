@@ -1,8 +1,8 @@
 # The elements app opens on the Lists page and shows the page's states under their names;
-# the page holds live lists, so the state keys (`j`, `k`, the arrows, `Home`) belong to the
-# first list while nothing is focused, and the tall terminal shows the states instead of
-# scrolling to them. Tab focuses that list and ArrowDown reaches it; the state's program keeps the
-# selection, so the rows stay. The page keys `]` and `[` still turn the page.
+# the page holds lists no program reads, and the tall terminal shows the states instead of
+# scrolling to them. Tab focuses the first list, which declares no key for a selection nobody
+# reads, so ArrowDown goes on to the page and scrolls it; the list's selection stays. The
+# page keys `]` and `[` still turn the page.
 app elements/lists
 size 100x60
 

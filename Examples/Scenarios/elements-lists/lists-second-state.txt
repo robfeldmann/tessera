@@ -1,14 +1,6 @@
 elements · Lists · page 4 of 9
 Layout Text Data [Lists] Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-list/default
-  session-log  logs/session.log                                                               2.1k █
-▌ ⎇ fix-login  origin/fix-login                                                                 ↑2 █
-  catalog  no remote                                                                               █
-  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  │
-
-  No results for “zzz”
-
 list/default-step-1
   ⎇ fix-login  origin/fix-login                                                                 ↑2 │
   catalog  no remote                                                                               █
@@ -54,6 +46,14 @@ item/tones
   Roll back                                                                     v2.2.0   ⌘   ⇧   r
 
 menu/more
+┌╌ menu ╌┐
+└╌╌╌╌╌╌╌╌┘
+
+menu/more-step-1
+┌╌ menu ╌┐
+└╌╌╌╌╌╌╌╌┘
+
+menu/sort
 ┌╌ menu ╌┐
 └╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────

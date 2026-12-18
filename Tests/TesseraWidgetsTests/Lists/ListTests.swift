@@ -48,6 +48,30 @@ private final class FilesApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// The labels of the keys `list` declares once it has read its rows.
+private func declaredLabels<Content: View>(of list: List<Content>) -> [String] {
+  var list = list
+  list.reconcile(&list.viewState, isFocused: true)
+  return list.keyBindings.map(\.label)
+}
+
+/// A list that no handler reads, and the keys that reach the program instead.
+@MainActor
+private final class UnreadListApp: @MainActor Application {
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    List(selection: "a") {
+      Item("a").id("a")
+      Item("b").id("b")
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 /// The page's `virtual` state: a log of eight steps drawn only in view, capped at half the
 /// window, filtered by `fail`.
 @MainActor
@@ -416,8 +440,13 @@ struct `List kind` {
     var list = List(selection: "a") {
       Item("a").id("a")
       Item("b").id("b")
-    }.max(.lines(1))
+    }
+    .max(.lines(1))
+    .onSelect { _ in }
+    .onActivate { _ in }
     var empty = List(selection: nil) { Item("a").id("a") }
+      .onSelect { _ in }
+      .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
     empty.reconcile(&empty.viewState, isFocused: true)
 
@@ -428,11 +457,52 @@ struct `List kind` {
   }
 
   @Test
+  func `a list declares Enter only when the program reads an activation`() {
+    let unread = List(selection: "a") { Item("a").id("a") }.onSelect { _ in }
+    let read = unread.onActivate { _ in }
+
+    #expect(!declaredLabels(of: unread).contains("open"))
+    #expect(declaredLabels(of: unread).contains("move"))
+    #expect(declaredLabels(of: read).contains("open"))
+  }
+
+  @Test
+  func `a list declares the keys that move the selection only when the program reads it`()
+  {
+    let unread = List(selection: "a") {
+      Item("a").id("a")
+      Item("b").id("b")
+    }
+    .max(.lines(1))
+
+    #expect(declaredLabels(of: unread).isEmpty)
+    #expect(declaredLabels(of: unread.onActivate { _ in }) == ["open"])
+    #expect(declaredLabels(of: unread.onSelect { _ in }).contains("move"))
+  }
+
+  @Test
+  func `Enter and the arrows on a list the program does not read go to the program`() {
+    let app = UnreadListApp()
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    let enter = Step.run(
+      app, graph: graph, event: listKey(.enter), isolation: MainActor.shared)
+    let arrow = Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+
+    #expect(enter == .ignored)
+    #expect(arrow == .ignored)
+    #expect(app.applied == [listKey(.enter), down])
+    #expect(graph.keyDeclarations().isEmpty)
+  }
+
+  @Test
   func `a list that fits its rows declares no page keys`() {
     var list = List(selection: "a") {
       Item("a").id("a")
       Item("b").id("b")
     }
+    .onSelect { _ in }
     list.reconcile(&list.viewState, isFocused: true)
 
     #expect(!list.keyBindings.map(\.label).contains("page"))

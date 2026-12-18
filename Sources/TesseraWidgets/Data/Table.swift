@@ -88,7 +88,12 @@ import TesseraTerminalInput
   }
 
   package var keyBindings: [KeyDeclaration] {
-    TableKeys(table: self, state: viewState, geometry: laidOut).declarations
+    TableKeys(
+      table: self, state: viewState, geometry: laidOut,
+      reads: TableReads(
+        activation: handlers.activation != nil, change: handlers.change != nil,
+        action: handlers.action != nil, selection: handlers.selection != nil)
+    ).declarations
   }
 
   package var pointerEvents: PointerInterest {
@@ -315,6 +320,15 @@ import TesseraTerminalInput
     }
     return .handled
   }
+}
+
+/// Which of a table's events the program reads: a key whose event nobody reads does
+/// nothing, so the table does not declare it.
+struct TableReads {
+  var activation: Bool
+  var change: Bool
+  var action: Bool
+  var selection: Bool
 }
 
 private struct TableHandlers {

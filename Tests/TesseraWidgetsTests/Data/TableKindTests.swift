@@ -82,6 +82,23 @@ private final class TableApp: @MainActor Application {
   }
 }
 
+/// A table no handler reads, and the keys that reach the program instead.
+@MainActor
+private final class UnreadTableApp: @MainActor Application {
+  let table: Table
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View { table }
+
+  init(_ table: Table) {
+    self.table = table
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 /// The styled grid of the table `make` builds drawn at `columns` by `rows`, focused where
 /// it takes focus, after `keys`.
 @MainActor
@@ -1512,7 +1529,7 @@ extension TableKindTests {
 
   @Test
   func `a table not yet laid out declares no page key`() {
-    var table = pagedFixture()
+    var table = pagedFixture().onSelect { _ in }
     func pageKeys() -> [KeyPattern] {
       table.keyBindings.map(\.key)
         .filter { $0 == KeyPattern(.pageDown) || $0 == KeyPattern(.pageUp) }
@@ -1656,6 +1673,48 @@ extension TableKindTests {
     for step in run.keyed.dropFirst() {
       #expect(step.selected == step.program)
     }
+  }
+
+  @Test
+  func `a table declares each key only for an event the program reads`() {
+    func labels(_ table: Table) -> [String] {
+      let app = UnreadTableApp(table)
+      let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
+      graph.layoutIfNeeded()
+      Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+      return graph.keyDeclarations().map(\.declaration.label)
+    }
+    let multi = pagedFixture().selectable(false).multi()
+    let selectable = pagedFixture()
+
+    let unread = labels(multi)
+    #expect(!unread.contains("open"))
+    #expect(!unread.contains("pick"))
+    #expect(!unread.contains("Go"))
+    #expect(unread.contains("move"))
+    #expect(!labels(selectable).contains("move"))
+    #expect(labels(selectable.onSelect { _ in }).contains("move"))
+    #expect(labels(multi.onActivate { _ in }).contains("open"))
+    #expect(labels(multi.onChange { _ in }).contains("pick"))
+    #expect(labels(multi.onAction { _, _ in }).contains("Go"))
+  }
+
+  @Test
+  func `Enter and a button's key on a table the program does not read go to the program`()
+  {
+    let app = UnreadTableApp(pagedFixture())
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    let enter = Step.run(
+      app, graph: graph, event: key(.enter), isolation: MainActor.shared)
+    let button = Step.run(
+      app, graph: graph, event: key(.character("p")), isolation: MainActor.shared)
+
+    #expect(enter == .ignored)
+    #expect(button == .ignored)
+    #expect(app.applied == [key(.enter), key(.character("p"))])
   }
 
   @Test

@@ -20,6 +20,20 @@ private let segmentItems = [
   TabsItem("Running", id: "running"),
 ]
 
+/// An underline strip no handler reads, and the keys that reach the program instead.
+@MainActor
+private final class UnreadTabsApp: @MainActor Application {
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    Tabs(underlineItems, selection: "files").variant(.underline)
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 /// The page's strips: an underlined strip and the segmented filter under it, the program
 /// holding the active tab and every id a key or a click picked.
 @MainActor
@@ -226,7 +240,7 @@ struct `Tabs kind` {
 
   @Test
   func `a strip with no active tab picks the first on next and the last on previous`() {
-    let strip = Tabs(underlineItems, selection: nil)
+    let strip = Tabs(underlineItems, selection: nil).onSelect { _ in }
 
     #expect(
       strip.keyBindings.map(\.event) == [
@@ -237,11 +251,30 @@ struct `Tabs kind` {
 
   @Test
   func `an underline strip declares its keys and a segmented strip declares none`() {
-    #expect(Tabs(underlineItems, selection: "files").keyBindings.count == 2)
+    let underline = Tabs(underlineItems, selection: "files").onSelect { _ in }
+    #expect(underline.keyBindings.count == 2)
+    #expect(underline.variant(.underline).keyBindings.count == 2)
     #expect(
-      Tabs(underlineItems, selection: "files").variant(.underline).keyBindings.count == 2)
-    #expect(Tabs(segmentItems, selection: "all").variant(.segmented).keyBindings.isEmpty)
-    #expect(!Tabs(underlineItems, selection: "files").takesFocus)
+      Tabs(segmentItems, selection: "all").variant(.segmented).onSelect { _ in }
+        .keyBindings.isEmpty)
+    #expect(!underline.takesFocus)
+  }
+
+  @Test
+  func
+    `a strip the program does not read declares no key and leaves them to the program`()
+  {
+    let app = UnreadTabsApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 2))
+    graph.layoutIfNeeded()
+
+    let disposition = Step.run(
+      app, graph: graph, event: next, isolation: MainActor.shared)
+
+    #expect(Tabs(underlineItems, selection: "files").keyBindings.isEmpty)
+    #expect(graph.keyDeclarations().isEmpty)
+    #expect(disposition == .ignored)
+    #expect(app.applied == [next])
   }
 
   @Test
@@ -288,7 +321,7 @@ struct `Tabs kind` {
 
   @Test
   func `a click on a tab sends what the key that picks it sends`() {
-    let strip = Tabs(underlineItems, selection: "files")
+    let strip = Tabs(underlineItems, selection: "files").onSelect { _ in }
     let size = TerminalSize(columns: 80, rows: 2)
     let click = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 10, row: 0), size: size,

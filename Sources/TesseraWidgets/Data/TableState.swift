@@ -352,12 +352,15 @@ struct TableKeys {
   let state: TableState
   /// Where the table was last laid out; `nil` before its first layout.
   let geometry: LaidOutGeometry?
+  /// The events the program reads: a move on a selectable table, Enter, Space and a
+  /// button's key are declared only for an event it reads.
+  let reads: TableReads
 
   var declarations: [KeyDeclaration] {
     guard table.takesFocus else {
       return []
     }
-    return navigation + commands + buttons
+    return (table.isSelectable && !reads.selection ? [] : navigation) + commands + buttons
   }
 
   private var navigation: [KeyDeclaration] {
@@ -382,8 +385,11 @@ struct TableKeys {
     guard let id = state.cursor, table.enabledRow(id) != nil else {
       return []
     }
-    var keys = [key(.enter, "open", .activate(id), 2)]
-    if table.isMulti {
+    var keys: [KeyDeclaration] = []
+    if reads.activation {
+      keys.append(key(.enter, "open", .activate(id), 2))
+    }
+    if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)
       var next = picks
       if picks.contains(id) {
@@ -400,6 +406,9 @@ struct TableKeys {
   /// The keys of the buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
+    guard reads.action else {
+      return keys
+    }
     func declare(_ button: TableButton, _ event: TableEvent) {
       guard !button.disabled else {
         return

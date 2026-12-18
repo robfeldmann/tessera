@@ -318,14 +318,14 @@ C  fg=accent -- the selected segment's caps
 
 ## Key table
 
-The strip is no focus stop; it declares its keys, which reach it after the focused view and its ancestors pass them on. The key legend lists the two keys as one entry, `[/] view`.
+The strip is no focus stop; it declares its keys, which reach it after the focused view and its ancestors pass them on. It declares them only while the program reads `select` with `onSelect`, as a disabled button declares no key; a strip nobody reads declares none, so the keys go on to the program and the key legend does not list them. The key legend lists the two keys as one entry, `[/] view`.
 
-| Key      | Precondition                              | Effect                                                        | Consumed |
-| -------- | ----------------------------------------- | ------------------------------------------------------------- | -------- |
-| `]`      | declared: an `underline` strip is visible | sends `select` for the next tab; from the last, the first     | yes      |
-| `[`      | declared: an `underline` strip is visible | sends `select` for the previous tab; from the first, the last | yes      |
-| `[`, `]` | a `segmented` strip                       | none; a filter's keys are the program's to declare            | no       |
-| Tab      | always                                    | none; Tab moves focus, which a strip does not take            | no       |
+| Key      | Precondition                                              | Effect                                                        | Consumed |
+| -------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| `]`      | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the next tab; from the last, the first     | yes      |
+| `[`      | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the previous tab; from the first, the last | yes      |
+| `[`, `]` | a `segmented` strip                                       | none; a filter's keys are the program's to declare            | no       |
+| Tab      | always                                                    | none; Tab moves focus, which a strip does not take            | no       |
 
 ## Mouse table
 

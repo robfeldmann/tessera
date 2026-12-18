@@ -46,7 +46,10 @@ struct KeyLegendTiersTests {
     var list = List(selection: "a") {
       Item("a").id("a")
       Item("b").id("b")
-    }.max(.lines(1))
+    }
+    .max(.lines(1))
+    .onSelect { _ in }
+    .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
 
     #expect(tiers(list.keyBindings) == ["move 5", "page 3", "open 2"])
@@ -66,6 +69,9 @@ struct KeyLegendTiersTests {
       }
     )
     .multi()
+    .onActivate { _ in }
+    .onChange { _ in }
+    .onAction { _, _ in }
     table.laidOut = LaidOutGeometry(
       size: TerminalSize(columns: 80, rows: 30),
       visible: Rect(column: 0, row: 0, columns: 80, rows: 6),
@@ -86,6 +92,7 @@ struct KeyLegendTiersTests {
   @Test
   func `tabs declare view 4`() {
     let tabs = Tabs([TabsItem("A", id: "a"), TabsItem("B", id: "b")], selection: "a")
+      .onSelect { _ in }
 
     #expect(tiers(tabs.keyBindings) == ["view 4"])
   }

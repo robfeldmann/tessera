@@ -142,6 +142,9 @@ extension List {
     ["scroll": .integer(viewState.scroll.offset)]
   }
 
+  /// The keys that move the selection while the program reads it with ``onSelect(_:)``,
+  /// and Enter while it reads an activation with ``onActivate(_:)``: a key whose event no
+  /// handler reads does nothing, so the list does not declare it.
   package var keyBindings: [KeyDeclaration] {
     let rows = viewState.rows
     let current = selectedIndex(in: rows)
@@ -160,21 +163,24 @@ extension List {
         KeyPattern(code), label: label, event: select(move), priority: priority,
         isListed: isListed)
     }
-    var keys = [
-      key(.up, "move", .previous, priority: 5),
-      key(.character("k"), "move", .previous, priority: 5, isListed: false),
-      key(.down, "move", .next, priority: 5),
-      key(.character("j"), "move", .next, priority: 5, isListed: false),
-      key(.home, "first", .first, priority: 1, isListed: false),
-      key(.end, "last", .last, priority: 1, isListed: false),
-    ]
-    if rows.count > page {
-      keys += [
-        key(.pageUp, "page", .pageUp(page), priority: 3),
-        key(.pageDown, "page", .pageDown(page), priority: 3),
+    var keys: [KeyDeclaration] = []
+    if selectAction != nil {
+      keys = [
+        key(.up, "move", .previous, priority: 5),
+        key(.character("k"), "move", .previous, priority: 5, isListed: false),
+        key(.down, "move", .next, priority: 5),
+        key(.character("j"), "move", .next, priority: 5, isListed: false),
+        key(.home, "first", .first, priority: 1, isListed: false),
+        key(.end, "last", .last, priority: 1, isListed: false),
       ]
+      if rows.count > page {
+        keys += [
+          key(.pageUp, "page", .pageUp(page), priority: 3),
+          key(.pageDown, "page", .pageDown(page), priority: 3),
+        ]
+      }
     }
-    if let current {
+    if activateAction != nil, let current {
       keys.append(
         KeyDeclaration(
           KeyPattern(.enter), label: "open",

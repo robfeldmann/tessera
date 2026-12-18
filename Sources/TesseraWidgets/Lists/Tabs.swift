@@ -51,8 +51,10 @@ import TesseraTerminalCore
     .presses
   }
 
+  /// `[` and `]` while the program reads the pick with ``onSelect(_:)``, and none on a
+  /// segmented strip or one with no tabs.
   package var keyBindings: [KeyDeclaration] {
-    guard variant != .segmented, !items.isEmpty else {
+    guard variant != .segmented, !items.isEmpty, selectAction != nil else {
       return []
     }
     return [
