@@ -129,7 +129,7 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
     in projection: Projection,
     where isCandidate: (Projection.Node) -> Bool = { _ in true }
   ) -> Resolution {
-    let matches = (projection.nodes + projection.parts).filter { node in
+    let matches = projection.inTreeOrder.filter { node in
       if !isCandidate(node) {
         return false
       }

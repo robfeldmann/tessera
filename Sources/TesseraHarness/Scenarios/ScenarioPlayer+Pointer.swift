@@ -153,16 +153,35 @@ extension ScenarioPlayer {
           message: "`\(node.path)` (\(node.type)) shows no cells, so no press reaches it",
           actual: "frame \(node.frame.text), clip \(clip.text)")
       }
-      let centre = TerminalPosition(
-        column: node.frame.column + node.frame.columns / 2,
-        row: node.frame.row + node.frame.rows / 2)
-      let centreShows = clip.rect.contains(centre)
-      let first = centreShows ? centre : clip.rect.origin
       func holds(_ position: TerminalPosition) -> Bool {
         host.hitPath(at: position).contains {
           $0.description == (node.owner ?? node.path)
         }
       }
+      // A part names the cell a press on it lands on, since another target may lie in its
+      // cells: only that cell is pressed.
+      if let press = node.press {
+        let cell = TerminalPosition(column: press.column, row: press.row)
+        guard clip.rect.contains(cell) else {
+          return .failure(
+            message:
+              "the press cell of `\(node.path)` is not shown, so no press reaches it",
+            actual: "press \(cell.column),\(cell.row), clip \(clip.text)")
+        }
+        guard holds(cell) else {
+          return .failure(
+            message: "no press reaches `\(node.path)` "
+              + "(\(node.type)\(node.label.map { " \"\($0)\"" } ?? "")): "
+              + covering(cell, named: "the cell its press lands on", host: host),
+            actual: "frame \(node.frame.text), clip \(clip.text)")
+        }
+        return .cell(cell)
+      }
+      let centre = TerminalPosition(
+        column: node.frame.column + node.frame.columns / 2,
+        row: node.frame.row + node.frame.rows / 2)
+      let centreShows = clip.rect.contains(centre)
+      let first = centreShows ? centre : clip.rect.origin
       if holds(first) {
         return .cell(first)
       }
@@ -177,19 +196,20 @@ extension ScenarioPlayer {
       return .failure(
         message: "no press reaches `\(node.path)` "
           + "(\(node.type)\(node.label.map { " \"\($0)\"" } ?? "")): "
-          + covering(first, isCentre: centreShows, host: host),
+          + covering(
+            first, named: centreShows ? "its centre" : "its first visible cell",
+            host: host),
         actual: "frame \(node.frame.text), clip \(clip.text)")
     }
   }
 
   /// What a press at `position` hits instead, for a failure.
   private static func covering(
-    _ position: TerminalPosition, isCentre: Bool, host: any ScenarioHost
+    _ position: TerminalPosition, named cell: String, host: any ScenarioHost
   ) -> String {
     guard let top = HitReading.read(at: position, in: host).reaches else {
       return "nothing is hit at \(position.column),\(position.row)"
     }
-    let cell = isCentre ? "its centre" : "its first visible cell"
     return "at \(position.column),\(position.row), \(cell), \(top.named) covers it"
   }
 
@@ -220,6 +240,14 @@ extension ScenarioPlayer {
       return (
         "cell \(column),\(row) is outside the \(size.columns)x\(size.rows) screen",
         "no cell"
+      )
+    }
+    if node.owner != nil,
+      !node.clip.rect.contains(TerminalPosition(column: column, row: row))
+    {
+      return (
+        "cell \(column),\(row) is not a cell of `\(node.path)`",
+        "frame \(node.frame.text), clip \(node.clip.text)"
       )
     }
     let reading = HitReading.read(

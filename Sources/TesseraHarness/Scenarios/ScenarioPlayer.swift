@@ -475,13 +475,13 @@ enum ScenarioPlayer {
     fail: (_ message: String, _ actual: String) -> Void
   ) -> (path: String, role: String, identity: NodeIdentity)? {
     let projection = host.projection
-    switch locator.resolve(in: projection) { $0.props != nil } {
+    switch locator.resolve(in: projection) { $0.props != nil && $0.owner == nil } {
     case .none:
       if let nth = locator.nth {
         var unnumbered = locator
         unnumbered.nth = nil
         let described: [Projection.Node]
-        switch unnumbered.resolve(in: projection) { $0.props != nil } {
+        switch unnumbered.resolve(in: projection) { $0.props != nil && $0.owner == nil } {
         case .none: described = []
         case .node(let node): described = [node]
         case .ambiguous(let matches): described = matches
@@ -496,12 +496,26 @@ enum ScenarioPlayer {
       }
       switch locator.resolve(in: projection) {
       case .node(let node):
+        if let owner = node.owner {
+          fail(
+            "`\(node.path)` is a part of `\(owner)`, not a view that takes events; send "
+              + "the event `\(event)` to the owner `\(owner)`",
+            node.path)
+          return nil
+        }
         fail(
           "`\(node.path)` (\(node.type)) is drawn as cells, not as a described view, and "
             + "takes no events, so the event `\(event)` has no receiver",
           node.path)
         return nil
       case .ambiguous(let matches):
+        if matches.allSatisfy({ $0.owner != nil }) {
+          fail(
+            "locator `\(locator.description)` matches \(matches.count) parts of views, "
+              + "which take no events; send the event `\(event)` to the owner",
+            matches.map(\.path).joined(separator: ", "))
+          return nil
+        }
         fail(
           "locator `\(locator.description)` matches \(matches.count) nodes, all drawn as "
             + "cells, and none a described view that takes the event `\(event)`",
@@ -828,10 +842,7 @@ enum ScenarioPlayer {
   /// container that has one), frame, clip if it differs from the frame, whether it takes or
   /// holds focus, and the state its view holds for itself.
   static func treeLines(_ projection: Projection) -> [String] {
-    var lines = projection.nodes.flatMap { node in
-      [treeLine(node)]
-        + projection.parts.filter { $0.owner == node.path }.map(treeLine)
-    }
+    var lines = projection.inTreeOrder.map(treeLine)
     if !projection.focus.order.isEmpty || projection.focus.focused != nil {
       lines.append(
         "focus order=[\(projection.focus.order.joined(separator: ", "))] "

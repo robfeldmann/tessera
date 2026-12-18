@@ -51,17 +51,35 @@ package struct DescribedPart: Equatable, Sendable {
   /// active, the index of a row.
   package var props: [String: DescriptionValue]
 
+  /// The cell a press on the part lands on, in the same coordinates as ``rect``, or `nil`
+  /// for the middle of the rect.
+  ///
+  /// A part names it when the cells it covers hold a target of another meaning: the label
+  /// of a tree row, not the chevron at its start; a cell of a table row that is not a
+  /// button.
+  package var press: TerminalPosition?
+
+  /// The cell a press on the part lands on: ``press``, or the middle of ``rect``.
+  package var pressCell: TerminalPosition {
+    press
+      ?? TerminalPosition(
+        column: rect.origin.column + rect.size.columns / 2,
+        row: rect.origin.row + rect.size.rows / 2)
+  }
+
   /// A part of the given `role` and `label` that covers `rect` of its view.
   package init(
     role: String,
     label: String,
     rect: Rect,
-    props: [String: DescriptionValue] = [:]
+    props: [String: DescriptionValue] = [:],
+    press: TerminalPosition? = nil
   ) {
     self.role = role
     self.label = label
     self.rect = rect
     self.props = props
+    self.press = press
   }
 }
 

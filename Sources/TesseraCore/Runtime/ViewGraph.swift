@@ -1367,6 +1367,34 @@ extension ViewGraph {
     }
   }
 
+  /// The parts each visible described view draws that a tool can address, by the identity
+  /// of the view, for the views that have any.
+  ///
+  /// This is apart from ``diagnostics``: a view draws its parts again to name them, so only
+  /// a tool that addresses parts pays for it, and a frame never does.
+  package func describedParts() -> [NodeIdentity: [DescribedPart]] {
+    var result: [NodeIdentity: [DescribedPart]] = [:]
+    collectParts(rootNode, into: &result)
+    return result
+  }
+
+  private func collectParts(
+    _ node: RuntimeNode, into result: inout [NodeIdentity: [DescribedPart]]
+  ) {
+    if let view = node.view as? any DescribedView, !node.frame.isEmpty,
+      Self.isVisible(node)
+    {
+      let parts = view.describedParts(
+        in: node.frame.size, charset: node.environment.charset)
+      if !parts.isEmpty {
+        result[node.identity] = parts
+      }
+    }
+    for child in node.children {
+      collectParts(child, into: &result)
+    }
+  }
+
   private func diagnosticNodes(_ root: RuntimeNode) -> [NodeDiagnostics] {
     var result: [NodeDiagnostics] = []
     appendDiagnostics(root, to: &result)
@@ -1397,12 +1425,6 @@ extension ViewGraph {
     diagnostics.pointerInterest = (node.view as? any DescribedView)?.pointerInterest ?? []
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
-    }
-    if let view = node.view as? any DescribedView, !node.frame.isEmpty,
-      Self.isVisible(node)
-    {
-      diagnostics.parts = view.describedParts(
-        in: node.frame.size, charset: node.environment.charset)
     }
     result.append(diagnostics)
     for child in node.children {

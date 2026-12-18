@@ -30,9 +30,6 @@ public struct NodeDiagnostics: Equatable, Sendable {
   /// The named values of the state the node's view holds for itself, such as a list's
   /// cursor; empty when the view holds no state of its own or names none of it.
   package var viewState: [String: DescriptionValue] = [:]
-  /// The parts of the node's view a tool can address, in the view's own coordinates; empty
-  /// for a view with none, one that is not visible, and one that has no room.
-  package var parts: [DescribedPart] = []
 
   public init(
     identity: NodeIdentity,

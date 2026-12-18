@@ -48,6 +48,12 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
   }
 
+  /// One cell of the screen.
+  struct Cell: Encodable, Equatable, Sendable {
+    var column: Int
+    var row: Int
+  }
+
   /// A size in cells.
   struct Extent: Encodable, Equatable, Sendable {
     var columns: Int
@@ -138,6 +144,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// node of the graph. A part is listed in ``Projection/parts``, not in
     /// ``Projection/nodes``.
     var owner: String?
+
+    /// For a part of a view, the screen cell a press on it lands on, which a click on the
+    /// part presses. Absent for a node of the graph.
+    var press: Cell?
 
     var isLeaf: Bool {
       children.isEmpty
@@ -274,6 +284,16 @@ package struct Projection: Encodable, Equatable, Sendable {
   var parts: [Node] = []
   var focus: Focus
 
+  /// The nodes and parts in the order `tree` lists them: each node followed by the parts its
+  /// view draws.
+  var inTreeOrder: [Node] {
+    guard !parts.isEmpty else {
+      return nodes
+    }
+    let partsOf = Dictionary(grouping: parts) { $0.owner ?? "" }
+    return nodes.flatMap { [$0] + (partsOf[$0.path] ?? []) }
+  }
+
   /// The keys the key legend would list at this frame, in the order it lists them, each
   /// with where routing offers it. Empty when no view declares a key.
   var legend: [LegendKey]
@@ -301,7 +321,8 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// as the graph answers them.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
-    focus: Focus = Focus(), legend: [LegendKey] = []
+    focus: Focus = Focus(), legend: [LegendKey] = [],
+    describedParts: [NodeIdentity: [DescribedPart]] = [:]
   ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
@@ -315,7 +336,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
     var parts: [Node] = []
     for (index, node) in diagnostics.nodes.enumerated() {
-      parts += Node.parts(of: node.parts, owner: nodes[index])
+      if let described = describedParts[node.identity] {
+        parts += Node.parts(of: described, owner: nodes[index])
+      }
     }
     self.init(
       pass: pass,
@@ -437,6 +460,9 @@ extension Projection.Node {
     label = part.label
     props = DescriptionText.props(part.props)
     self.owner = owner.path
+    press = Projection.Cell(
+      column: owner.frame.column + part.pressCell.column,
+      row: owner.frame.row + part.pressCell.row)
   }
 
   /// The nodes for `parts` of the view `owner` draws, in the order the view lists them.
