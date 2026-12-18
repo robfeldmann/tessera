@@ -130,6 +130,32 @@ private final class WheelApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Two lists of three rows, the program holding each one's selection.
+@MainActor
+private final class TwoListsApp: @MainActor Application {
+  var first: String? = "a1"
+  var second: String? = "b1"
+
+  var body: some View {
+    Col(spacing: .none) {
+      List(selection: first) {
+        Item("row a1").id("a1")
+        Item("row a2").id("a2")
+        Item("row a3").id("a3")
+      }
+      .onSelect { self.first = $0 }
+      List(selection: second) {
+        Item("row b1").id("b1")
+        Item("row b2").id("b2")
+        Item("row b3").id("b3")
+      }
+      .onSelect { self.second = $0 }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let tab = listKey(.tab)
 private let down = listKey(.down)
 private let up = listKey(.up)
@@ -414,23 +440,30 @@ struct `List kind` {
   }
 
   @Test
-  func `a list that is not focused leaves j and the arrows to the screen`() {
-    let app = FilesApp(selection: "f2")
+  func `a list is offered the keys only while it has focus or nothing is focused`() {
+    let app = TwoListsApp()
     let graph = makeGraph(for: app)
+    let j = listKey(.character("j"))
 
-    for key in [listKey(.character("j")), down] {
-      let unfocused = Step.run(
-        app, graph: graph, event: key, isolation: MainActor.shared)
-      #expect(unfocused == .ignored)
-      #expect(app.selection == "f2")
-    }
+    // Nothing is focused: the first list in document order is offered the key.
+    Step.run(app, graph: graph, event: j, isolation: MainActor.shared)
+    #expect(app.first == "a2")
+    #expect(app.second == "b1")
 
+    // Focus on the first list: it takes `j` and the arrows, the second does not.
     Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
-    Step.run(
-      app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
-    #expect(app.selection == "f4")
-    Step.run(app, graph: graph, event: up, isolation: MainActor.shared)
-    #expect(app.selection == "f2")
+    Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    #expect(app.first == "a3")
+    #expect(app.second == "b1")
+
+    // Focus on the second: the first leaves `j` and the arrows to the screen.
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: j, isolation: MainActor.shared)
+    #expect(app.first == "a3")
+    #expect(app.second == "b2")
+    Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    #expect(app.first == "a3")
+    #expect(app.second == "b3")
   }
 
   @Test

@@ -158,7 +158,9 @@ struct `Item kind` {
     let items = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "item" }
 
     #expect(items.count == 2)
-    #expect(items.allSatisfy(\.pointerInterest.isEmpty))
+    for item in items {
+      #expect(item.pointerInterest.isEmpty)
+    }
   }
 
   @Test
