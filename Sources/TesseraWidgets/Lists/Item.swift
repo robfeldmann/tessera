@@ -8,9 +8,9 @@ import TesseraTerminalCore
 /// one cell in from it. The detail and the value are `secondary`, the hints are keycaps, and
 /// a disabled row is drawn in `disabled` throughout. A `tone` colours the icon, or the
 /// label when the icon has no glyph in the charset or there is no icon. In a list the list
-/// marks the selected row and takes the keys and the clicks; outside a list the row is not
-/// selected and is no focus stop, and a click on it reports to the action of
-/// ``onSelect(_:)``.
+/// marks the selected row and takes the keys and the clicks, and the row takes none of its
+/// own; outside a list the row is not selected and is no focus stop, and a click on it
+/// reports to the action of ``onSelect(_:)``.
 @_spi(Kinds) public struct Item: InteractiveKind {
   package static var role: String { "item" }
 
@@ -43,15 +43,18 @@ import TesseraTerminalCore
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
 
-  package var pointerEvents: PointerInterest {
-    selectAction == nil ? [] : .presses
-  }
-
   public var body: some View {
-    ItemRowLeaf(
-      row: ItemRow(
-        label: label, detail: detail, value: value, icon: icon, hint: hint,
-        isDisabled: isDisabled))
+    EnvironmentReader { environment in
+      let leaf = ItemRowLeaf(
+        row: ItemRow(
+          label: label, detail: detail, value: value, icon: icon, hint: hint,
+          isDisabled: isDisabled))
+      if let selectAction, !isDisabled, environment.listRow == nil {
+        ItemClick(action: selectAction) { leaf }
+      } else {
+        leaf
+      }
+    }
   }
 
   /// A row reading `label`.
@@ -97,16 +100,38 @@ import TesseraTerminalCore
   }
 }
 
-extension Item {
-  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+/// The part of an item outside a list that takes a click. An item in a list has none: the
+/// list takes the click and selects the row.
+private struct ItemClick<Content: View>: DescribedView {
+  let action: () -> Void
+  let content: Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "item.click")
+  }
+
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    content
+  }
+
+  init(action: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    self.action = action
+    self.content = content()
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard event.name == "select", let selectAction else {
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "select" else {
       return .ignored
     }
-    selectAction()
+    action()
     return .handled
   }
 }

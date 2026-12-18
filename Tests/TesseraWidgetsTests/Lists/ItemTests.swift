@@ -47,6 +47,23 @@ private final class ClickApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A list of two rows that each carry an action of their own, the program holding the
+/// list's selection.
+private final class ListedClickApp: Application {
+  var selection: String? = "a"
+  var itemClicks = 0
+
+  var body: some View {
+    List(selection: selection) {
+      Item("row a").onSelect { self.itemClicks += 1 }.id("a")
+      Item("row b").onSelect { self.itemClicks += 1 }.id("b")
+    }
+    .onSelect { self.selection = $0 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 @Suite
 struct `Item kind` {
@@ -101,6 +118,20 @@ struct `Item kind` {
     #expect(enabled == .handled)
     #expect(disabled == .ignored)
     #expect(app.selected == 1)
+  }
+
+  @Test
+  func `a click on an item in a list selects it through the list and not the item`() {
+    let app = ListedClickApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+
+    let click = Step.run(
+      app, graph: graph, event: listClick(column: 3, row: 1), isolation: MainActor.shared)
+
+    #expect(click == .handled)
+    #expect(app.selection == "b")
+    #expect(app.itemClicks == 0)
   }
 
   @Test
