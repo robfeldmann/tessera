@@ -655,6 +655,75 @@ struct KeyLegendSettlingTests {
     #expect(grids.map(\.textRows) == [["top", ""], ["top", ""]])
   }
 
+  /// The legend `wrapped` draws in `columns` beside keys whose tiers leave `m move` alone in
+  /// the narrower rooms, with the box-drawing and the blank cells its
+  /// container adds, and `zz`, the segment beside it, left out.
+  private func legendText(
+    columns: Int, @ViewBuilder _ wrapped: @escaping @MainActor () -> some View
+  ) async throws -> String {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(
+            text: "pane", takesFocus: true,
+            keys: [
+              declare(.character("m"), "move", priority: 5),
+              declare(.character("v"), "viewing", priority: 1),
+              declare(.character("q"), "quitting things", priority: 1),
+            ])
+          wrapped()
+        }
+      }, columns: columns, rows: 7, keys: [.tab])
+    let chrome = Set("│╭╮╰╯─")
+    let rows = try #require(grids.last).textRows.dropFirst().map { row in
+      String(row.replacing("zz", with: "").filter { !chrome.contains($0) })
+    }
+    return rows.map { row in
+      String(row.drop { $0 == " " }.reversed().drop { $0 == " " }.reversed())
+    }.filter { !$0.isEmpty }.joined(separator: "\n")
+  }
+
+  @Test(arguments: [20, 26, 30, 40, 44])
+  func `a legend in a container draws what a bare legend draws in the room it is left`(
+    columns: Int
+  ) async throws {
+    let inRow = try await legendText(columns: columns) { Row { KeyLegend() } }
+    let padded = try await legendText(columns: columns) { KeyLegend().padding(1) }
+    let inCard = try await legendText(columns: columns) {
+      Card(content: { KeyLegend() }, header: {})
+    }
+    // The strip measures the legend at its row, so it is left the row.
+    let inStrip = try await legendText(columns: columns) {
+      Status {
+        Seg("zz")
+        HStack { KeyLegend() }
+      }
+    }
+
+    #expect(inRow == (try await legendText(columns: columns) { KeyLegend() }))
+    #expect(padded == (try await legendText(columns: columns - 2) { KeyLegend() }))
+    #expect(inCard == (try await legendText(columns: columns - 4) { KeyLegend() }))
+    #expect(inStrip == (try await legendText(columns: columns) { KeyLegend() }))
+  }
+
+  @Test
+  func `a legend in a container left less than 20 cells draws nothing`() async throws {
+    let bare = try await legendText(columns: 19) { KeyLegend() }
+    let inRow = try await legendText(columns: 19) { Row { KeyLegend() } }
+    let padded = try await legendText(columns: 21) { KeyLegend().padding(1) }
+    let inCard = try await legendText(columns: 23) {
+      Card(content: { KeyLegend() }, header: {})
+    }
+    let inStrip = try await legendText(columns: 19) {
+      Status {
+        Seg("zz")
+        HStack { KeyLegend() }
+      }
+    }
+
+    #expect([bare, inRow, padded, inCard, inStrip] == Array(repeating: "", count: 5))
+  }
+
   @Test
   func `an empty legend keeps its row from 20 columns and takes none below`() async throws
   {

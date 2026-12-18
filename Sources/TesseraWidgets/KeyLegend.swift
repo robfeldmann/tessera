@@ -175,6 +175,11 @@ package struct KeyLegendEntry: Equatable, Sendable {
 /// The row's height depends on the width proposed and on nothing the screen declares, so
 /// the legend appearing or changing its entries never moves another view: a view beside it
 /// on the last row of a scroll area stays visible, and keeps its focus.
+///
+/// A legend that takes a row takes at least the floor, so its measurement is stable: offered
+/// the width it reported, it reports that width again and draws the same entries. A
+/// container that places the legend at the width it measured, a `Row`, a `Card`, padding, an
+/// `HStack`, never offers it less than the floor it was first offered.
 private struct KeyLegendRowLayout: Layout, Equatable {
   /// The least width, in cells, at which the legend takes a row: the two `required` entries
   /// of the page's floor, `⏎ change · esc close`.
@@ -184,10 +189,9 @@ private struct KeyLegendRowLayout: Layout, Equatable {
     guard hasRoom(proposal) else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    return TerminalSize(
-      columns: subviews[0].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
-        .columns,
-      rows: 1)
+    let fitted = subviews[0].sizeThatFits(
+      ProposedSize(width: proposal.width, height: nil))
+    return TerminalSize(columns: max(fitted.columns, Self.floor), rows: 1)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {

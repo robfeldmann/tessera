@@ -101,13 +101,9 @@ private struct StatusRowLayout: Layout, Equatable {
         continue
       }
       if let index {
-        // A view that fits itself is proposed the row it was measured at, not the narrower
-        // width it took, which it could take for less room than it needs to draw.
         subviews[index].place(
           at: TerminalPosition(column: column, row: bounds.origin.row),
-          proposal: ProposedSize(
-            width: subviews[index][FitsRoomKey.self] ? bounds.size.columns : width,
-            height: proposal.height)
+          proposal: ProposedSize(width: width, height: proposal.height)
         )
       }
       column += width
@@ -161,7 +157,8 @@ private struct StatusRowLayout: Layout, Equatable {
 }
 
 /// Whether a view fits itself to the room it is given, so a strip measures it at the width of
-/// its row rather than at its natural width.
+/// its row rather than at its natural width, which would count more cells than the row has
+/// and drop every segment beside it.
 enum FitsRoomKey: LayoutValueKey {
   static let defaultValue = false
 }
