@@ -3,7 +3,8 @@ import TesseraLayout
 
 /// Buttons drawn as one control (`buttons`): joined, split, or a toolbar well.
 ///
-/// The group is a priority row of its buttons between two caps. It takes no focus and
+/// The group is a row of its buttons between two caps that drops buttons like a priority
+/// row, and draws a divider only between the buttons it keeps. It takes no focus and
 /// sends no event of its own: each button keeps its key, its `click`, its variant and its
 /// state, and draws without caps of its own, the group closing them in one pair. When the
 /// width offered is less than the group's natural width it drops whole buttons, the lowest
@@ -37,7 +38,7 @@ import TesseraLayout
     let context = ButtonGroupContext(
       shape: variant == .toolbar ? .toolbar : .joined, isFirst: true,
       isPrimary: !buttons.isEmpty && buttons.allSatisfy { $0.variant == .primary })
-    PriorityRow(spacing: 0) {
+    ButtonGroupLayout(joined: context.shape == .joined) {
       ButtonGroupCap(context: context, isLeading: true)
         .layoutPriority(ButtonGroupCap.priority)
       ButtonGroupChildren(content: content, context: context)

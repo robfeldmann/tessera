@@ -171,6 +171,58 @@ struct `Buttons looks` {
     #expect(plain.rows == ["[Undo | Redo]"])
   }
 
+  @Test(arguments: [
+    (19, "▐Undo  u ┊ Redo  y▌"), (13, "▐Redo  y▌"), (9, "▐Redo  y▌"),
+  ])
+  func `a dropped first button leaves no divider before the one that stays`(
+    columns: Int, expected: String
+  ) async throws {
+    let group = Buttons {
+      Button("Undo").keyboardShortcut("u").layoutPriority(-1)
+      Button("Redo").keyboardShortcut("y")
+    }
+    let solid = Buttons {
+      Button("Undo").keyboardShortcut("u").variant(.primary).layoutPriority(-1)
+      Button("Redo").keyboardShortcut("y").variant(.primary)
+    }
+
+    let drawn = try await drawnPicture(
+      group, columns: columns, rows: 1, profile: .unicode)
+    let filled = try await drawnPicture(
+      solid, columns: columns, rows: 1, profile: .unicode)
+    let plain = try await drawnPicture(group, columns: columns, rows: 1, profile: .ascii)
+
+    #expect(drawn.rows == [expected])
+    #expect(filled.rows == [expected])
+    #expect(
+      plain.rows == [
+        expected.replacingOccurrences(of: "┊", with: "|")
+          .replacingOccurrences(of: "▐", with: "[").replacingOccurrences(
+            of: "▌", with: "]")
+      ])
+  }
+
+  @Test
+  func `the first button kept leaves its divider out and counts itself that narrow`()
+    async throws
+  {
+    let group = Buttons {
+      Button("Undo").keyboardShortcut("u").layoutPriority(-2)
+      Button("Redo").keyboardShortcut("y").layoutPriority(-1)
+      Button("Clear").keyboardShortcut("c")
+    }
+
+    let wide = try await drawnPicture(group, columns: 30, rows: 1, profile: .unicode)
+    let kept = try await drawnPicture(group, columns: 21, rows: 1, profile: .unicode)
+    let tight = try await drawnPicture(group, columns: 20, rows: 1, profile: .unicode)
+    let less = try await drawnPicture(group, columns: 19, rows: 1, profile: .unicode)
+
+    #expect(wide.rows == ["▐Undo  u ┊ Redo  y ┊ Clear  c▌"])
+    #expect(kept.rows == ["▐Redo  y ┊ Clear  c▌"])
+    #expect(tight.rows == ["▐Redo  y ┊ Clear  c▌"])
+    #expect(less.rows == ["▐Clear  c▌"])
+  }
+
   @Test(arguments: [30, 12])
   func `a group built from a ForEach draws as the written-out group`(columns: Int)
     async throws

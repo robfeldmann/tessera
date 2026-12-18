@@ -125,22 +125,39 @@ struct ButtonRun: Equatable {
 
 /// A button's cells: runs of text on one row, as wide as they are however wide the button is
 /// offered, so a row that is too narrow clips a button and never narrows it.
+///
+/// A button after the first of a joined group leads with its divider. Offered no more than
+/// its cells without it, the button leaves the divider out: it is the first the group kept.
 struct ButtonCells: Equatable, LeafView {
   typealias Body = Never
 
   var runs: [ButtonRun]
+  /// The cells of the first run when it is a divider, else zero.
+  var dividerWidth = 0
+
+  private var naturalWidth: Int {
+    runs.reduce(0) { $0 + $1.width }
+  }
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: runs.reduce(0) { $0 + $1.width }, rows: 1)
+    let natural = naturalWidth
+    if dividerWidth > 0, let width = proposal.width, width <= natural - dividerWidth {
+      return TerminalSize(columns: natural - dividerWidth, rows: 1)
+    }
+    return TerminalSize(columns: natural, rows: 1)
   }
 
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
+    let withdrawsDivider = dividerWidth > 0 && region.bounds.size.columns < naturalWidth
     var column = 0
-    for run in runs {
+    for (index, run) in runs.enumerated() {
+      if index == 0, withdrawsDivider {
+        continue
+      }
       region.write(
         run.text, at: TerminalPosition(column: column, row: 0),
         style: environment.defaultStyle.merging(run.style))

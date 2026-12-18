@@ -50,7 +50,7 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       ButtonKeys(button: self, help: environment.commonProps.help) {
-        ButtonCells(runs: runs(in: environment))
+        cells(in: environment)
       }
     }
   }
@@ -211,6 +211,16 @@ extension Button {
       return false
     }
     return !keys.dropLast().contains { KeyGlyph.label($0, in: .ascii) == "shift" }
+  }
+
+  /// The cells the button draws in `environment`.
+  private func cells(in environment: EnvironmentValues) -> ButtonCells {
+    let runs = runs(in: environment)
+    guard let group = environment.buttonGroup, group.shape == .joined, !group.isFirst
+    else {
+      return ButtonCells(runs: runs)
+    }
+    return ButtonCells(runs: runs, dividerWidth: runs.first?.width ?? 0)
   }
 
   /// The runs of cells the button draws in `environment`, caps and group padding included.
