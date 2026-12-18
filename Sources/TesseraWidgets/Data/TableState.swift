@@ -424,9 +424,11 @@ struct TableKeys {
   /// The keys of the buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
-    let shown = geometry.map {
-      TableDrawing(table, state: state, isFocused: true)
-        .shownColumns(width: $0.size.columns, in: EnvironmentValues())
+    let shown = geometry.map { geometry in
+      var environment = EnvironmentValues()
+      environment.charset = geometry.charset
+      return TableDrawing(table, state: state, isFocused: true)
+        .shownColumns(width: geometry.size.columns, in: environment)
     }
     func declare(_ button: TableButton, _ event: TableEvent) {
       guard !button.disabled else {

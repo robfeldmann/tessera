@@ -1519,7 +1519,8 @@ extension TableKindTests {
 
     table.laidOut = LaidOutGeometry(
       size: TerminalSize(columns: 80, rows: 32),
-      visible: Rect(column: 0, row: 0, columns: 80, rows: 10))
+      visible: Rect(column: 0, row: 0, columns: 80, rows: 10),
+      charset: .unicode)
     #expect(pageKeys() == [KeyPattern(.pageDown), KeyPattern(.pageUp)])
   }
 
@@ -1558,6 +1559,29 @@ extension TableKindTests {
     #expect(press(.character("p"), on: app, in: graph) == .handled)
     #expect(app.log == ["action go r01"])
   }
+
+  @Test
+  func `a button cell's key follows the drawing at every width in both charsets`()
+    async throws
+  {
+    var differing = 0
+    for (charset, profile) in [(Charset.unicode, probe), (Charset.ascii, ascii)] {
+      for width in stride(from: 80, through: 8, by: -1) {
+        let app = TableApp { keyedFixture() }
+        let graph = makeGraph(for: app, columns: width, rows: 6, charset: charset)
+        Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+        let bound = graph.keyDeclarations().map(\.declaration.label).contains("Go")
+        let drawn = try await grid(
+          { keyedFixture() }, columns: width, rows: 6, profile: profile
+        ).contains("Go")
+        #expect(bound == drawn, "\(charset) at \(width)")
+        if charset == .ascii, bound != unicodeBound(width) {
+          differing += 1
+        }
+      }
+    }
+    #expect(differing > 0)
+  }
 }
 
 // MARK: - Fixtures
@@ -1585,6 +1609,35 @@ private func pagedFixture(count: Int = 30) -> Table {
   )
   .selectable()
   .selected("r01")
+}
+
+/// A selectable table whose only button, `Go`, has a key whose keycap is wider in ASCII.
+private func keyedFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Name", priority: 9, grow: 1),
+      TableColumn("act", priority: 1),
+    ],
+    rows: [
+      TableRow(
+        "r01",
+        cells: [
+          "name": .text("r01"),
+          "act": .button(TableButton("Go", act: "go").keyboardShortcut("enter")),
+        ])
+    ]
+  )
+  .selectable()
+  .selected("r01")
+}
+
+/// Whether `Go`'s key is bound at `width` with Unicode glyphs.
+@MainActor
+private func unicodeBound(_ width: Int) -> Bool {
+  let app = TableApp { keyedFixture() }
+  let graph = makeGraph(for: app, columns: width, rows: 6)
+  Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+  return graph.keyDeclarations().map(\.declaration.label).contains("Go")
 }
 
 private func podsFixture() -> Table {
