@@ -88,8 +88,8 @@ package enum Statement: Equatable, Sendable {
   case expectScreen(rows: [String])
 
   /// `expect state SEL KEY VALUE`: the state `key` of the node the locator selects, which
-  /// holds state its view owns, reads `value`, written as the projection writes it (`2`,
-  /// `[a, b]`, `true`, `"a string"`).
+  /// holds state its view owns, reads `value`, the rest of the line as the projection
+  /// writes it (`2`, `[1, 2]`, `["a", "b"]`, `true`, `"a string"`), compared as printed.
   case expectState(Locator, key: String, value: String)
   case expectText(row: Int?, text: String)
 

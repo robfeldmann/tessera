@@ -176,6 +176,9 @@ private struct Parse {
       try parseHeader(verb, arguments, source: source, fail: fail)
     case "expect" where arguments.first == "screen":
       return try parseExpectScreen(arguments, at: offset, fail: fail)
+    case "expect" where arguments.first == "state":
+      let statement = try parseExpectState(raw, fail: fail)
+      body.append(ScenarioLine(number: number, source: text, statement: statement))
     case "event":
       let statement = try parseEvent(Array(words.dropFirst()), fail: fail)
       body.append(ScenarioLine(number: number, source: text, statement: statement))
@@ -455,16 +458,6 @@ private struct Parse {
     case "hit":
       return try parseExpectHit(rest, fail: fail)
 
-    case "state":
-      guard rest.count >= 3 else {
-        throw fail(
-          "usage: expect state SEL KEY VALUE (VALUE as the projection writes it: 2, [a, b], "
-            + "true, '\"a string\"')")
-      }
-      return .expectState(
-        try parseLocator(Array(rest.dropLast(2)), fail: fail), key: rest[rest.count - 2],
-        value: rest[rest.count - 1])
-
     case "mouse-tracking":
       guard rest.count == 1,
         let tracking = PointerName.tracking[rest[0]]
@@ -613,6 +606,40 @@ private struct Parse {
     } catch let error as Locator.Failure {
       throw fail(error.message)
     }
+  }
+
+  /// `expect state SEL KEY VALUE`: the selector is the leading `key=value` words, `KEY` the
+  /// next word, and `VALUE` the rest of the line exactly as written, so `[a, b]`, `"a string"`
+  /// and a value with spaces are written as `tree` and `dump` print them; a `#` in it is part
+  /// of the value.
+  private func parseExpectState(
+    _ raw: String,
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      "usage: expect state SEL KEY VALUE (VALUE is the rest of the line as `tree` prints "
+      + "it: 2, true, [a, b], \"a string\")"
+    let words: [(word: Tokenizer.Word, end: Int)]
+    do {
+      words = try Tokenizer.wordsWithEnds(in: raw)
+    } catch let error as Tokenizer.Failure {
+      throw fail(error.message)
+    }
+    let selector = words.dropFirst(2).prefix { $0.word.text.contains("=") }
+    guard !selector.isEmpty else {
+      throw fail("expect state needs a locator (\(Locator.accepted)); \(usage)")
+    }
+    guard words.count > 2 + selector.count else {
+      throw fail("expect state needs the name of the state and its value; \(usage)")
+    }
+    let key = words[2 + selector.count]
+    let value = raw.dropFirst(key.end).trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else {
+      throw fail("expect state needs a value after `\(key.word.text)`; \(usage)")
+    }
+    return .expectState(
+      try parseLocator(selector.map(\.word.text), fail: fail), key: key.word.text,
+      value: value)
   }
 
   private func parseExpectNode(

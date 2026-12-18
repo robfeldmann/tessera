@@ -91,6 +91,17 @@ struct UniqueCollectionIdsTests {
   }
 
   @Test
+  func `an id that holds a slash is named whole`() async throws {
+    let found = try await violations(of: [
+      Row(id: "docs/a.md", title: "one"), Row(id: "docs/a.md", title: "two"),
+    ])
+
+    #expect(
+      found.first?.detail.hasPrefix("2 children of ForEach carry the id docs/a.md (")
+        == true)
+  }
+
+  @Test
   func `distinct ids pass`() async throws {
     let found = try await violations(of: [
       Row(id: "a", title: "one"), Row(id: "b", title: "two"),

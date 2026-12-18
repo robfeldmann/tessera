@@ -1571,6 +1571,17 @@ extension ViewGraph {
     view.declaredKeys.first { $0.key.matches(key) }?.event
   }
 
+  /// The focus move a key asks for: Tab forward, Shift-Tab backward, nothing for any other.
+  private static func focusDirection(of key: Key) -> FocusDirection? {
+    if KeyPattern(.tab).matches(key) {
+      .forward
+    } else if KeyPattern(.tab, modifiers: .shift).matches(key) {
+      .backward
+    } else {
+      nil
+    }
+  }
+
   /// Marks `node` and its ancestors so the next update reconciles them.
   private static func markNeedsFocusUpdate(_ node: RuntimeNode?) {
     var marked = node
@@ -1646,25 +1657,14 @@ extension ViewGraph {
       return []
     }
     layoutIfNeeded()
-    if !focusableNodes.isEmpty,
-      KeyPattern(.tab).matches(key) || KeyPattern(.tab, modifiers: .shift).matches(key)
-    {
+    if !focusableNodes.isEmpty, Self.focusDirection(of: key) != nil {
       return [KeyOffer(node: nil, stage: .focusMove)]
     }
-    let chain = focusChain()
     var offers: [KeyOffer] = []
-    for (index, link) in chain.enumerated()
-    where link.view.describedEvent(for: .key(key)) != nil
-      || Self.declaredEvent(of: link.view, for: key) != nil
-    {
-      offers.append(
-        KeyOffer(node: link.node.identity, stage: index == 0 ? .focused : .ancestor))
-    }
-    forEachVisibleDescribedNode(rootNode) { node, view in
-      if !chain.contains(where: { $0.node === node }),
-        Self.declaredEvent(of: view, for: key) != nil
-      {
-        offers.append(KeyOffer(node: node.identity, stage: .declared))
+    let chain = focusChain()
+    forEachRouteCandidate(of: .key(key), key: key, chain: chain) { node, _, sent, stage in
+      if sent != nil {
+        offers.append(KeyOffer(node: node.identity, stage: stage))
       }
       return true
     }
@@ -1765,60 +1765,61 @@ extension ViewGraph {
     }
     layoutIfNeeded()
 
-    if let key, !focusableNodes.isEmpty {
-      let direction: FocusDirection? =
-        if KeyPattern(.tab).matches(key) {
-          .forward
-        } else if KeyPattern(.tab, modifiers: .shift).matches(key) {
-          .backward
-        } else {
-          nil
-        }
-      if let direction {
-        advanceFocus(direction, cause: .tab)
-        return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
-      }
+    if let key, !focusableNodes.isEmpty, let direction = Self.focusDirection(of: key) {
+      advanceFocus(direction, cause: .tab)
+      return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
     }
 
-    let chain = focusChain()
     var path: [NodeIdentity] = []
+    var taken: DispatchRecord?
+    let chain = focusChain()
+    forEachRouteCandidate(of: event, key: key, chain: chain) { node, view, sent, stage in
+      path.append(node.identity)
+      guard let sent, receive(sent, at: node, view: view) == .handled else {
+        return true
+      }
+      taken = DispatchRecord(
+        event: event, disposition: .handled, handler: node.identity, stage: stage,
+        describedEvent: sent, path: path)
+      return false
+    }
+    return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
+  }
+
+  /// Calls `body` with each view routing offers `event` to, in the order it offers them,
+  /// until `body` answers `false`.
+  ///
+  /// This is the one order ``dispatch(_:)`` and ``keyOffers(for:)`` both follow: each view
+  /// on the focus chain, the focused view first, with the event it has for `event` or for
+  /// the `key` it declares, then each visible view off the chain that declares `key`, in
+  /// document order. A chain view with no event for it is still visited, with `nil`, so a
+  /// dispatch record's path lists it; a declared view is visited only with its event.
+  private func forEachRouteCandidate(
+    of event: InputEvent,
+    key: Key?,
+    chain: [(node: RuntimeNode, view: any DescribedView)],
+    _ body: (RuntimeNode, any DescribedView, DescribedEvent?, DispatchStage) -> Bool
+  ) {
     for (index, link) in chain.enumerated() {
-      path.append(link.node.identity)
-      guard
-        let described = link.view.describedEvent(for: event)
-          ?? key.flatMap({ Self.declaredEvent(of: link.view, for: $0) }),
-        receive(described, at: link.node, view: link.view) == .handled
+      let described =
+        link.view.describedEvent(for: event)
+        ?? key.flatMap { Self.declaredEvent(of: link.view, for: $0) }
+      guard body(link.node, link.view, described, index == 0 ? .focused : .ancestor)
       else {
-        continue
-      }
-      return DispatchRecord(
-        event: event, disposition: .handled, handler: link.node.identity,
-        stage: index == 0 ? .focused : .ancestor, describedEvent: described, path: path)
-    }
-
-    if let key {
-      var taken: (node: RuntimeNode, event: DescribedEvent)?
-      forEachVisibleDescribedNode(rootNode) { node, view in
-        guard !chain.contains(where: { $0.node === node }),
-          let declared = Self.declaredEvent(of: view, for: key)
-        else {
-          return true
-        }
-        path.append(node.identity)
-        guard receive(declared, at: node, view: view) == .handled else {
-          return true
-        }
-        taken = (node, declared)
-        return false
-      }
-      if let taken {
-        return DispatchRecord(
-          event: event, disposition: .handled, handler: taken.node.identity,
-          stage: .declared, describedEvent: taken.event, path: path)
+        return
       }
     }
-
-    return DispatchRecord(event: event, disposition: .ignored, path: path)
+    guard let key else {
+      return
+    }
+    forEachVisibleDescribedNode(rootNode) { node, view in
+      guard !chain.contains(where: { $0.node === node }),
+        let declared = Self.declaredEvent(of: view, for: key)
+      else {
+        return true
+      }
+      return body(node, view, declared, .declared)
+    }
   }
 
   /// Calls `body` with each visible node below and including `node`, in document order,

@@ -452,6 +452,50 @@ struct FocusRoutingTests {
   }
 
   @Test
+  func `the views a key is offered to, in order, are the views dispatch asks`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Pane(
+            told: told,
+            content: Field(
+              name: "list", told: told, keys: ["j": "next"], takesEvents: false)
+          )
+          Field(
+            name: "save", told: told, takesFocus: false,
+            keys: ["s": "press", "j": "jump"],
+            takesEvents: false)
+          Field(
+            name: "other", told: told, takesFocus: false, keys: ["j": "again"],
+            takesEvents: false)
+          Field(
+            name: "gone", told: told, takesFocus: false, keys: ["j": "never"],
+            takesEvents: false
+          )
+          .frame(height: 0)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+
+    // Every view declines, so dispatch asks each view that is offered the key, in order.
+    for character: Character in ["j", "s", "z"] {
+      let offered = graph.keyOffers(for: Key(code: .character(character))).map {
+        label($0.node, in: graph)
+      }
+      told.lines = []
+      _ = graph.dispatch(key(character))
+      let asked = told.lines.map { String($0.prefix { $0 != ":" }) }
+      #expect(offered == asked, "key \(character)")
+    }
+    #expect(
+      graph.keyOffers(for: Key(code: .character("j"))).map { label($0.node, in: graph) }
+        == ["list", "save", "other"])
+  }
+
+  @Test
   func `a view scrolled out of sight takes neither focus nor a key until scrolled back`()
   {
     let told = Told()

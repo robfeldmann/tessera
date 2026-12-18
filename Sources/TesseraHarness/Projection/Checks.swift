@@ -22,12 +22,13 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
 
-  /// A key the key legend lists is handled by no view: routing offers it to none, the graph
-  /// takes it itself by moving focus, or the view that declares it is not in the tree.
+  /// A key the key legend lists is not handled by the view it names: the graph takes it itself
+  /// by moving focus, or routing offers it first to another view.
   ///
-  /// The key is handled when, at this frame, routing offers it to a view, which is what the
-  /// projection's `legend` records for each key. Whether that view then takes the event from
-  /// its `receive` is the app's own code and is known only by pressing the key.
+  /// The key is handled when, at this frame, the first view routing offers it to is the view
+  /// the legend names, which is what the projection's `legend` records for each key. Whether
+  /// that view then takes the event from its `receive`, or an earlier one declines it, is the
+  /// app's own code and is known only by pressing the key.
   case legendKeysHandled = "legend-keys-handled"
 
   /// A view measured more than the size it was offered on a constrained axis.
@@ -296,18 +297,19 @@ private struct CheckContext {
     return violations
   }
 
-  /// A key the legend lists that no view handles: its declaring view is not a node, routing
-  /// offers it to no view, or the graph answers it itself by moving focus (Tab and Shift-Tab
-  /// while any view takes focus), so the view that declared it never sees it.
+  /// A key the legend lists that the view it names never sees: the graph answers it itself
+  /// by moving focus (Tab and Shift-Tab while any view takes focus), or routing offers it
+  /// first to another view, as an earlier focusable view that declares the same key does, or
+  /// a focused view that takes typed characters without declaring them.
   func legendKeysHandled() -> [Violation] {
     projection.legend.compactMap { entry in
       let reason: String
-      if byPath[entry.node] == nil {
-        reason = "the view that declares it is not in the tree"
-      } else if entry.stage == "focusMove" {
+      if entry.stage == "focusMove" {
         reason = "the graph answers it by moving focus, so no view is offered it"
-      } else if entry.handler == nil {
-        reason = "routing offers it to no view"
+      } else if entry.handler != entry.node {
+        let first =
+          entry.handler.map { "\($0) (\(entry.stage ?? "unrouted"))" } ?? "no view"
+        reason = "routing offers it first to \(first), so \(entry.node) is not reached"
       } else {
         return nil
       }
@@ -321,8 +323,9 @@ private struct CheckContext {
   }
 
   /// A node whose children list one identity twice: two children of one collection carry the
-  /// same id. The violation is on the collection and names the id, which is the last step
-  /// of the repeated path (`id(a)` for a `ForEach` item keyed `a`).
+  /// same id. The violation is on the collection and names the id, which is the step of
+  /// the repeated path below the collection (`id(a)` for a `ForEach` item keyed `a`), whole
+  /// when the id itself holds `/`.
   func uniqueCollectionIds() -> [Violation] {
     projection.nodes.flatMap { collection -> [Violation] in
       var seen: Set<String> = []
@@ -334,7 +337,9 @@ private struct CheckContext {
       }
       return repeated.map { path in
         let count = collection.children.filter { $0 == path }.count
-        let step = path.split(separator: "/").last.map(String.init) ?? path
+        // The step after the collection's own path, which can itself hold `/` in an id.
+        let prefix = collection.path + "/"
+        let step = path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : path
         let id =
           step.hasPrefix("id(") && step.hasSuffix(")")
           ? String(step.dropFirst(3).dropLast()) : step

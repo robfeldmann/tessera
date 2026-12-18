@@ -16,7 +16,7 @@ import TesseraTerminalInput
 /// has one, follows keys already seen to reach it, and starts a new application only when
 /// no seen keys lead there from where it stands. The routes are the shortest paths over the
 /// keys seen, from a launch. A state is what the projection shows, and state it does not
-/// show is merged, so a route built from keys seen under different hidden state may not
+/// show, including the state a kind owns, is merged, so a route built from keys seen under different hidden state may not
 /// hold; the search therefore plays each route from a fresh launch, and reports a view as
 /// reached only when its route focuses it there. Those launches count against the bound.
 @MainActor
@@ -527,7 +527,11 @@ enum FocusCoverage {
 
   /// A hash of what the projection shows: each node's place, text, and focus flags, the
   /// focus order, and the screen. Counters that grow with every step, such as the pass and
-  /// the statistics, are left out, so the same screen reached twice hashes the same.
+  /// the statistics, are left out, so the same screen reached twice hashes the same. So is
+  /// the state a kind owns (a node's `state`): a counter or a history there that the screen
+  /// does not show would make every press a new state and the search would run to its
+  /// bounds, and what the state changes that matters here, the screen and the focus, is
+  /// hashed already.
   private static func fingerprint(_ projection: Projection) -> UInt64 {
     var text = ""
     for node in projection.nodes {

@@ -548,7 +548,9 @@ struct ReplayCommand: HarnessCommand {
       again against the registered application: the same events, in order, at the size \
       the recording started at. After every step the replay is compared with the \
       recording on why the frame was drawn, the nodes and rows that changed, and the \
-      cost, which are the same on any terminal; the bytes a frame wrote are not \
+      cost, which are the same on any terminal, and, from the trace version that first \
+      recorded each, how the step's events were routed, the focus moves, and the state \
+      changes of views that own state; the bytes a frame wrote are not \
       compared. A step that differs is a `replay` failure (exit 1) that shows both. Keys, \
       pastes, resizes, mouse events, and the terminal's focus changes replay; a trace that \
       holds any other event (a described event, a terminal reply, a mouse event recorded \

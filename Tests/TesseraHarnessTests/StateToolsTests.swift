@@ -68,6 +68,44 @@ private struct CursorList: StatefulView {
   }
 }
 
+/// What a tag box holds: a list of tags and a note of several words.
+private struct Tags: Equatable, Sendable {
+  var tags = ["a", "b"]
+  var note = "two words"
+}
+
+/// A view that owns a list and a string with spaces, found by a label with spaces.
+private struct TagBox: StatefulView {
+  var viewState = Tags()
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "tagBox", label: "Tag box")
+  }
+
+  var stateDescription: [String: DescriptionValue] {
+    [
+      "tags": .list(viewState.tags.map { DescriptionValue.string($0) }),
+      "note": .string(viewState.note),
+    ]
+  }
+
+  var body: some View {
+    Text(viewState.tags.joined(separator: " "))
+  }
+
+  func receive(_ event: DescribedEvent, state: inout Tags) -> EventDisposition {
+    .ignored
+  }
+}
+
+private final class TagsApp: Application {
+  var body: some View {
+    TagBox()
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// A view that takes no focus and is reached by the key it declares.
 private struct SaveButton: DescribedView {
   var viewDescription: ViewDescription {
@@ -141,17 +179,122 @@ private final class PlainApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A focusable view that declares `c` for picking.
+private struct PickerC: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "picker", label: "Pick")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("c")), label: "pick", event: DescribedEvent(name: "pick"))
+    ]
+  }
+
+  var body: some View {
+    Text("pick")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A view that takes no focus and declares `c` for copying, and `q` for quitting.
+private struct CopyHint: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "hint", label: "Copy")
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("c")), label: "copy", event: DescribedEvent(name: "copy")),
+      KeyDeclaration(
+        KeyPattern(.character("q")), label: "quit", event: DescribedEvent(name: "quit")),
+    ]
+  }
+
+  var body: some View {
+    Text("c: copy  q: quit")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A focusable view that takes every typed character and declares none of them.
+private struct TypingField: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "field", label: "Name")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    Text("name")
+  }
+
+  func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    guard case .key(let key) = input, case .character = key.code else {
+      return nil
+    }
+    return DescribedEvent(name: "type")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private final class ShadowApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      PickerC()
+      CopyHint()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+private final class TypingApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      TypingField()
+      CopyHint()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("list", viewports: [.desktop]) { ListApp() }
   registry.register("dead", viewports: [.desktop]) { DeadKeyApp() }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
+  registry.register("tags", viewports: [.desktop]) { TagsApp() }
+  registry.register("shadow", viewports: [.desktop]) { ShadowApp() }
+  registry.register("typing", viewports: [.desktop]) { TypingApp() }
   return registry
 }
 
 private func parse(_ source: String) throws -> Scenario {
-  try ScenarioParser.parse(source, file: "t.scn", knownApps: ["dead", "list", "plain"])
+  try ScenarioParser.parse(
+    source, file: "t.scn",
+    knownApps: [
+      "dead", "list", "plain", "shadow", "tags", "typing",
+    ])
 }
 
 @MainActor
@@ -258,7 +401,7 @@ struct ExpectStateTests {
     expectNoDifference(
       try [
         statement("expect state role=cursorList cursor 2"),
-        statement("expect state role=cursorList title '\"files\"'"),
+        statement("expect state role=cursorList title \"files\""),
         statement("expect state label=files nth=0 cursor 0"),
       ],
       [
@@ -270,7 +413,62 @@ struct ExpectStateTests {
     let usage = #expect(throws: ScenarioParseError.self) {
       try parse("app list\nexpect state cursor 2")
     }
-    #expect(usage?.message.hasPrefix("usage: expect state SEL KEY VALUE") == true)
+    #expect(usage?.message.contains("expect state needs a locator") == true)
+    let noValue = #expect(throws: ScenarioParseError.self) {
+      try parse("app list\nexpect state role=cursorList cursor")
+    }
+    #expect(noValue?.message.contains("needs a value after `cursor`") == true)
+  }
+
+  @Test
+  func `the value is the rest of the line as written: a list, spaces, quotes, a hash`()
+    throws
+  {
+    func statement(_ line: String) throws -> Statement {
+      try #require(try parse("app tags\n" + line).lines.first?.statement)
+    }
+
+    expectNoDifference(
+      try [
+        statement("expect state role=tagBox tags [\"a\", \"b\"]"),
+        statement("expect state role=tagBox note \"two words\"  "),
+        statement("expect state label=\"Tag box\" note \"a # b\""),
+        statement("expect state label=\"Tag box\" nth=0 note   spaced   out"),
+      ],
+      [
+        .expectState(Locator(role: "tagBox"), key: "tags", value: "[\"a\", \"b\"]"),
+        .expectState(Locator(role: "tagBox"), key: "note", value: "\"two words\""),
+        .expectState(Locator(label: "Tag box"), key: "note", value: "\"a # b\""),
+        .expectState(
+          Locator(label: "Tag box", nth: 0), key: "note", value: "spaced   out"),
+      ]
+    )
+  }
+
+  @Test
+  func `a list and a string with spaces match as the tree prints them, and only so`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app tags
+      size 30x4
+      expect state label="Tag box" tags ["a", "b"]
+      expect state label="Tag box" note "two words"
+      expect state role=tagBox tags ["a","b"]
+      expect state role=tagBox note two words
+      tree
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      5 expect state: state `tags` of `root/index(0)` is ["a", "b"]
+      6 expect state: state `note` of `root/index(0)` is "two words"
+      """
+    }
+    let lines = try #require(report.observations.first { $0.verb == "tree" }?.lines)
+    let line = try #require(lines.first { $0.contains("state=") })
+    #expect(line.hasSuffix(#"state={note="two words", tags=["a", "b"]}"#))
   }
 
   @Test
@@ -280,7 +478,7 @@ struct ExpectStateTests {
       app list
       size 30x8
       expect state role=cursorList cursor 0
-      expect state role=cursorList title '"files"'
+      expect state role=cursorList title "files"
       focus role=cursorList
       key ArrowDown
       expect state role=cursorList cursor 1
@@ -501,65 +699,47 @@ struct LegendKeysHandledTests {
     expectNoDifference(failures(report), "")
   }
 
-  // MARK: Crafted projections
+  @Test
+  func `a key an earlier focusable view declares too is offered to it and fails`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app shadow
+      size 30x8
+      check legend-keys-handled
+      focus role=picker
+      check legend-keys-handled
+      """)
 
-  private func node(_ path: String) -> Projection.Node {
-    let frame = Projection.Box(column: 0, row: 0, columns: 4, rows: 1)
-    return Projection.Node(
-      path: path, parent: nil, children: [], depth: 0, paintOrder: 0, type: "Text",
-      module: "TesseraLayout", layout: nil, isList: false, proposal: nil, measured: nil,
-      frame: frame, clip: frame, needsLayout: false, needsRender: false,
-      environmentOverrides: [], handlerKinds: [], requirements: [], text: nil,
-      role: "text")
-  }
-
-  private func projection(legend: [Projection.LegendKey]) -> Projection {
-    Projection(
-      pass: 1, nodes: [node("root")],
-      requirements: Projection.Requirements(effective: nil, requested: []),
-      screen: Projection.Screen(
-        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0), rows: [],
-        styles: []),
-      statistics: Projection.Statistics(
-        bodyEvaluations: 0, equatableSkips: 0, focusChanges: 0, invalidationReasons: [],
-        leafUpdates: 0, measurements: 0, nodesCreated: 0, nodesDestroyed: 0,
-        nodesUpdated: 0, placements: 0, renderedNodes: 0, terminalRequirementChanges: 0),
-      legend: legend)
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (declared), so root/index(0)/index(1) is not reached
+      """
+    }
+    #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })
   }
 
   @Test
-  func `a legend entry whose declaring view is gone or that no view is offered fails`() {
-    let found = Checker.run(
-      [.legendKeysHandled],
-      on: projection(legend: [
-        Projection.LegendKey(
-          key: "x", label: "cut", node: "root", drawn: false, handler: "root",
-          stage: "declared"),
-        Projection.LegendKey(
-          key: "Ctrl+s", label: "save", node: "root/gone", drawn: false, handler: nil,
-          stage: nil),
-        Projection.LegendKey(
-          key: "q", label: "quit", node: "root", drawn: false, handler: nil, stage: nil),
-      ]))
-
-    assertInlineSnapshot(of: found, as: .customDump) {
+  func `a focused view that takes typed characters it does not declare shadows a hint`()
+    async throws
+  {
+    let report = try await play(
       """
-      [
-        [0]: Violation(
-          rule: "legend-keys-handled",
-          severity: "error",
-          node: "root/gone",
-          detail: "the legend lists Ctrl+s (save) and it is not handled: the view that declares it is not in the tree"
-        ),
-        [1]: Violation(
-          rule: "legend-keys-handled",
-          severity: "error",
-          node: "root",
-          detail: "the legend lists q (quit) and it is not handled: routing offers it to no view"
-        )
-      ]
+      app typing
+      size 30x8
+      check legend-keys-handled
+      focus role=field
+      check legend-keys-handled
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      5 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
+      5 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
       """
     }
+    #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })
   }
 
   @Test

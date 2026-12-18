@@ -162,10 +162,10 @@ package struct Projection: Encodable, Equatable, Sendable {
 
   /// One key the key legend would list at this frame, and where routing sends it.
   ///
-  /// A key is handled when routing offers it to a view: ``handler`` names the first view
-  /// offered it and ``stage`` where in routing it is. That is what routing decides without
-  /// pressing the key; whether the view then takes the event from its `receive` is the
-  /// app's code and is not known until the key is pressed.
+  /// A key is handled when the first view routing offers it to, ``handler``, is the view
+  /// that declares it, ``node``; ``stage`` is where in routing that is. That is what routing
+  /// decides without pressing the key; whether the view then takes the event from its
+  /// `receive` is the app's code and is not known until the key is pressed.
   struct LegendKey: Encodable, Equatable, Sendable {
     /// The key as a scenario's `key` statement spells it: `ArrowDown`, `Ctrl+s`.
     var key: String
@@ -179,14 +179,13 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// Whether the declaring view draws the key on screen itself.
     var drawn: Bool
 
-    /// The identity path of the first view routing offers the key to; absent when it offers
-    /// it to none.
+    /// The identity path of the first view routing offers the key to; absent when the graph
+    /// answers the key itself or routing offers it to none.
     var handler: String?
 
     /// Where routing offers the key to ``handler``: `focused`, `ancestor`, or `declared`; or
     /// `focusMove` when the graph answers the key itself by moving focus, as it does for Tab
-    /// and Shift-Tab while any view takes focus. Absent when routing offers the key to
-    /// nothing.
+    /// and Shift-Tab while any view takes focus. Absent when routing offers the key to nothing.
     var stage: String?
 
     /// The keys the legend lists for the graph's declared keys, each with where routing
