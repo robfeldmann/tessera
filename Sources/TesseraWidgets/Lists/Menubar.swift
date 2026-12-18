@@ -38,6 +38,11 @@ import TesseraTerminalInput
     MenubarCells(model: model, state: viewState)
   }
 
+  /// Whether a menu is open, which takes every key until it closes.
+  package var capturesKeys: Bool {
+    model.openMenu != nil
+  }
+
   /// The F10 key while no menu is open; while one is, the keys that move among the menus
   /// and rows, choose a row and close the menu.
   package var keyBindings: [KeyDeclaration] {

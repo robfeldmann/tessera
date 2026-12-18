@@ -93,6 +93,34 @@ private final class BreadcrumbApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app with a breadcrumb whose fold the program may open, over rows that take focus.
+private final class FocusApp: Application {
+  var open = false
+  var selected: [BreadcrumbID] = []
+  var selection = "alpha"
+  var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Breadcrumb(BreadcrumbFixtures.clusters(icons: true))
+        .max(3)
+        .open(open)
+        .onSelect { [self] id in selected.append(id) }
+      SelectableRows(
+        rows: ["alpha", "beta", "gamma"], selection: selection,
+        select: setSelection)
+    }
+  }
+
+  private func setSelection(_ id: String) {
+    selection = id
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 @MainActor
 private func makeGraph(for app: BreadcrumbApp, columns: Int = 80) -> ViewGraph {
   let graph = ViewGraph(
@@ -266,6 +294,53 @@ struct `Breadcrumb kind` {
 
     #expect(try heldState(in: graph).isEmpty)
     #expect(app.selected.isEmpty)
+  }
+
+  @Test
+  func `an open fold takes every key from the focused list under it until it closes`()
+    throws
+  {
+    let app = FocusApp()
+    app.open = true
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    app.open = false
+    graph.update()
+    _ = send(press(.tab))
+    let list = try #require(graph.focusedIdentity)
+    _ = send(press(.down))
+    #expect(app.selection == "beta")
+
+    app.open = true
+    graph.update()
+    let before = try heldState(in: graph)
+    _ = send(press(.down))
+    let moved = try heldState(in: graph)
+    let tab = send(press(.tab))
+    let unrelated = send(.key(Key(code: .character("q"))))
+
+    #expect(app.selection == "beta")
+    #expect(moved != before)
+    #expect(tab == .handled)
+    #expect(unrelated == .handled)
+    #expect(app.applied.isEmpty)
+    #expect(graph.focusedIdentity == list)
+
+    _ = send(press(.enter))
+    #expect(app.selected.count == 1)
+    #expect(graph.focusedIdentity == list)
+    graph.update()
+    _ = send(press(.down))
+    #expect(app.selection == "gamma")
+
+    _ = send(press(.escape))
+    graph.update()
+    #expect(graph.focusedIdentity == list)
+    _ = send(press(.up))
+    #expect(app.selection == "beta")
   }
 
   // MARK: Pointer

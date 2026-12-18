@@ -32,6 +32,9 @@ public enum Demos {
     registry.register("kinds/tabs/driven", viewports: [.mobile]) {
       ListsPage.DrivenTabs()
     }
+    registry.register("kinds/menubar/driven", viewports: [.mobile]) {
+      ListsPage.DrivenMenubar()
+    }
     ReplayApp.registerFromEnvironment(
       ProcessInfo.processInfo.environment, into: &registry)
     return registry

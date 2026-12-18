@@ -36,6 +36,11 @@ import TesseraTerminalInput
     BreadcrumbCells(model: model, state: viewState)
   }
 
+  /// Whether the fold's menu is open, which takes every key until it closes.
+  package var capturesKeys: Bool {
+    model.isFoldOpen(viewState)
+  }
+
   /// The keys of the open fold, and none while it is closed: the program binds the keys it
   /// wants.
   package var keyBindings: [KeyDeclaration] {

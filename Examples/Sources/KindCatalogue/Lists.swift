@@ -1590,4 +1590,32 @@ extension ListsPage {
 
     package func apply(_ event: InputEvent) {}
   }
+
+  /// The `strip` menubar with the program owning the open menu, and a line under it that
+  /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
+  /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
+  /// key, so `tab` and a letter change nothing, and `escape` closes the menu.
+  @MainActor
+  package final class DrivenMenubar: Application {
+    private var open: String?
+    private var chosen = "nothing"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Menubar(ListsPage.stripMenus)
+          .variant(.strip)
+          .open(open)
+          .onToggle { id, isOpen in self.open = isOpen ? id : nil }
+          .onAction { id in
+            self.chosen = id
+            self.open = nil
+          }
+        Text("chosen: \(chosen)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
 }

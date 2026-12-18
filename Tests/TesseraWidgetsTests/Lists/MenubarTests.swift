@@ -182,6 +182,37 @@ private final class BarApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app with a menubar over rows that take focus, both owned by the app.
+private final class FocusApp: Application {
+  var open: String?
+  var acted: [String] = []
+  var selection = "alpha"
+  var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Menubar(MenubarFixtures.stripMenus)
+        .open(open)
+        .onToggle { [self] id, isOpen in open = isOpen ? id : nil }
+        .onAction { [self] id in
+          acted.append(id)
+          open = nil
+        }
+      SelectableRows(
+        rows: ["alpha", "beta", "gamma"], selection: selection,
+        select: setSelection)
+    }
+  }
+
+  private func setSelection(_ id: String) {
+    selection = id
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 /// What an app's menubar changed: the open menu and what was chosen.
 private struct BarModel: Equatable {
   var open: String?
@@ -503,6 +534,54 @@ struct `Menubar kind` {
       app, graph: graph, event: click(column: 34, row: 3), isolation: MainActor.shared)
 
     #expect(app.acted == ["zoom-in"])
+  }
+
+  @Test
+  func `an open menu takes every key from the focused list under it until it closes`()
+    throws
+  {
+    let app = FocusApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    _ = send(press(.tab))
+    let list = try #require(graph.focusedIdentity)
+    _ = send(press(.down))
+    #expect(app.selection == "beta")
+
+    app.open = "file"
+    graph.update()
+    let bar = try heldCursor(in: graph)
+    _ = send(press(.down))
+    let moved = try heldCursor(in: graph)
+    let tab = send(press(.tab))
+    let unrelated = send(.key(Key(code: .character("q"))))
+
+    #expect(app.selection == "beta")
+    #expect(moved != bar)
+    #expect(tab == .handled)
+    #expect(unrelated == .handled)
+    #expect(app.applied.isEmpty)
+    #expect(graph.focusedIdentity == list)
+
+    _ = send(press(.enter))
+    #expect(app.acted == ["open"])
+    #expect(app.open == nil)
+    graph.update()
+    #expect(graph.focusedIdentity == list)
+    _ = send(press(.down))
+    #expect(app.selection == "gamma")
+
+    app.open = "file"
+    graph.update()
+    _ = send(press(.escape))
+    graph.update()
+    #expect(app.open == nil)
+    #expect(graph.focusedIdentity == list)
+    _ = send(press(.up))
+    #expect(app.selection == "beta")
   }
 
   // MARK: The cursor
