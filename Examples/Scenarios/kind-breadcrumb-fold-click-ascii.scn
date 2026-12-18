@@ -1,0 +1,12 @@
+# The breadcrumb kind's open fold by the pointer in ASCII: a click on the middle of the
+# chevron trail lands on the row of the ring there, which the ASCII glyphs draw narrower or
+# wider than the Unicode ones, and closes the fold.
+app kinds/breadcrumb/fold
+size 40x7
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/breadcrumb.md fold-ascii-40
+click role=breadcrumb nth=1
+expect text 4 ""
+expect text 5 ""
+check

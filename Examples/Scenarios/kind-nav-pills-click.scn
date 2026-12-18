@@ -1,0 +1,12 @@
+# The nav kind's open group by the pointer: a click on the nav's middle lands on the row of
+# the ring there and closes the group, the same as the key that selects the row. It is
+# found by its role, not by a cell.
+app kinds/nav/pills
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/nav.md pills-80
+click role=nav
+expect text 0 " ◉ Overview ▐Deploys ˅▌ Usage new  Issues 3"
+expect text 1 ""
+check
