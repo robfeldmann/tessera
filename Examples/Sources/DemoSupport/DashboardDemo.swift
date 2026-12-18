@@ -346,8 +346,13 @@ extension DashboardDemo {
     }
   }
 
+  /// A menu that opens takes every key, so a confirm strip under it could not be answered:
+  /// it closes, as when the selection it asked about changes.
   func setMenu(_ id: String, isOpen: Bool) {
     openMenu = isOpen ? id : nil
+    if isOpen {
+      confirm = nil
+    }
   }
 
   func runMenuAction(_ id: String) {
@@ -378,7 +383,10 @@ extension DashboardDemo {
   }
 
   func say(_ words: String) {
-    act { notice = words }
+    act {
+      confirm = nil
+      notice = words
+    }
   }
 
   func refresh() {

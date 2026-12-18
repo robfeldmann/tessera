@@ -1,0 +1,32 @@
+# A confirm strip and a menu do not share the dock. Opening a menu with F10 closes the strip
+# the owner had not answered, so the dock shows the menu's keys and `y` reaches nothing;
+# Escape closes the menu and the badge is as it was. A notice raised while a strip shows,
+# here by Help > About, is shown rather than lost.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+key F10
+expect text 0 "▐Service▌ Deploy  View  Help"
+expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
+shot menu-over-confirm
+key y
+expect text "▐canary running▌"
+expect text 0 "▐Service▌ Deploy  View  Help"
+key Escape
+expect text 0 " Service  Deploy  View  Help"
+expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus"
+shot menu-closed
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+key F10
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowDown
+key Enter
+expect text 23 " ℹ Deploy dashboard, a Tessera demo   Q  quit"
+shot about-over-confirm
