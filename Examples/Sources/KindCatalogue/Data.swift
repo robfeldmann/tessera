@@ -265,9 +265,11 @@ extension DataPage {
   /// row with its reason, and an empty text.
   ///
   /// Keys and the described events they are the same as:
-  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `select` with the id of the next,
-  ///   previous, first, last enabled row, which `onSelect` reports; a click on a row is the
-  ///   same `select`. `Enter` and a double click are `activate` with the row's id.
+  /// - `Down`, `Up`, `Home`, `End` are `select` with the id of the next, previous, first,
+  ///   last enabled row, which `onSelect` reports; `PgDn` and `PgUp` are `select` with the
+  ///   id of the enabled row a view of rows further, the rows that show, clamped to the
+  ///   last or first; a click on a row is the same `select`. `Enter` and a double click are
+  ///   `activate` with the row's id.
   /// - A click on a sortable head is `action` with `act` `sort`, the `column` and the
   ///   `direction`; a click on a button cell is `action` with its `act` and the row as
   ///   `item`.
@@ -358,9 +360,11 @@ extension DataPage {
   /// hint.
   ///
   /// Keys and the described events they are the same as:
-  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
-  ///   cursor moves to. `Space` and a click on a row are `change` with the new
-  ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the row the cursor moves
+  ///   to; `PgDn` and `PgUp` are `cursor` with the id of the enabled row a view of rows
+  ///   further, the rows that show, clamped to the last or first. `Space` and a click on a
+  ///   row are `change` with the new picks as `value` and the row; a shift-click picks the
+  ///   range from the row picked last;
   ///   `Enter` and a double click are `activate`.
   /// - A button of the selection bar is `action` with its `act` and the picked ids as
   ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a
@@ -433,9 +437,11 @@ extension DataPage {
   /// selection bar with a key and a tooltip.
   ///
   /// Keys and the described events they are the same as:
-  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
-  ///   cursor moves to. `Space` and a click on a row are `change` with the new
-  ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the row the cursor moves
+  ///   to; `PgDn` and `PgUp` are `cursor` with the id of the enabled row a view of rows
+  ///   further, the rows that show, clamped to the last or first. `Space` and a click on a
+  ///   row are `change` with the new picks as `value` and the row; a shift-click picks the
+  ///   range from the row picked last;
   ///   `Enter` and a double click are `activate`.
   /// - A button of the selection bar is `action` with its `act` and the picked ids as
   ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a

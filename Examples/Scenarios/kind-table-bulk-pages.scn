@@ -1,0 +1,20 @@
+# The table kind's `bulk` state driven by the page keys: PageDown and PageUp move the cursor a view of rows, the rows
+# that show, and stop at the last and the first enabled row. At eight lines the four rows show whole, so a page
+# reaches the last enabled row; at three lines one row shows, so a page is one row.
+app kinds/table/bulk
+size 80x8
+term colors=true theme=probe
+
+key Tab
+expect state role=table cursor "billing"
+key PageDown
+expect state role=table cursor "api"
+key PageUp
+expect state role=table cursor "billing"
+check
+
+resize 80x3
+key PageDown
+expect state role=table cursor "web"
+key PageDown
+expect state role=table cursor "api"
