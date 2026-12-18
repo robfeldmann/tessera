@@ -133,11 +133,20 @@ struct `Button kind` {
     }
   }
 
-  @Test(arguments: [80, 40])
-  func `the keys state leaves the keys the buttons show out of the legend`(columns: Int)
+  @Test
+  func `the keys state at 80 columns leaves the keys the buttons show out of the legend`()
     async throws
   {
-    try await expectWireframe("keys-\(columns)", columns: columns) { keysState() }
+    let wireframe = try Wireframe.fence("docs/design/kinds/button.md", "keys-80")
+    try await expectKeys(wireframe, columns: 80)
+  }
+
+  @Test
+  func `the keys state at 40 columns leaves the keys the buttons show out of the legend`()
+    async throws
+  {
+    let wireframe = try Wireframe.fence("docs/design/kinds/button.md", "keys-40")
+    try await expectKeys(wireframe, columns: 40)
   }
 
   @Test
@@ -160,6 +169,15 @@ struct `Button kind` {
       from: screen, column: 0, row: 0, isWholeScreen: true)
     #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
   }
+}
+
+@MainActor
+private func expectKeys(_ wireframe: Wireframe, columns: Int) async throws {
+  let screen = try await screen(
+    of: { keysState() }, columns: columns, rows: wireframe.rowCount, profile: probe)
+  let difference = wireframe.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: true)
+  #expect(difference == nil, "keys-\(columns): \(difference.map { "\($0)" } ?? "")")
 }
 
 @MainActor
