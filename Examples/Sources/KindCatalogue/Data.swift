@@ -590,6 +590,16 @@ extension DataPage {
 extension DataPage {
   /// The section `tree`: an open folder with a styled leaf and a closed folder, an open
   /// empty folder, and a leaf.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End` are `move` with the value `next`, `previous`, `first`,
+  ///   `last`.
+  /// - `Right` is `move in`: it opens a closed parent, then steps into it. `Left` is
+  ///   `move out`: it closes an open parent, then steps out to its parent.
+  /// - `Enter` and `Space` are `move toggle`: they fold or unfold the parent under the
+  ///   cursor.
+  /// - A click on a row's label is `cursor` with the item's id; a click on its chevron is
+  ///   `toggle` with the item's id as `key` and `collapsed`, which `onToggle` reports.
   @ViewBuilder
   private static func tree() -> some View {
     Tree([
@@ -611,7 +621,8 @@ extension DataPage {
     ])
   }
 
-  /// The preview of `tree`: an open folder, a closed one, and a leaf.
+  /// The preview of `tree`: an open folder, a closed one, and a leaf. It draws unfocused,
+  /// so no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treePreview() -> some View {
     Tree([

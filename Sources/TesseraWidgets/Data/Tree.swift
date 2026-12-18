@@ -1,10 +1,19 @@
 import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalInput
 
 /// A tree of items that fold: files, folders, anything nested (`tree`).
-@_spi(Kinds) public struct Tree: KindView {
+///
+/// One row for each visible item, indented by depth, with a chevron on every item that has
+/// children. The tree has no selection, only a cursor of its own that the keys act on:
+/// `↓` and `↑` move it, `→` opens a closed parent or steps into an open one, `←` closes an
+/// open parent or steps out to its parent, and `Enter` and `Space` toggle it. Opening or
+/// closing a parent calls ``onToggle(_:)``, and a click on a row's chevron does the same.
+/// The tree is as tall as its visible rows and never scrolls itself.
+@_spi(Kinds) public struct Tree: InteractiveKind {
   package static var role: String { "tree" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -15,12 +24,409 @@ import TesseraCore
   /// The top-level items.
   public var nodes: [TreeNode]
 
+  /// What the tree keeps for itself between events: its cursor and its folds. The graph
+  /// holds no kind state yet, so this is where a node's state attaches; until then the
+  /// tree draws and answers events from the state it was built with.
+  package var held = TreeState()
+
+  private var toggle: ((String, Bool) -> Void)?
+
+  package var takesFocus: Bool {
+    true
+  }
+
+  package var keys: [KeyDeclaration] {
+    func key(_ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double)
+      -> KeyDeclaration
+    {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event.described, priority: priority)
+    }
+    return [
+      key(.down, "move", .next, 3),
+      key(.up, "move", .previous, 3),
+      key(.home, "first", .first, 1),
+      key(.end, "last", .last, 1),
+      key(.right, "open", .into, 2),
+      key(.left, "close", .out, 2),
+      key(.enter, "toggle", .toggle, 2),
+      key(.character(" "), "toggle", .toggle, 2),
+    ]
+  }
+
+  package var pointerEvents: PointerInterest {
+    .presses
+  }
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      RowsLeaf(
+        drawing: TreeDrawing(nodes: nodes, state: held, isFocused: environment.isFocused))
+    }
   }
 
   /// A tree of the top-level items `nodes`.
   public init(_ nodes: [TreeNode]) {
     self.nodes = nodes
+  }
+
+  /// This tree calling `action` with an item's id and whether it is now collapsed when a
+  /// reader opens or closes it.
+  public func onToggle(_ action: @escaping (_ id: String, _ collapsed: Bool) -> Void)
+    -> Self
+  {
+    var copy = self
+    copy.toggle = action
+    return copy
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard case .press(.left) = pointer.kind else {
+      return nil
+    }
+    let state = held.reconciled(with: nodes)
+    let rows = TreeRow.visible(of: nodes, open: state.open)
+    guard rows.indices.contains(pointer.position.row) else {
+      return nil
+    }
+    let row = rows[pointer.position.row]
+    let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth
+    if row.isParent,
+      (chevron..<chevron + TreeDrawing.indent).contains(pointer.position.column)
+    {
+      return TreeEvent.fold(row.id, collapsed: row.isOpen).described
+    }
+    return TreeEvent.cursor(row.id).described
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard let event = TreeEvent(event) else {
+      return .ignored
+    }
+    let outcome = held.applying(event, to: nodes)
+    guard outcome.isHandled else {
+      return .ignored
+    }
+    hold(outcome.state)
+    if let toggled = outcome.toggled {
+      toggle?(toggled.key, toggled.collapsed)
+    }
+    return .handled
+  }
+
+  /// Keeps the state an event left, for the next one to start from.
+  ///
+  /// This is the one place the node-held state attaches: the graph keeps no state for a
+  /// kind yet, so the state an event leaves is not kept.
+  private func hold(_ state: TreeState) {}
+}
+
+// MARK: - State
+
+/// A visible row of a tree.
+struct TreeRow: Equatable, Sendable {
+  var id: String
+  var label: Spans
+  var icon: IconName?
+  var depth: Int
+  var isParent: Bool
+  var isOpen: Bool
+  var parent: String?
+
+  /// The rows the items show, each followed by its children while it is open.
+  static func visible(of nodes: [TreeNode], open: [String: Bool]) -> [Self] {
+    var rows: [Self] = []
+    func walk(_ nodes: [TreeNode], depth: Int, parent: String?) {
+      for node in nodes {
+        let isParent = !node.children.isEmpty
+        let isOpen = isParent && open[node.id] == true
+        rows.append(
+          Self(
+            id: node.id, label: node.label, icon: node.icon, depth: depth,
+            isParent: isParent, isOpen: isOpen, parent: parent))
+        if isOpen {
+          walk(node.children, depth: depth + 1, parent: node.id)
+        }
+      }
+    }
+    walk(nodes, depth: 0, parent: nil)
+    return rows
+  }
+}
+
+/// A tree's cursor and which of its parents are open: what the tree keeps for itself.
+///
+/// An item starts closed unless it was declared open; a reader's toggles hold from then on,
+/// and an item whose declared `open` changes takes the new value over them.
+package struct TreeState: Equatable, Sendable {
+  /// The id of the item the cursor is on; none until the first row is reached.
+  var cursor: String?
+  /// Whether each parent shows its children now.
+  var open: [String: Bool] = [:]
+  /// What each item last declared, so a changed declaration is noticed.
+  var declared: [String: Bool] = [:]
+
+  package init() {}
+
+  /// This state for `nodes`: a changed declaration applied, items that left dropped, and the
+  /// cursor on a row that shows, the nearest parent that shows when its own row folded away.
+  func reconciled(with nodes: [TreeNode]) -> Self {
+    var state = self
+    var declared: [String: Bool] = [:]
+    var parents: [String: String] = [:]
+    var ids: Set<String> = []
+    func walk(_ nodes: [TreeNode], parent: String?) {
+      for node in nodes {
+        ids.insert(node.id)
+        parents[node.id] = parent
+        if let isOpen = node.isOpen {
+          declared[node.id] = isOpen
+          if self.declared[node.id] != isOpen {
+            state.open[node.id] = isOpen
+          }
+        }
+        walk(node.children, parent: node.id)
+      }
+    }
+    walk(nodes, parent: nil)
+    state.declared = declared
+    state.open = state.open.filter { ids.contains($0.key) }
+    let rows = TreeRow.visible(of: nodes, open: state.open)
+    var cursor = state.cursor
+    while let current = cursor, !rows.contains(where: { $0.id == current }) {
+      cursor = parents[current]
+    }
+    state.cursor = cursor ?? rows.first?.id
+    return state
+  }
+
+  /// The outcome of `event` on a tree of `nodes` in this state.
+  func applying(_ event: TreeEvent, to nodes: [TreeNode]) -> TreeOutcome {
+    var state = reconciled(with: nodes)
+    let rows = TreeRow.visible(of: nodes, open: state.open)
+    guard let index = rows.firstIndex(where: { $0.id == state.cursor }) else {
+      return TreeOutcome(state: state, isHandled: false)
+    }
+    let row = rows[index]
+    func move(to target: Int) -> TreeOutcome {
+      state.cursor = rows[min(max(target, 0), rows.count - 1)].id
+      return TreeOutcome(state: state, isHandled: true)
+    }
+    func fold(_ id: String, collapsed: Bool) -> TreeOutcome {
+      state.open[id] = !collapsed
+      return TreeOutcome(
+        state: state, toggled: TreeToggle(key: id, collapsed: collapsed), isHandled: true)
+    }
+
+    switch event {
+    case .next:
+      return move(to: index + 1)
+    case .previous:
+      return move(to: index - 1)
+    case .first:
+      return move(to: 0)
+    case .last:
+      return move(to: rows.count - 1)
+    case .into:
+      if row.isParent, !row.isOpen {
+        return fold(row.id, collapsed: false)
+      }
+      if row.isParent, index + 1 < rows.count {
+        return move(to: index + 1)
+      }
+      return TreeOutcome(state: state, isHandled: false)
+    case .out:
+      if row.isParent, row.isOpen {
+        return fold(row.id, collapsed: true)
+      }
+      if let parent = row.parent, let target = rows.firstIndex(where: { $0.id == parent })
+      {
+        return move(to: target)
+      }
+      return TreeOutcome(state: state, isHandled: false)
+    case .toggle:
+      guard row.isParent else {
+        return TreeOutcome(state: state, isHandled: false)
+      }
+      return fold(row.id, collapsed: row.isOpen)
+    case .cursor(let id):
+      guard let target = rows.firstIndex(where: { $0.id == id }) else {
+        return TreeOutcome(state: state, isHandled: false)
+      }
+      return move(to: target)
+    case .fold(let id, let collapsed):
+      guard TreeRow.isParent(id, in: nodes) else {
+        return TreeOutcome(state: state, isHandled: false)
+      }
+      if rows.contains(where: { $0.id == id }) {
+        state.cursor = id
+      }
+      guard (state.open[id] == true) == collapsed else {
+        return TreeOutcome(state: state, isHandled: true)
+      }
+      return fold(id, collapsed: collapsed)
+    }
+  }
+}
+
+extension TreeRow {
+  /// The item with `id` that has children, anywhere in `nodes`.
+  fileprivate static func isParent(_ id: String, in nodes: [TreeNode]) -> Bool {
+    nodes.contains { node in
+      node.id == id ? !node.children.isEmpty : isParent(id, in: node.children)
+    }
+  }
+}
+
+/// What an event did to a tree: the state it left, the fold it reports, and whether the
+/// tree took the event.
+struct TreeOutcome: Equatable, Sendable {
+  var state: TreeState
+  var toggled: TreeToggle?
+  var isHandled: Bool
+
+  init(state: TreeState, toggled: TreeToggle? = nil, isHandled: Bool) {
+    self.state = state
+    self.toggled = toggled
+    self.isHandled = isHandled
+  }
+}
+
+/// A fold a tree reports.
+struct TreeToggle: Equatable, Sendable {
+  var key: String
+  var collapsed: Bool
+}
+
+/// What a key or the pointer asks of a tree.
+enum TreeEvent: Equatable, Sendable {
+  /// The cursor to the row of an item.
+  case cursor(String)
+
+  /// The cursor to the first row.
+  case first
+
+  /// A parent opened or closed, its cursor row included when it shows.
+  case fold(String, collapsed: Bool)
+
+  /// `→`: open a closed parent, or step into an open one.
+  case into
+
+  /// The cursor to the last row.
+  case last
+
+  /// The cursor to the next row.
+  case next
+
+  /// `←`: close an open parent, or step out to the parent.
+  case out
+
+  /// The cursor to the previous row.
+  case previous
+
+  /// `Enter` and `Space`: fold or unfold the parent under the cursor.
+  case toggle
+
+  /// The event as it describes: a move names where it goes, a fold is the reference's
+  /// `toggle` with the item's id as `key` and `collapsed`.
+  var described: DescribedEvent {
+    switch self {
+    case .next: DescribedEvent(name: "move", value: .name("next"))
+    case .previous: DescribedEvent(name: "move", value: .name("previous"))
+    case .first: DescribedEvent(name: "move", value: .name("first"))
+    case .last: DescribedEvent(name: "move", value: .name("last"))
+    case .into: DescribedEvent(name: "move", value: .name("in"))
+    case .out: DescribedEvent(name: "move", value: .name("out"))
+    case .toggle: DescribedEvent(name: "move", value: .name("toggle"))
+    case .cursor(let id): DescribedEvent(name: "cursor", value: .string(id))
+    case .fold(let id, let collapsed):
+      DescribedEvent(
+        name: "toggle",
+        value: .record(["key": .string(id), "collapsed": .bool(collapsed)]))
+    }
+  }
+
+  /// The tree event `event` describes, none for an event the tree does not take.
+  init?(_ event: DescribedEvent) {
+    switch (event.name, event.value) {
+    case ("move", .name("next")?): self = .next
+    case ("move", .name("previous")?): self = .previous
+    case ("move", .name("first")?): self = .first
+    case ("move", .name("last")?): self = .last
+    case ("move", .name("in")?): self = .into
+    case ("move", .name("out")?): self = .out
+    case ("move", .name("toggle")?): self = .toggle
+    case ("cursor", .string(let id)?): self = .cursor(id)
+    case ("toggle", .record(let fields)?):
+      guard case .string(let id)? = fields["key"],
+        case .bool(let collapsed)? = fields["collapsed"]
+      else {
+        return nil
+      }
+      self = .fold(id, collapsed: collapsed)
+    default: return nil
+    }
+  }
+}
+
+// MARK: - Drawing
+
+/// A tree's rows drawn in a state.
+struct TreeDrawing: RowsDrawing {
+  /// The cells before the first level: the bar and a blank.
+  static let gutter = 2
+  /// The cells one level of depth takes, and the chevron and its blank.
+  static let indent = 2
+
+  let nodes: [TreeNode]
+  let state: TreeState
+  let isFocused: Bool
+
+  func naturalWidth(in environment: EnvironmentValues) -> Int {
+    lines(width: .max / 2, in: environment).map(\.width).max() ?? 0
+  }
+
+  func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let state = state.reconciled(with: nodes)
+    let slot = charset == .ascii ? 4 : 2
+    let secondary = roles[.secondary]
+    let accent = roles[.accent]
+    let border = roles[.border]
+    let primary = roles[.primary]
+    let bar = GlyphMark.selectionBar.glyph(in: charset).text
+    let rail = GlyphMark.rail.glyph(in: charset).text
+    return TreeRow.visible(of: nodes, open: state.open).map { row in
+      let isCursor = row.id == state.cursor
+      var line = RowLine()
+      line.append(
+        isCursor ? bar : " ", isCursor ? (isFocused ? accent : secondary) : Style())
+      line.append(" ")
+      for _ in 0..<row.depth {
+        line.append(rail, border)
+        line.append(" ")
+      }
+      if row.isParent {
+        let mark = row.isOpen ? GlyphMark.disclosureExpanded : .disclosureCollapsed
+        line.append(mark.glyph(in: charset).text, secondary)
+      } else {
+        line.append(" ")
+      }
+      line.append(" ")
+      let glyph = row.icon.map { $0.glyph(in: charset) } ?? .none
+      line.append(glyph.text, accent)
+      line.append(String(repeating: " ", count: max(slot - glyph.cells, 0)))
+      var label = row.label.rowLine(base: primary, in: environment)
+      let room = width - line.width
+      label = label.truncated(to: max(room, 0), mark: charset.truncationMark)
+      line.append(label)
+      line = line.cropped(to: width)
+      guard isCursor else {
+        return line
+      }
+      let fill = roles[isFocused ? .selectionFill : .selectionInactive]
+      return line.filled(fill, from: 1, to: width)
+    }
   }
 }

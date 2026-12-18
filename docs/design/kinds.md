@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 53    |
+| fallback | 52    |
 | stand-in | 0     |
-| drawn    | 23    |
+| drawn    | 24    |
 
 ## Kinds
 
@@ -62,7 +62,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`media`](kinds/media.md)             | `Media`        | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
 | [`stats`](kinds/stats.md)             | `Stats`        | Data   | data                 | 1         | drawn    | yes       | implemented |
 | [`table`](kinds/table.md)             | `Table`        | Data   | data                 | 2         | fallback | yes       | ready       |
-| [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | fallback | yes       | ready       |
+| [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | drawn    | yes       | implemented |
 | [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | fallback | yes       | ready       |
 | [`item`](kinds/item.md)               | `Item`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`list`](kinds/list.md)               | `List`         | Lists  | lists                | 2         | drawn    | yes       | implemented |

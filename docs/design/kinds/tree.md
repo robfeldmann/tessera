@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: tree
 swift: Tree
 page: Data
 group: data
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - nodes

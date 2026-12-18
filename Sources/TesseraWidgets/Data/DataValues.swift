@@ -248,8 +248,10 @@ import TesseraCore
 
   /// Whether `children` is described even when it is empty.
   private let sendsChildren: Bool
+  // swiftlint:disable discouraged_optional_boolean
   /// Whether its children show, as it was asked; by default a parent shows them folded.
-  private var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package private(set) var isOpen: Bool?
+  // swiftlint:enable discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
