@@ -16,12 +16,11 @@ private final class FilesApp: @MainActor Application {
   var selection: String?
   var activated: [String] = []
   let showsEmpty: Bool
-  let fileIcon: IconName?
 
   var body: some View {
     Col(spacing: .sm) {
       List(selection: selection) {
-        Item("session-log").detail("logs/session.log").value("2.1k").icon(fileIcon)
+        Item("session-log").detail("logs/session.log").value("2.1k").icon(.file)
           .id("f1")
         Item("fix-login").detail("origin/fix-login").value("↑2").icon(.branch)
           .tone(.warning).id("f2")
@@ -41,10 +40,9 @@ private final class FilesApp: @MainActor Application {
     }
   }
 
-  init(selection: String? = "f2", showsEmpty: Bool = false, fileIcon: IconName? = .file) {
+  init(selection: String? = "f2", showsEmpty: Bool = false) {
     self.selection = selection
     self.showsEmpty = showsEmpty
-    self.fileIcon = fileIcon
   }
 
   func apply(_ event: InputEvent) {}
@@ -149,6 +147,64 @@ private func framedSelection(in graph: ViewGraph) -> String? {
   return id
 }
 
+/// A list capped at three rows whose rows arrive after the program has chosen one.
+@MainActor
+private final class LateRowsApp: @MainActor Application {
+  var selection: String? = "r9"
+  var count = 0
+
+  var body: some View {
+    List(selection: selection) {
+      ForEach((0..<count).map { "r\($0)" }, id: \.self) { id in
+        Item("row \(id)").id(id)
+      }
+    }
+    .max(.lines(3)).onSelect { self.selection = $0 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Three rows, the program holding the selection and the rows it activated.
+@MainActor
+private final class ThreeRowsApp: @MainActor Application {
+  var selection: String? = "a"
+  var activated: [String] = []
+
+  var body: some View {
+    List(selection: selection) {
+      Item("row a").id("a")
+      Item("row b").id("b")
+      Item("row c").id("c")
+    }
+    .onSelect { self.selection = $0 }.onActivate { self.activated.append($0) }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A list of 3,000 rows capped at five, virtual or not.
+@MainActor
+private final class LongListApp: @MainActor Application {
+  var selection: String? = "r0"
+  let isVirtual: Bool
+
+  var body: some View {
+    List(selection: selection) {
+      ForEach((0..<3_000).map { "r\($0)" }, id: \.self) { id in
+        Item("row \(id)").id(id)
+      }
+    }
+    .max(.lines(5)).virtual(isVirtual).onSelect { self.selection = $0 }
+  }
+
+  init(isVirtual: Bool) {
+    self.isVirtual = isVirtual
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// How far the list is scrolled, as the graph describes the node's state.
 @MainActor
 private func scrolled(in graph: ViewGraph) throws -> DescriptionValue? {
@@ -191,14 +247,11 @@ struct `List kind` {
     #expect(difference == nil, "\(difference ?? "")")
   }
 
-  // The ASCII wireframe draws `session-log` with no icon, while the icon catalog gives
-  // `file` the ASCII form `[F]`; the wireframe is matched with that row's icon left out and
-  // the catalog's form is held by the next test.
   @Test
   func `the default state in ASCII is the page's wireframe`() async throws {
     let wireframe = try Wireframe.fence("docs/design/kinds/list.md", "default-ascii-40")
     let screen = try await listScreen(
-      of: { FilesApp(showsEmpty: true, fileIcon: nil) }, columns: 40,
+      of: { FilesApp(showsEmpty: true) }, columns: 40,
       rows: wireframe.rowCount, profile: listProbeASCII, keys: [tab])
     let difference = wireframe.difference(
       from: screen, column: 0, row: 0, isWholeScreen: true
@@ -262,15 +315,6 @@ struct `List kind` {
     ) { LogApp(selection: "l7") }
 
     #expect(difference == nil, "\(difference ?? "")")
-  }
-
-  @Test
-  func `in ASCII a file row takes the cells of the file icon's ASCII form`() async throws
-  {
-    let screen = try await listScreen(
-      of: { FilesApp() }, columns: 40, rows: 4, profile: listProbeASCII, keys: [tab])
-
-    #expect(screen.textRows[0].hasPrefix("  [F] session-log"))
   }
 
   // MARK: Colour degradation
@@ -339,17 +383,30 @@ struct `List kind` {
   @Test
   func `a focused list declares the keys its page lists, Enter only with a row selected`()
   {
-    var focused = ListState()
-    focused.isFocused = true
-    var list = List(selection: "a") { Item("a").id("a") }
+    var list = List(selection: "a") {
+      Item("a").id("a")
+      Item("b").id("b")
+    }.max(.lines(1))
     var empty = List(selection: nil) { Item("a").id("a") }
-    list.viewState = focused
-    empty.viewState = focused
+    list.reconcile(&list.viewState, isFocused: true)
+    empty.reconcile(&empty.viewState, isFocused: true)
 
     let labels = list.keys.map(\.label)
     #expect(Set(labels) == ["move", "first", "last", "page", "open"])
     #expect(!empty.keys.map(\.label).contains("open"))
     #expect(list.takesFocus)
+  }
+
+  @Test
+  func `a list that fits its rows declares no page keys`() {
+    var list = List(selection: "a") {
+      Item("a").id("a")
+      Item("b").id("b")
+    }
+    list.reconcile(&list.viewState, isFocused: true)
+
+    #expect(!list.keys.map(\.label).contains("page"))
+    #expect(list.keys.map(\.label).contains("move"))
   }
 
   @Test
@@ -366,6 +423,40 @@ struct `List kind` {
     Step.run(
       app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
     #expect(app.selection != "f2")
+  }
+
+  @Test
+  func `a selection set before its row exists scrolls into view once the row appears`()
+    throws
+  {
+    let app = LateRowsApp()
+    let graph = makeGraph(for: app, rows: 3)
+    #expect(try scrolled(in: graph) == .integer(0))
+
+    app.count = 12
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(try scrolled(in: graph) == .integer(7))
+  }
+
+  @Test
+  func `a virtual list builds only the rows in view and follows the selection`() throws {
+    let app = LongListApp(isVirtual: true)
+    let graph = makeGraph(for: app, rows: 5)
+    let whole = makeGraph(for: LongListApp(isVirtual: false), rows: 5)
+    #expect(graph.diagnostics.nodes.count < 100)
+    #expect(whole.diagnostics.nodes.count > 3_000)
+
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: listKey(.end), isolation: MainActor.shared)
+
+    #expect(app.selection == "r2999")
+    #expect(try scrolled(in: graph) == .integer(2_995))
+    #expect(graph.diagnostics.nodes.count < 100)
+    #expect(framedSelection(in: graph) == "r2999")
+    #expect(graph.diagnostics.nodes.contains { $0.viewDescription?.label == "row r2999" })
+    #expect(!graph.diagnostics.nodes.contains { $0.viewDescription?.label == "row r0" })
   }
 
   // MARK: Keys and described events end in equal models
@@ -453,6 +544,7 @@ struct `List kind` {
       Item("three").id("f3")
     }
     .max(.lines(2))
+    list.reconcile(&list.viewState, isFocused: true)
     list.viewState.scroll = ListScroll(offset: 1)
     let size = TerminalSize(columns: 20, rows: 2)
     func press(_ column: Int, _ row: Int, count: Int) -> PointerEvent {

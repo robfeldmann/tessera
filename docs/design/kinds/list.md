@@ -147,7 +147,7 @@ L  fg=border -- the scroll track
 The kind's glyphs take their ASCII forms; the program's text is drawn as given.
 
 ```wireframe 40x6 id=default-ascii-40
-  session-log  logs/session.log   2.1k #
+  [F] session-log  logs/session~  2.1k #
 > git: fix-login  origin/fix-login  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
@@ -158,24 +158,25 @@ The kind's glyphs take their ASCII forms; the program's text is drawn as given.
 ```text
 Callouts (40x6, 0-based):
 1. r1 c0-c0  Bar -- `>` in the gutter; the fill is reverse video from the next cell
-2. r1 c2-c5  Icon -- `branch` is `git:` in ASCII, four cells, so the label starts three cells later
-3. r2 c2-c4  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode
-4. r3 c15-c22  Detail -- `history` has no ASCII form and takes no cell; the wider keycaps cut the detail, ending in `~`
-5. r3 c25-c37  Hint -- keycaps spell their keys, `cmd` and `enter`
-6. r0-r3 c39-c39  Scroll indicator -- `#` thumb on a `|` track
-7. r1-r5  Program text -- the value `↑2` and the empty line's quotes are the program's text, drawn as given
+2. r0 c2-c4  Icon -- `file` is `[F]` in ASCII, three cells, so the label starts four cells later and the wider row cuts the detail, ending in `~`
+3. r1 c2-c5  Icon -- `branch` is `git:` in ASCII, four cells, so the label starts three cells later
+4. r2 c2-c4  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode
+5. r3 c15-c22  Detail -- `history` has no ASCII form and takes no cell; the wider keycaps cut the detail, ending in `~`
+6. r3 c25-c37  Hint -- keycaps spell their keys, `cmd` and `enter`
+7. r0-r3 c39-c39  Scroll indicator -- `#` thumb on a `|` track
+8. r1-r5  Program text -- the value `↑2` and the empty line's quotes are the program's text, drawn as given
 ```
 
 ```text
 ── chars ──
-  session-log  logs/session.log   2.1k #
+  [F] session-log  logs/session~  2.1k #
 > git: fix-login  origin/fix-login  ↑2 #
   [D] catalog  no remote               #
   release-log  tags/v2~   cmd   enter  |
 
   No results for “zzz”
 ── style ──
-..........mmm..dddddddddddddddd...dddd.T
+..iii.........mmm..ddddddddddddd..dddd.T
 BSWWWWSSSSSMMMSSSSDDDDDDDDDDDDDDDDSSDDST
 ..xxx.xxxxxxx..xxxxxxxxx...............T
 ..........mmm..dddddddd..KKKKK.KKKKKKK.L
@@ -191,6 +192,7 @@ W  fg=warning bg=selection.fill -- the warning tone on the selected row
 d  fg=secondary -- detail, value, and the empty line
 m  fg=accent bold -- a filter match
 x  fg=disabled -- a disabled row
+i  fg=accent -- an icon with no tone of its own
 K  fg=primary bg=surface -- a hint keycap
 T  fg=accent -- the scroll thumb
 L  fg=border -- the scroll track
@@ -198,7 +200,7 @@ L  fg=border -- the scroll track
 
 ### default-step-1
 
-After ↓ three times: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
+After ↓ twice: the selection skips the disabled `catalog` and lands on `deploy-notes`, which was below the cap, so the list scrolls one row. The empty list is gone from this frame.
 
 ```wireframe 80x4 id=default-step-1-80
   ⎇ fix-login  origin/fix-login                                             ↑2 │

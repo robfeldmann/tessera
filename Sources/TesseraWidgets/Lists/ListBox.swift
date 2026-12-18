@@ -32,10 +32,12 @@ enum ListScan {
   ///
   /// A `ForEach`, a group and a branch hold rows, not a row: the rows they hold are
   /// visited, each in a slot of its own path so that two groups' first rows do not meet.
+  /// With a `window`, only the rows whose index is in it are visited.
   static func visit<Content: View>(
     _ content: Content,
     in environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride],
+    window: Range<Int>? = nil,
     _ visit: (_ViewChild, ListRowInfo) -> Void
   ) {
     var index = 0
@@ -46,8 +48,11 @@ enum ListScan {
         ) { flatten($0, path: path + child.slot.description + "/") }
         return
       }
+      defer { index += 1 }
+      if let window, !window.contains(index) {
+        return
+      }
       let row = Self.info(of: child, index: index)
-      index += 1
       visit(
         path.isEmpty
           ? child
@@ -102,7 +107,7 @@ enum ListScan {
 ///
 /// It places the rows from `offset`, one on each line and as wide as the list less the
 /// indicator's column, and leaves the rows outside the window unplaced, so they draw
-/// nothing.
+/// nothing. A virtual list does not build the rows outside the window at all.
 struct ListBox<Content: View>: _LayoutView {
   typealias Body = Never
 
@@ -116,6 +121,18 @@ struct ListBox<Content: View>: _LayoutView {
   let cap: Int?
   /// The index of the first row in view.
   let offset: Int
+  /// Whether the rows outside the window are left unbuilt.
+  var isVirtual = false
+
+  /// The index of the first row placed.
+  private var first: Int {
+    min(max(offset, 0), max(rows.count - visible, 0))
+  }
+
+  /// The rows that become children: every row, or those in view when virtual.
+  private var built: Range<Int> {
+    isVirtual ? first..<(first + visible) : 0..<rows.count
+  }
 
   private var visible: Int {
     cap.map { min(rows.count, max($0, 1)) } ?? rows.count
@@ -134,7 +151,8 @@ struct ListBox<Content: View>: _LayoutView {
       return false
     }
     return rows == other.rows && cap == other.cap && offset == other.offset
-      && empty == other.empty && emptyLook == other.emptyLook
+      && isVirtual == other.isVirtual && empty == other.empty
+      && emptyLook == other.emptyLook
   }
 
   func _visitChildren(
@@ -143,7 +161,8 @@ struct ListBox<Content: View>: _LayoutView {
     _ visit: (_ViewChild) -> Void
   ) {
     ListScan.visit(
-      content, in: environment, environmentOverrides: environmentOverrides
+      content, in: environment, environmentOverrides: environmentOverrides,
+      window: isVirtual ? built : nil
     ) { child, info in
       var child = child
       child.environment.listRow = ListRowContext(
@@ -176,7 +195,7 @@ struct ListBox<Content: View>: _LayoutView {
     var width = proposal.width
     if width == nil {
       var widest = 0
-      for index in 0..<rows.count {
+      for index in 0..<built.count {
         let size = Subviews(subviews)[index].sizeThatFits(
           ProposedSize(width: nil, height: 1))
         widest = max(widest, size.columns)
@@ -195,14 +214,15 @@ struct ListBox<Content: View>: _LayoutView {
   ) {
     let all = Subviews(subviews)
     let rowWidth = max(bounds.size.columns - (overflows ? 1 : 0), 0)
-    let first = min(max(offset, 0), max(rows.count - visible, 0))
-    for index in first..<min(first + visible, rows.count) {
-      all[index].place(
+    let first = self.first
+    let built = self.built
+    for row in first..<min(first + visible, rows.count) {
+      all[row - built.lowerBound].place(
         at: TerminalPosition(
-          column: bounds.origin.column, row: bounds.origin.row + index - first),
+          column: bounds.origin.column, row: bounds.origin.row + row - first),
         proposal: ProposedSize(width: rowWidth, height: 1))
     }
-    var next = rows.count
+    var next = built.count
     if overflows {
       all[next].place(
         at: TerminalPosition(

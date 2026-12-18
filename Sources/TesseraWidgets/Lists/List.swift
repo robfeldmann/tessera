@@ -55,11 +55,10 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      let rows = ListScan.rows(of: content)
       ListBox(
-        content: content, rows: rows, selection: selection, filter: filter, empty: empty,
-        emptyLook: environment.kindLooks.listEmpty, cap: cap,
-        offset: viewState.scroll.offset)
+        content: content, rows: viewState.rows, selection: selection, filter: filter,
+        empty: empty, emptyLook: environment.kindLooks.listEmpty, cap: cap,
+        offset: viewState.scroll.offset, isVirtual: isVirtual)
     }
   }
 
@@ -142,10 +141,7 @@ extension List {
   }
 
   package var keys: [KeyDeclaration] {
-    guard viewState.isFocused else {
-      return []
-    }
-    let rows = ListScan.rows(of: content)
+    let rows = viewState.rows
     let current = selectedIndex(in: rows)
     let enabled = rows.map(\.isEnabled)
     let page = Swift.max(visibleRows(of: rows.count), 1)
@@ -161,8 +157,12 @@ extension List {
       key(.down, "move", .next), key(.character("j"), "move", .next),
       key(.up, "move", .previous), key(.character("k"), "move", .previous),
       key(.home, "first", .first), key(.end, "last", .last),
-      key(.pageDown, "page", .pageDown(page)), key(.pageUp, "page", .pageUp(page)),
     ]
+    if rows.count > page {
+      keys += [
+        key(.pageDown, "page", .pageDown(page)), key(.pageUp, "page", .pageUp(page)),
+      ]
+    }
     if let current {
       keys.append(
         KeyDeclaration(
@@ -174,7 +174,7 @@ extension List {
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let rows = ListScan.rows(of: content)
+    let rows = viewState.rows
     let overflows = rows.count > visibleRows(of: rows.count)
     switch pointer.kind {
     case .scroll(.down) where overflows:
@@ -199,15 +199,17 @@ extension List {
   }
 
   package func reconcile(_ state: inout ListState, isFocused: Bool) {
-    state.isFocused = isFocused
     let rows = ListScan.rows(of: content)
     let visible = visibleRows(of: rows.count)
     if state.shown != selection {
-      state.shown = selection
       if let index = selectedIndex(in: rows) {
+        state.shown = selection
         state.scroll = state.scroll.revealing(index, count: rows.count, visible: visible)
+      } else if selection == nil {
+        state.shown = nil
       }
     }
+    state.rows = rows
     state.scroll = state.scroll.clamped(count: rows.count, visible: visible)
   }
 
@@ -220,7 +222,7 @@ extension List {
     guard case .integer(let rows)? = event.value else {
       return .ignored
     }
-    let count = ListScan.rows(of: content).count
+    let count = state.rows.count
     state.scroll = state.scroll.scrolled(
       by: rows, count: count, visible: visibleRows(of: count))
     return .handled
@@ -230,8 +232,7 @@ extension List {
     guard case .string(let id)? = event.value else {
       return .ignored
     }
-    let rows = ListScan.rows(of: content)
-    guard rows.contains(where: { $0.id == id && $0.isEnabled }) else {
+    guard viewState.rows.contains(where: { $0.id == id && $0.isEnabled }) else {
       return .ignored
     }
     switch event.name {
@@ -250,16 +251,16 @@ extension List {
 }
 
 /// What a ``List`` holds for its node: how far it is scrolled, the selection that scroll
-/// last brought into view, and whether it has focus.
+/// last brought into view, and the rows its content holds.
 package struct ListState: Equatable, Sendable {
   /// How far the list is scrolled.
   package var scroll = ListScroll()
   /// The selection the list last scrolled to show, so the list scrolls to the selection
   /// when the program moves it and not at every update.
   package var shown: String?
-  /// Whether the list holds focus: it declares its keys only then, so a list that is
-  /// not focused leaves `j` and the arrows to the rest of the screen.
-  package var isFocused = false
+  /// The rows of the list's content, read once at each update so that the body, the keys
+  /// and the events all see the same rows.
+  package var rows: [ListRowInfo] = []
 
   /// The state of a list not yet shown.
   package init() {}
