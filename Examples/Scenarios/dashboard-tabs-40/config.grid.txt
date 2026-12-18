@@ -28,7 +28,7 @@ Production
 
 
 ────────────────────────────────────────
- [  prev tab   ]  next tab   F10  menu
+ [/]  view   F10  menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ CCCCCCCCCC
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHBBBBBBBBB..HHHBBBBBBBBB..HHHHHBBBBB
+HHHHHBBBBB..HHHHHBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

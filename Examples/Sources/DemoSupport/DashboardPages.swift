@@ -481,7 +481,7 @@ extension DashboardDemo {
   }
 
   private var legend: some View {
-    KeyLegend(look: .keycaps).frame(width: size.columns)
+    KeyLegend(look: .keycaps)
   }
 
   private func confirmWords(_ confirm: Confirm) -> String {

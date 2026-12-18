@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↓↑  move   ←  close
+ ↑↓  move   ←  out   [/]  view   F10  menus

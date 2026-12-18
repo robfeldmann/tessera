@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↓↑  move   ←  close
+ ↑↓  move   ←  out   [/]  view   F10  menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ JLMLMLLLLLNNLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..A.BBBB.........................A
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBBB
+HHHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

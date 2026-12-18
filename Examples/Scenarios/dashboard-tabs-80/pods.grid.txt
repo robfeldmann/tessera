@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↓↑  move   →  open   ←  close   ⏎/space  toggle
+ [/]  view   ↑↓  move   →←  open   F10  menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ BJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB..HHHBBBBBB..HHHHHHHHHBBBBBBB
+HHHHHBBBBB..HHHHBBBBB..HHHHBBBBB..HHHHHBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1                                 
 1–10 of 48 deploys                                                         ‹ ›  ╰──────────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [  prev tab   ]  next tab   ↓↑  move   ↖  first   ↘  last   ⇟/⇞  page   ⏎  open   j/k  move   F10  menu
+ [/]  view   ↑↓  move   ⇞/⇟  page   ⏎  open   F10  menus

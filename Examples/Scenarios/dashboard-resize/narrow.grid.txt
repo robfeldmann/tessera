@@ -28,7 +28,7 @@ acme › checkout-api › production
 │ ▐↶ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- ↓↑  move   ⏎  open
+ ↑↓  move   [/]  view
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A...O.........................BBBBBBB..A
 A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

@@ -28,7 +28,7 @@ acme › checkout-api › production
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- ↓↑  move
+ [/]  view   ↑↓  move   F10  menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A......................................A
 A.FGHHHHHHHHIIIIIF.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB
+HHHHHBBBBB..HHHHBBBBB..HHHHHBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

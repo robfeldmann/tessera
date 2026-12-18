@@ -28,7 +28,7 @@ acme > checkout-api > production
 | [< Roll back  shift-r | Logs  l]     |
 +--------------------------------------+
 ----------------------------------------
-down/up move | enter open | j/k move
+[/] view | up/down move
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A.............................AAAAAAA..A
 A..B..........AAAAAAAAAAAA....AAA......A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCCCCCAAAAAAAACCCCCAAAAAAAACCCAAAAA
+CCCAAAAAAAACCCCCCCAAAAA
 ── legend ──
 .  default
 A  dim

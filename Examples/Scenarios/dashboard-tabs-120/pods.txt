@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1                                 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [  prev tab   ]  next tab   ↓↑  move   ↖  first   ↘  last   →  open   ←  close   ⏎/space  toggle   F10  menu
+ [/]  view   ↑↓  move   →←  open   F10  menus

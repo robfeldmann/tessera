@@ -27,4 +27,4 @@ acme › checkout-api › production
 │ ▐↶ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- ↓↑  move   ⏎  open
+ ↑↓  move   [/]  view

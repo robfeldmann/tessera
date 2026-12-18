@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1                                 
 1–12 of 212 events                                                                                                   ‹ ›
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [  prev tab   ]  next tab   ↓/j/↑/k  move   ↖  first   ↘  last   ⏎  open   F10  menu
+ [/]  view   ↑↓  move   ⏎  open   F10  menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ BKLKKKKKKKKKKKKKKKKKMMMMMMMMMMMMMMMMMMMMMMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 CCCCBBBBCCCBBBBBBB...................................................................................................A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHBBBBBBBBB..HHHBBBBBBBBB..HHHHHHHHHBBBBB..HHHBBBBBB..HHHBBBBB..HHHBBBBB..HHHHHBBBBB
+HHHHHBBBBB..HHHHBBBBB..HHHBBBBB..HHHHHBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

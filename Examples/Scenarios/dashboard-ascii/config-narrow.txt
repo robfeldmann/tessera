@@ -27,4 +27,4 @@ Production
 
 
 ----------------------------------------
-[ prev tab | ] next tab | F10 menu
+[/] view | F10 menus

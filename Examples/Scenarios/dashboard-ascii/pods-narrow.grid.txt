@@ -28,7 +28,7 @@ acme > checkout-api > production
 | [Restart  shift-s]                   |
 +--------------------------------------+
 ----------------------------------------
-down/up move
+[/] view | up/down move | F10 menus
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A......................................A
 A.........AAAAAAAAA....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCCCCCAAAAA
+CCCAAAAAAAACCCCCCCAAAAAAAACCCAAAAAA
 ── legend ──
 .  default
 A  dim
