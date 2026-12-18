@@ -160,6 +160,12 @@ extension ScenarioPlayer {
       }
       // A part names the cell a press on it lands on, since another target may lie in its
       // cells: only that cell is pressed.
+      if node.owner != nil, node.press == nil {
+        return .failure(
+          message: "`\(node.path)` has no cell of its own to press: the other targets of "
+            + "`\(node.owner ?? "")` cover all its cells",
+          actual: "frame \(node.frame.text), clip \(clip.text)")
+      }
       if let press = node.press {
         let cell = TerminalPosition(column: press.column, row: press.row)
         guard clip.rect.contains(cell) else {

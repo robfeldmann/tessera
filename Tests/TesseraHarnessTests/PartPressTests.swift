@@ -51,6 +51,30 @@ private final class TableApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A table that is not selectable and whose only column is a button that fills it.
+private final class ButtonRowApp: Application {
+  let calls: Calls
+
+  var body: some View {
+    Table(
+      columns: [TableColumn("act", head: "Act", grow: 1)],
+      rows: [
+        TableRow(
+          "api", cells: ["act": .button(TableButton("Restart now", act: "restart"))])
+      ]
+    )
+    .onAction { act, rows in
+      self.calls.actions.append("\(act) \(rows.joined(separator: ","))")
+    }
+  }
+
+  init(_ calls: Calls) {
+    self.calls = calls
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private final class TreeApp: Application {
   let calls: Calls
 
@@ -81,9 +105,10 @@ private final class TreeApp: Application {
 private func play(_ source: String, _ calls: Calls) async throws -> ScenarioReport {
   var registry = ApplicationRegistry()
   registry.register("table", viewports: [.desktop]) { TableApp(calls) }
+  registry.register("buttonRow", viewports: [.desktop]) { ButtonRowApp(calls) }
   registry.register("tree", viewports: [.desktop]) { TreeApp(calls) }
   let scenario = try ScenarioParser.parse(
-    source, file: "t.scn", knownApps: ["table", "tree"])
+    source, file: "t.scn", knownApps: ["table", "buttonRow", "tree"])
   return await ScenarioPlayer.run(scenario, name: "t.scn", registry: registry)
 }
 
@@ -127,6 +152,24 @@ struct PartPressTests {
     expectNoDifference(report.failures, [])
     expectNoDifference(calls.selected, [])
     expectNoDifference(calls.actions.count, 1)
+  }
+
+  @Test(arguments: ["unicode", "ascii"])
+  func `a click on a table row that its buttons cover fails and presses nothing`(
+    glyphs: String
+  ) async throws {
+    let calls = Calls()
+    let report = try await play(
+      """
+      app buttonRow
+      term glyphs=\(glyphs)
+      size 10x4
+      click role=tableRow label=api
+      """, calls)
+
+    expectNoDifference(report.failures.count, 1)
+    #expect(report.failures.first?.message.contains("cover") == true)
+    expectNoDifference(calls.actions, [])
   }
 
   @Test(arguments: [40, 10, 6])

@@ -136,15 +136,16 @@ import TesseraTerminalInput
             "id": .string(row.id), "depth": .integer(row.depth),
             "open": .bool(row.isOpen),
           ],
-          press: TerminalPosition(
-            column: labelColumn < size.columns ? labelColumn : 0, row: line)))
+          press: .cell(
+            TerminalPosition(
+              column: labelColumn < size.columns ? labelColumn : 0, row: line))))
       if row.isParent {
         parts.append(
           DescribedPart(
             role: "treeFold", label: label,
             rect: Rect(column: chevron, row: line, columns: TreeDrawing.indent, rows: 1),
             props: ["id": .string(row.id), "open": .bool(row.isOpen)],
-            press: TerminalPosition(column: chevron, row: line)))
+            press: .cell(TerminalPosition(column: chevron, row: line))))
       }
     }
     return parts

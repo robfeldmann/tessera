@@ -7,22 +7,28 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// Each part of `view` as `role label column,row WxH`, then the cell the harness presses for
-/// it and the event the view sends for a press there, or `-` when it sends none.
+/// it (`@-` when no cell is its own) and the event the view sends for a press there, or `-`
+/// when it sends none.
 ///
 /// A part a tool addresses is where its kind takes a press, so a part that moved off the
 /// cells its kind reacts to shows here as a missing event, and a part that holds another
 /// target shows the other target's event.
-private func parts<View: DescribedView>(of view: View, in size: TerminalSize) -> String {
-  view.describedParts(in: size, charset: .unicode).map { part in
-    let cell = part.pressCell
-    let press = PointerEvent(
-      kind: .press(.left), position: cell, size: size, charset: .unicode)
-    let event = view.describedEvent(for: press).map { event in
-      event.value.map { "\(event.name) \(text(of: $0))" } ?? event.name
+private func parts<View: DescribedView>(
+  of view: View, in size: TerminalSize, charset: Charset = .unicode
+) -> String {
+  view.describedParts(in: size, charset: charset).map { part in
+    let event = part.pressCell.flatMap { cell in
+      view.describedEvent(
+        for: PointerEvent(
+          kind: .press(.left), position: cell, size: size, charset: charset)
+      ).map { event in
+        event.value.map { "\(event.name) \(text(of: $0))" } ?? event.name
+      }
     }
     let rect = part.rect
+    let cell = part.pressCell.map { "\($0.column),\($0.row)" } ?? "-"
     return "\(part.role) \(part.label) \(rect.origin.column),\(rect.origin.row) "
-      + "\(rect.size.columns)x\(rect.size.rows) @\(cell.column),\(cell.row) -> "
+      + "\(rect.size.columns)x\(rect.size.rows) @\(cell) -> "
       + (event ?? "-")
   }.joined(separator: "\n")
 }
@@ -45,10 +51,11 @@ private func text(of value: DescriptionValue) -> String {
 
 /// The parts of `view` at each of `widths`, one block per width.
 private func parts<View: DescribedView>(
-  of view: View, widths: [Int], rows: Int
+  of view: View, widths: [Int], rows: Int, charset: Charset = .unicode
 ) -> String {
   widths.map { width in
-    "\(width) columns\n" + parts(of: view, in: TerminalSize(columns: width, rows: rows))
+    "\(width) columns\n"
+      + parts(of: view, in: TerminalSize(columns: width, rows: rows), charset: charset)
   }.joined(separator: "\n")
 }
 
@@ -167,6 +174,17 @@ struct DescribedPartsTests {
       moreChip Loading… 28,1 12x1 @34,1 -> -
       40 columns
       moreChip Loading… 8,1 12x1 @14,1 -> -
+      """
+    }
+    assertInlineSnapshot(
+      of: parts(of: pager.loading(), widths: [80, 40], rows: 2, charset: .ascii),
+      as: .lines
+    ) {
+      """
+      80 columns
+      moreChip Loading... 27,1 14x1 @34,1 -> -
+      40 columns
+      moreChip Loading... 7,1 14x1 @14,1 -> -
       """
     }
   }
@@ -307,6 +325,59 @@ struct DescribedPartsTests {
       headerCell Service 2,0 20x1 @12,0 -> -
       tableRow api 0,2 22x1 @11,2 -> select "api"
       """
+    }
+  }
+
+  @Test
+  func `a table row whose cells are all buttons has no cell of its own to press`() {
+    let table = Table(
+      columns: [TableColumn("act", head: "Act", grow: 1)],
+      rows: [
+        TableRow(
+          "api", cells: ["act": .button(TableButton("Restart now", act: "restart"))])
+      ]
+    )
+    let expected = """
+      10 columns
+      headerCell Act 0,0 10x1 @5,0 -> -
+      tableRow api 0,2 10x1 @- -> -
+      13 columns
+      headerCell Act 0,0 13x1 @6,0 -> -
+      tableRow api 0,2 13x1 @- -> -
+      14 columns
+      headerCell Act 0,0 14x1 @7,0 -> -
+      tableRow api 0,2 14x1 @13,2 -> -
+      """
+    for charset in [Charset.unicode, .ascii] {
+      #expect(
+        parts(of: table, widths: [10, 13, 14], rows: 4, charset: charset) == expected)
+    }
+  }
+
+  @Test
+  func `the rows of a table are found from one scan of its targets`() {
+    var scans = 0
+    struct Counted: Sequence {
+      let hits: [TableHit]
+      let count: () -> Void
+      func makeIterator() -> IndexingIterator<[TableHit]> {
+        count()
+        return hits.makeIterator()
+      }
+    }
+    for rows in [3, 300] {
+      scans = 0
+      let lines = (0..<rows).map {
+        TableRowLine(row: $0, id: "r\($0)", isDisabled: false)
+      }
+      let hits = (0..<rows).map {
+        TableHit(row: $0, columns: 2..<5, target: .button(row: "r\($0)", column: "act"))
+      }
+      let parts = Table.rowParts(
+        lines: lines, hits: Counted(hits: hits) { scans += 1 }, width: 10)
+      #expect(parts.count == rows)
+      #expect(scans == 1)
+      #expect(parts.last?.pressCell == TerminalPosition(column: 5, row: rows - 1))
     }
   }
 

@@ -120,6 +120,39 @@ import TesseraTerminalInput
     self.rows = rows
   }
 
+  /// The part of each of `lines`, given the targets of the rows in `hits`.
+  ///
+  /// A press selects the row only where no other target of the row takes it, so a row names
+  /// the free cell nearest the middle, or none when buttons cover the row. `hits` is read
+  /// once, whatever the number of rows.
+  static func rowParts(
+    lines: [TableRowLine], hits: some Sequence<TableHit>, width: Int
+  ) -> [DescribedPart] {
+    var othersByRow: [Int: [TableHit]] = [:]
+    for hit in hits {
+      if case .row = hit.target {
+        continue
+      }
+      othersByRow[hit.row, default: []].append(hit)
+    }
+    let middle = width / 2
+    return lines.map { line in
+      let others = othersByRow[line.row] ?? []
+      let free = (0..<width).filter { column in
+        !others.contains { $0.columns.contains(column) }
+      }
+      let press: DescribedPart.Press =
+        free.min { abs($0 - middle) < abs($1 - middle) }.map {
+          .cell(TerminalPosition(column: $0, row: line.row))
+        } ?? .nowhere
+      return DescribedPart(
+        role: "tableRow", label: line.id,
+        rect: Rect(column: 0, row: line.row, columns: width, rows: 1),
+        props: ["id": .string(line.id), "disabled": .bool(line.isDisabled)],
+        press: press)
+    }
+  }
+
   /// This table calling `action` with the id of the row a reader selects, by a click or a
   /// move.
   public func onSelect(_ action: @escaping (_ id: String) -> Void) -> Self {
@@ -227,27 +260,7 @@ import TesseraTerminalInput
             rows: 1),
           props: ["id": .string(id), "sortable": .bool(column.sortable)]))
     }
-    for line in frame.rowLines {
-      let others = frame.hits.filter { hit in
-        if case .row = hit.target {
-          return false
-        }
-        return hit.row == line.row
-      }
-      // A press selects the row only where no other target of the row takes it, so a part
-      // names the free cell nearest the middle.
-      let middle = size.columns / 2
-      let free = (0..<size.columns).filter { column in
-        !others.contains { $0.columns.contains(column) }
-      }
-      let column = free.min { abs($0 - middle) < abs($1 - middle) } ?? middle
-      parts.append(
-        DescribedPart(
-          role: "tableRow", label: line.id,
-          rect: Rect(column: 0, row: line.row, columns: size.columns, rows: 1),
-          props: ["id": .string(line.id), "disabled": .bool(line.isDisabled)],
-          press: TerminalPosition(column: column, row: line.row)))
-    }
+    parts += Self.rowParts(lines: frame.rowLines, hits: frame.hits, width: size.columns)
     return parts
   }
 

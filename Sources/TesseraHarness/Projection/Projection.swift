@@ -146,7 +146,8 @@ package struct Projection: Encodable, Equatable, Sendable {
     var owner: String?
 
     /// For a part of a view, the screen cell a press on it lands on, which a click on the
-    /// part presses. Absent for a node of the graph.
+    /// part presses. Absent for a node of the graph, and for a part whose cells all hold
+    /// another target, which no press lands on.
     var press: Cell?
 
     var isLeaf: Bool {
@@ -460,9 +461,10 @@ extension Projection.Node {
     label = part.label
     props = DescriptionText.props(part.props)
     self.owner = owner.path
-    press = Projection.Cell(
-      column: owner.frame.column + part.pressCell.column,
-      row: owner.frame.row + part.pressCell.row)
+    press = part.pressCell.map {
+      Projection.Cell(
+        column: owner.frame.column + $0.column, row: owner.frame.row + $0.row)
+    }
   }
 
   /// The nodes for `parts` of the view `owner` draws, in the order the view lists them.

@@ -37,6 +37,17 @@ package struct ViewDescription: Equatable, Sendable {
 /// addresses nodes by role and label reads the parts from the kind: each has a role of its
 /// own, which is never the role of a kind, a label, and the cells it covers.
 package struct DescribedPart: Equatable, Sendable {
+  /// Where a press on a part lands.
+  package enum Press: Equatable, Sendable {
+    /// The middle of the part's rect.
+    case middle
+    /// This cell, in the same coordinates as the part's rect.
+    case cell(TerminalPosition)
+    /// Nowhere: the part's cells all hold another target, so a press on them is not a
+    /// press on the part.
+    case nowhere
+  }
+
   /// The kind of part, such as `tab` or `menuRow`.
   package var role: String
 
@@ -51,20 +62,23 @@ package struct DescribedPart: Equatable, Sendable {
   /// active, the index of a row.
   package var props: [String: DescriptionValue]
 
-  /// The cell a press on the part lands on, in the same coordinates as ``rect``, or `nil`
-  /// for the middle of the rect.
+  /// Where a press on the part lands: the middle of ``rect`` unless the part says otherwise.
   ///
-  /// A part names it when the cells it covers hold a target of another meaning: the label
-  /// of a tree row, not the chevron at its start; a cell of a table row that is not a
-  /// button.
-  package var press: TerminalPosition?
+  /// A part names a cell when the cells it covers hold a target of another meaning: the
+  /// label of a tree row, not the chevron at its start; a cell of a table row that is not a
+  /// button. It names none when other targets cover all of its cells.
+  package var press: Press
 
-  /// The cell a press on the part lands on: ``press``, or the middle of ``rect``.
-  package var pressCell: TerminalPosition {
-    press
-      ?? TerminalPosition(
+  /// The cell a press on the part lands on, or `nil` when ``press`` is ``Press/nowhere``.
+  package var pressCell: TerminalPosition? {
+    switch press {
+    case .middle:
+      TerminalPosition(
         column: rect.origin.column + rect.size.columns / 2,
         row: rect.origin.row + rect.size.rows / 2)
+    case .cell(let cell): cell
+    case .nowhere: nil
+    }
   }
 
   /// A part of the given `role` and `label` that covers `rect` of its view.
@@ -73,7 +87,7 @@ package struct DescribedPart: Equatable, Sendable {
     label: String,
     rect: Rect,
     props: [String: DescriptionValue] = [:],
-    press: TerminalPosition? = nil
+    press: Press = .middle
   ) {
     self.role = role
     self.label = label
