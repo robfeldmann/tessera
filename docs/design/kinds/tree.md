@@ -14,7 +14,7 @@ props:
 
 # Tree
 
-A hierarchy of items, one row each, indented by depth, with a chevron on every item that has children. A reader opens and closes parents; the tree has no selection, only a cursor of its own that the keys act on and the program hears of.
+A hierarchy of items, one row each, indented by depth, with a chevron on every item that has children. A reader opens and closes parents; the tree has no selection, only a cursor that the keys act on, which the program can own and hear of.
 
 TSP reference: `elements/data.md#tree`.
 
@@ -23,7 +23,10 @@ TSP reference: `elements/data.md#tree`.
 Each row, left to right: the gutter, two cells per level of depth, the chevron and a blank, the icon slot, and the label.
 
 - **Chevron.** `▾` on an open parent and `▸` on a closed one, in `secondary`. A leaf keeps the chevron's two cells blank, so labels at one depth line up. An item is a parent only when it has at least one child; an open item with no children is a leaf.
-- **Cursor.** The reference defines no event for a row cursor, so the tree keeps one of its own: it starts on the first row, and the program never sets it. Whenever the cursor comes to rest on another row the tree sends `cursor` with the row's `id`, to the program's `onCursor` handler when it has one; the start on the first row is not a move and sends nothing, and a cursor that stays on its row sends nothing. The cursor row draws the `selection.bar` `▌` in the gutter and the selection fill after it: `selection.fill` while the tree is focused, `selection.inactive` otherwise. When the cursor's row folds away under a closing parent, the cursor moves to that parent and the tree sends `cursor` for it; when the program's `nodes` change and the cursor's row is gone, the cursor moves to the nearest parent that shows, else the first row, and the tree sends `cursor` for that row too.
+- **Cursor.** The row the keys act on. It carries the `selection.bar` `▌` in the gutter and the selection fill after it: `selection.fill` while the tree is focused, `selection.inactive` otherwise. The reference defines no event for a row cursor, so the cursor is either the tree's own or the program's.
+  - A tree whose program does not call `cursor` keeps the cursor itself: it starts on the first row, a move changes it and sends nothing, and `onCursor` is never called. When the cursor's row folds away under a closing parent, the cursor goes to the nearest parent that still shows; when the program's `nodes` change and the cursor's item is gone, it goes to the first row, and so it does for a tree emptied and filled again.
+  - A tree whose program calls `cursor` with an id, or `nil`, is owned by the program, as a table's `selected` row is: the program states the row, the tree never writes it, and a key or a click that asks for another row sends `cursor` with that row's `id` to `onCursor`, once and only when that row does not carry the bar. The bar moves when the program states that row; a program that does not, keeps the bar where it was. A program that removes the cursor's row, or folds it away, states the next row in the same update, so the frame after it already names a row that is there; the tree sends nothing when its `nodes` change. A program that draws anything from the cursor, such as the detail of the row beside the tree, owns it.
+  - A cursor the program states as `nil`, or as an item the tree does not have, draws no bar, and the first move comes to the first row (`↓`, `Home`) or the last (`↑`, `End`). A cursor that names an item under a closed parent draws the bar on the nearest parent that shows and writes and sends nothing; opening that parent moves the bar to the item, and a move before that is from the parent.
 - **Guides.** Under an open parent, `│` in `border` stands in its chevron column beside every row it holds.
 - **Gutter.** Two cells: the bar and a blank on the cursor row, blank elsewhere.
 - **Icon slot.** The node's icon in `accent`, then blanks to fill the slot. The slot is two cells in the Unicode charset and four in ASCII, whose icon forms such as `[D]` are three cells wide, so labels at one depth line up in either. An icon with no glyph in the active charset, or a name the catalogue does not know, leaves the slot blank.
@@ -175,31 +178,32 @@ Callouts (40x4, 0-based):
 
 ## Key table
 
-The keys reach the tree while it has focus; it takes focus as a single stop. The key legend lists ↑ and ↓ as `move`, and → and ← as one `open` entry on a parent, where → shows its children or steps into them and ← folds it; ← alone, which moves the cursor to the parent from a leaf or from a closed parent below the top level, is its own `out` entry; Home, End, Enter and Space are not listed, since `move` and `open` stand for them. Moves change the tree's own cursor and send `cursor` with the row's id; opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`. The keys act on the tree's own state, so they are declared whether or not the program reads `cursor`.
+The keys reach the tree while it has focus; it takes focus as a single stop. The key legend lists ↑ and ↓ as `move`, and → and ← as one `open` entry on a parent, where → shows its children or steps into them and ← folds it; ← alone, which moves the cursor to the parent from a leaf or from a closed parent below the top level, is its own `out` entry; Home, End, Enter and Space are not listed, since `move` and `open` stand for them. A move comes to a row: on a tree that keeps its cursor the cursor goes there and nothing is sent; on a tree whose cursor the program owns, `cursor` is sent with the row's id when that row does not carry the bar, and nothing else changes. Opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`. The keys that open and close a parent are declared whether or not the program reads `cursor`; the moves are declared on a tree that keeps its cursor, and on an owned one only while `onCursor` is set, as a table's moves need `onSelect`; a move with no handler goes on to the program. The keys below act on the row that carries the bar, except where no row does.
 
-| Key            | Precondition                                                 | Effect                                                                                  | Consumed |
-| -------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | -------- |
-| ↓, ↑           | a row after or before the cursor                             | moves the kind's own cursor to the next or the previous row; sends `cursor` with its id | yes      |
-| ↓, ↑           | no row further that way                                      | nothing moves; the key stops here                                                       | yes      |
-| Home, End      | always                                                       | moves the kind's own cursor to the first or the last row; sends `cursor`                | yes      |
-| →              | the cursor on a closed parent                                | sends `toggle` with `collapsed = false`; the parent opens                               | yes      |
-| →              | the cursor on an open parent                                 | moves the kind's own cursor to its first child; sends `cursor`                          | yes      |
-| →              | the cursor on a leaf                                         | none                                                                                    | no       |
-| ←              | the cursor on an open parent                                 | sends `toggle` with `collapsed = true`; the parent closes                               | yes      |
-| ←              | the cursor on a closed parent or a leaf, below the top level | moves the kind's own cursor to the item's parent; sends `cursor`                        | yes      |
-| ←              | the cursor on a closed parent or a leaf at the top level     | none                                                                                    | no       |
-| Enter, Space   | the cursor on a parent                                       | sends `toggle` with the new `collapsed`; the parent opens or closes                     | yes      |
-| Enter, Space   | the cursor on a leaf                                         | none                                                                                    | no       |
-| PgDn, PgUp     | always                                                       | none; the tree does not scroll itself                                                   | no       |
-| Tab, Shift-Tab | always                                                       | none; focus moves to the next or the previous stop                                      | no       |
+| Key            | Precondition                                                 | Effect                                                              | Consumed |
+| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- | -------- |
+| ↓, ↑           | a row after or before the cursor                             | comes to the next or the previous row                               | yes      |
+| ↓, ↑           | no row further that way                                      | nothing moves; the key stops here                                   | yes      |
+| ↓, ↑           | no row carries the bar                                       | comes to the first row (↓) or the last (↑)                          | yes      |
+| Home, End      | a row                                                        | comes to the first or the last row                                  | yes      |
+| →              | the cursor on a closed parent                                | sends `toggle` with `collapsed = false`; the parent opens           | yes      |
+| →              | the cursor on an open parent                                 | comes to its first child                                            | yes      |
+| →              | the cursor on a leaf                                         | none                                                                | no       |
+| ←              | the cursor on an open parent                                 | sends `toggle` with `collapsed = true`; the parent closes           | yes      |
+| ←              | the cursor on a closed parent or a leaf, below the top level | comes to the item's parent                                          | yes      |
+| ←              | the cursor on a closed parent or a leaf at the top level     | none                                                                | no       |
+| Enter, Space   | the cursor on a parent                                       | sends `toggle` with the new `collapsed`; the parent opens or closes | yes      |
+| Enter, Space   | the cursor on a leaf                                         | none                                                                | no       |
+| PgDn, PgUp     | always                                                       | none; the tree does not scroll itself                               | no       |
+| Tab, Shift-Tab | always                                                       | none; focus moves to the next or the previous stop                  | no       |
 
 ## Mouse table
 
-| Event | Region  | Precondition | Effect                                                                                                                                  | Consumed |
-| ----- | ------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click | Chevron | a parent     | focuses the tree, moves its cursor to the row, sends `cursor` when the row is another one, then sends `toggle` with the new `collapsed` | yes      |
-| click | Label   | always       | focuses the tree and moves its cursor to the row; sends `cursor` when the row is another one                                            | yes      |
-| move  | Row     | always       | the `hover` fill behind the row; sends nothing                                                                                          | no       |
+| Event | Region  | Precondition | Effect                                                                                                                                                         | Consumed |
+| ----- | ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click | Chevron | a parent     | focuses the tree, comes to the row, then sends `toggle` with the new `collapsed`; on an owned cursor, `cursor` goes first, when the row does not carry the bar | yes      |
+| click | Label   | always       | focuses the tree and comes to the row                                                                                                                          | yes      |
+| move  | Row     | always       | the `hover` fill behind the row; sends nothing                                                                                                                 | no       |
 
 ## Colour
 
@@ -221,6 +225,6 @@ The keys reach the tree while it has focus; it takes focus as a single stop. The
 ## Open questions
 
 - **Blank folders.** In the Unicode charset `folder`, `folder-open` and `file` have no glyph, so a tree of folders and files draws blank icon slots until a Nerd Font is in use; folders still read by their chevrons, but an empty folder reads as a file (owner to weigh).
-- **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree keeps a cursor of its own and sends `toggle` from Enter, Space, ← and →.
-- **Cursor event.** The reference's tree sends nothing for a row cursor, since it has none; the tree sends `cursor` with the row's `id` whenever its cursor comes to rest on another row, so a program can show the row's detail beside it (owner decision).
+- **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree has a cursor the keys act on and sends `toggle` from Enter, Space, ← and →.
+- **Cursor event.** The reference's tree sends nothing for a row cursor, since it has none; a tree whose program owns the cursor (`cursor`) sends `cursor` with the row's `id` when a key or a click asks for another row, so a program can show the row's detail beside it (owner decision). That the program then states the row, as a table's `selected` row, so that the bar and the detail cannot disagree after the program removes or folds away the row, is the lead's reading of the decision (owner to weigh); the alternative is a cursor the tree keeps and reports from its own update, which names a removed row for one frame.
 - **Kept slot.** The [Icon](icon.md) page closes a row up around an icon with no glyph; the tree keeps the two cells, as the reference keeps an empty slot for an unknown name, so labels at one depth line up (owner to weigh).

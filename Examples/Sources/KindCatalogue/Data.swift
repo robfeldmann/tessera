@@ -646,27 +646,13 @@ extension DataPage {
   /// - `Left` on an open parent is `toggle` with `collapsed` true; on a closed parent or a
   ///   leaf it is `cursor` with the id of its parent, and it is not declared at the top.
   /// - `Enter` and `Space` are `toggle` on a parent and are not declared on a leaf; a click
-  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports. A move that
-  ///   comes to rest on another row is reported by `onCursor`, which `kinds/tree/driven`
-  ///   shows.
+  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports.
+  ///
+  /// This tree keeps its cursor itself and says nothing of it. `kinds/tree/driven` shows a
+  /// program that owns the cursor: it states the row with `cursor`, and a key or a click that
+  /// asks for another row is `cursor` with that row's id, which `onCursor` reports.
   private static func tree() -> Tree {
-    Tree([
-      TreeNode(
-        "src", id: "src", icon: .folder,
-        children: [
-          TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
-          TreeNode([span("lib.rs", .muted)], id: "src/lib.rs", icon: .fileCode),
-          TreeNode(
-            "kinds", id: "src/kinds", icon: .folder,
-            children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
-          )
-          .open(false),
-        ]
-      )
-      .open(),
-      TreeNode("docs", id: "docs", icon: .folder, children: []).open(),
-      TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
-    ])
+    Tree(treeItems.map(\.node))
   }
 
   /// The preview of `tree`: an open folder, a closed one, and a leaf. It draws unfocused,
@@ -692,31 +678,126 @@ extension DataPage {
 }
 
 extension DataPage {
-  /// The `default` tree with the program hearing of the cursor: the first line over
-  /// the tree names the row the cursor last came to rest on, and the second the last fold.
-  /// `Tab` focuses the tree; every move of its cursor, by a key or a click, changes the
-  /// first line, and a move that leaves the cursor where it is changes nothing. A fold that
-  /// hides the cursor's row moves the cursor to the parent and names it.
+  /// The `default` tree with the program owning the cursor: the first line over the tree
+  /// names the row the program states and how many times the tree has asked for a row, the
+  /// second the last fold.
+  ///
+  /// `Tab` focuses the tree. Every key or click that asks for another row changes the first
+  /// line once, a key that leaves the cursor where it is changes nothing, and the bar is
+  /// where the first line says. A fold that hides the cursor's row asks for the parent, then
+  /// folds. `x` removes the cursor's row, and what is under it, and states the row after
+  /// it, so the next frame already names a row that is there; the program never sees the
+  /// tree move the bar itself.
   @MainActor
   package final class DrivenTree: Application {
-    private var cursor = "src"
+    private var items = DataPage.treeItems
+    private var cursor: String? = "src"
+    private var asked = 0
     private var fold = "none"
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Text("cursor: \(cursor)")
+        Text("cursor: \(cursor ?? "none") x\(asked)")
         Text("fold: \(fold)")
-        DataPage.tree()
-          .onCursor { self.cursor = $0 }
+        Tree(items.map(\.node))
+          .cursor(cursor)
+          .onCursor {
+            self.cursor = $0
+            self.asked += 1
+          }
           .onToggle { id, collapsed in
             self.fold = "\(id) \(collapsed ? "closed" : "open")"
+            self.items = self.items.setting(id, open: !collapsed)
           }
       }
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {}
+    package func apply(_ event: InputEvent) {
+      guard case .key(let key) = event, key.code == .character("x"), let cursor else {
+        return
+      }
+      let shown = items.shown
+      guard let place = shown.firstIndex(of: cursor) else {
+        return
+      }
+      items = items.removing(cursor)
+      let left = items.shown
+      self.cursor = shown[(place + 1)...].first { left.contains($0) } ?? left.last
+    }
+  }
+
+  /// An item of the example tree that the program keeps as its own model.
+  struct TreeItem {
+    var id: String
+    var label: String
+    var icon: IconName
+    var isOpen = false
+    var children: [Self] = []
+
+    /// The node the tree is given for this item.
+    var node: TreeNode {
+      let node: TreeNode
+      if label == "lib.rs" {
+        node = TreeNode([span(label, .muted)], id: id, icon: icon)
+      } else if children.isEmpty && icon != .folder {
+        node = TreeNode(label, id: id, icon: icon)
+      } else {
+        node = TreeNode(label, id: id, icon: icon, children: children.map(\.node))
+      }
+      return icon == .folder ? node.open(isOpen) : node
+    }
+  }
+
+  /// The items of the `default` tree.
+  static var treeItems: [TreeItem] {
+    [
+      TreeItem(
+        id: "src", label: "src", icon: .folder, isOpen: true,
+        children: [
+          TreeItem(id: "src/main.rs", label: "main.rs", icon: .fileCode),
+          TreeItem(id: "src/lib.rs", label: "lib.rs", icon: .fileCode),
+          TreeItem(
+            id: "src/kinds", label: "kinds", icon: .folder, isOpen: false,
+            children: [
+              TreeItem(id: "src/kinds/data.rs", label: "data.rs", icon: .fileCode)
+            ]
+          ),
+        ]),
+      TreeItem(id: "docs", label: "docs", icon: .folder, isOpen: true),
+      TreeItem(id: "Cargo.toml", label: "Cargo.toml", icon: .file),
+    ]
+  }
+}
+
+extension [DataPage.TreeItem] {
+  /// The ids of the rows the folds show, in order.
+  var shown: [String] {
+    flatMap { item in
+      [item.id] + (item.isOpen ? item.children.shown : [])
+    }
+  }
+
+  /// These items with the item `id` and what is under it taken out.
+  func removing(_ id: String) -> Self {
+    filter { $0.id != id }.map { item in
+      var item = item
+      item.children = item.children.removing(id)
+      return item
+    }
+  }
+
+  /// These items with the item `id` opened or closed.
+  func setting(_ id: String, open: Bool) -> Self {
+    map { item in
+      var item = item
+      if item.id == id {
+        item.isOpen = open
+      }
+      item.children = item.children.setting(id, open: open)
+      return item
+    }
   }
 }
 

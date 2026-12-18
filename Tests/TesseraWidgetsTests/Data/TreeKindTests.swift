@@ -81,30 +81,86 @@ private final class TreeApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// An application whose root is a tree of nodes it can replace, and everything the tree
-/// told it, in order. Without `reports` the tree has no cursor handler.
+/// An application whose root is a tree of nodes it can replace, whose cursor it owns, and
+/// everything the tree told it, in order.
+///
+/// It follows every cursor it hears of unless `follows` is false, and a `x` that no
+/// handler took removes the cursor's row and states the one after it, as a program that
+/// deletes the row it is on does. Without `reports` the tree has no cursor handler; with
+/// `owns` false the program does not state the cursor at all.
 @MainActor
 private final class CursorApp: @MainActor Application {
   var nodes: [TreeNode]
+  var cursor: String?
   var log: [String] = []
+  var isShown = true
+  var follows = true
   let reports: Bool
+  let owns: Bool
 
   var body: some View {
-    let tree = Tree(nodes).onToggle { id, collapsed in
+    if isShown {
+      tree
+    }
+  }
+
+  private var tree: Tree {
+    var tree = Tree(nodes).onToggle { id, collapsed in
       self.log.append("toggle \(id) \(collapsed)")
     }
+    if owns {
+      tree = tree.cursor(cursor)
+    }
     if reports {
-      return tree.onCursor { id in self.log.append("cursor \(id)") }
+      tree = tree.onCursor { id in
+        self.log.append("cursor \(id)")
+        if self.follows {
+          self.cursor = id
+        }
+      }
     }
     return tree
   }
 
-  init(_ nodes: [TreeNode] = defaultNodes, reports: Bool = true) {
-    self.nodes = nodes
-    self.reports = reports
+  /// The folds the tree holds, as the nodes declare them.
+  private var openFolds: [String: Bool] {
+    TreeState().reconciled(with: nodes).open
   }
 
-  func apply(_ event: InputEvent) {}
+  init(
+    _ nodes: [TreeNode] = defaultNodes, cursor: String? = "src", reports: Bool = true,
+    owns: Bool = true
+  ) {
+    self.nodes = nodes
+    self.cursor = cursor
+    self.reports = reports
+    self.owns = owns
+  }
+
+  func apply(_ event: InputEvent) {
+    guard case .key(let key) = event, key.code == .character("x"), let cursor else {
+      return
+    }
+    let rows = TreeRow.visible(of: nodes, open: openFolds)
+    guard let index = rows.firstIndex(where: { $0.id == cursor }) else {
+      return
+    }
+    nodes = removing(cursor, from: nodes)
+    let rest = rows.filter { $0.id != cursor && !$0.id.hasPrefix(cursor + "/") }
+    let after = rows[(index + 1)...].first { row in rest.contains(row) }
+    self.cursor = (after ?? rest.last)?.id
+  }
+
+  private func removing(_ id: String, from nodes: [TreeNode]) -> [TreeNode] {
+    nodes.filter { $0.id != id }.map { node in
+      node.children.isEmpty
+        ? node
+        : TreeNode(
+          node.label, id: node.id, icon: node.icon,
+          children: removing(id, from: node.children)
+        ).open(node.isOpen ?? false)
+    }
+  }
 }
 
 /// What the app was told by `event`, run as a step of `graph`.
@@ -253,6 +309,22 @@ private func declaredKeys(for event: TreeEvent) -> [KeyCode] {
   var tree = Tree(defaultNodes)
   tree.viewState = TreeState().applying(event, to: defaultNodes).state
   return tree.keyBindings.map(\.key.code)
+}
+
+/// The row the tree's node last drew its bar on, none when it drew none.
+@MainActor
+private func drawnCursor(_ graph: ViewGraph) -> String? {
+  let tree = graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" }
+  guard case .string(let id)? = tree?.viewState["cursor"] else {
+    return nil
+  }
+  return id
+}
+
+/// The codes of the keys the focused tree declares, in order.
+@MainActor
+private func declaredCodes(_ graph: ViewGraph) -> [KeyCode] {
+  graph.keyDeclarations().map(\.declaration.key.code)
 }
 
 private func ids(_ rows: [TreeRow]) -> [String] {
@@ -684,7 +756,7 @@ struct TreeKindTests {
   @Test
   func `a tree measured with no width is as wide as its widest row`() {
     let drawing = TreeDrawing(
-      nodes: defaultNodes, state: TreeState(), isFocused: true)
+      nodes: defaultNodes, state: TreeState(), source: .kept, isFocused: true)
 
     // The gutter, the chevron and the icon slot before `Cargo.toml`.
     #expect(drawing.naturalWidth(in: EnvironmentValues()) == 2 + 2 + 2 + 10)
@@ -895,90 +967,229 @@ struct TreeKindTests {
   }
 
   @Test
-  func `nodes that close the cursor's parent move it there and tell the program once`()
+  func `a move the program does not follow leaves the bar where it is`() throws {
+    let app = CursorApp()
+    app.follows = false
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(drawnCursor(graph) == "src")
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: click(column: 9, row: 2)) == ["cursor src/lib.rs"])
+    #expect(drawnCursor(graph) == "src")
+    #expect(app.cursor == "src")
+  }
+
+  @Test
+  func `the bar follows the cursor the program states`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    app.cursor = "docs"
+    graph.update()
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor Cargo.toml"])
+    #expect(drawnCursor(graph) == "Cargo.toml")
+  }
+
+  // MARK: Rows the program takes away
+
+  @Test
+  func
+    `a program that removes the cursor's row and states the next has it drawn at once`()
     throws
   {
     let app = CursorApp()
     let graph = try focusedGraph(app, cursor: "src/lib.rs")
-    var closed = defaultNodes
-    closed[0] = closed[0].open(false)
 
-    #expect(told(app, graph, byReplacing: closed) == ["cursor src"])
-    #expect(told(app, graph, byReplacing: closed).isEmpty)
+    Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
+
+    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs", "src/kinds"])
+    #expect(app.cursor == "src/kinds")
+    #expect(drawnCursor(graph) == "src/kinds")
+
+    Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
+
+    // The second removal takes the row the frame showed, not `src` and what is under it.
+    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs"])
+    #expect(app.nodes.map(\.id) == ["src", "docs", "Cargo.toml"])
+    #expect(app.cursor == "docs")
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `nodes emptied and filled again leave the program's cursor where it was`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "docs")
+
+    #expect(told(app, graph, byReplacing: []).isEmpty)
+    #expect(drawnCursor(graph) == nil)
+    #expect(told(app, graph, byReplacing: defaultNodes).isEmpty)
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.cursor == "docs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor Cargo.toml"])
+  }
+
+  @Test
+  func `a tree hidden and shown again draws the bar on the program's cursor`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "docs")
+
+    app.isShown = false
+    graph.update()
+    app.isShown = true
+    graph.update()
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.cursor == "docs")
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `nodes that take the cursor's row away draw no bar and tell nothing`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+    let fewer = [defaultNodes[1], defaultNodes[2]]
+
+    #expect(told(app, graph, byReplacing: fewer).isEmpty)
+    #expect(drawnCursor(graph) == nil)
+    #expect(app.cursor == "src/lib.rs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
+  }
+
+  // MARK: Cursors that are not on a row
+
+  @Test
+  func `no cursor and an unknown one draw no bar and a move comes to the first row`()
+    throws
+  {
+    for cursor in [nil, "nowhere"] as [String?] {
+      let app = CursorApp(cursor: cursor)
+      let graph = try focusedGraph(app)
+
+      #expect(drawnCursor(graph) == nil)
+      #expect(declaredCodes(graph) == [.up, .down, .home, .end])
+      #expect(told(app, graph, by: key(.down)) == ["cursor src"])
+      #expect(drawnCursor(graph) == "src")
+
+      let up = CursorApp(cursor: cursor)
+      let upGraph = try focusedGraph(up)
+
+      #expect(told(up, upGraph, by: key(.up)) == ["cursor Cargo.toml"])
+      #expect(told(up, upGraph, by: key(.right)).isEmpty)
+    }
+  }
+
+  @Test
+  func `a cursor under a closed parent draws on that parent and nothing is written`()
+    throws
+  {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(drawnCursor(graph) == "src/kinds")
+    #expect(app.cursor == "src/kinds/data.rs")
+    #expect(app.log.isEmpty)
+    // A move is from the parent that shows.
     #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
   }
 
   @Test
-  func
-    `nodes that drop the cursor's row move it to the nearest parent, or the first row`()
+  func `opening the parent that shows a hidden cursor brings the bar to its row`() throws
+  {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.right)) == ["toggle src/kinds false"])
+    #expect(drawnCursor(graph) == "src/kinds/data.rs")
+    #expect(app.cursor == "src/kinds/data.rs")
+  }
+
+  @Test
+  func `a cursor the program does not own is not heard and the tree keeps its own`()
     throws
   {
+    let app = CursorApp(owns: false)
+    let graph = try focusedGraph(app)
+
+    #expect(declaredCodes(graph).contains(.down))
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(drawnCursor(graph) == "src/main.rs")
+    #expect(told(app, graph, by: click(column: 9, row: 2)).isEmpty)
+    #expect(drawnCursor(graph) == "src/lib.rs")
+    #expect(told(app, graph, by: key(.left)).isEmpty)
+    #expect(drawnCursor(graph) == "src")
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+  }
+
+  @Test
+  func `an owned cursor with no handler moves nothing and still folds`() throws {
+    let app = CursorApp(reports: false)
+    let graph = try focusedGraph(app)
+
+    #expect(declaredCodes(graph) == [.left, .enter, .character(" ")])
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(drawnCursor(graph) == "src")
+  }
+
+  @Test
+  func `a described cursor event for a row that is not shown is not taken`() throws {
     let app = CursorApp()
-    let graph = try focusedGraph(app, cursor: "src/lib.rs")
-    let fewer = [
+    let graph = try focusedGraph(app)
+
+    #expect(try told(app, graph, byDescribed: .cursor("src/kinds/data.rs")).isEmpty)
+    #expect(try told(app, graph, byDescribed: .cursor("nowhere")).isEmpty)
+    #expect(try told(app, graph, byDescribed: .cursor("docs")) == ["cursor docs"])
+  }
+
+  // MARK: The tree's own cursor
+
+  @Test
+  func `a kept cursor goes to the nearest open parent when its row folds away`() {
+    let nodes = [
+      TreeNode("a", id: "a"),
       TreeNode(
-        "src", id: "src", icon: .folder,
-        children: [TreeNode("main.rs", id: "src/main.rs", icon: .fileCode)]
+        "p", id: "p", children: [TreeNode("c1", id: "p/c1"), TreeNode("c2", id: "p/c2")]
       )
-      .open(),
-      defaultNodes[1], defaultNodes[2],
+      .open(true),
     ]
+    var closed = nodes
+    closed[1] = closed[1].open(false)
+    let state = TreeState().applying(.cursor("p/c2"), to: nodes).state
 
-    #expect(told(app, graph, byReplacing: fewer) == ["cursor src"])
-
-    let top = CursorApp()
-    let topGraph = try focusedGraph(top, cursor: "docs")
-
-    #expect(
-      told(top, topGraph, byReplacing: [defaultNodes[0], defaultNodes[2]])
-        == ["cursor src"])
+    #expect(state.reconciled(with: closed).cursor == "p")
   }
 
   @Test
-  func `nodes that leave the cursor's row where it is, or start the tree, tell nothing`()
-    throws
+  func `a kept cursor starts on the first row again when the tree is emptied and filled`()
   {
-    let app = CursorApp()
-    let graph = try focusedGraph(app, cursor: "docs")
-    var changed = defaultNodes
-    changed[2] = TreeNode("Cargo.lock", id: "Cargo.lock", icon: .file)
+    let state = TreeState().applying(.cursor("docs"), to: defaultNodes).state
 
-    #expect(told(app, graph, byReplacing: changed).isEmpty)
+    let emptied = state.reconciled(with: [])
+    let filled = emptied.reconciled(with: defaultNodes)
 
-    let empty = CursorApp([])
-    let emptyGraph = makeGraph(for: empty)
-
-    #expect(told(empty, emptyGraph, byReplacing: defaultNodes).isEmpty)
-    #expect(try focusedGraph(CursorApp()).diagnostics.nodes.isEmpty == false)
+    #expect(emptied.cursor == nil)
+    #expect(filled.cursor == "src")
   }
 
   @Test
-  func `a tree with no cursor handler looks and keeps state as one with it`() throws {
-    let inputs = [
-      tab, key(.down), key(.end), key(.up), key(.left), click(column: 2, row: 0),
-      click(column: 9, row: 2), key(.home), key(.right),
+  func `a kept cursor goes to the first row when its row is gone`() {
+    let nodes = [
+      TreeNode("a", id: "a"),
+      TreeNode(
+        "p", id: "p", children: [TreeNode("c1", id: "p/c1"), TreeNode("c2", id: "p/c2")]
+      )
+      .open(true),
     ]
-    let with = CursorApp(reports: true)
-    let withGraph = makeGraph(for: with)
-    let without = CursorApp(reports: false)
-    let withoutGraph = makeGraph(for: without)
+    let fewer = [
+      nodes[0], TreeNode("p", id: "p", children: [nodes[1].children[0]]).open(),
+    ]
+    let state = TreeState().applying(.cursor("p/c2"), to: nodes).state
 
-    for input in inputs {
-      Step.run(with, graph: withGraph, event: input, isolation: MainActor.shared)
-      Step.run(without, graph: withoutGraph, event: input, isolation: MainActor.shared)
-      let a = try #require(
-        withGraph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
-      let b = try #require(
-        withoutGraph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
-      #expect(a.viewState == b.viewState)
-      #expect(a.viewDescription == b.viewDescription)
-      #expect(
-        withGraph.lastDispatch?.describedEvent
-          == withoutGraph.lastDispatch?.describedEvent)
-    }
-
-    #expect(with.log.contains { $0.hasPrefix("cursor") })
-    #expect(without.log.allSatisfy { $0.hasPrefix("toggle") })
-    #expect(with.log.filter { $0.hasPrefix("toggle") } == without.log)
+    #expect(state.reconciled(with: fewer).cursor == "a")
   }
 }

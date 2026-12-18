@@ -15,11 +15,19 @@ import TesseraTerminalInput
 /// A tree of items that fold: files, folders, anything nested (`tree`).
 ///
 /// One row for each visible item, indented by depth, with a chevron on every item that has
-/// children. The tree has no selection, only a cursor of its own that the keys act on:
-/// `↓` and `↑` move it, `→` opens a closed parent or steps into an open one, `←` closes an
-/// open parent or steps out to its parent, and `Enter` and `Space` toggle it. Opening or
-/// closing a parent calls ``onToggle(_:)``, and a click on a row's chevron does the same.
-/// The tree is as tall as its visible rows and never scrolls itself.
+/// children. The tree has no selection, only a cursor that the keys act on: `↓` and `↑`
+/// move it, `→` opens a closed parent or steps into an open one, `←` closes an open parent
+/// or steps out to its parent, and `Enter` and `Space` toggle it. Opening or closing a
+/// parent calls ``onToggle(_:)``, and a click on a row's chevron does the same. The tree
+/// is as tall as its visible rows and never scrolls itself.
+///
+/// The tree keeps the cursor itself, starting on the first row, and says nothing of it. A
+/// program that wants to know where it is states it with ``cursor(_:)`` and hears every
+/// move in ``onCursor(_:)``: the tree then never writes the cursor, it sends the row a
+/// key or a click moves to and draws the bar where the program states it, and a program
+/// that removes or folds away the cursor's row states the next one in the same update. A
+/// program that draws anything from the cursor owns it. A fold that lands the cursor on
+/// its row, such as a click on a chevron, sends the cursor first and the toggle after.
 @_spi(Kinds) public struct Tree: InteractiveKind, StatefulView {
   package static var role: String { "tree" }
 
@@ -42,6 +50,18 @@ import TesseraTerminalInput
 
   private var cursorMoved: ((String) -> Void)?
 
+  /// The id of the item the cursor is on, as the program states it, when it owns the
+  /// cursor.
+  private var cursor: String?
+
+  /// Whether the program owns the cursor, which it then states with ``cursor(_:)``.
+  private var ownsCursor = false
+
+  /// Who owns the cursor, and the item it is on when the program does.
+  private var source: TreeCursorSource {
+    ownsCursor ? .stated(cursor) : .kept
+  }
+
   package var takesFocus: Bool {
     true
   }
@@ -49,10 +69,13 @@ import TesseraTerminalInput
   package var keyBindings: [KeyDeclaration] {
     let state = viewState.reconciled(with: nodes)
     let rows = TreeRow.visible(of: nodes, open: state.open)
-    guard let index = rows.firstIndex(where: { $0.id == state.cursor }) else {
+    guard !rows.isEmpty else {
       return []
     }
-    let row = rows[index]
+    let shown = state.shownCursor(for: source, in: nodes)
+    let index = shown.flatMap { id in rows.firstIndex { $0.id == id } }
+    // A cursor the program owns moves only where the program hears it.
+    let moves = !ownsCursor || cursorMoved != nil
     var keys: [KeyDeclaration] = []
     func key(
       _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double,
@@ -66,13 +89,29 @@ import TesseraTerminalInput
     func cursor(at target: Int) -> TreeEvent {
       .cursor(rows[min(max(target, 0), rows.count - 1)].id)
     }
-    key(.up, "move", cursor(at: index - 1), 5)
-    key(.down, "move", cursor(at: index + 1), 5)
-    key(.home, "first", cursor(at: 0), 1, isListed: false)
-    key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+    guard let index else {
+      // No row carries the cursor: a move comes to the first row, or to the last one
+      // from `↑`.
+      if moves {
+        key(.up, "move", cursor(at: rows.count - 1), 5)
+        key(.down, "move", cursor(at: 0), 5)
+        key(.home, "first", cursor(at: 0), 1, isListed: false)
+        key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+      }
+      return keys
+    }
+    let row = rows[index]
+    if moves {
+      key(.up, "move", cursor(at: index - 1), 5)
+      key(.down, "move", cursor(at: index + 1), 5)
+      key(.home, "first", cursor(at: 0), 1, isListed: false)
+      key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+    }
     if row.isParent {
       if row.isOpen {
-        key(.right, "open", cursor(at: index + 1), 2)
+        if moves {
+          key(.right, "open", cursor(at: index + 1), 2)
+        }
         key(.left, "open", .fold(row.id, collapsed: true), 2)
       } else {
         key(.right, "open", .fold(row.id, collapsed: false), 2)
@@ -82,7 +121,7 @@ import TesseraTerminalInput
         .character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2,
         isListed: false)
     }
-    if !(row.isParent && row.isOpen), let parent = row.parent {
+    if moves, !(row.isParent && row.isOpen), let parent = row.parent {
       key(.left, "out", .cursor(parent), 2)
     }
     return keys
@@ -97,7 +136,7 @@ import TesseraTerminalInput
       "open": .list(
         viewState.open.filter(\.value).keys.sorted().map(DescriptionValue.string))
     ]
-    if let cursor = viewState.cursor {
+    if let cursor = viewState.shownCursor(for: source, in: nodes) {
       description["cursor"] = .string(cursor)
     }
     return description
@@ -107,7 +146,8 @@ import TesseraTerminalInput
     EnvironmentReader { environment in
       RowsLeaf(
         drawing: TreeDrawing(
-          nodes: nodes, state: viewState, isFocused: environment.isFocused))
+          nodes: nodes, state: viewState, source: source,
+          isFocused: environment.isFocused))
     }
   }
 
@@ -126,13 +166,26 @@ import TesseraTerminalInput
     return copy
   }
 
-  /// This tree calling `action` with the id of the item its cursor comes to rest on, when
-  /// the cursor moves to another item.
+  /// This tree with its cursor on the item whose id is `id`, which the program now owns.
   ///
-  /// The cursor moves by a key or a click, to the parent of a row that folds away under a
-  /// closing parent, and to the nearest item that shows when the nodes change and its own
-  /// item is gone; it starts on the first item, which is not a move. The program never
-  /// sets the cursor, and a cursor that stays on its item says nothing.
+  /// The tree draws the bar on that item and never moves it itself: a key or a click
+  /// that asks for another row calls ``onCursor(_:)``, and the bar follows once the
+  /// program states that row. An item that is not in the tree, or `nil`, draws no bar; an
+  /// item that a closed parent hides draws it on the nearest parent that shows.
+  public func cursor(_ id: String?) -> Self {
+    var copy = self
+    copy.cursor = id
+    copy.ownsCursor = true
+    return copy
+  }
+
+  /// This tree calling `action` with the id of the item a reader's key or click asks the
+  /// cursor to come to rest on, when the program owns the cursor (``cursor(_:)``) and the
+  /// item is not the one it states.
+  ///
+  /// A tree whose cursor the program does not own sends nothing. The keys that move the
+  /// cursor are declared only where this is set; the keys that open and close a parent
+  /// are declared either way.
   public func onCursor(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.cursorMoved = action
@@ -191,13 +244,7 @@ import TesseraTerminalInput
   }
 
   package func reconcile(_ state: inout TreeState, isFocused: Bool) {
-    let reconciled = state.reconciled(with: nodes)
-    // The cursor's item left the rows or folded away under a parent: it comes to rest on
-    // another one, which is a move the program hears of like any other.
-    if let before = state.cursor, let after = reconciled.cursor, before != after {
-      cursorMoved?(after)
-    }
-    state = reconciled
+    state = state.reconciled(with: nodes)
   }
 
   package func receive(_ event: DescribedEvent, state: inout TreeState)
@@ -206,14 +253,13 @@ import TesseraTerminalInput
     guard let event = TreeEvent(event) else {
       return .ignored
     }
-    let outcome = state.applying(event, to: nodes)
+    let outcome = state.applying(event, to: nodes, source: source)
     guard outcome.isHandled else {
       return .ignored
     }
-    let before = state.cursor
     state = outcome.state
-    if let before, let after = state.cursor, before != after {
-      cursorMoved?(after)
+    if let moved = outcome.moved {
+      cursorMoved?(moved)
     }
     if let toggled = outcome.toggled {
       toggle?(toggled.key, toggled.collapsed)
@@ -233,6 +279,29 @@ struct TreeRow: Equatable, Sendable {
   var isParent: Bool
   var isOpen: Bool
   var parent: String?
+
+  /// The id of the row that carries the cursor `id` the program states: the row itself,
+  /// the nearest parent that shows when a closed parent hides it, or none when no item has
+  /// the id.
+  static func shown(_ id: String?, in nodes: [TreeNode], rows: [Self]) -> String? {
+    func ancestry(of id: String, in nodes: [TreeNode]) -> [String] {
+      for node in nodes {
+        if node.id == id {
+          return [id]
+        }
+        let rest = ancestry(of: id, in: node.children)
+        if !rest.isEmpty {
+          return [node.id] + rest
+        }
+      }
+      return []
+    }
+    guard let id, case let path = ancestry(of: id, in: nodes), !path.isEmpty else {
+      return nil
+    }
+    let showing = Set(rows.map(\.id))
+    return path.last { showing.contains($0) }
+  }
 
   /// The rows the items show, each followed by its children while it is open.
   static func visible(of nodes: [TreeNode], open: [String: Bool]) -> [Self] {
@@ -270,7 +339,8 @@ package struct TreeState: Equatable, Sendable {
   package init() {}
 
   /// This state for `nodes`: a changed declaration applied, items that left dropped, and the
-  /// cursor on a row that shows, the nearest parent that shows when its own row folded away.
+  /// tree's own cursor on a row that shows: the nearest parent that shows when its row
+  /// folded away under a closed parent, the first row when its item is gone.
   func reconciled(with nodes: [TreeNode]) -> Self {
     var state = self
     var declared: [String: Bool] = [:]
@@ -301,37 +371,57 @@ package struct TreeState: Equatable, Sendable {
     return state
   }
 
-  /// The outcome of `event` on a tree of `nodes` in this state.
-  func applying(_ event: TreeEvent, to nodes: [TreeNode]) -> TreeOutcome {
+  /// The id of the row that carries the cursor of `source` on a tree of `nodes`.
+  func shownCursor(for source: TreeCursorSource, in nodes: [TreeNode]) -> String? {
+    let state = reconciled(with: nodes)
+    switch source {
+    case .kept:
+      return state.cursor
+    case .stated(let id):
+      return TreeRow.shown(
+        id, in: nodes, rows: TreeRow.visible(of: nodes, open: state.open))
+    }
+  }
+
+  /// The outcome of `event` on a tree of `nodes` in this state. A cursor that `source`
+  /// says the program owns is never written: the outcome names the row it should come to
+  /// rest on instead.
+  func applying(
+    _ event: TreeEvent, to nodes: [TreeNode], source: TreeCursorSource = .kept
+  ) -> TreeOutcome {
     var state = reconciled(with: nodes)
     let rows = TreeRow.visible(of: nodes, open: state.open)
-    func move(to target: Int) -> TreeOutcome {
-      state.cursor = rows[min(max(target, 0), rows.count - 1)].id
-      return TreeOutcome(state: state, isHandled: true)
+    let shown = self.shownCursor(for: source, in: nodes)
+    var moved: String?
+    func rest(on id: String) {
+      switch source {
+      case .kept: state.cursor = id
+      case .stated: moved = id == shown ? nil : id
+      }
     }
-    func fold(_ id: String, collapsed: Bool) -> TreeOutcome {
-      state.open[id] = !collapsed
-      return TreeOutcome(
-        state: state, toggled: TreeToggle(key: id, collapsed: collapsed), isHandled: true)
+    func handled(toggled: TreeToggle? = nil) -> TreeOutcome {
+      TreeOutcome(state: state, moved: moved, toggled: toggled, isHandled: true)
     }
 
     switch event {
     case .cursor(let id):
-      guard let target = rows.firstIndex(where: { $0.id == id }) else {
+      guard rows.contains(where: { $0.id == id }) else {
         return TreeOutcome(state: state, isHandled: false)
       }
-      return move(to: target)
+      rest(on: id)
+      return handled()
     case .fold(let id, let collapsed):
       guard TreeRow.isParent(id, in: nodes) else {
         return TreeOutcome(state: state, isHandled: false)
       }
       if rows.contains(where: { $0.id == id }) {
-        state.cursor = id
+        rest(on: id)
       }
       guard (state.open[id] == true) == collapsed else {
-        return TreeOutcome(state: state, isHandled: true)
+        return handled()
       }
-      return fold(id, collapsed: collapsed)
+      state.open[id] = !collapsed
+      return handled(toggled: TreeToggle(key: id, collapsed: collapsed))
     }
   }
 }
@@ -345,15 +435,27 @@ extension TreeRow {
   }
 }
 
-/// What an event did to a tree: the state it left, the fold it reports, and whether the
-/// tree took the event.
+/// Who owns a tree's cursor.
+enum TreeCursorSource: Equatable, Sendable {
+  /// The tree keeps it and says nothing of it.
+  case kept
+  /// The program states it, `nil` for no item, and hears where a reader asks it to go.
+  case stated(String?)
+}
+
+/// What an event did to a tree: the state it left, the row the program is to put its
+/// cursor on, the fold it reports, and whether the tree took the event.
 struct TreeOutcome: Equatable, Sendable {
   var state: TreeState
+  var moved: String?
   var toggled: TreeToggle?
   var isHandled: Bool
 
-  init(state: TreeState, toggled: TreeToggle? = nil, isHandled: Bool) {
+  init(
+    state: TreeState, moved: String? = nil, toggled: TreeToggle? = nil, isHandled: Bool
+  ) {
     self.state = state
+    self.moved = moved
     self.toggled = toggled
     self.isHandled = isHandled
   }
@@ -412,6 +514,7 @@ struct TreeDrawing: RowsDrawing {
 
   let nodes: [TreeNode]
   let state: TreeState
+  let source: TreeCursorSource
   let isFocused: Bool
 
   func naturalWidth(in environment: EnvironmentValues) -> Int {
@@ -428,6 +531,7 @@ struct TreeDrawing: RowsDrawing {
     let roles = environment.styleRoles
     let charset = environment.charset
     let state = state.reconciled(with: nodes)
+    let cursor = state.shownCursor(for: source, in: nodes)
     let slot = charset == .ascii ? 4 : 2
     let secondary = roles[.secondary]
     let accent = roles[.accent]
@@ -436,7 +540,7 @@ struct TreeDrawing: RowsDrawing {
     let bar = GlyphMark.selectionBar.glyph(in: charset).text
     let rail = GlyphMark.rail.glyph(in: charset).text
     return TreeRow.visible(of: nodes, open: state.open).map { row in
-      let isCursor = row.id == state.cursor
+      let isCursor = row.id == cursor
       var line = RowLine()
       line.append(
         isCursor ? bar : " ", isCursor ? (isFocused ? accent : secondary) : Style())
