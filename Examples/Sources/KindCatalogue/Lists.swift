@@ -94,8 +94,28 @@ extension ListsPage {
 extension ListsPage {
   /// The section `list`: files with a filter, a line cap, a disabled row, a hinted row, and
   /// an empty list that says why, which only the first frame holds.
+  ///
+  /// The program owns the selection, so each frame is the list after the program has set
+  /// `selection` to what the keys or events below sent. From `f2`, `tab` focuses the list,
+  /// then `down`, `down` send `select` for `f4` (the disabled `f3` is skipped) and `f5`:
+  /// the `default-step-1` frame. Each key sends the event a click on the row sends:
+  /// `down` and `j` (`select` next), `up` and `k` (`select` previous), `home` and `end`
+  /// (`select` first and last), `pagedown` and `pageup` (`select` a view further), and
+  /// `enter` (`activate` the selected row), with the value the row's id, as `select f4`.
+  /// A double click on a row sends `activate`; a click on the disabled row sends nothing.
   @ViewBuilder
   private static func fileList(selection: String, empty: Bool) -> some View {
+    Col(spacing: .sm) {
+      fileRows(selection: selection)
+      if empty {
+        List {}
+          .empty([span("No results for “zzz”", .muted)])
+      }
+    }
+  }
+
+  @ViewBuilder
+  private static func fileRows(selection: String) -> some View {
     List(selection: selection) {
       Item("session-log")
         .detail("logs/session.log")
@@ -125,14 +145,14 @@ extension ListsPage {
     }
     .filter("log")
     .max(.lines(4))
-    if empty {
-      List {}
-        .empty([span("No results for “zzz”", .muted)])
-    }
   }
 
   /// The section `list virtual`: a log drawn only for the rows in view, capped at half the
   /// window.
+  ///
+  /// From `l3`, `tab` focuses the list and four `down` keys send `select` for `l4`, `l5`,
+  /// `l6` and `l7`, the `virtual-step-1` frame; the same `select l7` events reach the same
+  /// frame. All eight rows are in view, so nothing scrolls.
   @ViewBuilder
   private static func buildLog(selection: String) -> some View {
     List(selection: selection) {

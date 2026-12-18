@@ -27,6 +27,9 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
+  /// The line a list shows while it has no rows.
+  public var listEmpty = ListEmptyLook.drawn
+
   /// Looks that draw the first look of every question.
   public init() {}
 }
