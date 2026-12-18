@@ -1,0 +1,12 @@
+# The empty kind's `preview` state is the wireframe of docs/design/kinds/empty.md at 80 and at
+# 40 columns: the three looks of an empty state and the error pane.
+app kinds/empty/preview
+size 80x23
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/empty.md preview-80
+check
+
+resize 40x23
+expect wireframe docs/design/kinds/empty.md preview-40
+check

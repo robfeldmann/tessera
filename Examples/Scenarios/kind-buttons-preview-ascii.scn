@@ -1,0 +1,8 @@
+# The `buttons` kind's preview state in ASCII at 40 columns, cell for cell with its page's
+# ASCII fence.
+app kinds/buttons/preview
+size 40x4
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/buttons.md preview-ascii-40
+check
