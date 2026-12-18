@@ -214,7 +214,7 @@ extension ViewGraph {
   ///    matches) and, when there is one, takes it in its `receive(_:)`.
   /// 3. For a key, each visible view that declares a matching key and was not asked yet,
   ///    in document order, takes the declared event in its `receive`. A view is visible
-  ///    as ``focusOrder`` says.
+  ///    when it is not hidden and its own clip is not empty, as for the focus order.
   /// 4. Otherwise the event is `.ignored`, and the host hands it to the application.
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
