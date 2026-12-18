@@ -1,0 +1,7 @@
+# The item kind's `tones` state in ASCII at 40 columns.
+app kinds/item/tones
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/item.md tones-ascii-40
+check

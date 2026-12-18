@@ -175,32 +175,34 @@ extension ListsPage {
   /// a list reports `select` to its `onSelect`, and a click on a disabled one reaches no one.
   @ViewBuilder
   private static func itemTones() -> some View {
-    List {
-      Item("neutral").icon(.file).tone(.neutral)
-      Item("accent").icon(.file).tone(.accent)
-      Item("info").icon(.file).tone(.info)
-      Item("success").icon(.file).tone(.success)
-      Item("warning").icon(.file).tone(.warning)
-      Item("error").icon(.file).tone(.error)
-      Item("pending").icon(.file).tone(.pending)
-      Item("muted").icon(.file).tone(.muted)
-      Item("user").icon(.file).tone(.user)
-      Item([span("deploy "), span("staging", .strong)])
-        .detail([span("3 hosts", .muted)])
-        .value([span("↓5", .warning)])
+    Col(spacing: .sm) {
+      List {
+        Item("neutral").icon(.file).tone(.neutral)
+        Item("accent").icon(.file).tone(.accent)
+        Item("info").icon(.file).tone(.info)
+        Item("success").icon(.file).tone(.success)
+        Item("warning").icon(.file).tone(.warning)
+        Item("error").icon(.file).tone(.error)
+        Item("pending").icon(.file).tone(.pending)
+        Item("muted").icon(.file).tone(.muted)
+        Item("user").icon(.file).tone(.user)
+        Item([span("deploy "), span("staging", .strong)])
+          .detail([span("3 hosts", .muted)])
+          .value([span("↓5", .warning)])
+      }
+      Item("Deploy")
+        .detail("production")
+        .icon(.run)
+        .hint("cmd", "enter")
+        .tone(.accent)
+      Item("Stop")
+        .icon(.trash)
+        .hint("cmd", ".")
+        .disabled()
+      Item("Roll back")
+        .value([span("v2.2.0", .muted)])
+        .hint("cmd", "shift", "R")
     }
-    Item("Deploy")
-      .detail("production")
-      .icon(.run)
-      .hint("cmd", "enter")
-      .tone(.accent)
-    Item("Stop")
-      .icon(.trash)
-      .hint("cmd", ".")
-      .disabled()
-    Item("Roll back")
-      .value([span("v2.2.0", .muted)])
-      .hint("cmd", "shift", "R")
   }
 }
 

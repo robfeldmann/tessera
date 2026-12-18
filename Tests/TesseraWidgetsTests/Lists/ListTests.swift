@@ -134,10 +134,12 @@ struct `List kind` {
   // the catalog's form is held by the next test.
   @Test
   func `the default state in ASCII is the page's wireframe`() async throws {
-    let difference = try await listDifference(
-      kind: "list", id: "default-ascii-40", columns: 40, profile: listProbeASCII,
-      keys: [tab]
-    ) { FilesApp(showsEmpty: true, fileIcon: nil) }
+    let wireframe = try Wireframe.fence("docs/design/kinds/list.md", "default-ascii-40")
+    let screen = try await listScreen(
+      of: { FilesApp(showsEmpty: true, fileIcon: nil) }, columns: 40,
+      rows: wireframe.rowCount, profile: listProbeASCII, keys: [tab])
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
 
     #expect(difference == nil, "\(difference ?? "")")
   }

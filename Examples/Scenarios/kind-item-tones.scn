@@ -1,0 +1,12 @@
+# The item kind's `tones` state is the wireframe of docs/design/kinds/item.md at 80 and at 40
+# columns, and in ASCII at 40.
+app kinds/item/tones
+size 80x16
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/item.md tones-80
+check
+
+resize 40x16
+expect wireframe docs/design/kinds/item.md tones-40
+check
