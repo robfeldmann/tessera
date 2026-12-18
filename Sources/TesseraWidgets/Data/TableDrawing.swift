@@ -521,6 +521,9 @@ struct TableDrawing: RowsDrawing {
       keys = "  " + keys
     }
     let variant = button.variant ?? .default
+    if environment.kindLooks.tableButton == .palette {
+      return paletteChip(button, label: label, keys: keys, in: environment)
+    }
     if variant == .quiet {
       var line = RowLine()
       line.append(label, button.disabled ? roles[.disabled] : roles[.primary])
@@ -542,6 +545,34 @@ struct TableDrawing: RowsDrawing {
     case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
     }
     return capped(label + keys, fill: fill, role: role, in: environment)
+  }
+
+  /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the
+  /// squared shape, none when quiet.
+  private func paletteChip(
+    _ button: TableButton, label: String, keys: String, in environment: EnvironmentValues
+  ) -> RowLine {
+    let look: ButtonLook
+    switch button.variant {
+    case _ where button.disabled: look = .disabled
+    case .danger: look = .danger
+    case .primary: look = .primary
+    case .quiet: look = .quiet
+    case .default, nil: look = .standard
+    }
+    let palette = ButtonPalette.make(look, group: nil, roles: environment.styleRoles)
+    var runs = [ButtonRun(text: label, style: palette.label)]
+    if !keys.isEmpty {
+      runs.append(ButtonRun(text: keys, style: palette.key))
+    }
+    if look != .quiet {
+      let caps = CapShape.squared.caps(in: environment.charset)
+      let style = caps.inFill ? palette.caps : palette.bracket
+      runs =
+        [ButtonRun(text: caps.leading, style: style)] + runs
+        + [ButtonRun(text: caps.trailing, style: style)]
+    }
+    return RowLine(runs.map { RowRun(text: $0.text, style: $0.style) })
   }
 
   /// One bar for each value, as high as the value stands between `min` and `max`.

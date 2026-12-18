@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -29,13 +29,15 @@ private final class TableApp: @MainActor Application {
   var hasPicked = false
   var sort: TableSort??
   var log: [String] = []
+  let looks: KindLooks
 
   var body: some View {
-    wired(applied(make()))
+    wired(applied(make())).environment(\.kindLooks, looks)
   }
 
-  init(_ make: @escaping @MainActor () -> Table) {
+  init(_ make: @escaping @MainActor () -> Table, looks: KindLooks = KindLooks()) {
     self.make = make
+    self.looks = looks
   }
 
   func apply(_ event: InputEvent) {}
@@ -85,10 +87,10 @@ private final class TableApp: @MainActor Application {
 @MainActor
 private func grid(
   _ make: @escaping @MainActor () -> Table, keys: [InputEvent] = [], columns: Int,
-  rows: Int, profile: TerminalProfile = probe
+  rows: Int, profile: TerminalProfile = probe, looks: KindLooks = KindLooks()
 ) async throws -> String {
   var registry = ApplicationRegistry()
-  registry.register("table", viewports: [.desktop]) { TableApp(make) }
+  registry.register("table", viewports: [.desktop]) { TableApp(make, looks: looks) }
   let box = Box()
   try await registry.withHeadlessHost(
     "table", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
@@ -1526,6 +1528,35 @@ extension TableKindTests {
 
     table.viewState.cursor = "r05"
     #expect(pageKeys() == [KeyPattern(.pageDown), KeyPattern(.pageUp)])
+  }
+
+  @Test
+  func `the button-palette look draws a cell as a button and leaves the chip as it was`()
+    async throws
+  {
+    func cells() -> Table {
+      Table(
+        columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
+        rows: [
+          TableRow(
+            "a", cells: ["name": "a", "act": .button(TableButton("Open", act: "open"))]),
+          TableRow(
+            "b",
+            cells: [
+              "name": "b",
+              "act": .button(TableButton("Drop", act: "drop").variant(.quiet).disabled()),
+            ]),
+        ])
+    }
+    var palette = KindLooks()
+    palette.tableButton = .palette
+    let chip = try await grid(cells, columns: 30, rows: 4)
+    let button = try await grid(cells, columns: 30, rows: 4, looks: palette)
+    #expect(try await grid(cells, columns: 30, rows: 4, looks: KindLooks()) == chip)
+    #expect(chip != button)
+    // A disabled quiet button, bare as a chip, draws between its caps as a button.
+    #expect(button.contains("▐Drop▌"))
+    #expect(!chip.contains("▐Drop▌"))
   }
 
   @Test

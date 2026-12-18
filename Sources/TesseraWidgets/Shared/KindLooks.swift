@@ -49,6 +49,12 @@ extension KindLook {
   /// How a nav draws its active pill.
   public var navActivePill = NavActivePill.drawn
 
+  /// How a tree tells a folder from a file where the icon has no glyph.
+  public var treeFolders = TreeFoldersLook.drawn
+
+  /// How a table draws a button in a cell.
+  public var tableButton = TableButtonLook.drawn
+
   /// Looks that draw the first look of every question.
   public init() {}
 }

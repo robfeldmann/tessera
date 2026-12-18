@@ -1,0 +1,56 @@
+── chars ──
+table · A button in a cell
+A button in a cell as the table's own chip, or drawn with a button's palette.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn
+Service                                                                   Action
+────────────────────────────────────────────────────────────────────────────────
+api                                                                       ▐Open▌
+web                                                                     ▐Deploy▌
+db                                                                      ▐Delete▌
+cache                                                                    Promote
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+Service                                                                   Action
+────────────────────────────────────────────────────────────────────────────────
+api                                                                       ▐Open▌
+web                                                                     ▐Deploy▌
+db                                                                      ▐Delete▌
+cache                                                                  ▐Promote▌
+
+
+────────────────────────────────────────────────────────────────────────────────
+Page 10 of 11 · 0 of 10 picked
+a b pick  u clear  c mode: no colour
+space → next  p ← back  q quit
+── style ──
+AAAAAAAABBBBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBB
+AAAAAAA...................................................................AAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...........................................................................CCCC
+.........................................................................DDDDDD
+.........................................................................CCCCCC
+.........................................................................AAAAAAA
+
+BBBBBBBBBBBBBBB
+AAAAAAA...................................................................AAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+.........................................................................DDDDDD
+
+.......................................................................AAAAAAAAA
+
+
+
+
+BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
