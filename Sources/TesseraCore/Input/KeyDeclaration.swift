@@ -63,9 +63,10 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var priority: Double
 
   /// Whether the declaring view draws the key itself, on screen, as a button draws its
-  /// own. The key legend leaves out a key that is drawn, so a screen never shows it twice.
-  /// A view that declares a key it does not draw, such as a button group for a child it
-  /// dropped, leaves this `false`, and the legend lists the key.
+  /// own. The key legend leaves out a key that is drawn, unless the focused view or a view
+  /// that holds it declares the same key, which the key reaches first. A view that declares
+  /// a key it does not draw, such as a button group for a child it dropped, leaves this
+  /// `false`, and the legend lists the key.
   package var isDrawn: Bool
 
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.

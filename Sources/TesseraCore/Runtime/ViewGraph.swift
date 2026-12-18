@@ -93,11 +93,13 @@ public final class ViewGraph {
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
 
-  /// Whether the graph offers keys to its views. A host whose views draw on a described
+  /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
-  /// `false`: no view then declares a key, so ``keyDeclarations()`` and the readers of the
-  /// declared keys, such as the key legend, list none.
-  package var routesKeys = true
+  /// `false`: ``dispatch(_:)`` then answers every event `.ignored`, so the graph takes no
+  /// Tab, moves no focus and offers no key to a view, and no view declares a key, so
+  /// ``keyDeclarations()`` and the readers of the declared keys, such as the key legend,
+  /// list none.
+  package var routesInput = true
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
@@ -269,6 +271,8 @@ extension ViewGraph {
   /// that takes a press receives the drags, the release, and other buttons' presses that
   /// follow it, even outside its frame, until that button's release; with no press held,
   /// drags and releases are `.ignored`.
+  ///
+  /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
   /// A resize and every other event are never routed and answer `.ignored`. The graph
@@ -1518,7 +1522,7 @@ extension ViewGraph {
   }
 
   private func collectKeyDeclarations() -> [DeclaredKey] {
-    guard routesKeys else {
+    guard routesInput else {
       return []
     }
     let chain = focusChain()
@@ -1561,6 +1565,9 @@ extension ViewGraph {
   }
 
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
+    guard routesInput else {
+      return DispatchRecord(event: event, disposition: .ignored)
+    }
     let key: Key?
     switch event {
     case .key(let pressed):

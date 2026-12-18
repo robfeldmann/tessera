@@ -10,10 +10,12 @@ import TesseraTerminalInput
 /// keys do. Its entries are the keys of the focused view and of the views that hold it,
 /// innermost first, then the keys of the visible views that take no focus, each key once,
 /// the first declaration winning. A key a visible view already draws on screen, as a
-/// button draws its own, is left out, so a screen never shows a key twice; a key a view
+/// button draws its own, is left out, unless the focused view or a view that holds it
+/// declares that key: the key reaches that view first, so the legend shows it. A key a view
 /// declares without drawing it, as a button group does for a child it dropped, is listed.
-/// Keys that share a description are one entry: `↑` and `↓` declared as `move` read `↑↓
-/// move`.
+/// Keys that share a description are one entry only within one declaring view: `↑` and `↓`
+/// that one view declares as `move` read `↑↓ move`, while two views that each declare
+/// `delete` give two entries.
 ///
 /// The legend draws only: it takes no focus and consumes no keys. The app places it where
 /// the legend belongs. Its entries are one row of single-line text, and when the row is

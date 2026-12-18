@@ -659,6 +659,25 @@ struct FocusRoutingTests {
   }
 
   @Test
+  func `a graph that routes no input answers every event ignored and moves no focus`() {
+    let told = Told()
+    let app = FieldsApp(told: told)
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 6))
+    graph.routesInput = false
+    graph.layoutIfNeeded()
+
+    let dispositions = [tab, key("s"), backTab, .paste("text")].map {
+      Step.run(app, graph: graph, event: $0, isolation: MainActor.shared)
+    }
+
+    #expect(dispositions == [.ignored, .ignored, .ignored, .ignored])
+    #expect(app.applied == [tab, key("s"), backTab, .paste("text")])
+    #expect(told.lines.isEmpty)
+    #expect(graph.focusedIdentity == nil)
+    #expect(graph.keyDeclarations().isEmpty)
+  }
+
+  @Test
   func `shift-tab and its release arrive from the decoder in every encoding`() {
     let told = Told()
     let graph = ViewGraph(

@@ -41,9 +41,9 @@ package struct TernHostOutput: Equatable {
 /// reports and renders the application's first frame. After that, every wire event for a
 /// node goes through ``Step/deliver(_:to:graph:isolation:)`` to the view that sent the node,
 /// and every byte the protocol does not own is parsed as input and goes through
-/// ``Step/runUnrouted(_:graph:event:isolation:)`` to the application: the terminal owns
-/// focus on a described surface, so the graph moves none and routes no key to a view, Tab
-/// included. A `resize` sets the surface's width. After each read the host renders the
+/// ``Step/run(_:graph:event:isolation:)`` to the application: the terminal owns focus on a
+/// described surface, so the host turns the graph's routing off, and the graph moves no focus
+/// and routes no key to a view, Tab included. A `resize` sets the surface's width. After each read the host renders the
 /// surface again, and the session sends only what changed since the last frame.
 @MainActor
 package final class TernHost<App: Application> {
@@ -79,7 +79,7 @@ package final class TernHost<App: Application> {
     graph = ViewGraph(
       root: { app.body },
       size: TerminalSize(columns: Self.defaultColumns, rows: 1))
-    graph.routesKeys = false
+    graph.routesInput = false
     session = ProgramSession(ProgramSession.Configuration(hello: hello))
   }
 
@@ -101,7 +101,7 @@ package final class TernHost<App: Application> {
     if reason == .undecidedInput {
       let events = parser.flushPendingEscape()
       for event in events {
-        Step.runUnrouted(app, graph: graph, event: event, isolation: MainActor.shared)
+        Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
       }
       if !events.isEmpty {
         try render(into: &output)
@@ -168,7 +168,7 @@ package final class TernHost<App: Application> {
         changed = take(routed, into: &output) || changed
       case .bytes(let bytes):
         for event in parser.feed(contentsOf: bytes) {
-          Step.runUnrouted(app, graph: graph, event: event, isolation: MainActor.shared)
+          Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
           changed = true
         }
       case .surfaceGone(let gone):

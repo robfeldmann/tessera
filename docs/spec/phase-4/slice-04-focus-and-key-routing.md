@@ -58,7 +58,7 @@ The first `receive` that answers `.handled` ends routing. Whichever view takes t
 
 Non-key events: `.resize` is never routed. The host calls `resize(to:)` and then hands the event to the app, so the app sees every resize through `apply` whatever `dispatch` returned (the [canonical step](../phase-5-runtime-and-polish.md#the-canonical-step)), and routing work cannot take resizes away from apps; a paste routes like a key through steps 2 and 4, as declared keys cannot spell it; mouse routing is described in [mouse and hit testing](slice-05-mouse-and-hit-testing.md); terminal focus-gained and focus-lost events are not routed: `dispatch` answers `.ignored` and the step hands them to `apply`.
 
-Routing is for the cells surface. On a described surface the host hands each input it passes through to `Application.apply` without routing it: no Tab handling, no focused or declaring view takes it, and `isFocused` stays false.
+Routing is for the cells surface. On a described surface the host turns the graph's input routing off, so `dispatch` answers every event `.ignored` and the step hands each input to `Application.apply`: no Tab handling, no focused or declaring view takes it, no view declares a key to a legend, and `isFocused` stays false.
 
 The graph records what it did for the tooling: per node whether it is focusable and focused, the focus order, the keys the visible views declare with the routing stage each is offered at, each dispatch's disposition with the node that took it and every view offered it in order, and each focus change with its cause (`tab`, `click`, `removed`, `programmatic`).
 

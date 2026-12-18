@@ -22,6 +22,9 @@ package enum Step {
   ///    is a resize.
   /// 4. The graph updates, so the next render reflects whatever the application changed.
   ///
+  /// A graph that routes no input, as a described surface's host sets it, answers every
+  /// event `.ignored`, so each reaches the application.
+  ///
   /// A resize always reaches the application, whatever the graph answered. It describes the
   /// terminal rather than the user, so it is never routed to a view, and a view that handled it
   /// would otherwise hide the new size from the application's model. Events other than resizes
@@ -44,47 +47,13 @@ package enum Step {
     time: Duration? = nil,
     isolation: isolated any Actor
   ) -> EventDisposition {
-    step(app, graph: graph, event: event, time: time, routes: true, isolation: isolation)
-  }
-
-  /// Delivers one input event to the application without routing it to views, then
-  /// updates the graph.
-  ///
-  /// This is the step for a host whose views draw on a described surface, where the
-  /// terminal owns focus and sends a view its events itself: the graph moves no focus and
-  /// offers no key to a view, so every event reaches ``Application/apply(_:)``, Tab
-  /// included. A resize resizes the graph first, as in ``run(_:graph:event:time:isolation:)``.
-  ///
-  /// - Parameters:
-  ///   - app: The application, owned by the host.
-  ///   - graph: The view graph that lowers `app.body`, owned by the host.
-  ///   - event: The input event to deliver.
-  ///   - isolation: The host's isolation; the host passes its own.
-  package static func runUnrouted<App: Application>(
-    _ app: App,
-    graph: ViewGraph,
-    event: InputEvent,
-    isolation: isolated any Actor
-  ) {
-    step(app, graph: graph, event: event, time: nil, routes: false, isolation: isolation)
-  }
-
-  @discardableResult
-  private static func step<App: Application>(
-    _ app: App,
-    graph: ViewGraph,
-    event: InputEvent,
-    time: Duration?,
-    routes: Bool,
-    isolation: isolated any Actor
-  ) -> EventDisposition {
     graph.beginStep()
     var isResize = false
     if case .resize(let size) = event {
       isResize = true
       graph.resize(to: size)
     }
-    let disposition = routes ? graph.dispatch(event, at: time) : .ignored
+    let disposition = graph.dispatch(event, at: time)
     if disposition == .ignored || isResize {
       app.apply(event)
     }

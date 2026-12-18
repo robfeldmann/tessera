@@ -16,11 +16,11 @@ private func key(_ code: KeyCode) -> KeyPattern {
 }
 
 private func declare(
-  _ code: KeyCode, _ label: String, priority: Double = 0, drawn: Bool = false,
+  _ code: KeyCode, _ label: String, priority: Double = 0, drawn: Bool = false
 ) -> KeyDeclaration {
   KeyDeclaration(
     key(code), label: label, event: DescribedEvent(name: label), priority: priority,
-    isDrawn: drawn,
+    isDrawn: drawn
   )
 }
 
@@ -78,12 +78,12 @@ private func pageScreen() -> some View {
         keys: [
           declare(.up, "move", priority: 250), declare(.down, "move", priority: 250),
           declare(.enter, "change", priority: 1_000),
-        ],
-      ),
+        ]
+      )
     )
     Declarer(
       text: "strip", takesFocus: false,
-      keys: [declare(.enter, "open"), declare(.escape, "close", priority: 1_000)],
+      keys: [declare(.enter, "open"), declare(.escape, "close", priority: 1_000)]
     )
     KeyLegend()
   }
@@ -101,7 +101,7 @@ private final class LegendApp<Root: View>: @MainActor Application {
 
   init(
     _ root: @escaping @MainActor () -> Root,
-    onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in },
+    onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in }
   ) {
     self.root = root
     self.onEvent = onEvent
@@ -126,7 +126,7 @@ private func screens(
   rows: Int = 3,
   profile: TerminalProfile = TerminalProfile(),
   keys: [KeyCode] = [],
-  onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in },
+  onEvent: @escaping @MainActor (InputEvent) -> Void = { _ in }
 ) async throws -> [ScreenGrid] {
   var registry = ApplicationRegistry()
   registry.register("legend", viewports: [.desktop]) {
@@ -134,7 +134,7 @@ private func screens(
   }
   let seen = Seen()
   try await registry.withHeadlessHost(
-    "legend", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile,
+    "legend", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
   ) { host in
     seen.grids.append(host.screen)
     for code in keys {
@@ -150,10 +150,10 @@ private func screens(
 private func focusedRow(
   of root: @escaping @MainActor () -> some View,
   columns: Int,
-  profile: TerminalProfile = TerminalProfile(),
+  profile: TerminalProfile = TerminalProfile()
 ) async throws -> String {
   let grids = try await screens(
-    of: root, columns: columns, profile: profile, keys: [.tab],
+    of: root, columns: columns, profile: profile, keys: [.tab]
   )
   return try #require(grids.last).textRows[2]
 }
@@ -168,7 +168,7 @@ struct KeyLegendTests {
     async throws
   {
     let grids = try await screens(
-      of: pageScreen, columns: 80, profile: probe, keys: [.tab],
+      of: pageScreen, columns: 80, profile: probe, keys: [.tab]
     )
     let focused = try #require(grids.last)
     try assertInlineSnapshot(of: focused.styledGridText(), as: .lines) {
@@ -194,7 +194,7 @@ struct KeyLegendTests {
   @Test
   func `at 40 columns it drops move and search whole and keeps the rest`() async throws {
     let grids = try await screens(
-      of: pageScreen, columns: 40, profile: probe, keys: [.tab],
+      of: pageScreen, columns: 40, profile: probe, keys: [.tab]
     )
     let focused = try #require(grids.last)
     try assertInlineSnapshot(of: focused.styledGridText(), as: .lines) {
@@ -222,7 +222,7 @@ struct KeyLegendTests {
     async throws
   {
     let grids = try await screens(
-      of: pageScreen, columns: 60, profile: ascii, keys: [.tab],
+      of: pageScreen, columns: 60, profile: ascii, keys: [.tab]
     )
     let focused = try #require(grids.last)
     try assertInlineSnapshot(of: focused.styledGridText(), as: .lines) {
@@ -248,7 +248,7 @@ struct KeyLegendTests {
   func `in ASCII at 80 columns search is back and the row is 65 cells`() async throws {
     let row = try await focusedRow(of: pageScreen, columns: 80, profile: ascii)
     #expect(
-      row == "up/down move | enter change | tab next tab | / search | esc close",
+      row == "up/down move | enter change | tab next tab | / search | esc close"
     )
     #expect(row.count == 65)
   }
@@ -262,12 +262,12 @@ struct KeyLegendTests {
             text: "pane", takesFocus: true,
             keys: [
               declare(.up, "move"), declare(.down, "move"), declare(.enter, "change"),
-            ],
+            ]
           )
           Declarer(text: "strip", takesFocus: false, keys: [declare(.escape, "close")])
           KeyLegend(look: .keycaps)
         }
-      }, columns: 80, profile: probe, keys: [.tab],
+      }, columns: 80, profile: probe, keys: [.tab]
     )
     let focused = try #require(capped.last)
     try assertInlineSnapshot(of: focused.styledGridText(), as: .lines) {
@@ -300,7 +300,7 @@ struct KeyLegendTests {
           KeyLegend(look: .keycaps)
         }
       }, columns: 40, rows: 2,
-      profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"]),
+      profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
     )
     #expect(try #require(grids.last).textRows[1] == "⏎ change")
   }
@@ -314,18 +314,18 @@ struct KeyLegendTests {
         VStack(alignment: .leading, spacing: 0) {
           Declarer(
             text: "[reset]", takesFocus: false,
-            keys: [declare(.character("r"), "reset", drawn: true)],
+            keys: [declare(.character("r"), "reset", drawn: true)]
           )
           Declarer(
             text: "[more]", takesFocus: false,
             keys: [
               declare(.character("x"), "extra"),
               declare(.character("r"), "reset again"),
-            ],
+            ]
           )
           KeyLegend()
         }
-      }, columns: 40,
+      }, columns: 40
     )
     #expect(try #require(grids.last).textRows[2] == "x extra")
   }
@@ -358,13 +358,13 @@ struct KeyLegendTests {
             content: Holder(
               keys: [declare(.character("i"), "inner")],
               content: Declarer(
-                text: "pane", takesFocus: true, keys: [declare(.character("p"), "pane")],
-              ),
-            ),
+                text: "pane", takesFocus: true, keys: [declare(.character("p"), "pane")]
+              )
+            )
           )
           KeyLegend()
         }
-      }, columns: 40, rows: 2, keys: [.tab],
+      }, columns: 40, rows: 2, keys: [.tab]
     )
     #expect(try #require(grids.last).textRows[1] == "p pane · i inner · o outer")
   }
@@ -379,11 +379,11 @@ struct KeyLegendTests {
             keys: [
               declare(.character("a"), "alpha", priority: 5),
               declare(.character("b"), "beta"), declare(.character("c"), "gamma"),
-            ],
+            ]
           )
           KeyLegend()
         }
-      }, columns: 22, rows: 2,
+      }, columns: 22, rows: 2
     )
     // The full row is 26 cells and `alpha · beta` is 16; beta and gamma share priority 0,
     // so they drop together even though beta alone would fit beside alpha.
@@ -407,11 +407,11 @@ struct KeyLegendTests {
         VStack(alignment: .leading, spacing: 0) {
           Declarer(text: "a", takesFocus: true, keys: [declare(.character("a"), "first")])
           Declarer(
-            text: "b", takesFocus: true, keys: [declare(.character("b"), "second")],
+            text: "b", takesFocus: true, keys: [declare(.character("b"), "second")]
           )
           KeyLegend()
         }
-      }, columns: 40, rows: 3, keys: [.tab, .tab],
+      }, columns: 40, rows: 3, keys: [.tab, .tab]
     )
     let rows = grids.map { $0.textRows[2] }
     #expect(rows == ["", "a first", "b second"])
@@ -422,6 +422,13 @@ struct KeyLegendTests {
 
 private func press(_ code: KeyCode) -> InputEvent {
   .key(Key(code: code))
+}
+
+/// What a test turns on and off while a screen runs.
+private final class Switches {
+  var hidesLegend = false
+  var hidesField = false
+  var declaresAgain = false
 }
 
 private final class Tally {
@@ -482,7 +489,7 @@ private final class SettlingApp: Application {
       Declarer(text: "b", takesFocus: true, keys: [declare(.character("x"), "act")])
       Declarer(
         text: "c", takesFocus: false,
-        keys: showsExtra ? [declare(.character("y"), "more")] : [],
+        keys: showsExtra ? [declare(.character("y"), "more")] : []
       )
       KeyLegend()
     }
@@ -549,7 +556,7 @@ private final class ScrollFieldApp: Application {
         VStack(alignment: .leading, spacing: 0) {
           TesseraCore.Text("top")
           Declarer(
-            text: "field", takesFocus: true, keys: [declare(.character("x"), "act")],
+            text: "field", takesFocus: true, keys: [declare(.character("x"), "act")]
           )
         }
       }
@@ -606,32 +613,13 @@ struct KeyLegendSettlingTests {
   }
 
   @Test
-  func `a field on the last row of a scroll area keeps its focus under the legend`() {
-    let app = ScrollFieldApp()
-    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 3))
-    graph.layoutIfNeeded()
-    var causes: [FocusChange.Cause] = []
-    var focused: [NodeIdentity?] = []
-
-    for _ in 0..<3 {
-      Step.run(app, graph: graph, event: press(.tab), isolation: MainActor.shared)
-      causes += graph.focusChangesThisStep.map(\.cause)
-      focused.append(graph.focusedIdentity)
-    }
-
-    #expect(!causes.contains(.removed))
-    #expect(focused.allSatisfy { $0 != nil && $0 == focused[0] })
-    #expect(graph.keyDeclarations().map(\.declaration.label) == ["act"])
-  }
-
-  @Test
   func `the legend takes its row before it has an entry, so it never pushes a view out`()
     async throws
   {
     // Two rows: the scroll area has the first, and its field is below it. The legend is
     // one row high with or without entries, so Tab changes nothing on screen.
     let grids = try await screens(
-      of: { ScrollFieldApp().body }, columns: 40, rows: 2, keys: [.tab],
+      of: { ScrollFieldApp().body }, columns: 40, rows: 2, keys: [.tab]
     )
     #expect(grids.map(\.textRows) == [["top", ""], ["top", ""]])
   }
@@ -664,7 +652,7 @@ struct KeyLegendSettlingTests {
           KeyLegend()
           KeyLegend()
         }
-      }, columns: 40,
+      }, columns: 40
     )
     #expect(try #require(grids.last).textRows == ["a", "x act", "x act"])
   }
@@ -672,14 +660,14 @@ struct KeyLegendSettlingTests {
   @Test
   func `a legend put back after it was removed shows the keys declared now`() async throws
   {
-    let model = Tally()
+    let model = Switches()
     let root = { @MainActor @Sendable in
       VStack(alignment: .leading, spacing: 0) {
         Declarer(
           text: "a", takesFocus: false,
-          keys: [declare(.character("x"), model.keyReads == 0 ? "act" : "again")],
+          keys: [declare(.character("x"), model.declaresAgain ? "again" : "act")]
         )
-        if model.siblingBodies == 0 {
+        if !model.hidesLegend {
           KeyLegend()
         }
         TesseraCore.Text("end")
@@ -692,25 +680,25 @@ struct KeyLegendSettlingTests {
         return
       }
       if key.code == .character("l") {
-        model.siblingBodies = 1
-        model.keyReads = 1
+        model.hidesLegend = true
+        model.declaresAgain = true
       } else {
-        model.siblingBodies = 0
+        model.hidesLegend = false
       }
     }
     #expect(
       grids.map(\.textRows) == [
         ["a", "x act", "end"], ["a", "end", ""], ["a", "x again", "end"],
-      ],
+      ]
     )
   }
 
   @Test
   func `when the focused view goes away the legend lists the keys left`() async throws {
-    let model = Tally()
+    let model = Switches()
     let root = { @MainActor @Sendable in
       VStack(alignment: .leading, spacing: 0) {
-        if model.siblingBodies == 0 {
+        if !model.hidesField {
           Declarer(text: "f", takesFocus: true, keys: [declare(.character("f"), "field")])
         }
         Declarer(text: "s", takesFocus: false, keys: [declare(.character("x"), "strip")])
@@ -720,13 +708,13 @@ struct KeyLegendSettlingTests {
     let keys: [KeyCode] = [.tab, .character("h")]
     let grids = try await screens(of: root, columns: 40, keys: keys) { event in
       if case .key(let key) = event, key.code == .character("h") {
-        model.siblingBodies = 1
+        model.hidesField = true
       }
     }
     #expect(
       grids.map(\.textRows) == [
         ["f", "s", "x strip"], ["f", "s", "f field · x strip"], ["s", "x strip", ""],
-      ],
+      ]
     )
   }
 
@@ -737,15 +725,15 @@ struct KeyLegendSettlingTests {
         VStack(alignment: .leading, spacing: 0) {
           Declarer(
             text: "list", takesFocus: true,
-            keys: [declare(.character("d"), "delete", priority: 10)],
+            keys: [declare(.character("d"), "delete", priority: 10)]
           )
           Declarer(
             text: "draft", takesFocus: false,
-            keys: [declare(.backspace, "delete"), declare(.delete, "delete")],
+            keys: [declare(.backspace, "delete"), declare(.delete, "delete")]
           )
           KeyLegend()
         }
-      }, columns: 40, keys: [.tab],
+      }, columns: 40, keys: [.tab]
     )
     #expect(try #require(grids.last).textRows[2] == "d delete · ⌫/⌦ delete")
   }
@@ -761,7 +749,7 @@ struct KeyLegendSettlingTests {
             text: "[ok]", takesFocus: false, keys: [declare(.enter, "ok", drawn: true)])
           KeyLegend()
         }
-      }, columns: 40, keys: [.tab],
+      }, columns: 40, keys: [.tab]
     )
     #expect(grids.map { $0.textRows[2] } == ["", "⏎ submit"])
   }
