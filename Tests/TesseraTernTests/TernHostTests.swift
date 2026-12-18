@@ -261,8 +261,8 @@ struct TernHostTests {
 
     let opened = try host.read(Wire.reply(columns: 40))
 
-    // The legend is the one node that draws text lines, and it has none.
-    expectNoDifference(Wire.lines(in: opened), [[]])
+    // The legend is the one node that draws text lines, and its one row is blank.
+    expectNoDifference(Wire.lines(in: opened), [[""]])
   }
 
   @Test
