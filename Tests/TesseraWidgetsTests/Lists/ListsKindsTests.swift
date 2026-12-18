@@ -76,7 +76,7 @@ let listsTable: [KindTableRow] = [
     Menubar.self,
     props: [
       TableProp("menus", "menus", .list, fields: spelled("id", "items", "label")),
-      TableProp("variant", "variant", .name, names: spelled("pill", "strip")),
+      TableProp("variant", "variant", .name, names: spelled("dock", "pill", "strip")),
       icon,
       TableProp("open", "open", .string),
       TableProp("active", "active", .string),
@@ -406,7 +406,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 5)
+    #expect(fallbackCount(ListsKinds.kinds) == 4)
   }
 
   @Test

@@ -1,0 +1,438 @@
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+private enum MenubarFixtures {
+  /// The menus of the preview: File, View, and Help.
+  static var previewMenus: [MenubarMenu] {
+    [
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          "-",
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+        ]),
+      MenubarMenu(
+        "View", id: "view",
+        items: [
+          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          "-",
+          MenuItem("sidebar", label: "Sidebar").checked(),
+        ]),
+      MenubarMenu(
+        "Help", id: "help",
+        items: [MenuItem("docs", label: "Documentation")]),
+    ]
+  }
+
+  /// The menus of the strip and the dock: File, Edit, View, Go, and Help.
+  static var stripMenus: [MenubarMenu] {
+    [
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          "-",
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+        ]),
+      MenubarMenu(
+        "Edit", id: "edit",
+        items: [
+          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "Z"),
+          "-",
+          "copy",
+          MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+        ]),
+      MenubarMenu(
+        "View", id: "view",
+        items: [
+          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          MenuItem("actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
+          "-",
+          MenuItem("sidebar", label: "Sidebar").checked(),
+          MenuItem("statusbar", label: "Footer").checked(),
+        ]),
+      MenubarMenu(
+        "Go", id: "go",
+        items: [
+          .header("Go to"),
+          MenuItem("deploys", label: "Deploys", icon: .rocket)
+            .detail("Production and previews"),
+          MenuItem("logs", label: "Logs", icon: .list),
+          "-",
+          MenuItem("quit", label: "Quit").danger(),
+        ]),
+      MenubarMenu(
+        "Help", id: "help",
+        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+    ]
+  }
+
+  /// The section `menubar strip`: the strip with one menu open and a row highlighted.
+  @MainActor @ViewBuilder
+  static func stripMenubar(open: String, active: String) -> some View {
+    Menubar(stripMenus)
+      .variant(.strip)
+      .open(open)
+      .active(active)
+  }
+
+  /// The section `menubar pill`: the floating pill, closed and then with a menu open.
+  @MainActor @ViewBuilder
+  static func pillMenubar(open: String?, active: String?) -> some View {
+    Menubar([
+      MenubarMenu(
+        "Deploys", id: "deploys",
+        items: [
+          MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
+            .keyboardShortcut("cmd", "D"),
+          MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
+          "-",
+          MenuItem("rollback", label: "Roll back", icon: .undo)
+            .disabled(reason: "No previous release"),
+        ]),
+      MenubarMenu(
+        "Services", id: "services",
+        items: [
+          MenuItem("all", label: "Every service", icon: .list),
+          MenuItem("degraded", label: "Degraded", icon: .warn),
+          MenuItem("paused", label: "Paused", icon: .history),
+          "-",
+          MenuItem("new", label: "New host…").keyboardShortcut("N"),
+        ]),
+      MenubarMenu(
+        "Logs", id: "logs",
+        items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
+      MenubarMenu(
+        "Settings", id: "settings",
+        items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
+    ])
+    .variant(.pill)
+    .icon(.bolt)
+    .open(open)
+    .active(active)
+  }
+
+  /// The section `menubar dock`: a strip with two menus, the first open, as the reference
+  /// docks it; the dock is the surface's, so the bar draws as it does in the main region.
+  @MainActor @ViewBuilder
+  static func dockMenubar() -> some View {
+    Menubar([
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          "-",
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+        ]),
+      MenubarMenu(
+        "Help", id: "help",
+        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+    ])
+    .variant(.dock)
+    .open("file")
+    .active("open")
+  }
+
+  /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
+  @MainActor @ViewBuilder
+  static func menubarPreview() -> some View {
+    Menubar(previewMenus)
+    Menubar(previewMenus)
+      .variant(.pill)
+      .icon(.bolt)
+  }
+}
+
+/// An app holding a menubar whose open menu it owns, and the actions it was told of.
+private final class BarApp: Application {
+  var open: String?
+  var acted: [String] = []
+  var toggles: [String] = []
+  var variant = MenubarVariant.strip
+
+  var body: some View {
+    Menubar(MenubarFixtures.stripMenus)
+      .variant(variant)
+      .open(open)
+      .onToggle { [self] id, isOpen in
+        toggles.append("\(id) \(isOpen)")
+        open = isOpen ? id : nil
+      }
+      .onAction { [self] id in
+        acted.append(id)
+      }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// What an app's menubar changed: the open menu and what was chosen.
+private struct BarModel: Equatable {
+  var open: String?
+  var acted: [String]
+  var toggles: [String]
+
+  init(_ app: BarApp) {
+    open = app.open
+    acted = app.acted
+    toggles = app.toggles
+  }
+}
+
+@MainActor
+private func makeGraph(for app: BarApp, columns: Int = 80) -> ViewGraph {
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: 10))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+private func press(_ code: KeyCode) -> InputEvent {
+  .key(Key(code: code))
+}
+
+private func click(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func motion(column: Int, row: Int) -> InputEvent {
+  .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
+}
+
+/// The menubar's node of `graph`.
+@MainActor
+private func menubarIdentity(in graph: ViewGraph) throws -> NodeIdentity {
+  try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "menubar" }?.identity)
+}
+
+/// The page's states by id, drawn from the catalogue's data.
+@MainActor
+private func state(_ id: String) -> AnyView {
+  switch id {
+  case "strip": AnyView(MenubarFixtures.stripMenubar(open: "view", active: "zoom-out"))
+  case "strip-step-1": AnyView(MenubarFixtures.stripMenubar(open: "file", active: "open"))
+  case "pill": AnyView(MenubarFixtures.pillMenubar(open: nil, active: nil))
+  case "pill-step-1":
+    AnyView(MenubarFixtures.pillMenubar(open: "services", active: "degraded"))
+  case "dock": AnyView(MenubarFixtures.dockMenubar())
+  default:
+    AnyView(
+      VStack(alignment: .leading, spacing: 1) { MenubarFixtures.menubarPreview() })
+  }
+}
+
+@MainActor
+@Suite
+struct `Menubar kind` {
+  @Test(
+    arguments: [
+      "strip", "strip-step-1", "pill", "pill-step-1", "dock", "preview",
+    ], [80, 40])
+  func `every state is the page's wireframe at 80 and at 40 columns`(
+    id: String, columns: Int
+  ) async throws {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/menubar.md", "\(id)-\(columns)")
+    let screen = try await screen(
+      of: { state(id) }, columns: columns, rows: wireframe.rowCount, profile: probe)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(id) \(columns): \(difference.map { "\($0)" } ?? "")")
+  }
+
+  // MARK: Forms
+
+  @Test
+  func `the strip's ASCII form is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/menubar.md", "strip-ascii-40")
+    let screen = try await screen(
+      of: { state("strip") }, columns: 40, rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe))
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `the open title keeps its caps and turns reverse under NO_COLOR`() async throws {
+    let picture = try await drawnPicture(
+      state("strip-step-1"), columns: 40, rows: 8, profile: .noColor)
+
+    #expect(picture.rows[0] == "▐File▌ Edit  View  Go  Help")
+    #expect(picture.styles.contains("reverse"))
+  }
+
+  // MARK: Keys and events
+
+  @Test
+  func `a closed menubar declares F10 and an open one declares the keys of its menu`()
+    throws
+  {
+    let menus = MenubarFixtures.stripMenus
+    let closed = Menubar(menus).declaredKeys
+    let open = Menubar(menus).open("file").declaredKeys
+
+    #expect(closed.map(\.key) == [KeyPattern(.function(10))])
+    #expect(closed.map(\.event) == [MenubarEvent.toggle("file", open: true).described])
+    #expect(
+      open.map(\.key) == [
+        KeyPattern(.right), KeyPattern(.left), KeyPattern(.down), KeyPattern(.up),
+        KeyPattern(.escape), KeyPattern(.enter),
+      ])
+    #expect(open.first?.event == MenubarEvent.toggle("edit", open: true).described)
+    #expect(
+      open.dropFirst().first?.event == MenubarEvent.toggle("help", open: true).described)
+  }
+
+  @Test
+  func `the keys of a menubar and its described events end in equal models`() throws {
+    let byKey = BarApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byEvent = BarApp()
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try menubarIdentity(in: eventGraph)
+
+    let dispositions = [press(.function(10)), press(.right), press(.enter)].map {
+      Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
+    }
+    for event in [
+      MenubarEvent.toggle("file", open: true), .toggle("edit", open: true),
+      .choose("undo"),
+    ] {
+      try Step.deliver(
+        event.described, to: node, graph: eventGraph, isolation: MainActor.shared)
+    }
+
+    #expect(dispositions == [.handled, .handled, .handled])
+    #expect(BarModel(byKey).acted == ["undo"])
+    #expect(BarModel(byKey).open == nil)
+    #expect(BarModel(byKey) == BarModel(byEvent))
+  }
+
+  @Test
+  func `escape closes the open menu and the left arrow wraps to the last title`() {
+    let app = BarApp()
+    app.open = "file"
+    let graph = makeGraph(for: app)
+
+    Step.run(app, graph: graph, event: press(.left), isolation: MainActor.shared)
+    #expect(app.open == "help")
+    Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
+    #expect(app.open == nil)
+    #expect(app.toggles == ["help true", "help false"])
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func `a click on a title opens its menu and a click on it again closes it`() {
+    let app = BarApp()
+    let graph = makeGraph(for: app)
+
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    #expect(app.open == "edit")
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    #expect(app.open == nil)
+  }
+
+  @Test
+  func `a click on a row chooses it and closes the menu like Enter`() {
+    let byClick = BarApp()
+    byClick.open = "file"
+    let clickGraph = makeGraph(for: byClick)
+    let byKey = BarApp()
+    byKey.open = "file"
+    let keyGraph = makeGraph(for: byKey)
+
+    // The File menu's first row, `New terminal`, under the strip's two rows and the ring.
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 4, row: 3),
+      isolation: MainActor.shared)
+    Step.run(byKey, graph: keyGraph, event: press(.enter), isolation: MainActor.shared)
+
+    #expect(BarModel(byClick).acted == ["new"])
+    #expect(BarModel(byClick) == BarModel(byKey))
+  }
+
+  @Test
+  func `moving over another title opens it while a menu is open`() {
+    let app = BarApp()
+    app.open = "file"
+    let graph = makeGraph(for: app)
+
+    Step.run(
+      app, graph: graph, event: motion(column: 14, row: 0), isolation: MainActor.shared)
+
+    #expect(app.open == "view")
+  }
+
+  @Test
+  func `a click outside an open menu closes it and a click on a disabled row does not`() {
+    let app = BarApp()
+    app.open = "edit"
+    let graph = makeGraph(for: app)
+
+    // `Paste` is disabled.
+    Step.run(
+      app, graph: graph, event: click(column: 10, row: 6), isolation: MainActor.shared)
+    #expect(app.open == "edit")
+    #expect(app.acted.isEmpty)
+    Step.run(
+      app, graph: graph, event: click(column: 70, row: 9), isolation: MainActor.shared)
+    #expect(app.open == nil)
+  }
+
+  // MARK: The cursor
+
+  @Test
+  func
+    `the cursor starts on the active row and moves over enabled rows without wrapping`()
+  {
+    let model = MenubarModel(
+      menus: MenubarFixtures.stripMenus, variant: .strip, icon: nil, open: "edit",
+      active: "copy")
+    let start = MenubarState()
+
+    var state = model.applying(.move(.next), to: start).state
+    // `Paste` is disabled, so the row after `Copy` is none: the cursor stays.
+    #expect(state.cursor == "copy")
+    state = model.applying(.move(.previous), to: state).state
+    #expect(state.cursor == "undo")
+    state = model.applying(.move(.previous), to: state).state
+    #expect(state.cursor == "undo")
+  }
+
+  @Test
+  func `choosing a row reports its action and then the menu closing`() {
+    let model = MenubarModel(
+      menus: MenubarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
+      active: nil)
+
+    let outcome = model.applying(.choose("open"), to: MenubarState())
+    let none = model.applying(.choose("paste"), to: MenubarState())
+
+    #expect(outcome.reports == [.action("open"), .toggle("file", open: false)])
+    #expect(none.isHandled == false)
+    #expect(none.reports.isEmpty)
+  }
+}

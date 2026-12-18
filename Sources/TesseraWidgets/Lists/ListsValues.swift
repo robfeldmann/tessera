@@ -28,6 +28,8 @@ import TesseraCore
 
 /// How a menubar draws.
 @_spi(Kinds) public enum MenubarVariant: NamedOption {
+  /// A strip pinned to the bottom edge of the window, its menus opening upward.
+  case dock
   /// A frosted capsule floating over an app, with an accent mark.
   case pill
   /// A hairline strip across the width.
@@ -1382,5 +1384,65 @@ public enum PickerOrder: ExpressibleByStringLiteral, Hashable, PropValue,
     self.text = text
     self.act = act
     self.label = label
+  }
+}
+
+// MARK: - What a menu draws of a row
+
+/// What a menu draws of a row that runs an act.
+package struct MenuRowFacts: Equatable, Sendable {
+  /// The act, whose name is the row's id.
+  package var act: Act
+  /// The text of the row's label.
+  package var label: String
+  /// The icon before the label.
+  package var icon: IconName?
+  /// The keys shown at the right, as the chord's key names.
+  package var keys: [String]
+  /// Whether the row is checked, `nil` for a row with no check.
+  package var checked: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the row is drawn in the error color.
+  package var isDanger: Bool
+  /// Whether the row cannot be chosen.
+  package var isDisabled: Bool
+
+  /// The row's id.
+  package var id: String {
+    act.name
+  }
+}
+
+/// What a menu draws of an entry.
+package enum MenuEntryShape: Equatable, Sendable {
+  /// A section's title.
+  case header(String)
+  /// A row that runs an act.
+  case row(MenuRowFacts)
+  /// The line between groups.
+  case separator
+}
+
+extension MenuItem {
+  /// What a menu draws of this entry. A row with no label is labeled by its act's name,
+  /// the first letter upper case and its hyphens blanks: `zoom-in` is `Zoom in`.
+  package var shape: MenuEntryShape {
+    switch entry {
+    case .separator:
+      return .separator
+    case .header(let title):
+      return .header(title)
+    case .act(let act):
+      return .row(Self.facts(of: Row(act: act)))
+    case .row(let row):
+      return .row(Self.facts(of: row))
+    }
+  }
+
+  private static func facts(of row: Row) -> MenuRowFacts {
+    let name = String(row.act.name.map { $0 == "-" ? " " : $0 })
+    return MenuRowFacts(
+      act: row.act, label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
+      icon: row.icon, keys: row.keys, checked: row.checked, isDanger: row.danger,
+      isDisabled: row.disabled != nil)
   }
 }

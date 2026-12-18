@@ -43,6 +43,12 @@ extension KindLook {
   /// The divider between the buttons of a `buttons` group.
   @_spi(Looks) public var buttonsDivider = ButtonsDivider.drawn
 
+  /// How a strip menubar draws its open title.
+  public var menubarOpenTitle = MenubarOpenTitle.drawn
+
+  /// How a nav draws its active pill.
+  public var navActivePill = NavActivePill.drawn
+
   /// Looks that draw the first look of every question.
   public init() {}
 }
