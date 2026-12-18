@@ -193,6 +193,37 @@ import TesseraTerminalInput
     return copy
   }
 
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let state = viewState
+    let plan = hitPlan(width: size.columns, charset: charset)
+    let openID = model.openID(state)
+    var parts = plan.titles.map { title in
+      let menu = model.menus[title.index]
+      return DescribedPart(
+        role: "menuTitle", label: title.label,
+        rect: Rect(
+          column: title.columns.lowerBound, row: plan.titleRow,
+          columns: title.columns.count, rows: 1),
+        props: ["id": .string(menu.id), "open": .bool(menu.id == openID)])
+    }
+    if let popover = plan.popover, let open = model.openMenu(state) {
+      for line in popover.rows.indices {
+        guard case .row(let facts) = open.items[plan.itemIndexes[line]].shape else {
+          continue
+        }
+        parts.append(
+          DescribedPart(
+            role: "menuRow", label: facts.label,
+            rect: Rect(
+              column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
+              columns: popover.innerWidth, rows: 1),
+            props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)]))
+      }
+    }
+    return parts
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let state = viewState
     let openID = model.openID(state)

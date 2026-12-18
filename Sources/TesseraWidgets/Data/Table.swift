@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraTerminalBuffer
+import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// How a ``Table`` draws a button in a cell.
@@ -203,6 +204,42 @@ import TesseraTerminalInput
   /// This table with `hint` after the count in its selection bar, muted.
   public func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    var environment = EnvironmentValues()
+    environment.charset = charset
+    let frame = TableDrawing(self, state: viewState, isFocused: true)
+      .frame(width: size.columns, in: environment)
+    var parts: [DescribedPart] = []
+    for head in frame.heads {
+      guard case .head(let id) = head.target,
+        let column = columns.first(where: { $0.id == id })
+      else {
+        continue
+      }
+      parts.append(
+        DescribedPart(
+          role: "headerCell", label: column.head?.plainText ?? id,
+          rect: Rect(
+            column: head.columns.lowerBound, row: head.row, columns: head.columns.count,
+            rows: 1),
+          props: ["id": .string(id), "sortable": .bool(column.sortable)]))
+    }
+    for hit in frame.hits {
+      guard case .row(let id) = hit.target else {
+        continue
+      }
+      parts.append(
+        DescribedPart(
+          role: "tableRow", label: id,
+          rect: Rect(
+            column: hit.columns.lowerBound, row: hit.row, columns: hit.columns.count,
+            rows: 1),
+          props: ["id": .string(id)]))
+    }
+    return parts
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {

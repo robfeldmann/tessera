@@ -29,6 +29,8 @@ struct TableFrame: Equatable, Sendable {
   var lines: [RowLine]
   /// The targets, a button or a head ahead of the row it sits on.
   var hits: [TableHit]
+  /// The head of every column, sortable or not, as `.head` targets; empty without a header.
+  var heads: [TableHit] = []
 }
 
 /// A table's rows drawn in a state: the header, the rules, a row for each item, and the
@@ -194,6 +196,10 @@ struct TableDrawing: RowsDrawing {
         let room = layout.widths[position]
         cells.append(
           aligned(head(of: column, in: environment), in: room, column, charset).line)
+        frame.heads.append(
+          TableHit(
+            row: frame.lines.count, columns: start..<start + room,
+            target: .head(column.id)))
         if column.sortable {
           frame.hits.append(
             TableHit(

@@ -103,6 +103,35 @@ import TesseraTerminalInput
     return copy
   }
 
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let plan = hitPlan(width: size.columns, state: viewState, charset: charset)
+    var parts = plan.entries.map { entry in
+      let item = model.items[entry.index]
+      return DescribedPart(
+        role: "navPill", label: item.label ?? item.id,
+        rect: Rect(
+          column: entry.columns.lowerBound, row: 0, columns: entry.columns.count, rows: 1),
+        props: [
+          "id": .string(item.id), "active": .bool(entry.isActive),
+          "open": .bool(entry.isGroupOpen),
+        ])
+    }
+    if let popover = plan.popover, let open = plan.openEntry {
+      for (line, sub) in model.items[open.index].items.enumerated()
+      where popover.rows.indices.contains(line) {
+        parts.append(
+          DescribedPart(
+            role: "navItem", label: sub.label ?? sub.id,
+            rect: Rect(
+              column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
+              columns: popover.innerWidth, rows: 1),
+            props: ["id": .string(sub.id), "active": .bool(sub.id == model.active)]))
+      }
+    }
+    return parts
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let state = viewState
     let plan = hitPlan(

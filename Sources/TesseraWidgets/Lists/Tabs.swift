@@ -99,6 +99,19 @@ import TesseraTerminalCore
 }
 
 extension Tabs {
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let placements = TabsStrip.placements(
+      of: items, selection: selection, within: size.columns)
+    return placements.map { placed in
+      let item = items[placed.index]
+      return DescribedPart(
+        role: "tab", label: item.label.plainText,
+        rect: Rect(column: placed.column, row: 0, columns: placed.width, rows: 1),
+        props: ["id": .string(item.id), "active": .bool(item.id == selection)])
+    }
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     guard pointer.kind == .press(.left), pointer.position.row == 0,
       let placed = TabsStrip.placements(

@@ -139,6 +139,45 @@ import TesseraTerminalInput
     return copy
   }
 
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let plan = BreadcrumbPlan(
+      model, state: viewState, width: size.columns, roles: StyleRoles(), charset: charset)
+    var parts: [DescribedPart] = []
+    for entry in plan.entries {
+      let rect = Rect(
+        column: entry.columns.lowerBound, row: 0, columns: entry.columns.count, rows: 1)
+      switch entry.slot {
+      case .crumb(let index):
+        let item = items[index]
+        parts.append(
+          DescribedPart(
+            role: "crumb", label: item.label ?? String(describing: item.id), rect: rect,
+            props: ["id": .string(String(describing: item.id))]))
+      case .fold where !model.isPath:
+        parts.append(
+          DescribedPart(
+            role: "foldChip", label: "\(plan.folded.count) folded", rect: rect,
+            props: ["open": .bool(plan.isOpen)]))
+      case .fold, .separator:
+        break
+      }
+    }
+    if let popover = plan.popover {
+      for line in popover.rows.indices {
+        let item = items[plan.folded.lowerBound + line]
+        parts.append(
+          DescribedPart(
+            role: "foldRow", label: item.label ?? String(describing: item.id),
+            rect: Rect(
+              column: plan.popoverColumn + 1, row: 2 + line, columns: popover.innerWidth,
+              rows: 1),
+            props: ["id": .string(String(describing: item.id))]))
+      }
+    }
+    return parts
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let state = viewState
     let plan = BreadcrumbPlan(

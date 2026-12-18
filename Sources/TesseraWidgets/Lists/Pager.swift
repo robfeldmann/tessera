@@ -120,6 +120,11 @@ import TesseraTerminalCore
 }
 
 extension Pager {
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    figures.parts(within: size.columns)
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     guard pointer.kind == .press(.left) else {
       return nil
@@ -376,6 +381,54 @@ package struct PagerFigures: Equatable {
         return nil
       }
       return DescribedEvent(name: "action", value: .string("more"))
+    }
+  }
+
+  /// The arrows, the page slots, and the more chip of a pager `columns` wide, where a press
+  /// on each lands.
+  package func parts(within columns: Int) -> [DescribedPart] {
+    func arrow(_ label: String, column: Int, isEnabled: Bool) -> DescribedPart {
+      DescribedPart(
+        role: "pagerArrow", label: label,
+        rect: Rect(column: column, row: 0, columns: 1, rows: 1),
+        props: ["disabled": .bool(!isEnabled)])
+    }
+    switch variant {
+    case .range:
+      let arrows = rangeArrows(within: columns)
+      return [
+        arrow("previous", column: arrows.back, isEnabled: canGoBack),
+        arrow("next", column: arrows.forward, isEnabled: canGoForward),
+      ]
+    case .pages:
+      var parts = [arrow("previous", column: 0, isEnabled: canGoBack)]
+      for (index, slot) in slots.enumerated() {
+        guard case .page(let number) = slot else {
+          continue
+        }
+        parts.append(
+          DescribedPart(
+            role: "pageSlot", label: String(number),
+            rect: Rect(
+              column: 2 + index * slotWidth, row: 0, columns: slotWidth, rows: 1),
+            props: ["current": .bool(number == current)]))
+      }
+      parts.append(arrow("next", column: forwardArrowColumn, isEnabled: canGoForward))
+      return parts
+    case .more:
+      guard case .chip(let words, let left) = moreRow() else {
+        return []
+      }
+      let chip = cellWidth(of: words) + 4
+      let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
+      let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
+      return [
+        DescribedPart(
+          role: "moreChip", label: words,
+          rect: Rect(
+            column: span.start, row: 1, columns: span.chipEnd - span.start, rows: 1),
+          props: ["disabled": .bool(isLoading)])
+      ]
     }
   }
 

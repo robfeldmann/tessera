@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraTerminalBuffer
+import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// How a ``Tree`` tells a folder from a file where the icon has no glyph.
@@ -115,6 +116,33 @@ import TesseraTerminalInput
     var copy = self
     copy.toggle = action
     return copy
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    var parts: [DescribedPart] = []
+    let rows = TreeRow.visible(of: nodes, open: viewState.open)
+    for (line, row) in rows.enumerated().prefix(size.rows) {
+      let label = row.label.plainText
+      parts.append(
+        DescribedPart(
+          role: "treeRow", label: label,
+          rect: Rect(column: 0, row: line, columns: size.columns, rows: 1),
+          props: [
+            "id": .string(row.id), "depth": .integer(row.depth),
+            "open": .bool(row.isOpen),
+          ]))
+      if row.isParent {
+        parts.append(
+          DescribedPart(
+            role: "treeFold", label: label,
+            rect: Rect(
+              column: TreeDrawing.gutter + TreeDrawing.indent * row.depth, row: line,
+              columns: TreeDrawing.indent, rows: 1),
+            props: ["id": .string(row.id), "open": .bool(row.isOpen)]))
+      }
+    }
+    return parts
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
