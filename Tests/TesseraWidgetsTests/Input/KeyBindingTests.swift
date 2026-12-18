@@ -750,6 +750,97 @@ struct `Program key bindings and the views that take keys` {
   }
 
   @Test
+  func `a button's key beside a view that holds a program key runs the button alone`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("a").keyBinding("q", label: "quit") { tally.quits += 1 }
+        Button("Save") { tally.panes.append("save") }.keyboardShortcut("q")
+      }
+    }
+    let record = press(graph, .character("q"))
+
+    #expect(tally.panes == ["save"])
+    #expect(tally.quits == 0)
+    #expect(record.stage == .declared)
+  }
+
+  @Test
+  func
+    `a program key beside a button that draws another key is listed and the drawn one is not`()
+  {
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Save") {}.keyboardShortcut("q")
+      }
+      .keyBinding("q", label: "quit") {}
+      .keyBinding("r", label: "refresh") {}
+    }
+
+    #expect(legendLabels(graph) == ["refresh"])
+  }
+
+  @Test
+  func `a program key on a collection names a node of the described tree`() {
+    for (graph, name) in [
+      (
+        routedGraph {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<2, id: \.self) { TesseraCore.Text("row \($0)") }
+              .keyBinding("q", label: "quit") {}
+          }
+        }, "collection"
+      ),
+      (
+        routedGraph {
+          VStack(alignment: .leading, spacing: 0) {
+            TesseraCore.Text("one")
+            Spacer().frame(width: 2, height: 1).keyBinding("q", label: "quit") {}
+          }
+        }, "childless"
+      ),
+    ] {
+      let record = press(graph, .character("q"))
+      func identities(_ node: DescribedNode) -> [NodeIdentity] {
+        [node.identity] + node.children.flatMap(identities)
+      }
+      let known = graph.describedNodes().flatMap(identities)
+      let declared = graph.keyDeclarations().map(\.node)
+
+      #expect(record.stage == .program, "\(name)")
+      #expect(record.handler.map(known.contains) == true, "\(name)")
+      #expect(declared.allSatisfy(known.contains), "\(name)")
+    }
+  }
+
+  @Test
+  func `a program key with a kind's label on the same view joins the kind's entry`() {
+    let graph = routedGraph {
+      Pane(text: "list", takesFocus: false, keys: [declare("j", "move", priority: 5)])
+        .keyBinding("x", label: "move") {}
+    }
+    let keys = DeclaredKey.legendKeys(from: graph.keyDeclarations())
+
+    #expect(keys.map(\.declaration.label) == ["move", "move"])
+    #expect(keys.map(\.declaration.priority) == [5, 0])
+  }
+
+  @Test
+  func `two keys on one view send events that tell them apart`() {
+    let graph = routedGraph {
+      TesseraCore.Text("only")
+        .keyBinding("a", label: "first") {}
+        .keyBinding("b", label: "second") {}
+    }
+    let sent = [KeyCode.character("a"), .character("b")].map {
+      press(graph, $0).describedEvent
+    }
+
+    #expect(sent[0] != sent[1])
+    #expect(sent.allSatisfy { $0?.name == "keyBinding" })
+  }
+
+  @Test
   func `an unhandled key walks the tree once when the program declares no key`() {
     let graph = routedGraph(rows: 24) {
       VStack(alignment: .leading, spacing: 0) {

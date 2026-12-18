@@ -1587,14 +1587,32 @@ extension ViewGraph {
   }
 
   /// The node the described tree has in place of `node`, the node of a view that holds the
-  /// program's keys: the first below it that is a described view, since the tree looks
-  /// through the view and a record of routing names only nodes the tree has.
+  /// program's keys, since the tree looks through the view and a record of routing names
+  /// only nodes the tree has.
+  ///
+  /// That is the first node below it that is a described view or draws cells of its own,
+  /// found through a chain of single children. Where the chain ends at a view the tree has
+  /// no node for, such as a collection of several children, the nearest described view
+  /// around it stands in, and the graph's root where there is none.
   private static func standIn(for node: RuntimeNode) -> RuntimeNode {
-    var node = node
-    while !(node.view is any DescribedView), node.children.count == 1 {
-      node = node.children[0]
+    func isInTree(_ node: RuntimeNode) -> Bool {
+      node.view is any DescribedView || node.leafStorage != nil
     }
-    return node
+    var below = node
+    while !isInTree(below), below.children.count == 1 {
+      below = below.children[0]
+    }
+    if isInTree(below) {
+      return below
+    }
+    var above = node
+    while let parent = above.parent {
+      above = parent
+      if above.view is any DescribedView {
+        return above
+      }
+    }
+    return above
   }
 
   /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and

@@ -45,7 +45,12 @@ extension View {
   /// The keys the focused view holds are offered first, the innermost view first, then the
   /// rest, each view's keys before those of the views around it and views side by side in
   /// document order; a key two views declare is offered to the first and listed once. A
-  /// view with no room on screen offers no key.
+  /// view with no room on screen offers no key. A key with the same label as one a kind
+  /// declares on the same view joins the kind's entry, at the kind's priority.
+  ///
+  /// The legend can leave a key out but never list one that does nothing: a focused view
+  /// that takes a key as an event and ignores it in its handler hides the program's key
+  /// from the legend, though the key still runs `action`.
   ///
   /// `first` and `more` name one key or a chord, as the `keyboardShortcut` of a button does:
   /// a single character such as `"q"`, a key's name such as `"enter"`, `"esc"` or `"f10"`,
@@ -92,9 +97,10 @@ extension View {
 struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
   typealias Body = Never
 
-  /// The event the key sends to ``receive(_:)``.
-  static var press: DescribedEvent {
-    DescribedEvent(name: "keyBinding")
+  /// The event the key sends to ``receive(_:)``: the key's label is its value, so a trace
+  /// tells the keys of one view apart.
+  var press: DescribedEvent {
+    DescribedEvent(name: "keyBinding", value: .string(label))
   }
 
   var content: Content
@@ -113,11 +119,11 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
     guard isEnabled, let pattern = KeyPattern(chord: chord) else {
       return []
     }
-    return [KeyDeclaration(pattern, label: label, event: Self.press, priority: priority)]
+    return [KeyDeclaration(pattern, label: label, event: press, priority: priority)]
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard event == Self.press else {
+    guard event == press else {
       return .ignored
     }
     action()
