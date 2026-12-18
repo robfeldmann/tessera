@@ -29,8 +29,8 @@ justify start  next
 
 row gap nonesecondrow gap xs second
 
-col align    col align center    col align end    col align    col stretch,
-start              wide                   wide    baseline     justify end
-wide                                              wide         wide
+col align       col align       col align    col align        col stretch,
+start           center          end          baseline         justify end
+wide               wide              wide    wide             wide
 
 one  two  three  four  five  six
