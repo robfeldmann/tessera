@@ -149,9 +149,7 @@ import TesseraLayout
 
 extension Seg: ButtonHosting {
   func _visitHostedChildren(_ visit: (any View) -> Void) {
-    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
-      visit($0.view)
-    }
+    visitHosted(content, visit)
   }
 }
 

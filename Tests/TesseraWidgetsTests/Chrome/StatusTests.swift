@@ -690,7 +690,11 @@ private func expectDrawing(
 
 /// What holds the button inside the second segment of the confirm strip.
 enum ConfirmHolder: CaseIterable {
-  case bare, buttons, stack
+  case bare, buttons, card, column, row, stack
+
+  /// The rows the graph gives the strip: a card takes three at the least, as its head, a
+  /// body row and its bottom edge, and is clipped to fewer.
+  var rows: Int { self == .card ? 6 : 2 }
 }
 
 /// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
@@ -708,6 +712,9 @@ private final class ConfirmApp: @MainActor Application {
         switch holder {
         case .bare: ok
         case .buttons: Buttons { ok }
+        case .card: Card("Confirm") { ok }
+        case .column: Col { ok }
+        case .row: Row { ok }
         case .stack: HStack { ok }
         }
       }
@@ -729,7 +736,8 @@ private final class ConfirmApp: @MainActor Application {
 
 @MainActor
 private func makeGraph(for app: ConfirmApp, columns: Int) -> ViewGraph {
-  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: columns, rows: 2))
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: app.holder.rows))
   graph.layoutIfNeeded()
   return graph
 }

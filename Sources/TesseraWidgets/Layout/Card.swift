@@ -236,6 +236,14 @@ import TesseraTerminalCore
   }
 }
 
+extension Card: ButtonHosting {
+  func _visitHostedChildren(_ visit: (any View) -> Void) {
+    visitHosted(head, visit)
+    visitHosted(end, visit)
+    visitHosted(content, visit)
+  }
+}
+
 extension Card where End == EmptyView {
   /// A card whose head holds `header`, after `icon`, then `meta`, holding `content`.
   public init(

@@ -35,7 +35,7 @@ The strip fits its segments to its width by dropping whole segments, by the same
 
 Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
 
-The strip stays visible whatever it drops, so it declares the key of every enabled [Button](button.md) its segments hold, as a [Buttons](buttons.md) group does for its dropped children: the key of a button in a segment that dropped is not drawn, the [key legend](../widgets/key-legend.md) lists it, and pressing it sends that button's `click`. A key a drawn button shows itself is not listed twice.
+The strip stays visible whatever it drops, so it declares the key of every enabled [Button](button.md) its segments hold, as a [Buttons](buttons.md) group does for its dropped children: the key of a button in a segment that dropped is not drawn, the [key legend](../widgets/key-legend.md) lists it, and pressing it sends that button's `click`. A key a drawn button shows itself is not listed twice. The strip finds a button through the modifiers and stacks around it and inside a [Buttons](buttons.md), [Row](row.md), [Col](col.md) or [Card](card.md); a button inside any other kind, such as a `Section`, `Scroll` or `Split`, or inside a view of the program's own with a body, is not found, so its key is not declared by the strip.
 
 ## States
 

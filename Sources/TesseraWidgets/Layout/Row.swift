@@ -64,3 +64,9 @@ import TesseraLayout
     setting(\.wraps, wrap)
   }
 }
+
+extension Row: ButtonHosting {
+  func _visitHostedChildren(_ visit: (any View) -> Void) {
+    visitHosted(content, visit)
+  }
+}

@@ -66,3 +66,14 @@ protocol ButtonHosting: View {
   /// Visits the views the host's content holds.
   func _visitHostedChildren(_ visit: (any View) -> Void)
 }
+
+/// Visits the views `content` holds, one for each of its children.
+///
+/// A kind that holds its children in a `content` and draws them through a body that needs
+/// the graph's environment hosts its buttons by visiting that content, as the body is not
+/// evaluated outside the graph.
+func visitHosted<Content: View>(_ content: Content, _ visit: (any View) -> Void) {
+  _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
+    visit($0.view)
+  }
+}
