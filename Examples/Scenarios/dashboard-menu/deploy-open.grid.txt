@@ -1,13 +1,13 @@
 ── chars ──
  Service ▐Deploy▌ View  Help
 ────────────────────────────────────────────────────────────────────────────────
-acme › ch╭─────────────────╮tion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
-         │  ↑ Promote    p │
- Deploys │  ↶ Roll back  r │ty  Config
-━━━━━━━━━│▌ Logs         l │────────────────────────────────────────────────────
-         ├─────────────────┤
-  Version│  ↻ Refresh    r │ State        When  ╭─ v2.14.0 ─── ▐↑ Promote  p▌ ─╮
-─────────╰─────────────────╯──────────────────  │ Cache cart totals            │
+acme › ch╭──────────────────╮ion  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+         │  ↑ Promote     p │
+ Deploys │  ↶ Roll back  ⇧r │y  Config
+━━━━━━━━━│▌ Logs          l │───────────────────────────────────────────────────
+         ├──────────────────┤
+  Version│  ↻ Refresh     r │State        When  ╭─ v2.14.0 ─── ▐↑ Promote  p▌ ─╮
+─────────╰──────────────────╯─────────────────  │ Cache cart totals            │
 ▌ v2.14.0  Cache cart tota…  ● canary    14:02  │ commit  a1b9f3e              │
   v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │
   v2.13.1  Retry payment w…  ● reverted  09:15  │ pods    3 of 12 at 25%       │
@@ -26,12 +26,12 @@ acme › ch╭─────────────────╮tion  eu-wes
 ── style ──
 .........ABBBBBBA
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-DDDDDDDDDCCCCCCCCCCCCCCCCCCCEEEE..DDDDDDDDD.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
-.........C..F............D.C
-.EEEEEEEDC..F............D.CDD..DDDDDD
-FFFFFFFFFCKLLLLLLLLLLLLLLMLCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.........CCCCCCCCCCCCCCCCCCC
-..DDDDDDDC..F............D.C.DDDDD........DDDD..CC.EEEEEEE.CCC.NGGGGGGGGGGGGN.CC
+DDDDDDDDDCCCCCCCCCCCCCCCCCCCCEEE..DDDDDDDDD.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
+.........C..F.............D.C
+.EEEEEEEDC..F............DD.CD..DDDDDD
+FFFFFFFFFCKLLLLLLLLLLLLLLLMLCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.........CCCCCCCCCCCCCCCCCCCC
+..DDDDDDDC..F.............D.CDDDDD........DDDD..CC.EEEEEEE.CCC.NGGGGGGGGGGGGN.CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C..............................C
 DOOOOOOOOOOOOOOOOOOOOOOOOOOOOPOOOOOOOOOOOOOOOO..C.DDDDDD.......................C
 .............................Q..................C.DDDDDD.......................C

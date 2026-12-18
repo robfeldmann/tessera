@@ -175,12 +175,12 @@ extension DashboardDemo {
     }
   }
 
-  /// The cells the Change column gets: the table's width less what Version, State, When and
-  /// the gaps need to stay, because the table drops a whole column before it shortens one
-  /// that grows.
+  /// The cells the Change column gets: the table drops a whole column before it shortens
+  /// one that grows, so the program cuts the text to what the columns it keeps leave. Beside
+  /// the card that is all four columns; stacked over the card, Version, Change and State,
+  /// and the table drops When.
   private var changeWidth: Int {
-    let table = isCompact ? size.columns : size.columns - cardWidth - 2
-    return max(table - 30, 10)
+    isCompact ? max(size.columns - 24, 10) : max(size.columns - cardWidth - 2 - 30, 10)
   }
 
   private var deployTable: some View {

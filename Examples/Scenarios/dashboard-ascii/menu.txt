@@ -1,12 +1,12 @@
  Service [Deploy] View  Help
 --------------------------------------------------------------------------------
-acme > ch+-----------------+tion  eu-west-1      [canary at 50%]  [| Refresh  r]
-         |> ^ Promote    p |
- Deploys |  < Roll back  r |ty  Config
-=========|  Logs         l |----------------------------------------------------
-         +-----------------+
-  Version|  Refresh      r | State        When  +- v2.14.0 --- [^ Promote  p] -+
----------+-----------------+------------------  | Cache cart totals            |
+acme > ch+-----------------------+eu-west-1      [canary at 50%]  [| Refresh  r]
+         |> ^ Promote          p |
+ Deploys |  < Roll back  shift-r |nfig
+=========|  Logs               l |----------------------------------------------
+         +-----------------------+
+  Version|  Refresh            r |        When  +- v2.14.0 --- [^ Promote  p] -+
+---------+-----------------------+------------  | Cache cart totals            |
 > v2.14.0  Cache cart tota…  * canary    14:02  | commit  a1b9f3e              |
   v2.13.2  Fix tax rounding  * live      11:40  | author  Ada Lovelace         |
   v2.13.1  Retry payment w…  * reverted  09:15  | pods    6 of 12 at 50%       |

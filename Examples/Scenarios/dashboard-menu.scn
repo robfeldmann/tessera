@@ -2,7 +2,8 @@
 # open menu covers the rows under it and pushes nothing down. F10 opens the first menu, Right
 # moves to the next and Down to a row, Enter chooses it and closes the menu; Escape closes
 # without choosing, and the keys that are not the menu's (`q`) reach nothing while it is open.
-# The menubar has no locator for a title or a row, so the pointer steps below name the cells.
+# A capital on a row is Shift held: Roll back is `⇧r` and Refresh is `r`, and with a menu open
+# each key chooses its own row. The pointer steps name a title and a row by its locator.
 app deploy-dashboard
 size desktop
 term colors=true theme=dark
@@ -14,17 +15,31 @@ expect text 2 "╭──────────────────╮› p
 shot service-open
 key ArrowRight
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ ↑ Promote    p │"
+expect text "│▌ ↑ Promote     p │"
 key ArrowDown
 key ArrowDown
 key q
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ Logs         l │"
+expect text "│▌ Logs          l │"
 shot deploy-open
 key Enter
 expect text 0 " Service  Deploy  View  Help"
 expect text "now canary"
 expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
+
+key F10
+key ArrowRight
+expect text "│  ↶ Roll back  ⇧r │"
+expect text "│  ↻ Refresh     r │"
+key R
+expect text 0 " Service  Deploy  View  Help"
+expect text "⚠ Roll back v2.14.0?"
+key Escape
+key F10
+key ArrowRight
+key r
+expect text 0 " Service  Deploy  View  Help"
+expect text "▐⠋ Refresh  r▌"
 
 key F10
 key ArrowRight
@@ -45,17 +60,17 @@ key Escape
 expect text 0 " Service  Deploy  View  Help"
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
 
-click 12,0
+click role=menuTitle label=Deploy
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ ↑ Promote    p │"
-click 12,0
+expect text "│▌ ↑ Promote     p │"
+click role=menuTitle label=Deploy
 expect text 0 " Service  Deploy  View  Help"
-click 12,0
-click 30,18
+click role=menuTitle label=Deploy
+click role=treeRow label=eu-west-1c
 expect text 0 " Service  Deploy  View  Help"
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
-click 12,0
-click 12,7
+click role=menuTitle label=Deploy
+click role=menuRow label=Refresh
 expect text 0 " Service  Deploy  View  Help"
 expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐⠋ Refresh  r▌"
 key q
