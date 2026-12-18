@@ -1,0 +1,14 @@
+# The tree kind's `default` state: an open folder holding two files and a closed folder, an
+# open folder with no children, and a file, cell for cell the wireframes of
+# docs/design/kinds/tree.md at 80 and at 40 columns.
+app kinds/tree/default
+size 80x6
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/tree.md default-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/tree.md default-40
+check

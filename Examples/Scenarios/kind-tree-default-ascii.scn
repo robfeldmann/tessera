@@ -1,0 +1,9 @@
+# The tree kind's `default` state in ASCII at 40 columns, cell for cell with its page's ASCII
+# fence.
+app kinds/tree/default
+size 40x6
+term colors=true glyphs=ascii theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/tree.md default-ascii-40
+check

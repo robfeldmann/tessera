@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// open parent or steps out to its parent, and `Enter` and `Space` toggle it. Opening or
 /// closing a parent calls ``onToggle(_:)``, and a click on a row's chevron does the same.
 /// The tree is as tall as its visible rows and never scrolls itself.
-@_spi(Kinds) public struct Tree: InteractiveKind {
+@_spi(Kinds) public struct Tree: InteractiveKind, StatefulView {
   package static var role: String { "tree" }
 
   package static var cells: KindCells { .drawn }
@@ -25,9 +25,8 @@ import TesseraTerminalInput
   public var nodes: [TreeNode]
 
   /// What the tree keeps for itself between events: its cursor and its folds. The graph
-  /// holds no kind state yet, so this is where a node's state attaches; until then the
-  /// tree draws and answers events from the state it was built with.
-  package var held = TreeState()
+  /// holds it for the node and writes it before anything reads the tree.
+  package var viewState = TreeState()
 
   private var toggle: ((String, Bool) -> Void)?
 
@@ -58,10 +57,22 @@ import TesseraTerminalInput
     .presses
   }
 
+  package var stateDescription: [String: DescriptionValue] {
+    var description: [String: DescriptionValue] = [
+      "open": .list(
+        viewState.open.filter(\.value).keys.sorted().map(DescriptionValue.string))
+    ]
+    if let cursor = viewState.cursor {
+      description["cursor"] = .string(cursor)
+    }
+    return description
+  }
+
   public var body: some View {
     EnvironmentReader { environment in
       RowsLeaf(
-        drawing: TreeDrawing(nodes: nodes, state: held, isFocused: environment.isFocused))
+        drawing: TreeDrawing(
+          nodes: nodes, state: viewState, isFocused: environment.isFocused))
     }
   }
 
@@ -84,8 +95,7 @@ import TesseraTerminalInput
     guard case .press(.left) = pointer.kind else {
       return nil
     }
-    let state = held.reconciled(with: nodes)
-    let rows = TreeRow.visible(of: nodes, open: state.open)
+    let rows = TreeRow.visible(of: nodes, open: viewState.open)
     guard rows.indices.contains(pointer.position.row) else {
       return nil
     }
@@ -99,26 +109,26 @@ import TesseraTerminalInput
     return TreeEvent.cursor(row.id).described
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
+  package func reconcile(_ state: inout TreeState, isFocused: Bool) {
+    state = state.reconciled(with: nodes)
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout TreeState)
+    -> EventDisposition
+  {
     guard let event = TreeEvent(event) else {
       return .ignored
     }
-    let outcome = held.applying(event, to: nodes)
+    let outcome = state.applying(event, to: nodes)
     guard outcome.isHandled else {
       return .ignored
     }
-    hold(outcome.state)
+    state = outcome.state
     if let toggled = outcome.toggled {
       toggle?(toggled.key, toggled.collapsed)
     }
     return .handled
   }
-
-  /// Keeps the state an event left, for the next one to start from.
-  ///
-  /// This is the one place the node-held state attaches: the graph keeps no state for a
-  /// kind yet, so the state an event leaves is not kept.
-  private func hold(_ state: TreeState) {}
 }
 
 // MARK: - State

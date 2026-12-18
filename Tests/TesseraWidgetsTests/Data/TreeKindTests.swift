@@ -514,7 +514,8 @@ struct TreeKindTests {
 
   @Test
   func `the pointer and the keys describe the same events`() {
-    let tree = Tree(defaultNodes)
+    var tree = Tree(defaultNodes)
+    tree.viewState = tree.viewState.reconciled(with: defaultNodes)
     let press = { (column: Int, row: Int) in
       PointerEvent(
         kind: .press(.left), position: TerminalPosition(column: column, row: row),
