@@ -7,6 +7,7 @@ import Testing
 private final class Told {
   var lines: [String] = []
   var showsWheel = true
+  var menuOpen = true
 }
 
 /// A view that asks for the pointer input it is given, may take focus, and records every
@@ -17,6 +18,11 @@ private struct Pad<Content: View>: DescribedView {
   var interest: PointerInterest = [.presses, .wheel]
   var takesFocus = false
   var takesEvents = true
+  /// Whether the view gives no event for a press with a modifier held, letting the app
+  /// have it.
+  var declinesModified = false
+  /// Whether a press outside the view closes the menu it stands for.
+  var closesMenu = false
   let content: Content
 
   var viewDescription: ViewDescription {
@@ -36,6 +42,9 @@ private struct Pad<Content: View>: DescribedView {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    if declinesModified, !pointer.modifiers.isEmpty {
+      return nil
+    }
     let kind =
       switch pointer.kind {
       case .press: "press"
@@ -44,9 +53,11 @@ private struct Pad<Content: View>: DescribedView {
       case .move: "move"
       case .scroll: "scroll"
       }
-    let place = "\(pointer.position.column),\(pointer.position.row)"
-    return DescribedEvent(
-      name: kind, value: .string(pointer.isInside ? place : "\(place) outside"))
+    let place =
+      "\(pointer.position.column),\(pointer.position.row)"
+      + (pointer.isInside ? "" : " outside")
+      + (pointer.clickCount > 1 ? " x\(pointer.clickCount)" : "")
+    return DescribedEvent(name: kind, value: .string(place))
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -54,6 +65,9 @@ private struct Pad<Content: View>: DescribedView {
       return .ignored
     }
     told.lines.append("\(name): \(event.name) \(place)")
+    if closesMenu, event.name == "press", place.hasSuffix("outside") {
+      told.menuOpen = false
+    }
     return takesEvents ? .handled : .ignored
   }
 }
@@ -63,12 +77,41 @@ extension Pad where Content == Text {
   init(
     _ name: String, told: Told, width: Int,
     interest: PointerInterest = [.presses, .wheel],
-    takesFocus: Bool = false, takesEvents: Bool = true
+    takesFocus: Bool = false, takesEvents: Bool = true, declinesModified: Bool = false,
+    closesMenu: Bool = false
   ) {
     self.init(
       name: name, told: told, interest: interest, takesFocus: takesFocus,
-      takesEvents: takesEvents,
+      takesEvents: takesEvents, declinesModified: declinesModified,
+      closesMenu: closesMenu,
       content: Text(name + String(repeating: ".", count: max(0, width - name.count))))
+  }
+}
+
+/// An app showing a menu that closes on a press outside it, over a focusable list that
+/// declines a press with a modifier held, which records the input it applied.
+private final class MenuApp: Application {
+  let told: Told
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(spacing: 0) {
+      if told.menuOpen {
+        Pad(
+          "menu", told: told, width: 5, interest: [.presses, .outsidePresses],
+          closesMenu: true)
+      }
+      Pad("list", told: told, width: 5, takesFocus: true, declinesModified: true)
+      Pad("off", told: told, width: 5, takesFocus: true, takesEvents: false)
+    }
+  }
+
+  init(told: Told) {
+    self.told = told
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
   }
 }
 
@@ -97,9 +140,12 @@ private final class PadApp: Application {
 }
 
 private func pointer(
-  _ kind: MouseEventKind, _ column: Int, _ row: Int
+  _ kind: MouseEventKind, _ column: Int, _ row: Int, _ modifiers: Modifiers = []
 ) -> InputEvent {
-  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+  .mouse(
+    MouseEvent(
+      kind: kind, position: TerminalPosition(column: column, row: row),
+      modifiers: modifiers))
 }
 
 /// The labels of the described views among `identities`, in order.
@@ -269,13 +315,274 @@ struct PointerRoutingTests {
     #expect(
       released == [
         "release(15,5) handled captured grab [grab] hit []",
-        "drag(1,1) handled hit other [other] hit [other]",
+        "drag(1,1) ignored - - [] hit [other]",
       ])
     #expect(graph.pointerCaptureIdentity == nil)
     #expect(
       told.lines == [
         "grab: press 1,0", "grab: drag 15,3 outside", "grab: drag 1,1 outside",
-        "grab: release 15,5 outside", "other: drag 1,0",
+        "grab: release 15,5 outside",
+      ])
+  }
+
+  @Test
+  func `a drag and a release with no press held reach no view`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("pad", told: told, width: 5)
+      }
+    }
+
+    let table = routingTable(
+      [
+        pointer(.press(.left), 12, 4), pointer(.drag(.left), 1, 0),
+        pointer(.release(.left), 1, 0),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(12,4) ignored - - [] hit []",
+        "drag(1,0) ignored - - [] hit [pad]",
+        "release(1,0) ignored - - [] hit [pad]",
+      ])
+    #expect(told.lines.isEmpty)
+  }
+
+  @Test
+  func `a held press outlives the view that took it, and the rest reaches no view`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        if told.showsWheel {
+          Pad("grab", told: told, width: 5)
+        }
+        Pad("other", told: told, width: 5)
+      }
+    }
+
+    let pressed = routingTable([pointer(.press(.left), 1, 0)], in: graph)
+    told.showsWheel = false
+    graph.update()
+    let rest = routingTable(
+      [pointer(.drag(.left), 1, 0), pointer(.press(.right), 1, 0)], in: graph)
+    let heldAfterLeaving = graph.pointerCaptureIdentity != nil
+    let released = routingTable([pointer(.release(.left), 1, 0)], in: graph)
+
+    #expect(pressed == ["press(1,0) handled hit grab [grab] hit [grab]"])
+    #expect(
+      rest == [
+        "drag(1,0) ignored - - [] hit [other]", "press(1,0) ignored - - [] hit [other]",
+      ])
+    #expect(heldAfterLeaving)
+    #expect(released == ["release(1,0) ignored - - [] hit [other]"])
+    #expect(graph.pointerCaptureIdentity == nil)
+    #expect(told.lines == ["grab: press 1,0"])
+  }
+
+  @Test
+  func `a second button pressed during a held press goes to the holder, which keeps it`()
+  {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("grab", told: told, width: 5)
+        Pad("other", told: told, width: 5)
+      }
+    }
+
+    let table = routingTable(
+      [
+        pointer(.press(.left), 1, 0), pointer(.press(.right), 1, 1),
+        pointer(.release(.right), 1, 1), pointer(.release(.left), 2, 1),
+        pointer(.press(.right), 1, 1),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(1,0) handled hit grab [grab] hit [grab]",
+        "press(1,1) handled captured grab [grab] hit [other]",
+        "release(1,1) handled captured grab [grab] hit [other]",
+        "release(2,1) handled captured grab [grab] hit [other]",
+        "press(1,1) handled hit other [other] hit [other]",
+      ])
+    #expect(
+      told.lines == [
+        "grab: press 1,0", "grab: press 1,1 outside", "grab: release 1,1 outside",
+        "grab: release 2,1 outside", "other: press 1,0",
+      ])
+  }
+
+  @Test
+  func `a release after a press that closed a menu reaches no view under it`() {
+    let told = Told()
+    let app = MenuApp(told: told)
+    let graph = makeGraph { app.body }
+    let release = pointer(.release(.left), 1, 0)
+
+    let dispositions = [pointer(.press(.left), 1, 1), release].map {
+      Step.run(app, graph: graph, event: $0, isolation: MainActor.shared)
+    }
+
+    #expect(dispositions == [.handled, .ignored])
+    #expect(told.menuOpen == false)
+    #expect(app.applied == [release])
+    #expect(told.lines == ["menu: press 1,1 outside"])
+    #expect(graph.focusedIdentity == nil)
+  }
+
+  @Test
+  func `a press a focusable view declines moves no focus and reaches the app`() {
+    let told = Told()
+    told.menuOpen = false
+    let app = MenuApp(told: told)
+    let graph = makeGraph { app.body }
+    let declined = [pointer(.press(.left), 1, 1), pointer(.press(.left), 1, 0, .shift)]
+
+    let dispositions = declined.map {
+      Step.run(app, graph: graph, event: $0, isolation: MainActor.shared)
+    }
+    let stages = graph.lastDispatch?.stage
+    let taken = Step.run(
+      app, graph: graph, event: pointer(.press(.left), 1, 0), isolation: MainActor.shared)
+
+    #expect(dispositions == [.ignored, .ignored])
+    #expect(stages == nil)
+    #expect(app.applied == declined)
+    #expect(told.lines == ["off: press 1,0", "list: press 1,0"])
+    #expect(taken == .handled)
+    #expect(labels(graph.focusedIdentity.map { [$0] } ?? [], in: graph) == ["list"])
+  }
+
+  @Test
+  func `views that ask for presses outside them are offered one, the last drawn first`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("first", told: told, width: 5, interest: .outsidePresses, takesEvents: false)
+        Pad("second", told: told, width: 5, interest: .outsidePresses, takesEvents: false)
+        Pad("list", told: told, width: 5)
+      }
+    }
+
+    let table = routingTable([pointer(.press(.left), 1, 2)], in: graph)
+
+    #expect(table == ["press(1,2) handled hit list [second,first,list] hit [list]"])
+    #expect(
+      told.lines == [
+        "second: press 1,1 outside", "first: press 1,2 outside", "list: press 1,0",
+      ])
+  }
+
+  @Test
+  func `a layout container that draws nothing lets a press through to what is beneath`() {
+    let told = Told()
+    let graph = makeGraph {
+      ZStack {
+        Pad(
+          name: "page", told: told,
+          content: VStack(spacing: 0) {
+            ForEach(0..<6, id: \.self) { row in
+              Text("page row \(row)")
+            }
+          })
+        VStack(spacing: 0) {
+          Pad("menu", told: told, width: 5)
+          Spacer()
+        }
+      }
+    }
+
+    let table = routingTable(
+      [pointer(.press(.left), 2, 3), pointer(.press(.left), 2, 0)], in: graph)
+
+    #expect(
+      table == [
+        "press(2,3) handled hit page [page] hit [page]",
+        "press(2,0) handled hit menu [menu] hit [menu]",
+      ])
+    #expect(told.lines == ["page: press 2,3", "menu: press 2,0"])
+  }
+
+  @Test
+  func `a view its layout no longer places is not hit where it was drawn`() {
+    let told = Told()
+    let graph = makeGraph {
+      ViewThatFits(in: .horizontal) {
+        Pad("wide", told: told, width: 15)
+        Pad("narrow", told: told, width: 5)
+      }
+    }
+
+    let wide = routingTable([pointer(.press(.left), 8, 0)], in: graph)
+    graph.resize(to: TerminalSize(columns: 10, rows: 6))
+    let narrow = routingTable(
+      [pointer(.press(.left), 8, 0), pointer(.press(.left), 1, 0)], in: graph)
+
+    #expect(wide == ["press(8,0) handled hit wide [wide] hit [wide]"])
+    #expect(
+      narrow == [
+        "press(8,0) ignored - - [] hit []",
+        "press(1,0) handled hit narrow [narrow] hit [narrow]",
+      ])
+  }
+
+  @Test
+  func `presses of one button on one cell soon after each other count up as clicks`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("pad", told: told, width: 5)
+      }
+    }
+    let presses: [(MouseButton, Int, Int)] = [
+      (.left, 1, 0), (.left, 1, 100), (.left, 1, 600), (.left, 2, 700), (.right, 2, 800),
+      (.right, 2, 1_300), (.right, 2, 1_801),
+    ]
+
+    for (button, column, milliseconds) in presses {
+      let time = Duration.milliseconds(milliseconds)
+      _ = graph.dispatch(pointer(.press(button), column, 0), at: time)
+      _ = graph.dispatch(pointer(.release(button), column, 0), at: time)
+    }
+    _ = graph.dispatch(pointer(.press(.left), 2, 0))
+
+    #expect(
+      told.lines == [
+        "pad: press 1,0", "pad: release 1,0",
+        "pad: press 1,0 x2", "pad: release 1,0 x2",
+        "pad: press 1,0 x3", "pad: release 1,0 x3",
+        "pad: press 2,0", "pad: release 2,0",
+        "pad: press 2,0", "pad: release 2,0",
+        "pad: press 2,0 x2", "pad: release 2,0 x2",
+        "pad: press 2,0", "pad: release 2,0",
+        "pad: press 2,0",
+      ])
+  }
+
+  @Test
+  func `a pointer event enters only the branch under the pointer, not the whole tree`() {
+    let told = Told()
+    let graph = makeGraph(rows: 200) {
+      VStack(spacing: 0) {
+        ForEach(0..<200, id: \.self) { row in
+          Pad("row \(row)", told: told, width: 10, interest: [.presses, .motion])
+        }
+      }
+    }
+    let before = graph.inputWalkVisits
+
+    _ = graph.pointerTracking
+    _ = graph.dispatch(pointer(.move, 2, 150))
+    _ = graph.dispatch(pointer(.drag(.left), 2, 10))
+    _ = graph.dispatch(pointer(.press(.left), 2, 150))
+    _ = graph.dispatch(pointer(.drag(.left), 2, 10))
+    _ = graph.pointerTracking
+
+    #expect(graph.inputWalkVisits - before <= 40)
+    #expect(
+      told.lines == [
+        "row 150: move 2,0", "row 150: press 2,0", "row 150: drag 2,-140 outside",
       ])
   }
 
@@ -297,6 +604,7 @@ struct PointerRoutingTests {
     graph.beginStep()
     let toList = routingTable([pointer(.press(.left), 1, 1)], in: graph)
     let listChanges = graph.focusChangesThisStep
+    _ = graph.dispatch(pointer(.release(.left), 1, 1))
     graph.beginStep()
     let kept = routingTable(
       [pointer(.press(.right), 1, 0), pointer(.press(.left), 1, 2)], in: graph)

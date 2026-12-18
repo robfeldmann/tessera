@@ -58,6 +58,7 @@ final class Driver<App: Application> {
   private let colorFGBG: String?
   private var colorInputs: TerminalColorInputs
   private let makeRoles: (TerminalColorInputs) -> StyleRoles
+  private let inputTime: @MainActor () -> Duration
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
   private var nodesBefore: [NodeDiagnostics] = []
@@ -82,6 +83,9 @@ final class Driver<App: Application> {
   ///     colour scheme while the terminal has not reported its background.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
+  ///   - inputTime: The time on the host's input clock as each event is applied, which the
+  ///     graph counts double clicks by. The default keeps every event at time zero, so
+  ///     presses on one cell count up as quick clicks do; a live host reads its clock.
   init(
     app: App,
     size: TerminalSize,
@@ -90,7 +94,8 @@ final class Driver<App: Application> {
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
-    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
+    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) },
+    inputTime: @escaping @MainActor () -> Duration = { .zero }
   ) {
     self.app = app
     self.size = size
@@ -99,6 +104,7 @@ final class Driver<App: Application> {
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
     self.makeRoles = makeRoles
+    self.inputTime = inputTime
     self.onRecord = onRecord
     var rolesEnvironment = environment
     rolesEnvironment.styleRoles = makeRoles(colorInputs)
@@ -254,7 +260,8 @@ final class Driver<App: Application> {
     if case .resize(let newSize) = event {
       size = newSize
     }
-    return Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    return Step.run(
+      app, graph: graph, event: event, time: inputTime(), isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything

@@ -4,7 +4,7 @@ import TesseraTerminalInput
 /// The one loop body that every host runs once per input event.
 ///
 /// A host owns an application and a ``ViewGraph`` in its own isolation and calls
-/// ``run(_:graph:event:isolation:)`` for each event it receives. The function is nonisolated
+/// ``run(_:graph:event:time:isolation:)`` for each event it receives. The function is nonisolated
 /// and takes that isolation as a parameter, so the compiler proves that the application is
 /// only ever touched from the host that owns it: a main-actor host passes `MainActor.shared`,
 /// which accepts an application with a main-actor isolated conformance, and a host on any
@@ -31,6 +31,9 @@ package enum Step {
   ///   - app: The application, owned by the host.
   ///   - graph: The view graph that lowers `app.body`, owned by the host.
   ///   - event: The input event to deliver.
+  ///   - time: When the event arrived on the host's input clock, a duration from any origin
+  ///     the host keeps fixed, which the graph counts double clicks by; `nil` counts every
+  ///     press as a single click.
   ///   - isolation: The host's isolation; the host passes its own.
   /// - Returns: How the graph disposed of the event.
   @discardableResult
@@ -38,9 +41,10 @@ package enum Step {
     _ app: App,
     graph: ViewGraph,
     event: InputEvent,
+    time: Duration? = nil,
     isolation: isolated any Actor
   ) -> EventDisposition {
-    step(app, graph: graph, event: event, routes: true, isolation: isolation)
+    step(app, graph: graph, event: event, time: time, routes: true, isolation: isolation)
   }
 
   /// Delivers one input event to the application without routing it to views, then
@@ -49,7 +53,7 @@ package enum Step {
   /// This is the step for a host whose views draw on a described surface, where the
   /// terminal owns focus and sends a view its events itself: the graph moves no focus and
   /// offers no key to a view, so every event reaches ``Application/apply(_:)``, Tab
-  /// included. A resize resizes the graph first, as in ``run(_:graph:event:isolation:)``.
+  /// included. A resize resizes the graph first, as in ``run(_:graph:event:time:isolation:)``.
   ///
   /// - Parameters:
   ///   - app: The application, owned by the host.
@@ -62,7 +66,7 @@ package enum Step {
     event: InputEvent,
     isolation: isolated any Actor
   ) {
-    step(app, graph: graph, event: event, routes: false, isolation: isolation)
+    step(app, graph: graph, event: event, time: nil, routes: false, isolation: isolation)
   }
 
   @discardableResult
@@ -70,6 +74,7 @@ package enum Step {
     _ app: App,
     graph: ViewGraph,
     event: InputEvent,
+    time: Duration?,
     routes: Bool,
     isolation: isolated any Actor
   ) -> EventDisposition {
@@ -79,7 +84,7 @@ package enum Step {
       isResize = true
       graph.resize(to: size)
     }
-    let disposition = routes ? graph.dispatch(event) : .ignored
+    let disposition = routes ? graph.dispatch(event, at: time) : .ignored
     if disposition == .ignored || isResize {
       app.apply(event)
     }

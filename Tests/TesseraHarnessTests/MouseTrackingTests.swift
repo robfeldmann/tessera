@@ -56,7 +56,7 @@ private final class WheelApp: Application {
 /// The mouse tracking requests among `bytes`, in order.
 private func trackingRequests(in bytes: [UInt8]) -> [String] {
   let text = String(bytes: bytes, encoding: .utf8) ?? ""
-  let modes = ["?1000", "?1002", "?1003"]
+  let modes = ["?1000", "?1002", "?1003", "?1006"]
   var found: [String] = []
   var rest = Substring(text)
   while let escape = rest.firstRange(of: "\u{1B}[?") {
@@ -118,7 +118,10 @@ struct MouseTrackingTests {
   {
     let requests = try await requests(configured: .disabled, keys: ["x", "w", "x", "w"])
 
-    #expect(requests == [[], [], ["?1002h"], [], ["?1003l", "?1002l"], []])
+    #expect(
+      requests == [
+        [], [], ["?1002h", "?1006h"], [], ["?1003l", "?1002l", "?1006l"], [],
+      ])
   }
 
   @Test
@@ -127,7 +130,9 @@ struct MouseTrackingTests {
 
     #expect(
       requests == [
-        [], ["?1002h"], ["?1003l", "?1002l", "?1003h"], ["?1003l", "?1002l"], [],
+        [], ["?1002h", "?1006h"],
+        ["?1003l", "?1002l", "?1006l", "?1003h", "?1006h"],
+        ["?1003l", "?1002l", "?1006l"], [],
       ])
   }
 
@@ -137,6 +142,7 @@ struct MouseTrackingTests {
   {
     let requests = try await requests(configured: .buttonEvents, keys: ["w", "w"])
 
-    #expect(requests == [["?1002h"], [], [], ["?1003l", "?1002l"]])
+    #expect(
+      requests == [["?1002h", "?1006h"], [], [], ["?1003l", "?1002l", "?1006l"]])
   }
 }

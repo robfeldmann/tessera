@@ -52,10 +52,12 @@ enum LiveHost {
     if let trace {
       onRecord = { trace.append($0) }
     }
+    let origin = ContinuousClock.now
+    let inputTime: @MainActor () -> Duration = { origin.duration(to: .now) }
     let driver = Driver(
       app: app, size: try await session.size, session: session,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
-      colorFGBG: colorFGBG, onRecord: onRecord
+      colorFGBG: colorFGBG, onRecord: onRecord, inputTime: inputTime
     )
     try await driver.start()
     guard !driver.isFinished else {

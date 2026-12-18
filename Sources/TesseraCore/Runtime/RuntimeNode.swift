@@ -24,6 +24,13 @@ package final class RuntimeNode {
   /// the next update reconciles the node even when its view and environment are unchanged.
   package var needsFocusUpdate = false
   package var terminalRequirements = TerminalRequirements()
+  /// Whether a press at a cell of the node's clip hits the node: it is visible and draws
+  /// cells, takes focus, or asks for pointer input. A layout container or a blank leaf
+  /// lets the press through to what is drawn beneath it.
+  package var isHitTarget = false
+  /// The smallest rectangle holding the clip of every hit target at or below the node, or
+  /// `nil` when there is none, so the hit test skips a subtree a position misses.
+  package var hitBounds: Rect?
 
   package init<Content: View>(
     identity: NodeIdentity,
@@ -64,7 +71,13 @@ package final class RuntimeNode {
   }
 }
 
+/// A leaf view that draws no cells, such as a spacer, so a press on its cells passes
+/// through to what is drawn beneath it.
+package protocol _BlankLeafView: LeafView {}
+
 package protocol _LeafStorage: AnyObject {
+  /// Whether the leaf draws no cells.
+  var isBlank: Bool { get }
   func update(from view: any View)
   func sizeThatFits(_ proposal: ProposedSize, environment: EnvironmentValues)
     -> TerminalSize
@@ -74,6 +87,10 @@ package protocol _LeafStorage: AnyObject {
 private final class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
   private var leaf: Leaf
   private var state: Leaf.NodeState
+
+  var isBlank: Bool {
+    leaf is any _BlankLeafView
+  }
 
   init(_ leaf: Leaf) {
     self.leaf = leaf

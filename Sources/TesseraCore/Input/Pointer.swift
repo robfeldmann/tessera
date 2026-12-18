@@ -73,6 +73,15 @@ package struct PointerEvent: Equatable, Sendable {
   /// The modifiers held with the event.
   package var modifiers: Modifiers
 
+  /// Which press in a row this is: 1 for a single click, 2 for the second press of a
+  /// double click, and so on; for a drag or a release, that of the press it follows; 1 for
+  /// a move or a turn of the wheel.
+  ///
+  /// The graph counts a press as the next in a row when it is of the same button, on the
+  /// same cell, and comes within ``ViewGraph/multiClickInterval`` of the previous press,
+  /// by the time the host gives with the event.
+  package var clickCount: Int
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -83,11 +92,13 @@ package struct PointerEvent: Equatable, Sendable {
     kind: MouseEventKind,
     position: TerminalPosition,
     size: TerminalSize,
-    modifiers: Modifiers = []
+    modifiers: Modifiers = [],
+    clickCount: Int = 1
   ) {
     self.kind = kind
     self.position = position
     self.size = size
     self.modifiers = modifiers
+    self.clickCount = clickCount
   }
 }
