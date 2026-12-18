@@ -105,6 +105,8 @@ struct DecodedPropsTests {
       #"{"id":"main/badge","k":"badge","p":{"text":"beta"}}"#,
       #"{"id":"main/avatar","k":"avatar","p":{"variant":"square","text":"Ada","seed":"ada","icon":"bell","size":"lg","status":"success"}}"#,
       #"{"id":"main/kbd","k":"kbd","p":{"keys":["ctrl","c"]}}"#,
+      #"{"id":"main/kv","k":"kv","p":{"items":[{"k":"build","v":"failing","icon":"x-circle","tone":"error"}]}}"#,
+      #"{"id":"main/tree","k":"tree","p":{"nodes":[{"id":"n","label":"failing","icon":"x-circle","tone":"error"}]}}"#,
     ])
 
     #expect(result.findings.isEmpty, "\(result.findings)")
@@ -114,7 +116,9 @@ struct DecodedPropsTests {
         [0]: #"badge {text: "beta"}"#,
         [1]: "row {alignment: name(top), spacing: cells(0)}",
         [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
-        [3]: #"kbd {keys: ["ctrl", "c"]}"#
+        [3]: #"kbd {keys: ["ctrl", "c"]}"#,
+        [4]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
+        [5]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
       ]
       """
     }

@@ -587,6 +587,29 @@ private func kindRows(
     }
   }
 
+  @Test(arguments: TerminalGlyphs.allCases, [6, 7, 8, 9])
+  func `a surface that wraps keeps an icon span on the row of the word after it`(
+    glyphs: TerminalGlyphs, columns: Int
+  ) async throws {
+    let drawn = drawnGlyph("\u{F00C}", in: charset(of: glyphs))
+    let withGap = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" passing")])
+    let bare = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("passing")])
+    let surfaces: [(String, @MainActor @Sendable () -> AnyView)] = [
+      ("text", { AnyView(TesseraWidgets.Text(withGap)) }),
+      ("text bare", { AnyView(TesseraWidgets.Text(bare)) }),
+      ("kv value", { AnyView(KV([KVItem("k", bare)])) }),
+    ]
+    for (name, make) in surfaces {
+      let grid = try await drawnGrid(make, glyphs: glyphs, columns: columns, rows: 8)
+      for row in grid.rows where !drawn.isEmpty {
+        let line = row.reversed().drop { $0 == " " }.reversed().map(String.init).joined()
+        #expect(
+          !(line.hasSuffix(drawn) && line.contains(drawn)),
+          "\(glyphs) \(columns) \(name): a row ends in the icon in \(grid.rows)")
+      }
+    }
+  }
+
   /// The cells a label of an icon span and `text` takes, as it draws in `glyphs`.
   private func labelWidth(_ text: String, glyphs: TerminalGlyphs) -> Int {
     let glyph = drawnGlyph("\u{F00C}", in: charset(of: glyphs))

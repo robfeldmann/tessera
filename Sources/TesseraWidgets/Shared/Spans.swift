@@ -148,16 +148,26 @@ extension Array where Element == TextSpan {
   /// The spans as a kind draws them in `charset`, one rule for every kind that writes
   /// spans:
   ///
-  /// - an `icon` span is the glyph it names, followed by a gap of one blank cell unless the
-  ///   next span starts with a space, which is then the gap; both keep the form `icon`, so
-  ///   a kind can tell the cells an icon owns;
+  /// - an `icon` span is the glyph it names, followed by a gap of one blank cell, which is
+  ///   the space the next plain span starts with when it starts with one; both keep the
+  ///   form `icon`, so a kind can tell the cells an icon owns, and a text that wraps keeps
+  ///   the icon with the word after it;
   /// - a `path` span is split at its last `/`, the directories in `secondary`; the
   ///   directories keep the form `path`;
   /// - a plain span loses its private-use characters outside a Nerd Font;
   /// - a `key` span's text is what `keycap` makes of it, as the kind draws its keycaps.
   func drawn(in charset: Charset, keycap: (String) -> String) -> [TextSpan] {
     var drawn: [TextSpan] = []
+    var isGapDrawn = false
     for (index, span) in enumerated() {
+      var span = span
+      if isGapDrawn {
+        isGapDrawn = false
+        span.content.removeFirst()
+        if span.content.isEmpty {
+          continue
+        }
+      }
       switch span.form {
       case .keycap:
         var cap = span
@@ -170,12 +180,15 @@ extension Array where Element == TextSpan {
           break
         }
         drawn.append(icon)
-        let next = indices.contains(index + 1) ? self[index + 1].content : ""
-        if !next.hasPrefix(" ") {
-          var gap = TextSpan(" ", style: span.style)
-          gap.form = .icon
-          drawn.append(gap)
+        var gap = TextSpan(" ", style: span.style)
+        if indices.contains(index + 1), self[index + 1].content.hasPrefix(" ") {
+          // The next span's leading space is the gap, in the look of that span.
+          gap = self[index + 1]
+          gap.content = " "
+          isGapDrawn = true
         }
+        gap.form = .icon
+        drawn.append(gap)
       case .path:
         let path = span.content.withoutPrivateUse(in: charset)
         guard let slash = path.lastIndex(of: "/") else {

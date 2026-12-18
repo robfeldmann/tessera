@@ -63,7 +63,7 @@ extension KV {
   {
     TextLeaf(
       spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil,
-      inheritsPrimary: inheritsPrimary)
+      inheritsPrimary: inheritsPrimary, isDrawn: true)
   }
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
@@ -84,15 +84,17 @@ extension KV {
     }
   }
 
-  /// The runs of a value: the icon in the tone's role, or in `accent` with none, and a
-  /// blank after it, then the value, which takes the tone's role instead when the icon
-  /// draws nothing, except a run that names a colour of its own.
+  /// The runs of a value as a text draws them: the icon in the tone's role, or in `accent`
+  /// with none, and a blank after it unless the value is empty, then the value, which takes
+  /// the tone's role instead when the icon draws nothing, except a run that names a colour
+  /// of its own. The icon and its blank keep the form `icon`, so a value that wraps moves
+  /// them with its first word.
   private static func valueRuns(
     _ item: KVItem, in environment: EnvironmentValues
   ) -> [TextSpan] {
     let roles = environment.styleRoles
     let glyph = item.icon?.glyph(in: environment.charset) ?? .none
-    var runs = item.value.runs
+    var runs = item.value.runs.drawnAsText(in: environment.charset)
     if glyph.isNone {
       if let tone = item.tone {
         for index in runs.indices where runs[index].look == nil {
@@ -101,7 +103,13 @@ extension KV {
       }
       return runs
     }
-    return [TextSpan(glyph.beforeLabel, style: roles[item.tone?.role ?? .accent])] + runs
+    let style = roles[item.tone?.role ?? .accent]
+    var icon = TextSpan(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+    icon.style = style
+    icon.form = .icon
+    var gap = TextSpan(" ", style: style)
+    gap.form = .icon
+    return runs.allSatisfy(\.content.isEmpty) ? [icon] + runs : [icon, gap] + runs
   }
 
   /// One pair as the runs of a single paragraph: the key, a space, the value. The space is
@@ -110,7 +118,7 @@ extension KV {
     _ item: KVItem, in environment: EnvironmentValues
   ) -> [TextSpan] {
     let roles = environment.styleRoles
-    var runs = keyRuns(item, in: roles)
+    var runs = keyRuns(item, in: roles).drawnAsText(in: environment.charset)
     runs.append(TextSpan(" "))
     for var run in valueRuns(item, in: environment) {
       if run.look == nil {

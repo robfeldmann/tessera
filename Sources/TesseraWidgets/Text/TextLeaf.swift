@@ -27,6 +27,9 @@ struct TextLeaf: LeafView {
   /// Whether the text takes the primary role where nothing around it set a style; a caller
   /// that styles every run it draws, blanks apart, turns it off.
   var inheritsPrimary = true
+  /// Whether `spans` are already as a text draws them, keycaps spelled and icons resolved,
+  /// so that the leaf only lays them out; a caller that builds its own icon spans sets it.
+  var isDrawn = false
 
   /// Whether each source line keeps one row: `wrap: none`, and a text that is cut with no
   /// breaking mode or row limit of its own.
@@ -240,7 +243,7 @@ struct TextLeaf: LeafView {
   /// The spans as they draw: keycaps padded and spelled, icons followed by their gap, paths
   /// split at their last `/`, and a private-use character that no icon draws gone.
   private func drawnSpans(_ environment: EnvironmentValues) -> [TextSpan] {
-    spans.drawnAsText(in: environment.charset)
+    isDrawn ? spans : spans.drawnAsText(in: environment.charset)
   }
 
   /// `line` with whole leading directories of its first path replaced by one `…/` while the

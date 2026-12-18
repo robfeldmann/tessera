@@ -404,7 +404,7 @@ public struct Text: Equatable, LeafView {
         continue
       }
 
-      let keepsTogether = spans[span].form == .keycap
+      let keepsTogether = spans[span].form == .keycap || spans[span].form == .icon
       guard isBufferStored(character) else {
         breaksBefore = breaksBefore || (Self.isBreakingSpace(character) && !keepsTogether)
         continue
