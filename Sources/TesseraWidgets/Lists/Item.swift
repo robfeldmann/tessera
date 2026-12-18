@@ -43,18 +43,15 @@ import TesseraTerminalCore
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
 
+  package var pointerEvents: PointerInterest {
+    selectAction == nil ? [] : .presses
+  }
+
   public var body: some View {
-    EnvironmentReader { environment in
-      let leaf = ItemRowLeaf(
-        row: ItemRow(
-          label: label, detail: detail, value: value, icon: icon, hint: hint,
-          isDisabled: isDisabled))
-      if let selectAction, !isDisabled, environment.listRow == nil {
-        ItemClick(action: selectAction) { leaf }
-      } else {
-        leaf
-      }
-    }
+    ItemRowLeaf(
+      row: ItemRow(
+        label: label, detail: detail, value: value, icon: icon, hint: hint,
+        isDisabled: isDisabled))
   }
 
   /// A row reading `label`.
@@ -100,42 +97,6 @@ import TesseraTerminalCore
   }
 }
 
-/// The part of an item outside a list that takes a click. An item in a list has none: the
-/// list takes the click and selects the row.
-private struct ItemClick<Content: View>: DescribedView {
-  let action: () -> Void
-  let content: Content
-
-  var viewDescription: ViewDescription {
-    ViewDescription(role: "item.click")
-  }
-
-  var pointerInterest: PointerInterest {
-    .presses
-  }
-
-  var body: some View {
-    content
-  }
-
-  init(action: @escaping () -> Void, @ViewBuilder content: () -> Content) {
-    self.action = action
-    self.content = content()
-  }
-
-  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
-  }
-
-  func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard event.name == "select" else {
-      return .ignored
-    }
-    action()
-    return .handled
-  }
-}
-
 /// The row drawn by ``ItemRow``.
 private struct ItemRowLeaf: Equatable, LeafView {
   var row: ItemRow
@@ -150,5 +111,27 @@ private struct ItemRowLeaf: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     row.draw(in: &region, context: environment.listRow, environment: environment)
+  }
+}
+
+extension Item {
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "select", let selectAction else {
+      return .ignored
+    }
+    selectAction()
+    return .handled
+  }
+
+  /// This row as a list holds it: without the action of ``onSelect(_:)``, since the list
+  /// takes the click and the key that select a row.
+  package func listed() -> Item {
+    var row = self
+    row.selectAction = nil
+    return row
   }
 }

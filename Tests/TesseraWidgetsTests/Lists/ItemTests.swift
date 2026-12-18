@@ -135,6 +135,33 @@ struct `Item kind` {
   }
 
   @Test
+  func `a described select on an item outside a list reports the selection`() throws {
+    let app = ClickApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+    let items = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "item" }
+    let deploy = try #require(items.first)
+
+    try Step.deliver(
+      DescribedEvent(name: "select"), to: deploy.identity, graph: graph,
+      isolation: MainActor.shared)
+
+    #expect(app.selected == 1)
+    #expect(items.count == 2)
+  }
+
+  @Test
+  func `an item inside a list under an id takes no action of its own either`() {
+    let app = ListedClickApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+    let items = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "item" }
+
+    #expect(items.count == 2)
+    #expect(items.allSatisfy(\.pointerInterest.isEmpty))
+  }
+
+  @Test
   func `an item takes no focus and declares no keys`() {
     let item = Item("Deploy").onSelect {}
 
