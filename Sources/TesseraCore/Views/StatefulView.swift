@@ -33,8 +33,10 @@ package protocol StatefulView: DescribedView {
   /// Brings `state` in line with this value of the view, before the body reads it.
   ///
   /// The graph calls this only when it is about to evaluate the node's body: a new node,
-  /// a value of the view unequal to the last, a change of focus, and a change
-  /// ``receive(_:state:)`` made. A value equal to the last costs no call. The view this
+  /// a value of the view unequal to the last, a change of environment or focus, and a
+  /// change ``receive(_:state:)`` made. A value equal to the last costs no call; a view
+  /// holding closures is never equal to the last unless its `==` leaves them out, so
+  /// keep this cheap. The view this
   /// is called on already holds `state` as ``viewState``, so what it derives from the
   /// state, such as a tree's visible rows, is current. `isFocused` is whether the view
   /// holds the graph's focus, so a view can close what it opened when focus leaves it; a

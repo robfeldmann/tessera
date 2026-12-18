@@ -25,7 +25,6 @@ package struct ExampleTreeState: Equatable, Sendable {
 }
 
 /// A tree whose branches open in place, owning its cursor and open set.
-/// A tree whose branches open in place, owning its cursor and open set.
 package struct ExampleTree: InteractiveKind, StatefulView {
   package static var role: String { "exampleTree" }
   package static var cells: KindCells { .drawn }

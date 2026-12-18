@@ -450,7 +450,7 @@ extension ViewGraph {
     environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
-    let view = startingViewState(view, identity: identity)
+    var view = view
     let node = RuntimeNode(
       identity: identity,
       slot: slot,
@@ -459,6 +459,10 @@ extension ViewGraph {
       environment: environment,
       environmentOverrides: environmentOverrides
     )
+    if node.holdsViewState {
+      view = startingViewState(view, identity: identity)
+      node.view = view
+    }
     statistics.nodesCreated += 1
     if view is any _DeclaredKeysReading {
       keyReaders.append(node)
@@ -623,13 +627,13 @@ extension ViewGraph {
     return node
   }
 
-  /// `view`, for a new node with `identity`, holding the new state of the
-  /// ``StatefulView`` it is, reconciled with it. Any other view is answered as it is.
+  /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
+  /// reconciled with it.
   private func startingViewState<Content: View>(
     _ view: Content, identity: NodeIdentity
   ) -> Content {
     guard let stateful = view as? any StatefulView else {
-      return view
+      preconditionFailure("A node that holds state holds a stateful view.")
     }
     let isFocused = identity == focusIdentity && focusNode == nil
     return unerased(
