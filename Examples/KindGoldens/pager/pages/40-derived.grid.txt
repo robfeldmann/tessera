@@ -1,0 +1,25 @@
+── chars ──
+‹ ▐ 1▌  2   3   4   5   …  26  ›
+‹   1   2 ▐ 3▌  4   5   …  26  ›
+‹   1   …  12 ▐13▌ 14   …  26  ›
+‹   1   …  22  23  24  25 ▐26▌ ›
+‹  1 ▐2▌ 3  ›
+‹ ▐1▌ ›
+‹    1    …  262 ▐263▌ 264    …  525  ›
+‹   1   …  12 ▐ ⠋▌ 14   …  26  ›
+── style ──
+A.BCCB..D...D...D...D...D..DD
+....D...D.BCCB..D...D...D..DD
+....D...D..DD.BCCB.DD...D..DD
+....D...D..DD..DD..DD..DD.BCCB.A
+...D.BCB.D
+A.BCB.A
+.....D....D..DDD.BCCCB.DDD....D..DDD
+....D...D..DD.BCEB.DD...D..DD
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  fg=#1e1e1e bg=indexed(14) bold
+D  fg=#8b8b8b
+E  fg=#1e1e1e bg=indexed(14)

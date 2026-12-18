@@ -1,18 +1,19 @@
 ── chars ──
-┌╌ list ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ item · session-log ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ item · fix-login ╌┐   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ item · catalog ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘     ╎
-╎┌╌ item · release-log ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ item · deploy-notes ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ list ╌┐
-└╌╌╌╌╌╌╌╌┘
+  session-log  logs/session.log   2.1k █
+▌ ⎇ fix-login  origin/fix-login     ↑2 █
+  catalog  no remote                   █
+  ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
+
+  No results for “zzz”
 ── style ──
+..........AAA..BBBBBBBBBBBBBBBB...BBBB.A
+BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+..BBBBBBB..BBBBBBBBB...................A
+..A.........AAA..BBBBBBBBBBB...........B
+
+..BBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold dim

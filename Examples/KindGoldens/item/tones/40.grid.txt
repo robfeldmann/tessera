@@ -1,32 +1,38 @@
 ── chars ──
-┌╌ list ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ item · neutral ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
-╎┌╌ item · accent ╌┐        ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘        ╎
-╎┌╌ item · info ╌┐          ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
-╎┌╌ item · success ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
-╎┌╌ item · warning ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
-╎┌╌ item · error ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘         ╎
-╎┌╌ item · pending ╌┐       ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘       ╎
-╎┌╌ item · muted ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘         ╎
-╎┌╌ item · user ╌┐          ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘          ╎
-╎┌╌ item · deploy staging ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ item · Deploy ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ item · Stop ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ item · Roll back ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+  neutral
+  accent
+  info
+  success
+  warning
+  error
+  pending
+  muted
+  user
+  deploy staging  3 hosts            ↓5
+
+  ▶ Deploy  production           ⌘   ⏎
+
+  ⌫ Stop                         ⌘   .
+
+  Roll back         v2.2.0   ⌘   ⇧   r
 ── style ──
+
+..AAAAAA
+
+
+
+
+
+..BBBBB
+
+.........AAAAAAA..BBBBBBB............BB
+
+..A.........BBBBBBBBBB
+
+..B.BBBB........................BBBBBBB
+
+....................BBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim

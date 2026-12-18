@@ -1,0 +1,18 @@
+── chars ──
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                          ▐Show 50 more commits ˅▌ · 262 left
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                 All 312 commits shown
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........................................BCCCCCCCCCCCCCCCCCCCCCCBDDDDDDDDDDD
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................................................DDDDDDDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b

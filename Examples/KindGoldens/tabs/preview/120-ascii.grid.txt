@@ -1,0 +1,15 @@
+── chars ──
+ Files  Commits 12  Checks
+=======-----------------------------------------------------------------------------------------------------------------
+
+ All [Failed] Running
+── style ──
+.AAAAA..BBBBBBBBBB..BBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBACCCCCCABBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

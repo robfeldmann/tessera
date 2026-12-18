@@ -1,0 +1,10 @@
+── chars ──
+--------------------------------------------------------------------------------
+                           [Loading... -] | 212 left
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.......................................B.AAAAAAAAAAA
+── legend ──
+.  default
+A  dim
+B  bold

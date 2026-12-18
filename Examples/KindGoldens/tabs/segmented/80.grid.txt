@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ tabs ╌┐
-└╌╌╌╌╌╌╌╌┘
+ All ▐Failed▌ Running
 ── style ──
+AAAAA.BBBBBB.AAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold reverse

@@ -8,12 +8,18 @@ extension ListsPage {
   /// The states of the Lists page's kinds.
   public static var states: [KindState] {
     [
-      KindState("list", "default") { fileList(selection: "f2", empty: true) },
-      KindState("list", "default-step-1") { fileList(selection: "f5", empty: false) },
-      KindState("list", "virtual") { buildLog(selection: "l3") },
-      KindState("list", "virtual-step-1") { buildLog(selection: "l7") },
+      KindState("list", "default", contentCharacters: "↑“”") {
+        fileList(selection: "f2", empty: true)
+      },
+      KindState("list", "default-step-1", contentCharacters: "↑") {
+        fileList(selection: "f5", empty: false)
+      },
+      KindState("list", "virtual", contentCharacters: "·") { buildLog(selection: "l3") },
+      KindState("list", "virtual-step-1", contentCharacters: "·") {
+        buildLog(selection: "l7")
+      },
 
-      KindState("item", "tones") { itemTones() },
+      KindState("item", "tones", contentCharacters: "↓") { itemTones() },
 
       KindState("menu", "more") { moreMenu(open: false) },
       KindState("menu", "more-step-1") { moreMenu(open: true) },

@@ -1,0 +1,16 @@
+  [F] neutral
+  [F] accent
+  [F] info
+  [F] success
+  [F] warning
+  [F] error
+  [F] pending
+  [F] muted
+  [F] user
+  deploy staging  3 hosts                                                                                            ↓5
+
+  > Deploy  production                                                                                     cmd   enter
+
+  Stop                                                                                                         cmd   .
+
+  Roll back                                                                                   v2.2.0   cmd   shift   r
