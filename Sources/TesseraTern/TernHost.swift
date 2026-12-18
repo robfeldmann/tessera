@@ -79,6 +79,7 @@ package final class TernHost<App: Application> {
     graph = ViewGraph(
       root: { app.body },
       size: TerminalSize(columns: Self.defaultColumns, rows: 1))
+    graph.routesKeys = false
     session = ProgramSession(ProgramSession.Configuration(hello: hello))
   }
 

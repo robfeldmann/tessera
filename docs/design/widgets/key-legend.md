@@ -235,14 +235,15 @@ The legend shows each key once, whatever declares it: a key declared by more tha
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.
 
-| Proposal                 | Result | Rule                                                                                                                                    |
-| ------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                   |
-| 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                           |
-| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)). |
-| 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                   |
-| 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend draws nothing (owner decision, 2026-10-10).                                                          |
-| 80x1 (over-maximum)      | 54x1   | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10).                              |
+| Proposal                 | Result | Rule                                                                                                                                                                                                                                             |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                                                                                                                            |
+| 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                                                                                                                                    |
+| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)).                                                                                                          |
+| 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                                                                                                                            |
+| 40 x nil, no entries     | 0x1    | From 20 cells the legend always takes its one row, drawn blank when no declared key remains or not even the `required` entries fit. Its height never depends on the declared keys, so the legend appearing or changing never moves another view. |
+| 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend takes no row and draws nothing, whatever keys are declared (owner decision, 2026-10-10).                                                                                                                      |
+| 80x1 (over-maximum)      | 54x1   | The legend keeps its ideal width and is leading-aligned; it does not stretch (owner decision, 2026-10-10).                                                                                                                                       |
 
 ## Environment
 

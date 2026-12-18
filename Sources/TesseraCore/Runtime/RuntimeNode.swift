@@ -23,6 +23,9 @@ package final class RuntimeNode {
   /// Whether focus moved to or from this node or a node below it since the last update, so
   /// the next update reconciles the node even when its view and environment are unchanged.
   package var needsFocusUpdate = false
+  /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
+  /// keys when its content was last built.
+  package var keyReading: (any Equatable)?
   package var terminalRequirements = TerminalRequirements()
   /// Whether a press at a cell of the node's clip hits the node: it is visible and draws
   /// cells, takes focus, or asks for pointer input. A layout container or a blank leaf

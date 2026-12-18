@@ -6,6 +6,8 @@ import TesseraCore
 import TesseraTern
 import Testing
 
+import struct TesseraWidgets.KeyLegend
+
 /// An application whose one view is the fixture list.
 final class ChoicesApp: Application {
   let selection = Selection()
@@ -68,6 +70,44 @@ final class KnobApp: Application {
     focusRead.append(focused)
     return "knob"
   }
+}
+
+/// A view that takes no focus and declares `s`, above a key legend.
+struct SpinStrip: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "strip", label: "strip")
+  }
+
+  var isFocusable: Bool {
+    false
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("s")), label: "spin", event: .init(name: "spin"))
+    ]
+  }
+
+  var body: some View {
+    Text("strip")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// An application whose legend would list the strip's key where the graph routes keys.
+final class LegendStripApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      SpinStrip()
+      KeyLegend()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
 }
 
 /// An application whose one view has no wire form.
@@ -211,6 +251,18 @@ struct TernHostTests {
     #expect(!app.focusRead.isEmpty)
     #expect(!app.focusRead.contains(true))
     #expect(try reconciler.reconcile(host.frame.regions).isEmpty)
+  }
+
+  @Test
+  func `the legend lists no key on a surface where the terminal owns focus`() throws {
+    let host = TernHost(
+      app: LegendStripApp(), hello: HelloQuery(versions: [1], app: "test"))
+    _ = try host.start()
+
+    let opened = try host.read(Wire.reply(columns: 40))
+
+    // The legend is the one node that draws text lines, and it has none.
+    expectNoDifference(Wire.lines(in: opened), [[]])
   }
 
   @Test

@@ -128,7 +128,7 @@ package struct DeclaredKey: Equatable, Sendable {
   /// The key `declaration` of the view `node`, offered at `stage`.
   package init(
     node: NodeIdentity, declaration: KeyDeclaration, stage: DispatchStage,
-    takesFocus: Bool = false
+    takesFocus: Bool
   ) {
     self.node = node
     self.declaration = declaration
@@ -153,29 +153,43 @@ extension EnvironmentValues {
   }
 }
 
-/// A view whose content is built from the keys the visible views declare.
-package protocol _DeclaredKeysReading: View {}
+/// A view whose content is built from what it reads of the keys the visible views declare.
+package protocol _DeclaredKeysReading: View {
+  /// What the view reads of `keys`: the graph builds its content again when this changes.
+  func _reading(of keys: [DeclaredKey]) -> any Equatable
+}
 
-/// Builds its content from the keys the visible views declare, and builds it again when
-/// they change.
+/// Builds its content from what it reads of the keys the visible views declare, and builds
+/// it again when that changes.
 ///
 /// Which keys are declared depends on what the layout places and on where focus is, which a
 /// body cannot know while it is evaluated. The graph therefore settles the reader after
-/// layout and after an update: when the declared keys differ from the ones the reader last
-/// read, it evaluates the reader's content again and lays out again, a bounded number of
-/// times, so a frame never shows keys the screen no longer declares. The content takes no
-/// part in the keys: a reader's own views are visible views like any other, and may
-/// declare keys themselves.
-package struct DeclaredKeysReader<Content: View>: View, _DeclaredKeysReading,
-  _StructuralView
+/// layout and after an update: when `reading` gives a value that differs from the one the
+/// content was built from, it evaluates the reader's content again, and nothing else, and
+/// lays out again, at most three passes in all. A reader that reads only part of a key, or
+/// only the entries a key makes, is built again for no other change: the declared event of
+/// a key, say, changes whenever a list moves, and a legend that does not show it costs
+/// nothing. The content takes no part in the keys: a reader's own views are visible views
+/// like any other, and may declare keys themselves.
+package struct DeclaredKeysReader<Reading: Equatable, Content: View>: View,
+  _DeclaredKeysReading, _StructuralView
 {
   package typealias Body = Never
 
-  private let content: ([DeclaredKey]) -> Content
+  private let reading: ([DeclaredKey]) -> Reading
+  private let content: (Reading) -> Content
 
-  /// A reader whose content is `content` applied to the declared keys.
-  package init(@ViewBuilder _ content: @escaping ([DeclaredKey]) -> Content) {
+  /// A reader whose content is `content` applied to `reading` of the declared keys.
+  package init(
+    reading: @escaping ([DeclaredKey]) -> Reading,
+    @ViewBuilder content: @escaping (Reading) -> Content
+  ) {
+    self.reading = reading
     self.content = content
+  }
+
+  package func _reading(of keys: [DeclaredKey]) -> any Equatable {
+    reading(keys)
   }
 
   package func _visitChildren(
@@ -188,7 +202,7 @@ package struct DeclaredKeysReader<Content: View>: View, _DeclaredKeysReading,
     visit(
       _ViewChild(
         slot: .index(0),
-        view: content(environment.declaredKeys),
+        view: content(reading(environment.declaredKeys)),
         environment: inner,
         environmentOverrides: environmentOverrides
       )
