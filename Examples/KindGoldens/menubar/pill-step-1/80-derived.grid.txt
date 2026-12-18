@@ -1,0 +1,31 @@
+── chars ──
+╭─────────────────────────────────────╮
+│ ϟ Deploys ▐Services▌ Logs  Settings │
+╰─────────────────────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.B.........CDDDDDDDDC................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAAAAAAAAAA
+............A..B..................A
+............AEFEFFFFFFFFFFFFFFFFFFA
+............A..B..................A
+............AAAAAAAAAAAAAAAAAAAAAAA
+............A...................G.A
+............AAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)
+C  fg=#194242
+D  fg=indexed(14) bg=#194242 bold
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=#8b8b8b

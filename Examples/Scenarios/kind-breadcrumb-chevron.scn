@@ -1,0 +1,13 @@
+# The breadcrumb kind's `chevron` state: a chevron trail with icons, an active crumb and a
+# link, and the mono path, cell for cell with the wireframe of
+# docs/design/kinds/breadcrumb.md at 80 columns and 40 columns.
+app kinds/breadcrumb/chevron
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/breadcrumb.md chevron-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/breadcrumb.md chevron-40
+check

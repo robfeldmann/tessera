@@ -1,6 +1,28 @@
 ── chars ──
-┌╌ menubar ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+╭─────────────────────────────────────╮
+│ ϟ Deploys ▐Services▌ Logs  Settings │
+╰─────────────────────────────────────╯
+            ╭─────────────────────╮
+            │  ≡ Every service    │
+            │▌ ⚠ Degraded         │
+            │  ↺ Paused           │
+            ├─────────────────────┤
+            │  New host…        n │
+            ╰─────────────────────╯
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.B..........CCCCCCCC.................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAAAAAAAAAA
+............A..B..................A
+............ABDCDDDDDDDDDDDDDDDDDDA
+............A..B..................A
+............AAAAAAAAAAAAAAAAAAAAAAA
+............A...................A.A
+............AAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold
+C  bold reverse
+D  reverse

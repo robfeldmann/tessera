@@ -1,0 +1,8 @@
+# The nav kind's `links` state in ASCII: underlined links with a group open on its sub-
+# items, cell for cell with the wireframe of docs/design/kinds/nav.md at 40 columns.
+app kinds/nav/links
+size 40x8
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/nav.md links-ascii-40
+check

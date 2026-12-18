@@ -1,6 +1,12 @@
 ── chars ──
-┌╌ menubar ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+╭─────────────────────────────────────╮
+│ ϟ Deploys  Services  Logs  Settings │
+╰─────────────────────────────────────╯
 ── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.B...................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

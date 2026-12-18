@@ -140,7 +140,7 @@ U  bold underline -- a current crumb that is a link
 
 A path folded to two crumbs, then a chevron trail folded to three with its menu open and `infra` active.
 
-```wireframe 80x7 id=fold-80 waits=menu
+```wireframe 80x7 id=fold-80
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
@@ -185,7 +185,7 @@ S  bg=selection.fill -- the current row: the fill runs to the ring
 b  fg=accent bg=selection.fill -- the selection bar on the current row
 ```
 
-```wireframe 40x7 id=fold-40 waits=menu
+```wireframe 40x7 id=fold-40
 acme / … / prod-eu
 
 acme › ▐…▌ › clusters › prod-eu
@@ -234,7 +234,7 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 
 The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; icons take their ASCII forms, so `folder` shows as `[D]`; the trail is wider by the two cells of the chip and the cells of the icons.
 
-```wireframe 40x7 id=fold-ascii-40 waits=menu
+```wireframe 40x7 id=fold-ascii-40
 acme / ... / prod-eu
 
 [D] acme > [...] > clusters > prod-eu

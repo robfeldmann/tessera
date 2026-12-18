@@ -1,0 +1,8 @@
+── chars ──
+obs~rm > [...] > observabili~ine-eu-west
+── style ──
+AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

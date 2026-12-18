@@ -1,0 +1,19 @@
+── chars ──
+acme › infra › k8s › clusters › prod-eu
+
+work / src / main.ts
+
+acme › ▐…▌ › clusters › prod-eu
+── style ──
+AAAAAAAAAAAAAAAAAAAAABBBBBBBBAAACCCCCCC
+
+AAAAAAAAAAAAACCCCCCC
+
+AAAAAAADEDAAAAAAAAAAAAAACCCCCCC
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#8b8b8b bg=#343434 underline
+C  bold
+D  fg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d

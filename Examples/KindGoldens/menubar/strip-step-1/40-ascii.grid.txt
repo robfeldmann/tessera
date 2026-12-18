@@ -1,0 +1,25 @@
+── chars ──
+[File] Edit  View  Go  Help
+----------------------------------------
++----------------------+
+|  New terminal  cmd-n |
+|> Open…         cmd-o |
++----------------------+
+|  Close         cmd-w |
++----------------------+
+── style ──
+.AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBB
+B................BBBBB.B
+BCDDDDDDDDDDDDDDDEEEEEDB
+BBBBBBBBBBBBBBBBBBBBBBBB
+B................BBBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold reverse
+B  dim
+C  bold
+D  reverse
+E  dim reverse

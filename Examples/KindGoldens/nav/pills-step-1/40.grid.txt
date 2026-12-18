@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ nav ╌┐
-└╌╌╌╌╌╌╌┘
+ ◉ Overview  Deploys ˅ ▐Usage new▌
 ── style ──
+.A......................BBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  bold reverse

@@ -1,0 +1,27 @@
+── chars ──
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▐File▌ Help
+── style ──
+AAAAAAAAAAAAAAAAAAAAA
+A................BB.A
+ACDDDDDDDDDDDDDDDEEDA
+AAAAAAAAAAAAAAAAAAAAA
+A................BB.A
+AAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FGGGGF
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  fg=indexed(14) bg=#194242
+D  bg=#194242
+E  fg=#8b8b8b bg=#194242
+F  fg=#2d2d2d
+G  bg=#2d2d2d bold

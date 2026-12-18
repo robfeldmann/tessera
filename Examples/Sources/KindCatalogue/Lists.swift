@@ -28,12 +28,14 @@ extension ListsPage {
       KindState("menu", "preview") { menuPreview() },
 
       KindState("menubar", "strip") { stripMenubar(open: "view", active: "zoom-out") },
-      KindState("menubar", "strip-step-1") { stripMenubar(open: "file", active: "open") },
+      KindState("menubar", "strip-step-1", contentCharacters: "…") {
+        stripMenubar(open: "file", active: "open")
+      },
       KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
-      KindState("menubar", "pill-step-1") {
+      KindState("menubar", "pill-step-1", contentCharacters: "…") {
         pillMenubar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock") { dockMenubar() },
+      KindState("menubar", "dock", contentCharacters: "…") { dockMenubar() },
       KindState("menubar", "preview") { menubarPreview() },
 
       KindState("tabs", "default") { underlineTabs(selection: "files") },
@@ -525,10 +527,12 @@ extension ListsPage {
   /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
   @ViewBuilder
   private static func menubarPreview() -> some View {
-    Menubar(previewMenus)
-    Menubar(previewMenus)
-      .variant(.pill)
-      .icon(.bolt)
+    VStack(alignment: .leading, spacing: 1) {
+      Menubar(previewMenus)
+      Menubar(previewMenus)
+        .variant(.pill)
+        .icon(.bolt)
+    }
   }
 }
 
@@ -681,9 +685,11 @@ extension ListsPage {
   /// The preview `nav`: pills and links.
   @ViewBuilder
   private static func navPreview() -> some View {
-    Nav(previewNavItems, active: "usage")
-    Nav(previewLinkItems, active: "production")
-      .variant(.links)
+    VStack(alignment: .leading, spacing: 1) {
+      Nav(previewNavItems, active: "usage")
+      Nav(previewLinkItems, active: "production")
+        .variant(.links)
+    }
   }
 }
 
@@ -706,22 +712,24 @@ extension ListsPage {
   /// mono path.
   @ViewBuilder
   private static func chevronBreadcrumbs() -> some View {
-    Breadcrumb([
-      BreadcrumbItem("acme", id: "acme", icon: .folder),
-      BreadcrumbItem("infra", id: "infra", icon: .folder),
-      BreadcrumbItem("k8s", id: "k8s", icon: .folder),
-      BreadcrumbItem("clusters", id: "clusters"),
-      BreadcrumbItem(
-        "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
-    ])
-    .variant(.chevron)
-    .active("clusters")
-    Breadcrumb([
-      BreadcrumbItem("work", id: "work"),
-      BreadcrumbItem("src", id: "src"),
-      BreadcrumbItem("main.ts", id: 2),
-    ])
-    .variant(.path)
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb([
+        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("infra", id: "infra", icon: .folder),
+        BreadcrumbItem("k8s", id: "k8s", icon: .folder),
+        BreadcrumbItem("clusters", id: "clusters"),
+        BreadcrumbItem(
+          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+      ])
+      .variant(.chevron)
+      .active("clusters")
+      Breadcrumb([
+        BreadcrumbItem("work", id: "work"),
+        BreadcrumbItem("src", id: "src"),
+        BreadcrumbItem("main.ts", id: 2),
+      ])
+      .variant(.path)
+    }
   }
 
   /// The section `breadcrumb fold`: a path folded to two crumbs, and a chevron trail folded
@@ -736,15 +744,17 @@ extension ListsPage {
   /// path opens nothing.
   @ViewBuilder
   private static func foldedBreadcrumbs() -> some View {
-    Breadcrumb(clusterCrumbs(icons: false))
-      .variant(.path)
-      .max(2)
-      .active("k8s")
-    Breadcrumb(clusterCrumbs(icons: true))
-      .variant(.chevron)
-      .max(3)
-      .open()
-      .active("infra")
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusterCrumbs(icons: false))
+        .variant(.path)
+        .max(2)
+        .active("k8s")
+      Breadcrumb(clusterCrumbs(icons: true))
+        .variant(.chevron)
+        .max(3)
+        .open()
+        .active("infra")
+    }
   }
 
   /// The section `breadcrumb long`: crumbs longer than the width.
@@ -761,16 +771,18 @@ extension ListsPage {
   /// `max`.
   @ViewBuilder
   private static func breadcrumbPreview() -> some View {
-    Breadcrumb(clusterCrumbs(icons: true))
-      .active("clusters")
-    Breadcrumb([
-      BreadcrumbItem("work", id: "work"),
-      BreadcrumbItem("src", id: "src"),
-      BreadcrumbItem("main.ts", id: "main"),
-    ])
-    .variant(.path)
-    Breadcrumb(clusterCrumbs(icons: true))
-      .max(3)
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusterCrumbs(icons: true))
+        .active("clusters")
+      Breadcrumb([
+        BreadcrumbItem("work", id: "work"),
+        BreadcrumbItem("src", id: "src"),
+        BreadcrumbItem("main.ts", id: "main"),
+      ])
+      .variant(.path)
+      Breadcrumb(clusterCrumbs(icons: true))
+        .max(3)
+    }
   }
 }
 

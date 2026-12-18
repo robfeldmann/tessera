@@ -1,2 +1,1 @@
-┌╌ breadcrumb ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+observability-platform › ingest › observability-ingest-pipeline-eu-west

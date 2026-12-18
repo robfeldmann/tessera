@@ -1,0 +1,7 @@
+ o Overview [Deploys ^] Usage new  Issues 3
+            +------------------------------------------+
+            |> ^ Production        Live in each region |
+            |  History             Full history, undos |
+            |  o Previews                           12 |
+            |  ! Hooks       Smoke tests before a push |
+            +------------------------------------------+

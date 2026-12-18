@@ -1,0 +1,10 @@
+── chars ──
+ ◉ Overview  Deploys ˅ ▐Usage new▌
+── style ──
+ABAAAAAAAAAAAAAAAAAAAAACDDDDDDDDDC
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=indexed(14) bg=#2d2d2d
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14) bold

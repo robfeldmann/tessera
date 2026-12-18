@@ -40,7 +40,7 @@ The catalogue's states at 80 and 40 columns.
 
 Pills with the Deploys group open on its four sub-items, `Production` active. At 40 columns `Issues` drops and the details are cut.
 
-```wireframe 80x7 id=pills-80 waits=menu
+```wireframe 80x7 id=pills-80
  ◉ Overview ▐Deploys ˄▌ Usage new  Issues 3
             ╭──────────────────────────────────────────╮
             │▌ ⇑ Production        Live in each region │
@@ -90,7 +90,7 @@ T  fg=secondary bg=selection.fill -- keys and details on the current row
 J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
-```wireframe 40x7 id=pills-40 waits=menu
+```wireframe 40x7 id=pills-40
  ◉ Overview ▐Deploys ˄▌ Usage new
 ╭──────────────────────────────────────╮
 │▌ ⇑ Production    Live in each region │
@@ -145,7 +145,7 @@ J  fg=accent bg=selection.fill -- an icon or check on the current row
 
 Caps become `[` `]`, the chevron `^`, rings `+-|`, and the current row's bar `>`.
 
-```wireframe 40x7 id=pills-ascii-40 waits=menu
+```wireframe 40x7 id=pills-ascii-40
  o Overview [Deploys ^] Usage new
 +--------------------------------------+
 |> ^ Production    Live in each region |
@@ -251,7 +251,7 @@ I  fg=accent bg=surface -- an icon on the well
 
 Links over a hairline, the Deploys group open. At 40 columns `Issues` and `Settings` drop.
 
-```wireframe 80x8 id=links-80 waits=menu
+```wireframe 80x8 id=links-80
  ◉ Overview  Deploys ˄  Usage  ⚠ Issues 3  ▶ Settings
 ────────────━━━━━━━━━━━─────────────────────────────────────────────────────────
             ╭──────────────────────────────────────────╮
@@ -302,7 +302,7 @@ T  fg=secondary bg=selection.fill -- keys and details on the current row
 J  fg=accent bg=selection.fill -- an icon or check on the current row
 ```
 
-```wireframe 40x8 id=links-40 waits=menu
+```wireframe 40x8 id=links-40
  ◉ Overview  Deploys ˄  Usage
 ────────────━━━━━━━━━━━─────────────────
 ╭──────────────────────────────────────╮
@@ -358,7 +358,7 @@ J  fg=accent bg=selection.fill -- an icon or check on the current row
 
 The underline is `=` on a `-` hairline.
 
-```wireframe 40x8 id=links-ascii-40 waits=menu
+```wireframe 40x8 id=links-ascii-40
  o Overview  Deploys ^  Usage
 ------------===========-----------------
 +--------------------------------------+

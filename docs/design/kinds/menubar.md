@@ -42,7 +42,7 @@ The catalogue's states at 80 and 40 columns. Every strip fits at 40 columns, so 
 
 A strip with the View menu open and the cursor on `Zoom out`; Sidebar and Footer are checked. The keys `⌘+`, `⌘-` and `⌘0` are the catalogue's own sample data; a terminal delivers `⌘` only under the kitty keyboard protocol.
 
-```wireframe 80x10 id=strip-80 waits=menu
+```wireframe 80x10 id=strip-80
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────────────────────────────────────────────
             ╭───────────────────╮
@@ -98,7 +98,7 @@ O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
 ```
 
-```wireframe 40x10 id=strip-40 waits=menu
+```wireframe 40x10 id=strip-40
  File  Edit ▐View▌ Go  Help
 ────────────────────────────────────────
             ╭───────────────────╮
@@ -158,7 +158,7 @@ C  fg=surface -- its caps
 
 Rings, caps, the bar and the checks take their ASCII forms; a chord spells as Kbd's ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
 
-```wireframe 40x10 id=strip-ascii-40 waits=menu
+```wireframe 40x10 id=strip-ascii-40
  File  Edit [View] Go  Help
 ----------------------------------------
             +----------------------+
@@ -217,7 +217,7 @@ C  fg=surface -- its caps
 
 After Left: the kind sends `toggle` for File, the program opens it, and the cursor starts on `Open…`, the row the catalogue's `active` names.
 
-```wireframe 80x8 id=strip-step-1-80 waits=menu
+```wireframe 80x8 id=strip-step-1-80
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────────────────────────────────────────────
 ╭───────────────────╮
@@ -266,7 +266,7 @@ O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
 ```
 
-```wireframe 40x8 id=strip-step-1-40 waits=menu
+```wireframe 40x8 id=strip-step-1-40
 ▐File▌ Edit  View  Go  Help
 ────────────────────────────────────────
 ╭───────────────────╮
@@ -375,7 +375,7 @@ m  fg=accent -- the app's mark
 
 After a click on Services: its menu is open and the cursor is on `Degraded`.
 
-```wireframe 80x10 id=pill-step-1-80 waits=menu
+```wireframe 80x10 id=pill-step-1-80
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
@@ -432,7 +432,7 @@ q  fg=faint(accent) -- its caps
 m  fg=accent -- the app's mark
 ```
 
-```wireframe 40x10 id=pill-step-1-40 waits=menu
+```wireframe 40x10 id=pill-step-1-40
 ╭─────────────────────────────────────╮
 │ ϟ Deploys ▐Services▌ Logs  Settings │
 ╰─────────────────────────────────────╯
@@ -493,7 +493,7 @@ m  fg=accent -- the app's mark
 
 A dock at the bottom of the window with the File menu open: the menu opens upward over the content, its last row above the hairline. The catalogue's dock state sets `.variant(.strip)`; it is drawn here as the reference draws a dock.
 
-```wireframe 80x8 id=dock-80 waits=menu
+```wireframe 80x8 id=dock-80
 ╭───────────────────╮
 │  New terminal  ⌘n │
 │▌ Open…         ⌘o │
@@ -542,7 +542,7 @@ O  fg=primary bg=surface bold -- the open title of a strip
 C  fg=surface -- its caps
 ```
 
-```wireframe 40x8 id=dock-40 waits=menu
+```wireframe 40x8 id=dock-40
 ╭───────────────────╮
 │  New terminal  ⌘n │
 │▌ Open…         ⌘o │

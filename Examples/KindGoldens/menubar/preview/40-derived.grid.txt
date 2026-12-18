@@ -1,0 +1,18 @@
+── chars ──
+ File  View  Help
+────────────────────────────────────────
+
+╭────────────────────╮
+│ ϟ File  View  Help │
+╰────────────────────╯
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAA
+A.B..................A
+AAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  fg=indexed(14)

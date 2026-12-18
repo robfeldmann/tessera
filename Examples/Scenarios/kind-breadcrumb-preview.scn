@@ -1,0 +1,13 @@
+# The breadcrumb kind's `preview` state: the chevron trail, the mono path, and a trail
+# folded by `max`, cell for cell with the wireframe of docs/design/kinds/breadcrumb.md at
+# 80 columns and 40 columns.
+app kinds/breadcrumb/preview
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/breadcrumb.md preview-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/breadcrumb.md preview-40
+check
