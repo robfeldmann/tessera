@@ -40,7 +40,7 @@ The dashed border is the one thing here beyond stacks, text and borders: [Border
 
 Centred with an action, inline and framed, inline in the error tone, and a warning tone with no icon, which takes the default `⚠`; the states are [`md`](../tokens.md#spacing-scale) apart.
 
-```wireframe 80x17 id=default-80 waits=button
+```wireframe 80x17 id=default-80
                                        ⌸
 
                                 No releases yet
@@ -49,7 +49,7 @@ Centred with an action, inline and framed, inline in the error tone, and a warni
                                 ▐⇑ New release▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “acme”                                             Clear esc │
+│ Nothing matches “acme”                                            Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 ⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
@@ -68,7 +68,7 @@ Callouts (80x17, 0-based):
 4. r13-r16           Warning tone, no icon -- the default `⚠` draws above the title, which stays `primary`; with colour off the mark carries the state
 ```
 
-```wireframe 40x18 id=default-40 waits=button
+```wireframe 40x18 id=default-40
                    ⌸
 
             No releases yet
@@ -77,7 +77,7 @@ Callouts (80x17, 0-based):
             ▐⇑ New release▌
 
 ╭──────────────────────────────────────╮
-│ Nothing matches “acme”     Clear esc │
+│ Nothing matches “acme”    Clear  esc │
 ╰──────────────────────────────────────╯
 
 ⚠ Offline  Could not reach acme-api
@@ -99,7 +99,7 @@ Callouts (40x18, 0-based):
 
 A drop target before a file is held over it.
 
-```wireframe 80x8 id=drop-80 waits=button
+```wireframe 80x8 id=drop-80
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                                                              ╎
 ╎                                      ▯                                       ╎
@@ -117,7 +117,7 @@ Callouts (80x8, 0-based):
 3. r5                Text and action -- the sentence ends on `or`, so the primary `Create` (key `n`) follows it on the row
 ```
 
-```wireframe 40x9 id=drop-40 waits=button
+```wireframe 40x9 id=drop-40
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                      ╎
 ╎                  ▯                   ╎
@@ -138,7 +138,7 @@ Callouts (40x9, 0-based):
 
 The same target while a file is held over it.
 
-```wireframe 80x8 id=drop-step-1-80 waits=button
+```wireframe 80x8 id=drop-step-1-80
 ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
 ╏                                                                              ╏
 ╏                                      ▯                                       ╏
@@ -155,7 +155,7 @@ Callouts (80x8, 0-based):
 2. r5                The text the app gives for the held state, and the action
 ```
 
-```wireframe 40x8 id=drop-step-1-40 waits=button
+```wireframe 40x8 id=drop-step-1-40
 ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
 ╏                                      ╏
 ╏                  ▯                   ╏
@@ -175,7 +175,7 @@ Callouts (40x8, 0-based):
 
 An error pane that takes the height it is offered (`grow 1`), drawn here 12 rows tall, the centred column in its middle.
 
-```wireframe 80x12 id=blank-pane-80 waits=button
+```wireframe 80x12 id=blank-pane-80
 
 
 
@@ -197,7 +197,7 @@ Callouts (80x12, 0-based):
 3. r8                The primary `Try again`, then the quiet `Open logs`, [`sm`](../tokens.md#spacing-scale) apart
 ```
 
-```wireframe 40x12 id=blank-pane-40 waits=button
+```wireframe 40x12 id=blank-pane-40
 
 
 
@@ -221,7 +221,7 @@ Callouts (40x12, 0-based):
 
 The three looks of an empty state and the error pane, stacked with no gap: centre, inline framed, drop, and centre in the error tone.
 
-```wireframe 80x23 id=preview-80 waits=button
+```wireframe 80x23 id=preview-80
                                        ⌸
 
                                No deployments yet
@@ -255,7 +255,7 @@ Callouts (80x23, 0-based):
 4. r17-r22           Error -- the default `✘` draws above the title, in error; the title stays `primary`
 ```
 
-```wireframe 40x23 id=preview-40 waits=button
+```wireframe 40x23 id=preview-40
                    ⌸
 
            No deployments yet
@@ -322,7 +322,7 @@ The empty state is shown because it uses every region. The 40-column frame is th
 
 ### Empty
 
-```wireframe 40x12 waits=button
+```wireframe 40x12
 ┌──────────────────────────────────────┐
 │                                      │
 │                                      │
@@ -459,7 +459,7 @@ R  fg=border
 
 An unavailable state with two actions and a `warn` icon in the error tone.
 
-```wireframe 40x12 waits=button
+```wireframe 40x12
 ┌──────────────────────────────────────┐
 │                                      │
 │                  ⚠                   │
@@ -524,7 +524,7 @@ R  fg=border
 
 The mobile state is the empty content at 40 columns and natural height: six rows, with no blank rows above or below, since components are wireframed at their natural height. The viewport outline is not drawn.
 
-```wireframe 40x6 waits=button
+```wireframe 40x6
                    ✉
 
               No messages
@@ -546,7 +546,7 @@ Callouts (40x6, 0-based):
 
 At 24 columns and a nil height the description wraps to the column width less one-cell margins (22 cells) and the stack grows by a row; nothing is truncated.
 
-```wireframe 24x7 waits=button
+```wireframe 24x7
            ✉
 
       No messages
@@ -570,7 +570,7 @@ The floor is 13x3. The first action is the widest atomic run, a 13-cell Button (
 
 Styling follows the grid below.
 
-```wireframe 13x3 waits=button
+```wireframe 13x3
  No messages
 
 ▐New Message▌

@@ -33,7 +33,7 @@ Tern colours only a line's or a note's icon; this kind colours the whole hairlin
 
 Bare, labelled, styled, with an icon and a time, toned, with an end button, and the note and pin variants, `sm` apart ([spacing scale](../tokens.md#spacing-scale)) under a line of text.
 
-```wireframe 80x23 id=default-80 waits=button
+```wireframe 80x23 id=default-80
 today
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ Callouts (80x23, 0-based):
 10. r22               Pin with an end and the success tone -- the quiet `Restore` with its icon after the pill
 ```
 
-```wireframe 40x23 id=default-40 waits=button
+```wireframe 40x23 id=default-40
 today
 
 ────────────────────────────────────────

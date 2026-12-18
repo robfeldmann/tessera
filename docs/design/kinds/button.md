@@ -337,7 +337,7 @@ Callouts (40x5, 0-based):
 
 If buttons took focus, the page would draw this: `⇥` moves focus through fields, lists and buttons in order; the focused button is `solid(focus)`, a chip in the default foreground with a bold, underlined label, and `⏎` or `space` presses it; buttons draw no key, because `⏎` presses whichever is focused, and the legend shows `⏎ press`. A primary button would lose its fill to the focused one, so primary and focused would differ only in colour, and the screen's main action would need `⇥` presses to reach. Here `Logs` has focus:
 
-```wireframe 40x3 id=focus-alternative-40
+```text
 ▐Deploy▌  ▐↻ Refresh▌  ▐Logs▌
 
 ⏎ press · ⇥ next · esc back
