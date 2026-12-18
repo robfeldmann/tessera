@@ -606,7 +606,7 @@ After a click on the chip: the program sets `loading` and asks for page 2.
 
 ```text
 Callouts (80x2, 0-based):
-1. r0-r1  Loading -- after a click: the chip says `Loading…`, the spinner in `accent` in place of `˅`
+1. r0-r1  Loading -- after a click: the chip says `Loading…`, the spinner in `accent` on the chip's `surface` in place of `˅`
 ```
 
 ```text
@@ -615,11 +615,11 @@ Callouts (80x2, 0-based):
                             ▐Loading… ⠋▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............................mMMMMMMMMMsmddddddddddd
+............................mMMMMMMMMMSmddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
-s  fg=accent -- the spinner
+S  fg=accent bg=surface -- the spinner on the chip
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
@@ -632,7 +632,7 @@ m  fg=surface -- its caps
 
 ```text
 Callouts (40x2, 0-based):
-1. r0-r1  Loading -- after a click: the chip says `Loading…`, the spinner in `accent` in place of `˅`
+1. r0-r1  Loading -- after a click: the chip says `Loading…`, the spinner in `accent` on the chip's `surface` in place of `˅`
 ```
 
 ```text
@@ -641,11 +641,11 @@ Callouts (40x2, 0-based):
         ▐Loading… ⠋▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-........mMMMMMMMMMsmddddddddddd
+........mMMMMMMMMMSmddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
-s  fg=accent -- the spinner
+S  fg=accent bg=surface -- the spinner on the chip
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
@@ -805,7 +805,7 @@ A pager is no focus stop and declares no keys, so it has no key table rows. The 
 | ----- | ----------------- | --------------------- | ----------------------------------- | -------- |
 | click | `‹`               | not on the first page | sends `change` with the page before | yes      |
 | click | `›`               | not on the last page  | sends `change` with the page after  | yes      |
-| click | Arrow             | at a bound            | none                                | yes      |
+| click | Arrow             | at a bound            | none                                | no       |
 | click | More chip         | not loading           | sends `action` with `more`          | yes      |
 | click | Page              | not the current page  | sends `change` with that page       | yes      |
 | move  | Arrow, page, chip | can be clicked        | the `hover` fill under the pointer  | no       |

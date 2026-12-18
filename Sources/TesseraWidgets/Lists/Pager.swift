@@ -545,7 +545,7 @@ private struct PagerLeaf: Equatable, LeafView {
       }
       put(capText(caps.leading, style: capStyle).content, capStyle ?? chip)
       put("\(words) ", chip)
-      put(glyph, figures.isLoading ? roles[.accent] : chip)
+      put(glyph, figures.isLoading ? roles[.accent].merging(roles[.surface]) : chip)
       put(capText(caps.trailing, style: capStyle).content, capStyle ?? chip)
       put(rest, roles[.secondary])
     }
