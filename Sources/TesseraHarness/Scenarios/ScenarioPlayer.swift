@@ -36,10 +36,6 @@ enum ScenarioPlayer {
     var rows: [String]
     var tree: [String]
     var projection: Projection
-
-    /// The Tab walk of the application's focus order, for `tab-cycle-terminates`; `nil` when
-    /// the order is empty and there is nothing to walk.
-    var tabWalk: TabWalk?
     var svg: String
   }
 
@@ -111,7 +107,6 @@ enum ScenarioPlayer {
         rows: host.screenRows.dropTrailingEmptyRows(),
         tree: treeLines(projection),
         projection: projection,
-        tabWalk: projection.focus.order.isEmpty ? nil : host.tabWalk(),
         svg: ScreenSVG.text(of: host.screen, theme: .dark))
     }
     guard let picture = box.picture else {

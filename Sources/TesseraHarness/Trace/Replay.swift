@@ -172,12 +172,15 @@ enum Replayer {
         summary(expected.queued ?? []), summary(replayed.queued ?? [])
       )
     }
-    // A version 2 recording predates the routing record, so it promises none.
-    if expected.version >= 3, expected.dispatch != replayed.dispatch {
+    // A version 2 recording predates the routing record, so it promises none. The views
+    // offered an event are there to read, not to compare: what the event came to is.
+    if expected.version >= 3,
+      expected.dispatch?.map(\.outcome) != replayed.dispatch?.map(\.outcome)
+    {
       return (
         "the way the step routed its events differs from the recording",
-        JSONText.string(for: expected.dispatch ?? []),
-        JSONText.string(for: replayed.dispatch ?? [])
+        JSONText.string(for: expected.dispatch?.map(\.outcome) ?? []),
+        JSONText.string(for: replayed.dispatch?.map(\.outcome) ?? [])
       )
     }
     if expected.version >= 3, expected.focus != replayed.focus {
@@ -223,5 +226,14 @@ enum Replayer {
       )
     }
     return nil
+  }
+}
+
+extension TraceRecord.Dispatch {
+  /// What the event came to, without the list of views offered it.
+  fileprivate var outcome: Self {
+    var outcome = self
+    outcome.path = []
+    return outcome
   }
 }

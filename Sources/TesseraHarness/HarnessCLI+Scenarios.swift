@@ -373,7 +373,7 @@ struct CheckCommand: HarnessCommand {
     }
     let name = target.name
     let rules = CheckRule.allCases
-    let violations = Checker.run(rules, on: picture.projection, tabWalk: picture.tabWalk)
+    let violations = Checker.run(rules, on: picture.projection)
     let errors = violations.filter { $0.severity == CheckRule.Severity.error.rawValue }
     let code: Int32 = errors.isEmpty ? 0 : 1
     let size = "\(picture.size.columns)x\(picture.size.rows)"

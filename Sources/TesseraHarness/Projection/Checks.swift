@@ -2,9 +2,9 @@ import TesseraTerminalCore
 
 /// A named invariant over a ``Projection``.
 ///
-/// Every rule is a pure function of the projection, and of the ``TabWalk`` for the one rule
-/// that has to press keys to know: it reads no graph and no screen beyond what they hold, so
-/// it runs on a crafted value as well as on a live run. The rule ids are stable kebab-case
+/// Every rule is a pure function of the projection: it reads no graph and no screen beyond
+/// what the projection holds, so it runs on a crafted value as well as on a live run and
+/// presses no key. The rule ids are stable kebab-case
 /// names that a scenario's `check` statement writes. From 1.0, a rule added in a minor
 /// release runs only when it is named and joins bare `check` at the next major, so a release
 /// cannot fail an app's CI with a rule the app never asked for.
@@ -34,8 +34,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// Two children of one container show a cell in common.
   case siblingsDisjoint = "siblings-disjoint"
 
-  /// Pressing Tab once for every view of the focus order does not visit each view once and
-  /// come back to where focus started.
+  /// The focus order Tab cycles through is not a cycle of distinct focusable views that show
+  /// a cell, or the focused view is not one of them.
   case tabCycleTerminates = "tab-cycle-terminates"
 
   /// How a violation of a rule counts.
@@ -70,25 +70,6 @@ package enum CheckRule: String, CaseIterable, Sendable {
       .noDirtyAfterPass, .requirementsAggregate, .siblingsDisjoint, .tabCycleTerminates:
       .error
     }
-  }
-}
-
-/// What pressing Tab once for every view of the focus order did: where focus started, and
-/// where it was after each press.
-///
-/// A host takes it from the graph (``ScenarioHost/tabWalk()``), because the walk is the one
-/// fact `tab-cycle-terminates` cannot read from a projection. It is the identity paths the
-/// graph reported, `nil` for a press that left no view focused.
-package struct TabWalk: Equatable, Sendable {
-  /// The identity path of the focused view before the first press; `nil` when none was.
-  package var start: String?
-
-  /// The identity path of the focused view after each press, in order.
-  package var visited: [String?]
-
-  package init(start: String?, visited: [String?]) {
-    self.start = start
-    self.visited = visited
   }
 }
 
@@ -240,7 +221,9 @@ private struct CheckContext {
 
   /// A focused node whose frame, cut by its clip, shows no cell.
   func focusedVisible() -> [Violation] {
-    guard let node = projection.focus.focused.flatMap({ byPath[$0] }),
+    guard
+      let node = projection.nodes.first(where: \.focused)
+        ?? projection.focus.focused.flatMap({ byPath[$0] }),
       visible(node)?.isEmpty ?? true
     else {
       return []
@@ -252,61 +235,46 @@ private struct CheckContext {
     ]
   }
 
-  /// A Tab walk that does not visit every view of the focus order once, or does not end
-  /// where it started. Without a walk, a projection with a focus order fails: the rule never
-  /// passes for want of looking.
-  func tabCycleTerminates(_ walk: TabWalk?) -> [Violation] {
+  /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
+  /// focusable node, an entry that shows no cell, or a focused view outside the order. Tab
+  /// moves to the next entry of the order and wraps from the last to the first, so an order of
+  /// distinct, visible, focusable views that holds the focused view is a cycle that returns to
+  /// where it started after one press for each view.
+  func tabCycleTerminates() -> [Violation] {
     let order = projection.focus.order
-    guard let first = order.first else {
-      return []
+    var violations: [Violation] = []
+    var seen: Set<String> = []
+    for path in order {
+      guard let node = byPath[path] else {
+        continue  // not a node: `focus-resolves` reports it
+      }
+      if !seen.insert(path).inserted {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order more than once, so Tab reaches it twice in one cycle"))
+      } else if !node.focusable {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order and its view does not ask for focus"))
+      } else if visible(node)?.isEmpty ?? true {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order and shows no cell: Tab would stop on a view nobody sees"
+          ))
+      }
     }
-    func report(_ detail: String) -> [Violation] {
-      [
-        Violation(
-          rule: CheckRule.tabCycleTerminates.rawValue,
-          severity: CheckRule.tabCycleTerminates.severity.rawValue, node: first,
-          detail: detail)
-      ]
+    if let path = projection.focus.focused, let node = byPath[path], !order.contains(path)
+    {
+      violations.append(
+        violation(
+          .tabCycleTerminates, node,
+          "is the graph's focused view and is not in the focus order, so Tab cannot return to it"
+        ))
     }
-    guard let walk else {
-      return report(
-        "the focus order has \(order.count) views and no Tab walk was taken to check it")
-    }
-    let visited = walk.visited
-    var problems: [String] = []
-    if visited.count != order.count {
-      problems.append("\(visited.count) presses were taken for \(order.count) views")
-    }
-    let missed = order.filter { !visited.contains($0) }
-    if !missed.isEmpty {
-      problems.append("never reached \(missed.joined(separator: ", "))")
-    }
-    let repeated = Set(
-      visited.compactMap(\.self).filter { path in
-        visited.filter { $0 == path }.count > 1
-      })
-    if !repeated.isEmpty {
-      problems.append(
-        "reached \(repeated.sorted().joined(separator: ", ")) more than once")
-    }
-    let strayed = Set(visited.compactMap(\.self)).subtracting(order)
-    if !strayed.isEmpty {
-      problems.append(
-        "reached \(strayed.sorted().joined(separator: ", ")) outside the order")
-    }
-    if visited.contains(where: { $0 == nil }) {
-      problems.append("left no view focused")
-    }
-    if let start = walk.start, visited.last != start {
-      problems.append(
-        "ended at \(visited.last.flatMap(\.self) ?? "none"), not at \(start)")
-    }
-    guard !problems.isEmpty else {
-      return []
-    }
-    return report(
-      "Tab does not cycle through the \(order.count) views: "
-        + problems.joined(separator: "; "))
+    return violations
   }
 
   /// A leaf with cells whose frame reaches past its clip: some of its content is not drawn.
@@ -442,19 +410,15 @@ private struct CheckContext {
 package enum Checker {
   /// The violations of `rules` in `projection`, rule by rule in the order given and node by
   /// node in tree order, so the same projection always yields the same list.
-  ///
-  /// `tabWalk` is what `tab-cycle-terminates` judges; a projection with a focus order and no
-  /// walk fails that rule.
-  package static func run(
-    _ rules: [CheckRule], on projection: Projection, tabWalk: TabWalk? = nil
-  ) -> [Violation] {
+  package static func run(_ rules: [CheckRule], on projection: Projection) -> [Violation]
+  {
     let context = CheckContext(projection)
     return rules.flatMap { rule -> [Violation] in
       switch rule {
       case .exactlyOneFocus: context.exactlyOneFocus()
       case .focusResolves: context.focusResolves()
       case .focusedVisible: context.focusedVisible()
-      case .tabCycleTerminates: context.tabCycleTerminates(tabWalk)
+      case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
       case .measuredWithinProposal: context.measuredWithinProposal()

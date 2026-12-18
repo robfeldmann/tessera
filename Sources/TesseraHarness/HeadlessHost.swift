@@ -74,15 +74,6 @@ package protocol ScenarioHost: AnyObject {
   /// is committed, with whether the view took it. A view outside the focus order does not
   /// take focus: nothing happens, and no step is recorded.
   func focus(_ identity: NodeIdentity) async throws -> Bool
-
-  /// Presses Tab once for every view of the focus order and reports where focus was after
-  /// each press, then puts focus back where it started.
-  ///
-  /// The presses are routed as a terminal's would be. Nothing is drawn and no step is
-  /// recorded, but the views that lost or gained focus along the way are re-evaluated in the
-  /// next step, and that step's cost counts it. The walk of an empty focus order takes no
-  /// press and touches nothing.
-  func tabWalk() -> TabWalk
 }
 
 extension ScenarioHost {
@@ -91,14 +82,9 @@ extension ScenarioHost {
     try await send(event, queued: [])
   }
 
-  /// The violations of `rules` in the host's projection, with the Tab walk taken only when
-  /// `tab-cycle-terminates` is asked for and there is a focus order to walk.
+  /// The violations of `rules` in the host's projection.
   func violations(of rules: [CheckRule]) -> [Violation] {
-    let projection = projection
-    let walk =
-      rules.contains(.tabCycleTerminates) && !projection.focus.order.isEmpty
-      ? tabWalk() : nil
-    return Checker.run(rules, on: projection, tabWalk: walk)
+    Checker.run(rules, on: projection)
   }
 }
 
@@ -270,20 +256,5 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   func focus(_ identity: NodeIdentity) async throws -> Bool {
     try await driver.focus(identity)
-  }
-
-  func tabWalk() -> TabWalk {
-    let graph = driver.graph
-    let order = graph.focusOrder
-    let start = graph.focusedIdentity
-    var visited: [String?] = []
-    for _ in order {
-      _ = graph.dispatch(.key(Key(code: .tab)))
-      visited.append(graph.focusedIdentity?.description)
-    }
-    if !order.isEmpty {
-      graph.focus(start)
-    }
-    return TabWalk(start: start?.description, visited: visited)
   }
 }

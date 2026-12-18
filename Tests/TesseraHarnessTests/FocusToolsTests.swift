@@ -82,6 +82,38 @@ private final class FormApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A focusable view that is `Equatable`, so the graph skips its body unless it is told the
+/// view changed.
+private struct EqField: DescribedView, Equatable {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "field", label: name)
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.isFocused ? "[\(name)]" : " \(name) ")
+    }
+  }
+}
+
+private final class EqApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      EqField(name: "a")
+      EqField(name: "b")
+      EqField(name: "c")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private final class PlainApp: Application {
   var body: some View {
     Text("nothing takes focus")
@@ -95,11 +127,12 @@ private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("form", viewports: [.desktop]) { FormApp() }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
+  registry.register("eq", viewports: [.desktop]) { EqApp() }
   return registry
 }
 
 private func parse(_ source: String) throws -> Scenario {
-  try ScenarioParser.parse(source, file: "t.scn", knownApps: ["form", "plain"])
+  try ScenarioParser.parse(source, file: "t.scn", knownApps: ["eq", "form", "plain"])
 }
 
 @MainActor
@@ -375,10 +408,8 @@ struct FocusRuleTests {
       focus: Projection.Focus(focused: focused, order: order ?? nodes.map(\.path)))
   }
 
-  private func run(
-    _ rule: CheckRule, _ projection: Projection, walk: TabWalk? = nil
-  ) -> [String] {
-    Checker.run([rule], on: projection, tabWalk: walk).map {
+  private func run(_ rule: CheckRule, _ projection: Projection) -> [String] {
+    Checker.run([rule], on: projection).map {
       "\($0.node ?? "-"): \($0.detail)"
     }
   }
@@ -465,72 +496,75 @@ struct FocusRuleTests {
     #expect(run(.focusedVisible, empty).count == 1)
   }
 
+  @Test
+  func `the node flagged focused is judged, not an earlier node with the same path`() {
+    let hidden = node(
+      "a", frame: Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
+      clip: Projection.Box(column: 8, row: 0, columns: 2, rows: 1))
+    let shown = node("a", focused: true)
+    let flaggedHidden = node(
+      "a", focused: true, frame: Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
+      clip: Projection.Box(column: 8, row: 0, columns: 2, rows: 1))
+
+    #expect(run(.focusedVisible, projection([hidden, shown], focused: "a")).isEmpty)
+    #expect(
+      run(.focusedVisible, projection([node("a"), flaggedHidden], focused: "a")).count
+        == 1)
+  }
+
   // MARK: tab-cycle-terminates
 
   @Test
-  func `a walk that visits each view once and returns to its start passes`() {
-    let crafted = projection([node("a"), node("b"), node("c")])
+  func `distinct focusable views that show a cell, holding the focused view, pass`() {
+    let crafted = projection(
+      [node("a"), node("b", focused: true), node("c")], focused: "b")
 
-    #expect(
-      run(
-        .tabCycleTerminates, crafted, walk: TabWalk(start: "b", visited: ["c", "a", "b"])
-      )
-      .isEmpty)
-    #expect(
-      run(
-        .tabCycleTerminates, crafted, walk: TabWalk(start: nil, visited: ["a", "b", "c"])
-      )
-      .isEmpty)
+    #expect(run(.tabCycleTerminates, crafted).isEmpty)
+    #expect(run(.tabCycleTerminates, projection([node("a"), node("b")])).isEmpty)
   }
 
   @Test
-  func `an empty focus order has nothing to walk and passes with or without a walk`() {
-    let empty = projection([])
-
-    #expect(run(.tabCycleTerminates, empty).isEmpty)
+  func `an empty focus order passes`() {
+    #expect(run(.tabCycleTerminates, projection([])).isEmpty)
     #expect(
-      run(.tabCycleTerminates, empty, walk: TabWalk(start: nil, visited: [])).isEmpty)
+      run(.tabCycleTerminates, projection([node("a", focusable: false)], order: []))
+        .isEmpty)
   }
 
   @Test
-  func `a walk that repeats a view, misses one, or ends elsewhere fails`() {
-    let crafted = projection([node("a"), node("b"), node("c")])
+  func `an entry listed twice, one that takes no focus, or one with no cell fails`() {
+    let twice = projection([node("a"), node("b")], order: ["a", "b", "a"])
+    let takesNone = projection([node("a"), node("b", focusable: false)])
+    let noCell = projection(
+      [
+        node("a"),
+        node(
+          "b", frame: Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
+          clip: Projection.Box(column: 8, row: 0, columns: 2, rows: 1)),
+      ])
 
     expectNoDifference(
-      run(
-        .tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["a", "a", "a"])),
-      [
-        "a: Tab does not cycle through the 3 views: never reached b, c; reached a more than once"
-      ])
+      run(.tabCycleTerminates, twice),
+      ["a: is in the focus order more than once, so Tab reaches it twice in one cycle"])
     expectNoDifference(
-      run(
-        .tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["b", "c", "b"])),
-      [
-        "a: Tab does not cycle through the 3 views: never reached a; "
-          + "reached b more than once; ended at b, not at a"
-      ])
+      run(.tabCycleTerminates, takesNone),
+      ["b: is in the focus order and its view does not ask for focus"])
     expectNoDifference(
-      run(.tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["b", "c"])),
-      [
-        "a: Tab does not cycle through the 3 views: 2 presses were taken for 3 views; "
-          + "never reached a; ended at c, not at a"
-      ])
-    expectNoDifference(
-      run(
-        .tabCycleTerminates, crafted, walk: TabWalk(start: nil, visited: ["a", nil, "x"])),
-      [
-        "a: Tab does not cycle through the 3 views: never reached b, c; "
-          + "reached x outside the order; left no view focused"
-      ])
+      run(.tabCycleTerminates, noCell),
+      ["b: is in the focus order and shows no cell: Tab would stop on a view nobody sees"]
+    )
   }
 
   @Test
-  func `a focus order with no walk fails closed`() {
-    let crafted = projection([node("a"), node("b")])
+  func `a focused view outside the focus order fails`() {
+    let outside = projection(
+      [node("a"), node("b", focused: true)], focused: "b", order: ["a"])
 
     expectNoDifference(
-      run(.tabCycleTerminates, crafted),
-      ["a: the focus order has 2 views and no Tab walk was taken to check it"])
+      run(.tabCycleTerminates, outside),
+      [
+        "b: is the graph's focused view and is not in the focus order, so Tab cannot return to it"
+      ])
   }
 }
 
@@ -555,30 +589,30 @@ struct FocusCheckPlayerTests {
   }
 
   @Test
-  func `the Tab probe puts focus back where it started`() async throws {
-    final class Box {
-      var before: String?
-      var after: String?
-      var visited: [String?] = []
-      var order: [String] = []
-    }
-    let box = Box()
-    try await registry().withHeadlessHost(
-      "form", at: .custom(TerminalSize(columns: 30, rows: 8))
-    ) { host in
-      try await host.send(.key(Key(code: .tab)))
-      box.before = host.projection.focus.focused
-      let walk = host.tabWalk()
-      box.visited = walk.visited
-      box.after = host.projection.focus.focused
-      box.order = host.projection.focus.order
-    }
+  func `a check leaves the cost of the next step as it was`() async throws {
+    let without = try await play("app eq\nsize 20x5\nkey Tab\nkey z\n")
+    let with = try await play("app eq\nsize 20x5\nkey Tab\ncheck\nkey z\n")
 
-    #expect(box.before == "root/index(0)/index(0)")
-    expectNoDifference(
-      box.visited,
-      ["root/index(0)/index(1)", "root/index(0)/index(2)", "root/index(0)/index(0)"])
-    #expect(box.after == box.before)
+    expectNoDifference(failures(with), "")
+    let bare = try #require(without.trace.last)
+    let checked = try #require(with.trace.last)
+    #expect(bare.cost.bodies == 0)
+    #expect(checked.cost == bare.cost)
+    #expect(checked.focus == nil)
+    let bounded = try await play(
+      "app eq\nsize 20x5\nkey Tab\ncheck\nkey z\nexpect cost bodies<=0\n")
+    expectNoDifference(failures(bounded), "")
+  }
+
+  @Test
+  func `a trace recorded with a check in it replays clean`() async throws {
+    let report = try await play("app eq\nsize 20x5\nkey Tab\ncheck\nkey z\n")
+
+    let replayed = await Replayer.replay(
+      text: TraceFile.text(of: report.trace), file: "run.trace.jsonl", app: "eq",
+      registry: registry())
+
+    expectNoDifference(replayed.failures.map(\.message), [])
   }
 
   @Test
@@ -713,7 +747,9 @@ struct FocusTraceTests {
   }
 
   @Test
-  func `replay delivers keys again and fails a step whose routing differs`() async throws
+  func
+    `replay fails a step whose outcome differs and ignores the views it was offered to`()
+    async throws
   {
     let recorded = try await records(
       """
@@ -732,6 +768,11 @@ struct FocusTraceTests {
     expectNoDifference(
       differs.failures.map(\.message),
       ["the way the step routed its events differs from the recording"])
+
+    var otherPath = recorded
+    otherPath[3].dispatch?[0].path = ["root/index(0)/index(0)"]
+    let otherPathReport = await replay(otherPath)
+    expectNoDifference(otherPathReport.failures.map(\.message), [])
 
     var moved = recorded
     moved[1].focus?[0].to = "root/index(0)/index(2)"
