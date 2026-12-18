@@ -5,22 +5,31 @@ import TesseraTerminalInput
 /// The search behind `tessera coverage`: which focusable views a person can reach with the
 /// keyboard, and the shortest key route to each.
 ///
-/// The search is breadth-first over key presses from a fresh launch. At each state it tries
-/// Tab, Shift-Tab, and every key the graph declares there (``ViewGraph/keyDeclarations()``),
-/// so a view that appears only after a declared key, such as a tab switch, is found by
-/// pressing that key. A state is its focused identity and a hash of what the projection
-/// shows, so a key that changes nothing, or a cycle, ends the branch. Every branch starts
-/// from a new instance of the application and replays its route, so no state leaks between
-/// branches, and the route a view reports is exactly the `key` statements that reach it.
+/// The search explores the application's states. At each state it presses Tab, Shift-Tab,
+/// every key the graph declares there (``ViewGraph/keyDeclarations()``), and the keys the
+/// caller names, so a view that appears only after a declared key, such as a tab switch, is
+/// found by pressing that key. A state is its focused identity and a hash of what the
+/// projection shows, so a key that changes nothing, or a cycle, ends the branch.
+///
+/// A launch is expensive and a key press is not, so one launch walks as far as it can: it
+/// presses the next key not yet tried at the state it stands in, and when that state has none
+/// it follows keys already seen to the nearest state that has, and starts a new application
+/// only when no such state is reachable from where it stands. The routes are then the
+/// shortest paths over the keys seen, from a launch, so each is exactly the `key`
+/// statements that reach the view, provided the application is deterministic: a state is
+/// what the projection shows, and state it does not show is merged.
 @MainActor
 enum FocusCoverage {
   /// How far the search goes before it stops and says so.
   struct Bounds: Equatable {
-    /// The most keys in a route.
-    var depth: Int
+    /// The most keys in a route, or `nil` for no bound.
+    var depth: Int?
 
     /// The most distinct states the search visits.
     var states: Int
+
+    /// The most applications the search starts.
+    var launches: Int
   }
 
   /// A focusable view the search saw.
@@ -31,11 +40,11 @@ enum FocusCoverage {
     var label: String?
 
     /// A locator, as a scenario writes one after `focus` or `expect focused`, that selects
-    /// the view among the focusable nodes of the state it was found in.
+    /// the view among the focusable nodes of the state it was focused in.
     var locator: String
 
     /// The scenario `key` statements that focus the view from a launch, or `nil` when no
-    /// route the search tried does.
+    /// route the search found does.
     var route: [String]?  // swiftlint:disable:this discouraged_optional_collection
   }
 
@@ -47,14 +56,27 @@ enum FocusCoverage {
     /// The states visited, the launch state included.
     var states: Int
 
+    /// The applications the search started.
+    var launches: Int
+
     /// Whether a state at the depth bound was left unexpanded, so a longer route may exist.
     var depthBoundHit: Bool
 
-    /// Whether the search stopped before it had tried every key of every state it visited.
+    /// Whether the search met a state beyond the states bound and stopped.
     var statesBoundHit: Bool
+
+    /// Whether the search stopped with keys left to try because it had started as many
+    /// applications as it may.
+    var launchesBoundHit: Bool
 
     /// Declared keys the scenario grammar cannot spell, so no route can press them.
     var unspelledKeys: [String]
+
+    /// Whether the search ran to its end: no bound stopped it, so a view without a route has
+    /// none over the keys it pressed.
+    var isExhaustive: Bool {
+      !depthBoundHit && !statesBoundHit && !launchesBoundHit
+    }
   }
 
   /// One state of the application: who holds focus and what is on screen.
@@ -63,108 +85,258 @@ enum FocusCoverage {
     var fingerprint: UInt64
   }
 
-  /// What a branch saw after replaying its route.
+  /// A state the search visited, and what pressing each of its keys led to.
+  private struct Node {
+    var state: State
+    var projection: Projection
+
+    /// The `key` names to try, in order: Tab, Shift+Tab, the declared keys, then the extra
+    /// keys. Empty when the application had finished.
+    var keys: [String]
+
+    /// The node each key led to, for the keys pressed so far.
+    var edges: [String: Int] = [:]
+
+    var firstUntried: String? {
+      keys.first { edges[$0] == nil }
+    }
+  }
+
+  /// What a launch shows after a step.
   private struct Observation {
     var size: TerminalSize
     var projection: Projection
     var state: State
-
-    /// The `key` names to try next, in order: Tab, Shift+Tab, then the declared keys.
     var keys: [String]
     var unspelled: [String]
-    var isFinished: Bool
   }
 
-  private final class Box {
-    var observation: Observation?
+  /// The states visited so far, the bounds that stopped the search, and where to press next.
+  private final class Explorer {
+    let bounds: Bounds
+    var nodes: [Node] = []
+    var index: [State: Int] = [:]
+    var statesBoundHit = false
+    var size: TerminalSize?
+    var unspelled: [String] = []
+
+    /// Whether a node with keys left to try is too far from the launch state to try them.
+    var depthBoundHit: Bool {
+      guard let limit = bounds.depth else {
+        return false
+      }
+      let depths = depths()
+      return nodes.indices.contains {
+        nodes[$0].firstUntried != nil && (depths[$0] ?? Int.max) >= limit
+      }
+    }
+
+    init(bounds: Bounds) {
+      self.bounds = bounds
+    }
+
+    /// The node for what a launch shows, added when it is new, or `nil` when it is new and
+    /// the states bound is reached.
+    func admit(_ observation: Observation) -> Int? {
+      size = size ?? observation.size
+      for name in observation.unspelled where !unspelled.contains(name) {
+        unspelled.append(name)
+      }
+      if let known = index[observation.state] {
+        return known
+      }
+      guard nodes.count < bounds.states else {
+        statesBoundHit = true
+        return nil
+      }
+      nodes.append(
+        Node(
+          state: observation.state, projection: observation.projection,
+          keys: observation.keys))
+      index[observation.state] = nodes.count - 1
+      return nodes.count - 1
+    }
+
+    /// For each node, the keys of a shortest path to it from the first launch state and the
+    /// nodes along it, in the order a breadth-first walk reaches them. A node that walk does
+    /// not reach is absent.
+    func paths() -> [(node: Int, route: [String])] {
+      guard !nodes.isEmpty else {
+        return []
+      }
+      var seen: Set<Int> = [0]
+      var found: [(node: Int, route: [String])] = [(0, [])]
+      var head = 0
+      while head < found.count {
+        let (node, route) = found[head]
+        head += 1
+        for key in nodes[node].keys {
+          if let next = nodes[node].edges[key], seen.insert(next).inserted {
+            found.append((next, route + [key]))
+          }
+        }
+      }
+      return found
+    }
+
+    /// How many keys a shortest path from the first launch state to each node takes.
+    private func depths() -> [Int: Int] {
+      guard !nodes.isEmpty else {
+        return [:]
+      }
+      var depths: [Int: Int] = [0: 0]
+      var queue = [0]
+      var head = 0
+      while head < queue.count {
+        let node = queue[head]
+        head += 1
+        for key in nodes[node].keys {
+          if let next = nodes[node].edges[key], depths[next] == nil {
+            depths[next] = depths[node, default: 0] + 1
+            queue.append(next)
+          }
+        }
+      }
+      return depths
+    }
+
+    /// Whether `node` has a key to try and is near enough the launch state to try it.
+    private func canExpand(_ node: Int, depths: [Int: Int]) -> Bool {
+      guard nodes[node].firstUntried != nil else {
+        return false
+      }
+      guard let limit = bounds.depth else {
+        return true
+      }
+      return (depths[node] ?? Int.max) < limit
+    }
+
+    /// The key to press next from `node`: its first untried key, or the first key of a
+    /// shortest path over keys already seen to a node that has one.
+    func nextKey(from node: Int) -> String? {
+      let depths = depths()
+      if canExpand(node, depths: depths) {
+        return nodes[node].firstUntried
+      }
+      var seen: Set<Int> = [node]
+      var queue: [(node: Int, first: String)] = []
+      func visit(_ from: Int, first: String?) {
+        for key in nodes[from].keys {
+          if let next = nodes[from].edges[key], seen.insert(next).inserted {
+            queue.append((next, first ?? key))
+          }
+        }
+      }
+      visit(node, first: nil)
+      var head = 0
+      while head < queue.count {
+        let (next, first) = queue[head]
+        head += 1
+        if canExpand(next, depths: depths) {
+          return first
+        }
+        visit(next, first: first)
+      }
+      return nil
+    }
   }
 
   static let tab = "Tab"
   static let shiftTab = "Shift+Tab"
 
+  /// Searches `entry` at `viewport` within `bounds`, pressing `extraKeys`, key names a
+  /// scenario spells, at every state beside Tab, Shift+Tab, and the declared keys.
   static func search(
-    _ entry: ApplicationRegistry.Entry, at viewport: Viewport, within bounds: Bounds
+    _ entry: ApplicationRegistry.Entry, at viewport: Viewport, within bounds: Bounds,
+    extraKeys: [String] = []
   ) async throws -> Result {
-    var views: [String: View] = [:]
-    var order: [String] = []
-    var unspelled: [String] = []
-    var visited: Set<State> = []
-
-    func note(_ observation: Observation, route: [String]) {
-      for name in observation.unspelled where !unspelled.contains(name) {
-        unspelled.append(name)
-      }
-      let projection = observation.projection
-      for node in projection.nodes where node.focusable {
-        if views[node.path] == nil {
-          order.append(node.path)
-          views[node.path] = View(
-            path: node.path, role: node.role, label: node.label,
-            locator: locator(for: node, in: projection), route: nil)
+    let explorer = Explorer(bounds: bounds)
+    var launches = 0
+    var launchesBoundHit = false
+    while !explorer.statesBoundHit {
+      if launches > 0 {
+        guard explorer.nextKey(from: 0) != nil else {
+          break
         }
-        if node.path == projection.focus.focused, views[node.path]?.route == nil {
-          views[node.path]?.route = route.map { "key \($0)" }
-          views[node.path]?.locator = locator(for: node, in: projection)
+        guard launches < bounds.launches else {
+          launchesBoundHit = true
+          break
         }
       }
-    }
-
-    let first = try await observe(entry, at: viewport, route: [])
-    visited.insert(first.state)
-    note(first, route: [])
-    var queue = [(route: [String], keys: [String])]()
-    if !first.isFinished {
-      queue.append(([], first.keys))
-    }
-    var head = 0
-    var depthBoundHit = false
-    var statesBoundHit = false
-    search: while head < queue.count {
-      let (route, keys) = queue[head]
-      head += 1
-      guard route.count < bounds.depth else {
-        depthBoundHit = true
-        continue
-      }
-      for name in keys {
-        guard visited.count < bounds.states else {
-          statesBoundHit = true
-          break search
+      launches += 1
+      try await entry.headless(viewport, TerminalProfile()) { host in
+        guard var current = explorer.admit(observe(host, extraKeys: extraKeys)) else {
+          return
         }
-        let next = route + [name]
-        let observation = try await observe(entry, at: viewport, route: next)
-        guard visited.insert(observation.state).inserted else {
-          continue
-        }
-        note(observation, route: next)
-        if !observation.isFinished {
-          queue.append((next, observation.keys))
+        var followed = 0
+        while let key = explorer.nextKey(from: current) {
+          if explorer.nodes[current].edges[key] == nil {
+            followed = 0
+          } else {
+            followed += 1
+            guard followed <= explorer.nodes.count else {
+              return
+            }
+          }
+          try await host.send(.key(try KeyName.parse(key)))
+          guard let next = explorer.admit(observe(host, extraKeys: extraKeys)) else {
+            return
+          }
+          explorer.nodes[current].edges[key] = next
+          current = next
         }
       }
     }
-    return Result(
-      size: first.size, views: order.compactMap { views[$0] }, states: visited.count,
-      depthBoundHit: depthBoundHit, statesBoundHit: statesBoundHit,
-      unspelledKeys: unspelled)
+    return result(of: explorer, launches: launches, launchesBoundHit: launchesBoundHit)
   }
 
-  /// Runs a fresh application, presses `route`, and reports where it stands.
-  private static func observe(
-    _ entry: ApplicationRegistry.Entry, at viewport: Viewport, route: [String]
-  ) async throws -> Observation {
-    let box = Box()
-    try await entry.headless(viewport, TerminalProfile()) { host in
-      for name in route where !host.isFinished {
-        try await host.send(.key(try KeyName.parse(name)))
+  private static func result(
+    of explorer: Explorer, launches: Int, launchesBoundHit: Bool
+  ) -> Result {
+    var views: [String: View] = [:]
+    var order: [String] = []
+    for node in explorer.nodes {
+      for focusable in node.projection.nodes where focusable.focusable {
+        if views[focusable.path] == nil {
+          order.append(focusable.path)
+          views[focusable.path] = View(
+            path: focusable.path, role: focusable.role, label: focusable.label,
+            locator: locator(for: focusable, in: node.projection), route: nil)
+        }
       }
-      let projection = host.projection
-      var keys = [tab, shiftTab]
-      var unspelled: [String] = []
+    }
+    for (index, route) in explorer.paths() {
+      let projection = explorer.nodes[index].projection
+      guard let path = projection.focus.focused, views[path]?.route == nil,
+        let focused = projection.nodes.first(where: { $0.path == path })
+      else {
+        continue
+      }
+      views[path]?.route = route.map { "key \(quoted($0))" }
+      views[path]?.locator = locator(for: focused, in: projection)
+    }
+    return Result(
+      size: explorer.size ?? TerminalSize(columns: 0, rows: 0),
+      views: order.compactMap { views[$0] }, states: explorer.nodes.count,
+      launches: launches, depthBoundHit: explorer.depthBoundHit,
+      statesBoundHit: explorer.statesBoundHit, launchesBoundHit: launchesBoundHit,
+      unspelledKeys: explorer.unspelled)
+  }
+
+  /// What `host` shows now and the keys to try there.
+  private static func observe(
+    _ host: any ScenarioHost, extraKeys: [String]
+  ) -> Observation {
+    let projection = host.projection
+    var keys: [String] = []
+    var unspelled: [String] = []
+    if !host.isFinished {
+      keys = [tab, shiftTab]
       for declared in host.keyDeclarations {
         let pattern = declared.declaration.key
         let key = Key(code: pattern.code, modifiers: pattern.modifiers)
         guard let name = KeyName.name(of: key) else {
-          let description = "\(pattern.code) with \(pattern.modifiers)"
+          let description = KeyName.describe(key)
           if !unspelled.contains(description) {
             unspelled.append(description)
           }
@@ -174,16 +346,15 @@ enum FocusCoverage {
           keys.append(name)
         }
       }
-      box.observation = Observation(
-        size: host.size, projection: projection,
-        state: State(
-          focused: projection.focus.focused, fingerprint: fingerprint(projection)),
-        keys: keys, unspelled: unspelled, isFinished: host.isFinished)
+      for name in extraKeys where !keys.contains(name) {
+        keys.append(name)
+      }
     }
-    guard let observation = box.observation else {
-      throw HostError(verb: "harness", message: "the application never started")
-    }
-    return observation
+    return Observation(
+      size: host.size, projection: projection,
+      state: State(
+        focused: projection.focus.focused, fingerprint: fingerprint(projection)),
+      keys: keys, unspelled: unspelled)
   }
 
   // MARK: State identity

@@ -437,8 +437,8 @@ struct TraceTests {
         [2]: (
           "other",
           true,
-          "key a (not replayable)",
-          "key a"
+          "key CapsLock+a (not replayable)",
+          "key CapsLock+a"
         )
       ]
       """
