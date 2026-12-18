@@ -49,7 +49,9 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      ButtonCells(runs: runs(in: environment))
+      ButtonKeys(button: self, help: environment.commonProps.help) {
+        ButtonCells(runs: runs(in: environment))
+      }
     }
   }
 
@@ -121,19 +123,32 @@ extension Button {
   /// The event a click on the button and its key send.
   static let click = DescribedEvent(name: "click")
 
+  /// The key the button binds, labelled in the key legend by its title.
   package var keyBindings: [KeyDeclaration] {
-    guard let pattern = KeyPattern(chord: keys) else {
-      return []
-    }
-    return [
-      KeyDeclaration(
-        pattern, label: title?.lowercased() ?? "press", event: Self.click,
-        isDrawn: drawsKey)
-    ]
+    keyBindings(help: nil)
+  }
+
+  /// No key of its own: ``ButtonKeys``, inside its body, declares it, because the label of
+  /// an icon button is a tooltip, which the button reads from its environment.
+  package var declaredKeys: [KeyDeclaration] {
+    []
   }
 
   package var pointerEvents: PointerInterest {
     .presses
+  }
+
+  /// The key the button binds, labelled in the key legend by its title, or, for an icon
+  /// button, by `help`, its tooltip.
+  func keyBindings(help: String?) -> [KeyDeclaration] {
+    guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
+      return []
+    }
+    return [
+      KeyDeclaration(
+        pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
+        isDrawn: drawsKey)
+    ]
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -185,6 +200,17 @@ extension Button {
     case .quiet: return .quiet
     case .default, nil: return .standard
     }
+  }
+
+  /// Whether the chord's key is a capital letter written without Shift: a capital reads as
+  /// Shift held, so the keycap draws the Shift and the letter in lower case.
+  private var holdsShift: Bool {
+    guard let id = keys.last, id.count == 1, id.uppercased() == id,
+      id.lowercased() != id
+    else {
+      return false
+    }
+    return !keys.dropLast().contains { KeyGlyph.label($0, in: .ascii) == "shift" }
   }
 
   /// The runs of cells the button draws in `environment`, caps and group padding included.
@@ -242,19 +268,20 @@ extension Button {
     in environment: EnvironmentValues, palette: ButtonPalette
   ) -> [ButtonRun] {
     let charset = environment.charset
-    var icon = self.icon
-    if environment.kindLooks.buttonDanger == .warnMark, look == .danger, icon == nil {
-      icon = .warn
-    }
     let glyph = icon?.glyph(in: charset) ?? .none
     var label = title
     if label == nil, glyph.isNone {
       label = environment.commonProps.help
     }
     let spinner = SpinnerFrames.braille.frame(0, in: charset)
+    // The spinner takes the icon's place; a button with no icon gives it the key's cells,
+    // or, with no key either, leads its label.
     let leadsWithSpinner = isBusy && (icon != nil || keys.isEmpty)
-    let mark = leadsWithSpinner ? spinner : glyph
     var runs: [ButtonRun] = []
+    if environment.kindLooks.buttonDanger == .warnMark, look == .danger {
+      runs += markRuns(.warn, charset: charset, palette: palette)
+    }
+    let mark = leadsWithSpinner ? spinner : glyph
     if !mark.isNone {
       let text = mark.endsInGap ? String(mark.text.dropLast()) : mark.text
       runs.append(ButtonRun(text: text, style: palette.icon))
@@ -265,12 +292,12 @@ extension Button {
     if let label {
       runs.append(ButtonRun(text: label, style: palette.label))
     }
-    if !keys.isEmpty, !leadsWithSpinner || !isBusy {
+    if !keys.isEmpty {
       let key = keyText(charset)
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
       var style = palette.key
-      if isBusy {
+      if isBusy, icon == nil {
         let frame = spinner.text.trimmingCharacters(in: .whitespaces)
         text = frame + String(repeating: " ", count: max(0, cells - frame.count))
         style = palette.icon
@@ -281,15 +308,64 @@ extension Button {
     return runs
   }
 
+  /// The runs of the mark `icon` and the gap after it, none when the charset has no glyph
+  /// for it.
+  private func markRuns(
+    _ icon: IconName, charset: Charset, palette: ButtonPalette
+  ) -> [ButtonRun] {
+    let glyph = icon.glyph(in: charset)
+    guard !glyph.isNone else {
+      return []
+    }
+    let text = glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+    return [
+      ButtonRun(text: text, style: palette.icon),
+      ButtonRun(text: " ", style: palette.gap),
+    ]
+  }
+
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
   /// hyphens in ASCII.
   private func keyText(_ charset: Charset) -> String {
-    let parts = keys.map { id -> String in
+    var parts = keys.map { id -> String in
       if id.count == 1, !KeyGlyph.ids.contains(id) {
         return id.lowercased()
       }
       return KeyGlyph.label(id, in: charset)
     }
+    if holdsShift {
+      parts.insert(KeyGlyph.label("shift", in: charset), at: parts.count - 1)
+    }
     return parts.joined(separator: charset == .ascii ? "-" : " ")
+  }
+}
+
+/// The view inside a button's body that declares its key, since only there is the tooltip
+/// the key legend labels an icon button with known.
+struct ButtonKeys<Content: View>: DescribedView {
+  var button: Button
+  var help: String?
+  var content: Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "buttonKeys")
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    button.keyBindings(help: help)
+  }
+
+  var body: some View {
+    content
+  }
+
+  init(button: Button, help: String?, @ViewBuilder content: () -> Content) {
+    self.button = button
+    self.help = help
+    self.content = content()
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    button.receive(event)
   }
 }

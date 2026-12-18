@@ -358,6 +358,44 @@ struct `Button interaction` {
   }
 
   @Test
+  func `an icon button is labelled in the legend by its tooltip`() {
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          Button(icon: .more) {}.keyboardShortcut("m").help("Other choices")
+          Button("Save", icon: .save) {}.keyboardShortcut("s").help("Save the file")
+          Button(icon: .more) {}.keyboardShortcut("x")
+        }
+      }, size: TerminalSize(columns: 40, rows: 3))
+    graph.layoutIfNeeded()
+
+    #expect(
+      graph.keyDeclarations().map(\.declaration.label) == [
+        "other choices", "save", "press",
+      ]
+    )
+  }
+
+  @Test
+  func `a drawn capital is Shift and the letter, and only that chord presses`() {
+    final class Counter { var presses = 0 }
+    let counter = Counter()
+    let graph = ViewGraph(
+      root: { Button("Redo") { counter.presses += 1 }.keyboardShortcut("R") },
+      size: TerminalSize(columns: 40, rows: 1))
+    graph.layoutIfNeeded()
+    let app = ButtonApp()
+
+    let plain = run([InputEvent.key(Key(code: .character("r")))], on: app, in: graph)
+    let shifted = run(
+      [InputEvent.key(Key(code: .character("R"), modifiers: .shift))], on: app, in: graph)
+
+    #expect(plain == [.ignored])
+    #expect(shifted == [.handled])
+    #expect(counter.presses == 1)
+  }
+
+  @Test
   func `a chord of key ids is the key pattern it names`() {
     #expect(KeyPattern(chord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
     #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
@@ -400,6 +438,43 @@ struct `Button looks` {
     #expect(drawn == "▐Delete▌")
     #expect(marked == "▐⚠ Delete▌")
     #expect(other == "▐Delete▌")
+  }
+
+  @Test
+  func `the warn mark leads the icon of a danger button`() async throws {
+    var warn = KindLooks()
+    warn.buttonDanger = .warnMark
+
+    let marked = try await text(
+      Button("Delete", icon: .repeat).variant(.danger), looks: warn)
+
+    #expect(marked == "▐⚠ ↻ Delete▌")
+  }
+
+  @Test
+  func `a busy button with an icon and a key draws both, as wide as when idle`()
+    async throws
+  {
+    let idle = try await text(Button("Save", icon: .save).keyboardShortcut("s"))
+    let busy = try await text(Button("Save", icon: .save).keyboardShortcut("s").busy())
+    let noIcon = try await text(Button("Save").keyboardShortcut("s").busy())
+
+    #expect(idle == "▐⎙ Save  s▌")
+    #expect(busy == "▐⠋ Save  s▌")
+    #expect(noIcon == "▐Save  ⠋▌")
+  }
+
+  @Test
+  func `a capital key draws as Shift and the letter in lower case`() async throws {
+    let capital = try await text(Button("Redo").keyboardShortcut("R"))
+    let chord = try await text(Button("Redo").keyboardShortcut("cmd", "R"))
+    let shifted = try await text(Button("Redo").keyboardShortcut("shift", "R"))
+    let lower = try await text(Button("Redo").keyboardShortcut("r"))
+
+    #expect(capital == "▐Redo  ⇧ r▌")
+    #expect(chord == "▐Redo  ⌘ ⇧ r▌")
+    #expect(shifted == "▐Redo  ⇧ r▌")
+    #expect(lower == "▐Redo  r▌")
   }
 
   @Test

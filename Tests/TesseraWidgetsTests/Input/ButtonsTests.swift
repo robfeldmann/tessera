@@ -171,6 +171,28 @@ struct `Buttons looks` {
     #expect(plain.rows == ["[Undo | Redo]"])
   }
 
+  @Test(arguments: [30, 12])
+  func `a group built from a ForEach draws as the written-out group`(columns: Int)
+    async throws
+  {
+    let titles = ["Undo", "Redo", "Clear"]
+    let each = Buttons {
+      ForEach(titles, id: \.self) { Button($0) }
+    }
+    let written = Buttons {
+      Button("Undo")
+      Button("Redo")
+      Button("Clear")
+    }
+
+    let drawn = try await drawnPicture(each, columns: columns, rows: 1, profile: .unicode)
+    let expected = try await drawnPicture(
+      written, columns: columns, rows: 1, profile: .unicode)
+
+    #expect(drawn.rows == expected.rows)
+    #expect(drawn.rows.first?.contains("┊") == (columns == 30))
+  }
+
   @Test
   func `no colour keeps a primary group reversed and bold end to end`() async throws {
     let picture = try await drawnPicture(

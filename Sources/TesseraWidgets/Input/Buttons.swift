@@ -68,18 +68,20 @@ import TesseraLayout
 extension Buttons {
   /// The buttons of the group, in the order it draws them.
   private var buttons: [Button] {
-    ButtonGroupChildren.buttons(in: content)
+    entries.map(\.button)
+  }
+
+  private var entries: [(button: Button, help: String?)] {
+    ButtonGroupChildren.entries(in: content)
   }
 
   /// The key of each button that is enabled, whether or not the group still draws it; the
   /// key legend leaves out the ones a button draws itself.
   package var keyBindings: [KeyDeclaration] {
-    buttons.enumerated().compactMap { index, button in
-      guard button.disabled == nil, let pattern = KeyPattern(chord: button.keys) else {
-        return nil
+    entries.enumerated().compactMap { index, entry in
+      entry.button.keyBindings(help: entry.help).first.map {
+        KeyDeclaration($0.key, label: $0.label, event: Self.press(index))
       }
-      return KeyDeclaration(
-        pattern, label: button.title?.lowercased() ?? "press", event: Self.press(index))
     }
   }
 
@@ -107,26 +109,36 @@ extension Buttons {
 struct ButtonGroupChildren<Content: View>: View, _SlotMarker, _ViewList {
   typealias Body = Never
 
+  /// The place of a button inside a list among the group's children.
+  private struct NestedSlot: Hashable {
+    var outer: _ViewSlot
+    var inner: _ViewSlot
+  }
+
   var content: Content
   var context: ButtonGroupContext
 
   var name: String? { nil }
 
-  /// The buttons `content` holds, looking through the modifiers around each.
-  static func buttons(in content: Content) -> [Button] {
-    var found: [Button] = []
+  /// The buttons `content` holds with the tooltip each is given, looking through the
+  /// modifiers around each.
+  static func entries(in content: Content) -> [(button: Button, help: String?)] {
+    var found: [(button: Button, help: String?)] = []
     _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
-      collect($0.view, into: &found)
+      collect($0.view, help: nil, into: &found)
     }
     return found
   }
 
-  private static func collect(_ view: any View, into found: inout [Button]) {
+  private static func collect(
+    _ view: any View, help: String?, into found: inout [(button: Button, help: String?)]
+  ) {
+    let help = view.modifierProps.help ?? help
     if let button = view as? Button {
-      found.append(button)
+      found.append((button, help))
     } else if let structural = view as? any _StructuralView {
       structural._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
-        collect($0.view, into: &found)
+        collect($0.view, help: help, into: &found)
       }
     }
   }
@@ -137,19 +149,33 @@ struct ButtonGroupChildren<Content: View>: View, _SlotMarker, _ViewList {
     _ visit: (_ViewChild) -> Void
   ) {
     var isFirst = true
-    _visitLayoutChildren(
-      content, in: environment, environmentOverrides: environmentOverrides
-    ) { child in
-      var child = child
+    func emit(_ child: _ViewChild, slot: _ViewSlot) {
+      if let list = child.view as? any _ViewList {
+        // A list among the children, such as a `ForEach`, is as many buttons as it holds,
+        // and only the very first of them is the group's first.
+        list._visitChildren(
+          in: child.environment, environmentOverrides: child.environmentOverrides
+        ) { inner in
+          emit(inner, slot: .id(AnyHashable(NestedSlot(outer: slot, inner: inner.slot))))
+        }
+        return
+      }
       var context = context
       context.isFirst = isFirst
       isFirst = false
-      child.environment.buttonGroup = context
-      child.environmentOverrides += [.keyPath(\EnvironmentValues.buttonGroup)]
-      visit(child)
+      var button = _ViewChild(
+        slot: slot, view: child.view, environment: child.environment,
+        environmentOverrides: child.environmentOverrides)
+      button.environment.buttonGroup = context
+      button.environmentOverrides += [.keyPath(\EnvironmentValues.buttonGroup)]
+      visit(button)
+    }
+    _visitLayoutChildren(
+      content, in: environment, environmentOverrides: environmentOverrides
+    ) { child in
+      emit(child, slot: child.slot)
     }
   }
-
 }
 
 /// One end of a group: its cap, which the group never drops.

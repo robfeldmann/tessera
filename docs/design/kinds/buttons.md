@@ -34,7 +34,7 @@ The group never takes focus, and neither do its buttons. Each child keeps its ow
 
 - Children lose their own caps and keep their colours: inside the group's `surface` fill a `default` child draws as it would alone, a `danger` child keeps its tint, a pressed child takes the accent tint over its own cells, a disabled one is dim, and a busy one shows the spinner. Two `primary` children, as in a primary split button, read as one solid pill, the divider in `contrast`.
 - The divider is `divider.dotted` from the [divider glyphs](../tokens.md#divider-glyphs): a hairline inside a chip, lighter than the light line that frames panes, so stacked groups never read as one box.
-- A child's key draws after its label inside the group, as on a lone button, and is bound by that child, as a [button's key](button.md#keys) is: pressing it sends the child's `click`. The catalogue's groups declare no keys.
+- A child's key draws after its label inside the group, as on a lone button, and is bound by that child, as a [button's key](button.md#keys) is: pressing it sends the child's `click`.
 - An icon-only child whose icon has no glyph draws its `title` (`help`) instead: the `search` icon has no Unicode glyph, so the toolbar's first button draws `Find`.
 
 ### Fitting
@@ -147,7 +147,7 @@ Callouts (40x4, 0-based):
 
 ## Key table
 
-The group declares no keys and consumes none; each child binds its own ([Button](button.md#key-table)).
+The group declares the keys of its children, as [Fitting](#fitting) says, so a child it drops keeps its key; a key sends the `click` of the child it names ([Button](button.md#key-table)).
 
 ## Mouse table
 

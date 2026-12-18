@@ -261,21 +261,23 @@ Callouts (40x1, 0-based):
 
 ## Key table
 
-The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them.
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key.
 
-| Key       | Precondition              | Effect                        | Consumed |
-| --------- | ------------------------- | ----------------------------- | -------- |
-| `r`       | not disabled and not busy | sends `click` for `Refresh`   | yes      |
-| Cmd-Enter | not disabled and not busy | sends `click` for `Deploy`    | yes      |
-| `r`       | disabled or busy          | none; the key does nothing    | yes      |
-| Tab       | always                    | none; a button takes no focus | no       |
+| Key       | Precondition              | Effect                                                                   | Consumed |
+| --------- | ------------------------- | ------------------------------------------------------------------------ | -------- |
+| `r`       | not disabled and not busy | sends `click` for `Refresh`                                              | yes      |
+| Cmd-Enter | not disabled and not busy | sends `click` for `Deploy`                                               | yes      |
+| `r`       | busy                      | none; the key is taken                                                   | yes      |
+| `r`       | disabled                  | none; the button declares no key, so the key reaches `Application.apply` | no       |
+| Tab       | always                    | none; a button takes no focus                                            | no       |
 
 ## Mouse table
 
 | Event | Region | Precondition              | Effect                                                                                                                   | Consumed |
 | ----- | ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------- |
 | click | Button | not disabled and not busy | sends `click`, the same as the key                                                                                       | yes      |
-| click | Button | disabled or busy          | none                                                                                                                     | yes      |
+| click | Button | busy                      | none; the click is taken                                                                                                 | yes      |
+| click | Button | disabled                  | none; the click falls through to the views behind                                                                        | no       |
 | move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
 
 A click never moves focus: the keys stay where they were.
@@ -322,7 +324,7 @@ Callouts (40x5, 0-based):
 
 ## Open questions
 
-- **A disabled button's key.** Proposed: still declared and consumed, so the key does nothing rather than reaching another kind; the legend would draw it dim. The alternative undeclares it, so the key falls through to `Application.apply`. (owner to weigh)
+- **A disabled button's key.** Proposed: undeclared, so the key falls through to `Application.apply` and the legend lists nothing for it. The alternative declares and consumes it, so the key does nothing rather than reaching another kind, and the legend draws it dim. (owner to weigh)
 - **Beyond the reference.** The reference's keys are display only and the program binds them; here the button binds the key it shows and sends `click`, because in a terminal a button without focus is reachable by keyboard only through its key.
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
 - **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
