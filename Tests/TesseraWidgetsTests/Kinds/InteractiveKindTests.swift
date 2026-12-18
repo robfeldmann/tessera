@@ -106,7 +106,7 @@ private struct Popup: InteractiveKind {
     isOpen
   }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     [
       KeyDeclaration(
         KeyPattern(.character("x")), label: "close", event: .init(name: "close"))
