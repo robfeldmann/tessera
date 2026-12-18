@@ -159,7 +159,9 @@ extension ScenarioPlayer {
       let centreShows = clip.rect.contains(centre)
       let first = centreShows ? centre : clip.rect.origin
       func holds(_ position: TerminalPosition) -> Bool {
-        host.hitPath(at: position).contains { $0.description == node.path }
+        host.hitPath(at: position).contains {
+          $0.description == (node.owner ?? node.path)
+        }
       }
       if holds(first) {
         return .cell(first)
@@ -225,7 +227,7 @@ extension ScenarioPlayer {
     guard let reached = reading.reaches else {
       return ("a press at \(column),\(row) reaches no view", "nothing")
     }
-    guard reached.path == node.path else {
+    guard reached.path == (node.owner ?? node.path) else {
       return (
         "a press at \(column),\(row) reaches `\(reached.path)`, not `\(node.path)`",
         reached.line

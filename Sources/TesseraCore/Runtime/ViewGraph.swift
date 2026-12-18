@@ -1398,6 +1398,12 @@ extension ViewGraph {
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
+    if let view = node.view as? any DescribedView, !node.frame.isEmpty,
+      Self.isVisible(node)
+    {
+      diagnostics.parts = view.describedParts(
+        in: node.frame.size, charset: node.environment.charset)
+    }
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)

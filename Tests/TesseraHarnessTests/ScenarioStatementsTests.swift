@@ -558,12 +558,13 @@ struct NewStatementPlayerTests {
       JSONSerialization.jsonObject(with: Data(report.json.utf8)) as? [String: Any])
     let observations = try #require(json["observations"] as? [[String: Any]])
     let dumped = try #require(observations.first?["projection"] as? [String: Any])
-    #expect(dumped["version"] as? Int == 3)
+    #expect(dumped["version"] as? Int == 4)
     #expect((dumped["nodes"] as? [Any])?.count == projection.nodes.count)
     expectNoDifference(
       dumped.keys.sorted(),
       [
-        "focus", "legend", "nodes", "pass", "requirements", "screen", "statistics",
+        "focus", "legend", "nodes", "parts", "pass", "requirements", "screen",
+        "statistics",
         "version",
       ])
   }

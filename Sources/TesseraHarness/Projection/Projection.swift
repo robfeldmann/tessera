@@ -134,6 +134,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     var state: [String: String]?
     // swiftlint:enable discouraged_optional_collection
 
+    /// For a part of a view, the identity path of the node whose view draws it; absent for a
+    /// node of the graph. A part is listed in ``Projection/parts``, not in
+    /// ``Projection/nodes``.
+    var owner: String?
+
     var isLeaf: Bool {
       children.isEmpty
     }
@@ -252,7 +257,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 3
+  package static let currentVersion = 4
 
   var version = Self.currentVersion
 
@@ -261,6 +266,12 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// laid out and drawn, which is why a node that is still dirty is a finding.
   var pass: Int
   var nodes: [Node]
+
+  /// The parts of the nodes' views that a tool can address, such as a tab or a table row,
+  /// each a node of type `part` whose `owner` is the node that draws it. They are listed
+  /// apart from `nodes`: they are not views of the graph, so no check judges them, and a
+  /// locator reads both lists.
+  var parts: [Node] = []
   var focus: Focus
 
   /// The keys the key legend would list at this frame, in the order it lists them, each
@@ -273,10 +284,12 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// Memberwise creation, for tests that craft a projection a check should judge.
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
-    statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = []
+    statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
+    parts: [Node] = []
   ) {
     self.pass = pass
     self.nodes = nodes
+    self.parts = parts
     self.focus = focus
     self.legend = legend
     self.requirements = requirements
@@ -300,6 +313,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     where node.viewDescription == nil && TypeName.isText(node.viewType) {
       nodes[index].label = nodes[index].text
     }
+    var parts: [Node] = []
+    for (index, node) in diagnostics.nodes.enumerated() {
+      parts += Node.parts(of: node.parts, owner: nodes[index])
+    }
     self.init(
       pass: pass,
       nodes: nodes,
@@ -314,7 +331,8 @@ package struct Projection: Encodable, Equatable, Sendable {
           Screen.StyleRun(
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
-      statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend)
+      statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
+      parts: parts)
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -394,6 +412,56 @@ extension Projection.Node {
     label = node.viewDescription?.label
     props = node.viewDescription.map { DescriptionText.props($0.props) }
     state = node.viewState.isEmpty ? nil : DescriptionText.props(node.viewState)
+  }
+
+  private init(
+    part: DescribedPart, path: String, owner: Self, paintOrder: Int,
+    frame: Projection.Box, clip: Projection.Box
+  ) {
+    self.path = path
+    parent = owner.path
+    children = []
+    depth = owner.depth + 1
+    self.paintOrder = paintOrder
+    type = "part"
+    module = ""
+    isList = false
+    self.frame = frame
+    self.clip = clip
+    needsLayout = false
+    needsRender = false
+    environmentOverrides = []
+    handlerKinds = []
+    requirements = []
+    role = part.role
+    label = part.label
+    props = DescriptionText.props(part.props)
+    self.owner = owner.path
+  }
+
+  /// The nodes for `parts` of the view `owner` draws, in the order the view lists them.
+  ///
+  /// A part's path is the owner's, then `#`, its role, and its position among the owner's
+  /// parts of that role: `root/index(0)#tab(2)`. Its frame is its cells on the screen and its
+  /// clip is the part of them the owner's clip shows.
+  static func parts(of parts: [DescribedPart], owner: Self) -> [Self] {
+    var counts: [String: Int] = [:]
+    return parts.enumerated().map { order, part in
+      let index = counts[part.role, default: 0]
+      counts[part.role] = index + 1
+      let frame = Projection.Box(
+        column: owner.frame.column + part.rect.origin.column,
+        row: owner.frame.row + part.rect.origin.row,
+        columns: part.rect.size.columns, rows: part.rect.size.rows)
+      let shown = frame.rect.intersection(owner.clip.rect).map(Projection.Box.init)
+      var node = Self(
+        part: part, path: "\(owner.path)#\(part.role)(\(index))", owner: owner,
+        paintOrder: order, frame: frame,
+        clip: shown
+          ?? Projection.Box(column: frame.column, row: frame.row, columns: 0, rows: 0))
+      node.label = part.label
+      return node
+    }
   }
 
   /// The role of a view that is not described: its short type name, or for an app's own

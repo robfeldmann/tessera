@@ -828,24 +828,9 @@ enum ScenarioPlayer {
   /// container that has one), frame, clip if it differs from the frame, whether it takes or
   /// holds focus, and the state its view holds for itself.
   static func treeLines(_ projection: Projection) -> [String] {
-    var lines = projection.nodes.map { node in
-      let type = node.layout.map { "\(node.type)(\($0))" } ?? node.type
-      var line =
-        String(repeating: "  ", count: node.depth)
-        + "\(node.path) \(type) frame=\(node.frame.text)"
-      if node.clip != node.frame {
-        line += " clip=\(node.clip.text)"
-      }
-      if node.focusable {
-        line += " focusable"
-      }
-      if node.focused {
-        line += " focused"
-      }
-      if let state = node.state {
-        line += " state=\(stateText(state))"
-      }
-      return line
+    var lines = projection.nodes.flatMap { node in
+      [treeLine(node)]
+        + projection.parts.filter { $0.owner == node.path }.map(treeLine)
     }
     if !projection.focus.order.isEmpty || projection.focus.focused != nil {
       lines.append(
@@ -853,5 +838,28 @@ enum ScenarioPlayer {
           + "focused=\(projection.focus.focused ?? "none")")
     }
     return lines
+  }
+
+  private static func treeLine(_ node: Projection.Node) -> String {
+    let type = node.layout.map { "\(node.type)(\($0))" } ?? node.type
+    var line =
+      String(repeating: "  ", count: node.depth)
+      + "\(node.path) \(type) frame=\(node.frame.text)"
+    if node.owner != nil, let label = node.label {
+      line += " label=\"\(label)\""
+    }
+    if node.clip != node.frame {
+      line += " clip=\(node.clip.text)"
+    }
+    if node.focusable {
+      line += " focusable"
+    }
+    if node.focused {
+      line += " focused"
+    }
+    if let state = node.state {
+      line += " state=\(stateText(state))"
+    }
+    return line
   }
 }

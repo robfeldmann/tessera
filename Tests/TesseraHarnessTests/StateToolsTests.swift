@@ -414,7 +414,7 @@ struct KindStateProjectionTests {
 
     #expect(projection.nodes.allSatisfy { $0.state == nil })
     #expect(!JSONText.string(for: projection).contains("\"state\""))
-    #expect(try await observe("list").projection.version == 3)
+    #expect(try await observe("list").projection.version == 4)
   }
 
   @Test

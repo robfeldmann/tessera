@@ -1,3 +1,4 @@
+import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// What a described view is, for a surface that draws its kinds itself.
@@ -25,6 +26,41 @@ package struct ViewDescription: Equatable, Sendable {
   ) {
     self.role = role
     self.label = label
+    self.props = props
+  }
+}
+
+/// A part of a described view that a tool can address on its own: a tab of a strip, a row of
+/// a table, a title of a menu bar.
+///
+/// A kind draws its parts as one run of cells and has no node for each, so a tool that
+/// addresses nodes by role and label reads the parts from the kind: each has a role of its
+/// own, which is never the role of a kind, a label, and the cells it covers.
+package struct DescribedPart: Equatable, Sendable {
+  /// The kind of part, such as `tab` or `menuRow`.
+  package var role: String
+
+  /// The name a person reads for the part: a tab's title, a table row's key.
+  package var label: String
+
+  /// The cells the part covers, in the described view's own coordinates, whose origin is
+  /// the view's top-left cell.
+  package var rect: Rect
+
+  /// The part's state and place, under the names the kind gives them: whether a tab is
+  /// active, the index of a row.
+  package var props: [String: DescriptionValue]
+
+  /// A part of the given `role` and `label` that covers `rect` of its view.
+  package init(
+    role: String,
+    label: String,
+    rect: Rect,
+    props: [String: DescriptionValue] = [:]
+  ) {
+    self.role = role
+    self.label = label
+    self.rect = rect
     self.props = props
   }
 }
@@ -125,6 +161,14 @@ package protocol DescribedView: View {
   /// top-left cell, from which the view works out which of its parts was hit. By default
   /// the view gives no event.
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
+
+  /// The parts of this view a tool can address, each with the cells it covers, when the
+  /// view fills `size` cells and draws with `charset`.
+  ///
+  /// A part is for tools only: it takes no focus and no event of its own, and a press on
+  /// its cells reaches this view, which works out the part from the position as it does for
+  /// any press. By default the view has none.
+  func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
 }
 
 extension DescribedView {
@@ -161,5 +205,11 @@ extension DescribedView {
   /// A view that takes no pointer event.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     nil
+  }
+
+  /// A view with no parts a tool addresses.
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    []
   }
 }

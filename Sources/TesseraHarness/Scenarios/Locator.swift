@@ -121,12 +121,15 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
   /// - `focused` and `focusable` are `true` or `false`: whether the node's view holds focus,
   ///   and whether it asks to be in the focus order.
   ///
+  /// A part of a view, a tab or a table row, is matched by its own role and label like a
+  /// node: `role=tab label=Logs`. Its `type` is `part`, and it takes no focus.
+  ///
   /// With `isCandidate`, only the nodes it accepts are matched, so `nth` counts among them.
   func resolve(
     in projection: Projection,
     where isCandidate: (Projection.Node) -> Bool = { _ in true }
   ) -> Resolution {
-    let matches = projection.nodes.filter { node in
+    let matches = (projection.nodes + projection.parts).filter { node in
       if !isCandidate(node) {
         return false
       }
