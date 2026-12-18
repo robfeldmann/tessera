@@ -209,8 +209,8 @@ struct TableKindTests {
       AAA..........................................B.CCC..AAAAAA
       DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
       EEEEEEEEEEEEEEEEEEE...........................EEEE..BBBBBBBBBBBBDDDDDDDDDDDDDDDD
-      EEEEEEEEEEEEEEEEEEEEEE........................EEEE..FFFFFFFFFFFFFFFFFFFFDDDDDDFF
-      EEEEEEEEEEEEEEEEEEEEEEEEE......................EEE..GGGGGGGGGGGGGGGGGGGGGGGGDDGG
+      EEEEEEEEEEEEEEEEEEEEEE........................EEEE..FFFFFFFFFFFFFFFFFFFFDDDDDD.F
+      EEEEEEEEEEEEEEEEEEEEEEEEE......................EEE..GGGGGGGGGGGGGGGGGGGGGGGGDD.G
       ── legend ──
       .  default
       A  fg=secondary
@@ -226,17 +226,17 @@ struct TableKindTests {
     assertInlineSnapshot(of: narrow, as: .lines) {
       """
       ── chars ──
-      Pod                          Memory
+      Pod                         Memory
       ────────────────────────────────────────
-      api-7d9f8c6b5-x2kqp          ━━━━━──────
-      worker-5c8d7f9b4-m7lzt       ━━━━━━━── ⚠
-      scheduler-6b9c4d8f7-qq8rn    ━━━━━━━━─ ✘
+      api-7d9f8c6b5-x2kqp         ━━━━━───────
+      worker-5c8d7f9b4-m7lzt      ━━━━━━━━── ⚠
+      scheduler-6b9c4d8f7-qq8rn   ━━━━━━━━━─ ✘
       ── style ──
-      AAA..........................AAAAAA
+      AAA.........................AAAAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-      CCCCCCCCCCCCCCCCCCC..........DDDDDBBBBBB
-      CCCCCCCCCCCCCCCCCCCCCC.......EEEEEEEBBEE
-      CCCCCCCCCCCCCCCCCCCCCCCCC....FFFFFFFFBFF
+      CCCCCCCCCCCCCCCCCCC.........DDDDDBBBBBBB
+      CCCCCCCCCCCCCCCCCCCCCC......EEEEEEEEBB.E
+      CCCCCCCCCCCCCCCCCCCCCCCCC...FFFFFFFFFB.F
       ── legend ──
       .  default
       A  fg=secondary
@@ -1138,6 +1138,251 @@ struct TableKindTests {
     #expect(state.reconciled(with: table).cursor == "billing")
     table.rows.removeAll { $0.id != "worker" }
     #expect(state.reconciled(with: table).cursor == nil)
+  }
+}
+
+// MARK: - Pointer, buttons and routing
+
+/// The table the test last made, for a test that changes what the program builds.
+@MainActor
+private final class Holder {
+  var table: Table
+
+  init(_ table: Table) {
+    self.table = table
+  }
+}
+
+/// A table to pick from above a selectable one, and what the upper one was told.
+@MainActor
+private final class TwoTablesApp: @MainActor Application {
+  var log: [String] = []
+
+  var body: some View {
+    Col {
+      table(named: "upper")
+      table(named: "lower")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  private func table(named name: String) -> Table {
+    let table = Table(
+      columns: [TableColumn("name", head: name, grow: 1)],
+      rows: [TableRow("x", cells: ["name": "x"]), TableRow("y", cells: ["name": "y"])]
+    )
+    if name == "lower" {
+      return table.selectable()
+    }
+    return table.multi().onChange { ids in
+      self.log.append("\(name) change \(ids.joined(separator: ","))")
+    }
+  }
+}
+
+extension TableKindTests {
+  @Test
+  func `a shift-click picks the rows from the one picked last to the one clicked`() {
+    let app = TableApp(bulkFixture)
+    let graph = makeGraph(for: app)
+    // `billing`, `web`, `api` and `worker`, which is disabled, sit on rows 2 to 5.
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 2), isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 4, modifiers: .shift),
+      isolation: MainActor.shared)
+
+    #expect(app.log == ["change web", "change billing,web,api"])
+  }
+
+  @Test
+  func `a shift-click does not start from a row that left and came back`() throws {
+    let holder = Holder(bulkFixture())
+    let app = TableApp { holder.table }
+    let graph = makeGraph(for: app)
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 2), isolation: MainActor.shared)
+    let node = try tableNode(graph)
+
+    holder.table.rows.removeFirst()
+    _ = try Step.deliver(
+      TableEvent.stay.described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+    holder.table = bulkFixture()
+    _ = try Step.deliver(
+      TableEvent.stay.described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 4, modifiers: .shift),
+      isolation: MainActor.shared)
+
+    #expect(app.log == ["change web", "change web,api"])
+  }
+
+  @Test
+  func `a double click activates the row as enter does`() throws {
+    let byClick = TableApp(pickFixture)
+    let clickGraph = makeGraph(for: byClick)
+    let byKey = TableApp(pickFixture)
+    let keyGraph = makeGraph(for: byKey)
+
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 12, row: 4),
+      time: .zero, isolation: MainActor.shared)
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 12, row: 4),
+      time: .zero, isolation: MainActor.shared)
+    for event in [tab, key(.down), key(.enter)] {
+      Step.run(byKey, graph: keyGraph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(byClick.log == ["select legacy", "activate legacy"])
+    #expect(byKey.log == ["select legacy", "activate legacy"])
+  }
+
+  @Test
+  func `a click on a button in a row and its key press that row's button`() {
+    let byClick = TableApp(pickFixture)
+    let clickGraph = makeGraph(for: byClick)
+    let byKey = TableApp(pickFixture)
+    let keyGraph = makeGraph(for: byKey)
+
+    // `▐Promote  p▌` fills columns 68 to 79 of the `billing` row, the cursor row.
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 72, row: 3),
+      isolation: MainActor.shared)
+    for event in [tab, key(.character("p"))] {
+      Step.run(byKey, graph: keyGraph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(byClick.log == ["action promote billing"])
+    #expect(byKey.log == byClick.log)
+  }
+
+  @Test
+  func `a button key reaches only the button of the cursor row`() {
+    let app = TableApp(pickFixture)
+    let graph = makeGraph(for: app)
+    // `legacy`, whose button has no key, then back to `billing`.
+    for event in [tab, key(.down), key(.character("p"))] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(app.log == ["select legacy"])
+  }
+
+  @Test
+  func `a click on a bar button presses it for the picked rows`() {
+    let app = TableApp(bulkFixture)
+    let graph = makeGraph(for: app, rows: 8)
+    // `▐↻ Restart▌  ▐Delete▌  Hold` start at columns 39, 52 and 61 of the bar's row.
+    for column in [42, 54, 63] {
+      Step.run(
+        app, graph: graph, event: click(column: column, row: 7),
+        isolation: MainActor.shared)
+    }
+
+    #expect(app.log == ["action restart billing,web", "action delete billing,web"])
+  }
+
+  @Test
+  func `clear drops every pick`() throws {
+    let byClick = TableApp(bulkFixture)
+    let clickGraph = makeGraph(for: byClick, rows: 8)
+    let byEvent = TableApp(bulkFixture)
+    let eventGraph = makeGraph(for: byEvent, rows: 8)
+
+    // `Clear` starts at column 69 of the bar's row.
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 71, row: 7),
+      isolation: MainActor.shared)
+    _ = try Step.deliver(
+      TableEvent.change([], row: nil).described, to: try tableNode(eventGraph).identity,
+      graph: eventGraph, isolation: MainActor.shared)
+
+    #expect(byClick.log == ["change "])
+    #expect(byClick.picked.isEmpty)
+    #expect(try seen(clickGraph, byClick) == seen(eventGraph, byEvent))
+  }
+
+  @Test
+  func `a button whose act is sort fires as a button`() throws {
+    let app = TableApp {
+      var table = bulkFixture()
+      table.bar = [TableButton("Sort", act: "sort")]
+      return table
+    }
+    let graph = makeGraph(for: app, rows: 8)
+    let event = TableEvent.barAction(Act("sort"), picks: ["billing", "web"])
+
+    #expect(TableEvent(event.described) == event)
+    _ = try Step.deliver(
+      event.described, to: try tableNode(graph).identity, graph: graph,
+      isolation: MainActor.shared)
+
+    #expect(app.log == ["action sort billing,web"])
+  }
+
+  @Test
+  func `a header sort is decoded only with its column`() {
+    let sort = TableEvent.sort(TableSort("name", .descending))
+
+    #expect(TableEvent(sort.described) == sort)
+    #expect(
+      TableEvent(
+        DescribedEvent(
+          name: "action",
+          value: .record(["act": .name("sort"), "direction": .name("ascending")])
+        )) == nil)
+  }
+
+  @Test
+  func `a key the focused table passes on does not reach a table beside it`() {
+    let app = TwoTablesApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+    for event in [tab, tab, key(.character(" "))] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    // The lower table is selectable and ignores Space; the upper one is not focused.
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `the bulk state without colour draws its selection without hue`() async throws {
+    let none = TerminalProfile(colors: .none)
+    let grid = try await grid(bulkFixture, columns: 80, rows: 8, profile: none)
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+         Service ↓                                               Status        Updated
+      ────────────────────────────────────────────────────────────────────────────────
+      ▌● billing                                                 ● live         4m 12s
+       ● web                                                     ● degraded        18m
+         api                                                     ● live          1h 2m
+         worker                                                  ● down             3d
+      ────────────────────────────────────────────────────────────────────────────────
+      2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold    Clear  esc
+      ── style ──
+      ...AAAAAAA.A...............................................BBBBBB........BBBBBBB
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ACDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      .CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+      ...BBBBBB..................................................B.BBBB.............BB
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      A.AAAAAAAA.B.........BBBBBB......BBB...DDDDDDDDD....DDDDDD...BBBB
+      ── legend ──
+      .  default
+      A  bold
+      B  dim
+      C  bold reverse
+      D  reverse
+
+      """
+    }
   }
 }
 

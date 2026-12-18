@@ -263,10 +263,8 @@ enum TableEvent: Equatable, Sendable {
       guard case .name(let act)? = fields["act"] else {
         return nil
       }
-      if act == "sort" {
-        guard case .string(let column)? = fields["column"],
-          case .name(let direction)? = fields["direction"]
-        else {
+      if act == "sort", case .string(let column)? = fields["column"] {
+        guard case .name(let direction)? = fields["direction"] else {
           return nil
         }
         self = .sort(

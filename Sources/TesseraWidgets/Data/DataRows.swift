@@ -240,7 +240,7 @@ extension TextSpan {
     return String(scalars)
   }
 
-  /// This span's text as a data kind draws it in `base`: a keycap spelled, padded unless the charset is ASCII,, an
+  /// This span's text as a data kind draws it in `base`: a keycap spelled, padded unless the charset is ASCII, an
   /// icon followed by its gap, and a private-use character that no icon draws gone.
   func rowRuns(base: Style, in environment: EnvironmentValues) -> [RowRun] {
     let roles = environment.styleRoles
