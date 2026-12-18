@@ -322,7 +322,6 @@ struct BreadcrumbOutcome: Equatable, Sendable {
 struct BreadcrumbPlan: Equatable {
   /// A part of a crumb's cells.
   struct Part: Equatable {
-    var isIcon: Bool
     var text: String
   }
 
@@ -434,9 +433,9 @@ struct BreadcrumbPlan: Equatable {
       column += width
     }
     func separate() {
-      place(.separator, parts: [Part(isIcon: false, text: model.isPath ? " / " : " › ")])
+      place(.separator, parts: [Part(text: model.isPath ? " / " : " › ")])
       if charset == .ascii && !model.isPath {
-        entries[entries.count - 1].parts = [Part(isIcon: false, text: " > ")]
+        entries[entries.count - 1].parts = [Part(text: " > ")]
       }
     }
     place(.crumb(0), parts: crumbs[0])
@@ -494,10 +493,10 @@ struct BreadcrumbPlan: Equatable {
     if !model.isPath, let icon = item.icon {
       let glyph = icon.glyph(in: charset)
       if !glyph.isNone {
-        parts.append(Part(isIcon: true, text: glyph.text + (glyph.endsInGap ? "" : " ")))
+        parts.append(Part(text: glyph.text + (glyph.endsInGap ? "" : " ")))
       }
     }
-    parts.append(Part(isIcon: false, text: item.label ?? idText(item.id)))
+    parts.append(Part(text: item.label ?? idText(item.id)))
     return parts
   }
 
@@ -512,10 +511,10 @@ struct BreadcrumbPlan: Equatable {
   private static func foldParts(model: BreadcrumbModel, charset: Charset) -> [Part] {
     let mark = charset.foldMark
     guard !model.isPath else {
-      return [Part(isIcon: false, text: mark)]
+      return [Part(text: mark)]
     }
     let caps = CapShape.squared.caps(in: charset)
-    return [Part(isIcon: false, text: caps.leading + mark + caps.trailing)]
+    return [Part(text: caps.leading + mark + caps.trailing)]
   }
 
   private static func foldWidth(model: BreadcrumbModel, charset: Charset) -> Int {
