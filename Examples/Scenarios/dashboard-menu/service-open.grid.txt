@@ -1,60 +1,60 @@
 ── chars ──
 ▐Service▌ Deploy  View  Help
 ────────────────────────────────────────────────────────────────────────────────
-╭──────────────────╮› production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
-│▌ Switch service… │
-│  Open in browser │  Activity  Config
-╰──────────────────╯────────────────────────────────────────────────────────────
+╭────────────────────╮production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+│▌ Switch service... │
+│  Open in browser   │Activity  Config
+╰────────────────────╯──────────────────────────────────────────────────────────
 
-  Version  Change            State        When  ╭─ v2.14.0 ─── ▐↑ Promote  p▌ ─╮
+  Version  Change            State        When  ╭─ v2.14.0 ─── ▐⇑ Promote  p▌ ─╮
 ──────────────────────────────────────────────  │ Cache cart totals            │
-▌ v2.14.0  Cache cart tota…  ● canary    14:02  │ commit  a1b9f3e              │
+▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │
   v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │
-  v2.13.1  Retry payment w…  ● reverted  09:15  │ pods    3 of 12 at 25%       │
+  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    3 of 12 at 25%       │
   v2.13.0  Split the cart    ● replaced    Mon  │ next    50% at 14:32         │
   v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
   v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
   v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
-  v2.12.6  Trim cart paylo…  ● reverted    Thu  │   ✔ Migrations       passed  │
-  v2.12.5  New Postgres dr…  ● replaced    Thu  │   ◷ Soak, 30 min    running  │
-  v2.12.4  Rename tax serv…  ● replaced    Wed  │                              │
-                                                │ ▐↶ Roll back  ⇧ r ┊ Logs  l▌ │
+  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres dri  ● replaced    Thu  │   ◷ Soak, 30 min    running  │
+  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
+                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
-  ↑   ↓  move   ←   →  menu   ⏎  choose   esc  close
+ ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose
 ── style ──
 ABBBBBBBA
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCDDEEEEEEEEEE..DDDDDDDDD.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
-CKLLLLLLLLLLLLLLLLLC
-C..................C..DDDDDDDD..DDDDDD
+CCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDD..EEEEEEEEE.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
+CKLLLLLLLLLLLLLLLLLLLC
+C....................CEEEEEEEE..EEEEEE
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
-..DDDDDDD..DDDDDD............DDDDD........DDDD..CC.EEEEEEE.CCC.MGGGGGGGGGGGGM.CC
+..EEEEEEE..EEEEEE............EEEEE........EEEE..CC.DDDDDDD.CCC.MGGGGGGGGGGGGM.CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C..............................C
-DNNNNNNNNNNNNNNNNNNNNNNNNNNNNONNNNNNNNNNNNNNNN..C.DDDDDD.......................C
-.............................P..................C.DDDDDD.......................C
-.............................Q..................C.DDDD.........................C
-.............................D..................C.DDDD.........................C
-.............................D..................C..............................C
-.............................D..................C...P..................DDDDDD..C
-.............................D..................C...P..................DDDDDD..C
-.............................Q..................C...P..................DDDDDD..C
-.............................D..................C...R.................DDDDDDD..C
-.............................D..................C..............................C
+ENNNNNNNNNNNNNNNNNNNNNNNNNNNNONNNNNNNNNNNNNNNN..C.EEEEEE.......................C
+.............................P..................C.EEEEEE.......................C
+.............................Q..................C.EEEE.........................C
+.............................E..................C.EEEE.........................C
+.............................E..................C..............................C
+.............................E..................C...P..................EEEEEE..C
+.............................E..................C...P..................EEEEEE..C
+.............................Q..................C...P..................EEEEEE..C
+.............................E..................C...R.................EEEEEEE..C
+.............................E..................C..............................C
 ................................................C.ASSSSSSSSSSSSSSSSTTTIIIIJJJA.C
-EEEEDDDDEEDDDDDDDD.........................C....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DDDDEEEEDDEEEEEEEE.........................C....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.III.III.DDDD..III.III.DDDD..III.DDDDDD..IIIII.DDDDD
+IIIEEEEEEEEE..IIIEEEEE..IIIIEEEEE..IIIIIEEEEEE..IIIEEEEEEE
 ── legend ──
 .  default
 A  fg=#2d2d2d
 B  bg=#2d2d2d bold
 C  fg=#707070
-D  fg=#8b8b8b
-E  bold
+D  bold
+E  fg=#8b8b8b
 F  fg=indexed(14)
 G  fg=#1e1e1e bg=indexed(14) bold
 H  fg=indexed(14) bg=#2d2d2d

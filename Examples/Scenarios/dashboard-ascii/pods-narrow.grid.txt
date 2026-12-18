@@ -7,20 +7,20 @@ acme > checkout-api > production
 ------------=========-------------------
 > -     eu-west-1a
   | -     node-a1
-  | |       ● checkout-7d9f-2kq4
-  | |       ● checkout-7d9f-8mzp
-  | |       ● checkout-6c1e-r5tw
+  | |   [x] checkout-7d9f-2kq4
+  | |   [x] checkout-7d9f-8mzp
+  | |   [x] checkout-6c1e-r5tw
   | +     node-a2
   -     eu-west-1b
   | -     node-b1
-  | |       ● checkout-7d9f-q2lx
-  | |       ● checkout-6c1e-h8vd
+  | |   [x] checkout-7d9f-q2lx
+  | |   [x] checkout-6c1e-h8vd
   | +     node-b2
   +     eu-west-1c
 
 +- checkout-7d9f-8mzp -----------------+
+| status    [x] ready                  |
 | image     v2.14.0                    |
-| status    ready                      |
 | node      node-a1                    |
 | age       26m                        |
 | restarts  0                          |
@@ -38,20 +38,20 @@ BBBBBBBBBBBBBBB.....................AAA
 AAAAAAAAAAAABBBBBBBBBAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..A.A
-..A.A
-..A.A
-..A.A
+..A.A...BBB
+..A.A...BBB
+..A.A...BBB
 ..A.A
 ..A
 ..A.A
-..A.A
-..A.A
+..A.A...BBB
+..A.A...BBB
 ..A.A
 ..A
 
 AA.BBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAA
-A.AAAAA................................A
 A.AAAAAA...............................A
+A.AAAAA................................A
 A.AAAA.................................A
 A.AAA..................................A
 A.AAAAAAAA.............................A

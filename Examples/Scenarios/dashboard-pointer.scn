@@ -43,7 +43,7 @@ expect text "1–10 of 48 deploys"
 
 click role=tab label="Pods 12"
 expect text "▾   eu-west-1a"
-click role=treeRow label="● checkout-7d9f-8mzp"
+click role=treeRow label="checkout-7d9f-8mzp"
 expect state role=tree cursor "checkout-7d9f-8mzp"
 click role=button label=Restart
 expect text "⚠ Restart checkout-7d9f-8mzp?"

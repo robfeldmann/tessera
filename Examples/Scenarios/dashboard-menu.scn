@@ -10,12 +10,12 @@ term colors=true theme=dark
 
 key F10
 expect text 0 "▐Service▌ Deploy  View  Help"
-expect text "│  Open in browser │"
-expect text 2 "╭──────────────────╮› production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text "│  Open in browser   │"
+expect text 2 "╭────────────────────╮production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 shot service-open
 key ArrowRight
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ ↑ Promote     p │"
+expect text "│▌ ⇑ Promote     p │"
 key ArrowDown
 key ArrowDown
 key q
@@ -29,7 +29,7 @@ expect text 5 "━━━━━━━━━━━━─────────�
 
 key F10
 key ArrowRight
-expect text "│  ↶ Roll back  ⇧r │"
+expect text "│  ↺ Roll back  ⇧r │"
 expect text "│  ↻ Refresh     r │"
 key R
 expect text 0 " Service  Deploy  View  Help"
@@ -62,7 +62,7 @@ expect text 5 "────────────━━━━━━━━━�
 
 click role=menuTitle label=Deploy
 expect text 0 " Service ▐Deploy▌ View  Help"
-expect text "│▌ ↑ Promote     p │"
+expect text "│▌ ⇑ Promote     p │"
 click role=menuTitle label=Deploy
 expect text 0 " Service  Deploy  View  Help"
 click role=menuTitle label=Deploy

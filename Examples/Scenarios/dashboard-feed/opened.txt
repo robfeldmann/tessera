@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change             State       When  ╭─ v2.12.3 ─── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Index the orders table       │
+▌ v2.12.3  Index the orders   ● replaced   Wed  │ commit  1000000              │
+  v2.12.2  Drop the old coup  ● replaced   Wed  │ author  Ada Lovelace         │
+  v2.12.1  Fix a currency ty  ● replaced   Tue  │ pods    0 of 12              │
+  v2.12.0  Batch inventory r  ● replaced   Tue  │ ended   Wed                  │
+  v2.11.9  Upgrade the HTTP   ● reverted   Tue  │                              │
+  v2.11.8  Mask card numbers  ● replaced   Tue  │   ✔ Smoke tests      passed  │
+  v2.11.7  Move sessions to   ● replaced   Mon  │   ✔ Contract tests   passed  │
+  v2.11.6  Speed up the sear  ● replaced   Mon  │   ✔ Migrations       passed  │
+  v2.11.5  Fix the empty car  ● replaced   Sun  │   ✔ Soak, 30 min     passed  │
+  v2.11.4  Add order notes    ● replaced   Sun  │                              │
+                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+11–20 of 48 deploys                        ‹ ›  ╰──────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ [/]  view   ↑↓  move   ⇟  page   ⏎  open   F10  menus

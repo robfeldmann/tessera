@@ -6,18 +6,18 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ↻ Pod restarted  checkout-7d9f-8mzp                                14:25   ⏎
-  ✔ Refreshed  checkout-api in production                            14:24   ⏎
-  ↶ Rolled back  v2.14.0                                             14:23   ⏎
-  ✔ Deploy finished  v2.14.0                                         14:22   ⏎
-  ↑ Canary at 50%  v2.14.0                                           14:21   ⏎
-  ↑ Canary at 25%  v2.14.0 · Ada Lovelace                            14:20   ⏎
-  ✔ Contract tests passed  v2.14.0                                   14:12   ⏎
-  ✔ Smoke tests passed  v2.14.0                                      14:06   ⏎
-  ▶ Deploy started  v2.14.0 · Ada Lovelace                           14:02   ⏎
-  ℹ Grace Hopper went on call  until Fri 09:00                       12:00   ⏎
-  ✔ Deploy finished  v2.13.2 · Grace Hopper                          11:52   ⏎
-  ▶ Deploy started  v2.13.2 · Grace Hopper                           11:40   ⏎
+▌ ↻ Pod restarted  checkout-7d9f-8mzp                                     14:25
+  ✔ Refreshed  checkout-api in production                                 14:24
+  ↺ Rolled back  v2.14.0                                                  14:23
+  ✔ Deploy finished  v2.14.0                                              14:22
+  ⇑ Canary at 50%  v2.14.0                                                14:21
+  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                  14:20
+  ✔ Contract tests passed  v2.14.0                                        14:12
+  ✔ Smoke tests passed  v2.14.0                                           14:06
+  ▶ Deploy started  v2.14.0, Ada Lovelace                                 14:02
+  ℹ Grace Hopper went on call  until Fri 09:00                            12:00
+  ✔ Deploy finished  v2.13.2, Grace Hopper                                11:52
+  ▶ Deploy started  v2.13.2, Grace Hopper                                 11:40
 
 1–12 of 217 events                                                           ‹ ›
 
@@ -31,18 +31,18 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
 AAAAAAAAAAAAAAAAAAAAAJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-JKLKKKKKKKKKKKKKKKKMMMMMMMMMMMMMMMMMMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMKKHHHK
-..N............BBBBBBBBBBBBBBBBBBBBBBBBBB............................BBBBB..HHH
-..D..............BBBBBBB.............................................BBBBB..HHH
-..N..................BBBBBBB.........................................BBBBB..HHH
-..J................BBBBBBB...........................................BBBBB..HHH
-..J................BBBBBBBBBBBBBBBBBBBBBB............................BBBBB..HHH
-..N........................BBBBBBB...................................BBBBB..HHH
-..N.....................BBBBBBB......................................BBBBB..HHH
-..J.................BBBBBBBBBBBBBBBBBBBBBB...........................BBBBB..HHH
-..O............................BBBBBBBBBBBBBBB.......................BBBBB..HHH
-..N..................BBBBBBBBBBBBBBBBBBBBBB..........................BBBBB..HHH
-..J.................BBBBBBBBBBBBBBBBBBBBBB...........................BBBBB..HHH
+JKLKKKKKKKKKKKKKKKKMMMMMMMMMMMMMMMMMMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMK
+..N............BBBBBBBBBBBBBBBBBBBBBBBBBB.................................BBBBB
+..D..............BBBBBBB..................................................BBBBB
+..N..................BBBBBBB..............................................BBBBB
+..J................BBBBBBB................................................BBBBB
+..J................BBBBBBBBBBBBBBBBBBBBB..................................BBBBB
+..N........................BBBBBBB........................................BBBBB
+..N.....................BBBBBBB...........................................BBBBB
+..J.................BBBBBBBBBBBBBBBBBBBBB.................................BBBBB
+..O............................BBBBBBBBBBBBBBB............................BBBBB
+..N..................BBBBBBBBBBBBBBBBBBBBB................................BBBBB
+..J.................BBBBBBBBBBBBBBBBBBBBB.................................BBBBB
 
 CCCCBBBBCCCBBBBBBB...........................................................A
 

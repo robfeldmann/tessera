@@ -109,7 +109,7 @@ struct DashboardDeploy: Equatable {
   /// older ones down to 48.
   private static func makeAll() -> [Self] {
     let authors = [
-      "Ada Lovelace", "Grace Hopper", "Katherine Johnson", "Margaret Hamilton",
+      "Ada Lovelace", "Grace Hopper", "Katherine J.", "Margaret Hamilton",
     ]
     var deploys = [
       Self(
@@ -123,7 +123,7 @@ struct DashboardDeploy: Equatable {
         author: "Ada Lovelace"),
       Self(
         "v2.13.0", "Split the cart", .replaced, "Mon", commit: "3fa6c71",
-        author: "Katherine Johnson"),
+        author: "Katherine J."),
       Self(
         "v2.12.9", "Bump TLS library", .replaced, "Mon", commit: "d27b5a9",
         author: "Grace Hopper"),
@@ -135,7 +135,7 @@ struct DashboardDeploy: Equatable {
         author: "Ada Lovelace"),
       Self(
         "v2.12.6", "Trim cart payloads", .reverted, "Thu", commit: "2a9f6d5",
-        author: "Katherine Johnson"),
+        author: "Katherine J."),
       Self(
         "v2.12.5", "New Postgres driver", .replaced, "Thu", commit: "e8d1c37",
         author: "Grace Hopper"),
@@ -187,8 +187,8 @@ struct FeedEvent: Equatable {
   private static func makeBase() -> [Self] {
     var events = [
       Self(
-        icon: .arrowUp, tone: .accent, title: "Canary at 25%",
-        detail: "v2.14.0 · Ada Lovelace", time: "14:20", deploy: "v2.14.0"),
+        icon: .rocket, tone: .accent, title: "Canary at 25%",
+        detail: "v2.14.0, Ada Lovelace", time: "14:20", deploy: "v2.14.0"),
       Self(
         icon: .check, tone: .success, title: "Contract tests passed", detail: "v2.14.0",
         time: "14:12", deploy: "v2.14.0"),
@@ -197,31 +197,31 @@ struct FeedEvent: Equatable {
         time: "14:06", deploy: "v2.14.0"),
       Self(
         icon: .play, tone: .accent, title: "Deploy started",
-        detail: "v2.14.0 · Ada Lovelace", time: "14:02", deploy: "v2.14.0"),
+        detail: "v2.14.0, Ada Lovelace", time: "14:02", deploy: "v2.14.0"),
       Self(
         icon: .info, tone: .info, title: "Grace Hopper went on call",
         detail: "until Fri 09:00", time: "12:00", deploy: nil),
       Self(
         icon: .check, tone: .success, title: "Deploy finished",
-        detail: "v2.13.2 · Grace Hopper", time: "11:52", deploy: "v2.13.2"),
+        detail: "v2.13.2, Grace Hopper", time: "11:52", deploy: "v2.13.2"),
       Self(
         icon: .play, tone: .accent, title: "Deploy started",
-        detail: "v2.13.2 · Grace Hopper", time: "11:40", deploy: "v2.13.2"),
+        detail: "v2.13.2, Grace Hopper", time: "11:40", deploy: "v2.13.2"),
       Self(
-        icon: .undo, tone: .error, title: "Rolled back",
-        detail: "v2.13.1 · error rate 2.1%", time: "09:31", deploy: "v2.13.1"),
+        icon: .history, tone: .error, title: "Rolled back",
+        detail: "v2.13.1, error rate 2.1%", time: "09:31", deploy: "v2.13.1"),
       Self(
         icon: .warn, tone: .warning, title: "Error rate over SLO",
         detail: "2.1% against 0.50%", time: "09:24", deploy: "v2.13.1"),
       Self(
         icon: .play, tone: .accent, title: "Deploy started",
-        detail: "v2.13.1 · Ada Lovelace", time: "09:15", deploy: "v2.13.1"),
+        detail: "v2.13.1, Ada Lovelace", time: "09:15", deploy: "v2.13.1"),
       Self(
         icon: .info, tone: .info, title: "Config changed",
         detail: "canary steps 25, 50, 100", time: "08:50", deploy: nil),
       Self(
         icon: .check, tone: .success, title: "Deploy finished",
-        detail: "v2.13.0 · Katherine Johnson", time: "Mon", deploy: "v2.13.0"),
+        detail: "v2.13.0, Katherine J.", time: "Mon", deploy: "v2.13.0"),
     ]
     let cycle: [(IconName, Tone, String)] = [
       (.play, .accent, "Deploy started"), (.check, .success, "Smoke tests passed"),
@@ -237,7 +237,7 @@ struct FeedEvent: Equatable {
         Self(
           icon: icon, tone: tone, title: title,
           detail: isConfig
-            ? "soak 30 min per step" : "\(deploy.version) · \(deploy.author)",
+            ? "soak 30 min per step" : "\(deploy.version), \(deploy.author)",
           time: deploy.when, deploy: isConfig ? nil : deploy.version))
     }
     return events

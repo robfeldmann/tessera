@@ -1,0 +1,67 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
+
+▌ ▶ Deploy started  v2.12.3, Ada Lovelace                              Wed   ⏎
+  ✔ Smoke tests passed  v2.12.3, Ada Lovelace                               Wed
+  ✔ Contract tests passed  v2.12.3, Ada Lovelace                            Wed
+  ✔ Deploy finished  v2.12.3, Ada Lovelace                                  Wed
+  ℹ Config changed  soak 30 min per step                                    Wed
+  ⚠ Error rate over SLO  v2.12.3, Ada Lovelace                              Wed
+  ▶ Deploy started  v2.12.2, Grace Hopper                                   Wed
+  ✔ Smoke tests passed  v2.12.2, Grace Hopper                               Wed
+  ✔ Contract tests passed  v2.12.2, Grace Hopper                            Wed
+  ✔ Deploy finished  v2.12.2, Grace Hopper                                  Wed
+  ℹ Config changed  soak 30 min per step                                    Wed
+  ⚠ Error rate over SLO  v2.12.2, Grace Hopper                              Wed
+
+49–60 of 212 events                                                          ‹ ›
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⏎  open   [/]  view   F10  menus
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
+AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+DJKJJJJJJJJJJJJJJJJJLLLLLLLLLLLLLLLLLLLLLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLLLJJHHHJ
+..M.....................BBBBBBBBBBBBBBBBBBBBB...............................BBB
+..M........................BBBBBBBBBBBBBBBBBBBBB............................BBB
+..M..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
+..N.................BBBBBBBBBBBBBBBBBBBB....................................BBB
+..O......................BBBBBBBBBBBBBBBBBBBBB..............................BBB
+..D.................BBBBBBBBBBBBBBBBBBBBB...................................BBB
+..M.....................BBBBBBBBBBBBBBBBBBBBB...............................BBB
+..M........................BBBBBBBBBBBBBBBBBBBBB............................BBB
+..M..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
+..N.................BBBBBBBBBBBBBBBBBBBB....................................BBB
+..O......................BBBBBBBBBBBBBBBBBBBBB..............................BBB
+
+CCCCCBBBBCCCBBBBBBB
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  bg=#194242
+K  fg=indexed(14) bg=#194242
+L  fg=#8b8b8b bg=#194242
+M  fg=indexed(10)
+N  fg=#9d9dff
+O  fg=indexed(11)

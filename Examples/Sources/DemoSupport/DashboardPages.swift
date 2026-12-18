@@ -38,15 +38,18 @@ extension DashboardDemo {
       MenubarMenu(
         "Service", id: "service",
         items: [
-          MenuItem("switch-service", label: "Switch service…"),
+          MenuItem("switch-service", label: "Switch service..."),
           MenuItem("open-browser", label: "Open in browser"),
         ]),
       MenubarMenu(
         "Deploy", id: "deploy",
         items: [
-          MenuItem("promote", label: "Promote", icon: .arrowUp).keyboardShortcut("p"),
-          MenuItem("roll-back", label: "Roll back", icon: .undo)
-            .keyboardShortcut("R"),
+          MenuItem("promote", label: "Promote", icon: .rocket)
+            .keyboardShortcut("p")
+            .disabled(!canPromote(selected)),
+          MenuItem("roll-back", label: "Roll back", icon: .history)
+            .keyboardShortcut("R")
+            .disabled(!canRollBack(selected)),
           MenuItem("logs", label: "Logs").keyboardShortcut("l"),
           "-",
           MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
@@ -176,11 +179,18 @@ extension DashboardDemo {
   }
 
   /// The cells the Change column gets: the table drops a whole column before it shortens
-  /// one that grows, so the program cuts the text to what the columns it keeps leave. Beside
-  /// the card that is all four columns; stacked over the card, Version, Change and State,
-  /// and the table drops When.
+  /// one that grows, so the program cuts the text to what the other columns leave, each
+  /// as wide as its widest cell on the page. Beside the card that is all four columns;
+  /// stacked over the card, Version, Change and State, and the table drops When.
   private var changeWidth: Int {
-    isCompact ? max(size.columns - 24, 10) : max(size.columns - cardWidth - 2 - 30, 10)
+    let rows = pageDeploys
+    let version = max(7, rows.map(\.version.count).max() ?? 0)
+    let state = max(5, (rows.map(\.state.words.count).max() ?? 0) + 2)
+    let when = max(4, rows.map(\.when.count).max() ?? 0)
+    let others = isCompact ? [version, state] : [version, state, when]
+    let table = isCompact ? size.columns : size.columns - cardWidth - 2
+    // The gutter's two cells, and the gap of two cells before each other column.
+    return max(table - 2 - others.reduce(0, +) - 2 * others.count, 10)
   }
 
   private var deployTable: some View {
@@ -196,7 +206,7 @@ extension DashboardDemo {
           deploy.version,
           cells: [
             "version": TableCell(deploy.version),
-            "change": TableCell(clipped(deploy.change, to: changeWidth)),
+            "change": TableCell(cut(deploy.change, to: changeWidth)),
             "state": .text(deploy.state.words, dot: deploy.state.tone),
             "when": TableCell(deploy.when),
           ])
@@ -227,10 +237,10 @@ extension DashboardDemo {
           EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0))
       }
     } end: {
-      Button("Promote", icon: .arrowUp) { self.askPromote() }
+      Button("Promote", icon: .rocket) { self.askPromote() }
         .variant(.primary)
         .keyboardShortcut("p")
-        .disabled(current.state != .canary)
+        .disabled(!canPromote(current.version))
     }
   }
 
@@ -303,10 +313,10 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .undo) { self.askRollBack() }
+      Button("Roll back", icon: .history) { self.askRollBack() }
         .variant(.danger)
         .keyboardShortcut("R")
-        .disabled(deploy.state != .canary && deploy.state != .live)
+        .disabled(!canRollBack(deploy.version))
       Button("Logs") { self.openLogs() }
         .keyboardShortcut("l")
     }
@@ -336,9 +346,7 @@ extension DashboardDemo {
             TreeNode(
               node.id, id: node.id,
               children: node.pods.map { pod in
-                TreeNode(
-                  [span("● ", .success), TextSpan("checkout-\(pod)")],
-                  id: "checkout-\(pod)")
+                TreeNode("checkout-\(pod)", id: "checkout-\(pod)", icon: .enabled)
               }
             )
             .open(folds.contains(node.id))
@@ -355,26 +363,35 @@ extension DashboardDemo {
     let home = Pods.home(of: pod)
     let restarted = restarts[pod, default: 0]
     var facts = [
-      KVItem("image", Pods.image(of: pod)),
-      KVItem("status", [span("ready", .success)]),
-      KVItem("node", home?.node ?? ""),
+      ("image", Pods.image(of: pod)),
+      ("node", home?.node ?? ""),
     ]
     if !isCompact {
-      facts.append(KVItem("zone", home?.zone ?? ""))
+      facts.append(("zone", home?.zone ?? ""))
     }
     facts += [
-      KVItem("age", restarted == 0 ? "26m" : "just now"),
-      KVItem("restarts", "\(restarted)"),
+      ("age", restarted == 0 ? "26m" : "just now"),
+      ("restarts", "\(restarted)"),
     ]
     if !isCompact {
       facts += [
-        KVItem("cpu", "310m of 1"),
-        KVItem("memory", "612 MiB of 1 GiB"),
+        ("cpu", "310m of 1"),
+        ("memory", "612 MiB of 1 GiB"),
       ]
     }
+    // The status line is a row with an icon, which draws its dot in the terminal's glyphs
+    // where a pair of the key-value kind would not, so its key takes the pairs' key column
+    // and the gap they leave.
+    let keyColumn = (facts.map(\.0.count).max() ?? 0) + 2
     return Card(pod) {
       Col(alignment: .stretch, spacing: .none) {
-        KV(facts)
+        Row(spacing: .none) {
+          TesseraWidgets.Text([span("status", .muted)])
+            .frame(width: keyColumn, alignment: .leading)
+          Icon(.enabled).tone(.success)
+          TesseraWidgets.Text(" ready")
+        }
+        KV(facts.map { KVItem($0.0, $0.1) })
         Button("Restart", icon: .repeat) { self.askRestart() }
           .keyboardShortcut("S")
           .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
@@ -387,14 +404,15 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var activityView: some View {
-    Col(alignment: .stretch, spacing: .none) {
-      List(selection: selectedEvent) {
+    let selected = selectedEvent
+    return Col(alignment: .stretch, spacing: .none) {
+      List(selection: selected) {
         ForEach(pageEvents, id: \.id) { entry in
           Item(entry.event.title)
             .icon(entry.event.icon)
             .detail(entry.event.detail)
             .value(entry.event.time)
-            .hint("⏎")
+            .hint(entry.id == selected && entry.event.deploy != nil ? ["⏎"] : [])
             .tone(entry.event.tone)
             .id(entry.id)
         }
@@ -413,12 +431,30 @@ extension DashboardDemo {
 // MARK: - Config
 
 extension DashboardDemo {
+  /// The nav over the page, as the menubar is over the content: an open group's menu is
+  /// drawn over the rows under it and pushes nothing down, and the page leaves the nav's
+  /// one closed row free.
   private var configView: some View {
     let section = ConfigSection.section(configSection)
-    return Col(alignment: .stretch, spacing: .none) {
+    return ZStack(alignment: .topLeading) {
+      Col(alignment: .stretch, spacing: .none) {
+        Row(alignment: .center, spacing: .sm) {
+          TesseraWidgets.Text([span(section.title, .title)])
+          if editing {
+            Badge("editing").tone(.warning)
+          }
+        }
+        .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+        KV(section.facts.map { KVItem($0.key, $0.value) })
+          .padding(EdgeInsets(top: 0, leading: 2, bottom: 1, trailing: 0))
+        Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
+          .keyboardShortcut("e")
+          .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
+      }
+      .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       Nav(
         [
-          NavItem("General", id: "general").icon(.info),
+          NavItem("General", id: "general").icon(.eye),
           NavItem("Environments", id: "environments")
             .items(
               (ConfigSection.groups["environments"] ?? []).map {
@@ -431,18 +467,6 @@ extension DashboardDemo {
       )
       .variant(.pills)
       .onSelect { id in self.chooseSection(id) }
-      Row(alignment: .center, spacing: .sm) {
-        TesseraWidgets.Text([span(section.title, .title)])
-        if editing {
-          Badge("editing").tone(.warning)
-        }
-      }
-      .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
-      KV(section.facts.map { KVItem($0.key, $0.value) })
-        .padding(EdgeInsets(top: 0, leading: 2, bottom: 1, trailing: 0))
-      Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
-        .keyboardShortcut("e")
-        .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
     }
   }
 }
@@ -451,26 +475,23 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   /// The strip at the bottom: a confirm strip while a change waits for the owner's yes, the
-  /// keys of the open menu while one is open, the last notice, and otherwise the keys of
-  /// the tab.
+  /// last notice, and otherwise the keys in force, an open menu's included.
   private var dock: some View {
     Status {
       if let confirm {
+        let isRollBack = if case .rollBack = confirm { true } else { false }
         Seg(confirmWords(confirm), icon: .warn, priority: 9).tone(
-          confirm == .rollBack ? .error : .warning)
+          isRollBack ? .error : .warning)
         Seg(priority: 9) {
-          Button(confirmTitle(confirm)) { self.accept() }
-            .variant(confirm == .rollBack ? .danger : .primary)
-            .keyboardShortcut("y")
-          Button("Cancel") { self.cancel() }
-            .variant(.quiet)
-            .keyboardShortcut("esc")
+          Row(alignment: .center, spacing: .sm) {
+            Button(confirmTitle(confirm)) { self.accept() }
+              .variant(isRollBack ? .danger : .primary)
+              .keyboardShortcut("y")
+            Button("Cancel") { self.cancel() }
+              .variant(.quiet)
+              .keyboardShortcut("esc")
+          }
         }
-      } else if openMenu != nil {
-        Seg("move", priority: 3) { Kbd("↑", "↓") }
-        Seg("menu", priority: 2) { Kbd("←", "→") }
-        Seg("choose", priority: 4) { Kbd("⏎") }
-        Seg("close", priority: 5) { Kbd("esc") }
       } else if let notice {
         Seg(notice, icon: .info, priority: 9)
         Seg("quit", priority: 6) { Kbd("q") }
@@ -486,9 +507,9 @@ extension DashboardDemo {
 
   private func confirmWords(_ confirm: Confirm) -> String {
     switch confirm {
-    case .promote: "Promote \(selected) to \(canaryStep == 25 ? 50 : 100)%?"
-    case .rollBack: "Roll back \(selected)?"
-    case .restart: "Restart \(Pods.shown)?"
+    case .promote(let version): "Promote \(version) to \(canaryStep == 25 ? 50 : 100)%?"
+    case .rollBack(let version): "Roll back \(version)?"
+    case .restart(let pod): "Restart \(pod)?"
     }
   }
 
@@ -580,9 +601,10 @@ private struct DashboardAside: Layout {
   }
 }
 
-/// `text`, cut to `width` cells with a closing `…` when it is longer.
-private func clipped(_ text: String, to width: Int) -> String {
-  text.count > width ? text.prefix(width - 1) + "…" : text
+/// `text`, cut to `width` cells when it is longer. The cut carries no mark: the mark that
+/// follows the charset belongs to the table, and a program cannot tell the charset.
+private func cut(_ text: String, to width: Int) -> String {
+  String(text.prefix(width))
 }
 
 /// A run of `text` in the span style `tokens`.

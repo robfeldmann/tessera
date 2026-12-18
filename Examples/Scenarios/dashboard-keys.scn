@@ -17,7 +17,9 @@ expect text "1–10 of 48 deploys"
 check
 shot deploys
 
-key Tab
+key Shift+Tab
+expect focused role=list
+key Shift+Tab
 expect focused role=table
 expect state role=table cursor "v2.14.0"
 key ArrowDown
@@ -26,6 +28,10 @@ expect text "╭─ v2.13.2"
 expect text "author  Grace Hopper"
 key Home
 expect text "╭─ v2.14.0"
+key End
+expect state role=table cursor "v2.12.4"
+expect text "╭─ v2.12.4"
+key Home
 key PageDown
 expect state role=table cursor "v2.12.4"
 expect text "╭─ v2.12.4"
@@ -86,7 +92,7 @@ key ArrowLeft
 expect state role=tree open ["node-b1", "zone-a", "zone-b"]
 expect text "│ ▸   node-a1"
 key ArrowRight
-expect text "│ │     ● checkout-7d9f-2kq4"
+expect text "│ │   ● checkout-7d9f-2kq4"
 key End
 expect state role=tree cursor "zone-c"
 key S
@@ -106,7 +112,10 @@ key PageUp
 expect text "1–12 of 217 events"
 check
 shot activity
+key End
+expect text "▌ ▶ Deploy started  v2.13.2"
 key Home
+expect text "▌ ↻ Pod restarted"
 key ArrowDown
 key ArrowDown
 key ArrowDown
@@ -122,7 +131,7 @@ key ]
 key ]
 expect text 5 "───────────────────────────────━━━━━━━━─────────────────────────────────────────"
 key 3
-expect text "Hooks"
+expect text "pre-deploy"
 check
 shot config
 key e

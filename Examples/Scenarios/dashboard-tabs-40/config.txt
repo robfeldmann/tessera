@@ -4,7 +4,7 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─
- ℹ General ▐Environments ˅▌ Hooks
+ ◉ General ▐Environments ˅▌ Hooks
 
 Production
 

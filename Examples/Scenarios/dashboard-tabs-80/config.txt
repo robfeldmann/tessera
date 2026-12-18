@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─────────────────────────────────────────
 
- ℹ General ▐Environments ˅▌ Hooks  Secrets 2  Access
+ ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access
 
 Production
 

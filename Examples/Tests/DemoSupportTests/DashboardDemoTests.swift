@@ -96,10 +96,38 @@ struct DashboardDemoTests {
   }
 
   @Test
-  func `the page fits 40 columns on every tab`() async throws {
+  func `a confirm that is open when the page turns is closed and acts on nothing`()
+    async throws
+  {
+    // Tab twice focuses the card's checks, whose Page Down turns the deploys page and so
+    // selects another deploy than the one `p` asked about.
+    let turned = try await screen(
+      at: .desktop,
+      after: [
+        .key(Key(code: .tab)), .key(Key(code: .tab)), key("p"),
+        .key(Key(code: .pageDown)),
+      ])
+    #expect(contains(turned, "11–20 of 48 deploys"))
+    #expect(!contains(turned, "Promote v2.14.0 to 50%?"))
+
+    let confirmed = try await screen(
+      at: .desktop,
+      after: [
+        .key(Key(code: .tab)), .key(Key(code: .tab)), key("p"),
+        .key(Key(code: .pageDown)), key("y"),
+      ])
+    #expect(contains(confirmed, "canary running"))
+    #expect(!contains(confirmed, "canary at 50%"))
+  }
+
+  @Test
+  func `the dock keeps its legend on the last row of every tab at 40 columns`()
+    async throws
+  {
     for presses in ["", "]", "]]", "]]]"] {
       let rows = try await screen(at: Self.phone, after: presses.map { key($0) })
       #expect(rows.count == 30)
+      #expect(rows[29].contains("view"), "tab after \(presses.count) presses")
       #expect(rows.allSatisfy { $0.count <= 40 }, "tab after \(presses.count) presses")
     }
   }

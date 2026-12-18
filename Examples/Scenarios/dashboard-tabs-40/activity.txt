@@ -4,26 +4,26 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────
-  ↑ Canary at 25%  v2.14.0…  14:20   ⏎
-  ✔ Contract tests passed    14:12   ⏎
-  ✔ Smoke tests passed       14:06   ⏎
+  ⇑ Canary at 25%  v2.14.0, Ada…  14:20
+  ✔ Contract tests passed  v2.1…  14:12
+  ✔ Smoke tests passed  v2.14.0   14:06
 ▌ ▶ Deploy started  v2.14.…  14:02   ⏎
-  ℹ Grace Hopper went on c…  12:00   ⏎
-  ✔ Deploy finished  v2.13…  11:52   ⏎
-  ▶ Deploy started  v2.13.…  11:40   ⏎
-  ↶ Rolled back  v2.13.1 ·…  09:31   ⏎
-  ⚠ Error rate over SLO      09:24   ⏎
-  ▶ Deploy started  v2.13.…  09:15   ⏎
-  ℹ Config changed  canary…  08:50   ⏎
-  ✔ Deploy finished  v2.13.0…  Mon   ⏎
-  ▶ Deploy started  v2.12.9 …  Mon   ⏎
-  ✔ Smoke tests passed  v2.1…  Mon   ⏎
-  ✔ Contract tests passed      Mon   ⏎
-  ✔ Deploy finished  v2.12.9…  Mon   ⏎
-  ℹ Config changed  soak 30 …  Mon   ⏎
-  ⚠ Error rate over SLO  v2.…  Mon   ⏎
-  ▶ Deploy started  v2.12.8 …  Fri   ⏎
-  ✔ Smoke tests passed  v2.1…  Fri   ⏎
+  ℹ Grace Hopper went on call     12:00
+  ✔ Deploy finished  v2.13.2, G…  11:52
+  ▶ Deploy started  v2.13.2, Gr…  11:40
+  ↺ Rolled back  v2.13.1, error…  09:31
+  ⚠ Error rate over SLO  2.1% a…  09:24
+  ▶ Deploy started  v2.13.1, Ad…  09:15
+  ℹ Config changed  canary step…  08:50
+  ✔ Deploy finished  v2.13.0, Kat…  Mon
+  ▶ Deploy started  v2.12.9, Grac…  Mon
+  ✔ Smoke tests passed  v2.12.9, …  Mon
+  ✔ Contract tests passed  v2.12.…  Mon
+  ✔ Deploy finished  v2.12.9, Gra…  Mon
+  ℹ Config changed  soak 30 min p…  Mon
+  ⚠ Error rate over SLO  v2.12.9,…  Mon
+  ▶ Deploy started  v2.12.8, Marg…  Fri
+  ✔ Smoke tests passed  v2.12.8, …  Fri
 
 1–20 of 212 events                   ‹ ›
 ────────────────────────────────────────

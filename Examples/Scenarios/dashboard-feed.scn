@@ -1,0 +1,41 @@
+# The deploy dashboard's feed and the lists at 80x24, driven by keys: Home and End move to the
+# first and last row of the card's checks and of the feed. Enter on an event with no deploy
+# does nothing and its row carries no `⏎` hint; Enter on an event with a deploy opens that
+# deploy on the Deploys tab, on the page that holds it, with the deploy selected.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key Tab
+expect focused role=list
+key End
+expect text "▌ ◷ Soak"
+shot checks-end
+key Home
+expect text "▌ ✔ Smoke tests"
+
+key ]
+key ]
+key Tab
+expect focused role=list
+key ArrowDown
+expect text "▌ ℹ Grace Hopper"
+key Enter
+expect text "1–12 of 212 events"
+shot enter-no-deploy
+key End
+expect text "▌ ✔ Deploy finished  v2.13.0"
+key Home
+expect text "▌ ⇑ Canary at 25%"
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+expect text "49–60 of 212 events"
+shot page-five
+key Enter
+expect text "11–20 of 48 deploys"
+expect state role=table cursor "v2.12.3"
+expect text "╭─ v2.12.3"
+shot opened

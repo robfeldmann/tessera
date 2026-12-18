@@ -5,26 +5,26 @@ acme > checkout-api > production
 [canary at 50%]             [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ---------------------==========---------
-  [ok] Refreshed  chec~  14:22   enter
-  ^ Canary at 50%  v2.~  14:21   enter
-  ^ Canary at 25%  v2.~  14:20   enter
-  [ok] Contract tests ~  14:12   enter
-  [ok] Smoke tests pas~  14:06   enter
+  [ok] Refreshed  checkout-api ~  14:22
+  ^ Canary at 50%  v2.14.0        14:21
+  ^ Canary at 25%  v2.14.0, Ada~  14:20
+  [ok] Contract tests passed      14:12
+  [ok] Smoke tests passed  v2.1~  14:06
 > > Deploy started       14:02   enter
-  (i) Grace Hopper wen~  12:00   enter
-  [ok] Deploy finished   11:52   enter
-  > Deploy started       11:40   enter
-  < Rolled back  v2.13~  09:31   enter
-  [!] Error rate over ~  09:24   enter
-  > Deploy started       09:15   enter
-  (i) Config changed     08:50   enter
-  [ok] Deploy finished     Mon   enter
-  > Deploy started  v2.1~  Mon   enter
-  [ok] Smoke tests passed  Mon   enter
-  [ok] Contract tests pa~  Mon   enter
-  [ok] Deploy finished     Mon   enter
-  (i) Config changed       Mon   enter
-  [!] Error rate over SLO  Mon   enter
+  (i) Grace Hopper went on call   12:00
+  [ok] Deploy finished  v2.13.2~  11:52
+  > Deploy started  v2.13.2, Gr~  11:40
+  Rolled back  v2.13.1, error r~  09:31
+  [!] Error rate over SLO  2.1%~  09:24
+  > Deploy started  v2.13.1, Ad~  09:15
+  (i) Config changed  canary st~  08:50
+  [ok] Deploy finished  v2.13.0, ~  Mon
+  > Deploy started  v2.12.9, Grac~  Mon
+  [ok] Smoke tests passed  v2.12.~  Mon
+  [ok] Contract tests passed  v2.~  Mon
+  [ok] Deploy finished  v2.12.9, ~  Mon
+  (i) Config changed  soak 30 min~  Mon
+  [!] Error rate over SLO  v2.12.~  Mon
 
 1-20 of 214 events                   < >
 ----------------------------------------
@@ -36,26 +36,26 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
 BBBBBBBBBBBBBBB.....................AAA
 .AAAAAAAAAA..AAAAAAA..BBBBBBBB..AAAAAA
 AAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAA
-..................AAAAA..AAAAA
-..B................AAAA..AAAAA
-..B................AAAA..AAAAA
-.........................AAAAA
-.........................AAAAA
+..................AAAAAAAAAAAAAA..AAAAA
+..B................AAAAAAA........AAAAA
+..B................AAAAAAAAAAAAA..AAAAA
+..................................AAAAA
+...........................AAAAA..AAAAA
 AACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.........................AAAAA
-.........................AAAAA
-..B......................AAAAA
-.................AAAAAA..AAAAA
-.........................AAAAA
-..B......................AAAAA
-.........................AAAAA
-...........................AAA
-..B.................AAAAA..AAA
-...........................AAA
-...........................AAA
-...........................AAA
-...........................AAA
-...........................AAA
+..................................AAAAA
+........................AAAAAAAA..AAAAA
+..B.................AAAAAAAAAAAA..AAAAA
+...............AAAAAAAAAAAAAAAAA..AAAAA
+...........................AAAAA..AAAAA
+..B.................AAAAAAAAAAAA..AAAAA
+......................AAAAAAAAAA..AAAAA
+........................AAAAAAAAAA..AAA
+..B.................AAAAAAAAAAAAAA..AAA
+...........................AAAAAAA..AAA
+..............................AAAA..AAA
+........................AAAAAAAAAA..AAA
+......................AAAAAAAAAAAA..AAA
+...........................AAAAAAA..AAA
 
 BBBBAAAABBBAAAAAAA...................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

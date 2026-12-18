@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─────────────────────────────────────────
+
+ ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access
+
+Staging
+
+  region     eu-west-1
+  replicas   2, 1 per zone
+  canary     off
+  soak       none
+  approvers  none
+  rollback   never
+
+  ▐✎ Edit  e▌
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [/]  view   F10  menus

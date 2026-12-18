@@ -5,7 +5,7 @@ acme > checkout-api > production
 [canary at 50%]             [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 -------------------------------========-
- (i) General [Environments v] Hooks
+ o General [Environments v] Hooks
 
 Production
 
@@ -36,7 +36,7 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
 BBBBBBBBBBBBBBB.....................AAA
 .AAAAAAAAAA..AAAAAAA..AAAAAAAA..BBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBA
-..............CCCCCCCCCCCCCC
+.B..........CCCCCCCCCCCCCC
 
 BBBBBBBBBB
 

@@ -7,15 +7,15 @@ acme › checkout-api › production
 ━━━━━━━━━━━━────────────────────────────
   Version  Change             State
 ────────────────────────────────────────
-▌ v2.14.0  Cache cart tota…   ● canary
+▌ v2.14.0  Cache cart totals  ● canary
   v2.13.2  Fix tax rounding   ● live
-  v2.13.1  Retry payment w…   ● reverted
+  v2.13.1  Retry payment web  ● reverted
   v2.13.0  Split the cart     ● replaced
   v2.12.9  Bump TLS library   ● replaced
   v2.12.8  Add Apple Pay      ● replaced
 1–6 of 48 deploys                    ‹ ›
 
-╭─ v2.14.0 ─────────── ▐↑ Promote  p▌ ─╮
+╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
 │ commit  a1b9f3e                      │
 │ author  Ada Lovelace                 │
 │ pods    3 of 12 at 25%               │
@@ -25,7 +25,7 @@ acme › checkout-api › production
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
 │   ◷ Soak, 30 min            running  │
-│ ▐↶ Roll back  ⇧ r ┊ Logs  l▌         │
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
  [/]  view   ↑↓  move

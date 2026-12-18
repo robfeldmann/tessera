@@ -24,18 +24,19 @@ import TesseraHarness
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
 ///   ask first in a confirm strip in the dock, which `y` confirms and Esc cancels; Enter
 ///   stays with the focused table or list.
-/// - `1` to `5` pick the config section, F10 opens the menubar (the menubar, and the
-///   program where the menubar is not offered the key), and `q` quits (the program).
+/// - `1` to `5` pick the config section (the program), F10 opens the menubar (the menubar),
+///   and `q` quits (the program).
 ///
 /// There is no clock, so a refresh shows its spinner until the next thing the owner does
 /// and then lands in the feed.
 @MainActor
 final class DashboardDemo: @MainActor Demo {
-  /// A change waiting for the owner's yes in the dock.
+  /// A change waiting for the owner's yes in the dock, with what it asked about: the
+  /// version of a deploy, or the name of a pod. The yes acts on that and on nothing else.
   enum Confirm: Equatable {
-    case promote
-    case restart
-    case rollBack
+    case promote(version: String)
+    case restart(pod: String)
+    case rollBack(version: String)
   }
 
   static let name = "deploy-dashboard"
@@ -107,7 +108,6 @@ final class DashboardDemo: @MainActor Demo {
       return
     }
     switch key.code {
-    case .function(10): setMenu("service", isOpen: true)
     case .pageDown: turnPage(1)
     case .pageUp: turnPage(-1)
     case .escape: cancel()
@@ -253,6 +253,17 @@ extension DashboardDemo {
     }
   }
 
+  /// Whether the deploy `version` can be promoted: it is the canary.
+  func canPromote(_ version: String) -> Bool {
+    deploys.first { $0.version == version }?.state == .canary
+  }
+
+  /// Whether the deploy `version` can be rolled back: it is live or the canary.
+  func canRollBack(_ version: String) -> Bool {
+    let state = deploys.first { $0.version == version }?.state
+    return state == .canary || state == .live
+  }
+
   func chooseCheck(_ id: String) {
     act { checkSelection = id }
   }
@@ -273,6 +284,7 @@ extension DashboardDemo {
           selected = first.version
           checkSelection = nil
           logs = nil
+          confirm = nil
         }
       }
     case "activity":
@@ -313,6 +325,7 @@ extension DashboardDemo {
         of: deploys.firstIndex { $0.version == version } ?? 0, size: deployRows)
       checkSelection = nil
       logs = nil
+      confirm = nil
     }
   }
 
@@ -342,7 +355,7 @@ extension DashboardDemo {
     switch id {
     case "promote": askPromote()
     case "roll-back": askRollBack()
-    case "logs": openLogs()
+    case "logs": showLogs()
     case "refresh": refresh()
     case "view-deploys": chooseTab("deploys")
     case "view-pods": chooseTab("pods")
@@ -377,27 +390,30 @@ extension DashboardDemo {
   }
 
   func askPromote() {
-    guard deploy.state == .canary else {
-      return say("Only a deploy in canary can be promoted")
-    }
     act {
       tab = "deploys"
-      confirm = .promote
+      confirm = .promote(version: selected)
     }
   }
 
   func askRollBack() {
-    guard deploy.state == .canary || deploy.state == .live else {
-      return say("Only a live or canary deploy can be rolled back")
-    }
     act {
       tab = "deploys"
-      confirm = .rollBack
+      confirm = .rollBack(version: selected)
     }
   }
 
   func askRestart() {
-    act { confirm = .restart }
+    act { confirm = .restart(pod: Pods.shown) }
+  }
+
+  /// Shows the deploy's logs on the Deploys tab, from wherever the owner is.
+  func showLogs() {
+    act {
+      tab = "deploys"
+      confirm = nil
+      logs = logs == nil ? "deploy" : nil
+    }
   }
 
   func toggleEditing() {
@@ -427,21 +443,21 @@ extension DashboardDemo {
     act {
       confirm = nil
       switch pending {
-      case .promote: promote()
-      case .rollBack: rollBack()
-      case .restart: restart()
+      case .promote(let version) where canPromote(version): promote(version)
+      case .rollBack(let version) where canRollBack(version): rollBack(version)
+      case .restart(let pod): restart(pod)
+      default: notice = "That change no longer applies"
       }
     }
   }
 
-  private func promote() {
-    guard let index = deploys.firstIndex(where: { $0.version == selected }) else {
+  private func promote(_ version: String) {
+    guard let index = deploys.firstIndex(where: { $0.version == version }) else {
       return
     }
-    let version = deploys[index].version
     if canaryStep < 50 {
       canaryStep = 50
-      record(.arrowUp, .accent, "Canary at 50%", version, deploy: version)
+      record(.rocket, .accent, "Canary at 50%", version, deploy: version)
       return
     }
     for other in deploys.indices where deploys[other].state == .live {
@@ -452,8 +468,8 @@ extension DashboardDemo {
     record(.check, .success, "Deploy finished", version, deploy: version)
   }
 
-  private func rollBack() {
-    guard let index = deploys.firstIndex(where: { $0.version == selected }) else {
+  private func rollBack(_ version: String) {
+    guard let index = deploys.firstIndex(where: { $0.version == version }) else {
       return
     }
     let wasLive = deploys[index].state == .live
@@ -465,12 +481,11 @@ extension DashboardDemo {
     {
       deploys[older].state = .live
     }
-    let version = deploys[index].version
-    record(.undo, .error, "Rolled back", version, deploy: version)
+    record(.history, .error, "Rolled back", version, deploy: version)
   }
 
-  private func restart() {
-    restarts[Pods.shown, default: 0] += 1
-    record(.repeat, .warning, "Pod restarted", Pods.shown, deploy: nil)
+  private func restart(_ pod: String) {
+    restarts[pod, default: 0] += 1
+    record(.repeat, .warning, "Pod restarted", pod, deploy: nil)
   }
 }
