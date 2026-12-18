@@ -2118,18 +2118,21 @@ extension ViewGraph {
     }
     if Self.isVisible(node) {
       if let view = node.view as? any DescribedView {
-        // Focus and pointer input never depend on where the view was laid out: they are
-        // asked of the view as it is before its first layout.
-        let asked =
-          node.readsLaidOutSize
-          ? (view as? any SizeAwareView)?._withoutLaidOut() ?? view : view
-        let interest = asked.pointerInterest
-        let isFocusable = asked.isFocusable
+        let interest = view.pointerInterest
+        let isFocusable = view.isFocusable
         if isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
           targets.focusable.append(node)
         }
         targets.interest.formUnion(interest)
-        if view.capturesInput {
+        // Capture never depends on where the view was laid out: a resize alone must not
+        // make a view take every key. This walk is the only place that decides who
+        // captures, so it asks the view as it is before its first layout.
+        let captures =
+          node.readsLaidOutSize
+          ? (view as? any SizeAwareView)?._withoutLaidOut().capturesInput
+            ?? view.capturesInput
+          : view.capturesInput
+        if captures {
           targets.capturer = node
         }
         if interest.contains(.outsidePresses) {
@@ -2165,6 +2168,10 @@ extension ViewGraph {
     else {
       return
     }
+    assert(
+      told._ignoresLaidOutForFocusAndPointer(),
+      "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
+    )
     node.view = told
   }
 

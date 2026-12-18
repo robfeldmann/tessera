@@ -39,7 +39,9 @@ private struct Pager: SizeAwareView {
   var width = 10
   var height: Int?
   var pointerNeedsRows: Int?
+  var focusOnlyBeforeLayout = false
   var captures = false
+  var capturesWhenNarrow = false
   var viewState = Top()
   var laidOut: LaidOutGeometry?
 
@@ -48,11 +50,11 @@ private struct Pager: SizeAwareView {
   }
 
   var isFocusable: Bool {
-    pointerNeedsRows == nil
+    focusOnlyBeforeLayout ? laidOut == nil : pointerNeedsRows == nil
   }
 
   var capturesInput: Bool {
-    captures
+    captures || (capturesWhenNarrow && laidOutSize.map { $0.columns < 10 } ?? false)
   }
 
   var pointerInterest: PointerInterest {
@@ -101,27 +103,6 @@ private struct Pager: SizeAwareView {
   }
 }
 
-/// A focusable kind that draws whether it has focus, and asks for focus only while its frame
-/// is eight columns wide: it breaks the contract that focus does not depend on the layout.
-private struct Focuser: SizeAwareView {
-  var width: Int
-  var viewState = 0
-  var laidOut: LaidOutGeometry?
-
-  var viewDescription: ViewDescription {
-    ViewDescription(role: "focuser", label: "focuser")
-  }
-
-  var isFocusable: Bool {
-    laidOutSize.map { $0.columns >= 8 } ?? true
-  }
-
-  var body: some View {
-    EnvironmentReader { Text($0.isFocused ? "FOCUSED" : "plain") }
-      .frame(width: width)
-  }
-}
-
 /// A size-aware kind that is `Equatable` and counts its body evaluations.
 private struct Steady: SizeAwareView, Equatable {
   var seen: Seen
@@ -167,11 +148,6 @@ private func text(_ graph: ViewGraph, _ size: TerminalSize, row: Int? = nil) -> 
     }
     return ""
   }.joined()
-}
-
-@MainActor
-private func pointerTargets(_ graph: ViewGraph) -> Bool {
-  !graph.hitPath(at: TerminalPosition(column: 1, row: 1)).isEmpty
 }
 
 @MainActor
@@ -308,11 +284,14 @@ struct LaidOutSizeTests {
   }
 
   @Test
-  func `a kind that captures input declares the keys of the layout the person saw`() {
+  func `a kind that captures input declares the keys of the part that shows`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen, captures: true) },
-      size: TerminalSize(columns: 10, rows: 6))
+      root: {
+        ScrollView {
+          Pager(rows: 20, seen: seen, height: 20, captures: true)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
 
     #expect(graph.keyOffers(for: Key(code: .pageDown)).map(\.stage) == [.inputCapture])
     #expect(graph.dispatch(pageDown) == .handled)
@@ -322,6 +301,31 @@ struct LaidOutSizeTests {
     #expect(legend(graph).isEmpty)
     #expect(graph.dispatch(pageDown) == .handled)
     #expect(state(graph, "top") == .integer(6))
+  }
+
+  @Test
+  func `a resize alone does not make a kind capture input`() {
+    let seen = Seen()
+    var width = 12
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          Pager(rows: 2, seen: seen, width: width, height: 3, capturesWhenNarrow: true)
+          Pager(rows: 2, seen: seen, width: 12, height: 3)
+        }
+      }, size: TerminalSize(columns: 30, rows: 3))
+    graph.layoutIfNeeded()
+    #expect(graph.dispatch(InputEvent.key(Key(code: .tab))) == .handled)
+    let focused = graph.focusedIdentity
+    #expect(focused != nil)
+
+    width = 9
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("9x3"))
+
+    #expect(graph.dispatch(InputEvent.key(Key(code: .tab))) == .handled)
+    #expect(graph.focusedIdentity != focused)
   }
 
   @Test
@@ -349,44 +353,6 @@ struct LaidOutSizeTests {
     graph.layoutIfNeeded()
     #expect(state(graph, "visible") == .string("0,0 10x3"))
     #expect(legend(graph) == ["page"])
-  }
-
-  @Test
-  func `a kind whose focus needs room stays focused and drawn focused when it shrinks`() {
-    var width = 9
-    let size = TerminalSize(columns: 12, rows: 2)
-    let graph = ViewGraph(
-      root: {
-        HStack(spacing: 0) {
-          Focuser(width: width)
-          Spacer()
-        }
-      }, size: size)
-    _ = graph.dispatch(InputEvent.key(Key(code: .tab)))
-    graph.update()
-    let focused = graph.focusedIdentity
-    #expect(focused != nil)
-    #expect(text(graph, size, row: 0) == "FOCUSED")
-
-    width = 7
-    graph.update()
-
-    #expect(graph.focusedIdentity == focused)
-    #expect(text(graph, size, row: 0) == "FOCUSED")
-    #expect(text(graph, size, row: 0) == "FOCUSED")
-  }
-
-  @Test
-  func `a kind whose pointer input needs room still asks for it when it shrinks`() {
-    let seen = Seen()
-    let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen, pointerNeedsRows: 4) },
-      size: TerminalSize(columns: 10, rows: 6))
-    #expect(pointerTargets(graph))
-
-    graph.resize(to: TerminalSize(columns: 10, rows: 3))
-
-    #expect(pointerTargets(graph))
   }
 
   @Test
@@ -487,5 +453,63 @@ struct LaidOutSizeTests {
     #expect(state(graph, "visible") == .string("0,0 0x0"))
     #expect(legend(graph).isEmpty)
     #expect(graph.keyOffers(for: Key(code: .pageDown)).isEmpty)
+  }
+
+  @Test
+  func `the legend follows a scroll that changes only the part that shows`() {
+    let seen = Seen()
+    var offset = TerminalPosition(column: 0, row: 0)
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          VStack(spacing: 0) {
+            Text("a")
+            Text("b")
+            Text("c")
+            Text("d")
+            Pager(rows: 3, seen: seen, height: 4)
+          }
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("10x4"))
+    #expect(state(graph, "visible") == .string("0,0 10x2"))
+    #expect(legend(graph) == ["page"])
+
+    offset = TerminalPosition(column: 0, row: 2)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("10x4"))
+    #expect(state(graph, "visible") == .string("0,0 10x4"))
+    #expect(legend(graph).isEmpty)
+
+    offset = TerminalPosition(column: 0, row: 0)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(legend(graph) == ["page"])
+  }
+
+  @Test
+  func `a kind whose focus reads the geometry stops the process in a debug build`() async
+  {
+    await #expect(processExitsWith: .failure) {
+      let graph = ViewGraph(
+        root: { Pager(rows: 20, seen: Seen(), focusOnlyBeforeLayout: true) },
+        size: TerminalSize(columns: 10, rows: 6))
+      graph.layoutIfNeeded()
+    }
+  }
+
+  @Test
+  func
+    `a kind whose pointer input reads the geometry stops the process in a debug build`()
+    async
+  {
+    await #expect(processExitsWith: .failure) {
+      let graph = ViewGraph(
+        root: { Pager(rows: 20, seen: Seen(), pointerNeedsRows: 8) },
+        size: TerminalSize(columns: 10, rows: 6))
+      graph.layoutIfNeeded()
+    }
   }
 }

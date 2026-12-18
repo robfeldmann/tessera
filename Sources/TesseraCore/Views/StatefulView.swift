@@ -179,11 +179,13 @@ package struct LaidOutGeometry: Equatable, Sendable {
 /// then is one layout behind the keys. A legend that grows with its keys, which is the usual
 /// case, settles.
 ///
-/// Only the view's key declarations, whether it captures input, and `receive` may depend on
-/// the geometry. ``DescribedView/isFocusable`` and ``DescribedView/pointerInterest`` may
-/// not: the graph decides the focus order and the pointer input as the view answers them
-/// without the geometry, so focus never leaves a view because it was resized, and a view
-/// that reads it there gets the answer it gives before its first layout. The body and
+/// Only the view's key declarations and `receive` may depend on the geometry.
+/// ``DescribedView/isFocusable``, ``DescribedView/pointerInterest`` and
+/// ``DescribedView/capturesInput`` must not: focus, pointer input and capture are modes a
+/// view enters through its state, never because it was resized. The graph asserts, in debug
+/// builds, where it writes the geometry, that the view answers the first two the same with
+/// and without it, and decides who captures from the view as it is before its first
+/// layout. The body and
 /// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last geometry,
 /// and the graph does not evaluate the body again when it changes. A view never writes
 /// state while it is drawn or measured; it changes state only in `reconcile` and
@@ -220,6 +222,13 @@ extension SizeAwareView {
     var copy = self
     copy.laidOut = geometry
     return copy
+  }
+
+  /// Whether this value answers ``DescribedView/isFocusable`` and
+  /// ``DescribedView/pointerInterest`` as it does without its geometry, which a kind must.
+  func _ignoresLaidOutForFocusAndPointer() -> Bool {
+    let plain = _withoutLaidOut()
+    return isFocusable == plain.isFocusable && pointerInterest == plain.pointerInterest
   }
 
   /// This value as it is before its first layout, for the questions the graph asks without
