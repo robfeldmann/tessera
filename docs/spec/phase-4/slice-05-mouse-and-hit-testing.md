@@ -26,10 +26,13 @@ package struct PointerEvent {
     var position: TerminalPosition  // relative to the view's top-left cell
     var size: TerminalSize          // the view's frame
     var modifiers: Modifiers
+    var clickCount: Int             // 1, 2 for a double click, 3 for a triple
     var isInside: Bool { get }
 }
 
 extension ViewGraph {
+    package static let multiClickInterval: Duration  // 500 ms
+    package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition
     package func hitPath(at position: TerminalPosition) -> [NodeIdentity]  // innermost first
     package var pointerInterest: PointerInterest { get }   // of the visible views
     package var pointerTracking: PointerTracking { get }   // none, buttons, motion
@@ -41,19 +44,25 @@ A kind states its interest once, through the shared `InteractiveKind` hook (`poi
 
 `presses` covers presses and the drags and releases that follow them; `motion` covers movement with no button held; `wheel` covers scrolling; `outsidePresses` asks for presses that land elsewhere, as an open menu does to close.
 
+## Click count
+
+The graph counts clicks, so a kind with a double-click row reads `clickCount` and keeps no memory of earlier presses. A press continues the previous press as its next click when it is of the same button, on the same cell, and comes no more than `multiClickInterval` (500 ms) after it; any other press starts again at 1. The drags and the release that follow a press carry its count, and a move or a wheel event carries 1. The time comes in with the event from the host, as a duration on its input clock from any origin it keeps fixed, and the graph reads no clock of its own, so a test or a scenario sets it. The live host reads its clock as it applies each event; the headless host keeps every event at time zero, so presses on one cell count up as quick clicks do. An event dispatched with no time, as the public `dispatch(_:)` does, is a single click.
+
 ## Hit testing
 
-The view under a position is the deepest node drawn there. A node is hit where its clip, the part of its frame its ancestors leave on screen, covers the position, so a press on a part a scroll view or a frame clips away hits what is drawn there instead. A hidden node, and everything a hidden view holds, is never hit. Where siblings overlap, the later one, drawn over the earlier, is hit, so a `ZStack`'s last child is on top. A node is searched below even when its own clip misses the position, because a wrapper places its children with the clip it was given. This is the same visibility the focus order uses.
+The view under a position is the deepest hit target there. A hit target is a visible node that draws cells, takes focus, or asks for pointer input; a layout container, a frame, a view list, or a spacer draws nothing of its own, so a press on its cells passes through to what is drawn beneath, and a bar laid over a page in a `ZStack` leaves the page clickable around it. A view that must block what is under it, such as a modal, asks for presses. A node is hit where its clip, the part of its frame its ancestors leave on screen, covers the position, so a press on a part a scroll view or a frame clips away hits what is drawn there instead. A leaf counts as drawing every cell of its clip. A hidden node, and everything a hidden view holds, is never hit. The search follows the renderer's order: where siblings overlap, the later one, drawn over the earlier, is hit, so a `ZStack`'s last child is on top, and a child is hit over its parent. A node is searched below even when its own clip misses the position, because a wrapper places its children with the clip it was given. This is the same visibility the focus order uses.
+
+The hit targets, the pointer interest of the visible views, and the views that ask for outside presses are collected in the one walk that collects the focus order, after each layout and after an update that changes what a view asks for. Each node keeps the bounds of the hit targets below it, so the hit test enters only the branch under the pointer, and reading the tracking request walks no tree.
 
 ## Pointer routing (normative)
 
 `graph.dispatch(event)` for a mouse event lays out first when layout is pending, and then:
 
-1. A press first goes to each visible view that asks for `outsidePresses` and is not under the pointer, the last in document order first; the first that takes it ends routing and holds the press.
-2. A primary-button press on a focusable view, or on a view a focusable view holds, focuses the innermost such view with the cause `click` before any view is offered the press.
-3. A press, a move, or a wheel event goes to the views under the pointer that ask for its kind (`presses`, `motion`, `wheel`), innermost first: each is asked for the described event the pointer sends it and, when it gives one, takes that event in its `receive`. The first that answers `.handled` ends routing.
-4. Pointer capture: the view that took a press receives the drags and the release that follow it, even outside its frame or clip, and no other view does; the release ends the capture, and so does the view leaving the screen or ceasing to ask for presses. A drag or a release with no press held goes to the views under the pointer as in step 3.
-5. A press that no view takes but that moved focus is handled by the graph. Otherwise the event is `.ignored`, and the step hands it to `Application.apply`.
+1. A press with no press held first goes to each visible view that asks for `outsidePresses` and is not under the pointer, the last in document order first; the first that takes it ends routing and holds the press.
+2. A press, a move, or a wheel event goes to the views under the pointer that ask for its kind (`presses`, `motion`, `wheel`), innermost first: each is asked for the described event the pointer sends it and, when it gives one, takes that event in its `receive`. The first that answers `.handled` ends routing, and for a press holds it.
+3. Click to focus: after a primary-button press is offered, the innermost focusable view under the pointer takes focus with the cause `click` when it or a view inside it took the press, or when it asks for no presses; a press that no view took but that moved focus to a focusable view that asks for none is handled by the graph. A press a focusable view declines, such as one on a disabled row or one with a modifier the view lets through, moves no focus.
+4. Pointer capture: the view that holds a press receives the drags, the release, and any other button's press that follow it, even outside its frame or clip, and no other view does, until the release of the button that started it. The capture outlasts the view: when the view leaves the graph or is hidden, the rest of the gesture reaches no view. A drag or a release with no press held reaches no view, so a release after a press that closed a menu acts on nothing beneath it.
+5. Otherwise the event is `.ignored`, and the step hands it to `Application.apply`.
 
 On a described surface the host hands each mouse event it passes through to `Application.apply` without routing it: no view is hit, focus does not move, and nothing is captured.
 
@@ -65,7 +74,7 @@ The graph asks the terminal to report the pointer only while a visible view asks
 
 ## Diagnostics
 
-The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses elsewhere, `focusMove` for a press the graph took by moving focus).
+The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses elsewhere, `focusMove` for a press the graph took by moving focus to a view that asks for no presses).
 
 ## Handler modifiers and hover
 
@@ -98,7 +107,8 @@ Application-owned text selection and copy ([Text selection](../../design/primiti
 ## Tests
 
 - Hit-test tables over constructed layouts: overlapping `ZStack` children, clipped overflow, nesting that bubbles to an ancestor.
-- Routing tables for presses, wheel, motion, and presses outside a view; click-to-focus with its cause; pointer capture through drags and the release, outside the frame.
+- Hit-test tables over a layout container laid over a view, and a view its layout stops placing.
+- Routing tables for presses, wheel, motion, and presses outside a view, two views asking for them in order; click-to-focus with its cause, and a declined or modified press that moves no focus; pointer capture through drags and the release, outside the frame, through a second button, after the holder leaves, and none without a press; click counts across cells, buttons, and the interval; the nodes a pointer event visits.
 - A click and the matching key end in equal models for a kind; an unhandled event reaches `apply`; a described surface stays unrouted.
 - The tracking request turns on when a view that asks appears and off when the last one goes, asserted on the bytes the host sends the terminal, and never drops below the configured tracking.
 
