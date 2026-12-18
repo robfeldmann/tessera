@@ -282,6 +282,8 @@ The button binds the key it declares and sends the described event `click` (`{ev
 
 A click never moves focus: the keys stay where they were.
 
+A click lands on the button whose whole box holds the pointer, wherever in the box it falls; no cell inside the box is told apart, so the glyph widths of the charset and the surface's fill never change which button a click reaches. In a [Buttons](buttons.md#mouse-table) group a divider is part of the button after it, and the group's caps are part of no button.
+
 ## Colour
 
 The look is set by the variant, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its variant or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
