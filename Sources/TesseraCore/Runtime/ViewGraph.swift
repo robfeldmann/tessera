@@ -301,16 +301,26 @@ extension ViewGraph {
   /// The graph lays out first when layout is pending, so the event meets the views as they
   /// are drawn. Then, in order:
   ///
-  /// 1. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
+  /// 1. A visible view that captures input, such as an open menu, takes every key and paste
+  ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
+  ///    application can quit on it. It is given the described event the input sends it, as
+  ///    the focused view is, when it has one, and no other view is offered the input.
+  /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
   ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
-  /// 2. The focused view, then each described view that holds it, innermost first, is
+  /// 3. The focused view, then each described view that holds it, innermost first, is
   ///    asked for the described event the input sends it (its `describedEvent(for:)`, or
   ///    for a key it gives no event for, the event of the first declared key the key
   ///    matches) and, when there is one, takes it in its `receive(_:)`.
-  /// 3. For a key, each visible view that declares a matching key and was not asked yet,
-  ///    in document order, takes the declared event in its `receive`. A view is visible
-  ///    when it is not hidden and its own clip is not empty, as for the focus order.
-  /// 4. Otherwise the event is `.ignored`, and the host hands it to the application.
+  /// 4. For a key, each visible view that declares a matching key and was not asked yet,
+  ///    in document order, takes the declared event in its `receive`. A view that takes
+  ///    focus is offered a key here only while no view has focus. A view is visible when it
+  ///    is not hidden and its own clip is not empty, as for the focus order.
+  /// 5. For a key, each visible view that declares a matching key of the program's own (a
+  ///    `keyBinding`) takes it in its `receive`: the views that hold the focused view
+  ///    first, then the others, each group innermost first and then side by side in document
+  ///    order, leaving out a view whose key is scoped to focus and does not hold it. No
+  ///    kind's key gives way to a program's.
+  /// 6. Otherwise the event is `.ignored`, and the host hands it to the application.
   ///
   /// A press, a move, or a turn of the wheel goes to the views under the pointer: the
   /// deepest view that draws, takes focus, or asks for pointer input where the pointer is,
@@ -1726,14 +1736,16 @@ extension ViewGraph {
   /// Where routing would offer `key`, in the order it offers it, without offering it.
   ///
   /// This is the order ``dispatch(_:)`` follows for a key: when a visible view captures
-  /// input, only that view, at ``DispatchStage/inputCapture``; otherwise, when the graph has
-  /// focusable views, Tab and Shift-Tab are answered by moving focus and no view is offered
-  /// them; otherwise each view on the focus chain that has an event for the key, the focused
-  /// view first, then each visible view off the chain that declares it, in document order,
-  /// where a view that takes focus counts only while no view has focus. A view that is
-  /// offered a key may still decline it from its `receive`, which this cannot know: the list names who is asked, never who answers. Empty when no view
-  /// is offered the key, or when the graph routes no input. The graph lays out first when
-  /// layout is pending.
+  /// input and the key is not Ctrl-C, only that view, at ``DispatchStage/inputCapture``;
+  /// otherwise, when the graph has focusable views, Tab and Shift-Tab are answered by
+  /// moving focus and no view is offered them; otherwise each view on the focus chain that
+  /// has an event for the key, the focused view first, then each visible view off the chain
+  /// that declares it, in document order, where a view that takes focus counts only while no
+  /// view has focus, then each view that holds a key the program declares, at
+  /// ``DispatchStage/program``. A view that is offered a key may still decline it from its
+  /// `receive`, which this cannot know: the list names who is asked, never who answers.
+  /// Empty when no view is offered the key, or when the graph routes no input. The graph
+  /// lays out first when layout is pending.
   package func keyOffers(for key: Key) -> [KeyOffer] {
     guard routesInput else {
       return []

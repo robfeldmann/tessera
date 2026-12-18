@@ -280,6 +280,8 @@ The button binds the key it declares and sends the described event `click` (`{ev
 | click | Button | disabled                  | none; the click falls through to the views behind                                                                        | no       |
 | move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
 
+The `move` row is specified and not yet built: the graph has no hover target, so a button draws no hover look and shows no tooltip, and a move over it changes nothing.
+
 A click never moves focus: the keys stay where they were.
 
 A click lands on the button whose whole box holds the pointer, wherever in the box it falls; no cell inside the box is told apart, so the glyph widths of the charset and the surface's fill never change which button a click reaches. In a [Buttons](buttons.md#mouse-table) group a divider is part of the button after it, and the group's caps are part of no button.
@@ -297,6 +299,8 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 | pressed   | `faint(accent)`      | `faint(accent)`                   | `accent`               | `accent`                 | reverse, not bold; caps in the default foreground |
 | disabled  | `disabled`           | `disabled`                        | `disabled`             | `disabled`               | dim, no fill                                      |
 | hovered   | unchanged            | underlined                        | unchanged              | unchanged                | underlined                                        |
+
+The `hovered` look is specified and not yet built, as the mouse table says.
 
 - `danger` without colour draws as `default` rather than as `faint`'s reverse video, which would read as pressed; the verb on the button is the warning.
 - `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) it falls back to its caps around a plain label, as the [key legend's keycaps](../tokens.md#composite-styles) do.

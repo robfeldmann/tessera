@@ -20,8 +20,10 @@ package enum RowCursor {
   /// The row `move` goes to from `current` over rows of which `enabled` says which can be
   /// chosen, or `nil` when no row can be reached that way: a move past the first or the
   /// last row, a list with nothing to choose, or a row that is already the one asked for.
-  /// With no current row, `next` and the pages down go to the first row that can be
-  /// chosen, and `previous` and the pages up go nowhere.
+  /// With no current row, `next` goes to the first row that can be chosen, a page down goes
+  /// where it would from just before the first row (the row `rows - 1`, or the first one
+  /// that can be chosen after it, else the last one that can), and `previous` and the pages
+  /// up go nowhere.
   package static func target(
     _ move: RowMove, from current: Int?, enabled: [Bool]
   ) -> Int? {

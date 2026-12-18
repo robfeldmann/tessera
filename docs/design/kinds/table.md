@@ -739,6 +739,8 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | click        | Clear         | rows picked                        | sends `change` with `{}`                                                                                                                  | yes      |
 | move         | Row           | enabled                            | the `hover` fill behind the row; where fills do not draw, the row's first text underlines; sends nothing                                  | no       |
 
+The `right-click` and `move` rows are specified and not yet built (see Left out): the cells draw no row menu and no hover.
+
 ## Colour
 
 | Part                                  | Role                                                                                             |

@@ -8,10 +8,10 @@ import TesseraTerminalCore
 /// step took from the queue behind its event are delivered again in one step. After every
 /// step the replay compares its own record with the recorded one on what the recording
 /// promises to hold on any terminal: which queued events the step delivered, who each key
-/// went to, how focus moved, why the frame was drawn, which nodes and rows changed, and what
-/// the step cost. The bytes a frame wrote are left out, because they depend on the terminal
-/// the recording ran on. A step that differs is a `replay` failure, and the run goes on to
-/// report the rest.
+/// went to, how focus moved, why the frame was drawn, which nodes and rows changed, which
+/// state the kinds that own it changed, and what the step cost. The bytes a frame wrote are
+/// left out, because they depend on the terminal the recording ran on. A step that differs
+/// is a `replay` failure, and the run goes on to report the rest.
 ///
 /// A mouse event replays at the cell, button, modifiers, and time the recording kept, so a
 /// press that continued a click in the recording continues it in the replay. A trace that

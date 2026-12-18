@@ -22,9 +22,9 @@ import TesseraTerminalCore
 /// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
 /// which is measured at the row's width and so takes no more than the row.
 ///
-/// The strip stays visible whatever it drops, so it declares the key of every button its
-/// segments hold: the key of a button in a segment that dropped is not drawn, the key
-/// legend lists it, and pressing it sends the button's own `click`.
+/// The strip stays visible whatever it drops, so it declares the key of every enabled
+/// button its segments hold: the key of a button in a segment that dropped is not drawn,
+/// the key legend lists it, and pressing it sends the button's own `click`.
 @_spi(Kinds) public struct Status<Content: View>: InteractiveKind {
   package static var role: String { "status" }
 

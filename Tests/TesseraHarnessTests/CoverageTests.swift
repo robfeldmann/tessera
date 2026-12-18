@@ -783,7 +783,8 @@ struct CoverageTests {
     #expect(routes[1] == "key Tab, key Tab")
     #expect(result.views.filter { $0.status == "reached" }.count >= 24)
     let text = await run("coverage", "many", "30x40", "--states", "25")
-    #expect(text.stdout.contains("the shortest found, not necessarily the shortest"))
+    #expect(
+      text.stdout.contains("the shortest found, not necessarily the shortest there is"))
   }
 
   @Test func `a route shorter than the printed one does not focus the view`() async throws

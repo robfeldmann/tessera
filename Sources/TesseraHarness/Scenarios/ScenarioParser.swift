@@ -479,8 +479,9 @@ private struct Parse {
   }
 
   /// The click, double click, wheel turn, or drag `arguments` spell:
-  /// `click [BUTTON] TARGET`, `double-click [BUTTON] TARGET`, `wheel DIRECTION [N] TARGET`,
-  /// or `drag [BUTTON] TARGET to TARGET`, each with an optional trailing `at TIME`.
+  /// `click [MODIFIERS+][BUTTON] TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`,
+  /// `wheel [MODIFIERS+]DIRECTION [N] TARGET`, or
+  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, each with an optional trailing `at TIME`.
   private func parsePointer(
     _ verb: String,
     _ arguments: [String],
@@ -611,8 +612,8 @@ private struct Parse {
   /// `expect state SEL KEY VALUE`: the selector is the leading `key=value` words, `KEY` the
   /// next word, and `VALUE` the rest of the line exactly as written, so `[a, b]`, `"a string"`
   /// and a value with spaces are written as `tree` and `dump` print them. A comment ends
-  /// the value where it starts, as in every statement; a `#` inside quotes or a `[…]` is part
-  /// of the value.
+  /// the value where it starts, as in every statement: a `#` that begins a word. A `#`
+  /// inside a word, quotes, or a `[…]` is part of the value.
   private func parseExpectState(
     _ raw: String,
     fail: (String) -> ScenarioParseError

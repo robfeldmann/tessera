@@ -47,8 +47,8 @@ struct HitReading: Encodable, Equatable, Sendable {
   /// offered what an earlier one did not take.
   var offered: [Entry]
 
-  /// The view a press reaches: the innermost described view on the chain, which is the one a
-  /// kind draws as a whole, or the innermost view when none is described.
+  /// The view a press reaches: the innermost view on the chain that the projection
+  /// describes, as it does every kind, or the innermost view when none is described.
   var reaches: Entry?
 
   /// Reads what a press at `position` reaches in `host`.
@@ -80,9 +80,9 @@ struct HitReading: Encodable, Equatable, Sendable {
     let onChain = Set(paths)
     // The graph offers a press to the views that ask for presses outside themselves in
     // reverse document order, and skips a hidden view and everything under it. This reads
-    // the same set from the projection, so it relies on two facts of the graph: a hidden
-    // view has an empty clip, which is the test used here for "visible", and the node list
-    // of the projection is in document order, the order the graph walks.
+    // the same set from the diagnostics' node list, so it relies on two facts of the
+    // graph: a hidden view has an empty clip, which is the test used here for "visible",
+    // and that list is in document order, the order the graph walks.
     let outside = interests.reversed().filter { node in
       node.pointerInterest.contains(.outsidePresses) && !node.clip.isEmpty
         && !onChain.contains(node.identity.description)

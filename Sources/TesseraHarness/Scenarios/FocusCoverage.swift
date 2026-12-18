@@ -5,21 +5,25 @@ import TesseraTerminalInput
 /// The search behind `tessera coverage`: which focusable views a person can reach with the
 /// keyboard, and the shortest key route to each.
 ///
-/// The search explores the application's states, shallowest first. At each state it presses Tab, Shift-Tab,
-/// every key the graph declares there (``ViewGraph/keyDeclarations()``), and the keys the
-/// caller names, so a view that appears only after a declared key, such as a tab switch, is
-/// found by pressing that key. A state is its focused identity and a hash of what the
-/// projection shows, so a key that changes nothing, or a cycle, ends the branch.
+/// The search explores the application's states, going deep before wide: it keeps pressing
+/// keys from the state it stands at, and moves to the nearest state with a key left only
+/// when its own are tried. When a bound on the states cuts that walk, it searches again,
+/// expanding the state fewest presses from the launch state first. At each state it presses
+/// Tab, Shift-Tab, every key the graph declares there (``ViewGraph/keyDeclarations()``),
+/// and the keys the caller names, so a view that appears only after a declared key, such
+/// as a tab switch, is found by pressing that key. A state is its focused identity and a
+/// hash of what the projection shows, so a key that changes nothing, or a cycle, ends the
+/// branch.
 ///
 /// A launch is expensive and a key press is not, so one launch walks as far as it can: it
-/// presses the next key not yet tried at the state fewest presses from the launch state that
-/// has one, follows keys already seen to reach it, and starts a new application only when
-/// no seen keys lead there from where it stands. The routes are the shortest paths over the
-/// keys seen, from a launch. A state is what the projection shows, and state it does not
-/// show, including the state a kind owns, is merged, so a route built from keys seen under
-/// different hidden state may not hold; the search therefore plays each route from a fresh
-/// launch, and reports a view as reached only when its route focuses it there. Those
-/// launches count against the bound.
+/// presses the next key not yet tried at the state it stands at, or at the nearest state
+/// that has one, follows keys already seen to reach it, and starts a new application only
+/// when no seen keys lead there from where it stands. The routes are the shortest paths
+/// over the keys seen, from a launch. A state is what the projection shows, and state it
+/// does not show, including the state a kind owns, is merged, so a route built from keys
+/// seen under different hidden state may not hold; the search therefore plays each route
+/// from a fresh launch, and reports a view as reached only when its route focuses it
+/// there. Those launches count against the bound.
 @MainActor
 enum FocusCoverage {
   /// How far the search goes before it stops and says so.
@@ -240,9 +244,10 @@ enum FocusCoverage {
     }
 
     /// The key to press next from `node`: its first untried key, or the first key of a
-    /// shortest path over keys already seen to the nearest state that has one. Breadth first,
-    /// only states fewest presses from the launch state count. `nil` when no seen keys lead
-    /// from `node` to such a state, so a new launch must start, or when none has a key left.
+    /// shortest path over keys already seen to the nearest state that has one. In the
+    /// breadth-first search, only states fewest presses from the launch state count,
+    /// wherever `node` is. `nil` when no seen keys lead from `node` to such a state, so a
+    /// new launch must start, or when none has a key left.
     func nextKey(from node: Int) -> String? {
       let depths = depths()
       let candidates = nodes.indices.filter { canExpand($0, depths: depths) }

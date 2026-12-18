@@ -244,8 +244,8 @@ extension TextSpan {
 
 extension Spans {
   /// These spans as a row drawn in `base` unless a span says otherwise: the spans as
-  /// ``Array/drawn(in:keycap:)`` draws them, a keycap spelled and padded unless the charset
-  /// is ASCII.
+  /// ``Array/drawnInRow(in:)`` draws them, a keycap as one cap and padded unless the
+  /// charset is ASCII.
   func rowLine(base: Style, in environment: EnvironmentValues) -> RowLine {
     var line = RowLine()
     for span in runs.drawnInRow(in: environment.charset) {

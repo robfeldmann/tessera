@@ -224,7 +224,7 @@ struct CoverageCommand: HarnessCommand {
     if !found.isExhaustive, found.views.contains(where: { $0.status == .reached }) {
       lines.append(
         "note: a bound stopped the search, so a route is the shortest found, not "
-          + "necessarily the shortest")
+          + "necessarily the shortest there is")
     }
     if found.views.contains(where: { $0.status == .unverified }) {
       lines.append(

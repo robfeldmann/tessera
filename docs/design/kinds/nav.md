@@ -513,6 +513,8 @@ The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows;
 | click | Disabled row | always       | none; the menu stays open                             | yes      |
 | click | Outside      | a group open | closes the group, no event; the click goes no further | yes      |
 
+The `move` row on an item is specified and not yet built: a nav never draws item hover, and with a group open it acts on motion only over the menu rows. The `move` row on a menu row is built.
+
 ## Colour
 
 | Part                   | Role                                  |
@@ -533,6 +535,6 @@ The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows;
 ## Open questions
 
 - **Active pill.** `solid(accent)`, the look of a selected segment. The alternative is a neutral raised pill, which keeps `accent` for the one primary action of a screen.
-- **Keys.** A nav declares none, so a screen with Tabs and a Nav never has two kinds claiming one key. The alternative declares digits for the first nine sections.
+- **Keys.** A nav declares only Esc, and only while a group is open, so a screen with Tabs and a Nav never has two kinds claiming one key. The alternative declares digits for the first nine sections.
 - **Sub-item menu cursor.** The current row starts on the active sub-item and follows only the pointer, since the nav takes no arrow keys. The alternatives mark the active sub-item with a `✔`, or give an open group ↑, ↓ and Enter, as a Menubar menu has.
 - **Keys beyond the reference.** The reference's nav is driven by the pointer; a nav in cells is reachable by keyboard only through the program's keys, and an open group closes on Esc.

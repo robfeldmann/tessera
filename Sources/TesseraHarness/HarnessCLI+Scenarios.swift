@@ -123,20 +123,25 @@ struct RunCommand: HarnessCommand {
       `app NAME`, `size SIZE`, and `term colors=... theme=...` (a theme is `light`, `dark`, or `probe`). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
       event to the described node SEL selects, and `focus SEL`, which gives focus to the \
-      focusable node SEL selects. The pointer statements are `click [BUTTON] TARGET`, \
-      `double-click [BUTTON] TARGET`, `wheel up|down|left|right [N] TARGET`, and `drag \
-      [BUTTON] TARGET to TARGET`, where TARGET is a cell `X,Y` (column, then row) or a \
-      selector, which means a cell of the view where a press hits it, and BUTTON is `left`, \
-      `middle`, or `right`. Each takes a trailing `at TIME` (`250ms`, `2s`), the time its \
-      events arrive on the input clock; a statement with none passes no time, so every press \
-      is a single click. A `double-click` passes its two clicks 100 ms apart. A selector \
+      focusable node SEL selects. The pointer statements are `click [MODIFIERS+][BUTTON] \
+      TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`, `wheel [MODIFIERS+]up|down|left|\
+      right [N] TARGET`, and `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, where TARGET is a \
+      cell `X,Y` (column, then row) or a selector, which means a cell of the view where a \
+      press hits it, BUTTON is `left`, `middle`, or `right`, and MODIFIERS are `Ctrl`, \
+      `Alt`, `Meta`, `Shift`, or `Super` joined with `+`. Each takes a trailing `at TIME` \
+      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, or \
+      `drag` with none passes no time, so every press is a single click. A `double-click` \
+      passes its two clicks 100 ms apart, from `TIME` when it has one and from a time of its \
+      own when it has none, so its second press is a double click either way. A selector \
       whose view no press reaches fails the step and names what covers it. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
       "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect focused \
       SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
       `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
-      selects), `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
+      selects), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
+      its view with VALUE, written as `tree` prints it), \
+      `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
       views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \

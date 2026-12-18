@@ -181,8 +181,8 @@ package struct KeyLegendEntry: Equatable, Sendable {
 /// container that places the legend at the width it measured, a `Row`, a `Card`, padding, an
 /// `HStack`, never offers it less than the floor it was first offered.
 private struct KeyLegendRowLayout: Layout, Equatable {
-  /// The least width, in cells, at which the legend takes a row: the two `required` entries
-  /// of the page's floor, `⏎ change · esc close`.
+  /// The least width, in cells, at which the legend takes a row: the width of
+  /// `⏎ change · esc close`.
   static let floor = 20
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {

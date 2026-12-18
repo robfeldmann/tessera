@@ -368,8 +368,8 @@ extension DashboardDemo {
   }
 
   /// A menu that opens takes every key, so a confirm strip under it could not be answered
-  /// and a notice would hide the menu's keys: both close, as a confirm does when the
-  /// selection it asked about changes.
+  /// and a notice would take room from the legend that lists the menu's keys: both close,
+  /// as a confirm does when the selection it asked about changes.
   func setMenu(_ id: String, isOpen: Bool) {
     openMenu = isOpen ? id : nil
     if isOpen {

@@ -583,6 +583,8 @@ The keys reach the list while it has focus. The list declares a key only for an 
 | move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing              | no       |
 | click        | Scroll indicator | always                           | none; the indicator only shows the offset                      | no       |
 
+The `move` row is specified and not yet built: a list draws no hover and asks for no pointer motion, so a move over a row changes nothing.
+
 ## Colour
 
 | Part                      | Role                                                                             |
