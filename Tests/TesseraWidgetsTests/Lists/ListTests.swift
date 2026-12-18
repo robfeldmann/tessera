@@ -337,14 +337,35 @@ struct `List kind` {
   }
 
   @Test
-  func `a list declares the keys its page lists, Enter only with a row selected`() {
-    let list = List(selection: "a") { Item("a").id("a") }
-    let empty = List(selection: nil) { Item("a").id("a") }
+  func `a focused list declares the keys its page lists, Enter only with a row selected`()
+  {
+    var focused = ListState()
+    focused.isFocused = true
+    var list = List(selection: "a") { Item("a").id("a") }
+    var empty = List(selection: nil) { Item("a").id("a") }
+    list.viewState = focused
+    empty.viewState = focused
 
     let labels = list.keys.map(\.label)
     #expect(Set(labels) == ["move", "first", "last", "page", "open"])
     #expect(!empty.keys.map(\.label).contains("open"))
     #expect(list.takesFocus)
+  }
+
+  @Test
+  func `a list that is not focused leaves j and the arrows to the screen`() {
+    let app = FilesApp(selection: "f2")
+    let graph = makeGraph(for: app)
+
+    let unfocused = Step.run(
+      app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
+    #expect(unfocused == .ignored)
+    #expect(app.selection == "f2")
+
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: listKey(.character("j")), isolation: MainActor.shared)
+    #expect(app.selection != "f2")
   }
 
   // MARK: Keys and described events end in equal models

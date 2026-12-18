@@ -142,6 +142,9 @@ extension List {
   }
 
   package var keys: [KeyDeclaration] {
+    guard viewState.isFocused else {
+      return []
+    }
     let rows = ListScan.rows(of: content)
     let current = selectedIndex(in: rows)
     let enabled = rows.map(\.isEnabled)
@@ -196,6 +199,7 @@ extension List {
   }
 
   package func reconcile(_ state: inout ListState, isFocused: Bool) {
+    state.isFocused = isFocused
     let rows = ListScan.rows(of: content)
     let visible = visibleRows(of: rows.count)
     if state.shown != selection {
@@ -245,14 +249,17 @@ extension List {
   }
 }
 
-/// What a ``List`` holds for its node: how far it is scrolled, and the selection that
-/// scroll last brought into view.
+/// What a ``List`` holds for its node: how far it is scrolled, the selection that scroll
+/// last brought into view, and whether it has focus.
 package struct ListState: Equatable, Sendable {
   /// How far the list is scrolled.
   package var scroll = ListScroll()
   /// The selection the list last scrolled to show, so the list scrolls to the selection
   /// when the program moves it and not at every update.
   package var shown: String?
+  /// Whether the list holds focus: it declares its keys only then, so a list that is
+  /// not focused leaves `j` and the arrows to the rest of the screen.
+  package var isFocused = false
 
   /// The state of a list not yet shown.
   package init() {}
