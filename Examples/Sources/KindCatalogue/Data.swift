@@ -12,6 +12,7 @@ extension DataPage {
   public static var states: [KindState] {
     [
       KindState("kv", "default") { kv() },
+      KindState("kv", "tone") { kvTone() },
 
       KindState("stats", "default") { stats() },
       KindState("stats", "preview") { statsPreview() },
@@ -28,6 +29,7 @@ extension DataPage {
 
       KindState("tree", "default") { tree() },
       KindState("tree", "preview") { treePreview() },
+      KindState("tree", "tone") { treeTone() },
 
       KindState("json", "default") { json() },
 
@@ -101,6 +103,39 @@ extension DataPage {
         KVItem("branch", "main"),
         KVItem("ahead", "2"),
         KVItem("dirty", "yes"),
+      ],
+      layout: .inline
+    )
+  }
+}
+
+// MARK: - Kv tone
+
+extension DataPage {
+  /// The section `kv` with a tone on each fact: a grid of one fact for each tone, its icon
+  /// in the tone's colour, then a fact with a tone and no icon, whose value takes the colour,
+  /// and a fact with an icon and no tone, whose icon stays `accent`; and an inline line of
+  /// the same two kinds of fact. It takes no keys and no pointer.
+  @ViewBuilder
+  private static func kvTone() -> some View {
+    KV([
+      KVItem("success", "passing", icon: .check, tone: .success),
+      KVItem("warning", "2 flaky", icon: .warn, tone: .warning),
+      KVItem("error", "1 failing", icon: .x, tone: .error),
+      KVItem("info", "3 notes", icon: .info, tone: .info),
+      KVItem("pending", "queued", icon: .clock, tone: .pending),
+      KVItem("muted", "paused", icon: .pause, tone: .muted),
+      KVItem("neutral", "v1.2", icon: .tag, tone: .neutral),
+      KVItem("accent", "fast", icon: .bolt, tone: .accent),
+      KVItem("user", "rob", icon: .user, tone: .user),
+      KVItem("no icon", "failing", tone: .error),
+      KVItem("no tone", "passing", icon: .check),
+    ])
+    KV(
+      [
+        KVItem("build", "passing", icon: .check, tone: .success),
+        KVItem("tests", "1 failing", icon: .x, tone: .error),
+        KVItem("docs", "stale", tone: .warning),
       ],
       layout: .inline
     )
@@ -798,6 +833,30 @@ extension [DataPage.TreeItem] {
       item.children = item.children.setting(id, open: open)
       return item
     }
+  }
+}
+
+// MARK: - Tree tone
+
+extension DataPage {
+  /// The section `tree` with a tone on each row: a leaf for each tone, its icon in the
+  /// tone's colour, then a leaf with a tone and no icon, whose label takes the colour. It
+  /// draws unfocused, so no key reaches it; the events of `tree` apply.
+  @ViewBuilder
+  private static func treeTone() -> some View {
+    Tree([
+      TreeNode("untoned", id: "untoned", icon: .rocket),
+      TreeNode("success", id: "success", icon: .rocket, tone: .success),
+      TreeNode("warning", id: "warning", icon: .warn, tone: .warning),
+      TreeNode("error", id: "error", icon: .xCircle, tone: .error),
+      TreeNode("info", id: "info", icon: .info, tone: .info),
+      TreeNode("pending", id: "pending", icon: .clock, tone: .pending),
+      TreeNode("muted", id: "muted", icon: .pause, tone: .muted),
+      TreeNode("neutral", id: "neutral", icon: .tag, tone: .neutral),
+      TreeNode("accent", id: "accent", icon: .bolt, tone: .accent),
+      TreeNode("user", id: "user", icon: .user, tone: .user),
+      TreeNode("no icon", id: "no-icon", tone: .error),
+    ])
   }
 }
 

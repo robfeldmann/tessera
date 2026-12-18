@@ -1,0 +1,27 @@
+── chars ──
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+── style ──
+AAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+....A
+
+....C
+── legend ──
+.  default
+A  dim
+B  bold dim
+C  bold

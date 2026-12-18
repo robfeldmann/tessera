@@ -275,6 +275,7 @@ struct TreeRow: Equatable, Sendable {
   var id: String
   var label: Spans
   var icon: IconName?
+  var tone: Tone?
   var depth: Int
   var isParent: Bool
   var isOpen: Bool
@@ -312,7 +313,8 @@ struct TreeRow: Equatable, Sendable {
         let isOpen = isParent && open[node.id] == true
         rows.append(
           Self(
-            id: node.id, label: node.label, icon: node.icon, depth: depth,
+            id: node.id, label: node.label, icon: node.icon, tone: node.tone,
+            depth: depth,
             isParent: isParent, isOpen: isOpen, parent: parent))
         if isOpen {
           walk(node.children, depth: depth + 1, parent: node.id)
@@ -560,9 +562,11 @@ struct TreeDrawing: RowsDrawing {
       }
       line.append(" ")
       let glyph = row.icon.map { $0.glyph(in: charset) } ?? .none
-      line.append(glyph.text, accent)
+      let tone = row.tone.map { roles[$0.role] }
+      line.append(glyph.text, tone ?? accent)
       line.append(String(repeating: " ", count: max(slot - glyph.cells, 0)))
-      var label = row.label.rowLine(base: primary, in: environment)
+      var label = row.label.rowLine(
+        base: glyph.isNone ? tone ?? primary : primary, in: environment)
       if environment.kindLooks.treeFolders == .trailingSlash,
         row.isParent || row.icon == .folder || row.icon == .folderOpen
       {

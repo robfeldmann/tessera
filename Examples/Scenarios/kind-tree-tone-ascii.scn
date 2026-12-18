@@ -1,0 +1,8 @@
+# The tree kind's `tone` state in ASCII at 40 columns, cell for cell with its page's ASCII
+# fence.
+app kinds/tree/tone
+size 40x11
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/tree.md tone-ascii-40
+check

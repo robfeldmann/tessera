@@ -31,7 +31,8 @@ import TesseraLayout
                 .drawnAsText(in: environment.charset))
           }
           ForEach(items.indices, id: \.self) { index in
-            Self.leaf(items[index].value.runs).style(roles[.primary])
+            Self.leaf(Self.valueRuns(items[index], in: environment)).style(
+              roles[.primary])
           }
         }
       case .inline:
@@ -41,7 +42,8 @@ import TesseraLayout
             if index > 0 {
               TesseraCore.Text(separator).style(roles[.border])
             }
-            Self.leaf(Self.pairRuns(items[index], in: roles), inheritsPrimary: false)
+            Self.leaf(
+              Self.pairRuns(items[index], in: environment), inheritsPrimary: false)
           }
         }
       }
@@ -82,12 +84,35 @@ extension KV {
     }
   }
 
+  /// The runs of a value: the icon in the tone's role, or in `accent` with none, and a
+  /// blank after it, then the value, which takes the tone's role instead when the icon
+  /// draws nothing, except a run that names a colour of its own.
+  private static func valueRuns(
+    _ item: KVItem, in environment: EnvironmentValues
+  ) -> [TextSpan] {
+    let roles = environment.styleRoles
+    let glyph = item.icon?.glyph(in: environment.charset) ?? .none
+    var runs = item.value.runs
+    if glyph.isNone {
+      if let tone = item.tone {
+        for index in runs.indices where runs[index].look == nil {
+          runs[index].style = roles[tone.role].merging(runs[index].style)
+        }
+      }
+      return runs
+    }
+    return [TextSpan(glyph.beforeLabel, style: roles[item.tone?.role ?? .accent])] + runs
+  }
+
   /// One pair as the runs of a single paragraph: the key, a space, the value. The space is
   /// the gap after a key that ends in an icon.
-  private static func pairRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
+  private static func pairRuns(
+    _ item: KVItem, in environment: EnvironmentValues
+  ) -> [TextSpan] {
+    let roles = environment.styleRoles
     var runs = keyRuns(item, in: roles)
     runs.append(TextSpan(" "))
-    for var run in item.value.runs {
+    for var run in valueRuns(item, in: environment) {
       if run.look == nil {
         run.style = roles[.primary].merging(run.style)
       }

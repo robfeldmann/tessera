@@ -1,0 +1,8 @@
+# The `kv` kind's `tone` state in ASCII at 40 columns, cell for cell with its page's ASCII
+# fence.
+app kinds/kv/tone
+size 40x13
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/kv.md tone-ascii-40
+check

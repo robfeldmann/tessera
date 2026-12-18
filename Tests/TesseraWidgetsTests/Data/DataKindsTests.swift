@@ -14,7 +14,9 @@ let dataTable: [KindTableRow] = [
     "kv",
     KV.self,
     props: [
-      TableProp("items", "items", .list, fields: ["k": "key", "v": "value"]),
+      TableProp(
+        "items", "items", .list,
+        fields: ["k": "key", "v": "value", "icon": "icon", "tone": "tone"]),
       TableProp("layout", "layout", .name, names: spelled("grid", "inline")),
     ]
   ),
@@ -79,7 +81,7 @@ let dataTable: [KindTableRow] = [
         .list,
         fields: [
           "id": "id", "label": "label", "icon": "icon", "open": "open",
-          "children": "children",
+          "children": "children", "tone": "tone",
         ]
       )
     ]

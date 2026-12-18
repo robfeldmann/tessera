@@ -4,7 +4,9 @@ import Tessera
 extension KVItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(try f.required("k") as Spans, try f.required("v") as Spans)
+    self.init(
+      try f.required("k") as Spans, try f.required("v") as Spans,
+      icon: try f.optional("icon"), tone: try f.optional("tone"))
     try f.finish()
   }
 }
@@ -132,11 +134,12 @@ extension TreeNode: WireDecodable {
     let label: Spans = try f.required("label")
     let id: String = try f.required("id")
     let icon: IconName? = try f.optional("icon")
+    let tone: Tone? = try f.optional("tone")
     let children: [TreeNode] = try f.optional("children") ?? []
     var v =
       children.isEmpty
-      ? Self(label, id: id, icon: icon)
-      : Self(label, id: id, icon: icon, children: children)
+      ? Self(label, id: id, icon: icon, tone: tone)
+      : Self(label, id: id, icon: icon, tone: tone, children: children)
     if let open: Bool = try f.optional("open") {
       v = v.open(open)
     }

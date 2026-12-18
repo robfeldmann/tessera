@@ -29,8 +29,8 @@ Each row, left to right: the gutter, two cells per level of depth, the chevron a
   - A cursor the program states as `nil`, or as an item the tree does not have, draws no bar, and the first move comes to the first row (`↓`, `Home`) or the last (`↑`, `End`). A cursor that names an item under a closed parent draws the bar on the nearest parent that shows and writes and sends nothing; opening that parent moves the bar to the item, or to the nearest parent of it that now shows, a move before that is from the parent, and a click on the parent or a move that lands on it asks for the parent.
 - **Guides.** Under an open parent, `│` in `border` stands in its chevron column beside every row it holds.
 - **Gutter.** Two cells: the bar and a blank on the cursor row, blank elsewhere.
-- **Icon slot.** The node's icon in `accent`, then blanks to fill the slot. The slot is two cells in the Unicode charset and four in ASCII, whose icon forms such as `[D]` are three cells wide, so labels at one depth line up in either. An icon with no glyph in the active charset, or a name the catalogue does not know, leaves the slot blank.
-- **Label.** The node's text or spans, in `primary` unless a span says otherwise. A label wider than the room left truncates at its end with `…`; rows never wrap.
+- **Icon slot.** The node's icon in `accent`, or in the role of its `tone`, then blanks to fill the slot. The slot is two cells in the Unicode charset and four in ASCII, whose icon forms such as `[D]` are three cells wide, so labels at one depth line up in either. An icon with no glyph in the active charset, or a name the catalogue does not know, leaves the slot blank.
+- **Label.** The node's text or spans, in `primary` unless a span says otherwise, or in the role of the node's `tone` when the node has a tone and its slot draws no icon, except a span that names a role of its own. A label wider than the room left truncates at its end with `…`; rows never wrap.
 
 Items start closed unless `open`. The tree keeps open state itself: `open` sets where an item starts, a reader's toggles hold from then on, and a changed `open` overrides them, as the reference says. The tree is as tall as its visible rows.
 
@@ -40,7 +40,7 @@ Items start closed unless `open`. The tree keeps open state itself: `open` sets 
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview an unfocused one.
+The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview and the tone state unfocused ones.
 
 ### default
 
@@ -176,6 +176,197 @@ Callouts (40x4, 0-based):
 1. r0-r3            Narrow -- the same rows
 ```
 
+### tone
+
+A leaf for each tone, its icon in the tone's role and its label in `primary`, after one with no tone, whose icon stays `accent`, and a leaf with a tone and no icon, whose label takes the colour. The tree draws unfocused.
+
+```wireframe 80x11 id=tone-80
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+```
+
+```text
+Callouts (80x11, 0-based):
+1. r0 c0            Cursor, unfocused -- `selection.bar` in `secondary`, then the `selection.inactive` fill
+2. r0 c4          Untoned icon -- `accent`, as before, here over the cursor row's fill
+3. r1-r9 c4       Toned icons -- each in its tone's role; the label stays `primary`
+4. r6 c4          `muted` -- the icon draws in `secondary`, the role of the `muted` tone
+5. r7 c4          `neutral` -- the icon draws in `primary`, the role of the `neutral` tone
+6. r10 c6-c12      A tone and no icon -- the slot stays blank and the label takes the tone's role, `error`
+```
+
+```text
+── chars ──
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+── style ──
+ABBBCBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....E.FFFFFFF
+....G.FFFFFFF
+....H.FFFFF
+....I.FFFF
+....J.FFFFFFF
+....A.FFFFF
+....F.FFFFFFF
+....K.FFFFFF
+....L.FFFF
+......HHHHHHH
+── legend ──
+.  default
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
+```
+
+```wireframe 40x11 id=tone-40
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r0-r10           Narrow -- the same rows
+```
+
+```text
+── chars ──
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+── style ──
+ABBBCBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....E.FFFFFFF
+....G.FFFFFFF
+....H.FFFFF
+....I.FFFF
+....J.FFFFFFF
+....A.FFFFF
+....F.FFFFFFF
+....K.FFFFFF
+....L.FFFF
+......HHHHHHH
+── legend ──
+.  default
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
+```
+
+```wireframe 40x11 id=tone-ascii-40
+>   ^   untoned
+    ^   success
+    [!] warning
+    x   error
+    (i) info
+    [*] pending
+    =   muted
+    #   neutral
+    !   accent
+    @   user
+        no icon
+```
+
+```text
+Callouts (40x11, 0-based):
+1. r0 c0            ASCII cursor -- `>`
+2. r1-r9 c4-c6      Toned icons -- each in its tone's role, in its ASCII form
+3. r10 c8-c14      A tone and no icon -- the label takes the tone's role, `error`
+```
+
+```text
+── chars ──
+>   ^   untoned
+    ^   success
+    [!] warning
+    x   error
+    (i) info
+    [*] pending
+    =   muted
+    #   neutral
+    !   accent
+    @   user
+        no icon
+── style ──
+ABBBCBBBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBB
+....E...FFFFFFF
+....GGG.FFFFFFF
+....H...FFFFF
+....III.FFFF
+....JJJ.FFFFFFF
+....A...FFFFF
+....F...FFFFFFF
+....K...FFFFFF
+....L...FFFF
+........HHHHHHH
+── legend ──
+.  default
+A  fg=secondary -- the unfocused `selection.bar`; the `muted` icon, whose role is `secondary`
+B  bg=selection.inactive -- the cursor row while the tree is not focused
+C  fg=accent bg=selection.inactive -- the untoned icon on the cursor row, `accent` over the fill
+D  fg=primary bg=selection.inactive -- the label of the cursor row
+E  fg=success -- the `success` icon
+F  fg=primary -- labels, and the `neutral` icon, whose role is `primary`
+G  fg=warning -- the `warning` icon
+H  fg=error -- the `error` icon; the `no icon` label, which has a tone and no icon
+I  fg=info -- the `info` icon
+J  fg=pending -- the `pending` icon
+K  fg=accent -- the `accent` icon
+L  fg=user -- the `user` icon
+```
+
 ## Key table
 
 The keys reach the tree while it has focus; it takes focus as a single stop. The key legend lists ↑ and ↓ as `move`, and → and ← as one `open` entry on a parent, where → shows its children or steps into them and ← folds it; ← alone, which moves the cursor to the parent from a leaf or from a closed parent below the top level, is its own `out` entry; Home, End, Enter and Space are not listed, since `move` and `open` stand for them. A move comes to a row: on a tree that keeps its cursor the cursor goes there and nothing is sent; on a tree whose cursor the program owns, `cursor` is sent with the row's id when the program does not already state that row, and nothing else changes. Opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`. The keys that open and close a parent are declared whether or not the program reads `cursor`; the moves are declared on a tree that keeps its cursor, and on an owned one only while `onCursor` is set, as a table's moves need `onSelect`; a move with no handler goes on to the program. The keys below act on the row that carries the bar, except where no row does.
@@ -207,15 +398,15 @@ The keys reach the tree while it has focus; it takes focus as a single stop. The
 
 ## Colour
 
-| Part                    | Role                                                      |
-| ----------------------- | --------------------------------------------------------- |
-| chevron                 | `secondary`                                               |
-| cursor row, focused     | `selection.bar` in `accent`, then `selection.fill`        |
-| cursor row, not focused | `selection.bar` in `secondary`, then `selection.inactive` |
-| guides                  | `border`                                                  |
-| hover                   | `hover` fill behind the row                               |
-| icon                    | `accent`                                                  |
-| label                   | `primary`, or its spans' roles                            |
+| Part                    | Role                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| chevron                 | `secondary`                                                                               |
+| cursor row, focused     | `selection.bar` in `accent`, then `selection.fill`                                        |
+| cursor row, not focused | `selection.bar` in `secondary`, then `selection.inactive`                                 |
+| guides                  | `border`                                                                                  |
+| hover                   | `hover` fill behind the row                                                               |
+| icon                    | `accent`, or the role of its `tone`                                                       |
+| label                   | `primary`, or its spans' roles; the role of the node's `tone` when its slot draws no icon |
 
 ## Degradation
 
@@ -227,4 +418,6 @@ The keys reach the tree while it has focus; it takes focus as a single stop. The
 - **Blank folders.** In the Unicode charset `folder`, `folder-open` and `file` have no glyph, so a tree of folders and files draws blank icon slots until a Nerd Font is in use; folders still read by their chevrons, but an empty folder reads as a file (owner to weigh).
 - **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree has a cursor the keys act on and sends `toggle` from Enter, Space, ← and →.
 - **Cursor event.** The reference's tree sends nothing for a row cursor, since it has none; a tree whose program owns the cursor (`cursor`) sends `cursor` with the row's `id` when a key or a click asks for another row, so a program can show the row's detail beside it (owner decision). That the program then states the row, as a table's `selected` row, so that the bar and the detail cannot disagree after the program removes or folds away the row, is the lead's reading of the decision (owner to weigh); the alternative is a cursor the tree keeps and reports from its own update, which names a removed row for one frame.
+- **Tone beyond the reference.** The reference's tree node has no `tone`. A node's `tone` is an addition for a status mark whose colour the program picks, by the status segment's rule (owner decision): the icon takes the tone's role, or the label does when the slot draws no icon. A label already draws in `primary`, which is what the segment lifts its text to beside a toned icon, so the label beside a toned icon keeps its role. This tone differs from a [table](table.md#cells) cell's, which colours the icon and the text together. The cursor row's fill sits under the tone, so a toned mark keeps its colour on the cursor row, whether the tree keeps the cursor or the program owns it, and on the parent that stands in for a cursor its closed fold hides.
+- **ASCII icons of four cells.** The ASCII slot is four cells, and `check` and `x` draw `[ok]` and `[!!]`, four cells wide, so no blank follows them and the label abuts the icon; icons of three cells or fewer line up (owner to weigh).
 - **Kept slot.** The [Icon](icon.md) page closes a row up around an icon with no glyph; the tree keeps the two cells, as the reference keeps an empty slot for an unknown name, so labels at one depth line up (owner to weigh).

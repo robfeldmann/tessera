@@ -53,14 +53,14 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 
 ### Cells
 
-| Cell               | Draws                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                           |
-| text with a `tone` | the icon and the text in the tone's role                                                                                 |
-| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                             |
-| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                             |
-| `spark`            | one bar of `▁`…`█` per value, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent` |
-| `meter`            | a small [`Meter`](meter.md) bar: fill, hatched parts, level mark and unknown track as the meter page draws them          |
+| Cell               | Draws                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                    |
+| text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon |
+| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                      |
+| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                      |
+| `spark`            | one bar of `▁`…`█` per value, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent`                                          |
+| `meter`            | a small [`Meter`](meter.md) bar: fill, hatched parts, level mark and unknown track as the meter page draws them                                                   |
 
 A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`; cells draw none of them.
 

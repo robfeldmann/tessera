@@ -64,18 +64,24 @@ private let previewNodes = [
 private final class TreeApp: @MainActor Application {
   let nodes: [TreeNode]
   let looks: KindLooks
+  let owned: String?
   var toggles: [String] = []
 
   var body: some View {
-    Tree(nodes).onToggle { id, collapsed in
+    let tree = owned.map { Tree(nodes).cursor($0) } ?? Tree(nodes)
+    tree.onToggle { id, collapsed in
       self.toggles.append("\(id) \(collapsed)")
     }
     .environment(\.kindLooks, looks)
   }
 
-  init(_ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks()) {
+  init(
+    _ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks(),
+    cursor: String? = nil
+  ) {
     self.nodes = nodes
     self.looks = looks
+    self.owned = cursor
   }
 
   func apply(_ event: InputEvent) {}
@@ -243,10 +249,12 @@ private final class TwoTreesApp: @MainActor Application {
 @MainActor
 private func grid(
   _ nodes: [TreeNode], columns: Int, rows: Int, profile: TerminalProfile, focused: Bool,
-  looks: KindLooks = KindLooks()
+  looks: KindLooks = KindLooks(), cursor: String? = nil
 ) async throws -> String {
   var registry = ApplicationRegistry()
-  registry.register("tree", viewports: [.desktop]) { TreeApp(nodes, looks: looks) }
+  registry.register("tree", viewports: [.desktop]) {
+    TreeApp(nodes, looks: looks, cursor: cursor)
+  }
   let box = Box()
   try await registry.withHeadlessHost(
     "tree", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
@@ -1205,3 +1213,281 @@ struct TreeKindTests {
     #expect(state.reconciled(with: fewer).cursor == "a")
   }
 }
+
+/// The nodes of a tree whose rows after the first each carry one tone on a file icon.
+private let tonedNodes = [
+  TreeNode("plain", id: "plain", icon: .fileCode),
+  TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+  TreeNode("warning", id: "warning", icon: .fileCode, tone: .warning),
+  TreeNode("error", id: "error", icon: .fileCode, tone: .error),
+  TreeNode("info", id: "info", icon: .fileCode, tone: .info),
+  TreeNode("pending", id: "pending", icon: .fileCode, tone: .pending),
+  TreeNode("muted", id: "muted", icon: .fileCode, tone: .muted),
+  TreeNode("neutral", id: "neutral", icon: .fileCode, tone: .neutral),
+  TreeNode("accent", id: "accent", icon: .fileCode, tone: .accent),
+  TreeNode("user", id: "user", icon: .fileCode, tone: .user),
+]
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TreeToneTests {
+  @Test
+  func `a tone colours the icon in the tone's role and leaves the label in primary`()
+    async throws
+  {
+    let text = try await grid(
+      tonedNodes, columns: 20, rows: 10, profile: probe, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ plain
+          ▯ success
+          ▯ warning
+          ▯ error
+          ▯ info
+          ▯ pending
+          ▯ muted
+          ▯ neutral
+          ▯ accent
+          ▯ user
+      ── style ──
+      ABBBCBDDDDDBBBBBBBBB
+      ....E.FFFFFFF
+      ....G.FFFFFFF
+      ....H.FFFFF
+      ....I.FFFF
+      ....J.FFFFFFF
+      ....A.FFFFF
+      ....F.FFFFFFF
+      ....K.FFFFFF
+      ....L.FFFF
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=accent bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=success
+      F  fg=primary
+      G  fg=warning
+      H  fg=error
+      I  fg=info
+      J  fg=pending
+      K  fg=accent
+      L  fg=user
+
+      """
+    }
+  }
+
+  @Test
+  func `a tone with no icon colours the label, and a span that names a colour keeps it`()
+    async throws
+  {
+    let nodes = [
+      TreeNode("plain", id: "plain"),
+      TreeNode("success", id: "success", tone: .success),
+      TreeNode("error", id: "error", tone: .error),
+      TreeNode([muted("muted span")], id: "span", tone: .warning),
+      TreeNode(
+        [TextSpan("bold", tokens: [.strong]), TextSpan(" part")], id: "bold", tone: .info),
+    ]
+    let text = try await grid(nodes, columns: 20, rows: 5, profile: probe, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌     plain
+            success
+            error
+            muted span
+            bold part
+      ── style ──
+      ABBBBBCCCCCBBBBBBBBB
+      ......DDDDDDD
+      ......EEEEE
+      ......AAAAAAAAAA
+      ......FFFFGGGGG
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=primary bg=selection.inactive
+      D  fg=success
+      E  fg=error
+      F  fg=primary bold
+      G  fg=info
+
+      """
+    }
+  }
+
+  @Test
+  func `an icon with no glyph in the charset colours the label, as no icon does`()
+    async throws
+  {
+    // `rocket` has an ASCII form; `fileCode` has none.
+    let nodes = [
+      TreeNode("plain", id: "plain"),
+      TreeNode("rocket", id: "rocket", icon: .rocket, tone: .success),
+      TreeNode("file", id: "file", icon: .fileCode, tone: .success),
+    ]
+    let text = try await grid(
+      nodes, columns: 20, rows: 3, profile: asciiColour, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      >       plain
+          ^   rocket
+              file
+      ── style ──
+      ABBBBBBBCCCCCBBBBBBB
+      ....D...EEEEEE
+      ........DDDD
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=primary bg=selection.inactive
+      D  fg=success
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a toned icon draws in the Nerd Font charset`() async throws {
+    let nodes = [
+      TreeNode("plain", id: "plain", icon: .fileCode),
+      TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+      TreeNode("enabled", id: "enabled", icon: .enabled, tone: .error),
+      TreeNode("bare", id: "bare", tone: .warning),
+    ]
+    let text = try await grid(
+      nodes, columns: 20, rows: 4, profile: nerdColour, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ plain
+          ▯ success
+           enabled
+            bare
+      ── style ──
+      ABBBCBDDDDDBBBBBBBBB
+      ....E.FFFFFFF
+      ....GGFFFFFFF
+      ......HHHH
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=accent bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=success
+      F  fg=primary
+      G  fg=error
+      H  fg=warning
+
+      """
+    }
+  }
+
+  @Test
+  func `the cursor row keeps its tone over the selection fill`() async throws {
+    let nodes = [
+      TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+      TreeNode("error", id: "error", tone: .error),
+    ]
+    let focused = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true)
+    assertInlineSnapshot(of: focused, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ success
+            error
+      ── style ──
+      ABBBCBDDDDDDDBBBBBBB
+      ......EEEEE
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=success bg=selection.fill
+      D  fg=primary bg=selection.fill
+      E  fg=error
+
+      """
+    }
+    let unfocused = try await grid(
+      nodes.reversed(), columns: 20, rows: 2, profile: probe, focused: false)
+    assertInlineSnapshot(of: unfocused, as: .lines) {
+      """
+      ── chars ──
+      ▌     error
+          ▯ success
+      ── style ──
+      ABBBBBCCCCCBBBBBBBBB
+      ....D.EEEEEEE
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=error bg=selection.inactive
+      D  fg=success
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a toned row keeps its tone under a cursor the program owns and on its stand-in`()
+    async throws
+  {
+    let nodes = [
+      TreeNode("ok", id: "ok", icon: .rocket, tone: .success),
+      TreeNode(
+        "pkg", id: "pkg", icon: .warn, tone: .warning,
+        children: [TreeNode("inner", id: "inner", icon: .xCircle, tone: .error)]
+      )
+      .open(false),
+    ]
+    let owned = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true, cursor: "ok")
+    let standIn = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true, cursor: "inner")
+    // The bar is on the toned parent for a cursor its closed fold hides, as on a row
+    // the program names: the icon keeps the tone's role over the selection fill.
+    #expect(owned.contains("fg=success bg=selection.fill"))
+    #expect(!owned.contains("fg=warning bg=selection.fill"))
+    #expect(standIn.contains("fg=warning bg=selection.fill"))
+    #expect(!standIn.contains("fg=success bg=selection.fill"))
+    #expect(!standIn.contains("fg=error"))
+  }
+
+  @Test
+  func `a tone is part of the node's description and no tone is not`() {
+    let toned = TreeNode("a", id: "a", icon: .file, tone: .warning)
+    let plain = TreeNode("a", id: "a", icon: .file)
+
+    #expect(
+      toned.descriptionValue
+        == .record([
+          "id": .string("a"), "label": .spans(["a"]),
+          "icon": IconName.file.descriptionValue, "tone": Tone.warning.descriptionValue,
+        ]))
+    #expect(plain.descriptionValue != toned.descriptionValue)
+    #expect(TreeNode.fields.contains("tone"))
+    #expect(
+      TreeNode("p", id: "p", tone: .error, children: [toned]).descriptionValue
+        != TreeNode("p", id: "p", children: [toned]).descriptionValue)
+  }
+}
+
+/// A terminal with ASCII glyphs and every role told apart.
+private let asciiColour = TerminalProfile(
+  colors: .truecolor, glyphs: .ascii, theme: .probe)
+
+/// A terminal with Nerd Font glyphs and every role told apart.
+private let nerdColour = TerminalProfile(
+  colors: .truecolor, glyphs: .nerdFont, theme: .probe)

@@ -111,21 +111,40 @@ import TesseraCore
 @_spi(Kinds) public struct KVItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> { ["key", "value"] }
+  package static var fields: Set<String> { ["icon", "key", "tone", "value"] }
 
   /// The key, in the muted key color.
   public var key: Spans
   /// The value.
   public var value: Spans
+  /// The icon before the value.
+  public var icon: IconName?
+  /// The tone of the icon, or of the value when there is no icon to draw.
+  public var tone: Tone?
 
   package var descriptionValue: DescriptionValue {
-    .record(["key": key.descriptionValue, "value": value.descriptionValue])
+    var fields: [String: DescriptionValue] = [
+      "key": key.descriptionValue, "value": value.descriptionValue,
+    ]
+    fields["icon"] = icon?.descriptionValue
+    fields["tone"] = tone?.descriptionValue
+    return .record(fields)
   }
 
-  /// A pair showing `key`, in the muted key color, and `value`.
-  public init(_ key: some SpansConvertible, _ value: some SpansConvertible) {
+  /// A pair showing `key`, in the muted key color, and `value`, after `icon` when there is
+  /// one. `tone` colours the icon; a pair with no icon to draw, because it has none or the
+  /// charset has no glyph for it, shows the value in `tone` instead. The value's own
+  /// colours and the key are never changed.
+  public init(
+    _ key: some SpansConvertible,
+    _ value: some SpansConvertible,
+    icon: IconName? = nil,
+    tone: Tone? = nil
+  ) {
     self.key = key.spans
     self.value = value.spans
+    self.icon = icon
+    self.tone = tone
   }
 }
 
@@ -235,7 +254,9 @@ import TesseraCore
 @_spi(Kinds) public struct TreeNode: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> { ["children", "icon", "id", "label", "open"] }
+  package static var fields: Set<String> {
+    ["children", "icon", "id", "label", "open", "tone"]
+  }
 
   /// The item's identity, which a fold names.
   public let id: String
@@ -243,6 +264,8 @@ import TesseraCore
   public let label: Spans
   /// The icon before the label.
   public let icon: IconName?
+  /// The tone of the icon, or of the label when there is no icon to draw.
+  public let tone: Tone?
   /// The items nested under it.
   public let children: [Self]
 
@@ -258,6 +281,7 @@ import TesseraCore
       "id": .string(id), "label": label.descriptionValue,
     ]
     fields["icon"] = icon?.descriptionValue
+    fields["tone"] = tone?.descriptionValue
     fields["open"] = isOpen.map(DescriptionValue.bool)
     if sendsChildren || !children.isEmpty {
       fields["children"] = children.descriptionValue
@@ -267,26 +291,35 @@ import TesseraCore
 
   /// An item labeled `label` whose id is `id`, drawn after `icon`, with no children. Ids
   /// are unique across the whole tree.
-  public init(_ label: some SpansConvertible, id: String, icon: IconName? = nil) {
+  ///
+  /// `tone` colours the icon; an item with no icon to draw, because it has none or the
+  /// charset has no glyph for it, shows its label in `tone` instead. The label's own
+  /// colours are never changed.
+  public init(
+    _ label: some SpansConvertible, id: String, icon: IconName? = nil, tone: Tone? = nil
+  ) {
     self.id = id
     self.label = label.spans
     self.icon = icon
+    self.tone = tone
     children = []
     sendsChildren = false
   }
 
   /// An item labeled `label` whose id is `id`, drawn after `icon`, with the items
   /// `children` nested under it, even an empty list. It is a parent when it has at least
-  /// one.
+  /// one. `tone` colours the icon or the label as in ``init(_:id:icon:tone:)``.
   public init(
     _ label: some SpansConvertible,
     id: String,
     icon: IconName? = nil,
+    tone: Tone? = nil,
     children: [Self]
   ) {
     self.id = id
     self.label = label.spans
     self.icon = icon
+    self.tone = tone
     self.children = children
     sendsChildren = true
   }

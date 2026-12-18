@@ -1,0 +1,35 @@
+── chars ──
+▌   ⇑ untoned
+    ⇑ success
+    ⚠ warning
+    ⊗ error
+    ℹ info
+    ◷ pending
+    ⏸ muted
+    ⌗ neutral
+    ϟ accent
+    ◯ user
+      no icon
+── style ──
+ABBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....D
+....E
+....F
+....G
+....H
+....A
+
+....I
+
+......FFFFFFF
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bg=#3b3b3b
+C  fg=indexed(14) bg=#3b3b3b
+D  fg=indexed(10)
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#9d9dff
+H  fg=#ff66ff
+I  fg=indexed(14)
