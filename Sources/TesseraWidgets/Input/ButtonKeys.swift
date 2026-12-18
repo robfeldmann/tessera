@@ -19,11 +19,20 @@ extension KeyPattern {
     guard var code = Self.code(last) else {
       return nil
     }
-    // A chord that names Shift and a lower case letter is the capital the terminal sends.
-    if modifiers.contains(.shift), case .character(let character) = code,
-      character.isLetter
-    {
-      code = .character(Character(character.uppercased()))
+    // A chord that names Shift and a letter is the capital the terminal sends, when the
+    // capital is one character. A capital says Shift already, and a character key is
+    // matched without regard to Shift, so the pattern carries no Shift for it: `"R"`,
+    // `["shift", "r"]` and `["shift", "R"]` are one key.
+    if case .character(let character) = code, character.isLetter {
+      if modifiers.contains(.shift) {
+        let capital = character.uppercased()
+        if capital.count == 1, let single = capital.first {
+          code = .character(single)
+        }
+      }
+      if case .character(let letter) = code, letter.isUppercase {
+        modifiers.remove(.shift)
+      }
     }
     self.init(code, modifiers: modifiers)
   }
@@ -81,7 +90,7 @@ extension KeyGlyph {
   /// key in lower case, as typed, and the Shift a capital stands for before it.
   static func keycapLabels(_ chord: [String], in charset: Charset) -> [String] {
     var labels = chord.map { id -> String in
-      if id.count == 1, !ids.contains(id) {
+      if id.count == 1, !isNamed(id) {
         return id.lowercased()
       }
       return label(id, in: charset)

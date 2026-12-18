@@ -334,6 +334,33 @@ struct KeyLegendTests {
   }
 
   @Test
+  func `a capital drawn on screen hides the same key written with Shift`() async throws {
+    func declaration(_ chord: [String], _ label: String, drawn: Bool) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(chord: chord) ?? KeyPattern(.escape), label: label,
+        event: DescribedEvent(name: label),
+        isDrawn: drawn)
+    }
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(
+            text: "[redo]", takesFocus: false,
+            keys: [declaration(["R"], "redo", drawn: true)])
+          Declarer(
+            text: "[again]", takesFocus: false,
+            keys: [
+              declaration(["shift", "r"], "again", drawn: false),
+              declaration(["x"], "extra", drawn: false),
+            ])
+          KeyLegend()
+        }
+      }, columns: 40
+    )
+    #expect(try #require(grids.last).textRows[2] == "x extra")
+  }
+
+  @Test
   func `a key two views declare is listed once, at its first declaration`() async throws {
     let row = try await focusedRow(of: pageScreen, columns: 80)
     #expect(row.contains("⏎ change"))

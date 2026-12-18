@@ -412,10 +412,10 @@ struct `Menubar kind` {
     )
     #expect(
       KeyPattern(chord: ["cmd", "shift", "C"])
-        == KeyPattern(.character("C"), modifiers: [.super, .shift]))
+        == KeyPattern(.character("C"), modifiers: .super))
     // Shift and a lower case letter is the capital a terminal sends.
-    #expect(
-      KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R"), modifiers: .shift))
+    #expect(KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R")))
+    #expect(KeyPattern(chord: ["shift", "R"]) == KeyPattern(.character("R")))
     #expect(KeyPattern(chord: ["R"]) == KeyPattern(.character("R")))
     #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
     #expect(
@@ -451,6 +451,24 @@ struct `Menubar kind` {
     #expect(try row(ascii, "Redo") == "|> Redo         shift-r |")
     #expect(try row(ascii, "Refresh") == "|  Refresh            r |")
     #expect(try row(ascii, "Both") == "|  Both     cmd-shift-n |")
+  }
+
+  @Test
+  func `rows that spell one capital three ways declare one key`() {
+    let menubar = Menubar([
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("a", label: "A").keyboardShortcut("R"),
+          MenuItem("b", label: "B").keyboardShortcut("shift", "r"),
+          MenuItem("c", label: "C").keyboardShortcut("shift", "R"),
+        ])
+    ])
+    .open("file")
+    let drawn = menubar.declaredKeys.filter(\.isDrawn)
+
+    #expect(drawn.map(\.key) == [KeyPattern(.character("R"))])
+    #expect(drawn.map(\.label) == ["A"])
   }
 
   @Test(

@@ -414,12 +414,21 @@ struct `Button interaction` {
   }
 
   @Test
+  func `a letter without a capital of one character keeps its chord`() {
+    for letter in ["ß", "ﬁ", "ŉ"] {
+      #expect(
+        KeyPattern(chord: ["shift", letter])
+          == KeyPattern(.character(Character(letter)), modifiers: .shift))
+    }
+  }
+
+  @Test
   func `a chord of key ids is the key pattern it names`() {
     #expect(KeyPattern(chord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
     #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
     #expect(KeyPattern(chord: ["R"]) == KeyPattern(.character("R")))
-    #expect(
-      KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R"), modifiers: .shift))
+    #expect(KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R")))
+    #expect(KeyPattern(chord: ["shift", "R"]) == KeyPattern(.character("R")))
     #expect(
       KeyPattern(chord: ["ctrl", "shift", "tab"])
         == KeyPattern(.tab, modifiers: [.control, .shift]))
