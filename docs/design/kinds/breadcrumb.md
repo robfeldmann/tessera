@@ -409,7 +409,7 @@ K  fg=secondary bg=surface -- the fold chip
 
 ## Key table
 
-A breadcrumb is no focus stop. It declares the keys below while its fold is open, and no key while it is closed; the program binds a key to go up, such as Backspace in a file browser.
+A breadcrumb is no focus stop. It declares the keys below while its fold is open, and no key while it is closed; the program binds a key to go up, such as Backspace in a file browser. The keys walk the crumbs the menu draws at the width the trail was laid out in, and declare nothing before it was. A fold the program opens takes every other key too when `max` folds a crumb; where only the width folds, the keys are declared and the other keys stay with their kinds.
 
 | Key   | Precondition  | Effect                                                         | Consumed |
 | ----- | ------------- | -------------------------------------------------------------- | -------- |

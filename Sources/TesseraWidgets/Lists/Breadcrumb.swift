@@ -9,7 +9,7 @@ import TesseraTerminalInput
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Put the trail in a `ZStack` over the content: an open fold is drawn over what is below
 /// it, and in a `VStack` it would push the content down instead.
-@_spi(Kinds) public struct Breadcrumb: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Breadcrumb: InteractiveKind, SizeAwareView {
   package static var role: String { "breadcrumb" }
 
   package static var cells: KindCells { .drawn }
@@ -37,19 +37,26 @@ import TesseraTerminalInput
 
   private var selected: ((BreadcrumbID) -> Void)?
 
+  /// Where the trail was last laid out, which tells the crumbs the width folded into the
+  /// menu the program's `open` shows.
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
     BreadcrumbCells(model: model, state: viewState)
   }
 
-  /// Whether the fold's menu is open, which takes every key until it closes.
+  /// Whether the fold's menu is open, which takes every key until it closes. A fold the
+  /// program opens takes every key only on a trail `max` folds; where only the width folds,
+  /// the menu declares its keys, which the graph reads once it knows the width, and leaves
+  /// the rest to their kinds.
   package var capturesKeys: Bool {
-    model.isFoldOpen(viewState)
+    model.capturesKeys(viewState)
   }
 
-  /// The keys of the open fold, and none while it is closed: the program binds the keys it
-  /// wants.
+  /// The keys of the open fold, and none while it is closed or before the trail was laid
+  /// out: the program binds the keys it wants.
   package var keyBindings: [KeyDeclaration] {
-    guard model.isFoldOpen(viewState) else {
+    guard model.isFoldOpen(viewState, laidOut: laidOut) else {
       return []
     }
     var declarations = [
@@ -63,7 +70,7 @@ import TesseraTerminalInput
         KeyPattern(.escape), label: "close",
         event: BreadcrumbEvent.toggle(open: false).described, priority: 3),
     ]
-    if let id = model.cursorID(state: viewState) {
+    if let id = model.cursorID(state: viewState, laidOut: laidOut) {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.enter), label: "choose",
@@ -75,7 +82,7 @@ import TesseraTerminalInput
 
   /// Presses and, while the fold is open, the pointer's moves and the presses outside.
   package var pointerEvents: PointerInterest {
-    model.isFoldOpen(viewState) ? [.presses, .motion, .outsidePresses] : .presses
+    model.wantsMenuPointer(viewState) ? [.presses, .motion, .outsidePresses] : .presses
   }
 
   /// What the breadcrumb keeps for itself, whether a person opened its fold and the crumb
@@ -83,11 +90,11 @@ import TesseraTerminalInput
   package var viewState = BreadcrumbState()
 
   package var stateDescription: [String: DescriptionValue] {
-    guard model.isFoldOpen(viewState) else {
+    guard model.isFoldOpen(viewState, laidOut: laidOut) else {
       return [:]
     }
     var described: [String: DescriptionValue] = ["open": .bool(true)]
-    if let cursor = model.cursorID(state: viewState) {
+    if let cursor = model.cursorID(state: viewState, laidOut: laidOut) {
       described["cursor"] = cursor.descriptionValue
     }
     return described
@@ -140,7 +147,7 @@ import TesseraTerminalInput
     let hit =
       pointer.isInside
       ? plan.hit(column: pointer.position.column, row: pointer.position.row) : .none
-    let isOpen = model.isFoldOpen(state)
+    let isOpen = plan.isOpen
     let event: BreadcrumbEvent?
     let isModified = !pointer.modifiers.subtracting(.capsLock).isEmpty
     switch (pointer.kind, hit) {
@@ -166,7 +173,7 @@ import TesseraTerminalInput
   }
 
   package func reconcile(_ state: inout BreadcrumbState, isFocused: Bool) {
-    state = model.reconciled(state)
+    state = model.reconciled(state, laidOut: laidOut)
   }
 
   package func receive(
@@ -175,7 +182,7 @@ import TesseraTerminalInput
     guard let event = BreadcrumbEvent(event) else {
       return .ignored
     }
-    let outcome = model.applying(event, to: state)
+    let outcome = model.applying(event, to: state, laidOut: laidOut)
     guard outcome.isHandled else {
       return .ignored
     }

@@ -29,23 +29,60 @@ extension BreadcrumbModel {
   }
 
   /// The crumbs the keys of an open fold walk, by index: the ones the person's opening
-  /// named, which the width folded, else the ones `max` folds.
-  func domain(_ state: BreadcrumbState) -> [Int] {
-    guard state.hasOpened else {
-      return Array(maxFolded)
+  /// named, which the width folded, else, while the program's `open` holds the fold open,
+  /// the ones drawn in its menu where the trail was laid out, none before it was.
+  func domain(_ state: BreadcrumbState, laidOut: LaidOutGeometry? = nil) -> [Int] {
+    if state.hasOpened {
+      return items.indices.filter { index in state.folded.contains(items[index].id) }
     }
-    return items.indices.filter { index in state.folded.contains(items[index].id) }
+    guard isOpen == true, !isPath, let laidOut else {
+      return []
+    }
+    return Array(drawnFold(laidOut))
+  }
+
+  /// The crumbs the menu draws when the program holds the fold open and the trail was laid
+  /// out as `laidOut`: the fold of the plan at the width and in the charset it was drawn in.
+  private func drawnFold(_ laidOut: LaidOutGeometry) -> Range<Int> {
+    let plan = BreadcrumbPlan(
+      self, state: BreadcrumbState(), width: laidOut.size.columns, roles: StyleRoles(),
+      charset: laidOut.charset)
+    return plan.isOpen ? plan.folded : 1..<1
   }
 
   /// Whether the fold's menu shows in `state`: a person's choice once there is one, else
-  /// the program's, and only in a trail with a fold to open. The program's `open` opens the
-  /// fold `max` makes: a trail that folds nothing there draws no menu, so it takes no key
-  /// and no click.
-  func isFoldOpen(_ state: BreadcrumbState) -> Bool {
-    guard !isPath, !domain(state).isEmpty else {
+  /// the program's, and only in a trail with a fold to open. A trail that folds nothing at
+  /// the size it was laid out in draws no menu, so it takes no key and no click.
+  func isFoldOpen(_ state: BreadcrumbState, laidOut: LaidOutGeometry? = nil) -> Bool {
+    guard !isPath, !domain(state, laidOut: laidOut).isEmpty else {
       return false
     }
     return state.hasOpened ? state.isOpen : isOpen == true
+  }
+
+  /// Whether the breadcrumb takes every key, which cannot depend on where it was laid out:
+  /// a person's open fold, or the program's on a trail `max` folds whatever its width.
+  func capturesKeys(_ state: BreadcrumbState) -> Bool {
+    guard !isPath else {
+      return false
+    }
+    if state.hasOpened {
+      return state.isOpen && !state.folded.isEmpty
+    }
+    return isOpen == true && !maxFolded.isEmpty
+  }
+
+  /// Whether the breadcrumb asks for the pointer's moves and outside presses, which cannot
+  /// depend on where it was laid out: a person's open fold, or the program's on a trail
+  /// with crumbs between its first and last that the width might fold.
+  func wantsMenuPointer(_ state: BreadcrumbState) -> Bool {
+    guard !isPath else {
+      return false
+    }
+    if state.hasOpened {
+      return state.isOpen && !state.folded.isEmpty
+    }
+    return isOpen == true && items.count >= 3
   }
 
   /// Whether `item` is the crumb the program points at.
@@ -64,23 +101,27 @@ extension BreadcrumbModel {
   }
 
   /// The id of the crumb the cursor is on in the open menu.
-  func cursorID(state: BreadcrumbState) -> BreadcrumbID? {
-    guard isFoldOpen(state) else {
+  func cursorID(state: BreadcrumbState, laidOut: LaidOutGeometry? = nil) -> BreadcrumbID?
+  {
+    guard isFoldOpen(state, laidOut: laidOut) else {
       return nil
     }
-    return cursorIndex(in: domain(state), state: state).map { items[$0].id }
+    return cursorIndex(in: domain(state, laidOut: laidOut), state: state)
+      .map { items[$0].id }
   }
 
   /// `state` with what no longer holds dropped: a program that has changed `open` since a
   /// person's choice takes the choice back, a cursor on a crumb the fold does not hold
   /// starts over.
-  func reconciled(_ state: BreadcrumbState) -> BreadcrumbState {
+  func reconciled(_ state: BreadcrumbState, laidOut: LaidOutGeometry? = nil)
+    -> BreadcrumbState
+  {
     if state.hasOpened, state.programOpen != isOpen {
       return BreadcrumbState()
     }
     var state = state
     if let cursor = state.cursor,
-      !domain(state).contains(where: { items[$0].id == cursor })
+      !domain(state, laidOut: laidOut).contains(where: { items[$0].id == cursor })
     {
       state.cursor = nil
     }
@@ -88,10 +129,11 @@ extension BreadcrumbModel {
   }
 
   /// `state` after `event`, with the crumb to select: the one place a breadcrumb changes.
-  func applying(_ event: BreadcrumbEvent, to state: BreadcrumbState) -> BreadcrumbOutcome
-  {
+  func applying(
+    _ event: BreadcrumbEvent, to state: BreadcrumbState, laidOut: LaidOutGeometry? = nil
+  ) -> BreadcrumbOutcome {
     var outcome = BreadcrumbOutcome(state: state)
-    let wasOpen = isFoldOpen(state)
+    let wasOpen = isFoldOpen(state, laidOut: laidOut)
     switch event {
     case .consume:
       break
@@ -111,12 +153,14 @@ extension BreadcrumbModel {
       guard wasOpen else {
         return unhandled(state)
       }
-      let rows = domain(state)
+      let rows = domain(state, laidOut: laidOut)
       let current = cursorIndex(in: rows, state: state).flatMap(rows.firstIndex(of:))
       let moved = MenuCursor(row: current).moved(step, enabled: rows.map { _ in true })
       outcome.state.cursor = moved.row.map { items[rows[$0]].id }
     case .point(let id):
-      guard wasOpen, domain(state).contains(where: { items[$0].id == id }) else {
+      guard wasOpen,
+        domain(state, laidOut: laidOut).contains(where: { items[$0].id == id })
+      else {
         return unhandled(state)
       }
       outcome.state.cursor = id
@@ -320,6 +364,9 @@ struct BreadcrumbPlan: Equatable {
   var entries: [Entry] = []
   /// The crumbs the fold holds.
   var folded: Range<Int> = 1..<1
+  /// Whether the open menu is drawn: a person's choice once there is one, else the
+  /// program's, in a trail that folds a crumb at this width.
+  var isOpen = false
   /// The open menu's ring, where its top-left cell is, and the index of the crumb it holds
   /// the cursor on.
   var popover: Popover?
@@ -404,10 +451,10 @@ struct BreadcrumbPlan: Equatable {
     }
     var content = column
     var ringHeight = 0
-    if model.isFoldOpen(state), !folded.isEmpty,
-      let fold = entries.first(where: { $0.slot == .fold }),
-      !model.isPath
-    {
+    isOpen =
+      !model.isPath && !folded.isEmpty
+      && (state.hasOpened ? state.isOpen : model.isOpen == true)
+    if isOpen, let fold = entries.first(where: { $0.slot == .fold }) {
       let ring = Self.ring(
         model: model, folded: folded, state: state, limit: proposed, roles: roles,
         charset: charset)

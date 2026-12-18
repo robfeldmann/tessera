@@ -122,6 +122,36 @@ private final class FocusApp: Application {
   }
 }
 
+/// An app with a breadcrumb the program holds open on a trail only the width folds.
+private final class WidthFoldApp: Application {
+  var selected: [BreadcrumbID] = []
+  var icons = false
+  var max: Int?
+  var charset = Charset.unicode
+
+  var body: some View {
+    Breadcrumb(BreadcrumbFixtures.clusters(icons: icons))
+      .max(max)
+      .open()
+      .onSelect { [self] id in selected.append(id) }
+      .environment(\.charset, charset)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The geometry of a trail drawn in `charset` at `width` columns, as the graph tells it.
+private func laidOutGeometry(
+  _ model: BreadcrumbModel, width: Int, charset: Charset
+) -> LaidOutGeometry {
+  let size = BreadcrumbPlan(
+    model, state: BreadcrumbState(), width: width, roles: StyleRoles(), charset: charset
+  ).size
+  return LaidOutGeometry(
+    size: size, visible: Rect(column: 0, row: 0, columns: size.columns, rows: size.rows),
+    charset: charset)
+}
+
 @MainActor
 private func makeGraph(for app: BreadcrumbApp, columns: Int = 80) -> ViewGraph {
   let graph = ViewGraph(
@@ -228,7 +258,10 @@ struct `Breadcrumb kind` {
   @Test
   func `a breadcrumb declares no key while its fold is closed`() {
     let closed = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
-    let open = closed.open()
+    var open = closed.open()
+    open.laidOut = laidOutGeometry(
+      BreadcrumbModel(items: open.items, variant: nil, max: 3, isOpen: true, active: nil),
+      width: 80, charset: .unicode)
 
     #expect(closed.declaredKeys.isEmpty)
     #expect(
@@ -540,18 +573,93 @@ struct `Breadcrumb kind` {
   func `a program's open on a trail the width folds walks the crumbs drawn in the ring`()
     throws
   {
+    let app = WidthFoldApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 25, rows: 12))
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
     let model = BreadcrumbModel(
       items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
-      isOpen: true,
-      active: nil)
+      isOpen: true, active: nil)
     let plan = BreadcrumbPlan(
       model, state: BreadcrumbState(), width: 25, roles: StyleRoles(), charset: .unicode)
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).open()
 
-    // The program's fold waits for the laid-out size; until then the ring is not drawn.
-    withKnownIssue("the program's open has no laid-out size to name the folded crumbs") {
-      #expect(model.domain(BreadcrumbState()) == Array(plan.folded))
-      #expect(model.isFoldOpen(BreadcrumbState()))
+    // Before the first layout the fold declares nothing rather than guess a width.
+    #expect(bar.keyBindings.isEmpty)
+    graph.layoutIfNeeded()
+    #expect(plan.folded == 1..<4)
+
+    // The menu draws `infra`, `k8s` and `clusters`; the keys walk the three, though
+    // `max` folds none.
+    var cursors: [DescriptionValue?] = []
+    for _ in 0..<2 {
+      #expect(send(press(.down)) == .handled)
+      cursors.append(try heldState(in: graph)["cursor"])
     }
+    #expect(
+      cursors == ["k8s", "clusters"].map { BreadcrumbID.string($0).descriptionValue })
+    #expect(send(press(.enter)) == .handled)
+    #expect(app.selected == ["clusters"])
+  }
+
+  @Test
+  func `the crumbs the keys walk are the crumbs drawn in the ring at every width`() {
+    for charset in Charset.allCases {
+      for icons in [true, false] {
+        for max in [nil, 3] {
+          expectKeysWalkTheRing(charset: charset, icons: icons, max: max)
+        }
+      }
+    }
+  }
+
+  /// At each width from the whole trail down to six columns, the keys of a fold the program
+  /// holds open walk the crumbs the plan draws in the ring.
+  private func expectKeysWalkTheRing(charset: Charset, icons: Bool, max: Int?) {
+    let items = BreadcrumbFixtures.clusters(icons: icons)
+    let model = BreadcrumbModel(
+      items: items, variant: nil, max: max, isOpen: true, active: nil)
+    let full = BreadcrumbPlan(
+      model, state: BreadcrumbState(), width: nil, roles: StyleRoles(), charset: charset
+    ).size.columns
+    var folding = 0
+    for width in stride(from: full, through: 6, by: -1) {
+      let plan = BreadcrumbPlan(
+        model, state: BreadcrumbState(), width: width, roles: StyleRoles(),
+        charset: charset)
+      guard plan.isOpen else {
+        continue
+      }
+      folding += 1
+      let ring = Array(plan.folded)
+      // The first crumb of the ring, its last, and no crumb beyond it: the cursor stops.
+      for downs in [0, ring.count - 1, ring.count + 1] {
+        let app = WidthFoldApp()
+        app.icons = icons
+        app.max = max
+        app.charset = charset
+        let graph = ViewGraph(
+          root: { app.body }, size: TerminalSize(columns: width, rows: 12))
+        graph.layoutIfNeeded()
+        for _ in 0..<downs {
+          #expect(
+            Step.run(
+              app, graph: graph, event: press(.down), isolation: MainActor.shared)
+              == .handled,
+            "down at \(width) in \(charset), icons \(icons), max \(String(describing: max))"
+          )
+        }
+        _ = Step.run(
+          app, graph: graph, event: press(.enter), isolation: MainActor.shared)
+        let walked = ring[Swift.min(downs, ring.count - 1)]
+        #expect(
+          app.selected == [items[walked].id],
+          "\(downs) downs at \(width) columns in \(charset), icons \(icons), max \(String(describing: max))"
+        )
+      }
+    }
+    #expect(folding > 0)
   }
 
   @Test
@@ -562,13 +670,15 @@ struct `Breadcrumb kind` {
       active: nil)
     var closed = open
     closed.isOpen = false
-    let state = open.applying(.toggle(open: false), to: BreadcrumbState()).state
-    #expect(!open.isFoldOpen(state))
+    let size = laidOutGeometry(open, width: 80, charset: .unicode)
+    let state = open.applying(.toggle(open: false), to: BreadcrumbState(), laidOut: size)
+      .state
+    #expect(!open.isFoldOpen(state, laidOut: size))
 
     // The program closes the fold, and then opens it again: the person's close is gone.
     let reconciled = closed.reconciled(state)
     #expect(reconciled == BreadcrumbState())
-    #expect(open.isFoldOpen(open.reconciled(reconciled)))
+    #expect(open.isFoldOpen(open.reconciled(reconciled), laidOut: size))
   }
 
   @Test
@@ -615,8 +725,9 @@ struct `Breadcrumb kind` {
     var plain = model
     plain.active = "prod-eu"
 
-    #expect(model.cursorID(state: BreadcrumbState()) == "k8s")
-    #expect(plain.cursorID(state: BreadcrumbState()) == "infra")
+    let size = laidOutGeometry(model, width: 80, charset: .unicode)
+    #expect(model.cursorID(state: BreadcrumbState(), laidOut: size) == "k8s")
+    #expect(plain.cursorID(state: BreadcrumbState(), laidOut: size) == "infra")
   }
 
   // MARK: Layout
