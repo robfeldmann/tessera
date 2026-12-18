@@ -1,5 +1,5 @@
 ── chars ──
-╭─ ▤ Se… ─ ┌╌ button ╌┐  ┌╌ button ╌┐ ─╮
+╭─ ▤ Services ── ▐↻ Refresh  r▌  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 
@@ -32,11 +32,11 @@
 │ No head: nothing above the body.     │
 ╰──────────────────────────────────────╯
 ── style ──
-AA...BBB.A..BBBBBBBBB.....BBBBBBBBB...AA
+AA...BBBBBBBB.AA.CDEEEEEEEEFFFC..BBBB.AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AA.BBBBBCCCCCCC..DDDDDDDDDDDDDDDDD.AAAAA
+AA.BBBBBGGGGGGG..HHHHHHHHHHHHHHHHH.AAAAA
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -50,15 +50,15 @@ AA.BBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-EE.BBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEE
-E......................................E
-EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+II.BBBBBBBB.IIIIIIIIIIIIIIIIIIIIIIIIIIII
+I......................................I
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
 
 AA.BBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-DDBBBBBBBBBBBBBBBB................FFFFFF
+HHBBBBBBBBBBBBBBBB................JJJJJJ
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -68,7 +68,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  fg=#707070
 B  bold
-C  fg=#8b8b8b bold
-D  fg=#8b8b8b
-E  fg=indexed(14)
-F  fg=indexed(10)
+C  fg=#2d2d2d bold
+D  fg=indexed(14) bg=#2d2d2d bold
+E  bg=#2d2d2d bold
+F  fg=#8b8b8b bg=#2d2d2d bold
+G  fg=#8b8b8b bold
+H  fg=#8b8b8b
+I  fg=indexed(14)
+J  fg=indexed(10)

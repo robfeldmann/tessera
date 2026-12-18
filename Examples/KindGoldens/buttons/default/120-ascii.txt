@@ -1,0 +1,5 @@
+[< Undo | > Redo]    [< | Today | >]    [Keep | Discard | Commit | | Saving]
+
+[^ Deploy | v]    [> Run | v]
+
+[ [/]  o  ...  Delete ]    [B Bold | I Italic | <> Mono]

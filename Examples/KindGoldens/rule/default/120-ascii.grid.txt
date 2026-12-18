@@ -11,20 +11,17 @@ today
 
 ------------------------------------------- [!] History trimmed · 96k → 22k --------------------------------------------
 
------------------------------------------- Checkpoint 4 | 14:10 ------------------------------------------- +- button -+
-                                                                                                            +----------+
+---------------------------------------------- Checkpoint 4 | 14:10 ----------------------------------------------- Open
 
 @ Ben joined the session                                                                                           14:01
 
 +----------------------------------------------------------------------------------------------------------------------+
-| Save point 3                                                                                     14:02  +- button -+ |
-|                                                                                                         +----------+ |
+| Save point 3                                                                                          14:02  Restore |
 +----------------------------------------------------------------------------------------------------------------------+
 
 +- Save point 3 | 14:02
 
-+- @ Joined | 14:05  +- button -+
-                     +----------+
++- @ Joined | 14:05  < Restore
 ── style ──
 
 
@@ -38,22 +35,21 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAA
 
 ................................................AAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAA.A.AAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..AAAAAAAAAAAAAAAAAAAAAA...........................................................................................AAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAAAAAAAAA.....................................................................................AAAAA...............A
-A......................................................................................................................A
+A.AAAAAAAAAAAA..........................................................................................AAAAA..........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AA.AAAAAAAAAAAA.A.AAAAA
 
-..CCCDDDDDDCDCDDDDDC
+..CCCDDDDDDCDCDDDDDC.E
 ── legend ──
 .  default
 A  dim
 B  bold dim
 C  reverse
 D  dim reverse
+E  bold

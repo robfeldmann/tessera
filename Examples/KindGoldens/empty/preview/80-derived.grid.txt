@@ -1,59 +1,65 @@
 ── chars ──
+
                                        ⌸
 
                                No deployments yet
                         Push to main or run tern deploy.
 
-                                  ┌╌ button ╌┐
-                                  └╌╌╌╌╌╌╌╌╌╌┘
+                               ▐⇑ New deployment▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “zzz”                                           ┌╌ button ╌┐ │
+│ Nothing matches “zzz”                                                  Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                                                              ╎
 ╎                                      ▯                                       ╎
 ╎                                                                              ╎
 ╎                              No environment yet                              ╎
-╎                    Drop a .env file here, or ┌╌ button ╌┐                    ╎
-╎                                              └╌╌╌╌╌╌╌╌╌╌┘                    ╎
+╎                      Drop a .env file here, or ▐Create▌                      ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
                                        ✘
 
                            Could not load deployments
                       The API said 503 Service Unavailable
 
-                                  ┌╌ button ╌┐
-                                  └╌╌╌╌╌╌╌╌╌╌┘
+                                  ▐Try again▌
 ── style ──
+
 .......................................A
 
 ...............................BBBBBBBBBBBBBBBBBB
 ........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
+...............................CDDEEEEEEEEEEEEEEC
 
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F.AAAAAAAAAAAAAAAAAAAAA........................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F..............................................................................F
+F......................................A.......................................F
+F..............................................................................F
+F..............................BBBBBBBBBBBBBBBBBB..............................F
+F......................AAAAAAAAAAAAAAAAAAAAAAAAA.GHHHHHHG......................F
+F..............................................................................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
-
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C.AAAAAAAAAAAAAAAAAAAAA........................................................C
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C..............................................................................C
-C......................................A.......................................C
-C..............................................................................C
-C..............................BBBBBBBBBBBBBBBBBB..............................C
-C....................AAAAAAAAAAAAAAAAAAAAAAAAA.................................C
-C..............................................................................C
-C..............................................................................C
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.......................................D
+.......................................I
 
 ...........................BBBBBBBBBBBBBBBBBBBBBBBBBB
 ......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..................................GHHHHHHHHHG
 ── legend ──
 .  default
 A  fg=#8b8b8b
 B  bold
-C  fg=#707070
-D  fg=#ff8080
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#707070
+G  fg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#ff8080

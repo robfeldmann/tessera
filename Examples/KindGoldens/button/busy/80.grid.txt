@@ -1,6 +1,7 @@
 ── chars ──
-┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+▐Save▌
 ── style ──
+.AAAA
 ── legend ──
 .  default
+A  bold reverse

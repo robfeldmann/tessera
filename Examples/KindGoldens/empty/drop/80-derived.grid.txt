@@ -1,22 +1,22 @@
 ── chars ──
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                                                              ╎
+╎                                                                              ╎
 ╎                                      ▯                                       ╎
 ╎                                                                              ╎
 ╎                                No config yet                                 ╎
-╎                   Drop a .toml file here, or ┌╌ button ╌┐                    ╎
-╎                                              └╌╌╌╌╌╌╌╌╌╌┘                    ╎
+╎                    Drop a .toml file here, or ▐Create  n▌                    ╎
 ╎                                                                              ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A..............................................................................A
+A..............................................................................A
 A......................................B.......................................A
 A..............................................................................A
 A................................CCCCCCCCCCCCC.................................A
-A...................BBBBBBBBBBBBBBBBBBBBBBBBBB.................................A
-A..............................................................................A
+A....................BBBBBBBBBBBBBBBBBBBBBBBBBB.DEEEEEEFFFD....................A
 A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -25,3 +25,6 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A  fg=#707070
 B  fg=#8b8b8b
 C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#1e1e1e bg=indexed(14)

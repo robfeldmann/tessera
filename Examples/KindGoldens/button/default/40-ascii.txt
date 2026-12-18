@@ -1,0 +1,5 @@
+[Deploy  cmd-enter]  [Refresh  r]  [Foll
+
+[Approve]  [Retry]  [| Saving]  [Publish
+
+[| Deploying]  [Rerun]

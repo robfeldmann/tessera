@@ -1,0 +1,18 @@
+── chars ──
+[Deploy  cmd-enter]  [Refresh  r]  [Foll
+
+[Approve]  [Retry]  [| Saving]  [Publish
+
+[| Deploying]  [Rerun]
+── style ──
+ABBBBBBBBBBBBBBBBBA..........CCC...DDDDD
+
+.....................A..........CCCCCCCC
+
+ABBBBBBBBBBBA
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim
+D  reverse

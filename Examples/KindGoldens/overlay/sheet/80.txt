@@ -1,11 +1,9 @@
 Deployments: api-gateway, billing, search
 ┌╌ overlay · Inspector ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
 ╎end:                                                                          ╎
-╎┌╌ button ╌┐                                                                  ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                                                                  ╎
+╎✘                                                                             ╎
 ╎service: api-gateway                                                          ╎
 ╎replicas: 3                                                                   ╎
 ╎foot:                                                                         ╎
-╎                                                    ┌╌ button ╌┐  ┌╌ button ╌┐╎
-╎                                                    └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘╎
+╎                                                       Cancel  esc  ▐Apply  ⏎▌╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

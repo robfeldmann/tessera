@@ -1,22 +1,27 @@
 ── chars ──
 
 
+
                                        ⚠
 
                             Could not load releases
                       The API said 503 Service Unavailable
 
-                           ┌╌ button ╌┐  ┌╌ button ╌┐
-                           └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘
+                             ▐Try again▌  Open logs
 ── style ──
+
 
 
 .......................................A
 
 ............................BBBBBBBBBBBBBBBBBBBBBBB
 ......................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+.............................DEEEEEEEEED
 ── legend ──
 .  default
 A  fg=indexed(11)
 B  bold
 C  fg=#8b8b8b
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
