@@ -73,8 +73,10 @@ package protocol DescribedView: View {
   /// The keys the view handles, each with its key legend label and the described event it
   /// sends to ``receive(_:)``.
   ///
-  /// A view that declares a key is offered it while it is visible, even when it is not
-  /// focused, after the focused view and its ancestors have ignored it.
+  /// A view that takes no focus is offered a key it declares while it is visible, after
+  /// the focused view and its ancestors have ignored it. A view that takes focus is offered
+  /// its keys only while it is focused or holds the focused view; with nothing focused they
+  /// reach no one.
   var declaredKeys: [KeyDeclaration] { get }
 
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.

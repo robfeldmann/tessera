@@ -269,7 +269,7 @@ struct FocusRoutingTests {
 
   @Test
   func
-    `with nothing focused a declared key still reaches its view and paste reaches none`()
+    `with nothing focused only a view that takes no focus gets its declared key, and paste reaches none`()
   {
     let told = Told()
     let graph = ViewGraph(
@@ -287,7 +287,7 @@ struct FocusRoutingTests {
     #expect(
       table == [
         "s handled declared save [save]",
-        "j handled declared list [list]",
+        "j ignored - - []",
         "paste(hi) ignored - - []",
       ])
   }
@@ -496,6 +496,69 @@ struct FocusRoutingTests {
   }
 
   @Test
+  func `of two focusable views declaring one key only the focused one is offered it`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "first", told: told, keys: ["j": "next"])
+          Field(name: "second", told: told, keys: ["j": "next"])
+          Field(
+            name: "button", told: told, takesFocus: false,
+            keys: ["j": "press", "s": "save"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+
+    func offers(_ character: Character) -> [String] {
+      graph.keyOffers(for: Key(code: .character(character))).map {
+        "\(label($0.node, in: graph)) \($0.stage)"
+      }
+    }
+
+    #expect(offers("j") == ["first focused", "button declared"])
+    _ = graph.dispatch(key("j"))
+    #expect(told.lines == ["first: next"])
+
+    _ = graph.dispatch(tab)
+    told.lines = []
+    #expect(offers("j") == ["second focused", "button declared"])
+    _ = graph.dispatch(key("j"))
+    #expect(told.lines == ["second: next"])
+
+    // A view that takes no focus still gets its declared key, whoever is focused.
+    #expect(offers("s") == ["button declared"])
+    _ = graph.dispatch(key("s"))
+    #expect(told.lines == ["second: next", "button: save"])
+  }
+
+  @Test
+  func `with nothing focused the declared keys of focusable views reach no one`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "list", told: told, keys: ["j": "next"])
+          Field(name: "button", told: told, takesFocus: false, keys: ["s": "save"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(graph.keyOffers(for: Key(code: .character("j"))).isEmpty)
+    #expect(graph.dispatch(key("j")) == .ignored)
+    #expect(told.lines.isEmpty)
+    #expect(graph.dispatch(key("s")) == .handled)
+    #expect(told.lines == ["button: save"])
+
+    _ = graph.dispatch(tab)
+    #expect(graph.dispatch(key("j")) == .handled)
+    #expect(told.lines == ["button: save", "list: next"])
+  }
+
+  @Test
   func `a view scrolled out of sight takes neither focus nor a key until scrolled back`()
   {
     let told = Told()
@@ -603,10 +666,15 @@ struct FocusRoutingTests {
     graph.layoutIfNeeded()
 
     let order = graph.focusOrder.map { label($0, in: graph) }
-    let table = routingTable([key("k")], in: graph)
+    let table = routingTable([tab, tab, key("k")], in: graph)
 
     #expect(order == ["top", "p", "q", "bottom"])
-    #expect(table == ["k handled declared p [p]"])
+    #expect(
+      table == [
+        "tab handled focusMove - []", "tab handled focusMove - []",
+        "k handled focused p [p]",
+      ]
+    )
   }
 
   @Test
@@ -621,12 +689,12 @@ struct FocusRoutingTests {
 
     #expect(
       table == [
-        "s handled declared field [field]",
+        "s ignored - - []",
         "tab handled focusMove - []",
         "s handled focused field [field]",
         "paste(hi) handled focused field [field]",
       ])
-    #expect(told.lines == ["field: submit", "field: submit", "field: change"])
+    #expect(told.lines == ["field: submit", "field: change"])
   }
 
   @Test

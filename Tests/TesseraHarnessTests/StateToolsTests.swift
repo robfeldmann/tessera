@@ -726,7 +726,7 @@ struct LegendKeysHandledTests {
   }
 
   @Test
-  func `a key an earlier focusable view declares too is offered to it and fails`()
+  func `an unfocused focusable view that declares the same key does not shadow a hint`()
     async throws
   {
     let report = try await play(
@@ -738,12 +738,9 @@ struct LegendKeysHandledTests {
       check legend-keys-handled
       """)
 
-    assertInlineSnapshot(of: failures(report), as: .lines) {
-      """
-      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (declared), so root/index(0)/index(1) is not reached
-      """
-    }
-    #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })
+    // Unfocused, the picker is offered no key; focused, the legend lists its `c` and not the
+    // hint's, so the legend names no key the picker takes away.
+    expectNoDifference(failures(report), "")
   }
 
   @Test

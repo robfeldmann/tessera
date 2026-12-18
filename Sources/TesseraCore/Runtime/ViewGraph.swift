@@ -1647,8 +1647,8 @@ extension ViewGraph {
   /// This is the order ``dispatch(_:)`` follows for a key: when the graph has focusable
   /// views, Tab and Shift-Tab are answered by moving focus and no view is offered them;
   /// otherwise each view on the focus chain that has an event for the key, the focused
-  /// view first, then each visible view off the chain that declares it, in document
-  /// order. A view that is offered a key may still decline it from its `receive`, which
+  /// view first, then each visible view off the chain that takes no focus and declares it,
+  /// in document order. A view that is offered a key may still decline it from its `receive`, which
   /// this cannot know: the list names who is asked, never who answers. Empty when no view
   /// is offered the key, or when the graph routes no input. The graph lays out first when
   /// layout is pending.
@@ -1791,8 +1791,10 @@ extension ViewGraph {
   ///
   /// This is the one order ``dispatch(_:)`` and ``keyOffers(for:)`` both follow: each view
   /// on the focus chain, the focused view first, with the event it has for `event` or for
-  /// the `key` it declares, then each visible view off the chain that declares `key`, in
-  /// document order. A chain view with no event for it is still visited, with `nil`, so a
+  /// the `key` it declares, then each visible view off the chain that takes no focus and
+  /// declares `key`, in document order. A view that takes focus is offered a key only while
+  /// it holds focus or holds the focused view, so with nothing focused its declared keys
+  /// reach no one. A chain view with no event for it is still visited, with `nil`, so a
   /// dispatch record's path lists it; a declared view is visited only with its event.
   private func forEachRouteCandidate(
     of event: InputEvent,
@@ -1813,7 +1815,7 @@ extension ViewGraph {
       return
     }
     forEachVisibleDescribedNode(rootNode) { node, view in
-      guard !chain.contains(where: { $0.node === node }),
+      guard !chain.contains(where: { $0.node === node }), !view.isFocusable,
         let declared = Self.declaredEvent(of: view, for: key)
       else {
         return true
