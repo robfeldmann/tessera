@@ -245,7 +245,8 @@ private struct CheckContext {
     var violations: [Violation] = []
     var seen: Set<String> = []
     for path in order {
-      guard let node = byPath[path] else {
+      let copies = projection.nodes.filter { $0.path == path }
+      guard let node = copies.first else {
         continue  // not a node: `focus-resolves` reports it
       }
       if !seen.insert(path).inserted {
@@ -253,12 +254,14 @@ private struct CheckContext {
           violation(
             .tabCycleTerminates, node,
             "is in the focus order more than once, so Tab reaches it twice in one cycle"))
-      } else if !node.focusable {
+      } else if !copies.contains(where: \.focusable) {
         violations.append(
           violation(
             .tabCycleTerminates, node,
             "is in the focus order and its view does not ask for focus"))
-      } else if visible(node)?.isEmpty ?? true {
+      } else if !copies.contains(where: {
+        $0.focusable && !(visible($0)?.isEmpty ?? true)
+      }) {
         violations.append(
           violation(
             .tabCycleTerminates, node,

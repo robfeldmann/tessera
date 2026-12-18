@@ -515,6 +515,25 @@ struct FocusRuleTests {
   // MARK: tab-cycle-terminates
 
   @Test
+  func
+    `an order entry passes when some node with its path is focusable and shows a cell`()
+  {
+    let away = Projection.Box(column: 8, row: 0, columns: 2, rows: 1)
+    let frame = Projection.Box(column: 0, row: 0, columns: 4, rows: 1)
+    let scrolledAway = node("a", frame: frame, clip: away)
+    let plain = node("a", focusable: false)
+    let shown = node("a")
+
+    #expect(
+      run(.tabCycleTerminates, projection([scrolledAway, shown], order: ["a"])).isEmpty)
+    #expect(run(.tabCycleTerminates, projection([plain, shown], order: ["a"])).isEmpty)
+    #expect(run(.tabCycleTerminates, projection([scrolledAway], order: ["a"])).count == 1)
+    #expect(
+      run(.tabCycleTerminates, projection([scrolledAway, plain], order: ["a"])).count == 1
+    )
+  }
+
+  @Test
   func `distinct focusable views that show a cell, holding the focused view, pass`() {
     let crafted = projection(
       [node("a"), node("b", focused: true), node("c")], focused: "b")
