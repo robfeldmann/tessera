@@ -115,46 +115,118 @@ extension StatefulView {
   }
 }
 
-/// A ``StatefulView`` that reads the size its node was last laid out at, where it declares
-/// keys and takes events: a table that pages by the rows it shows, a row of buttons that
-/// binds only the keys of the buttons its width left visible.
+/// Where a node was last laid out: the size of its frame and the part of that frame that is
+/// on screen.
+package struct LaidOutGeometry: Equatable, Sendable {
+  /// The size of the node's frame, which is the size of its content: a view in a scroll
+  /// view or one that overflows its parent has the whole frame here, not what shows.
+  package var size: TerminalSize
+
+  /// The node's frame cut by its clip, in the node's own coordinates: its origin is the
+  /// first column and row of the view that shows, and `(0, 0)` when the whole view does.
+  /// It is empty, with its origin at `(0, 0)`, when none of the view shows.
+  package var visible: Rect
+
+  package init(size: TerminalSize, visible: Rect) {
+    self.size = size
+    self.visible = visible
+  }
+
+  /// The geometry of a node placed at `frame` and clipped to `clip`, both in the graph's
+  /// coordinates.
+  init(frame: Rect, clip: Rect) {
+    size = frame.size
+    if let shown = frame.intersection(clip) {
+      visible = Rect(
+        column: shown.origin.column - frame.origin.column,
+        row: shown.origin.row - frame.origin.row,
+        columns: shown.size.columns,
+        rows: shown.size.rows
+      )
+    } else {
+      visible = Rect(column: 0, row: 0, columns: 0, rows: 0)
+    }
+  }
+}
+
+/// A ``StatefulView`` that reads where its node was last laid out, where it declares keys
+/// and takes events: a table that pages by the rows that show and keeps its cursor row in
+/// sight, a row of buttons that binds only the keys of the buttons its width left visible,
+/// a breadcrumb that folds what the width hides.
 ///
-/// The graph writes the size into ``laidOutSize`` right after each layout pass, before it
-/// collects the focus order, the pointer input and the declared keys, so what the view
-/// declares and what its `receive` does match the layout the user sees; routing lays the
-/// graph out before it dispatches, so an event meets the size of the frame on screen. The
-/// size is the node's frame size, `nil` until the node's first layout and for a node that
-/// is hidden from the start, and always `nil` in a graph that routes no input, under a
-/// described surface, where the terminal owns the size.
+/// The graph writes ``laidOut`` right after each layout pass, in the walk that collects the
+/// focus order, the pointer input and the declared keys, before it reads any of them, so
+/// what the view declares and what its `receive` does match the layout the user sees;
+/// routing lays the graph out before it dispatches, so an event meets the geometry of the
+/// frame on screen. It holds the size of the frame and the part of it on screen, which
+/// differ for a view in a scroll view or one that overflows its parent, and it is refreshed
+/// when either changes: a scroll moves the visible part and leaves the size. It is `nil`
+/// before the node's first layout, for a node that is hidden from the start, and always in
+/// a graph that routes no input, under a described surface, where the terminal owns the
+/// size. A node that is hidden keeps the geometry of its last layout and is told its new
+/// one when it is shown. A node that is placed but wholly out of sight has an empty
+/// ``LaidOutGeometry/visible``; it is not visible, so it declares no keys, takes no focus
+/// and asks for no pointer input until it comes back.
 ///
 /// The write is not a state change and costs no body evaluation: it happens in the walk
-/// the graph already makes after a layout, only for a node whose size differs from the one
-/// it holds, and the graph reads the declared keys again afterwards, so the legend, the key
-/// offers and the projection follow a resize. Only the view's key declarations,
-/// focusability, pointer interest and `receive` may depend on it: the body and
-/// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last size, and the
-/// graph does not evaluate the body again when the size changes. A view never writes state
-/// while it is drawn or measured; it changes state only in `reconcile` and `receive`.
+/// the graph already makes after a layout, only for a node whose geometry differs from the
+/// one it holds. The graph then settles the views that read the declared keys, which
+/// happens after every layout pass whenever one exists, so the legend follows a resize or a
+/// scroll; the key offers and the projection are computed when asked. That settling is
+/// capped at a few passes per layout, so keys that change the layout in a way that changes
+/// the keys again, such as a legend that gets shorter when it shows a key and so gives the
+/// view the room that removes it, can leave the last pass unsettled: what the reader draws
+/// then is one layout behind the keys. A legend that grows with its keys, which is the usual
+/// case, settles.
+///
+/// Only the view's key declarations, whether it captures input, and `receive` may depend on
+/// the geometry. ``DescribedView/isFocusable`` and ``DescribedView/pointerInterest`` may
+/// not: the graph decides the focus order and the pointer input as the view answers them
+/// without the geometry, so focus never leaves a view because it was resized, and a view
+/// that reads it there gets the answer it gives before its first layout. The body and
+/// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last geometry,
+/// and the graph does not evaluate the body again when it changes. A view never writes
+/// state while it is drawn or measured; it changes state only in `reconcile` and
+/// `receive`.
 package protocol SizeAwareView: StatefulView {
-  /// The size of the node's frame at the last layout; `nil` before the first one.
-  var laidOutSize: TerminalSize? { get set }
+  /// Where the node was last laid out; `nil` before the first layout.
+  var laidOut: LaidOutGeometry? { get set }
 }
 
 extension SizeAwareView {
-  /// This value holding the laid-out size of `old` when it is a value of the same view.
-  func _adoptingLaidOutSize(from old: (any View)?) -> Self {
+  /// The size of the node's frame at the last layout; `nil` before the first one.
+  package var laidOutSize: TerminalSize? {
+    laidOut?.size
+  }
+
+  /// The part of the node's frame that was on screen at the last layout, in the node's
+  /// coordinates; `nil` before the first layout.
+  package var visibleRect: Rect? {
+    laidOut?.visible
+  }
+
+  /// This value holding the geometry of `old` when it is a value of the same view.
+  func _adoptingLaidOut(from old: (any View)?) -> Self {
     var copy = self
-    copy.laidOutSize = (old as? Self)?.laidOutSize
+    copy.laidOut = (old as? Self)?.laidOut
     return copy
   }
 
-  /// This value holding `size`, or `nil` when it holds it already.
-  func _laidOut(at size: TerminalSize) -> Self? {
-    guard laidOutSize != size else {
+  /// This value holding `geometry`, or `nil` when it holds it already.
+  func _laidOut(at geometry: LaidOutGeometry) -> Self? {
+    guard laidOut != geometry else {
       return nil
     }
     var copy = self
-    copy.laidOutSize = size
+    copy.laidOut = geometry
+    return copy
+  }
+
+  /// This value as it is before its first layout, for the questions the graph asks without
+  /// the geometry.
+  func _withoutLaidOut() -> any DescribedView {
+    var copy = self
+    copy.laidOut = nil
     return copy
   }
 }

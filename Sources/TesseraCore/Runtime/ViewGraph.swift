@@ -657,7 +657,7 @@ extension ViewGraph {
     guard node.readsLaidOutSize, let sized = adopted as? any SizeAwareView else {
       return unerased(adopted, as: view)
     }
-    return unerased(sized._adoptingLaidOutSize(from: node.view), as: view)
+    return unerased(sized._adoptingLaidOut(from: node.view), as: view)
   }
 
   /// `view`, holding `node`'s state, with that state reconciled with it and with whether
@@ -1913,9 +1913,10 @@ extension ViewGraph {
   }
 
   /// Collects, in one walk over the current frames, the focus order, the view that captures
-  /// input, the pointer input the visible views ask for, the views that ask for presses outside them, and each
-  /// node's hit target and hit bounds; then clears focus when the focused view has left
-  /// the focus order.
+  /// input, the pointer input the visible views ask for, the views that ask for presses
+  /// outside them, and each node's hit target and hit bounds; then clears focus when the
+  /// focused view has left the focus order. The same walk tells each ``SizeAwareView`` where
+  /// it was laid out, before anything is read of it.
   private func refreshInputTargets() {
     var targets = InputTargets()
     collectInputTargets(rootNode, into: &targets)
@@ -2098,7 +2099,9 @@ extension ViewGraph {
   /// marks the node's hit target and hit bounds, and answers the hit bounds.
   ///
   /// Visibility is decided as in `forEachVisibleDescribedNode`: a hidden subtree is
-  /// skipped, and a child is visited even when `node`'s own clip is empty.
+  /// skipped, and a child is visited even when `node`'s own clip is empty. A node that is
+  /// not hidden and reads its geometry is told it first; a hidden one keeps the last it
+  /// was told.
   @discardableResult
   private func collectInputTargets(
     _ node: RuntimeNode, into targets: inout InputTargets
@@ -2111,12 +2114,18 @@ extension ViewGraph {
     }
     var isTarget = false
     if node.readsLaidOutSize {
-      tellLaidOutSize(of: node)
+      tellLaidOut(node)
     }
     if Self.isVisible(node) {
       if let view = node.view as? any DescribedView {
-        let interest = view.pointerInterest
-        if view.isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
+        // Focus and pointer input never depend on where the view was laid out: they are
+        // asked of the view as it is before its first layout.
+        let asked =
+          node.readsLaidOutSize
+          ? (view as? any SizeAwareView)?._withoutLaidOut() ?? view : view
+        let interest = asked.pointerInterest
+        let isFocusable = asked.isFocusable
+        if isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
           targets.focusable.append(node)
         }
         targets.interest.formUnion(interest)
@@ -2126,7 +2135,7 @@ extension ViewGraph {
         if interest.contains(.outsidePresses) {
           targets.outside.append(node)
         }
-        isTarget = view.isFocusable || !interest.isEmpty
+        isTarget = isFocusable || !interest.isEmpty
       }
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
@@ -2143,15 +2152,16 @@ extension ViewGraph {
     return bounds
   }
 
-  /// Hands the frame size to the ``SizeAwareView`` of `node`, a node the last layout
-  /// placed, unless it holds that size already or the graph routes no input.
+  /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it
+  /// holds them already or the graph routes no input.
   ///
-  /// The node's view changes in place and nothing is invalidated: the size is read where
-  /// the view declares keys and takes events, which the graph reads from the node's view
-  /// afterwards.
-  private func tellLaidOutSize(of node: RuntimeNode) {
+  /// The node's view changes in place and nothing is invalidated: the geometry is read
+  /// where the view declares keys and takes events, which the graph reads from the node's
+  /// view afterwards. A node that is placed but clipped away entirely is told too, with an
+  /// empty visible part.
+  private func tellLaidOut(_ node: RuntimeNode) {
     guard routesInput, let sized = node.view as? any SizeAwareView,
-      let told = sized._laidOut(at: node.frame.size)
+      let told = sized._laidOut(at: LaidOutGeometry(frame: node.frame, clip: node.clip))
     else {
       return
     }
