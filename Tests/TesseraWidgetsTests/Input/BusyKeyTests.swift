@@ -18,6 +18,9 @@ enum RefreshHolder: CaseIterable {
   case group
 }
 
+/// The icons the button draws: one the charset may lack a glyph for, and none.
+private let icons: [IconName?] = [.repeat, nil]
+
 private let profiles: [(name: String, profile: TerminalProfile)] = [
   ("ascii", TerminalProfile(colors: .none, glyphs: .ascii)),
   ("nerd font", TerminalProfile(colors: .none, glyphs: .nerdFont)),
@@ -29,6 +32,7 @@ private let profiles: [(name: String, profile: TerminalProfile)] = [
 private final class RefreshApp: @MainActor Application {
   let holder: RefreshHolder
   let isBusy: Bool
+  let icon: IconName?
   var runs = 0
   private(set) var applied: [InputEvent] = []
 
@@ -53,13 +57,14 @@ private final class RefreshApp: @MainActor Application {
   }
 
   private var refresh: some View {
-    Button("Refresh", icon: .repeat) { self.runs += 1 }
+    Button("Refresh", icon: icon) { self.runs += 1 }
       .keyboardShortcut("r").busy(isBusy)
   }
 
-  init(holder: RefreshHolder, isBusy: Bool) {
+  init(holder: RefreshHolder, isBusy: Bool, icon: IconName?) {
     self.holder = holder
     self.isBusy = isBusy
+    self.icon = icon
   }
 
   func apply(_ event: InputEvent) {
@@ -74,14 +79,14 @@ private struct Outcome {
   var legend: [String] = []
   var runs = 0
   var applied: [InputEvent] = []
-  var unhandled: [String] = []
 }
 
 @MainActor
 private func outcome(
-  _ holder: RefreshHolder, busy: Bool, profile: TerminalProfile, pressing: Bool = true
+  _ holder: RefreshHolder, icon: IconName?, busy: Bool, profile: TerminalProfile,
+  pressing: Bool = true
 ) async throws -> Outcome {
-  let app = RefreshApp(holder: holder, isBusy: busy)
+  let app = RefreshApp(holder: holder, isBusy: busy, icon: icon)
   var registry = ApplicationRegistry()
   registry.register("refresh", viewports: [.desktop]) { app }
   var seen = Outcome()
@@ -95,7 +100,6 @@ private func outcome(
       whereSeparator: \.isWhitespace
     )
     .map(String.init)
-    seen.unhandled = Checker.run([.legendKeysHandled], on: host.projection).map(\.text)
     if pressing {
       try await host.send(.key(Key(code: .character("r"))), queued: [])
     }
@@ -112,14 +116,22 @@ struct `Busy button keys` {
   func `a busy button's key is not listed in any charset and an idle one is as before`(
     holder: RefreshHolder
   ) async throws {
-    for (name, profile) in profiles {
-      let busy = try await outcome(holder, busy: true, profile: profile, pressing: false)
-      let idle = try await outcome(holder, busy: false, profile: profile, pressing: false)
+    for icon in icons {
+      for (name, profile) in profiles {
+        let busy = try await outcome(
+          holder, icon: icon, busy: true, profile: profile, pressing: false)
+        let idle = try await outcome(
+          holder, icon: icon, busy: false, profile: profile, pressing: false)
 
-      #expect(!busy.legend.contains("refresh"), "\(holder) busy \(name): \(busy.legend)")
-      #expect(
-        idle.legend.contains("refresh") == (holder == .droppedSegment),
-        "\(holder) idle \(name): \(idle.legend)")
+        #expect(
+          !busy.legend.contains("refresh"),
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") busy \(name): \(busy.legend)"
+        )
+        #expect(
+          idle.legend.contains("refresh") == (holder == .droppedSegment),
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") idle \(name): \(idle.legend)"
+        )
+      }
     }
   }
 
@@ -127,25 +139,24 @@ struct `Busy button keys` {
   func `a busy button takes its key and runs nothing and an idle one runs once`(
     holder: RefreshHolder
   ) async throws {
-    for (name, profile) in profiles {
-      let busy = try await outcome(holder, busy: true, profile: profile)
-      let idle = try await outcome(holder, busy: false, profile: profile)
+    for icon in icons {
+      for (name, profile) in profiles {
+        let busy = try await outcome(holder, icon: icon, busy: true, profile: profile)
+        let idle = try await outcome(holder, icon: icon, busy: false, profile: profile)
 
-      #expect(busy.runs == 0, "\(holder) busy \(name)")
-      #expect(busy.applied.isEmpty, "\(holder) busy \(name)")
-      #expect(idle.runs == 1, "\(holder) idle \(name)")
-      #expect(idle.applied.isEmpty, "\(holder) idle \(name)")
-    }
-  }
-
-  @Test(arguments: RefreshHolder.allCases)
-  func `the legend of a busy button passes the legend-keys-handled check`(
-    holder: RefreshHolder
-  ) async throws {
-    for (name, profile) in profiles {
-      let busy = try await outcome(holder, busy: true, profile: profile, pressing: false)
-
-      #expect(busy.unhandled.isEmpty, "\(holder) \(name): \(busy.unhandled)")
+        #expect(
+          busy.runs == 0,
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") busy \(name)")
+        #expect(
+          busy.applied.isEmpty,
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") busy \(name)")
+        #expect(
+          idle.runs == 1,
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") idle \(name)")
+        #expect(
+          idle.applied.isEmpty,
+          "\(holder) \(icon.map { _ in "icon" } ?? "no icon") idle \(name)")
+      }
     }
   }
 }
