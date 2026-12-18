@@ -10,75 +10,6 @@ package struct MenubarState: Equatable, Sendable {
   package var cursor: String?
 }
 
-/// What a person asks of a menubar, by key or by pointer: the same events both ways.
-enum MenubarEvent: Equatable, Sendable {
-  /// The row with this id is chosen.
-  case choose(String)
-  /// The cursor steps.
-  case move(MenuCursor.Step)
-  /// The cursor goes to the row with this id.
-  case point(String)
-  /// The menu of the title with this id opens, or closes when `open` is false.
-  case toggle(String, open: Bool)
-
-  /// The event as it describes.
-  var described: DescribedEvent {
-    switch self {
-    case .choose(let id):
-      DescribedEvent(name: "choose", value: .string(id))
-    case .move(let step):
-      DescribedEvent(name: "move", value: .name(Self.name(of: step)))
-    case .point(let id):
-      DescribedEvent(name: "point", value: .string(id))
-    case .toggle(let id, let open):
-      DescribedEvent(
-        name: "toggle", value: .record(["key": .string(id), "open": .bool(open)]))
-    }
-  }
-
-  /// The menubar event `event` describes, `nil` for one a menubar does not take.
-  init?(_ event: DescribedEvent) {
-    switch (event.name, event.value) {
-    case ("choose", .string(let id)?):
-      self = .choose(id)
-    case ("point", .string(let id)?):
-      self = .point(id)
-    case ("move", .name(let name)?):
-      guard let step = Self.step(named: name) else {
-        return nil
-      }
-      self = .move(step)
-    case ("toggle", .record(let fields)?):
-      guard case .string(let id)? = fields["key"], case .bool(let open)? = fields["open"]
-      else {
-        return nil
-      }
-      self = .toggle(id, open: open)
-    default:
-      return nil
-    }
-  }
-
-  private static func name(of step: MenuCursor.Step) -> String {
-    switch step {
-    case .first: "first"
-    case .last: "last"
-    case .next: "next"
-    case .previous: "previous"
-    }
-  }
-
-  private static func step(named name: String) -> MenuCursor.Step? {
-    switch name {
-    case "first": .first
-    case "last": .last
-    case "next": .next
-    case "previous": .previous
-    default: nil
-    }
-  }
-}
-
 /// What a menubar made of an event: its new state, and what to tell the program.
 struct MenubarOutcome: Equatable, Sendable {
   var state: MenubarState
@@ -94,9 +25,27 @@ struct MenubarModel: Equatable, Sendable {
   var icon: IconName?
   var open: String?
   var active: String?
+  /// Whether the strip is pinned to the bottom edge, its menus opening upward.
+  var isDocked = false
+}
+
+/// How a menubar lays itself out: a variant, or a strip docked to the bottom edge.
+enum MenubarLayout: Equatable, Sendable {
+  /// A strip pinned to the bottom edge of the window, its menus opening upward.
+  case dock
+  case pill
+  case strip
 }
 
 extension MenubarModel {
+  /// The layout the variant and the dock make.
+  var layout: MenubarLayout {
+    switch variant {
+    case .pill: .pill
+    case .strip, nil: isDocked ? .dock : .strip
+    }
+  }
+
   /// The menu showing, `nil` when `open` names none.
   var openMenu: MenubarMenu? {
     open.flatMap { id in menus.first { $0.id == id } }
@@ -149,9 +98,11 @@ extension MenubarModel {
   }
 
   /// `state` after `event`, with what to report: the one place a menubar changes.
-  func applying(_ event: MenubarEvent, to state: MenubarState) -> MenubarOutcome {
+  func applying(_ event: OwnedMenuEvent, to state: MenubarState) -> MenubarOutcome {
     var outcome = MenubarOutcome(state: state)
     switch event {
+    case .consume:
+      break
     case .toggle(let id, let isOpen):
       guard menus.contains(where: { $0.id == id }) else {
         outcome.isHandled = false
@@ -185,7 +136,7 @@ extension MenubarModel {
       let current = MenuCursor(row: cursorIndex(in: menu, state: state))
       let pointed = current.pointed(at: index, enabled: isChoosable(menu))
       outcome.state.cursor = rowID(at: pointed.row, in: menu)
-    case .choose(let id):
+    case .select(let id):
       guard let menu = openMenu, let index = choosableIndex(of: id, in: menu) else {
         outcome.isHandled = false
         return outcome
@@ -237,10 +188,7 @@ struct MenubarPlan {
     var columns: Range<Int>
   }
 
-  /// The variant a menubar with none draws.
-  static let defaultVariant = MenubarVariant.strip
-
-  var variant: MenubarVariant
+  var variant: MenubarLayout
   var titles: [Title] = []
   /// The row the titles are on.
   var titleRow = 0
@@ -269,7 +217,7 @@ struct MenubarPlan {
     _ menubar: MenubarModel, state: MenubarState, width proposed: Int?, roles: StyleRoles,
     charset: Charset
   ) {
-    variant = menubar.variant ?? Self.defaultVariant
+    variant = menubar.layout
     let open = menubar.openMenu
     let labels = menubar.menus.map { $0.label ?? $0.id }
     placeTitles(menubar, labels: labels, open: open, proposed: proposed, charset: charset)
@@ -439,9 +387,11 @@ extension MenubarPlan {
   enum Hit: Equatable {
     /// The title of the menu with this id.
     case title(String)
-    /// The row of the open menu with this id, which a click can choose when `isChoosable`.
+    /// The enabled row of the open menu with this id.
     case row(String)
-    /// Nothing a pointer acts on: the hairline, a header, a separator, blank cells.
+    /// The open menu's ring, a header, a separator or a disabled row: taken, no act.
+    case menu
+    /// Nothing a pointer acts on: the hairline, blank cells.
     case none
   }
 
@@ -458,9 +408,10 @@ extension MenubarPlan {
     let line = row - popoverRow - 1
     guard popover.rows.indices.contains(line),
       (popoverColumn + 1..<popoverColumn + 1 + popover.innerWidth).contains(column),
-      case .row(let facts) = open.items[itemIndexes[line]].shape
+      case .row(let facts) = open.items[itemIndexes[line]].shape, !facts.isDisabled
     else {
-      return .none
+      return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
+        ? .menu : .none
     }
     return .row(facts.id)
   }
@@ -476,6 +427,12 @@ extension MenubarPlan {
   ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let border = roles[.border]
+    // The bar row covers what lies under it, so a bar over content hides the content.
+    if variant == .pill {
+      canvas.blank(1..<max(pillWidth - 1, 1), row: titleRow, style: Style())
+    } else {
+      canvas.blank(0..<size.columns, row: titleRow, style: Style())
+    }
     let hairline = GlyphMark.hairline.glyph(in: charset).text
     if let hairlineRow {
       canvas.put(

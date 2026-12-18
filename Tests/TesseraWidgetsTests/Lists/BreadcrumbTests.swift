@@ -325,7 +325,7 @@ struct `Breadcrumb kind` {
     Step.run(
       app, graph: graph, event: click(column: 70, row: 6), isolation: MainActor.shared)
 
-    #expect(current == .ignored)
+    #expect(current == .handled)
     #expect(app.selected.isEmpty)
     #expect(try heldState(in: graph).isEmpty)
   }
@@ -347,13 +347,79 @@ struct `Breadcrumb kind` {
     #expect(bar.describedEvent(for: pointer) == nil)
   }
 
+  @Test
+  func `a modified press on a link crumb is left to the terminal, a plain one selects`() {
+    let bar = Breadcrumb([
+      BreadcrumbItem("acme", id: "acme", href: "https://console.acme.dev"),
+      BreadcrumbItem("infra", id: "infra"),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ])
+    func press(modifiers: Modifiers, column: Int) -> DescribedEvent? {
+      bar.describedEvent(
+        for: PointerEvent(
+          kind: .press(.left), position: TerminalPosition(column: column, row: 0),
+          size: TerminalSize(columns: 80, rows: 1), modifiers: modifiers,
+          charset: .unicode))
+    }
+
+    #expect(press(modifiers: [], column: 2) == BreadcrumbEvent.select("acme").described)
+    #expect(press(modifiers: .control, column: 2) == nil)
+    #expect(press(modifiers: .shift, column: 2) == nil)
+    // A crumb without a link takes the modified press like the plain one.
+    #expect(
+      press(modifiers: .control, column: 10) == BreadcrumbEvent.select("infra").described)
+    // Caps lock is no modifier.
+    #expect(
+      press(modifiers: .capsLock, column: 2) == BreadcrumbEvent.select("acme").described)
+  }
+
+  @Test
+  func `the keys of a fold a person opened walk the crumbs its width folded`() {
+    let model = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      isOpen: nil,
+      active: nil)
+    let opened = model.applying(
+      .toggle(open: true, folded: ["infra"]), to: BreadcrumbState())
+    var state = opened.state
+
+    state = model.applying(.move(.next), to: state).state
+    #expect(state.cursor == "infra")
+    #expect(model.applying(.point("k8s"), to: state).isHandled == false)
+    #expect(model.domain(state).map { model.items[$0].id } == ["infra"])
+    // An event that names no crumbs holds the crumbs `max` folds, here none, so any middle
+    // crumb.
+    let program = model.applying(.toggle(open: true), to: BreadcrumbState()).state
+    #expect(model.domain(program).count == 3)
+  }
+
+  @Test
+  func `the program's open wins again once it differs from the one a person closed`() {
+    let open = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: 3,
+      isOpen: true,
+      active: nil)
+    var closed = open
+    closed.isOpen = false
+    let state = open.applying(.toggle(open: false), to: BreadcrumbState()).state
+    #expect(!open.isFoldOpen(state))
+
+    // The program closes the fold, and then opens it again: the person's close is gone.
+    let reconciled = closed.reconciled(state)
+    #expect(reconciled == BreadcrumbState())
+    #expect(open.isFoldOpen(open.reconciled(reconciled)))
+  }
+
   // MARK: State
 
   @Test
   func `a held cursor on a crumb the fold does not hold starts over`() {
     let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
-    var gone = BreadcrumbState(hasOpened: true, isOpen: true, cursor: "prod-eu")
-    var kept = BreadcrumbState(hasOpened: true, isOpen: true, cursor: "k8s")
+    let folded: [BreadcrumbID] = ["infra", "k8s"]
+    var gone = BreadcrumbState(
+      hasOpened: true, isOpen: true, cursor: "prod-eu", folded: folded)
+    var kept = BreadcrumbState(
+      hasOpened: true, isOpen: true, cursor: "k8s", folded: folded)
 
     bar.reconcile(&gone, isFocused: false)
     bar.reconcile(&kept, isFocused: false)

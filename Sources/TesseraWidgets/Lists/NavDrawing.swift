@@ -70,6 +70,8 @@ struct NavPlan {
     case item(String)
     /// The row of the open menu with this id.
     case row(String)
+    /// The open menu's ring or a cell inside it that is no row.
+    case menu
     /// Nothing a pointer acts on.
     case none
   }
@@ -261,7 +263,8 @@ extension NavPlan {
     guard popover.rows.indices.contains(line),
       (popoverColumn + 1..<popoverColumn + 1 + popover.innerWidth).contains(column)
     else {
-      return .none
+      return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
+        ? .menu : .none
     }
     return .row(nav.items[open.index].items[line].id)
   }

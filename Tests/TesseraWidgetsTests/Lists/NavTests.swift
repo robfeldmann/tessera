@@ -322,6 +322,43 @@ struct `Nav kind` {
     #expect(app.selected.isEmpty)
   }
 
+  @Test
+  func `a press on the ring of the open group is taken and changes nothing`() throws {
+    let app = NavApp()
+    let graph = makeGraph(for: app)
+    let before = NavModelOfApp(app)
+    let held = try heldState(in: graph)
+
+    // The ring spans columns 12 to 55 and rows 1 to 6; its top border is row 1.
+    let result = Step.run(
+      app, graph: graph, event: click(column: 30, row: 1), isolation: MainActor.shared)
+
+    #expect(result == .handled)
+    #expect(NavModelOfApp(app) == before)
+    #expect(try heldState(in: graph) == held)
+    let pointer = PointerEvent(
+      kind: .press(.left), position: TerminalPosition(column: 30, row: 1),
+      size: TerminalSize(columns: 80, rows: 7), charset: .unicode)
+    #expect(
+      Nav(NavFixtures.pillItems, active: "production").open("deploys")
+        .describedEvent(for: pointer) == OwnedMenuEvent.consume.described)
+  }
+
+  @Test
+  func `the program's open wins again once it differs from the one a person closed`() {
+    let open = NavModel(
+      items: NavFixtures.pillItems, active: "usage", open: "deploys", variant: nil)
+    var closed = open
+    closed.open = nil
+    let state = open.menu.applying(.toggle("deploys", open: false), to: OwnedMenuState())
+      .state
+    #expect(open.menu.openGroup(state) == nil)
+
+    let reconciled = closed.menu.reconciled(state)
+    #expect(reconciled == OwnedMenuState())
+    #expect(open.menu.openGroup(open.menu.reconciled(reconciled))?.id == "deploys")
+  }
+
   // MARK: Owned state
 
   @Test

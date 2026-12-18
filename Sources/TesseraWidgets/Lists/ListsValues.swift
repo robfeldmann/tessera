@@ -28,8 +28,6 @@ import TesseraCore
 
 /// How a menubar draws.
 @_spi(Kinds) public enum MenubarVariant: NamedOption {
-  /// A strip pinned to the bottom edge of the window, its menus opening upward.
-  case dock
   /// A frosted capsule floating over an app, with an accent mark.
   case pill
   /// A hairline strip across the width.

@@ -132,15 +132,21 @@ import TesseraTerminalInput
       ? plan.hit(column: pointer.position.column, row: pointer.position.row) : .none
     let isOpen = model.isFoldOpen(state)
     let event: BreadcrumbEvent?
+    let isModified = !pointer.modifiers.subtracting(.capsLock).isEmpty
     switch (pointer.kind, hit) {
-    case (.press(.left), .crumb(let index)) where index < items.count - 1:
-      event = .select(items[index].id)
+    case (.press(.left), .crumb(let index)) where isModified && items[index].href != nil:
+      event = nil
+    case (.press(.left), .crumb(let index)):
+      event = index < items.count - 1 ? .select(items[index].id) : .consume
     case (.press(.left), .fold):
-      event = .toggle(open: !isOpen)
+      event = .toggle(
+        open: !isOpen, folded: isOpen ? [] : plan.folded.map { items[$0].id })
     case (.press(.left), .row(let index)):
       event = .select(items[index].id)
     case (.move, .row(let index)):
       event = .point(items[index].id)
+    case (.press(.left), .menu):
+      event = .consume
     case (.press(.left), .none) where isOpen:
       event = .toggle(open: false)
     default:

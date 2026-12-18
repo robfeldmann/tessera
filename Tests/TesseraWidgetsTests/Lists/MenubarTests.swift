@@ -144,7 +144,7 @@ private enum MenubarFixtures {
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
-    .variant(.dock)
+    .docked()
     .open("file")
     .active("open")
   }
@@ -298,15 +298,16 @@ struct `Menubar kind` {
     let open = Menubar(menus).open("file").declaredKeys
 
     #expect(closed.map(\.key) == [KeyPattern(.function(10))])
-    #expect(closed.map(\.event) == [MenubarEvent.toggle("file", open: true).described])
+    #expect(closed.map(\.event) == [OwnedMenuEvent.toggle("file", open: true).described])
     #expect(
       open.map(\.key) == [
         KeyPattern(.right), KeyPattern(.left), KeyPattern(.down), KeyPattern(.up),
         KeyPattern(.escape), KeyPattern(.enter),
       ])
-    #expect(open.first?.event == MenubarEvent.toggle("edit", open: true).described)
+    #expect(open.first?.event == OwnedMenuEvent.toggle("edit", open: true).described)
     #expect(
-      open.dropFirst().first?.event == MenubarEvent.toggle("help", open: true).described)
+      open.dropFirst().first?.event == OwnedMenuEvent.toggle("help", open: true).described
+    )
   }
 
   @Test
@@ -321,8 +322,8 @@ struct `Menubar kind` {
       Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
     }
     for event in [
-      MenubarEvent.toggle("file", open: true), .toggle("edit", open: true),
-      .choose("undo"),
+      OwnedMenuEvent.toggle("file", open: true), .toggle("edit", open: true),
+      .select("undo"),
     ] {
       try Step.deliver(
         event.described, to: node, graph: eventGraph, isolation: MainActor.shared)
@@ -349,7 +350,7 @@ struct `Menubar kind` {
     #expect(try heldCursor(in: keyGraph) == .string("new"))
     Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
     Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
-    for event in [MenubarEvent.move(.next), .move(.next)] {
+    for event in [OwnedMenuEvent.move(.next), .move(.next)] {
       try Step.deliver(
         event.described, to: node, graph: eventGraph, isolation: MainActor.shared)
     }
@@ -459,6 +460,33 @@ struct `Menubar kind` {
     #expect(app.open == nil)
   }
 
+  @Test
+  func `a press on the ring, a separator or a disabled row is taken and changes nothing`()
+    throws
+  {
+    let app = BarApp()
+    app.open = "edit"
+    let graph = makeGraph(for: app)
+    let before = BarModel(app)
+    let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
+
+    // The ring spans columns 6 to 19 and rows 2 to 7: its top border, `Undo`, a separator,
+    // `Copy`, the disabled `Paste`, and its bottom border.
+    for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
+      let pointer = PointerEvent(
+        kind: .press(.left), position: TerminalPosition(column: column, row: row),
+        size: TerminalSize(columns: 80, rows: 10), charset: .unicode)
+      #expect(bar.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
+    }
+    for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
+      let result = Step.run(
+        app, graph: graph, event: click(column: column, row: row),
+        isolation: MainActor.shared)
+      #expect(result == .handled, "\(column) \(row)")
+    }
+    #expect(BarModel(app) == before)
+  }
+
   // MARK: The cursor
 
   @Test
@@ -485,11 +513,41 @@ struct `Menubar kind` {
       menus: MenubarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
       active: nil)
 
-    let outcome = model.applying(.choose("open"), to: MenubarState())
-    let none = model.applying(.choose("paste"), to: MenubarState())
+    let outcome = model.applying(.select("open"), to: MenubarState())
+    let none = model.applying(.select("paste"), to: MenubarState())
 
     #expect(outcome.reports == [.action("open"), .toggle("file", open: false)])
     #expect(none.isHandled == false)
     #expect(none.reports.isEmpty)
+  }
+}
+
+@MainActor
+@Suite
+struct `Menubar over content` {
+  @Test
+  func `an open menu covers the content beneath its ring and moves none of it`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      ZStack(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<10, id: \.self) { index in
+            Text("c\(index)" + String(repeating: "c", count: 38))
+          }
+        }
+        .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
+        Menubar(MenubarFixtures.stripMenus).open("file")
+      }, columns: 40, rows: 10)
+
+    // The bar's two rows and the ring's five cover rows 0 to 7, and no `c` shows inside
+    // the ring's width of 21 cells.
+    for row in picture.rows[0..<8] {
+      #expect(!row.prefix(21).contains("c"), "\(row)")
+    }
+    // Below the ring the content is where it was without the menu: row 2 holds `c0`.
+    #expect(picture.rows[8].hasPrefix("c6c"))
+    #expect(picture.rows[9].hasPrefix("c7c"))
+    #expect(picture.rows[2].dropFirst(21).hasPrefix("c"))
   }
 }

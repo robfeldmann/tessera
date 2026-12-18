@@ -76,7 +76,7 @@ let listsTable: [KindTableRow] = [
     Menubar.self,
     props: [
       TableProp("menus", "menus", .list, fields: spelled("id", "items", "label")),
-      TableProp("variant", "variant", .name, names: spelled("dock", "pill", "strip")),
+      TableProp("variant", "variant", .name, names: spelled("pill", "strip")),
       icon,
       TableProp("open", "open", .string),
       TableProp("active", "active", .string),

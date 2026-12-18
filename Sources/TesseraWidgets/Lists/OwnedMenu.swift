@@ -3,6 +3,9 @@ import TesseraCore
 /// What a person asks of a menu that a kind opens, moves in and closes by itself, by key or
 /// by pointer: the same events both ways.
 enum OwnedMenuEvent: Equatable, Sendable {
+  /// A press that lands on the menu but on nothing it can act on: taken, and nothing
+  /// changes.
+  case consume
   /// The cursor steps.
   case move(MenuCursor.Step)
   /// The cursor goes to the row with this id.
@@ -15,6 +18,8 @@ enum OwnedMenuEvent: Equatable, Sendable {
   /// The event as it describes.
   var described: DescribedEvent {
     switch self {
+    case .consume:
+      DescribedEvent(name: "consume")
     case .move(let step):
       DescribedEvent(name: "move", value: .name(Self.name(of: step)))
     case .point(let id):
@@ -30,6 +35,8 @@ enum OwnedMenuEvent: Equatable, Sendable {
   /// The event `event` describes, `nil` for one such a kind does not take.
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
+    case ("consume", nil):
+      self = .consume
     case ("point", .string(let id)?):
       self = .point(id)
     case ("select", .string(let id)?):
@@ -79,11 +86,18 @@ package struct OwnedMenuState: Equatable, Sendable {
   package var open: String?
   /// The id of the row the cursor is on in the open group.
   package var cursor: String?
+  /// The group the program had open when a person last changed it: the program's `open`
+  /// wins again once it differs from this.
+  package var programOpen: String?
 
-  package init(hasOpened: Bool = false, open: String? = nil, cursor: String? = nil) {
+  package init(
+    hasOpened: Bool = false, open: String? = nil, cursor: String? = nil,
+    programOpen: String? = nil
+  ) {
     self.hasOpened = hasOpened
     self.open = open
     self.cursor = cursor
+    self.programOpen = programOpen
   }
 }
 
@@ -118,10 +132,14 @@ struct OwnedMenuModel: Equatable, Sendable {
     return id.flatMap { id in groups.first { $0.id == id && !$0.rows.isEmpty } }
   }
 
-  /// `state` with what no longer exists dropped: an open group that is gone hands the
-  /// choice back to the program, a cursor on a row the open group lost starts over.
+  /// `state` with what no longer exists dropped: an open group that is gone, or a program
+  /// that has changed `open` since a person's choice, hands the choice back to the
+  /// program; a cursor on a row the open group lost starts over.
   func reconciled(_ state: OwnedMenuState) -> OwnedMenuState {
     var state = state
+    if state.hasOpened, state.programOpen != open {
+      return OwnedMenuState()
+    }
     if state.hasOpened, let id = state.open, !groups.contains(where: { $0.id == id }) {
       return OwnedMenuState()
     }
@@ -145,11 +163,14 @@ struct OwnedMenuModel: Equatable, Sendable {
     var outcome = OwnedMenuOutcome(state: state)
     let group = openGroup(state)
     switch event {
+    case .consume:
+      break
     case .toggle(let id, let isOpen):
       guard groups.contains(where: { $0.id == id }), isOpen || group?.id == id else {
         return unhandled(state)
       }
-      outcome.state = OwnedMenuState(hasOpened: true, open: isOpen ? id : nil)
+      outcome.state = OwnedMenuState(
+        hasOpened: true, open: isOpen ? id : nil, programOpen: open)
     case .move(let step):
       guard let group else {
         return unhandled(state)
@@ -164,7 +185,7 @@ struct OwnedMenuModel: Equatable, Sendable {
       outcome.state.cursor = id
     case .select(let id):
       if let group, group.rows.contains(id) {
-        outcome.state = OwnedMenuState(hasOpened: true, open: nil)
+        outcome.state = OwnedMenuState(hasOpened: true, open: nil, programOpen: open)
       } else if !selectable.contains(id) {
         return unhandled(state)
       }

@@ -227,6 +227,13 @@ struct Popover: Equatable {
     return leading ? "├" : "┤"
   }
 
+  /// Whether the cell `column`, `row` lies on the ring whose top-left cell is `origin`,
+  /// its border included.
+  func covers(column: Int, row: Int, origin: (column: Int, row: Int)) -> Bool {
+    (origin.column..<origin.column + width).contains(column)
+      && (origin.row..<origin.row + height).contains(row)
+  }
+
   /// Draws the ring with its top-left cell at `column`, `row` of `canvas`.
   func draw(
     in canvas: inout CellCanvas, column: Int, row: Int, roles: StyleRoles,
@@ -253,6 +260,7 @@ struct Popover: Equatable {
       canvas.put(
         String(glyphs.vertical), column: column + innerWidth + 1, row: y, style: border)
       let inner = column + 1
+      canvas.blank(inner..<(inner + innerWidth), row: y, style: Style())
       var onFill = Style()
       if line.isCurrent {
         let reversed = fill.attributes.contains(.reverse)

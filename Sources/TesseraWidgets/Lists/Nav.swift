@@ -115,6 +115,8 @@ import TesseraTerminalInput
       event = .select(id)
     case (.move, .row(let id)):
       event = .point(id)
+    case (.press(.left), .menu):
+      event = .consume
     case (.press(.left), .none) where openID != nil:
       event = openID.map { .toggle($0, open: false) }
     default:

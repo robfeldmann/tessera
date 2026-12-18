@@ -34,15 +34,25 @@ extension BreadcrumbModel {
     items.count > 2 ? 1..<(items.count - 1) : 1..<1
   }
 
-  /// The crumbs the keys of an open fold walk: the ones `max` folds, else any middle ones.
+  /// The crumbs a fold the program opened holds, as far as the keys can tell without a
+  /// width: the ones `max` folds, else any middle ones.
   var menuDomain: Range<Int> {
     maxFolded.isEmpty ? foldable : maxFolded
   }
 
+  /// The crumbs the keys of an open fold walk, by index: the ones the person's opening
+  /// named, which the width folded, else `menuDomain`.
+  func domain(_ state: BreadcrumbState) -> [Int] {
+    guard state.hasOpened else {
+      return Array(menuDomain)
+    }
+    return items.indices.filter { index in state.folded.contains(items[index].id) }
+  }
+
   /// Whether the fold's menu shows in `state`: a person's choice once there is one, else
-  /// the program's, and only in a trail whose fold opens.
+  /// the program's, and only in a trail with a fold to open.
   func isFoldOpen(_ state: BreadcrumbState) -> Bool {
-    guard !isPath, !menuDomain.isEmpty else {
+    guard !isPath, !domain(state).isEmpty else {
       return false
     }
     return state.hasOpened ? state.isOpen : isOpen == true
@@ -55,12 +65,12 @@ extension BreadcrumbModel {
 
   /// The index of the crumb the cursor is on among `rows` in `state`: the one it names, else
   /// the active one, else the first.
-  func cursorIndex(in rows: Range<Int>, state: BreadcrumbState) -> Int? {
+  func cursorIndex(in rows: [Int], state: BreadcrumbState) -> Int? {
     let named = state.cursor.flatMap { id in rows.first { items[$0].id == id } }
     let preferred = named ?? rows.first { isActive(items[$0]) }
-    let offset = preferred.map { $0 - rows.lowerBound }
+    let offset = preferred.flatMap { rows.firstIndex(of: $0) }
     return MenuCursor.start(on: offset, enabled: rows.map { _ in true }).row
-      .map { rows.lowerBound + $0 }
+      .map { rows[$0] }
   }
 
   /// The id of the crumb the cursor is on in the open menu.
@@ -68,13 +78,19 @@ extension BreadcrumbModel {
     guard isFoldOpen(state) else {
       return nil
     }
-    return cursorIndex(in: menuDomain, state: state).map { items[$0].id }
+    return cursorIndex(in: domain(state), state: state).map { items[$0].id }
   }
 
-  /// `state` with a cursor on a crumb the fold does not hold dropped.
+  /// `state` with what no longer holds dropped: a program that has changed `open` since a
+  /// person's choice takes the choice back, a cursor on a crumb the fold does not hold
+  /// starts over.
   func reconciled(_ state: BreadcrumbState) -> BreadcrumbState {
+    if state.hasOpened, state.programOpen != isOpen {
+      return BreadcrumbState()
+    }
     var state = state
-    if let cursor = state.cursor, !menuDomain.contains(where: { items[$0].id == cursor })
+    if let cursor = state.cursor,
+      !domain(state).contains(where: { items[$0].id == cursor })
     {
       state.cursor = nil
     }
@@ -85,25 +101,32 @@ extension BreadcrumbModel {
   func applying(_ event: BreadcrumbEvent, to state: BreadcrumbState) -> BreadcrumbOutcome
   {
     var outcome = BreadcrumbOutcome(state: state)
-    let isOpen = isFoldOpen(state)
+    let wasOpen = isFoldOpen(state)
     switch event {
-    case .toggle(let open):
-      guard !isPath, !menuDomain.isEmpty, open || isOpen else {
+    case .consume:
+      break
+    case .toggle(let open, let folded):
+      // The pointer says which crumbs the width folded; an event that names none holds
+      // the ones `max` folds.
+      let ids =
+        folded.isEmpty
+        ? menuDomain.map { items[$0].id }
+        : folded.filter { id in items.contains { $0.id == id } }
+      guard !isPath, open ? !ids.isEmpty : wasOpen else {
         return unhandled(state)
       }
-      outcome.state = BreadcrumbState(hasOpened: true, isOpen: open)
+      outcome.state = BreadcrumbState(
+        hasOpened: true, isOpen: open, folded: open ? ids : [], programOpen: isOpen)
     case .move(let step):
-      guard isOpen else {
+      guard wasOpen else {
         return unhandled(state)
       }
-      let rows = menuDomain
-      let moved = MenuCursor(
-        row: cursorIndex(in: rows, state: state).map { $0 - rows.lowerBound }
-      )
-      .moved(step, enabled: rows.map { _ in true })
-      outcome.state.cursor = moved.row.map { items[rows.lowerBound + $0].id }
+      let rows = domain(state)
+      let current = cursorIndex(in: rows, state: state).flatMap(rows.firstIndex(of:))
+      let moved = MenuCursor(row: current).moved(step, enabled: rows.map { _ in true })
+      outcome.state.cursor = moved.row.map { items[rows[$0]].id }
     case .point(let id):
-      guard isOpen, menuDomain.contains(where: { items[$0].id == id }) else {
+      guard wasOpen, domain(state).contains(where: { items[$0].id == id }) else {
         return unhandled(state)
       }
       outcome.state.cursor = id
@@ -111,8 +134,9 @@ extension BreadcrumbModel {
       guard items.dropLast().contains(where: { $0.id == id }) else {
         return unhandled(state)
       }
-      if isOpen {
-        outcome.state = BreadcrumbState(hasOpened: true, isOpen: false)
+      if wasOpen {
+        outcome.state = BreadcrumbState(
+          hasOpened: true, isOpen: false, programOpen: isOpen)
       }
       outcome.selected = id
     }
@@ -157,43 +181,65 @@ package struct BreadcrumbState: Equatable, Sendable {
   package var isOpen = false
   /// The id of the crumb the cursor is on in the open menu.
   package var cursor: BreadcrumbID?
+  /// The ids of the crumbs the fold held when a person opened it.
+  package var folded: [BreadcrumbID] = []
+  /// What the program's `open` was when a person last changed the fold: the program's
+  /// `open` wins again once it differs.
+  package var programOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
-  package init(hasOpened: Bool = false, isOpen: Bool = false, cursor: BreadcrumbID? = nil)
-  {
+  package init(
+    hasOpened: Bool = false, isOpen: Bool = false, cursor: BreadcrumbID? = nil,
+    folded: [BreadcrumbID] = [],
+    programOpen: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
+  ) {
     self.hasOpened = hasOpened
     self.isOpen = isOpen
     self.cursor = cursor
+    self.folded = folded
+    self.programOpen = programOpen
   }
 }
 
 /// What a person asks of a breadcrumb, by key or by pointer: the same events both ways.
 enum BreadcrumbEvent: Equatable, Sendable {
+  /// A press that lands on the breadcrumb but on nothing it can act on: taken, and
+  /// nothing changes.
+  case consume
   /// The cursor steps in the open menu.
   case move(MenuCursor.Step)
   /// The cursor goes to the crumb with this id.
   case point(BreadcrumbID)
   /// The crumb with this id is selected.
   case select(BreadcrumbID)
-  /// The fold's menu opens, or closes when `open` is false.
-  case toggle(open: Bool)
+  /// The fold's menu opens, holding the crumbs `folded` names, or closes when `open` is
+  /// false.
+  case toggle(open: Bool, folded: [BreadcrumbID] = [])
 
   /// The event as it describes.
   var described: DescribedEvent {
     switch self {
+    case .consume:
+      return DescribedEvent(name: "consume")
     case .move(let step):
-      DescribedEvent(name: "move", value: .name(OwnedMenuEvent.name(of: step)))
+      return DescribedEvent(name: "move", value: .name(OwnedMenuEvent.name(of: step)))
     case .point(let id):
-      DescribedEvent(name: "point", value: id.descriptionValue)
+      return DescribedEvent(name: "point", value: id.descriptionValue)
     case .select(let id):
-      DescribedEvent(name: "select", value: id.descriptionValue)
-    case .toggle(let open):
-      DescribedEvent(name: "toggle", value: .record(["open": .bool(open)]))
+      return DescribedEvent(name: "select", value: id.descriptionValue)
+    case .toggle(let open, let folded):
+      var fields: [String: DescriptionValue] = ["open": .bool(open)]
+      if !folded.isEmpty {
+        fields["folded"] = .list(folded.map(\.descriptionValue))
+      }
+      return DescribedEvent(name: "toggle", value: .record(fields))
     }
   }
 
   /// The event `event` describes, `nil` for one a breadcrumb does not take.
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
+    case ("consume", nil):
+      self = .consume
     case ("point", let value?):
       guard let id = BreadcrumbID(value) else {
         return nil
@@ -213,7 +259,15 @@ enum BreadcrumbEvent: Equatable, Sendable {
       guard case .bool(let open)? = fields["open"] else {
         return nil
       }
-      self = .toggle(open: open)
+      var folded: [BreadcrumbID] = []
+      if case .list(let values)? = fields["folded"] {
+        let ids = values.compactMap(BreadcrumbID.init)
+        guard ids.count == values.count else {
+          return nil
+        }
+        folded = ids
+      }
+      self = .toggle(open: open, folded: folded)
     default:
       return nil
     }
@@ -260,6 +314,8 @@ struct BreadcrumbPlan: Equatable {
     case fold
     /// The row of the open menu for the crumb at this index.
     case row(Int)
+    /// The open menu's ring or a cell inside it that is no row.
+    case menu
     /// Nothing a pointer acts on.
     case none
   }
@@ -434,7 +490,7 @@ struct BreadcrumbPlan: Equatable {
     model: BreadcrumbModel, folded: Range<Int>, state: BreadcrumbState, limit: Int?,
     roles: StyleRoles, charset: Charset
   ) -> Popover {
-    let cursor = model.cursorIndex(in: folded, state: state)
+    let cursor = model.cursorIndex(in: Array(folded), state: state)
     var rows: [PopoverRow] = []
     for index in folded {
       let item = model.items[index]
@@ -494,7 +550,8 @@ extension BreadcrumbPlan {
     guard popover.rows.indices.contains(line),
       (popoverColumn + 1)..<(popoverColumn + 1 + popover.innerWidth) ~= column
     else {
-      return .none
+      return popover.covers(column: column, row: row, origin: (popoverColumn, 1))
+        ? .menu : .none
     }
     return .row(folded.lowerBound + line)
   }

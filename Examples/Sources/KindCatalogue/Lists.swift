@@ -454,7 +454,7 @@ extension ListsPage {
   /// Keys, from the closed strip to a chosen row: `F10` opens the first menu, `→` the next,
   /// `↓` the next row, `Enter` chooses it. The described events are
   /// `toggle {key: "file", open: true}`, `toggle {key: "edit", open: true}`,
-  /// `move next`, and `choose "<row>"`.
+  /// `move next`, and `select "<row>"`.
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
@@ -466,7 +466,7 @@ extension ListsPage {
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
   ///
   /// The keys and described events are those of the strip; a click on a title is
-  /// `toggle`, a click on a row is `choose`, and a pointer over a row is `point`.
+  /// `toggle`, a click on a row is `select`, and a pointer over a row is `point`.
   @ViewBuilder
   private static func pillMenubar(open: String?, active: String?) -> some View {
     Menubar([
@@ -519,7 +519,7 @@ extension ListsPage {
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
-    .variant(.dock)
+    .docked()
     .open("file")
     .active("open")
   }

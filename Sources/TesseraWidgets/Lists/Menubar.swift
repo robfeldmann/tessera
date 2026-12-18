@@ -30,6 +30,7 @@ import TesseraTerminalInput
   /// The id of the highlighted row of the open menu.
   public var active: String?
 
+  private var isDocked = false
   private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
@@ -47,7 +48,7 @@ import TesseraTerminalInput
       return [
         KeyDeclaration(
           KeyPattern(.function(10)), label: "menu",
-          event: MenubarEvent.toggle(first.id, open: true).described, priority: 1)
+          event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 1)
       ]
     }
     var declarations: [KeyDeclaration] = []
@@ -56,24 +57,24 @@ import TesseraTerminalInput
         declarations.append(
           KeyDeclaration(
             KeyPattern(code), label: label,
-            event: MenubarEvent.toggle(id, open: true).described, priority: 1))
+            event: OwnedMenuEvent.toggle(id, open: true).described, priority: 1))
       }
     }
     declarations += [
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: MenubarEvent.move(.next).described,
+        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: MenubarEvent.move(.previous).described,
+        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
         KeyPattern(.escape), label: "close",
-        event: MenubarEvent.toggle(menu.id, open: false).described, priority: 3),
+        event: OwnedMenuEvent.toggle(menu.id, open: false).described, priority: 3),
     ]
     if let id = model.chosenID(state: viewState) {
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "choose", event: MenubarEvent.choose(id).described,
+          KeyPattern(.enter), label: "choose", event: OwnedMenuEvent.select(id).described,
           priority: 4))
     }
     return declarations
@@ -95,7 +96,9 @@ import TesseraTerminalInput
   }
 
   private var model: MenubarModel {
-    MenubarModel(menus: menus, variant: variant, icon: icon, open: open, active: active)
+    MenubarModel(
+      menus: menus, variant: variant, icon: icon, open: open, active: active,
+      isDocked: isDocked)
   }
 
   /// A menubar of `menus`.
@@ -106,6 +109,15 @@ import TesseraTerminalInput
   /// This menubar's look.
   public func variant(_ variant: MenubarVariant) -> Self {
     setting(\.variant, variant)
+  }
+
+  /// This strip pinned to the bottom edge of the window, its menus opening upward when
+  /// `docked` is true. The edge belongs to the bar's row in the window, which a menubar
+  /// does not yet learn, so this is how a fixture places one.
+  @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
+    var copy = self
+    copy.isDocked = docked
+    return copy
   }
 
   /// This menubar led by `icon`.
@@ -146,7 +158,7 @@ import TesseraTerminalInput
       ? plan.hit(
         column: pointer.position.column, row: pointer.position.row, menubar: model)
       : .none
-    let event: MenubarEvent?
+    let event: OwnedMenuEvent?
     switch (pointer.kind, hit) {
     case (.press(.left), .title(let id)):
       event = .toggle(id, open: model.open != id)
@@ -155,7 +167,9 @@ import TesseraTerminalInput
     case (.move, .row(let id)):
       event = .point(id)
     case (.press(.left), .row(let id)):
-      event = .choose(id)
+      event = .select(id)
+    case (.press(.left), .menu):
+      event = .consume
     case (.press(.left), .none) where model.openMenu != nil:
       event = model.open.map { .toggle($0, open: false) }
     default:
@@ -175,7 +189,7 @@ import TesseraTerminalInput
   package func receive(
     _ event: DescribedEvent, state: inout MenubarState
   ) -> EventDisposition {
-    guard let event = MenubarEvent(event) else {
+    guard let event = OwnedMenuEvent(event) else {
       return .ignored
     }
     let outcome = model.applying(event, to: state)
