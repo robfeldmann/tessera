@@ -22,17 +22,16 @@ import TesseraLayout
   public var body: some View {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
-      let charset = environment.charset
       switch layout ?? .grid {
       case .grid:
         KeyValueGridLayout(gap: 2, minimumValue: 8) {
           ForEach(items.indices, id: \.self) { index in
             TesseraCore.Text(
-              Self.keyRuns(items[index], in: roles).drawnAsText(in: charset))
+              Self.keyRuns(items[index], in: roles)
+                .drawnAsText(in: environment.charset))
           }
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(items[index].value.runs.drawnAsText(in: charset))
-              .style(roles[.primary])
+            Self.leaf(items[index].value.runs).style(roles[.primary])
           }
         }
       case .inline:
@@ -43,7 +42,7 @@ import TesseraLayout
               TesseraCore.Text(separator).style(roles[.border])
             }
             TesseraCore.Text(
-              Self.pairRuns(items[index], in: roles).drawnAsText(in: charset))
+              Self.pairRuns(items[index], in: roles).drawnAsText(in: environment.charset))
           }
         }
       }
@@ -58,6 +57,11 @@ import TesseraLayout
 }
 
 extension KV {
+  /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
+  private static func leaf(_ spans: [TextSpan]) -> TextLeaf {
+    TextLeaf(spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil)
+  }
+
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
   /// tokens (`muted`, `dim`, `strong`, `title`, `num`) given up and their attributes kept.
   private static func keyRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {

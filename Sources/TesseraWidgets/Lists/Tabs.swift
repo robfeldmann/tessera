@@ -114,13 +114,11 @@ extension Tabs {
     }
   }
 
-  /// A press is placed as the Unicode charset draws the strip, for a pointer event carries
-  /// no charset: a label that draws a different width in another charset hits as it would
-  /// in Unicode.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     guard pointer.kind == .press(.left), pointer.position.row == 0,
       let placed = TabsStrip.placements(
-        of: items, selection: selection, within: pointer.size.columns, charset: .unicode
+        of: items, selection: selection, within: pointer.size.columns,
+        charset: pointer.charset
       ).first(where: {
         ($0.column..<($0.column + $0.width)).contains(pointer.position.column)
       })

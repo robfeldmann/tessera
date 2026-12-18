@@ -160,6 +160,7 @@ private final class ShowApp<Content: View>: @MainActor Application {
 
 private final class Captured {
   var rows: [String] = []
+  var styles: [String] = []
   var grid: [[(Character, String)]] = []
 }
 
@@ -183,6 +184,32 @@ private func drawnRows<Content: View>(
       .prefix { !$0.hasPrefix("── style") }.map(String.init)
   }
   return captured.rows
+}
+
+/// The chars and the style row of each row `content` draws at `columns` by `rows` in 16
+/// colours, in the glyph family `glyphs`.
+@MainActor
+private func drawnGrid<Content: View>(
+  _ content: @escaping @MainActor () -> Content, glyphs: TerminalGlyphs, columns: Int,
+  rows: Int
+) async throws -> (rows: [String], styles: [String]) {
+  var registry = ApplicationRegistry()
+  registry.register("show", viewports: [.desktop]) { ShowApp(content()) }
+  let captured = Captured()
+  try await registry.withHeadlessHost(
+    "show", at: .custom(TerminalSize(columns: columns, rows: rows)),
+    terminal: TerminalProfile(colors: .ansi16, glyphs: glyphs)
+  ) { host in
+    let grid = try host.screen.styledGridText()
+    let lines = grid.split(separator: "\n", omittingEmptySubsequences: false)
+    captured.rows =
+      lines.drop { !$0.hasPrefix("── chars") }.dropFirst()
+      .prefix { !$0.hasPrefix("── style") }.map(String.init)
+    captured.styles =
+      lines.drop { !$0.hasPrefix("── style") }.dropFirst()
+      .prefix { !$0.hasPrefix("── legend") }.map(String.init)
+  }
+  return (captured.rows, captured.styles)
 }
 
 private func charset(of glyphs: TerminalGlyphs) -> Charset {
@@ -519,6 +546,46 @@ private func kindRows(
     }
   }
 
+  @Test(arguments: TerminalGlyphs.allCases, [10, 12])
+  func `a surface that wraps keeps a keycap whole on one row`(
+    glyphs: TerminalGlyphs, columns: Int
+  ) async throws {
+    let spans = Spans([
+      TextSpan("ab "), TextSpan("ctrl+r", tokens: [.key]), TextSpan(" xy"),
+    ])
+    // A bar takes its track and a blank first; the label wraps in the columns after them.
+    let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
+      ("kv value", 0, { AnyView(KV([KVItem("k", spans)])) }),
+      ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
+      ("empty title", 0, { AnyView(Empty(spans)) }),
+      ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
+      ("empty inline", 0, { AnyView(Empty(spans).variant(.inline)) }),
+      ("meter", 9, { AnyView(Meter(0.5).label(spans)) }),
+      ("progress", 5, { AnyView(ProgressView(0.5, label: spans)) }),
+    ]
+    let cap = glyphs == .ascii ? "ctrl+R" : "\u{2303}R"
+    for (name, track, make) in surfaces {
+      let grid = try await drawnGrid(
+        make, glyphs: glyphs, columns: columns + track, rows: 8)
+      let found = grid.rows.indices.first { grid.rows[$0].contains(cap) }
+      guard let row = found, let range = grid.rows[row].range(of: cap) else {
+        Issue.record("\(glyphs) \(columns) \(name): no \(cap) in \(grid.rows)")
+        continue
+      }
+      // The cap is its text and one filled blank on each side, all in the one style.
+      let start = grid.rows[row].distance(
+        from: grid.rows[row].startIndex, to: range.lowerBound)
+      let styles = Array(grid.styles[row])
+      let want = cap.count + 2
+      let from = max(start - 1, 0)
+      let cells = styles.dropFirst(from).prefix(want)
+      #expect(
+        cells.count == want && Set(cells).count == 1 && cells.first != ".",
+        "\(glyphs) \(columns) \(name): cap cells \(String(cells)) in \(grid.rows), \(grid.styles)"
+      )
+    }
+  }
+
   /// The cells a label of an icon span and `text` takes, as it draws in `glyphs`.
   private func labelWidth(_ text: String, glyphs: TerminalGlyphs) -> Int {
     let glyph = drawnGlyph("\u{F00C}", in: charset(of: glyphs))
@@ -541,6 +608,40 @@ private func kindRows(
     #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")
     #expect(!short[0].contains("Logs"), "\(glyphs): \(short.debugDescription)")
     #expect(short[0].contains("ok"), "\(glyphs): \(short.debugDescription)")
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a press on a tab part lands on that tab in every charset`(
+    glyphs: TerminalGlyphs
+  ) throws {
+    let charset = charset(of: glyphs)
+    let tabs = Tabs(
+      [
+        TabsItem(
+          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), id: "pod"),
+        TabsItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), id: "key"),
+        TabsItem(
+          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), id: "nf"),
+        TabsItem("Logs", id: "logs"),
+      ], selection: "pod")
+    let size = TerminalSize(columns: 40, rows: 1)
+    let parts = tabs.describedParts(in: size, charset: charset)
+    #expect(parts.count == 4, "\(glyphs): \(parts.count) parts")
+    for part in parts {
+      let id = part.props["id"]
+      let columns =
+        part.rect.origin.column..<(part.rect.origin.column + part.rect.size.columns)
+      let cells = [part.pressCell?.column, columns.first, columns.last]
+      for column in cells.compactMap(\.self) {
+        let event = tabs.describedEvent(
+          for: PointerEvent(
+            kind: .press(.left), position: TerminalPosition(column: column, row: 0),
+            size: size, charset: charset))
+        #expect(
+          event?.value == id,
+          "\(glyphs) \(part.label) column \(column): \(String(describing: event))")
+      }
+    }
   }
 
   @Test(arguments: TerminalGlyphs.allCases)

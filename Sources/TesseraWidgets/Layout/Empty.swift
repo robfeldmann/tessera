@@ -383,7 +383,9 @@ private struct _EmptyLines: Equatable, LeafView {
           continue
         }
         lines[lines.count - 1].append(
-          Cell(text: text, width: cells, span: index, isSpace: character.isWhitespace))
+          Cell(
+            text: text, width: cells, span: index,
+            isSpace: character.isWhitespace && span.form != .keycap))
       }
     }
     guard let width else {
