@@ -116,6 +116,11 @@ struct IconSpanLabelTests {
       (["a  ", "#", "  b"], "a b"),
       (["a ", "#", "b"], "a b"),
       (["a", "#", "#", "b"], "ab"),
+      (["a", "#", " ", "b"], "a b"),
+      (["a", "#", " b"], "a b"),
+      (["a", "#", " ", " ", "b"], "a b"),
+      (["#", " ", "b"], "b"),
+      (["a", " ", "#"], "a"),
       ([" x  y ", "#"], "x  y"),
       (["#"], nil),
       (["#", "  "], nil),
@@ -310,6 +315,11 @@ struct IconSpanDrawingTests {
         Spans([TextSpan("src/app/main.swift", tokens: [.path])]), "src/app/main.swift",
         "src/app/main.swift"
       ),
+      (
+        Spans([TextSpan("src/\u{F121}app/main.swift", tokens: [.path])]),
+        charset == .nerdFont ? "src/\u{F121}app/main.swift" : "src/app/main.swift",
+        charset == .nerdFont ? "src/\u{F121}app/main.swift" : "src/app/main.swift"
+      ),
     ]
     let drawn = try await surfaces(of: cases.map(\.0), glyphs: glyphs)
     for (surface, rows) in drawn {
@@ -319,6 +329,12 @@ struct IconSpanDrawingTests {
           rows[index].contains(want),
           "\(surface) \(glyphs) case \(index): \(want.debugDescription) in \(rows[index].debugDescription)"
         )
+        if charset != .nerdFont {
+          #expect(
+            !rows[index].contains("\u{F121}"),
+            "\(surface) \(glyphs) case \(index): a private-use character in \(rows[index].debugDescription)"
+          )
+        }
       }
     }
   }

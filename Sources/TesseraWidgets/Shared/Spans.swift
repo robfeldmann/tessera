@@ -75,17 +75,25 @@ extension Array where Element == TextSpan {
     var name = ""
     if contains(where: { $0.form == .icon }) {
       var gap = false
+      var blank = false
       for run in self {
         if run.form == .icon {
+          if !gap {
+            blank = false
+          }
+          blank = blank || name.last == " "
+          while name.last == " " { name.removeLast() }
           gap = true
           continue
         }
         var text = Substring(run.content)
         if gap {
-          let blank = name.last == " " || text.first == " "
-          while name.last == " " { name.removeLast() }
+          blank = blank || text.first == " "
           text = text.drop { $0 == " " }
-          if blank, !name.isEmpty, !text.isEmpty { name += " " }
+          guard !text.isEmpty else {
+            continue
+          }
+          if blank, !name.isEmpty { name += " " }
           gap = false
         }
         name += text
@@ -130,18 +138,20 @@ extension Array where Element == TextSpan {
           drawn.append(gap)
         }
       case .path:
-        guard let slash = span.content.lastIndex(of: "/") else {
+        let path = span.content.withoutPrivateUse(in: charset)
+        guard let slash = path.lastIndex(of: "/") else {
           var name = span
+          name.content = path
           name.form = nil
           drawn.append(name)
           break
         }
-        let end = span.content.index(after: slash)
+        let end = path.index(after: slash)
         var directories = span
-        directories.content = String(span.content[..<end])
+        directories.content = String(path[..<end])
         directories.look = .role(.secondary)
         var name = span
-        name.content = String(span.content[end...])
+        name.content = String(path[end...])
         name.form = nil
         drawn.append(directories)
         if !name.content.isEmpty {
