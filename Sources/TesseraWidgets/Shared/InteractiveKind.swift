@@ -39,6 +39,10 @@ package protocol InteractiveKind: KindView {
 
   /// The pointer input the kind wants while it is enabled; none unless the kind says so.
   var pointerEvents: PointerInterest { get }
+
+  /// Whether the kind takes every key and paste while it is enabled and visible, as an open
+  /// menu does, built from the kind's current value; `false` unless the kind says so.
+  var capturesKeys: Bool { get }
 }
 
 extension InteractiveKind {
@@ -57,6 +61,11 @@ extension InteractiveKind {
     []
   }
 
+  /// A kind that captures no keys.
+  package var capturesKeys: Bool {
+    false
+  }
+
   /// Whether the kind's `disabled` prop holds a value.
   package var isDisabled: Bool {
     Self.props.first { $0.name == "disabled" }.flatMap { $0.value(self) } != nil
@@ -70,6 +79,11 @@ extension InteractiveKind {
   /// The kind's keys while it is enabled, and none while it is disabled.
   package var declaredKeys: [KeyDeclaration] {
     isDisabled ? [] : keys
+  }
+
+  /// Whether the kind captures input now: it says so and is enabled.
+  package var capturesInput: Bool {
+    capturesKeys && !isDisabled
   }
 
   /// The pointer input the kind wants while it is enabled, and none while it is disabled.

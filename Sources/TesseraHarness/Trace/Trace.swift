@@ -292,8 +292,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// graph itself moved focus.
     package var handledBy: String?
 
-    /// Where in the routing the event was taken: for a key or a paste `focused`,
-    /// `ancestor`, or `declared`; for a mouse event `hit`, `ancestor`, `captured`, or
+    /// Where in the routing the event was taken: for a key or a paste `captured`,
+    /// `focused`, `ancestor`, or `declared`; for a mouse event `hit`, `ancestor`, `captured`, or
     /// `outside`; `focusMove` for a press the graph took by moving focus; absent when it
     /// was ignored.
     package var stage: String?

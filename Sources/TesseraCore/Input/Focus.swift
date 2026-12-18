@@ -46,7 +46,8 @@ package enum DispatchStage: Equatable, Sendable {
   /// For a key, an ancestor of the focused view; for a pointer event, a view that holds
   /// the first view under the pointer that was offered it.
   case ancestor
-  /// The view that took the press a drag or a release follows.
+  /// For a pointer event, the view that took the press a drag or a release follows. For a
+  /// key or a paste, the visible view that captures input, which takes every one.
   case captured
   /// A visible view that declares the key and is not on the focus chain.
   case declared

@@ -1582,6 +1582,12 @@ extension ViewGraph {
     }
   }
 
+  /// Whether `key` is never captured: Ctrl-C, which a terminal host that reports it as a
+  /// key leaves to the application to quit on.
+  private static func isReservedFromCapture(_ key: Key) -> Bool {
+    key.code == .character("c") && key.modifiers.contains(.control)
+  }
+
   /// Marks `node` and its ancestors so the next update reconciles them.
   private static func markNeedsFocusUpdate(_ node: RuntimeNode?) {
     var marked = node
@@ -1644,9 +1650,10 @@ extension ViewGraph {
 
   /// Where routing would offer `key`, in the order it offers it, without offering it.
   ///
-  /// This is the order ``dispatch(_:)`` follows for a key: when the graph has focusable
-  /// views, Tab and Shift-Tab are answered by moving focus and no view is offered them;
-  /// otherwise each view on the focus chain that has an event for the key, the focused
+  /// This is the order ``dispatch(_:)`` follows for a key: when a visible view captures
+  /// input, only that view, at ``DispatchStage/captured``; otherwise, when the graph has
+  /// focusable views, Tab and Shift-Tab are answered by moving focus and no view is offered
+  /// them; otherwise each view on the focus chain that has an event for the key, the focused
   /// view first, then each visible view off the chain that takes no focus and declares it,
   /// in document order. A view that is offered a key may still decline it from its `receive`, which
   /// this cannot know: the list names who is asked, never who answers. Empty when no view
@@ -1657,6 +1664,9 @@ extension ViewGraph {
       return []
     }
     layoutIfNeeded()
+    if !Self.isReservedFromCapture(key), let capturer = capturingNode() {
+      return [KeyOffer(node: capturer.node.identity, stage: .captured)]
+    }
     if !focusableNodes.isEmpty, Self.focusDirection(of: key) != nil {
       return [KeyOffer(node: nil, stage: .focusMove)]
     }
@@ -1765,6 +1775,20 @@ extension ViewGraph {
     }
     layoutIfNeeded()
 
+    if key.map({ !Self.isReservedFromCapture($0) }) ?? true,
+      let capturer = capturingNode()
+    {
+      let sent =
+        capturer.view.describedEvent(for: event)
+        ?? key.flatMap { Self.declaredEvent(of: capturer.view, for: $0) }
+      if let sent {
+        _ = receive(sent, at: capturer.node, view: capturer.view)
+      }
+      return DispatchRecord(
+        event: event, disposition: .handled, handler: capturer.node.identity,
+        stage: .captured, describedEvent: sent, path: [capturer.node.identity])
+    }
+
     if let key, !focusableNodes.isEmpty, let direction = Self.focusDirection(of: key) {
       advanceFocus(direction, cause: .tab)
       return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
@@ -1784,6 +1808,19 @@ extension ViewGraph {
       return false
     }
     return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
+  }
+
+  /// The last visible view, in document order, whose description says it captures input,
+  /// or `nil` when none does.
+  private func capturingNode() -> (node: RuntimeNode, view: any DescribedView)? {
+    var found: (node: RuntimeNode, view: any DescribedView)?
+    forEachVisibleDescribedNode(rootNode) { node, view in
+      if view.capturesInput {
+        found = (node, view)
+      }
+      return true
+    }
+    return found
   }
 
   /// Calls `body` with each view routing offers `event` to, in the order it offers them,

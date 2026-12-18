@@ -11,6 +11,7 @@ private final class Told {
   var wide = true
   var names: [String] = []
   var scrollRow = 0
+  var capturing: Set<String> = []
 }
 
 /// A view that may take focus, declares keys, and takes the events its keys send, and the
@@ -28,6 +29,11 @@ private struct Field: DescribedView {
 
   var isFocusable: Bool {
     takesFocus
+  }
+
+  /// Whether the field captures input: its name is in `told.capturing`.
+  var capturesInput: Bool {
+    told.capturing.contains(name)
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -135,6 +141,30 @@ private final class FieldsApp: Application {
     if event == key("q") {
       told.showsSecond = false
     }
+  }
+}
+
+/// An app with a focusable `list` that declares `j` and a `menu` that takes no focus,
+/// declares `j` and `m`, and captures input while `told.capturing` names it, that records
+/// the input it applied.
+private final class CapturingApp: Application {
+  let told: Told
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Field(name: "list", told: told, keys: ["j": "next"])
+      Field(
+        name: "menu", told: told, takesFocus: false, keys: ["j": "pick", "m": "pick"])
+    }
+  }
+
+  init(told: Told) {
+    self.told = told
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
   }
 }
 
@@ -493,6 +523,86 @@ struct FocusRoutingTests {
     #expect(
       graph.keyOffers(for: Key(code: .character("j"))).map { label($0.node, in: graph) }
         == ["list", "save", "other"])
+  }
+
+  @Test
+  func `a view that captures input takes every key and paste and focus stays`() {
+    let told = Told()
+    let app = CapturingApp(told: told)
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    func press(_ event: InputEvent) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    press(tab)
+    let list = graph.focusedIdentity
+    #expect(label(list, in: graph) == "list")
+    told.capturing = ["menu"]
+    graph.update()
+
+    let table = routingTable(
+      [key("j"), key("m"), key("z"), tab, backTab, .paste("hi")], in: graph)
+
+    #expect(
+      table == [
+        "j handled captured menu [menu]",
+        "m handled captured menu [menu]",
+        "z handled captured menu [menu]",
+        "tab handled captured menu [menu]",
+        "S-tab handled captured menu [menu]",
+        "paste(hi) handled captured menu [menu]",
+      ])
+    #expect(told.lines == ["menu: pick", "menu: pick", "menu: change"])
+    #expect(graph.focusedIdentity == list)
+    #expect(graph.keyOffers(for: Key(code: .character("j"))).map(\.stage) == [.captured])
+    #expect(
+      graph.keyOffers(for: Key(code: .character("z"))).map { label($0.node, in: graph) }
+        == ["menu"])
+    #expect(graph.keyOffers(for: Key(code: .tab)).map(\.stage) == [.captured])
+
+    // The step hands the app nothing while the capture holds, so `q` does not quit.
+    for event in [key("q"), key("z")] {
+      press(event)
+    }
+    #expect(app.applied.isEmpty)
+
+    // Ctrl-C is not captured: it falls through to the app, which can quit on it.
+    press(.key(Key(code: .character("c"), modifiers: .control)))
+    #expect(app.applied == [.key(Key(code: .character("c"), modifiers: .control))])
+
+    told.capturing = []
+    graph.update()
+    told.lines = []
+    let after = routingTable([key("j"), key("q")], in: graph)
+
+    #expect(after == ["j handled focused list [list]", "q ignored - - [list,col]"])
+    #expect(told.lines == ["list: next"])
+    #expect(graph.focusedIdentity == list)
+  }
+
+  @Test
+  func `of two views that capture input the later in document order takes the input`() {
+    let told = Told()
+    told.capturing = ["menu", "popover"]
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "list", told: told, keys: ["j": "next"])
+          Field(name: "menu", told: told, takesFocus: false, keys: ["j": "pick"])
+          Field(name: "popover", told: told, takesFocus: false, keys: ["j": "dismiss"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let table = routingTable([key("j"), key("z")], in: graph)
+
+    #expect(
+      table == [
+        "j handled captured popover [popover]",
+        "z handled captured popover [popover]",
+      ])
+    #expect(told.lines == ["popover: dismiss"])
   }
 
   @Test

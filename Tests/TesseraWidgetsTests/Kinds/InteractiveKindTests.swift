@@ -88,6 +88,62 @@ private final class TallyApp: Application {
   }
 }
 
+/// A kind that takes no focus, declares `x` to close, and captures keys while it is open.
+private struct Popup: InteractiveKind {
+  static var role: String { "popup" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] {
+    [KindProp("disabled", \.isDisabled)]
+  }
+
+  let isOpen: Bool
+  var isDisabled = false
+  let close: () -> Void
+
+  var capturesKeys: Bool {
+    isOpen
+  }
+
+  var keys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("x")), label: "close", event: .init(name: "close"))
+    ]
+  }
+
+  var body: some View {
+    TesseraCore.Text(isOpen ? "open" : "shut")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    close()
+    return .handled
+  }
+}
+
+/// An app with a focusable tally over a popup that may be open, disabled, or hidden.
+private final class PopupApp: Application {
+  var counts = [3]
+  var isOpen = false
+  var isDisabled = false
+  var isHidden = false
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Tally(label: "a", count: counts[0]) { self.counts[0] = $0 }
+      Popup(isOpen: isOpen, isDisabled: isDisabled) { self.isOpen = false }
+        .hidden(isHidden)
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 private func key(_ character: Character) -> InputEvent {
   .key(Key(code: .character(character)))
 }
@@ -238,5 +294,44 @@ struct InteractiveKindTests {
     // The first tally takes focus and has none, so its declared key reaches no view.
     #expect(disposition == .ignored)
     #expect(app.counts == [3, 7])
+  }
+
+  @Test(arguments: ["open", "disabled", "hidden"])
+  func `an open popup captures keys until it closes, is disabled, or is hidden`(
+    state: String
+  ) {
+    let app = PopupApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 4))
+    graph.layoutIfNeeded()
+    func press(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    _ = press(tab)
+    let tally = graph.focusedIdentity
+    app.isOpen = true
+    switch state {
+    case "disabled": app.isDisabled = true
+    case "hidden": app.isHidden = true
+    default: break
+    }
+    graph.update()
+
+    let dispositions = [press(key("+")), press(key("q")), press(tab)]
+
+    if state == "open" {
+      #expect(dispositions == [.handled, .handled, .handled])
+      #expect(app.counts == [3])
+      #expect(app.applied.isEmpty)
+      #expect(graph.focusedIdentity == tally)
+      #expect(press(key("x")) == .handled)
+      #expect(app.isOpen == false)
+      graph.update()
+      #expect(press(key("+")) == .handled)
+      #expect(app.counts == [4])
+    } else {
+      #expect(dispositions == [.handled, .ignored, .handled])
+      #expect(app.counts == [4])
+      #expect(app.applied == [key("q")])
+    }
   }
 }

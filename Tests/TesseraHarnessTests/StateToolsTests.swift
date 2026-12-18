@@ -255,6 +255,45 @@ private struct TypingField: DescribedView {
   }
 }
 
+/// A view that takes no focus, declares `m` to choose, and captures every key.
+private struct OpenMenu: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "menu", label: "Menu")
+  }
+
+  var capturesInput: Bool {
+    true
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("m")), label: "choose",
+        event: DescribedEvent(name: "choose"))
+    ]
+  }
+
+  var body: some View {
+    Text("menu")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private final class MenuApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      PickerC()
+      CopyHint()
+      OpenMenu()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private final class ShadowApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -285,6 +324,7 @@ private func registry() -> ApplicationRegistry {
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("tags", viewports: [.desktop]) { TagsApp() }
   registry.register("shadow", viewports: [.desktop]) { ShadowApp() }
+  registry.register("menu", viewports: [.desktop]) { MenuApp() }
   registry.register("typing", viewports: [.desktop]) { TypingApp() }
   return registry
 }
@@ -293,7 +333,7 @@ private func parse(_ source: String) throws -> Scenario {
   try ScenarioParser.parse(
     source, file: "t.scn",
     knownApps: [
-      "dead", "list", "plain", "shadow", "tags", "typing",
+      "dead", "list", "menu", "plain", "shadow", "tags", "typing",
     ])
 }
 
@@ -723,6 +763,37 @@ struct LegendKeysHandledTests {
       name: "t.scn", registry: registry)
 
     expectNoDifference(failures(report), "")
+  }
+
+  @Test
+  func `while a view captures input only the keys it declares are handled`() async throws
+  {
+    let report = try await play(
+      """
+      app menu
+      size 30x8
+      check legend-keys-handled
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(2) (captured), so root/index(0)/index(1) is not reached
+      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(2) (captured), so root/index(0)/index(1) is not reached
+      """
+    }
+  }
+
+  @Test
+  func `a key a capturing view swallows is traced at the captured stage`() async throws {
+    let observed = try await observe(
+      "menu", [.key(Key(code: .character("z"))), .key(Key(code: .tab))])
+
+    let stages = observed.records.compactMap { $0.dispatch?.first?.stage }
+    let handlers = observed.records.compactMap { $0.dispatch?.first?.handledBy }
+
+    #expect(stages == ["captured", "captured"])
+    #expect(Set(handlers).count == 1)
+    #expect(observed.projection.focus.focused == nil)
   }
 
   @Test

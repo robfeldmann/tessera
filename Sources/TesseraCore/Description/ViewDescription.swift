@@ -79,6 +79,17 @@ package protocol DescribedView: View {
   /// reach no one.
   var declaredKeys: [KeyDeclaration] { get }
 
+  /// Whether the view takes every key and paste while it is visible, as an open menu does.
+  ///
+  /// The graph reads this from the view's current value after each update. Of the visible
+  /// views that capture input, the last in document order is offered each key and paste
+  /// first, as the focused view is, and answers it: the event it has is received, and the
+  /// input goes no further, whether the view had an event for it or not. No other view is
+  /// offered it, the app's `apply(_:)` does not see it, and Tab does not move focus. Ctrl-C
+  /// is not captured, so an app that quits on it stays leavable. A view that does not
+  /// capture is unaffected. Pointer input is not captured.
+  var capturesInput: Bool { get }
+
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.
   ///
   /// The graph offers a pointer event only to a view that asks for its kind, and asks the
@@ -117,6 +128,11 @@ package protocol DescribedView: View {
 extension DescribedView {
   /// A view that takes no focus.
   package var isFocusable: Bool {
+    false
+  }
+
+  /// A view that captures no input.
+  package var capturesInput: Bool {
     false
   }
 
