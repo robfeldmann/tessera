@@ -151,7 +151,8 @@ extension DeclaredKey {
   /// draws on screen is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
   /// two declarations share is listed once, at its first. A key that is not listed, because
-  /// another entry stands for it, is left out.
+  /// another entry stands for it, is left out, and still holds its key against a declaration
+  /// of the same key further out, which routing never reaches.
   package static func legendKeys(from declared: [Self]) -> [Self] {
     let captured = declared.filter { $0.stage == .inputCapture }
     guard captured.isEmpty else {
@@ -161,7 +162,7 @@ extension DeclaredKey {
           return false
         }
         seen.append(key.declaration.key)
-        return true
+        return key.declaration.isListed
       }
     }
     let routedFirst = declared.filter { $0.stage != .declared }.map(\.declaration.key)
@@ -182,13 +183,14 @@ extension DeclaredKey {
     var seen: [KeyPattern] = []
     var listed: [Self] = []
     for key in focused + held.reversed().flatMap(\.self) + others {
-      guard key.declaration.isListed, !drawn.contains(key.declaration.key),
-        !seen.contains(key.declaration.key)
+      guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
       else {
         continue
       }
       seen.append(key.declaration.key)
-      listed.append(key)
+      if key.declaration.isListed {
+        listed.append(key)
+      }
     }
     return listed
   }

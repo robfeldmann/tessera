@@ -33,7 +33,7 @@ The strip fits its segments to its width by dropping whole segments, by the same
 3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; the last segment standing always stays and truncates.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.
 
-Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child is measured at its natural width.
+Children that are not segments never drop or shrink. A child that fits itself to the width it is given, as a [KeyLegend](../widgets/key-legend.md) does by dropping entries, is measured at the width of the row, so it takes no more than the row; every other child, a `Text` among them, is measured at its natural width and clipped to the row.
 
 ## States
 

@@ -481,6 +481,21 @@ struct TreeKindTests {
   }
 
   @Test
+  func `the arrows read open together on a parent and ← alone reads out`() {
+    func arrows(at id: String) -> [String] {
+      var tree = Tree(defaultNodes)
+      tree.viewState = TreeState().applying(.cursor(id), to: defaultNodes).state
+      return tree.keyBindings.filter { [.left, .right].contains($0.key.code) }
+        .map { "\($0.key.code == .left ? "←" : "→") \($0.label)" }
+    }
+
+    #expect(arrows(at: "src") == ["→ open", "← open"])
+    #expect(arrows(at: "src/kinds") == ["→ open", "← out"])
+    #expect(arrows(at: "src/main.rs") == ["← out"])
+    #expect(arrows(at: "Cargo.toml").isEmpty)
+  }
+
+  @Test
   func `the cursor moves to the parent that folds over it`() {
     var state = TreeState()
     state = state.applying(.cursor("src/lib.rs"), to: defaultNodes).state

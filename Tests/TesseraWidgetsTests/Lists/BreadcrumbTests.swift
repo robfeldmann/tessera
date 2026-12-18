@@ -266,9 +266,9 @@ struct `Breadcrumb kind` {
     #expect(closed.declaredKeys.isEmpty)
     #expect(
       open.declaredKeys.map(\.key) == [
-        KeyPattern(.down), KeyPattern(.up), KeyPattern(.escape), KeyPattern(.enter),
+        KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
       ])
-    #expect(open.declaredKeys.first?.event == BreadcrumbEvent.move(.next).described)
+    #expect(open.declaredKeys.first?.event == BreadcrumbEvent.move(.previous).described)
     #expect(open.declaredKeys.last?.event == BreadcrumbEvent.select("infra").described)
     #expect(open.takesFocus == false)
   }

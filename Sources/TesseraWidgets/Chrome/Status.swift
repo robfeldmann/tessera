@@ -18,9 +18,9 @@ import TesseraTerminalCore
 /// survivors' natural widths still exceed the row, those with a `minWidth` give up the
 /// overflow in the order they would drop, each down to its `minWidth` of text at most, and
 /// the last segment standing truncates to the row. The gap takes what is left. A child that
-/// is not a `Seg` never drops or shrinks, and is measured at the row's width, so a view that
-/// fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries, takes no
-/// more than the row.
+/// is not a `Seg` never drops or shrinks, and is measured at its natural width, except a view
+/// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
+/// which is measured at the row's width and so takes no more than the row.
 @_spi(Kinds) public struct Status<Content: View>: KindView {
   package static var role: String { "status" }
 
@@ -101,9 +101,13 @@ private struct StatusRowLayout: Layout, Equatable {
         continue
       }
       if let index {
+        // A view that fits itself is proposed the row it was measured at, not the narrower
+        // width it took, which it could take for less room than it needs to draw.
         subviews[index].place(
           at: TerminalPosition(column: column, row: bounds.origin.row),
-          proposal: ProposedSize(width: width, height: proposal.height)
+          proposal: ProposedSize(
+            width: subviews[index][FitsRoomKey.self] ? bounds.size.columns : width,
+            height: proposal.height)
         )
       }
       column += width
@@ -117,7 +121,6 @@ private struct StatusRowLayout: Layout, Equatable {
     let order: [Int?] = left + [nil] + right
     let priorities = Set(fits.compactMap { $0.map { $0.priority ?? 0 } }).sorted()
     let ideal = ProposedSize(width: nil, height: proposal.height)
-    let inRow = ProposedSize(width: proposal.width, height: proposal.height)
     var leftDistance = 0
     var rightDistance = right.count { fits[$0] != nil }
     var items: [PriorityFitItem] = []
@@ -127,9 +130,11 @@ private struct StatusRowLayout: Layout, Equatable {
         continue
       }
       guard let fit = fits[position] else {
+        let measure = subviews[position][FitsRoomKey.self] ? proposal : ideal
         items.append(
           PriorityFitItem(
-            width: subviews[position].sizeThatFits(inRow).columns, rank: 0, role: .spacer)
+            width: subviews[position].sizeThatFits(measure).columns, rank: 0,
+            role: .spacer)
         )
         continue
       }
@@ -153,6 +158,12 @@ private struct StatusRowLayout: Layout, Equatable {
     let result = PriorityFit.resolve(items, spacing: 0, available: proposal.width)
     return Fit(order: order, widths: result.widths, total: result.total)
   }
+}
+
+/// Whether a view fits itself to the room it is given, so a strip measures it at the width of
+/// its row rather than at its natural width.
+enum FitsRoomKey: LayoutValueKey {
+  static let defaultValue = false
 }
 
 /// The row of a strip with `content` in it.

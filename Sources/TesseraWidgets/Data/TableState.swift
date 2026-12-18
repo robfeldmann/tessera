@@ -362,8 +362,8 @@ struct TableKeys {
 
   private var navigation: [KeyDeclaration] {
     var keys = [
-      key(.up, "move", move(.previous), 4),
-      key(.down, "move", move(.next), 4),
+      key(.up, "move", move(.previous), 5),
+      key(.down, "move", move(.next), 5),
       key(.home, "first", move(.first), 1, isListed: false),
       key(.end, "last", move(.last), 1, isListed: false),
     ]

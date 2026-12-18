@@ -61,6 +61,7 @@ public struct KeyLegend: View {
         }
       }
     }
+    .layoutValue(key: FitsRoomKey.self, value: true)
   }
 
   /// A legend in `look`.

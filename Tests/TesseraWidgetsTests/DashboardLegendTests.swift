@@ -1,3 +1,4 @@
+import Foundation
 import InlineSnapshotTesting
 import TesseraCore
 import TesseraHarness
@@ -11,9 +12,8 @@ import Testing
 
 // MARK: - The dashboard's tabs, declared as the deploy dashboard declares them
 
-/// The keys the program itself binds, which no kind declares: it stands in for the
-/// declaration the program will make of `q quit`, and of the pane and section keys of the
-/// approved sheet's dock.
+/// Stands for the keys the program itself binds, such as `q quit`, which no kind declares:
+/// the program declares them on the same priority scale as the kinds' keys.
 private struct ProgramKeys: InteractiveKind {
   static var role: String { "program-keys" }
   static var cells: KindCells { .drawn }
@@ -28,16 +28,16 @@ private struct ProgramKeys: InteractiveKind {
     Spacer().frame(width: 1, height: 1)
   }
 
+  /// A key of `code` read as `label`, at `priority`.
+  static func key(_ code: KeyCode, _ label: String, priority: Double) -> KeyDeclaration {
+    KeyDeclaration(
+      KeyPattern(code), label: label, event: DescribedEvent(name: label),
+      priority: priority)
+  }
+
   func receive(_: DescribedEvent) -> EventDisposition {
     .handled
   }
-}
-
-private func program(_ code: KeyCode, _ label: String, priority: Double) -> KeyDeclaration
-{
-  KeyDeclaration(
-    KeyPattern(code), label: label, event: DescribedEvent(name: label), priority: priority
-  )
 }
 
 private enum DashboardTab: String, CaseIterable {
@@ -67,18 +67,10 @@ private struct Dashboard: View {
       )
       .variant(.underline)
       content
-      ProgramKeys(keys: programKeys)
+      ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
       Spacer().grow()
       legend
     }
-  }
-
-  private var programKeys: [KeyDeclaration] {
-    var keys = [program(.character("q"), "quit", priority: 4)]
-    if tab == .deploys {
-      keys.append(program(.tab, "pane", priority: 3))
-    }
-    return keys
   }
 
   private var menubar: some View {
@@ -164,13 +156,17 @@ private final class DashboardApp<Root: View>: @MainActor Application {
 @MainActor
 private final class Rows {
   var grid: ScreenGrid?
+  /// What `tessera check` reports of the screen where the legend lists a key nothing handles.
+  var unhandled: [String] = []
 }
 
-/// The screen `root` draws at `columns` by `rows`, after Tab once when `focus` is set.
+/// The screen `root` draws at `columns` by `rows`, after Tab once when `focus` is set and
+/// then each key of `presses`. The screen passes `tessera check`'s `legend-keys-handled`
+/// rule: every key its legend lists is one routing hands to the view that declared it.
 @MainActor
 private func screen(
   of root: @escaping @MainActor () -> some View, columns: Int, rows: Int = 24,
-  focus: Bool = false,
+  focus: Bool = false, presses: [KeyCode] = [],
   profile: TerminalProfile = TerminalProfile(colors: .truecolor, theme: .probe)
 ) async throws -> ScreenGrid {
   var registry = ApplicationRegistry()
@@ -183,20 +179,26 @@ private func screen(
     if focus {
       try await host.send(.key(Key(code: .tab)), queued: [])
     }
+    for code in presses {
+      try await host.send(.key(Key(code: code)), queued: [])
+    }
     seen.grid = host.screen
+    seen.unhandled = Checker.run([.legendKeysHandled], on: host.projection).map(\.text)
   }
+  #expect(seen.unhandled.isEmpty, "\(seen.unhandled)")
   return try #require(seen.grid)
 }
 
 /// The legend row of `tab` at `columns`, the legend in the dock's `Status`, as drawn.
 @MainActor
 private func dockRow(
-  _ tab: DashboardTab, columns: Int, look: KeyLegend.Look = .keycaps
+  _ tab: DashboardTab, columns: Int, look: KeyLegend.Look = .keycaps,
+  presses: [KeyCode] = []
 ) async throws -> String {
   let grid = try await screen(
     of: {
       Dashboard(tab: tab, legend: AnyView(Status { KeyLegend(look: look) }))
-    }, columns: columns, focus: tab != .config)
+    }, columns: columns, focus: tab != .config, presses: presses)
   return grid.textRows[grid.textRows.count - 1]
 }
 
@@ -224,7 +226,7 @@ struct DashboardLegendTests {
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
       """
       deploys 80
-       ↑↓  move   ⇟  page   ⏎  open   F10  menus   [/]  view   q  quit   ⇥  pane
+       ↑↓  move   ⇟  page   ⏎  open   F10  menus   [/]  view   q  quit
       pods 80
        ↑↓  move   →←  open   F10  menus   [/]  view   q  quit
       activity 80
@@ -232,7 +234,7 @@ struct DashboardLegendTests {
       config 80
        F10  menus   [/]  view   q  quit
       deploys 120
-       ↑↓  move   ⇟  page   ⏎  open   F10  menus   [/]  view   q  quit   ⇥  pane
+       ↑↓  move   ⇟  page   ⏎  open   F10  menus   [/]  view   q  quit
       pods 120
        ↑↓  move   →←  open   F10  menus   [/]  view   q  quit
       activity 120
@@ -290,6 +292,43 @@ struct DashboardLegendTests {
   }
 
   @Test
+  func `a tree on a leaf reads ← as out and on a closed parent below the top as well`()
+    async throws
+  {
+    let leaf = try await dockRow(.pods, columns: 120, look: .plain, presses: [.down])
+
+    #expect(leaf.contains("← out"), "\(leaf)")
+    #expect(!leaf.contains("open"), "\(leaf)")
+  }
+
+  @Test
+  func `move stays alone in a row too narrow for view and quit`() async throws {
+    for tab in [DashboardTab.deploys, .pods, .activity] {
+      for columns in 20...26 {
+        let row = try await dockRow(tab, columns: columns, look: .plain)
+
+        #expect(row == "↑↓ move", "\(tab) at \(columns): \(row)")
+      }
+      for columns in 20...30 {
+        let row = try await dockRow(tab, columns: columns)
+
+        #expect(
+          row.trimmingCharacters(in: .whitespaces) == "↑↓  move",
+          "\(tab) at \(columns): \(row)")
+      }
+    }
+  }
+
+  @Test
+  func `a focused list keeps menus beside move, view and quit at 40 columns`()
+    async throws
+  {
+    let row = try await dockRow(.activity, columns: 40, look: .plain)
+
+    #expect(row == "↑↓ move · F10 menus · [/] view · q quit")
+  }
+
+  @Test
   func `move, view and quit outlast a focused view's other keys as the row narrows`()
     async throws
   {
@@ -312,6 +351,54 @@ struct DashboardLegendTests {
   }
 
   @Test
+  func `a focused list's unlisted keys still hold them against an outer declaration`()
+    async throws
+  {
+    let grid = try await screen(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          List(selection: "a") {
+            Item("a").id("a")
+            Item("b").id("b")
+          }
+          ProgramKeys(
+            keys: [
+              ProgramKeys.key(.home, "top", priority: 4),
+              ProgramKeys.key(.character("j"), "jump", priority: 4),
+            ])
+          Spacer().grow()
+          Status { KeyLegend(look: .plain) }
+        }
+      }, columns: 80, focus: true)
+
+    let row = grid.textRows[grid.textRows.count - 1]
+    #expect(row.contains("↑↓ move"), "\(row)")
+    #expect(!row.contains("top"), "\(row)")
+    #expect(!row.contains("jump"), "\(row)")
+  }
+
+  @Test
+  func `a focused tree on a parent keeps Enter against an outer declaration of it`()
+    async throws
+  {
+    let grid = try await screen(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Tree([
+            TreeNode("zone", id: "zone", children: [TreeNode("node", id: "node")]).open()
+          ])
+          ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 4)])
+          Spacer().grow()
+          Status { KeyLegend(look: .plain) }
+        }
+      }, columns: 80, focus: true)
+
+    let row = grid.textRows[grid.textRows.count - 1]
+    #expect(row.contains("→← open"), "\(row)")
+    #expect(!row.contains("save"), "\(row)")
+  }
+
+  @Test
   func `a key legend in a status takes no more than the row it is given`() async throws {
     let keys = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"]
     var registry = ApplicationRegistry()
@@ -320,7 +407,7 @@ struct DashboardLegendTests {
         VStack(alignment: .leading, spacing: 0) {
           ProgramKeys(
             keys: keys.enumerated().map { index, name in
-              program(
+              ProgramKeys.key(
                 .character(Character("\(index)")), name,
                 priority: Double(keys.count - index))
             })

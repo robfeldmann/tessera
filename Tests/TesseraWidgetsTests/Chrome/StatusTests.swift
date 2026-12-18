@@ -487,6 +487,21 @@ struct `Status kind` {
     #expect(try await row(of: strip, columns: 5) == "note")
   }
 
+  @Test
+  func `clips a text longer than the row to one row and keeps the strip two rows`()
+    async throws
+  {
+    let strip = Status {
+      TesseraCore.Text("Deploying checkout-api to production now")
+      Seg("12:00", side: .right)
+    }
+    for (columns, text) in [(20, "Deploying checkout-a"), (12, "Deploying ch")] {
+      let picture = try await drawnPicture(strip, columns: columns, rows: 5)
+
+      #expect(picture.rows == [String(repeating: "─", count: columns), text, "", "", ""])
+    }
+  }
+
   // MARK: Fill
 
   @Test

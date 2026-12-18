@@ -161,10 +161,10 @@ extension List {
         isListed: isListed)
     }
     var keys = [
-      key(.up, "move", .previous, priority: 4),
-      key(.character("k"), "move", .previous, priority: 4, isListed: false),
-      key(.down, "move", .next, priority: 4),
-      key(.character("j"), "move", .next, priority: 4, isListed: false),
+      key(.up, "move", .previous, priority: 5),
+      key(.character("k"), "move", .previous, priority: 5, isListed: false),
+      key(.down, "move", .next, priority: 5),
+      key(.character("j"), "move", .next, priority: 5, isListed: false),
       key(.home, "first", .first, priority: 1, isListed: false),
       key(.end, "last", .last, priority: 1, isListed: false),
     ]
@@ -179,7 +179,7 @@ extension List {
         KeyDeclaration(
           KeyPattern(.enter), label: "open",
           event: DescribedEvent(name: "activate", value: .string(rows[current].id)),
-          priority: 3))
+          priority: 2))
     }
     return keys
   }

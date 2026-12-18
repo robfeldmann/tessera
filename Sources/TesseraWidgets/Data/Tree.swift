@@ -64,8 +64,8 @@ import TesseraTerminalInput
     func cursor(at target: Int) -> TreeEvent {
       .cursor(rows[min(max(target, 0), rows.count - 1)].id)
     }
-    key(.up, "move", cursor(at: index - 1), 4)
-    key(.down, "move", cursor(at: index + 1), 4)
+    key(.up, "move", cursor(at: index - 1), 5)
+    key(.down, "move", cursor(at: index + 1), 5)
     key(.home, "first", cursor(at: 0), 1, isListed: false)
     key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
     if row.isParent {
@@ -81,7 +81,7 @@ import TesseraTerminalInput
         isListed: false)
     }
     if !(row.isParent && row.isOpen), let parent = row.parent {
-      key(.left, "open", .cursor(parent), 2)
+      key(.left, "out", .cursor(parent), 2)
     }
     return keys
   }
