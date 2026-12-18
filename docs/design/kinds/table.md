@@ -69,7 +69,10 @@ A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`;
 The reference sizes columns from pixels and gives the table no width props; the page states its rule in cells and adds nothing. Also left out of the cell drawing:
 
 - **Column tint.** In the `bar` variant the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` variant and leave the column untinted.
-- **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself.
+- **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself. The cells draw no menu: a right-click does nothing, and `Copy row` is not offered.
+- **Hover.** The `hover` fill, or the underline where fills do not draw, is not drawn: a move over a row changes nothing.
+- **Page keys by view.** PgDn and PgUp are declared while an enabled row lies further that way, and move the cursor to the last or the first enabled row, as End and Home do, not one view further; the table's key declaration does not see its frame. Once the cursor is there they are not declared, so they go on to the program as the Key table says.
+- **Keys of hidden columns.** A button cell's key stays bound on the cursor row after its column has hidden for lack of width, so it presses a button the reader cannot see.
 - **Tooltips.** Cell, row and disabled-reason help.
 - **Wrapping.** Cells never wrap and rows are one line high.
 

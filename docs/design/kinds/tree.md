@@ -31,6 +31,10 @@ Each row, left to right: the gutter, two cells per level of depth, the chevron a
 
 Items start closed unless `open`. The tree keeps open state itself: `open` sets where an item starts, a reader's toggles hold from then on, and a changed `open` overrides them, as the reference says. The tree is as tall as its visible rows.
 
+### Left out
+
+- **Hover.** The `hover` fill behind a row is not drawn: a move over a row changes nothing.
+
 ## States
 
 The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview an unfocused one.
