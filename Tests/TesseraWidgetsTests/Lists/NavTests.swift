@@ -1,3 +1,4 @@
+import Foundation
 import TesseraCore
 import TesseraHarness
 import TesseraLayout
@@ -486,5 +487,220 @@ struct `Nav kind` {
     let narrow = NavPlan(
       model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode)
     #expect(narrow.entries.map(\.index) == [0])
+  }
+}
+
+// MARK: - Over content
+
+/// A page of lines of `#` and their row number, `columns` wide.
+@MainActor
+private func content(rows: Int, columns: Int) -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    ForEach(0..<rows, id: \.self) { index in
+      Text("#\(index)" + String(repeating: "#", count: columns - 2))
+    }
+  }
+}
+
+/// The rows a closed nav keeps: the pills' one, and the links' strip and hairline.
+private func closedRows(_ variant: NavVariant) -> Int {
+  variant == .links ? 2 : 1
+}
+
+private func items(_ variant: NavVariant) -> [NavItem] {
+  variant == .links ? NavFixtures.linkItems : NavFixtures.pillItems
+}
+
+@MainActor
+private func overContent(
+  variant: NavVariant, open: String?, rows: Int, columns: Int
+) -> some View {
+  ZStack(alignment: .topLeading) {
+    content(rows: rows, columns: columns)
+      .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
+    Nav(items(variant), active: "production").variant(variant).open(open)
+  }
+}
+
+/// Where a nav sits: bare, in a card, or in a scrolled region.
+enum OverSetting: CaseIterable {
+  case bare
+  case card
+  case scrolled
+}
+
+/// An app with a nav in a `ZStack` over buttons, in an `OverSetting`.
+final class OverApp: Application {
+  let setting: OverSetting
+  let variant: NavVariant
+  var open: String?
+  var selected: [String] = []
+  var presses = 0
+
+  var body: some View {
+    switch setting {
+    case .bare:
+      makePage()
+    case .card:
+      Card("Page") { makePage() }
+    case .scrolled:
+      ScrollView(.vertical, offset: .constant(TerminalPosition(column: 0, row: 2))) {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("above 0")
+          Text("above 1")
+          makePage()
+        }
+      }
+    }
+  }
+
+  init(_ setting: OverSetting, _ variant: NavVariant, open: String? = "deploys") {
+    self.setting = setting
+    self.variant = variant
+    self.open = open
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  private func makePage() -> some View {
+    ZStack(alignment: .topLeading) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(0..<8, id: \.self) { index in
+          Button("under \(index)") { [self] in presses += 1 }
+        }
+      }
+      .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
+      Nav(items(variant), active: "production")
+        .variant(variant)
+        .open(open)
+        .onSelect { [self] id in
+          selected.append(id)
+          open = nil
+        }
+    }
+  }
+}
+
+private let overViewport = Viewport.custom(TerminalSize(columns: 60, rows: 16))
+
+/// Runs `body` against `app` headless at the test's viewport.
+@MainActor
+private func withOverHost(
+  _ app: OverApp, _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
+) async throws {
+  var registry = ApplicationRegistry()
+  registry.register("over", viewports: [overViewport]) { app }
+  try await registry.withHeadlessHost("over", at: overViewport, terminal: probe, body)
+}
+
+/// The harness's projection of `host`, as JSON.
+@MainActor
+private func projectionJSON(of host: any ScenarioHost) throws -> [String: Any] {
+  let data = try JSONEncoder().encode(host.projection)
+  return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+}
+
+/// The place `key` names on `entry`: its `column` and `row`.
+private func place(_ entry: [String: Any], _ key: String) -> (column: Int, row: Int) {
+  let value = entry[key] as? [String: Int] ?? [:]
+  return (value["column"] ?? -1, value["row"] ?? -1)
+}
+
+private func entries(
+  _ list: String, role: String, label: String, in projection: [String: Any]
+) -> [[String: Any]] {
+  let all = projection[list] as? [[String: Any]] ?? []
+  return all.filter { $0["role"] as? String == role && $0["label"] as? String == label }
+}
+
+private func pressEvent(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+@MainActor
+@Suite
+struct `Nav over content` {
+  @Test(arguments: [NavVariant.pills, .links])
+  func `an open group covers the content beneath its ring and moves none of it`(
+    variant: NavVariant
+  ) async throws {
+    let open = try await drawnPicture(
+      overContent(variant: variant, open: "deploys", rows: 12, columns: 60),
+      columns: 60, rows: 12, profile: .noColor)
+    let closed = try await drawnPicture(
+      overContent(variant: variant, open: nil, rows: 12, columns: 60),
+      columns: 60, rows: 12, profile: .noColor)
+
+    let first = closedRows(variant)
+    let top = Array(open.rows[first])
+    let left = try #require(top.firstIndex(of: "╭"))
+    let right = try #require(top.firstIndex(of: "╮"))
+    for row in first..<first + 6 {
+      let line = Array(open.rows[row])
+      let other = Array(closed.rows[row])
+      #expect(!line[left...right].contains("#"), "\(open.rows[row])")
+      #expect(line[..<left] == other[..<left])
+      #expect(line[(right + 1)...] == other[(right + 1)...])
+    }
+    // Below the ring the page is where it was with the group closed.
+    for row in first + 6..<12 {
+      #expect(open.rows[row] == closed.rows[row])
+    }
+  }
+
+  @Test
+  func `a menu wider and taller than the screen is cut at its edges`() async throws {
+    let picture = try await drawnPicture(
+      overContent(variant: .pills, open: "deploys", rows: 4, columns: 40),
+      columns: 40, rows: 4, profile: .noColor)
+
+    #expect(picture.rows.count == 4)
+    #expect(picture.rows.allSatisfy { $0.count <= 40 })
+    #expect(picture.rows[1].hasPrefix("╭"))
+    #expect(picture.rows[2].contains("Production"))
+    #expect(picture.rows[3].contains("History"))
+  }
+
+  @Test(arguments: OverSetting.allCases, [NavVariant.pills, .links])
+  func `a row of the menu is a part where it is drawn and a press on it chooses it`(
+    setting: OverSetting, variant: NavVariant
+  ) async throws {
+    let app = OverApp(setting, variant)
+    try await withOverHost(app) { host in
+      let projection = try projectionJSON(of: host)
+      let part = try #require(
+        entries("parts", role: "navItem", label: "Hooks", in: projection).first)
+      // The part's frame holds the label as drawn.
+      let frame = place(part, "frame")
+      #expect(host.screenRows[frame.row].contains("Hooks"), "\(host.screenRows)")
+      let cell = place(part, "press")
+      #expect(cell.row == frame.row)
+
+      try await host.send(pressEvent(cell.column, cell.row), queued: [])
+
+      #expect(app.selected == ["hooks"])
+      #expect(app.presses == 0)
+      #expect(app.open == nil)
+    }
+  }
+
+  @Test(arguments: OverSetting.allCases, [NavVariant.pills, .links])
+  func `with the group closed a press on the same cell reaches the content`(
+    setting: OverSetting, variant: NavVariant
+  ) async throws {
+    let app = OverApp(setting, variant, open: nil)
+    try await withOverHost(app) { host in
+      let projection = try projectionJSON(of: host)
+      let button = try #require(
+        entries("nodes", role: "button", label: "under 3", in: projection).first)
+      let frame = place(button, "frame")
+
+      try await host.send(pressEvent(frame.column + 1, frame.row), queued: [])
+
+      #expect(app.presses == 1)
+      #expect(app.selected.isEmpty)
+    }
   }
 }
