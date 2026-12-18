@@ -1,0 +1,11 @@
+# The pager kind's `more-load` state: the chip is pressed by the pager's label, and the
+# `action` event reaches it by role; the state's program does not load, so the frame stays
+# the wireframe's.
+app kinds/pager/more-load
+size 80x4
+term colors=true theme=probe
+
+click role=pager label=commits
+event role=pager label=commits action more
+expect wireframe docs/design/kinds/pager.md more-load-80
+check
