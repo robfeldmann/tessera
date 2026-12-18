@@ -1,0 +1,762 @@
+import CustomDump
+import Foundation
+import InlineSnapshotTesting
+import SnapshotTesting
+import SnapshotTestingCustomDump
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraHarness
+
+// MARK: Fixtures
+
+/// What the form's save key was told.
+private final class Form {
+  var saved = 0
+}
+
+/// A view that takes focus and draws brackets around its name while it holds it.
+private struct Field: DescribedView {
+  let name: String
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "field", label: name)
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.isFocused ? "[\(name)]" : " \(name) ")
+    }
+  }
+}
+
+/// A view that takes no focus and is reached by the key it declares.
+private struct SaveButton: DescribedView {
+  let form: Form
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "button", label: "Save")
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("s")), label: "save", event: DescribedEvent(name: "save"))
+    ]
+  }
+
+  var body: some View {
+    Text("Save (s)")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "save" else {
+      return .ignored
+    }
+    form.saved += 1
+    return .handled
+  }
+}
+
+private final class FormApp: Application {
+  let form = Form()
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Field(name: "name")
+      Field(name: "email")
+      Field(name: "notes")
+      SaveButton(form: form)
+      Text("saved \(form.saved)")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+private final class PlainApp: Application {
+  var body: some View {
+    Text("nothing takes focus")
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private func registry() -> ApplicationRegistry {
+  var registry = ApplicationRegistry()
+  registry.register("form", viewports: [.desktop]) { FormApp() }
+  registry.register("plain", viewports: [.desktop]) { PlainApp() }
+  return registry
+}
+
+private func parse(_ source: String) throws -> Scenario {
+  try ScenarioParser.parse(source, file: "t.scn", knownApps: ["form", "plain"])
+}
+
+@MainActor
+private func play(_ source: String) async throws -> ScenarioReport {
+  await ScenarioPlayer.run(try parse(source), name: "t.scn", registry: registry())
+}
+
+private func failures(_ report: ScenarioReport) -> String {
+  report.failures.map { "\($0.line) \($0.verb): \($0.message)" }.joined(separator: "\n")
+}
+
+// MARK: Parsing
+
+struct FocusStatementParserTests {
+  private func statement(_ line: String) throws -> Statement {
+    try #require(try parse("app form\n" + line).lines.first?.statement)
+  }
+
+  @Test
+  func `focus takes a locator and expect focused takes a locator or none`() throws {
+    expectNoDifference(
+      try [
+        statement("focus role=field label=email"),
+        statement("expect focused label=name"),
+        statement("expect focused none"),
+      ],
+      [
+        .focus(Locator(role: "field", label: "email")),
+        .expectFocused(Locator(label: "name")),
+        .expectFocused(nil),
+      ]
+    )
+  }
+
+  @Test
+  func `focus and expect focused without a locator are usage errors`() {
+    func message(_ line: String) -> String? {
+      #expect(throws: ScenarioParseError.self) { try parse("app form\n" + line) }?.message
+    }
+
+    assertInlineSnapshot(
+      of: [message("focus"), message("expect focused")], as: .customDump
+    ) {
+      """
+      [
+        [0]: "usage: focus SEL (e.g. focus role=field label=Name)",
+        [1]: "usage: expect focused SEL | expect focused none"
+      ]
+      """
+    }
+  }
+}
+
+// MARK: Playing
+
+@MainActor
+struct FocusStatementPlayerTests {
+  @Test
+  func `a scenario moves focus by Tab and by focus and asserts where it is`() async throws
+  {
+    let report = try await play(
+      """
+      app form
+      size 30x8
+      expect focused none
+      key Tab
+      expect focused label=name
+      key Tab
+      expect focused label=email
+      focus role=field label=notes
+      expect focused label=notes
+      key Shift+Tab
+      expect focused label=email
+      expect text "[email]"
+      key s
+      expect text "saved 1"
+      expect focused label=email
+      check
+      """)
+
+    expectNoDifference(failures(report), "")
+    expectNoDifference(
+      report.trace.map(\.event.type), ["resize", "key", "key", "focus", "key", "key"])
+  }
+
+  @Test
+  func `focus on a node that takes no focus fails and says so`() async throws {
+    let report = try await play(
+      """
+      app form
+      focus role=button
+      focus role=field
+      focus label=nobody
+      expect focused role=button
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      2 focus: `root/index(0)/index(3)` (SaveButton) is not focusable: it takes no focus and Tab does not reach it
+      3 focus: locator `role=field` matches 3 focusable nodes; add nth=
+      4 focus: locator `label="nobody"` matches no node
+      5 expect focused: `root/index(0)/index(3)` (SaveButton) is not focusable: it takes no focus and Tab does not reach it
+      """
+    }
+  }
+
+  @Test
+  func `expect focused fails with the node that does hold focus`() async throws {
+    let report = try await play(
+      """
+      app form
+      expect focused label=name
+      focus label=notes
+      expect focused label=name
+      expect focused none
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      2 expect focused: `root/index(0)/index(0)` does not hold focus
+      4 expect focused: `root/index(0)/index(0)` does not hold focus
+      5 expect focused: a view holds focus
+      """
+    }
+    expectNoDifference(
+      report.failures.map(\.actual),
+      ["none", "root/index(0)/index(2)", "root/index(0)/index(2)"])
+  }
+
+  @Test
+  func `an app with no focusable view has an empty order and none focused`() async throws
+  {
+    let report = try await play(
+      """
+      app plain
+      expect focused none
+      key Tab
+      expect focused none
+      check
+      """)
+
+    expectNoDifference(failures(report), "")
+  }
+
+  @Test
+  func `tree marks the focusable and the focused nodes and ends with the focus order`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app form
+      size 30x8
+      focus label=email
+      tree
+      """)
+
+    expectNoDifference(failures(report), "")
+    let lines = try #require(report.observations.first { $0.verb == "tree" }?.lines)
+    #expect(lines.filter { $0.hasSuffix(" focusable") }.count == 2)
+    #expect(lines.filter { $0.hasSuffix(" focusable focused") }.count == 1)
+    #expect(lines.last?.hasPrefix("focus order=[") == true)
+    #expect(lines.last?.hasSuffix("] focused=root/index(0)/index(1)") == true)
+  }
+}
+
+// MARK: Locators and the projection
+
+@MainActor
+struct FocusProjectionTests {
+  private let tab = InputEvent.key(Key(code: .tab))
+
+  private func projection(_ events: [InputEvent] = []) async throws -> Projection {
+    final class Box {
+      var projection: Projection?
+    }
+    let box = Box()
+    try await registry().withHeadlessHost(
+      "form", at: .custom(TerminalSize(columns: 30, rows: 8))
+    ) { host in
+      for event in events {
+        try await host.send(event)
+      }
+      box.projection = host.projection
+    }
+    return try #require(box.projection)
+  }
+
+  @Test
+  func `the projection holds the focus order and the focused identity`() async throws {
+    let before = try await projection()
+    let after = try await projection([tab, tab])
+
+    expectNoDifference(
+      before.focus.order,
+      ["root/index(0)/index(0)", "root/index(0)/index(1)", "root/index(0)/index(2)"])
+    #expect(before.focus.focused == nil)
+    #expect(after.focus.focused == "root/index(0)/index(1)")
+    expectNoDifference(
+      after.nodes.filter(\.focused).map(\.path), ["root/index(0)/index(1)"])
+    expectNoDifference(
+      after.nodes.filter(\.focusable).map(\.path), before.focus.order)
+  }
+
+  @Test
+  func `the locator keys focused and focusable select by those flags`() async throws {
+    let projection = try await projection([tab, tab])
+
+    guard
+      case .node(let focused) = try Locator.parse(["focused=true"]).resolve(
+        in: projection)
+    else {
+      Issue.record("focused=true did not select one node")
+      return
+    }
+    #expect(focused.label == "email")
+    guard
+      case .ambiguous(let focusable) = try Locator.parse(["focusable=true"])
+        .resolve(in: projection)
+    else {
+      Issue.record("focusable=true did not select several nodes")
+      return
+    }
+    #expect(focusable.map(\.label) == ["name", "email", "notes"])
+    guard
+      case .node(let second) = try Locator.parse(["focusable=true", "nth=2"])
+        .resolve(in: projection)
+    else {
+      Issue.record("focusable=true nth=2 did not select one node")
+      return
+    }
+    #expect(second.label == "notes")
+    let others = try Locator.parse(["focused=false", "role=field"]).resolve(
+      in: projection)
+    guard case .ambiguous(let unfocused) = others else {
+      Issue.record("focused=false role=field did not select several nodes")
+      return
+    }
+    #expect(unfocused.map(\.label) == ["name", "notes"])
+    #expect(throws: Locator.Failure.self) { try Locator.parse(["focused=maybe"]) }
+  }
+}
+
+// MARK: Rules
+
+struct FocusRuleTests {
+  private func node(
+    _ path: String, focusable: Bool = true, focused: Bool = false,
+    frame: Projection.Box = Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
+    clip: Projection.Box? = nil
+  ) -> Projection.Node {
+    Projection.Node(
+      path: path, parent: nil, children: [], depth: 0, paintOrder: 0, type: "Text",
+      module: "TesseraLayout", layout: nil, isList: false, proposal: nil, measured: nil,
+      frame: frame, clip: clip ?? frame, needsLayout: false, needsRender: false,
+      environmentOverrides: [], handlerKinds: [], focusable: focusable, focused: focused,
+      requirements: [], text: nil, role: "text")
+  }
+
+  private func projection(
+    _ nodes: [Projection.Node], focused: String? = nil,
+    order: [String]? = nil  // swiftlint:disable:this discouraged_optional_collection
+  ) -> Projection {
+    Projection(
+      pass: 1, nodes: nodes,
+      requirements: Projection.Requirements(effective: nil, requested: []),
+      screen: Projection.Screen(
+        columns: 10, cursor: Projection.Screen.Cursor(column: 0, row: 0), rows: [],
+        styles: []),
+      statistics: Projection.Statistics(
+        bodyEvaluations: 0, equatableSkips: 0, focusChanges: 0, invalidationReasons: [],
+        leafUpdates: 0, measurements: 0, nodesCreated: 0, nodesDestroyed: 0,
+        nodesUpdated: 0, placements: 0, renderedNodes: 0, terminalRequirementChanges: 0),
+      focus: Projection.Focus(focused: focused, order: order ?? nodes.map(\.path)))
+  }
+
+  private func run(
+    _ rule: CheckRule, _ projection: Projection, walk: TabWalk? = nil
+  ) -> [String] {
+    Checker.run([rule], on: projection, tabWalk: walk).map {
+      "\($0.node ?? "-"): \($0.detail)"
+    }
+  }
+
+  // MARK: exactly-one-focus
+
+  @Test
+  func `one focused node that is the graph's focused view passes, and none passes`() {
+    let one = projection([node("a"), node("b", focused: true)], focused: "b")
+    let none = projection([node("a"), node("b")])
+
+    #expect(run(.exactlyOneFocus, one).isEmpty)
+    #expect(run(.exactlyOneFocus, none).isEmpty)
+  }
+
+  @Test
+  func `two focused nodes, a stray flag, and an unflagged focused view each fail`() {
+    let two = projection(
+      [node("a", focused: true), node("b", focused: true)], focused: "a")
+    let stray = projection([node("a", focused: true), node("b")], focused: "b")
+    let unflagged = projection([node("a"), node("b")], focused: "b")
+
+    expectNoDifference(
+      run(.exactlyOneFocus, two),
+      ["b: is focused as well as a; one view at most holds focus"])
+    expectNoDifference(
+      run(.exactlyOneFocus, stray),
+      ["a: is focused, but the graph's focused view is b"])
+    expectNoDifference(
+      run(.exactlyOneFocus, unflagged),
+      ["b: is the graph's focused view and is not drawn as focused"])
+  }
+
+  // MARK: focus-resolves
+
+  @Test
+  func `a focused view and an order that are nodes of the projection resolve`() {
+    let found = projection([node("a", focused: true), node("b")], focused: "a")
+
+    #expect(run(.focusResolves, found).isEmpty)
+  }
+
+  @Test
+  func `a focused view or an order entry that is not a node fails`() {
+    let gone = projection([node("a")], focused: "ghost", order: ["a", "phantom"])
+
+    expectNoDifference(
+      run(.focusResolves, gone),
+      [
+        "ghost: is the graph's focused view and is not a node",
+        "phantom: is in the focus order and is not a node",
+      ])
+  }
+
+  // MARK: focused-visible
+
+  @Test
+  func `a focused node that shows a cell passes, and none focused passes`() {
+    let shown = projection([node("a", focused: true)], focused: "a")
+
+    #expect(run(.focusedVisible, shown).isEmpty)
+    #expect(run(.focusedVisible, projection([node("a")])).isEmpty)
+  }
+
+  @Test
+  func `a focused node whose frame is cut away by its clip fails`() {
+    let away = projection(
+      [
+        node(
+          "a", focused: true,
+          frame: Projection.Box(column: 0, row: 0, columns: 4, rows: 1),
+          clip: Projection.Box(column: 8, row: 0, columns: 2, rows: 1))
+      ], focused: "a")
+    let empty = projection(
+      [
+        node(
+          "a", focused: true,
+          frame: Projection.Box(column: 0, row: 0, columns: 0, rows: 0))
+      ], focused: "a")
+
+    expectNoDifference(
+      run(.focusedVisible, away),
+      ["a: is focused and shows no cell: frame 0,0,4x1, clip 8,0,2x1"])
+    #expect(run(.focusedVisible, empty).count == 1)
+  }
+
+  // MARK: tab-cycle-terminates
+
+  @Test
+  func `a walk that visits each view once and returns to its start passes`() {
+    let crafted = projection([node("a"), node("b"), node("c")])
+
+    #expect(
+      run(
+        .tabCycleTerminates, crafted, walk: TabWalk(start: "b", visited: ["c", "a", "b"])
+      )
+      .isEmpty)
+    #expect(
+      run(
+        .tabCycleTerminates, crafted, walk: TabWalk(start: nil, visited: ["a", "b", "c"])
+      )
+      .isEmpty)
+  }
+
+  @Test
+  func `an empty focus order has nothing to walk and passes with or without a walk`() {
+    let empty = projection([])
+
+    #expect(run(.tabCycleTerminates, empty).isEmpty)
+    #expect(
+      run(.tabCycleTerminates, empty, walk: TabWalk(start: nil, visited: [])).isEmpty)
+  }
+
+  @Test
+  func `a walk that repeats a view, misses one, or ends elsewhere fails`() {
+    let crafted = projection([node("a"), node("b"), node("c")])
+
+    expectNoDifference(
+      run(
+        .tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["a", "a", "a"])),
+      [
+        "a: Tab does not cycle through the 3 views: never reached b, c; reached a more than once"
+      ])
+    expectNoDifference(
+      run(
+        .tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["b", "c", "b"])),
+      [
+        "a: Tab does not cycle through the 3 views: never reached a; "
+          + "reached b more than once; ended at b, not at a"
+      ])
+    expectNoDifference(
+      run(.tabCycleTerminates, crafted, walk: TabWalk(start: "a", visited: ["b", "c"])),
+      [
+        "a: Tab does not cycle through the 3 views: 2 presses were taken for 3 views; "
+          + "never reached a; ended at c, not at a"
+      ])
+    expectNoDifference(
+      run(
+        .tabCycleTerminates, crafted, walk: TabWalk(start: nil, visited: ["a", nil, "x"])),
+      [
+        "a: Tab does not cycle through the 3 views: never reached b, c; "
+          + "reached x outside the order; left no view focused"
+      ])
+  }
+
+  @Test
+  func `a focus order with no walk fails closed`() {
+    let crafted = projection([node("a"), node("b")])
+
+    expectNoDifference(
+      run(.tabCycleTerminates, crafted),
+      ["a: the focus order has 2 views and no Tab walk was taken to check it"])
+  }
+}
+
+// MARK: Rules over live apps
+
+@MainActor
+struct FocusCheckPlayerTests {
+  @Test
+  func `check passes the four focus rules on an app that moves focus`() async throws {
+    let report = try await play(
+      """
+      app form
+      check
+      key Tab
+      check exactly-one-focus focus-resolves focused-visible tab-cycle-terminates
+      focus label=notes
+      check tab-cycle-terminates
+      expect focused label=notes
+      """)
+
+    expectNoDifference(failures(report), "")
+  }
+
+  @Test
+  func `the Tab probe puts focus back where it started`() async throws {
+    final class Box {
+      var before: String?
+      var after: String?
+      var visited: [String?] = []
+      var order: [String] = []
+    }
+    let box = Box()
+    try await registry().withHeadlessHost(
+      "form", at: .custom(TerminalSize(columns: 30, rows: 8))
+    ) { host in
+      try await host.send(.key(Key(code: .tab)))
+      box.before = host.projection.focus.focused
+      let walk = host.tabWalk()
+      box.visited = walk.visited
+      box.after = host.projection.focus.focused
+      box.order = host.projection.focus.order
+    }
+
+    #expect(box.before == "root/index(0)/index(0)")
+    expectNoDifference(
+      box.visited,
+      ["root/index(0)/index(1)", "root/index(0)/index(2)", "root/index(0)/index(0)"])
+    #expect(box.after == box.before)
+  }
+
+  @Test
+  func `bare check runs the focus rules and names them`() async throws {
+    let report = try await play("app form\ncheck")
+
+    expectNoDifference(failures(report), "")
+    let ran = try #require(report.observations.first { $0.verb == "check" }?.lines.first)
+    #expect(
+      ran.hasSuffix(
+        "exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates"))
+  }
+}
+
+// MARK: Trace
+
+@MainActor
+struct FocusTraceTests {
+  private func records(_ source: String) async throws -> [TraceRecord] {
+    try await play(source).trace
+  }
+
+  private func replay(_ records: [TraceRecord]) async -> ScenarioReport {
+    await Replayer.replay(
+      text: TraceFile.text(of: records), file: "run.trace.jsonl", app: "form",
+      registry: registry())
+  }
+
+  @Test
+  func `a Tab step records how it was routed and where focus went`() async throws {
+    let records = try await records(
+      """
+      app form
+      key Tab
+      key s
+      key x
+      """)
+
+    #expect(records.map(\.version) == [3, 3, 3, 3])
+    assertInlineSnapshot(of: records.map(\.dispatch), as: .customDump) {
+      """
+      [
+        [0]: nil,
+        [1]: [
+          [0]: TraceRecord.Dispatch(
+            event: "key Tab",
+            disposition: "handled",
+            handledBy: nil,
+            stage: "focusMove",
+            described: nil,
+            path: []
+          )
+        ],
+        [2]: [
+          [0]: TraceRecord.Dispatch(
+            event: "key s",
+            disposition: "handled",
+            handledBy: "root/index(0)/index(3)",
+            stage: "declared",
+            described: "save",
+            path: [
+              [0]: "root/index(0)/index(0)",
+              [1]: "root/index(0)",
+              [2]: "root/index(0)/index(3)"
+            ]
+          )
+        ],
+        [3]: [
+          [0]: TraceRecord.Dispatch(
+            event: "key x",
+            disposition: "ignored",
+            handledBy: nil,
+            stage: nil,
+            described: nil,
+            path: [
+              [0]: "root/index(0)/index(0)",
+              [1]: "root/index(0)"
+            ]
+          )
+        ]
+      ]
+      """
+    }
+    assertInlineSnapshot(of: records.map(\.focus), as: .customDump) {
+      """
+      [
+        [0]: nil,
+        [1]: [
+          [0]: TraceRecord.FocusMove(
+            from: nil,
+            to: "root/index(0)/index(0)",
+            cause: "tab"
+          )
+        ],
+        [2]: nil,
+        [3]: nil
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `a focus statement is a trace event that names the node and records the move`()
+    async throws
+  {
+    let records = try await records("app form\nfocus label=email")
+
+    expectNoDifference(
+      records.map(\.event.type), ["resize", "focus"])
+    #expect(records[1].event.node == "root/index(0)/index(1)")
+    #expect(records[1].event.summary.hasSuffix("(not replayable)"))
+    expectNoDifference(
+      records[1].focus,
+      [
+        TraceRecord.FocusMove(
+          from: nil, to: "root/index(0)/index(1)", cause: "programmatic")
+      ])
+    #expect(records[1].dispatch == nil)
+  }
+
+  @Test
+  func `a record carries dispatch and focus as JSON keys only when it has them`()
+    async throws
+  {
+    let records = try await records("app form\nkey Tab")
+
+    #expect(!records[0].line.contains("dispatch"))
+    #expect(!records[0].line.contains(#""focus""#))
+    #expect(records[1].line.contains(#""dispatch":[{"#))
+    #expect(records[1].line.contains(#""focus":[{"cause":"tab""#))
+    expectNoDifference(try TraceFile.records(in: records[1].line + "\n"), [records[1]])
+  }
+
+  @Test
+  func `replay delivers keys again and fails a step whose routing differs`() async throws
+  {
+    let recorded = try await records(
+      """
+      app form
+      key Tab
+      key Tab
+      key s
+      """)
+
+    let again = await replay(recorded)
+    expectNoDifference(again.failures.map(\.message), [])
+
+    var tampered = recorded
+    tampered[3].dispatch?[0].handledBy = "root/index(0)/index(0)"
+    let differs = await replay(tampered)
+    expectNoDifference(
+      differs.failures.map(\.message),
+      ["the way the step routed its events differs from the recording"])
+
+    var moved = recorded
+    moved[1].focus?[0].to = "root/index(0)/index(2)"
+    let movedReport = await replay(moved)
+    expectNoDifference(
+      movedReport.failures.map(\.message),
+      ["the focus changes of the step differ from the recording"])
+  }
+
+  @Test
+  func `a version 2 recording replays without a routing record to compare`() async throws
+  {
+    var recorded = try await records("app form\nkey Tab\nkey s")
+    for index in recorded.indices {
+      recorded[index].version = 2
+      recorded[index].dispatch = nil
+      recorded[index].focus = nil
+    }
+
+    let line = recorded[1].line
+    #expect(line.contains(#""version":2"#))
+    #expect(!line.contains("dispatch"))
+    let read = try TraceFile.records(in: TraceFile.text(of: recorded))
+    let report = await replay(read)
+
+    expectNoDifference(report.failures.map(\.message), [])
+  }
+}

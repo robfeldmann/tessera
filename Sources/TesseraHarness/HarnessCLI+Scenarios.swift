@@ -101,11 +101,12 @@ struct RunCommand: HarnessCommand {
       A scenario is a text file with one statement per line. The header statements are \
       `app NAME`, `size SIZE`, and `term colors=... theme=...` (a theme is `light`, `dark`, or `probe`). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
-      event to the described node SEL selects. \
+      event to the described node SEL selects, and `focus SEL`, which gives focus to the \
+      focusable node SEL selects. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
-      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect cost \
-      NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
+      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect focused \
+      SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
       and `check [RULE...]`. A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
@@ -305,7 +306,9 @@ struct TreeCommand: HarnessCommand {
     discussion: """
       Prints the node tree of the registered application, one line per node with its \
       identity, type, frame, and clip; a container with a layout algorithm shows it in \
-      parentheses, as `_LayoutContainer(_FrameLayout)`. The JSON form is {"app", \
+      parentheses, as `_LayoutContainer(_FrameLayout)`. A node that asks for focus is marked \
+      `focusable`, the one that holds it `focused`, and a last line gives the focus order. \
+      The JSON form is {"app", \
       "command": "tree", "exitCode", "lines", "size"}. The tree's text is for reading and \
       is not promised to stay as it is. Errors are those of `shot`.
       """)
@@ -370,7 +373,7 @@ struct CheckCommand: HarnessCommand {
     }
     let name = target.name
     let rules = CheckRule.allCases
-    let violations = Checker.run(rules, on: picture.projection)
+    let violations = Checker.run(rules, on: picture.projection, tabWalk: picture.tabWalk)
     let errors = violations.filter { $0.severity == CheckRule.Severity.error.rawValue }
     let code: Int32 = errors.isEmpty ? 0 : 1
     let size = "\(picture.size.columns)x\(picture.size.rows)"

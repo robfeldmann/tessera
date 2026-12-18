@@ -96,6 +96,13 @@ package struct Projection: Encodable, Equatable, Sendable {
     var needsRender: Bool
     var environmentOverrides: [String]
     var handlerKinds: [String]
+
+    /// Whether the node's view asks to be in the focus order. A view that asks and is not
+    /// visible is not in ``Projection/Focus/order``.
+    var focusable = false
+
+    /// Whether the node's view holds focus.
+    var focused = false
     var requirements: [String]
 
     /// The screen text attributed to this node, which only a leaf has: the characters of the
@@ -123,6 +130,27 @@ package struct Projection: Encodable, Equatable, Sendable {
 
     var isLeaf: Bool {
       children.isEmpty
+    }
+  }
+
+  /// Where focus is and where Tab moves it.
+  struct Focus: Encodable, Equatable, Sendable {
+    /// The identity path of the node that holds focus; absent when none does. It is the
+    /// graph's own answer, kept apart from the nodes' `focused` flags so a rule can hold the
+    /// two to each other.
+    var focused: String?
+
+    /// The identity paths of the focusable views Tab visits, in document order.
+    var order: [String] = []
+
+    init(focused: String? = nil, order: [String] = []) {
+      self.focused = focused
+      self.order = order
+    }
+
+    init(_ graph: ViewGraph) {
+      focused = graph.focusedIdentity?.description
+      order = graph.focusOrder.map(\.description)
     }
   }
 
@@ -174,7 +202,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 1
+  package static let currentVersion = 2
 
   var version = Self.currentVersion
 
@@ -183,6 +211,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// laid out and drawn, which is why a node that is still dirty is a finding.
   var pass: Int
   var nodes: [Node]
+  var focus: Focus
   var requirements: Requirements
   var screen: Screen
   var statistics: Statistics
@@ -190,17 +219,22 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// Memberwise creation, for tests that craft a projection a check should judge.
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
-    statistics: Statistics
+    statistics: Statistics, focus: Focus = Focus()
   ) {
     self.pass = pass
     self.nodes = nodes
+    self.focus = focus
     self.requirements = requirements
     self.screen = screen
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass.
-  init(diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int) {
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus` as the graph
+  /// answers it.
+  init(
+    diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
+    focus: Focus = Focus()
+  ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
     var nodes = diagnostics.nodes.enumerated().map { index, node in
@@ -225,7 +259,7 @@ package struct Projection: Encodable, Equatable, Sendable {
           Screen.StyleRun(
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
-      statistics: Statistics(diagnostics.statistics))
+      statistics: Statistics(diagnostics.statistics), focus: focus)
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -295,6 +329,8 @@ extension Projection.Node {
     needsRender = node.needsRender
     environmentOverrides = node.environmentOverrides
     handlerKinds = node.handlerKinds
+    focusable = node.isFocusable
+    focused = node.isFocused
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
     role =

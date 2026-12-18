@@ -339,6 +339,12 @@ private struct Parse {
         throw fail(error.message)
       }
 
+    case "focus":
+      guard !arguments.isEmpty else {
+        throw fail("usage: focus SEL (e.g. focus role=field label=Name)")
+      }
+      return .focus(try parseLocator(arguments, fail: fail))
+
     case "type":
       guard arguments.count == 1 else { throw fail("usage: type \"text\"") }
       return .type(arguments[0])
@@ -403,7 +409,7 @@ private struct Parse {
     guard let kind = arguments.first else {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
-          + "expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
+          + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL]")
     }
     let rest = Array(arguments.dropFirst())
@@ -424,6 +430,15 @@ private struct Parse {
     case "node":
       return try parseExpectNode(rest, fail: fail)
 
+    case "focused":
+      guard !rest.isEmpty else {
+        throw fail("usage: expect focused SEL | expect focused none")
+      }
+      if rest == ["none"] {
+        return .expectFocused(nil)
+      }
+      return .expectFocused(try parseLocator(rest, fail: fail))
+
     case "cost":
       return .expectCost(try parseCostBounds(rest, fail: fail))
 
@@ -439,8 +454,21 @@ private struct Parse {
         throw fail(ScenarioGrammar.refusal("expect \(kind)"))
       }
       throw fail(
-        "unknown expectation `\(kind)`; accepted: text, screen, node, cost, cell, wireframe"
+        "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
+          + "wireframe"
       )
+    }
+  }
+
+  /// The locator `words` spell.
+  private func parseLocator(
+    _ words: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Locator {
+    do {
+      return try Locator.parse(words)
+    } catch let error as Locator.Failure {
+      throw fail(error.message)
     }
   }
 

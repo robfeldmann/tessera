@@ -42,6 +42,9 @@ package enum Statement: Equatable, Sendable {
   /// each `fg=ROLE`, `bg=ROLE`, or an attribute.
   case expectCell(row: Int, column: Int, style: [String])
   case expectCost([CostBound])
+  /// `expect focused SEL` or `expect focused none`: the node the locator selects holds
+  /// focus, or (with `nil`) no node does.
+  case expectFocused(Locator?)
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
   case expectText(row: Int?, text: String)
@@ -49,6 +52,9 @@ package enum Statement: Equatable, Sendable {
   /// `expect wireframe PATH REF [at SEL]`: the screen, or the node's region, is the wireframe
   /// fence `ref` (an id or a 0-based position) of the design page at `path`.
   case expectWireframe(path: String, ref: String, locator: Locator?)
+
+  /// `focus SEL`: move focus to the focusable view the locator selects.
+  case focus(Locator)
   case key(Key)
   case paste(String)
   case resize(columns: Int, rows: Int)
@@ -65,10 +71,12 @@ package enum Statement: Equatable, Sendable {
     case .event: "event"
     case .expectCell: "expect cell"
     case .expectCost: "expect cost"
+    case .expectFocused: "expect focused"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"
     case .expectText: "expect text"
     case .expectWireframe: "expect wireframe"
+    case .focus: "focus"
     case .key: "key"
     case .paste: "paste"
     case .resize: "resize"

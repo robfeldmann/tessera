@@ -7,10 +7,11 @@ import TesseraTerminalCore
 /// application at the size the recording started at, step for step: the events a recorded
 /// step took from the queue behind its event are delivered again in one step. After every
 /// step the replay compares its own record with the recorded one on what the recording
-/// promises to hold on any terminal: which queued events the step delivered, why the frame
-/// was drawn, which nodes and rows changed, and what the step cost. The bytes a frame wrote
-/// are left out, because they depend on the terminal the recording ran on. A step that
-/// differs is a `replay` failure, and the run goes on to report the rest.
+/// promises to hold on any terminal: which queued events the step delivered, who each key
+/// went to, how focus moved, why the frame was drawn, which nodes and rows changed, and what
+/// the step cost. The bytes a frame wrote are left out, because they depend on the terminal
+/// the recording ran on. A step that differs is a `replay` failure, and the run goes on to
+/// report the rest.
 ///
 /// A trace that holds an event the grammar cannot say (a mouse event before pointer input
 /// exists) cannot be replayed: it is refused before anything runs, naming the step.
@@ -169,6 +170,21 @@ enum Replayer {
       return (
         "the queued events the step delivered differ from the recording",
         summary(expected.queued ?? []), summary(replayed.queued ?? [])
+      )
+    }
+    // A version 2 recording predates the routing record, so it promises none.
+    if expected.version >= 3, expected.dispatch != replayed.dispatch {
+      return (
+        "the way the step routed its events differs from the recording",
+        JSONText.string(for: expected.dispatch ?? []),
+        JSONText.string(for: replayed.dispatch ?? [])
+      )
+    }
+    if expected.version >= 3, expected.focus != replayed.focus {
+      return (
+        "the focus changes of the step differ from the recording",
+        JSONText.string(for: expected.focus ?? []),
+        JSONText.string(for: replayed.focus ?? [])
       )
     }
     if expected.drew != replayed.drew {

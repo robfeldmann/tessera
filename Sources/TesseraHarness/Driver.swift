@@ -20,11 +20,12 @@ import TesseraTerminalInput
 /// behind its input (a held key on a slow link) catches up in one frame instead of drawing
 /// every event it has missed.
 ///
-/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, why
-/// the frame was drawn, which nodes and rows changed, and what the step cost. It hands the
-/// record to `onRecord` and keeps the latest, so a host decides whether to keep every record
-/// (a scenario run) or write each to a file (a traced live session). A driver with no
-/// `onRecord` records nothing, so a live session that keeps no trace does not pay for it.
+/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, who
+/// each key was offered to, how focus moved, why the frame was drawn, which nodes and rows
+/// changed, and what the step cost. It hands the record to `onRecord` and keeps the latest,
+/// so a host decides whether to keep every record (a scenario run) or write each to a file
+/// (a traced live session). A driver with no `onRecord` records nothing, so a live session
+/// that keeps no trace does not pay for it.
 ///
 /// Before every step the driver reads the session's colour depth and colour report, and when
 /// either changed it resolves the style roles again and hands them to the graph, so a view
@@ -119,7 +120,9 @@ final class Driver<App: Application> {
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
-    await record(TraceEvent(event), statistics: graph.statistics, drew: true)
+    await record(
+      TraceEvent(event), statistics: graph.statistics, drew: true,
+      focus: focusChanges())
   }
 
   /// Delivers `event` and then each event in `queued`, in order, then draws one frame if
@@ -142,14 +145,19 @@ final class Driver<App: Application> {
     -> EventDisposition
   {
     await refreshColors()
-    let disposition = apply(event)
+    var dispatches: [DispatchRecord] = []
+    var moves: [FocusChange] = []
+    let disposition = apply(event, noting: &dispatches)
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
     var delivered = 0
     for event in queued where !isFinished {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
-      apply(event)
+      // The next event's step forgets the focus changes of this one, so they are read first,
+      // after the layout that can make some of them.
+      moves += focusChanges()
+      apply(event, noting: &dispatches)
       delivered += 1
     }
     let drew = graph.needsRender
@@ -157,10 +165,55 @@ final class Driver<App: Application> {
       try await present()
     }
     statistics.add(graph.statistics)
+    moves += focusChanges()
     await record(
       TraceEvent(event), queued: queued.prefix(delivered), statistics: statistics,
-      drew: drew)
+      drew: drew, dispatch: dispatches, focus: moves)
     return disposition
+  }
+
+  /// Applies `event` and, when it is a key or a paste, which the graph routes to its views,
+  /// notes how the graph routed it.
+  @discardableResult
+  private func apply(_ event: InputEvent, noting dispatches: inout [DispatchRecord])
+    -> EventDisposition
+  {
+    let disposition = apply(event)
+    if onRecord != nil, let routed = graph.lastDispatch {
+      switch event {
+      case .key, .paste: dispatches.append(routed)
+      default: break
+      }
+    }
+    return disposition
+  }
+
+  /// The focus changes of the step that just ran, or none when no one records them.
+  private func focusChanges() -> [FocusChange] {
+    onRecord == nil ? [] : graph.focusChangesThisStep
+  }
+
+  /// Gives focus to the focusable view at `identity`, then draws a frame if anything
+  /// changed, and answers whether the view took it.
+  ///
+  /// The step is recorded as a `focus` naming the node, with the focus change it made. A view
+  /// that is not in the focus order does not take focus: nothing happens, no step is taken
+  /// or recorded, and the answer is `false`.
+  func focus(_ identity: NodeIdentity) async throws -> Bool {
+    await refreshColors()
+    graph.beginStep()
+    guard graph.focus(identity) else {
+      return false
+    }
+    graph.update()
+    let drew = graph.needsRender
+    if drew {
+      try await present()
+    }
+    await record(
+      TraceEvent(focus: identity), statistics: graph.statistics, drew: drew,
+      focus: focusChanges())
+    return true
   }
 
   @discardableResult
@@ -190,7 +243,8 @@ final class Driver<App: Application> {
       try await present()
     }
     await record(
-      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew)
+      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew,
+      focus: focusChanges())
     return disposition
   }
 
@@ -216,7 +270,7 @@ final class Driver<App: Application> {
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
     _ event: TraceEvent, queued: ArraySlice<InputEvent> = [], statistics: GraphStatistics,
-    drew: Bool
+    drew: Bool, dispatch: [DispatchRecord] = [], focus: [FocusChange] = []
   ) async {
     guard let onRecord else {
       return
@@ -235,7 +289,9 @@ final class Driver<App: Application> {
       bytes: bytesDrawn - bytesBefore,
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
-      rowsAfter: rows)
+      rowsAfter: rows,
+      dispatch: dispatch.map(TraceRecord.Dispatch.init),
+      focus: focus.map(TraceRecord.FocusMove.init))
     record.queued = queued.isEmpty ? nil : queued.map(TraceEvent.init)
     nodesBefore = nodes
     rowsBefore = rows

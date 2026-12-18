@@ -747,15 +747,15 @@ struct ProjectionTests {
 
     #expect(try encoder.encode(first) == encoder.encode(second))
     #expect(first.version == Projection.currentVersion)
-    #expect(json.contains(#""version":1"#))
-    // Sorted at every level: the top-level keys follow the node list, in order.
-    #expect(json.hasPrefix(#"{"nodes":[{"#))
+    #expect(json.contains(#""version":2"#))
+    // Sorted at every level: the top-level keys follow the focus and the node list, in order.
+    #expect(json.hasPrefix(#"{"focus":{"order":[]},"nodes":[{"#))
     let tail = try #require(json.range(of: #"],"pass":0,"requirements":{"#))
     let rest = json[tail.upperBound...]
     let screen = try #require(rest.range(of: #""screen":{"#))
     let statistics = try #require(rest.range(of: #""statistics":{"#))
     #expect(screen.lowerBound < statistics.lowerBound)
-    #expect(json.hasSuffix(#""version":1}"#))
+    #expect(json.hasSuffix(#""version":2}"#))
     #expect(!json.contains("TesseraCore."))
     #expect(!json.contains("unknown context"))
   }
@@ -771,7 +771,7 @@ struct ProjectionTests {
 
     assertInlineSnapshot(of: json, as: .lines) {
       #"""
-      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
+      {"children":["root\/index(0)"],"clip":{"column":0,"columns":40,"row":0,"rows":12},"depth":0,"environmentOverrides":[],"focusable":false,"focused":false,"frame":{"column":0,"columns":40,"row":0,"rows":12},"handlerKinds":[],"isList":true,"measured":{"columns":6,"rows":6},"module":"TesseraCore","needsLayout":false,"needsRender":false,"paintOrder":0,"path":"root","proposal":{"height":12,"width":40},"requirements":[],"type":"TupleView"}
       """#
     }
   }

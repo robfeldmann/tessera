@@ -629,7 +629,7 @@ func violations<Root: View>(
   try await registry.withHeadlessHost(
     "view", at: .custom(TerminalSize(columns: columns, rows: rows))
   ) { host in
-    found.violations = Checker.run(CheckRule.allCases, on: host.projection)
+    found.violations = host.violations(of: CheckRule.allCases)
   }
   return found.violations
 }

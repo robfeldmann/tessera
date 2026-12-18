@@ -47,7 +47,7 @@ struct TraceTests {
       """
       [
         [0]: TraceRecord(
-          version: 2,
+          version: 3,
           seq: 0,
           event: TraceEvent(
             type: "resize",
@@ -61,6 +61,8 @@ struct TraceTests {
             value: nil
           ),
           queued: nil,
+          dispatch: nil,
+          focus: nil,
           drew: true,
           reasons: [
             [0]: "renderRequested",
@@ -497,7 +499,7 @@ struct TraceTests {
     #expect(!line.contains("\n"))
     assertInlineSnapshot(of: line, as: .lines) {
       """
-      {"cost":{"bodies":0,"bytes":573,"measures":4,"placements":4,"renders":1},"drew":true,"event":{"size":"40x12","type":"resize"},"nodes":{"added":["root","root/index(0)","root/index(0)/body","root/index(0)/body/index(0)"],"changed":[],"removed":[]},"reasons":["renderRequested","updateRequested"],"rows":[0],"seq":0,"version":2}
+      {"cost":{"bodies":0,"bytes":573,"measures":4,"placements":4,"renders":1},"drew":true,"event":{"size":"40x12","type":"resize"},"nodes":{"added":["root","root/index(0)","root/index(0)/body","root/index(0)/body/index(0)"],"changed":[],"removed":[]},"reasons":["renderRequested","updateRequested"],"rows":[0],"seq":0,"version":3}
       """
     }
   }
@@ -530,7 +532,7 @@ struct TraceTests {
     }
     let later = #expect(throws: TraceFile.ReadError.self) {
       try TraceFile.records(
-        in: valid.line.replacingOccurrences(of: #""version":2"#, with: #""version":3"#))
+        in: valid.line.replacingOccurrences(of: #""version":3"#, with: #""version":4"#))
     }
 
     assertInlineSnapshot(of: [notJSON, missing, later], as: .customDump) {
@@ -546,7 +548,7 @@ struct TraceTests {
         ),
         [2]: TraceFile.ReadError(
           line: 1,
-          message: "the record has version 3; this harness reads versions 1 to 2"
+          message: "the record has version 4; this harness reads versions 1 to 3"
         )
       ]
       """
@@ -560,7 +562,7 @@ struct TraceTests {
       reasons: [], nodes: .init(added: [], changed: [], removed: []), rows: [],
       cost: StepCost(bodies: 0, bytes: 0, measures: 0, placements: 0, renders: 0))
     let line = record.line.replacingOccurrences(
-      of: #""version":2"#, with: #""version":1"#)
+      of: #""version":3"#, with: #""version":1"#)
 
     let read = try TraceFile.records(in: line + "\n")
 
@@ -574,7 +576,7 @@ struct TraceTests {
   {
     // A later schema may rename or drop any key but `version`, so the version is read first.
     let renamed = #expect(throws: TraceFile.ReadError.self) {
-      try TraceFile.records(in: #"{"version":3,"steps":[],"verdict":"new"}"# + "\n")
+      try TraceFile.records(in: #"{"version":4,"steps":[],"verdict":"new"}"# + "\n")
     }
     let older = #expect(throws: TraceFile.ReadError.self) {
       try TraceFile.records(in: #"{"version":0}"# + "\n")
@@ -588,11 +590,11 @@ struct TraceTests {
       [
         [0]: TraceFile.ReadError(
           line: 1,
-          message: "the record has version 3; this harness reads versions 1 to 2"
+          message: "the record has version 4; this harness reads versions 1 to 3"
         ),
         [1]: TraceFile.ReadError(
           line: 1,
-          message: "the record has version 0; this harness reads versions 1 to 2"
+          message: "the record has version 0; this harness reads versions 1 to 3"
         ),
         [2]: TraceFile.ReadError(
           line: 1,

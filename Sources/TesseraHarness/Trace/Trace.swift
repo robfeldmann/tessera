@@ -53,9 +53,11 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// scenario's `event` statement sends to one node, is recorded as `event` with the node that
 /// received it; it is not input, so `replay` refuses it by name. An event neither the grammar
 /// nor replay can deliver (a mouse event, a terminal reply) is
-/// recorded as `other`, so the trace stays complete and `replay` can refuse it by name.
+/// recorded as `other`, so the trace stays complete and `replay` can refuse it by name. A
+/// scenario's `focus` statement moves focus to one node without input, so it is recorded as
+/// `focus` with the node that took it, and `replay` refuses it by name too.
 package struct TraceEvent: Codable, Equatable, Sendable {
-  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `event`, or `other`.
+  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `event`, `focus`, or `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
@@ -73,7 +75,7 @@ package struct TraceEvent: Codable, Equatable, Sendable {
   /// For `other`, what the event was.
   package var detail: String?
 
-  /// For an `event`, the identity path of the node that received it.
+  /// For an `event` or a `focus`, the identity path of the node that received it.
   package var node: String?
 
   /// For an `event`, its name.
@@ -122,8 +124,15 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case "focusLost": "focus lost"
     case "event":
       "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
+    case "focus": "focus on \(node ?? "?") (not replayable)"
     default: "\(detail ?? "other") (not replayable)"
     }
+  }
+
+  /// The record of focus moved to the node at `node` by a `focus` statement.
+  package init(focus node: NodeIdentity) {
+    type = "focus"
+    self.node = node.description
   }
 
   /// The record of described event `event` delivered to the node at `node`.
@@ -177,6 +186,43 @@ package struct TraceEvent: Codable, Equatable, Sendable {
 /// read from `reasons`: the library's invalidation reasons for the pass, which are value-free
 /// and bounded. The record carries a `version` and is not part of the 1.0 promise.
 package struct TraceRecord: Codable, Equatable, Sendable {
+  /// What the graph did with one input event it routed to its views: who was offered it, and
+  /// who took it.
+  package struct Dispatch: Codable, Equatable, Sendable {
+    /// The input event, as ``TraceEvent/summary`` says it.
+    package var event: String
+
+    /// `handled`, or `ignored` when the event went on to the application.
+    package var disposition: String
+
+    /// The identity path of the view that took the event; absent when none did and when the
+    /// graph itself moved focus.
+    package var handledBy: String?
+
+    /// Where in the routing the event was taken: `focused`, `ancestor`, `declared`, or
+    /// `focusMove`; absent when it was ignored.
+    package var stage: String?
+
+    /// The described event the view received, as `name` or `name value`; absent when no view
+    /// took the event.
+    package var described: String?
+
+    /// The identity paths of every view offered the event, in the order offered.
+    package var path: [String]
+  }
+
+  /// One change of focus the step made.
+  package struct FocusMove: Codable, Equatable, Sendable {
+    /// The identity path of the view that held focus; absent when none did.
+    package var from: String?
+
+    /// The identity path of the view that holds focus now; absent when none does.
+    package var to: String?
+
+    /// `click`, `programmatic`, `removed`, or `tab`.
+    package var cause: String
+  }
+
   /// The nodes a step changed, by identity path.
   package struct NodeChanges: Codable, Equatable, Sendable {
     /// Nodes that did not exist before the step.
@@ -191,8 +237,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 
   /// The schema version the record carries. A version 1 record has no ``queued``, so a
   /// version 1 reader would take a step's first event for all of its events; it refuses
-  /// this version instead.
-  package static let currentVersion = 2
+  /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``.
+  package static let currentVersion = 3
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.
@@ -211,6 +257,15 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// it, in order, before drawing its one frame; `nil` when there were none, so the line of
   /// a step that delivered one event leaves the key out.
   package var queued: [TraceEvent]?
+
+  /// What the graph did with each key or paste of the step, in the order they were
+  /// delivered: ``event`` first, then ``queued``. Absent when the step routed none, so the
+  /// line of a resize or a described event leaves the key out.
+  package var dispatch: [Dispatch]?
+
+  /// The focus changes the step made, oldest first, including focus cleared because the
+  /// update removed, hid, or clipped the focused view; absent when there were none.
+  package var focus: [FocusMove]?
   // swiftlint:enable discouraged_optional_collection
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
@@ -245,6 +300,45 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     self.nodes = nodes
     self.rows = rows
     self.cost = cost
+  }
+}
+
+extension TraceRecord.Dispatch {
+  /// The dispatch of `input` that `record` describes.
+  init(_ record: DispatchRecord) {
+    event = TraceEvent(record.event).summary
+    disposition =
+      switch record.disposition {
+      case .handled: "handled"
+      case .ignored: "ignored"
+      }
+    handledBy = record.handler?.description
+    stage = record.stage.map {
+      switch $0 {
+      case .ancestor: "ancestor"
+      case .declared: "declared"
+      case .focused: "focused"
+      case .focusMove: "focusMove"
+      }
+    }
+    described = record.describedEvent.map { event in
+      event.value.map { "\(event.name) \(DescriptionText.text($0))" } ?? event.name
+    }
+    path = record.path.map(\.description)
+  }
+}
+
+extension TraceRecord.FocusMove {
+  init(_ change: FocusChange) {
+    from = change.from?.description
+    to = change.to?.description
+    cause =
+      switch change.cause {
+      case .click: "click"
+      case .programmatic: "programmatic"
+      case .removed: "removed"
+      case .tab: "tab"
+      }
   }
 }
 
@@ -291,7 +385,9 @@ extension TraceRecord {
     bytes: Int,
     nodes: TraceRecord.NodeChanges,
     rowsBefore: [String],
-    rowsAfter: [String]
+    rowsAfter: [String],
+    dispatch: [Dispatch] = [],
+    focus: [FocusMove] = []
   ) {
     let count = max(rowsBefore.count, rowsAfter.count)
     // A row that does not exist reads as an empty one, so the rows a first frame leaves blank
@@ -311,5 +407,7 @@ extension TraceRecord {
         bodies: statistics.bodyEvaluations, bytes: bytes,
         measures: statistics.measurements,
         placements: statistics.placements, renders: statistics.renderedNodes))
+    self.dispatch = dispatch.isEmpty ? nil : dispatch
+    self.focus = focus.isEmpty ? nil : focus
   }
 }
