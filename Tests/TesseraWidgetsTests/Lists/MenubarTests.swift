@@ -223,6 +223,13 @@ private func menubarIdentity(in graph: ViewGraph) throws -> NodeIdentity {
     graph.diagnostics.nodes.first { $0.viewDescription?.role == "menubar" }?.identity)
 }
 
+/// The cursor the menubar holds, as the projection reads it.
+@MainActor
+private func heldCursor(in graph: ViewGraph) throws -> DescriptionValue? {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "menubar" })
+    .viewState["cursor"]
+}
+
 /// The page's states by id, drawn from the catalogue's data.
 @MainActor
 private func state(_ id: String) -> AnyView {
@@ -325,6 +332,56 @@ struct `Menubar kind` {
     #expect(BarModel(byKey).acted == ["undo"])
     #expect(BarModel(byKey).open == nil)
     #expect(BarModel(byKey) == BarModel(byEvent))
+  }
+
+  @Test
+  func `the cursor a key moves and the one a pointer moves end in equal held states`()
+    throws
+  {
+    let byKey = BarApp()
+    byKey.open = "file"
+    let keyGraph = makeGraph(for: byKey)
+    let byEvent = BarApp()
+    byEvent.open = "file"
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try menubarIdentity(in: eventGraph)
+
+    #expect(try heldCursor(in: keyGraph) == .string("new"))
+    Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
+    Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
+    for event in [MenubarEvent.move(.next), .move(.next)] {
+      try Step.deliver(
+        event.described, to: node, graph: eventGraph, isolation: MainActor.shared)
+    }
+
+    #expect(try heldCursor(in: keyGraph) == .string("close"))
+    #expect(try heldCursor(in: keyGraph) == heldCursor(in: eventGraph))
+    #expect(BarModel(byKey) == BarModel(byEvent))
+  }
+
+  @Test
+  func `Enter chooses the row the held cursor is on`() throws {
+    let app = BarApp()
+    app.open = "file"
+    let graph = makeGraph(for: app)
+
+    Step.run(app, graph: graph, event: press(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: press(.enter), isolation: MainActor.shared)
+
+    #expect(app.acted == ["open"])
+  }
+
+  @Test
+  func `a held cursor on a row the open menu does not have starts over`() {
+    let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
+    var gone = MenubarState(cursor: "close")
+    var kept = MenubarState(cursor: "undo")
+
+    bar.reconcile(&gone, isFocused: false)
+    bar.reconcile(&kept, isFocused: false)
+
+    #expect(gone.cursor == nil)
+    #expect(kept.cursor == "undo")
   }
 
   @Test

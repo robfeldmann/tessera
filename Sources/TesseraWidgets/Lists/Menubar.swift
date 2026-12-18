@@ -4,7 +4,7 @@ import TesseraTerminalInput
 
 /// A row of menus across the top of an app (`menubar`). Opening or closing a menu names
 /// it and says whether it is now open.
-@_spi(Kinds) public struct Menubar: InteractiveKind {
+@_spi(Kinds) public struct Menubar: InteractiveKind, StatefulView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -34,7 +34,7 @@ import TesseraTerminalInput
   private var acted: ((String) -> Void)?
 
   public var body: some View {
-    MenubarCells(model: model, state: heldState)
+    MenubarCells(model: model, state: viewState)
   }
 
   /// The F10 key while no menu is open; while one is, the keys that move among the menus
@@ -70,7 +70,7 @@ import TesseraTerminalInput
         KeyPattern(.escape), label: "close",
         event: MenubarEvent.toggle(menu.id, open: false).described, priority: 3),
     ]
-    if let id = model.chosenID(state: heldState) {
+    if let id = model.chosenID(state: viewState) {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.enter), label: "choose", event: MenubarEvent.choose(id).described,
@@ -84,10 +84,14 @@ import TesseraTerminalInput
     model.openMenu == nil ? .presses : [.presses, .motion, .outsidePresses]
   }
 
-  /// The cursor the menubar keeps for itself. Until a node holds it, a menu's cursor
-  /// starts over from `active` each time the menubar is read.
-  private var heldState: MenubarState {
-    MenubarState()
+  /// The cursor the menubar keeps for itself; the graph holds it per node.
+  package var viewState = MenubarState()
+
+  package var stateDescription: [String: DescriptionValue] {
+    guard let cursor = model.chosenID(state: viewState) else {
+      return [:]
+    }
+    return ["cursor": .string(cursor)]
   }
 
   private var model: MenubarModel {
@@ -160,15 +164,25 @@ import TesseraTerminalInput
     return event?.described
   }
 
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
+  /// A cursor that names no choosable row of the open menu starts over: the drawing and
+  /// `chosenID` already resolve it, so the held cursor is kept only while it names one.
+  package func reconcile(_ state: inout MenubarState, isFocused: Bool) {
+    if let cursor = state.cursor, !model.hasRow(cursor) {
+      state.cursor = nil
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout MenubarState
+  ) -> EventDisposition {
     guard let event = MenubarEvent(event) else {
       return .ignored
     }
-    let outcome = model.applying(event, to: heldState)
+    let outcome = model.applying(event, to: state)
     guard outcome.isHandled else {
       return .ignored
     }
-    hold(outcome.state)
+    state = outcome.state
     for report in outcome.reports {
       switch report {
       case .action(let id): acted?(id)
@@ -178,14 +192,9 @@ import TesseraTerminalInput
     return .handled
   }
 
-  // MARK: Kind-owned state
-
-  /// Keeps `state` as the cursor of the open menu: the one place the held state is written.
-  private func hold(_ state: MenubarState) {}
-
   private func hitPlan(width: Int) -> MenubarPlan {
     MenubarPlan(
-      model, state: heldState, width: width, roles: StyleRoles(), charset: .unicode)
+      model, state: viewState, width: width, roles: StyleRoles(), charset: .unicode)
   }
 }
 

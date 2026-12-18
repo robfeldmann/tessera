@@ -6,8 +6,8 @@ import TesseraTerminalCore
 /// The cursor a menubar keeps of its own: the row it is on in the open menu, by the row's
 /// id. A cursor that names no choosable row of the open menu starts over from `active`, then
 /// from the first choosable row.
-struct MenubarState: Equatable, Sendable {
-  var cursor: String?
+package struct MenubarState: Equatable, Sendable {
+  package var cursor: String?
 }
 
 /// What a person asks of a menubar, by key or by pointer: the same events both ways.
@@ -204,6 +204,16 @@ extension MenubarModel {
       }
       return false
     }
+  }
+
+  /// Whether the open menu has a row with this id.
+  func hasRow(_ id: String) -> Bool {
+    openMenu?.items.contains {
+      if case .row(let facts) = $0.shape {
+        return facts.id == id
+      }
+      return false
+    } ?? false
   }
 
   /// The id of the row `Enter` chooses: the one the cursor is on.
