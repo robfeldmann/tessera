@@ -87,6 +87,14 @@ extension Buttons {
   }
 }
 
+extension Buttons: ButtonHosting {
+  func _visitHostedChildren(_ visit: (any View) -> Void) {
+    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
+      visit($0.view)
+    }
+  }
+}
+
 // MARK: - Children
 
 /// The buttons of a group, each with the group's context in its environment so it draws

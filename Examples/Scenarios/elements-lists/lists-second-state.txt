@@ -1,12 +1,6 @@
 elements · Lists · page 4 of 9
 Layout Text Data [Lists] Motion Input Chrome Work El
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-list/default-step-1
-  ⎇ fix-login  origin/fix-login                                                                 ↑2 │
-  catalog  no remote                                                                               █
-  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md                                                                     █
-
 list/virtual
   step 1 · checkout
   step 2 · install
@@ -54,6 +48,12 @@ menu/more-step-1
 └╌╌╌╌╌╌╌╌┘
 
 menu/sort
+┌╌ menu ╌┐
+└╌╌╌╌╌╌╌╌┘
+
+menu/triggers
+┌╌ menu ╌┐
+└╌╌╌╌╌╌╌╌┘
 ┌╌ menu ╌┐
 └╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────

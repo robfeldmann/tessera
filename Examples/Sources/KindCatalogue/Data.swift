@@ -264,15 +264,16 @@ extension DataPage {
   /// The section `table pick`: a selectable table with a selected row, menus, a disabled
   /// row with its reason, and an empty text.
   ///
-  /// Keys and the described events they are the same as:
+  /// The state has no handlers, so the table declares no key and a key reaches the program;
+  /// a table with them sends these events for its keys and clicks:
   /// - `Down`, `Up`, `Home`, `End` are `select` with the id of the next, previous, first,
   ///   last enabled row, which `onSelect` reports; `PgDn` and `PgUp` are `select` with the
   ///   id of the enabled row a view of rows further, the rows that show, clamped to the
   ///   last or first; a click on a row is the same `select`. `Enter` and a double click are
-  ///   `activate` with the row's id.
+  ///   `activate` with the row's id, which `onActivate` reports.
   /// - A click on a sortable head is `action` with `act` `sort`, the `column` and the
   ///   `direction`; a click on a button cell is `action` with its `act` and the row as
-  ///   `item`.
+  ///   `item`, which `onAction` reports.
   @ViewBuilder
   private static func tablePick() -> some View {
     Table(

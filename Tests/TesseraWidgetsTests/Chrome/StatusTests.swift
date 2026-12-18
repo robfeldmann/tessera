@@ -688,20 +688,38 @@ private func expectDrawing(
 
 // MARK: - Keys
 
+/// What holds the button inside the second segment of the confirm strip.
+enum ConfirmHolder: CaseIterable {
+  case bare, buttons, stack
+}
+
 /// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
 /// which share one priority, so the second is the one that drops when the row is short.
 @MainActor
 private final class ConfirmApp: @MainActor Application {
   var confirms = 0
   private(set) var applied: [InputEvent] = []
+  let holder: ConfirmHolder
 
   var body: some View {
     Status {
       Seg("Deploy the whole fleet to production now?", priority: 9)
       Seg(priority: 9) {
-        Button("OK") { self.confirms += 1 }.keyboardShortcut("y")
+        switch holder {
+        case .bare: ok
+        case .buttons: Buttons { ok }
+        case .stack: HStack { ok }
+        }
       }
     }
+  }
+
+  private var ok: some View {
+    Button("OK") { self.confirms += 1 }.keyboardShortcut("y")
+  }
+
+  init(holder: ConfirmHolder = .bare) {
+    self.holder = holder
   }
 
   func apply(_ event: InputEvent) {
@@ -760,6 +778,36 @@ struct `Status keys` {
     #expect(sent == .handled)
     #expect(app.confirms == 1)
     #expect(entries.isEmpty)
+  }
+
+  @Test(arguments: ConfirmHolder.allCases)
+  func `a holder in a dropped segment is pressed once and its keys listed once`(
+    holder: ConfirmHolder
+  ) {
+    let app = ConfirmApp(holder: holder)
+    let graph = makeGraph(for: app, columns: 44)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .handled, "\(holder)")
+    #expect(app.confirms == 1, "\(holder)")
+    #expect(entries.map(\.label) == ["ok"], "\(holder)")
+  }
+
+  @Test(arguments: ConfirmHolder.allCases)
+  func `a holder the strip draws is pressed once and its keys are not listed`(
+    holder: ConfirmHolder
+  ) {
+    let app = ConfirmApp(holder: holder)
+    let graph = makeGraph(for: app, columns: 80)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(sent == .handled, "\(holder)")
+    #expect(app.confirms == 1, "\(holder)")
+    #expect(entries.isEmpty, "\(holder)")
   }
 
   @Test
