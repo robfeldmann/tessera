@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: tabs
 swift: Tabs
 page: Lists
 group: lists
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - active
@@ -230,7 +230,7 @@ Callouts (40x4, 0-based):
 .AAAAA..dddddddddd..dddddd
 UUUUUUULLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
-wwwwwCPPPPPPCwwwwwwww
+wwwwwCPPPPPPCwwwwwwwww
 ── legend ──
 .  default
 A  fg=primary bold -- the active tab's label

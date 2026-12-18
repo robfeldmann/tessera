@@ -160,5 +160,5 @@ enum LooksSide: Sendable {
 /// that kind's line here. With no open look the list is empty and the program says so.
 @MainActor
 enum LooksPages {
-  static let all: [LooksPage] = listPages
+  static let all: [LooksPage] = listPages + tabsPages
 }

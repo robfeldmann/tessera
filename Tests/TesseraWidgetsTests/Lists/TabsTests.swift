@@ -10,7 +10,8 @@ import Testing
 
 private let underlineItems = [
   TabsItem("Files", id: "files"),
-  TabsItem(Spans([TextSpan("Commits "), TextSpan("12", tokens: [.muted])]), id: "commits"),
+  TabsItem(
+    Spans([TextSpan("Commits "), TextSpan("12", tokens: [.muted])]), id: "commits"),
   TabsItem("Checks", id: "checks"),
 ]
 
@@ -71,7 +72,8 @@ private func tabsNode(in graph: ViewGraph) throws -> NodeDiagnostics {
 /// The active tab the first strip states in the frame the graph emitted.
 @MainActor
 private func framedActive(in graph: ViewGraph) throws -> String? {
-  guard case .string(let id)? = try tabsNode(in: graph).viewDescription?.props["selection"]
+  guard
+    case .string(let id)? = try tabsNode(in: graph).viewDescription?.props["selection"]
   else {
     return nil
   }
@@ -298,7 +300,7 @@ struct `Tabs kind` {
   @Test
   func `the chip look is one row with the label solid behind it`() async throws {
     var looks = KindLooks()
-    looks.tabsMark = .chip
+    looks.tabsMark = .solidChip
     let screen = try await listScreen(
       of: { TabsApp(looks: looks) }, columns: 40, rows: 1)
     let grid = try screen.styledGridText()

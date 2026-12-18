@@ -521,13 +521,21 @@ extension ListsPage {
   }
 
   /// The section `tabs`: underlined tabs with a muted count, one active.
+  ///
+  /// The program owns the active tab, so each frame is the strip after the program has set
+  /// `selection` to what a key or a click sent. From `files`, `]` sends `select` for
+  /// `commits` (the `default-step-1` frame), another `]` sends `checks`, and one more wraps
+  /// to `files`; `[` goes the other way. A strip takes no focus, so the keys reach it
+  /// whatever is focused. A click on a tab sends the same `select` with that tab's id, the
+  /// active tab included; a click on the hairline sends nothing.
   @ViewBuilder
   private static func underlineTabs(selection: String) -> some View {
     Tabs(underlineTabItems, selection: selection)
       .variant(.underline)
   }
 
-  /// The section `tabs segmented`: a segmented filter.
+  /// The section `tabs segmented`: a segmented filter. It declares no key; a click on a
+  /// segment sends `select` with its id.
   @ViewBuilder
   private static func segmentedTabs() -> some View {
     Tabs(
@@ -544,8 +552,10 @@ extension ListsPage {
   /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
   @ViewBuilder
   private static func tabsPreview() -> some View {
-    Tabs(underlineTabItems, selection: "files")
-    segmentedTabs()
+    Col(spacing: .sm) {
+      Tabs(underlineTabItems, selection: "files")
+      segmentedTabs()
+    }
   }
 }
 

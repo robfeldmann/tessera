@@ -1,0 +1,11 @@
+# The tabs kind's `default-step-1` state: `Commits` active after `]`, its count still secondary.
+app kinds/tabs/default-step-1
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/tabs.md default-step-1-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/tabs.md default-step-1-40
+check
