@@ -653,7 +653,11 @@ extension ViewGraph {
     guard let stateful = view as? any StatefulView else {
       preconditionFailure("A node that holds state holds a stateful view.")
     }
-    return unerased(stateful._adoptingViewState(from: node.view), as: view)
+    let adopted = stateful._adoptingViewState(from: node.view)
+    guard node.readsLaidOutSize, let sized = adopted as? any SizeAwareView else {
+      return unerased(adopted, as: view)
+    }
+    return unerased(sized._adoptingLaidOutSize(from: node.view), as: view)
   }
 
   /// `view`, holding `node`'s state, with that state reconciled with it and with whether
@@ -2106,6 +2110,9 @@ extension ViewGraph {
       return nil
     }
     var isTarget = false
+    if node.readsLaidOutSize {
+      tellLaidOutSize(of: node)
+    }
     if Self.isVisible(node) {
       if let view = node.view as? any DescribedView {
         let interest = view.pointerInterest
@@ -2134,6 +2141,21 @@ extension ViewGraph {
     }
     node.hitBounds = bounds
     return bounds
+  }
+
+  /// Hands the frame size to the ``SizeAwareView`` of `node`, a node the last layout
+  /// placed, unless it holds that size already or the graph routes no input.
+  ///
+  /// The node's view changes in place and nothing is invalidated: the size is read where
+  /// the view declares keys and takes events, which the graph reads from the node's view
+  /// afterwards.
+  private func tellLaidOutSize(of node: RuntimeNode) {
+    guard routesInput, let sized = node.view as? any SizeAwareView,
+      let told = sized._laidOut(at: node.frame.size)
+    else {
+      return
+    }
+    node.view = told
   }
 
   /// The deepest hit target below and including `node` at `position`, the last child

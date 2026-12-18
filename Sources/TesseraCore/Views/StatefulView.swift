@@ -1,3 +1,5 @@
+import TesseraTerminalCore
+
 /// A described view that holds state of its own, which the graph keeps for its node rather
 /// than the app: a list's cursor, a tree's open rows, a menu bar's open menu.
 ///
@@ -109,6 +111,50 @@ extension StatefulView {
     }
     var copy = self
     copy.viewState = state
+    return copy
+  }
+}
+
+/// A ``StatefulView`` that reads the size its node was last laid out at, where it declares
+/// keys and takes events: a table that pages by the rows it shows, a row of buttons that
+/// binds only the keys of the buttons its width left visible.
+///
+/// The graph writes the size into ``laidOutSize`` right after each layout pass, before it
+/// collects the focus order, the pointer input and the declared keys, so what the view
+/// declares and what its `receive` does match the layout the user sees; routing lays the
+/// graph out before it dispatches, so an event meets the size of the frame on screen. The
+/// size is the node's frame size, `nil` until the node's first layout and for a node that
+/// is hidden from the start, and always `nil` in a graph that routes no input, under a
+/// described surface, where the terminal owns the size.
+///
+/// The write is not a state change and costs no body evaluation: it happens in the walk
+/// the graph already makes after a layout, only for a node whose size differs from the one
+/// it holds, and the graph reads the declared keys again afterwards, so the legend, the key
+/// offers and the projection follow a resize. Only the view's key declarations,
+/// focusability, pointer interest and `receive` may depend on it: the body and
+/// ``StatefulView/reconcile(_:isFocused:)`` run before layout and see the last size, and the
+/// graph does not evaluate the body again when the size changes. A view never writes state
+/// while it is drawn or measured; it changes state only in `reconcile` and `receive`.
+package protocol SizeAwareView: StatefulView {
+  /// The size of the node's frame at the last layout; `nil` before the first one.
+  var laidOutSize: TerminalSize? { get set }
+}
+
+extension SizeAwareView {
+  /// This value holding the laid-out size of `old` when it is a value of the same view.
+  func _adoptingLaidOutSize(from old: (any View)?) -> Self {
+    var copy = self
+    copy.laidOutSize = (old as? Self)?.laidOutSize
+    return copy
+  }
+
+  /// This value holding `size`, or `nil` when it holds it already.
+  func _laidOut(at size: TerminalSize) -> Self? {
+    guard laidOutSize != size else {
+      return nil
+    }
+    var copy = self
+    copy.laidOutSize = size
     return copy
   }
 }

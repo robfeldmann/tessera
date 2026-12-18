@@ -30,6 +30,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
   /// view without state is never cast to find out.
   package let holdsViewState: Bool
+  /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
+  /// after each layout.
+  package let readsLaidOutSize: Bool
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?
@@ -57,6 +60,7 @@ package final class RuntimeNode {
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
+    readsLaidOutSize = Content.self is any SizeAwareView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)
