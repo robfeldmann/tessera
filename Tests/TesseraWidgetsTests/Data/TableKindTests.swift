@@ -1342,9 +1342,16 @@ extension TableKindTests {
     let app = TwoTablesApp()
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
-    for event in [tab, tab, key(.character(" "))] {
+    for event in [tab, tab] {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
+    let tables = graph.diagnostics.nodes
+      .filter { $0.viewDescription?.role == "table" }
+      .sorted { $0.frame.origin.row < $1.frame.origin.row }
+    #expect(tables.count == 2)
+    #expect(graph.focusedIdentity == tables.last?.identity)
+
+    Step.run(app, graph: graph, event: key(.character(" ")), isolation: MainActor.shared)
 
     // The lower table is selectable and ignores Space; the upper one is not focused.
     #expect(app.log.isEmpty)

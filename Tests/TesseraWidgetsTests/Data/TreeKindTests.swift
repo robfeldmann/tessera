@@ -78,6 +78,30 @@ private final class TreeApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A tree with folds above a flat one, and the folds each was told of.
+@MainActor
+private final class TwoTreesApp: @MainActor Application {
+  var toggles: [String] = []
+
+  var body: some View {
+    Col {
+      tree(named: "upper")
+      tree(named: "lower")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  private func tree(named name: String) -> Tree {
+    Tree(
+      name == "lower" ? [TreeNode("a", id: "a"), TreeNode("b", id: "b")] : defaultNodes
+    )
+    .onToggle { id, collapsed in
+      self.toggles.append("\(name) \(id) \(collapsed)")
+    }
+  }
+}
+
 /// The styled grid of a tree drawn at `columns` by `rows`, the tree focused when `focused`.
 @MainActor
 private func grid(
@@ -584,6 +608,26 @@ struct TreeKindTests {
     #expect(blank == .handled)
     #expect(app.toggles == ["src/kinds false"])
     #expect(graph.focusedIdentity != nil)
+  }
+
+  @Test
+  func `a key the focused tree passes on does not reach a tree beside it`() {
+    let app = TwoTreesApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    for event in [tab, tab] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let trees = graph.diagnostics.nodes
+      .filter { $0.viewDescription?.role == "tree" }
+      .sorted { $0.frame.origin.row < $1.frame.origin.row }
+    #expect(trees.count == 2)
+    #expect(graph.focusedIdentity == trees.last?.identity)
+
+    Step.run(app, graph: graph, event: key(.enter), isolation: MainActor.shared)
+
+    // The lower tree has only leaves and declares no Enter; the upper one is not focused.
+    #expect(app.toggles.isEmpty)
   }
 
   @Test
