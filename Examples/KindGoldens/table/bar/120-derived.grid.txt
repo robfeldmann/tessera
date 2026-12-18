@@ -1,0 +1,35 @@
+── chars ──
+   Branch                                                                                         Status       ↓ Updated
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   main                                                                                           ⚿ protected         2d
+   feature/cache-warmup-for-large-monorepos                                                       ● ahead 3          12m
+   fix/login-redirect                                                                             ● merged            1h
+▌● chore/bump-deps                                                                                ● behind 1          3h
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+1 selected ·  ⏎  opens the chosen row  ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase                                        Clear  esc
+── style ──
+...AAAAAA.........................................................................................AAAAAA.......B.CCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+...DDDD...........................................................................................D.DDDDDDDDD.........DD
+..................................................................................................E
+..................................................................................................F
+AGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHH
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+J.JJJJJJJJ.A.KKK.AAAAA.AAA.AAAAAA.AAA..LMMMMMMML..NOOOOOOOOON..DDDDDD..............................................KKKKK
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)
+C  fg=indexed(14) bold
+D  fg=#707070
+E  fg=#9d9dff
+F  fg=indexed(10)
+G  fg=indexed(14) bg=#3b3b3b
+H  bg=#3b3b3b
+I  fg=indexed(11) bg=#3b3b3b
+J  bold
+K  bg=#2d2d2d
+L  fg=#194242
+M  fg=indexed(14) bg=#194242
+N  fg=#422e2e
+O  fg=#ff8080 bg=#422e2e

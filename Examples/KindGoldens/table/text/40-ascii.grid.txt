@@ -1,0 +1,16 @@
+── chars ──
+Service           State           Action
+----------------------------------------
+* api             [live]    [Restart  r]
+worker          [degraded]       Promote
+scheduler         [down]        [Delete]
+── style ──
+AAAAAAA...........AAAAA...........AAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............................BBBBBBBBBBBB
+AAAAAA..........AAAAAAAAAA.......AAAAAAA
+BBBBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

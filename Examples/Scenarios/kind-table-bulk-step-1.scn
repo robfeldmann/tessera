@@ -1,0 +1,15 @@
+# The table kind's `bulk` state after the cursor moves down twice, cell for cell the
+# wireframes of docs/design/kinds/table.md at 80 and at 40 columns.
+app kinds/table/bulk
+size 80x8
+term colors=true theme=probe
+
+key Tab
+key ArrowDown
+key ArrowDown
+expect wireframe docs/design/kinds/table.md bulk-step-1-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/table.md bulk-step-1-40
+check

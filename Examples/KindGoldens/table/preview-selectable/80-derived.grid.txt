@@ -1,0 +1,24 @@
+── chars ──
+  Service                              State         p95  Latency
+────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
+  ● worker                             ▐down▌
+── style ──
+..AAAAAAA..............................AAAAA.........AAA..AAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..C....................................CDDDDC.............CCCCC
+AEFEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFGGGGGGGFEEEEEEEEEEHHHHEEEEEEIJJJJJJJJJJI
+..B.BBBBBB.............................BBBBBB
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(10)
+D  fg=#1e1e1e bg=indexed(10) bold
+E  bg=#3b3b3b
+F  fg=#ff66ff bg=#3b3b3b
+G  fg=#1e1e1e bg=#ff66ff bold
+H  fg=indexed(14) bg=#3b3b3b
+I  fg=#194242 bg=#3b3b3b
+J  fg=indexed(14) bg=#194242

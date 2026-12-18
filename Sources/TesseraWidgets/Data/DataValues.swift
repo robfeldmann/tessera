@@ -500,7 +500,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   ExpressibleByStringInterpolation, PropValue, Sendable
 {
   /// What the cell holds.
-  private enum Content: Equatable, Sendable {
+  enum Content: Equatable, Sendable {
     case badge(String, tone: Tone?, help: String?)
     case button(TableButton)
     case meter(
@@ -516,7 +516,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     ["badge", "button", "meter", "plain", "spark", "text"]
   }
 
-  private let content: Content
+  let content: Content
 
   package var descriptionValue: DescriptionValue {
     switch content {

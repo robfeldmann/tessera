@@ -1,0 +1,13 @@
+# The table kind's `bulk` state: rows to pick, a sort, a selection bar and a hint: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/bulk
+size 80x8
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/table.md bulk-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/table.md bulk-40
+check

@@ -1,0 +1,25 @@
+── chars ──
+Service                                                                     State             Action  Latency   Usage
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+● api                                                                       ▐live▌    ▐↻ Restart  r▌  ▄▅▃▅▄     ━━━━▒▒──
+▣ worker                                                                  ▐degraded▌         Promote  █▃▆▁▃     ━━━━━━──
+scheduler                                                                   ▐down▌          ▐Delete▌  flat      ╌╌╌╌╌╌╌╌
+── style ──
+AAAAAAA.....................................................................AAAAA.............AAAAAA..AAAAAAA...AAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+C...........................................................................CDDDDC....EFFFFFFFFFFFFE..CCCCC.....CCCCGGBB
+B.BBBBBB..................................................................BBBBBBBBBB.........BBBBBBB..BBBBB.....BBBBBBBB
+HHHHHHHHH...................................................................GIIIIG..........JKKKKKKJ............BBBBBBBB
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(10)
+D  fg=#1e1e1e bg=indexed(10) bold
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#ff8080
+H  bold
+I  fg=#1e1e1e bg=#ff8080 bold
+J  fg=#422e2e
+K  fg=#ff8080 bg=#422e2e

@@ -1,0 +1,33 @@
+── chars ──
+   Service ↓                                               Status        Updated
+────────────────────────────────────────────────────────────────────────────────
+▌● web                                                     ● degraded        18m
+ ● billing                                                 ● live             4m
+   api                                                     ● live             1h
+────────────────────────────────────────────────────────────────────────────────
+2 selected ·  space  picks  ▐↻ Restart▌  ▐Delete▌                    Clear  esc
+── style ──
+...AAAAAAA.B...............................................CCCCCC........CCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+CEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGFFFFFFFFFFFFFFFFFFFF
+.EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFFFFFFFFFFFFFFFFFFFF
+...........................................................I
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+J.JJJJJJJJ.C.KKKKKKK.CCCCC..LMMMMMMMMML..NOOOOOON..........................KKKKK
+── legend ──
+.  default
+A  fg=indexed(14) bold
+B  fg=indexed(14)
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=indexed(14) bg=#3b3b3b
+F  bg=#3b3b3b
+G  fg=indexed(11) bg=#3b3b3b
+H  fg=indexed(10) bg=#3b3b3b
+I  fg=indexed(10)
+J  bold
+K  bg=#2d2d2d
+L  fg=#194242
+M  fg=indexed(14) bg=#194242
+N  fg=#422e2e
+O  fg=#ff8080 bg=#422e2e

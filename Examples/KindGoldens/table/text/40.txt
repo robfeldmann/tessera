@@ -1,2 +1,5 @@
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Service         State             Action
+────────────────────────────────────────
+● api           ▐live▌    ▐↻ Restart  r▌
+▣ worker      ▐degraded▌         Promote
+scheduler       ▐down▌          ▐Delete▌

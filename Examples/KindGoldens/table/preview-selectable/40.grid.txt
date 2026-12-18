@@ -1,6 +1,16 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+  Service              p95
+────────────────────────────────────────
+  ● api-gateway     182 ms
+▌ ● billing          96 ms  ▐Promote  p▌
+  ● worker
 ── style ──
+..AAAAAAA..............AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBA
+..A.AAAAAA
 ── legend ──
 .  default
+A  dim
+B  dim reverse

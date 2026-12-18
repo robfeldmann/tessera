@@ -1,0 +1,19 @@
+── chars ──
+Pod                          Memory
+────────────────────────────────────────
+api-7d9f8c6b5-x2kqp          ━━━━━──────
+worker-5c8d7f9b4-m7lzt       ━━━━━━━── ⚠
+scheduler-6b9c4d8f7-qq8rn    ━━━━━━━━─ ✘
+── style ──
+AAA..........................AAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.............................CCCCCBBBBBB
+.............................DDDDDDDBBDD
+.............................EEEEEEEEBEE
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=indexed(11)
+E  fg=#ff8080

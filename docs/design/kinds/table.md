@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: table
 swift: Table
 page: Data
 group: data
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - bar
@@ -141,7 +141,7 @@ Callouts (40x5, 0-based):
 
 Every kind of cell: text with a dot, with an icon and a tone, and with a strong span; badges in a centred column; buttons in an end-aligned column; sparklines; and stacked, toned and unknown meters. The second row is disabled.
 
-```wireframe 80x5 id=text-80 waits=button
+```wireframe 80x5 id=text-80
 Service                             State             Action  Latency   Usage
 ────────────────────────────────────────────────────────────────────────────────
 ● api                               ▐live▌    ▐↻ Restart  r▌  ▄▅▃▅▄     ━━━━▒▒──
@@ -195,7 +195,7 @@ Callouts (80x5, 0-based):
 13. r3               Disabled row -- every cell in `disabled`, badges without their fill; it sends nothing
 ```
 
-```wireframe 40x5 id=text-40 waits=button
+```wireframe 40x5 id=text-40
 Service         State             Action
 ────────────────────────────────────────
 ● api           ▐live▌    ▐↻ Restart  r▌
@@ -213,7 +213,7 @@ Callouts (40x5, 0-based):
 
 A selectable table with `billing` selected. A selectable or selected table keeps a two-cell gutter on the left for the selection bar. `worker` is disabled with the reason `Restarting`; the reason is the row's tooltip, so cells do not draw it.
 
-```wireframe 80x6 id=pick-80 waits=button
+```wireframe 80x6 id=pick-80
   Service                     State      Version     p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
   ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
@@ -267,7 +267,7 @@ Callouts (80x6, 0-based):
 7. r5               Disabled row -- `worker` in `disabled`; it cannot be selected
 ```
 
-```wireframe 40x6 id=pick-40 waits=button
+```wireframe 40x6 id=pick-40
   Service              p95
 ────────────────────────────────────────
   ● api-gateway     182 ms
@@ -282,7 +282,7 @@ Callouts (40x6, 0-based):
 2. r3               The selected row keeps its bar and fill at every width
 ```
 
-```wireframe 40x6 id=pick-ascii-40 waits=button
+```wireframe 40x6 id=pick-ascii-40
   Service              p95
 ----------------------------------------
   * api-gateway     182 ms
@@ -329,7 +329,7 @@ Callouts (40x3, 0-based):
 
 Several rows to pick, in the default `check` variant: two rows picked, the cursor on the first, the table sorted by name descending, and the selection bar under the last row. The status cells are text with a dot.
 
-```wireframe 80x8 id=bulk-80 waits=button
+```wireframe 80x8 id=bulk-80
    Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
 ▌● billing                                                 ● live         4m 12s
@@ -395,7 +395,7 @@ Callouts (80x8, 0-based):
 11. r7 c69-c78      Clear -- a click unpicks every row; its `esc` keycap is a hint for the program's key
 ```
 
-```wireframe 40x9 id=bulk-40 waits=button
+```wireframe 40x9 id=bulk-40
    Service ↓       Status        Updated
 ────────────────────────────────────────
 ▌● billing         ● live         4m 12s
@@ -413,7 +413,7 @@ Callouts (40x9, 0-based):
 2. r7 c28-c31       `⌘A` -- the catalogue's sample hint; most terminals cannot deliver ⌘, and the hint is the program's text
 ```
 
-```wireframe 40x9 id=bulk-ascii-40 waits=button
+```wireframe 40x9 id=bulk-ascii-40
    Service v       Status        Updated
 ----------------------------------------
 >* billing         * live         4m 12s
@@ -421,7 +421,7 @@ Callouts (40x9, 0-based):
    api             * live          1h 2m
    worker          * down             3d
 ----------------------------------------
-2 selected · space picks, cmd-a all
+2 selected | space picks, cmd-a all
 [Restart]  [Delete]  Hold     Clear  esc
 ```
 
@@ -437,7 +437,7 @@ Callouts (40x9, 0-based):
 
 After ↓ twice from the `bulk` state: the cursor passes the picked `web` and lands on `api`, which is not picked. The cursor row carries the bar and the fill without the member mark; the picked rows keep the mark and the fill.
 
-```wireframe 80x8 id=bulk-step-1-80 waits=button
+```wireframe 80x8 id=bulk-step-1-80
    Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
  ● billing                                                 ● live         4m 12s
@@ -494,7 +494,7 @@ Callouts (80x8, 0-based):
 3. r4 c59           Status dot -- the same `●` as the pick mark, told apart by its column and its tone
 ```
 
-```wireframe 40x9 id=bulk-step-1-40 waits=button
+```wireframe 40x9 id=bulk-step-1-40
    Service ↓       Status        Updated
 ────────────────────────────────────────
  ● billing         ● live         4m 12s
@@ -515,7 +515,7 @@ Callouts (40x9, 0-based):
 
 Several rows to pick in the `bar` variant: the picked row carries the member mark and the fill, the cursor on it, the table sorted by `Updated` descending, and a protected first row that is disabled. The status cells are text with a dot or an icon.
 
-```wireframe 80x9 id=bar-80 waits=button
+```wireframe 80x9 id=bar-80
    Branch                                                 Status       ↓ Updated
 ────────────────────────────────────────────────────────────────────────────────
    main                                                   ⚿ protected         2d
@@ -581,7 +581,7 @@ Callouts (80x9, 0-based):
 8. r8 c69-c78       Clear -- at the right end of the buttons' row
 ```
 
-```wireframe 40x10 id=bar-40 waits=button
+```wireframe 40x10 id=bar-40
    Branch                      ↓ Updated
 ────────────────────────────────────────
    main                               2d
@@ -605,7 +605,7 @@ Callouts (40x10, 0-based):
 
 The preview of a selectable table, unfocused: a dot in every name, badges, a sparkline, a default button, and a disabled row with only two cells.
 
-```wireframe 80x5 id=preview-selectable-80 waits=button
+```wireframe 80x5 id=preview-selectable-80
   Service                              State         p95  Latency
 ────────────────────────────────────────────────────────────────────────────────
   ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
@@ -620,7 +620,7 @@ Callouts (80x5, 0-based):
 3. r4               Missing cells -- a row without a cell for a column leaves it blank
 ```
 
-```wireframe 40x5 id=preview-selectable-40 waits=button
+```wireframe 40x5 id=preview-selectable-40
   Service              p95
 ────────────────────────────────────────
   ● api-gateway     182 ms
@@ -637,7 +637,7 @@ Callouts (40x5, 0-based):
 
 The preview of a table to pick from, unfocused, in the `check` variant, with columns that carry no priority: every column counts as priority `0`.
 
-```wireframe 80x7 id=preview-multi-80 waits=button
+```wireframe 80x7 id=preview-multi-80
    Service ↓                                               Status        Updated
 ────────────────────────────────────────────────────────────────────────────────
 ▌● web                                                     ● degraded        18m
@@ -654,7 +654,7 @@ Callouts (80x7, 0-based):
 3. r6               Selection bar -- count, hint, two buttons, and `Clear` on one row
 ```
 
-```wireframe 40x8 id=preview-multi-40 waits=button
+```wireframe 40x8 id=preview-multi-40
    Service ↓       Status        Updated
 ────────────────────────────────────────
 ▌● web             ● degraded        18m

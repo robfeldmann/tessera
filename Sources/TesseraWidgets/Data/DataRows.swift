@@ -240,7 +240,7 @@ extension TextSpan {
     return String(scalars)
   }
 
-  /// This span's text as a data kind draws it in `base`: a keycap padded and spelled, an
+  /// This span's text as a data kind draws it in `base`: a keycap spelled, padded unless the charset is ASCII,, an
   /// icon followed by its gap, and a private-use character that no icon draws gone.
   func rowRuns(base: Style, in environment: EnvironmentValues) -> [RowRun] {
     let roles = environment.styleRoles
@@ -251,7 +251,9 @@ extension TextSpan {
     switch form {
     case .keycap:
       let label = content.contains(" ") ? content : keycapLabel(content, in: charset)
-      return [RowRun(text: Keycap.padded(label), style: style)]
+      return [
+        RowRun(text: charset == .ascii ? label : Keycap.padded(label), style: style)
+      ]
     case .icon:
       guard let scalar = content.unicodeScalars.first else {
         return []
@@ -270,10 +272,13 @@ extension TextSpan {
     }
   }
 
+  /// The keys of a chord spelled in `charset`: glyphs side by side, or in ASCII words in
+  /// lower case joined by a hyphen.
   private func keycapLabel(_ content: String, in charset: Charset) -> String {
-    content.split(separator: "+", omittingEmptySubsequences: false)
+    let keys = content.split(separator: "+", omittingEmptySubsequences: false)
       .map { KeyGlyph.label(String($0), in: charset) }
-      .joined()
+    return charset == .ascii
+      ? keys.map { $0.lowercased() }.joined(separator: "-") : keys.joined()
   }
 }
 

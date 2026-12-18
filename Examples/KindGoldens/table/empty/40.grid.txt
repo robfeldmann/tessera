@@ -1,6 +1,11 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Service
+────────────────────────────────────────
+     No services match this filter
 ── style ──
+AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

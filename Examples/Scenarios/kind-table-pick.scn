@@ -1,0 +1,13 @@
+# The table kind's `pick` state: a selectable table with a selected row, a disabled row and its reason: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/pick
+size 80x6
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/table.md pick-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/table.md pick-40
+check

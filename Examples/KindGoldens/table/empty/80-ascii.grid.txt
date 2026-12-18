@@ -1,0 +1,11 @@
+── chars ──
+Service
+--------------------------------------------------------------------------------
+                         No services match this filter
+── style ──
+AAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

@@ -1,0 +1,1537 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+/// A terminal with ASCII glyphs and no colour.
+private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
+
+private func tagged(_ text: String, _ tokens: SpanToken...) -> TextSpan {
+  TextSpan(text, tokens: tokens)
+}
+
+/// An application whose root is a table built afresh from `make` for every body, with the
+/// program's state of it applied, and what it was told.
+@MainActor
+private final class TableApp: @MainActor Application {
+  let make: @MainActor () -> Table
+  var selected: String??
+  var picked: [String] = []
+  var hasPicked = false
+  var sort: TableSort??
+  var log: [String] = []
+
+  var body: some View {
+    wired(applied(make()))
+  }
+
+  init(_ make: @escaping @MainActor () -> Table) {
+    self.make = make
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  /// `table` with the program's state in place of what it was built with.
+  private func applied(_ table: Table) -> Table {
+    var table = table
+    if let selected {
+      table = table.selected(selected)
+    }
+    if hasPicked {
+      table = table.picked(picked)
+    }
+    if let sort {
+      table = table.sort(sort)
+    }
+    return table
+  }
+
+  /// `table` with the program's handlers.
+  private func wired(_ table: Table) -> Table {
+    table
+      .onSelect { id in
+        self.log.append("select \(id)")
+        self.selected = id
+      }
+      .onActivate { id in
+        self.log.append("activate \(id)")
+      }
+      .onChange { ids in
+        self.log.append("change \(ids.joined(separator: ","))")
+        self.picked = ids
+        self.hasPicked = true
+      }
+      .onAction { act, rows in
+        self.log.append("action \(act.name) \(rows.joined(separator: ","))")
+      }
+      .onSort { sort in
+        self.log.append("sort \(sort.column) \(sort.direction)")
+        self.sort = sort
+      }
+  }
+}
+
+/// The styled grid of the table `make` builds drawn at `columns` by `rows`, focused where
+/// it takes focus, after `keys`.
+@MainActor
+private func grid(
+  _ make: @escaping @MainActor () -> Table, keys: [InputEvent] = [], columns: Int,
+  rows: Int, profile: TerminalProfile = probe
+) async throws -> String {
+  var registry = ApplicationRegistry()
+  registry.register("table", viewports: [.desktop]) { TableApp(make) }
+  let box = Box()
+  try await registry.withHeadlessHost(
+    "table", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    try await host.send(tab, queued: [])
+    for event in keys {
+      try await host.send(event, queued: [])
+    }
+    box.text = try host.screen.styledGridText()
+  }
+  return box.text
+}
+
+private final class Box {
+  var text = ""
+}
+
+private let tab = InputEvent.key(Key(code: .tab))
+
+private func key(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
+  .key(Key(code: code, modifiers: modifiers))
+}
+
+private func click(column: Int, row: Int, modifiers: Modifiers = []) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .press(.left), position: TerminalPosition(column: column, row: row),
+      modifiers: modifiers))
+}
+
+private func press(
+  _ column: Int, _ row: Int, count: Int = 1, in size: TerminalSize
+) -> PointerEvent {
+  PointerEvent(
+    kind: .press(.left), position: TerminalPosition(column: column, row: row), size: size,
+    clickCount: count)
+}
+
+@MainActor
+private func makeGraph(for app: TableApp, columns: Int = 80, rows: Int = 10) -> ViewGraph
+{
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+/// The table's node of `graph`.
+@MainActor
+private func tableNode(_ graph: ViewGraph) throws -> NodeDiagnostics {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "table" })
+}
+
+/// What a table's node reports after a step: its frame's `selected` and `picked` props,
+/// its own state, and what the program holds of the selection.
+private struct Seen: Equatable {
+  var selected: DescriptionValue?
+  var picked: DescriptionValue?
+  var state: [String: DescriptionValue]
+  var program: DescriptionValue?
+}
+
+@MainActor
+private func seen(_ graph: ViewGraph, _ app: TableApp) throws -> Seen {
+  let node = try tableNode(graph)
+  let props = node.viewDescription?.props ?? [:]
+  return Seen(
+    selected: props["selected"], picked: props["picked"], state: node.viewState,
+    program: app.selected.flatMap(\.self).map(DescriptionValue.string))
+}
+
+/// Runs `inputs` on one app and `events` on another, and returns what each node showed after
+/// each step, with the apps.
+@MainActor
+private func drive(
+  _ make: @escaping @MainActor () -> Table, inputs: [InputEvent], events: [TableEvent]
+) throws -> (keyed: [Seen], delivered: [Seen], byInput: TableApp, byEvent: TableApp) {
+  let byInput = TableApp(make)
+  let inputGraph = makeGraph(for: byInput)
+  let byEvent = TableApp(make)
+  let eventGraph = makeGraph(for: byEvent)
+  var keyed: [Seen] = []
+  var delivered: [Seen] = []
+  for input in inputs {
+    Step.run(byInput, graph: inputGraph, event: input, isolation: MainActor.shared)
+    keyed.append(try seen(inputGraph, byInput))
+  }
+  let node = try tableNode(eventGraph)
+  for event in events {
+    try Step.deliver(
+      event.described, to: node.identity, graph: eventGraph, isolation: MainActor.shared
+    )
+    delivered.append(try seen(eventGraph, byEvent))
+  }
+  return (keyed, delivered, byInput, byEvent)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TableKindTests {
+
+  @Test
+  func `the pods state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(podsFixture, columns: 80, rows: 5)
+    let narrow = try await grid(podsFixture, columns: 40, rows: 5)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+      Pod                                          ↑ CPU  Memory
+      ────────────────────────────────────────────────────────────────────────────────
+      api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
+      worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
+      scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
+      ── style ──
+      AAA..........................................B.CCC..AAAAAA
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      EEEEEEEEEEEEEEEEEEE...........................EEEE..BBBBBBBBBBBBDDDDDDDDDDDDDDDD
+      EEEEEEEEEEEEEEEEEEEEEE........................EEEE..FFFFFFFFFFFFFFFFFFFFDDDDDDFF
+      EEEEEEEEEEEEEEEEEEEEEEEEE......................EEE..GGGGGGGGGGGGGGGGGGGGGGGGDDGG
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=accent bold
+      D  fg=border
+      E  fg=primary
+      F  fg=warning
+      G  fg=error
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+      Pod                          Memory
+      ────────────────────────────────────────
+      api-7d9f8c6b5-x2kqp          ━━━━━──────
+      worker-5c8d7f9b4-m7lzt       ━━━━━━━── ⚠
+      scheduler-6b9c4d8f7-qq8rn    ━━━━━━━━─ ✘
+      ── style ──
+      AAA..........................AAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      CCCCCCCCCCCCCCCCCCC..........DDDDDBBBBBB
+      CCCCCCCCCCCCCCCCCCCCCC.......EEEEEEEBBEE
+      CCCCCCCCCCCCCCCCCCCCCCCCC....FFFFFFFFBFF
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=primary
+      D  fg=accent
+      E  fg=warning
+      F  fg=error
+
+      """
+    }
+  }
+
+  @Test
+  func `the text state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(textFixture, columns: 80, rows: 5)
+    let narrow = try await grid(textFixture, columns: 40, rows: 5)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+      Service                             State             Action  Latency   Usage
+      ────────────────────────────────────────────────────────────────────────────────
+      ● api                               ▐live▌    ▐↻ Restart  r▌  ▄▅▃▅▄     ━━━━▒▒──
+      ▣ worker                          ▐degraded▌         Promote  █▃▆▁▃     ━━━━━━──
+      scheduler                           ▐down▌          ▐Delete▌  flat      ╌╌╌╌╌╌╌╌
+      ── style ──
+      AAAAAAA.............................AAAAA.............AAAAAA..AAAAAAA...AAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      C.DDD...............................CEEEEC....FGGGGGGGGGGGGF..CCCCC.....CCCCHHBB
+      I.IIIIII..........................IIIIIIIIII.........IIIIIII..IIIII.....IIIIIIII
+      JJJJJJJJJ...........................HKKKKH..........LMMMMMML..DDDD......BBBBBBBB
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=contrast bg=success bold
+      F  fg=accent
+      G  fg=contrast bg=accent bold
+      H  fg=error
+      I  fg=disabled
+      J  fg=primary bold
+      K  fg=contrast bg=error bold
+      L  fg=faint(destructive)
+      M  fg=destructive bg=faint(destructive)
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+      Service         State             Action
+      ────────────────────────────────────────
+      ● api           ▐live▌    ▐↻ Restart  r▌
+      ▣ worker      ▐degraded▌         Promote
+      scheduler       ▐down▌          ▐Delete▌
+      ── style ──
+      AAAAAAA.........AAAAA.............AAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      C.DDD...........CEEEEC....FGGGGGGGGGGGGF
+      H.HHHHHH......HHHHHHHHHH.........HHHHHHH
+      IIIIIIIII.......JKKKKJ..........LMMMMMML
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=contrast bg=success bold
+      F  fg=accent
+      G  fg=contrast bg=accent bold
+      H  fg=disabled
+      I  fg=primary bold
+      J  fg=error
+      K  fg=contrast bg=error bold
+      L  fg=faint(destructive)
+      M  fg=destructive bg=faint(destructive)
+
+      """
+    }
+  }
+
+  @Test
+  func `the pick state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(pickFixture, columns: 80, rows: 6)
+    let narrow = try await grid(pickFixture, columns: 40, rows: 6)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+        Service                     State      Version     p95  Latency
+      ────────────────────────────────────────────────────────────────────────────────
+        ● api-gateway               ▐live▌     1.4.2    182 ms  ▅▇▇█▇
+      ▌ ● billing                   ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌
+        ● ☐ legacy                  ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌
+        ● worker                    ▐down▌     1.4.2         -  ▁▁▁▁▁
+      ── style ──
+      ..AAAAAAA.....................AAAAA......AAAAAAA.....AAA..AAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..C.DDDDDDDDDDD...............CEEEEC.....DDDDD....DDDDDD..FFFFF
+      FGHGIIIIIIIGGGGGGGGGGGGGGGGGGGHJJJJJJJHGGIIIIIGGGGGIIIIIGGHHHHHGGGGGKLLLLLLLLLLK
+      ..A.F.DDDDDD..................MJJJJJJJM..DDDDD....DDDDDD..AAAAA........NOOOOOOON
+      ..P.PPPPPP....................PPPPPP.....PPPPP.........P..PPPPP
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=contrast bg=success bold
+      F  fg=accent
+      G  bg=selection.fill
+      H  fg=pending bg=selection.fill
+      I  fg=primary bg=selection.fill
+      J  fg=contrast bg=pending bold
+      K  fg=accent bg=selection.fill
+      L  fg=contrast bg=accent bold
+      M  fg=pending
+      N  fg=faint(accent)
+      O  fg=accent bg=faint(accent)
+      P  fg=disabled
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+        Service              p95
+      ────────────────────────────────────────
+        ● api-gateway     182 ms
+      ▌ ● billing          96 ms  ▐Promote  p▌
+        ● ☐ legacy        340 ms     ▐Promote▌
+        ● worker               -
+      ── style ──
+      ..AAAAAAA..............AAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..C.DDDDDDDDDDD.....DDDDDD
+      EFGFHHHHHHHFFFFFFFFFFHHHHHFFIJJJJJJJJJJI
+      ..A.E.DDDDDD........DDDDDD.....KLLLLLLLK
+      ..M.MMMMMM...............M
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=accent
+      F  bg=selection.fill
+      G  fg=pending bg=selection.fill
+      H  fg=primary bg=selection.fill
+      I  fg=accent bg=selection.fill
+      J  fg=contrast bg=accent bold
+      K  fg=faint(accent)
+      L  fg=accent bg=faint(accent)
+      M  fg=disabled
+
+      """
+    }
+  }
+
+  @Test
+  func `the empty state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(emptyFixture, columns: 80, rows: 3)
+    let narrow = try await grid(emptyFixture, columns: 40, rows: 3)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+      Service
+      ────────────────────────────────────────────────────────────────────────────────
+                               No services match this filter
+      ── style ──
+      AAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+      Service
+      ────────────────────────────────────────
+           No services match this filter
+      ── style ──
+      AAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      .....AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `the bulk state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(bulkFixture, columns: 80, rows: 8)
+    let narrow = try await grid(bulkFixture, columns: 40, rows: 9)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+         Service ↓                                               Status        Updated
+      ────────────────────────────────────────────────────────────────────────────────
+      ▌● billing                                                 ● live         4m 12s
+       ● web                                                     ● degraded        18m
+         api                                                     ● live          1h 2m
+         worker                                                  ● down             3d
+      ────────────────────────────────────────────────────────────────────────────────
+      2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold    Clear  esc
+      ── style ──
+      ...AAAAAAA.B...............................................CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      BEFGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFGGGGFFFFFFFFFGGGGGG
+      .EFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFIFGGGGGGGGFFFFFFFFGGG
+      ...JJJ.....................................................K.JJJJ..........JJJJJ
+      ...LLLLLL..................................................L.LLLL.............LL
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      M.MMMMMMMM.C.NNNNNNN.CCCCCC.NNNN.CCC..OPPPPPPPPPO..QRRRRRRQ..LLLL....JJJJJ.NNNNN
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=success bg=selection.fill
+      I  fg=warning bg=selection.fill
+      J  fg=primary
+      K  fg=success
+      L  fg=disabled
+      M  fg=primary bold
+      N  fg=primary bg=surface
+      O  fg=faint(accent)
+      P  fg=accent bg=faint(accent)
+      Q  fg=faint(destructive)
+      R  fg=destructive bg=faint(destructive)
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+         Service ↓       Status        Updated
+      ────────────────────────────────────────
+      ▌● billing         ● live         4m 12s
+       ● web             ● degraded        18m
+         api             ● live          1h 2m
+         worker          ● down             3d
+      ────────────────────────────────────────
+      2 selected ·  space  picks,  ⌘A  all
+      ▐↻ Restart▌  ▐Delete▌  Hold  Clear  esc
+      ── style ──
+      ...AAAAAAA.B.......CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      BEFGGGGGGGFFFFFFFFFHFGGGGFFFFFFFFFGGGGGG
+      .EFGGGFFFFFFFFFFFFFIFGGGGGGGGFFFFFFFFGGG
+      ...JJJ.............K.JJJJ..........JJJJJ
+      ...LLLLLL..........L.LLLL.............LL
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      M.MMMMMMMM.C.NNNNNNN.CCCCCC.NNNN.CCC
+      OPPPPPPPPPO..QRRRRRRQ..LLLL..JJJJJ.NNNNN
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=success bg=selection.fill
+      I  fg=warning bg=selection.fill
+      J  fg=primary
+      K  fg=success
+      L  fg=disabled
+      M  fg=primary bold
+      N  fg=primary bg=surface
+      O  fg=faint(accent)
+      P  fg=accent bg=faint(accent)
+      Q  fg=faint(destructive)
+      R  fg=destructive bg=faint(destructive)
+
+      """
+    }
+  }
+
+  @Test
+  func `the bar state draws as its wireframes at 80 and 40 columns`() async throws {
+    let wide = try await grid(barFixture, columns: 80, rows: 9)
+    let narrow = try await grid(barFixture, columns: 40, rows: 10)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+         Branch                                                 Status       ↓ Updated
+      ────────────────────────────────────────────────────────────────────────────────
+         main                                                   ⚿ protected         2d
+         feature/cache-warmup-for-large-monorepos               ● ahead 3          12m
+         fix/login-redirect                                     ● merged            1h
+      ▌● chore/bump-deps                                        ● behind 1          3h
+      ────────────────────────────────────────────────────────────────────────────────
+      1 selected ·  ⏎  opens the chosen row
+      ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase                                       Clear  esc
+      ── style ──
+      ...AAAAAA.................................................AAAAAA.......B.CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      ...EEEE...................................................E.EEEEEEEEE.........EE
+      ...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...............G.FFFFFFF..........FFF
+      ...FFFFFFFFFFFFFFFFFF.....................................H.FFFFFF............FF
+      BIJKKKKKKKKKKKKKKKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLJKKKKKKKKJJJJJJJJJJKK
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      M.MMMMMMMM.A.NNN.AAAAA.AAA.AAAAAA.AAA
+      OPPPPPPPO..QRRRRRRRRRQ..EEEEEE.......................................FFFFF.NNNNN
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=accent bold
+      D  fg=border
+      E  fg=disabled
+      F  fg=primary
+      G  fg=info
+      H  fg=success
+      I  fg=accent bg=selection.fill
+      J  bg=selection.fill
+      K  fg=primary bg=selection.fill
+      L  fg=warning bg=selection.fill
+      M  fg=primary bold
+      N  fg=primary bg=surface
+      O  fg=faint(accent)
+      P  fg=accent bg=faint(accent)
+      Q  fg=faint(destructive)
+      R  fg=destructive bg=faint(destructive)
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+         Branch                      ↓ Updated
+      ────────────────────────────────────────
+         main                               2d
+         …armup-for-large-monorepos        12m
+         fix/login-redirect                 1h
+      ▌● chore/bump-deps                    3h
+      ────────────────────────────────────────
+      1 selected ·  ⏎  opens the chosen row
+      ▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase
+                                   Clear  esc
+      ── style ──
+      ...AAAAAA......................B.CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      ...EEEE...............................EE
+      ...FFFFFFFFFFFFFFFFFFFFFFFFFF........FFF
+      ...FFFFFFFFFFFFFFFFFF.................FF
+      BGHIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHHHII
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      J.JJJJJJJJ.A.KKK.AAAAA.AAA.AAAAAA.AAA
+      LMMMMMMML..NOOOOOOOOON..EEEEEE
+      .............................FFFFF.KKKKK
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=accent
+      C  fg=accent bold
+      D  fg=border
+      E  fg=disabled
+      F  fg=primary
+      G  fg=accent bg=selection.fill
+      H  bg=selection.fill
+      I  fg=primary bg=selection.fill
+      J  fg=primary bold
+      K  fg=primary bg=surface
+      L  fg=faint(accent)
+      M  fg=accent bg=faint(accent)
+      N  fg=faint(destructive)
+      O  fg=destructive bg=faint(destructive)
+
+      """
+    }
+  }
+
+  @Test
+  func `the previewSelectable state draws as its wireframes at 80 and 40 columns`()
+    async throws
+  {
+    let wide = try await grid(previewSelectableFixture, columns: 80, rows: 5)
+    let narrow = try await grid(previewSelectableFixture, columns: 40, rows: 5)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+        Service                              State         p95  Latency
+      ────────────────────────────────────────────────────────────────────────────────
+        ● api-gateway                        ▐live▌     182 ms  ▃▆▁█▃
+      ▌ ● billing                            ▐waiting▌   96 ms  ▁▂▄█      ▐Promote  p▌
+        ● worker                             ▐down▌
+      ── style ──
+      ..AAAAAAA..............................AAAAA.........AAA..AAAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..C.DDDDDDDDDDD........................CEEEEC.....DDDDDD..CCCCC
+      FGHGIIIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGHJJJJJJJHGGGIIIIIGGKKKKGGGGGGLMMMMMMMMMML
+      ..N.NNNNNN.............................NNNNNN
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=contrast bg=success bold
+      F  fg=accent
+      G  bg=selection.fill
+      H  fg=pending bg=selection.fill
+      I  fg=primary bg=selection.fill
+      J  fg=contrast bg=pending bold
+      K  fg=accent bg=selection.fill
+      L  fg=faint(accent) bg=selection.fill
+      M  fg=accent bg=faint(accent)
+      N  fg=disabled
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+        Service              p95
+      ────────────────────────────────────────
+        ● api-gateway     182 ms
+      ▌ ● billing          96 ms  ▐Promote  p▌
+        ● worker
+      ── style ──
+      ..AAAAAAA..............AAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..C.DDDDDDDDDDD.....DDDDDD
+      EFGFHHHHHHHFFFFFFFFFFHHHHHFFIJJJJJJJJJJI
+      ..K.KKKKKK
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=success
+      D  fg=primary
+      E  fg=accent
+      F  bg=selection.fill
+      G  fg=pending bg=selection.fill
+      H  fg=primary bg=selection.fill
+      I  fg=faint(accent) bg=selection.fill
+      J  fg=accent bg=faint(accent)
+      K  fg=disabled
+
+      """
+    }
+  }
+
+  @Test
+  func `the previewMulti state draws as its wireframes at 80 and 40 columns`()
+    async throws
+  {
+    let wide = try await grid(previewMultiFixture, columns: 80, rows: 7)
+    let narrow = try await grid(previewMultiFixture, columns: 40, rows: 8)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+         Service ↓                                               Status        Updated
+      ────────────────────────────────────────────────────────────────────────────────
+      ▌● web                                                     ● degraded        18m
+       ● billing                                                 ● live             4m
+         api                                                     ● live             1h
+      ────────────────────────────────────────────────────────────────────────────────
+      2 selected ·  space  picks  ▐↻ Restart▌  ▐Delete▌                    Clear  esc
+      ── style ──
+      ...AAAAAAA.B...............................................CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      BEFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFGGGGGGGGFFFFFFFFGGG
+      .EFGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFIFGGGGFFFFFFFFFFFFFGG
+      ...JJJ.....................................................K.JJJJ.............JJ
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      L.LLLLLLLL.C.MMMMMMM.CCCCC..NOOOOOOOOON..PQQQQQQP....................JJJJJ.MMMMM
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=warning bg=selection.fill
+      I  fg=success bg=selection.fill
+      J  fg=primary
+      K  fg=success
+      L  fg=primary bold
+      M  fg=primary bg=surface
+      N  fg=faint(accent)
+      O  fg=accent bg=faint(accent)
+      P  fg=faint(destructive)
+      Q  fg=destructive bg=faint(destructive)
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+         Service ↓       Status        Updated
+      ────────────────────────────────────────
+      ▌● web             ● degraded        18m
+       ● billing         ● live             4m
+         api             ● live             1h
+      ────────────────────────────────────────
+      2 selected ·  space  picks
+      ▐↻ Restart▌  ▐Delete▌        Clear  esc
+      ── style ──
+      ...AAAAAAA.B.......CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      BEFGGGFFFFFFFFFFFFFHFGGGGGGGGFFFFFFFFGGG
+      .EFGGGGGGGFFFFFFFFFIFGGGGFFFFFFFFFFFFFGG
+      ...JJJ.............K.JJJJ.............JJ
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      L.LLLLLLLL.C.MMMMMMM.CCCCC
+      NOOOOOOOOON..PQQQQQQP........JJJJJ.MMMMM
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=warning bg=selection.fill
+      I  fg=success bg=selection.fill
+      J  fg=primary
+      K  fg=success
+      L  fg=primary bold
+      M  fg=primary bg=surface
+      N  fg=faint(accent)
+      O  fg=accent bg=faint(accent)
+      P  fg=faint(destructive)
+      Q  fg=destructive bg=faint(destructive)
+
+      """
+    }
+  }
+
+  @Test
+  func `the previewHotkeys state draws as its wireframes at 80 and 40 columns`()
+    async throws
+  {
+    let wide = try await grid(previewHotkeysFixture, columns: 80, rows: 4)
+    let narrow = try await grid(previewHotkeysFixture, columns: 40, rows: 4)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+      Key        Action
+      ────────────────────────────────────────────────────────────────────────────────
+       ⌥←   ⌥→   Move by word
+       ⏎         Send message
+      ── style ──
+      AAA........AAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      CCCCDCCCC..EEEEEEEEEEEE
+      CCC........EEEEEEEEEEEE
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=primary bg=surface
+      D  fg=disabled
+      E  fg=primary
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+      Key        Action
+      ────────────────────────────────────────
+       ⌥←   ⌥→   Move by word
+       ⏎         Send message
+      ── style ──
+      AAA........AAAAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      CCCCDCCCC..EEEEEEEEEEEE
+      CCC........EEEEEEEEEEEE
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=primary bg=surface
+      D  fg=disabled
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `the bulk state after two moves down draws as its wireframes`() async throws {
+    let down = [key(.down), key(.down)]
+    let wide = try await grid(bulkFixture, keys: down, columns: 80, rows: 8)
+    let narrow = try await grid(bulkFixture, keys: down, columns: 40, rows: 9)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+         Service ↓                                               Status        Updated
+      ────────────────────────────────────────────────────────────────────────────────
+       ● billing                                                 ● live         4m 12s
+       ● web                                                     ● degraded        18m
+      ▌  api                                                     ● live          1h 2m
+         worker                                                  ● down             3d
+      ────────────────────────────────────────────────────────────────────────────────
+      2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold    Clear  esc
+      ── style ──
+      ...AAAAAAA.B...............................................CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      .EFGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFGGGGFFFFFFFFFGGGGGG
+      .EFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFIFGGGGGGGGFFFFFFFFGGG
+      BFFGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFGGGGFFFFFFFFFFGGGGG
+      ...JJJJJJ..................................................J.JJJJ.............JJ
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      K.KKKKKKKK.C.LLLLLLL.CCCCCC.LLLL.CCC..MNNNNNNNNNM..OPPPPPPO..JJJJ....QQQQQ.LLLLL
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=success bg=selection.fill
+      I  fg=warning bg=selection.fill
+      J  fg=disabled
+      K  fg=primary bold
+      L  fg=primary bg=surface
+      M  fg=faint(accent)
+      N  fg=accent bg=faint(accent)
+      O  fg=faint(destructive)
+      P  fg=destructive bg=faint(destructive)
+      Q  fg=primary
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+         Service ↓       Status        Updated
+      ────────────────────────────────────────
+       ● billing         ● live         4m 12s
+       ● web             ● degraded        18m
+      ▌  api             ● live          1h 2m
+         worker          ● down             3d
+      ────────────────────────────────────────
+      2 selected ·  space  picks,  ⌘A  all
+      ▐↻ Restart▌  ▐Delete▌  Hold  Clear  esc
+      ── style ──
+      ...AAAAAAA.B.......CCCCCC........CCCCCCC
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      .EFGGGGGGGFFFFFFFFFHFGGGGFFFFFFFFFGGGGGG
+      .EFGGGFFFFFFFFFFFFFIFGGGGGGGGFFFFFFFFGGG
+      BFFGGGFFFFFFFFFFFFFHFGGGGFFFFFFFFFFGGGGG
+      ...JJJJJJ..........J.JJJJ.............JJ
+      DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      K.KKKKKKKK.C.LLLLLLL.CCCCCC.LLLL.CCC
+      MNNNNNNNNNM..OPPPPPPO..JJJJ..QQQQQ.LLLLL
+      ── legend ──
+      .  default
+      A  fg=accent bold
+      B  fg=accent
+      C  fg=secondary
+      D  fg=border
+      E  fg=accent bg=selection.fill
+      F  bg=selection.fill
+      G  fg=primary bg=selection.fill
+      H  fg=success bg=selection.fill
+      I  fg=warning bg=selection.fill
+      J  fg=disabled
+      K  fg=primary bold
+      L  fg=primary bg=surface
+      M  fg=faint(accent)
+      N  fg=accent bg=faint(accent)
+      O  fg=faint(destructive)
+      P  fg=destructive bg=faint(destructive)
+      Q  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `the pick and bulk states in ASCII draw as their wireframes at 40 columns`()
+    async throws
+  {
+    let pick = try await grid(pickFixture, columns: 40, rows: 6, profile: ascii)
+    let bulk = try await grid(bulkFixture, columns: 40, rows: 9, profile: ascii)
+    assertInlineSnapshot(of: pick, as: .lines) {
+      """
+      ── chars ──
+        Service              p95
+      ----------------------------------------
+        * api-gateway     182 ms
+      > * billing          96 ms  [Promote  p]
+        * legacy          340 ms     [Promote]
+        * worker               -
+      ── style ──
+      ..AAAAAAA..............AAA
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+      BCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDDDD
+      ..A............................BBBBBBBBB
+      ..A.AAAAAA...............A
+      ── legend ──
+      .  default
+      A  dim
+      B  bold
+      C  reverse
+      D  bold reverse
+
+      """
+    }
+    assertInlineSnapshot(of: bulk, as: .lines) {
+      """
+      ── chars ──
+         Service v       Status        Updated
+      ----------------------------------------
+      >* billing         * live         4m 12s
+       * web             * degraded        18m
+         api             * live          1h 2m
+         worker          * down             3d
+      ----------------------------------------
+      2 selected | space picks, cmd-a all
+      [Restart]  [Delete]  Hold     Clear  esc
+      ── style ──
+      ...AAAAAAA.A.......BBBBBB........BBBBBBB
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ACDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+      .CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+      ...BBBBBB..........B.BBBB.............BB
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      A.AAAAAAAA.B.......BBBBBB.......BBB
+      AAAAAAAAA............BBBB
+      ── legend ──
+      .  default
+      A  bold
+      B  dim
+      C  bold reverse
+      D  reverse
+
+      """
+    }
+  }
+
+  // MARK: State and events
+
+  @Test
+  func `keys and described events end a selectable table with equal models`() throws {
+    let run = try drive(
+      pickFixture,
+      inputs: [tab, key(.down), key(.up), key(.home), key(.enter)],
+      events: [
+        .select("legacy"), .select("billing"), .select("api-gateway"),
+        .activate("api-gateway"),
+      ])
+
+    #expect(Array(run.keyed.dropFirst()) == run.delivered)
+    #expect(
+      run.byInput.log == [
+        "select legacy", "select billing", "select api-gateway", "activate api-gateway",
+      ])
+    #expect(run.byEvent.log == run.byInput.log)
+    // The selection the app holds is the one the frame shows after every step.
+    for step in run.keyed.dropFirst() {
+      #expect(step.selected == step.program)
+    }
+  }
+
+  @Test
+  func `keys and described events end a table to pick from with equal models`() throws {
+    let all = ["billing", "web", "api"]
+    let run = try drive(
+      bulkFixture,
+      inputs: [tab, key(.down), key(.down), key(.character(" "))],
+      events: [.cursor("web"), .cursor("api"), .change(all, row: "api")])
+
+    #expect(Array(run.keyed.dropFirst()) == run.delivered)
+    #expect(run.byInput.log == ["change billing,web,api"])
+    #expect(run.byEvent.log == run.byInput.log)
+    #expect(run.byInput.picked == all)
+    #expect(run.keyed.last?.state["cursor"] == .string("api"))
+    #expect(run.keyed.last?.picked == .list(all.map(DescriptionValue.string)))
+  }
+
+  @Test
+  func `a click on a row and the key that selects it end equal`() throws {
+    let size = TerminalSize(columns: 80, rows: 10)
+    var table = pickFixture()
+    table.viewState = table.viewState.reconciled(with: table)
+    #expect(
+      table.describedEvent(for: press(12, 4, in: size))
+        == TableEvent.select("legacy").described)
+
+    let run = try drive(
+      pickFixture, inputs: [tab, click(column: 12, row: 4)],
+      events: [.select("legacy")])
+    let viaKey = try drive(
+      pickFixture, inputs: [tab, key(.down)], events: [.select("legacy")])
+
+    #expect(run.keyed.last == run.delivered.last)
+    #expect(run.keyed.last == viaKey.keyed.last)
+    #expect(run.byInput.log == ["select legacy"])
+  }
+
+  @Test
+  func `a click on a row of a table to pick from picks it as space does`() throws {
+    let size = TerminalSize(columns: 80, rows: 10)
+    var table = bulkFixture()
+    table.viewState = table.viewState.reconciled(with: table)
+    let all = ["billing", "web", "api"]
+    #expect(
+      table.describedEvent(for: press(12, 4, in: size))
+        == TableEvent.change(all, row: "api").described)
+
+    let byClick = try drive(
+      bulkFixture, inputs: [tab, click(column: 12, row: 4)],
+      events: [.change(all, row: "api")])
+    let byKeys = try drive(
+      bulkFixture, inputs: [tab, key(.down), key(.down), key(.character(" "))],
+      events: [])
+
+    #expect(byClick.keyed.last == byClick.delivered.last)
+    #expect(byClick.keyed.last == byKeys.keyed.last)
+  }
+
+  @Test
+  func `a click on a sortable head asks for the sort and turns its arrow`() throws {
+    let run = try drive(
+      bulkFixture, inputs: [click(column: 5, row: 0)],
+      events: [.sort(TableSort("name", .ascending))])
+
+    #expect(run.keyed == run.delivered)
+    #expect(run.byInput.log == ["sort name ascending"])
+    #expect(run.keyed.last?.state["sort"] == .string("name ascending"))
+  }
+
+  @Test
+  func `a disabled row takes neither a click nor a selection`() throws {
+    let app = TableApp(pickFixture)
+    let graph = makeGraph(for: app)
+    let before = try seen(graph, app)
+    let node = try tableNode(graph)
+
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 5), isolation: MainActor.shared)
+    let delivered = try Step.deliver(
+      TableEvent.select("worker").described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+
+    #expect(delivered == .ignored)
+    #expect(app.log.isEmpty)
+    #expect(try seen(graph, app) == before)
+  }
+
+  @Test
+  func `a cursor on a row that left the table moves to the first row that takes events`()
+  {
+    var state = TableState()
+    state.cursor = "api"
+    var table = bulkFixture()
+    table.rows.removeAll { $0.id == "api" }
+
+    #expect(state.reconciled(with: table).cursor == "billing")
+    table.rows.removeAll { $0.id != "worker" }
+    #expect(state.reconciled(with: table).cursor == nil)
+  }
+}
+
+// MARK: - Fixtures
+
+private let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
+
+private func podsFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
+      TableColumn(
+        "cpu", head: "CPU", alignment: .end, priority: 1, monospaced: true,
+        sortable: true
+      ),
+      TableColumn("mem", head: "Memory", priority: 2, grow: 1),
+    ],
+    rows: [
+      TableRow(
+        "api-7d9f8c6b5-x2kqp",
+        cells: [
+          "name": "api-7d9f8c6b5-x2kqp",
+          "cpu": "120m",
+          "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
+        ]
+      ),
+      TableRow(
+        "worker-5c8d7f9b4-m7lzt",
+        cells: [
+          "name": "worker-5c8d7f9b4-m7lzt",
+          "cpu": "860m",
+          "mem": .meter(0.76, thresholds: usageThresholds),
+        ],
+        help: "The worker pod"
+      ),
+      TableRow(
+        "scheduler-6b9c4d8f7-qq8rn",
+        cells: [
+          "name": "scheduler-6b9c4d8f7-qq8rn",
+          "cpu": "35m",
+          "mem": .meter(0.93, thresholds: usageThresholds),
+        ]
+      ),
+    ]
+  )
+  .sort(TableSort("cpu", .ascending))
+}
+
+private func textFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Service", truncation: .start, priority: 9, grow: 1),
+      TableColumn("state", head: "State", alignment: .center, priority: 6),
+      TableColumn("act", head: "Action", alignment: .end, priority: 8),
+      TableColumn("trend", head: "Latency", priority: 1),
+      TableColumn("usage", head: "Usage", priority: 2),
+    ],
+    rows: [
+      TableRow(
+        "api",
+        cells: [
+          "name": .text("api", dot: .success, help: "Live"),
+          "state": .badge("live", tone: .success, help: "Serving traffic"),
+          "act": .button(
+            TableButton("Restart", act: "restart", icon: .repeat)
+              .keyboardShortcut("r")
+              .variant(.primary)
+          ),
+          "trend": .spark(
+            [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
+          ),
+          "usage": .meter(
+            parts: [
+              MeterPart(0.5, token: "toolDiffAdded", label: "used"),
+              MeterPart(0.2, token: .error, label: "cache", hatch: true),
+            ],
+            tone: .info,
+            thresholds: usageThresholds,
+            help: "used 50% and cache 20%"
+          ),
+        ]
+      ),
+      TableRow(
+        "worker",
+        cells: [
+          "name": .text("worker", icon: .cpu, tone: .warning),
+          "state": .badge("degraded", tone: .warning),
+          "act": .button(
+            TableButton("Promote", act: "promote").variant(.quiet).disabled()
+          ),
+          "trend": .spark([9, 7, 8, 6, 7]),
+          "usage": .meter(0.8, tone: .warning),
+        ]
+      )
+      .disabled(),
+      TableRow(
+        "scheduler",
+        cells: [
+          "name": [tagged("scheduler", .strong)],
+          "state": .badge("down", tone: .error),
+          "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+          "trend": "flat",
+          "usage": .meter(),
+        ],
+        menu: ["logs", "restart"]
+      ),
+    ]
+  )
+}
+
+private func pickFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+      TableColumn("state", head: "State", priority: 6),
+      TableColumn("version", head: "Version", priority: 2, monospaced: true),
+      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+      TableColumn("trend", head: "Latency", priority: 1),
+      TableColumn("act", alignment: .end, priority: 8),
+    ],
+    rows: [
+      TableRow(
+        "api-gateway",
+        cells: [
+          "name": .text("api-gateway", dot: .success),
+          "state": .badge("live", tone: .success),
+          "version": "1.4.2",
+          "p95": "182 ms",
+          "trend": .spark([3, 4, 4, 5, 4], min: 0),
+          "act": "",
+        ],
+        menu: ["logs", "restart"]
+      ),
+      TableRow(
+        "billing",
+        cells: [
+          "name": .text("billing", dot: .pending),
+          "state": .badge("waiting", tone: .pending),
+          "version": "2.0.0",
+          "p95": "96 ms",
+          "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
+          "act": .button(
+            TableButton("Promote", act: "promote").variant(.primary).keyboardShortcut(
+              "p")
+          ),
+        ],
+        help: "Owned by the billing team",
+        menu: ["logs", "restart"]
+      ),
+      TableRow(
+        "legacy",
+        cells: [
+          "name": .text("legacy", dot: .muted, icon: .box),
+          "state": .badge("waiting", tone: .pending),
+          "version": "0.9.8",
+          "p95": "340 ms",
+          "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
+          "act": .button(TableButton("Promote", act: "promote")),
+        ],
+        menu: ["logs"]
+      ),
+      TableRow(
+        "worker",
+        cells: [
+          "name": .text("worker", dot: .error),
+          "state": .badge("down", tone: .error),
+          "version": "1.4.2",
+          "p95": "-",
+          "trend": .spark([0, 0, 0, 0, 0], tone: .error),
+          "act": "",
+        ]
+      )
+      .disabled(reason: "Restarting"),
+    ]
+  )
+  .selectable()
+  .selected("billing")
+  .empty("No hosts yet")
+}
+
+private func emptyFixture() -> Table {
+  Table(
+    columns: [TableColumn("name", head: "Service", grow: 1)],
+    rows: []
+  )
+  .empty("No services match this filter")
+}
+
+private func bulkFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn(
+        "name", head: "Service", priority: 9, grow: 1, monospaced: true, sortable: true
+      ),
+      TableColumn("status", head: "Status", priority: 5, sortable: true),
+      TableColumn(
+        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+        sortable: true
+      ),
+    ],
+    rows: [
+      TableRow(
+        "billing",
+        cells: [
+          "name": "billing",
+          "status": .text("live", dot: .success),
+          "age": "4m 12s",
+        ]
+      ),
+      TableRow(
+        "web",
+        cells: [
+          "name": "web",
+          "status": .text("degraded", dot: .warning),
+          "age": "18m",
+        ]
+      ),
+      TableRow(
+        "api",
+        cells: [
+          "name": "api",
+          "status": .text("live", dot: .success),
+          "age": "1h 2m",
+        ]
+      ),
+      TableRow(
+        "worker",
+        cells: [
+          "name": "worker",
+          "status": .text("down", dot: .error),
+          "age": "3d",
+        ]
+      )
+      .disabled(reason: "locked by a rollout"),
+    ]
+  )
+  .multi()
+  .variant(.check)
+  .picked(["billing", "web"])
+  .sort(TableSort("name", .descending))
+  .bar([
+    TableButton("Restart", act: "restart", icon: .repeat),
+    TableButton("Delete", act: "delete").variant(.danger)
+      .help("Delete the picked services"),
+    TableButton("Hold", act: "hold").variant(.quiet).disabled(),
+  ])
+  .hint([
+    tagged("Space", .key), TextSpan(" picks, "), tagged("cmd+a", .key), TextSpan(" all"),
+  ])
+}
+
+private func barFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn(
+        "branch", head: "Branch", truncation: .start, priority: 9, grow: 1,
+        monospaced: true
+      ),
+      TableColumn("status", head: "Status", priority: 5),
+      TableColumn(
+        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+        sortable: true
+      ),
+    ],
+    rows: [
+      TableRow(
+        "main",
+        cells: [
+          "branch": "main",
+          "status": .text("protected", icon: .lock, tone: .muted),
+          "age": "2d",
+        ]
+      )
+      .disabled(),
+      TableRow(
+        "feature-cache-warmup-for-large-monorepos",
+        cells: [
+          "branch": "feature/cache-warmup-for-large-monorepos",
+          "status": .text("ahead 3", dot: .info),
+          "age": "12m",
+        ]
+      ),
+      TableRow(
+        "fix-login-redirect",
+        cells: [
+          "branch": "fix/login-redirect",
+          "status": .text("merged", dot: .success),
+          "age": "1h",
+        ]
+      ),
+      TableRow(
+        "chore-bump-deps",
+        cells: [
+          "branch": "chore/bump-deps",
+          "status": .text("behind 1", dot: .warning),
+          "age": "3h",
+        ]
+      ),
+    ]
+  )
+  .multi()
+  .variant(.bar)
+  .picked(["chore-bump-deps"])
+  .sort(TableSort("age", .descending))
+  .hint([tagged("Enter", .key), TextSpan(" opens the chosen row")])
+  .bar([
+    TableButton("Merge", act: "merge", icon: .merge),
+    TableButton("Delete", act: "delete").variant(.danger).keyboardShortcut("delete"),
+    TableButton("Rebase", act: "rebase").variant(.quiet).disabled()
+      .help("Nothing to rebase"),
+  ])
+}
+
+private func previewSelectableFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+      TableColumn("state", head: "State", priority: 6),
+      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+      TableColumn("trend", head: "Latency", priority: 1),
+      TableColumn("act", alignment: .end, priority: 8),
+    ],
+    rows: [
+      TableRow(
+        "api-gateway",
+        cells: [
+          "name": .text("api-gateway", dot: .success),
+          "state": .badge("live", tone: .success),
+          "p95": "182 ms",
+          "trend": .spark([4, 5, 3, 6, 4], tone: .success),
+        ],
+        menu: ["logs", "restart"]
+      ),
+      TableRow(
+        "billing",
+        cells: [
+          "name": .text("billing", dot: .pending),
+          "state": .badge("waiting", tone: .pending),
+          "p95": "96 ms",
+          "trend": .spark([2, 3, 4, 7]),
+          "act": .button(TableButton("Promote", act: "promote").keyboardShortcut("p")),
+        ]
+      ),
+      TableRow(
+        "worker",
+        cells: [
+          "name": .text("worker", dot: .error),
+          "state": .badge("down", tone: .error),
+        ]
+      )
+      .disabled(reason: "Restarting"),
+    ]
+  )
+  .selectable()
+  .selected("billing")
+  .empty("No hosts yet")
+}
+
+private func previewMultiFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
+      TableColumn("status", head: "Status", sortable: true),
+      TableColumn(
+        "age", head: "Updated", alignment: .end, monospaced: true, sortable: true
+      ),
+    ],
+    rows: [
+      TableRow(
+        "web",
+        cells: [
+          "name": "web", "status": .text("degraded", dot: .warning), "age": "18m",
+        ]
+      ),
+      TableRow(
+        "billing",
+        cells: ["name": "billing", "status": .text("live", dot: .success), "age": "4m"]
+      ),
+      TableRow(
+        "api",
+        cells: ["name": "api", "status": .text("live", dot: .success), "age": "1h"]
+      ),
+    ]
+  )
+  .multi()
+  .picked(["billing", "web"])
+  .sort(TableSort("name", .descending))
+  .bar([
+    TableButton("Restart", act: "restart", icon: .repeat),
+    TableButton("Delete", act: "delete").variant(.danger),
+  ])
+  .hint([tagged("Space", .key), TextSpan(" picks")])
+}
+
+private func previewHotkeysFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("keys", head: "Key"),
+      TableColumn("action", head: "Action", grow: 1),
+    ],
+    rows: [
+      TableRow(
+        "0",
+        cells: [
+          "keys": [
+            tagged("alt+left", .key), tagged(" ", .dim), tagged("alt+right", .key),
+          ],
+          "action": "Move by word",
+        ]
+      ),
+      TableRow(
+        "1",
+        cells: [
+          "keys": [tagged("enter", .key)],
+          "action": "Send message",
+        ]
+      ),
+    ]
+  )
+
+}

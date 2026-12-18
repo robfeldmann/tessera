@@ -149,6 +149,9 @@ extension DataPage {
   private static let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
 
   /// The section `table pods`: a sorted table with a meter per row, one row with a tooltip.
+  ///
+  /// The table takes no focus here, so only the pointer reaches it: a click on a sortable
+  /// head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tablePods() -> some View {
     Table(
@@ -192,6 +195,9 @@ extension DataPage {
   }
 
   /// The section `table text`: every kind of cell, a disabled row and a row with a menu.
+  ///
+  /// The table takes no focus; a click on a button cell is `action` with its `act` and the
+  /// row's id as `item`.
   @ViewBuilder
   private static func tableText() -> some View {
     Table(
@@ -257,6 +263,14 @@ extension DataPage {
 
   /// The section `table pick`: a selectable table with a selected row, menus, a disabled
   /// row with its reason, and an empty text.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `select` with the id of the next,
+  ///   previous, first, last enabled row, which `onSelect` reports; a click on a row is the
+  ///   same `select`. `Enter` and a double click are `activate` with the row's id.
+  /// - A click on a sortable head is `action` with `act` `sort`, the `column` and the
+  ///   `direction`; a click on a button cell is `action` with its `act` and the row as
+  ///   `item`.
   @ViewBuilder
   private static func tablePick() -> some View {
     Table(
@@ -329,6 +343,8 @@ extension DataPage {
   }
 
   /// The section `table empty`: no rows, so the empty text shows.
+  ///
+  /// Nothing to press: there are no rows.
   @ViewBuilder
   private static func tableEmpty() -> some View {
     Table(
@@ -340,6 +356,15 @@ extension DataPage {
 
   /// The section `table bulk`: rows to pick with check boxes, a sort, a selection bar and a
   /// hint.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
+  ///   cursor moves to. `Space` and a click on a row's check box are `change` with the new
+  ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
+  ///   `Enter` and a double click are `activate`.
+  /// - A button of the selection bar is `action` with its `act` and the picked ids as
+  ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a
+  ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBulk() -> some View {
     Table(
@@ -406,6 +431,15 @@ extension DataPage {
 
   /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
   /// selection bar with a key and a tooltip.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
+  ///   cursor moves to. `Space` and a click on a row's check box are `change` with the new
+  ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
+  ///   `Enter` and a double click are `activate`.
+  /// - A button of the selection bar is `action` with its `act` and the picked ids as
+  ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a
+  ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBar() -> some View {
     Table(
@@ -470,6 +504,8 @@ extension DataPage {
   }
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the events of `table pick` apply.
   @ViewBuilder
   private static func tableSelectablePreview() -> some View {
     Table(
@@ -518,6 +554,8 @@ extension DataPage {
 
   /// The preview of `table` to pick several rows of: sorted by name descending, two picked,
   /// with the selection bar's buttons.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the events of `table bulk` apply.
   @ViewBuilder
   private static func tableMultiPreview() -> some View {
     Table(
@@ -557,6 +595,8 @@ extension DataPage {
 
   /// The preview of omp's hotkeys table: keys as styled spans, and the action in a growing
   /// column.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the table takes no focus.
   @ViewBuilder
   private static func tableHotkeysPreview() -> some View {
     Table(

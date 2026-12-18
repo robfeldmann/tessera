@@ -1,0 +1,36 @@
+── chars ──
+   Branch                      ↓ Updated
+────────────────────────────────────────
+   main                               2d
+   …armup-for-large-monorepos        12m
+   fix/login-redirect                 1h
+▌● chore/bump-deps                    3h
+────────────────────────────────────────
+1 selected ·  ⏎  opens the chosen row
+▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase
+                             Clear  esc
+── style ──
+...AAAAAA......................B.CCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+...DDDD...............................DD
+
+
+AEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+G.GGGGGGGG.A.HHH.AAAAA.AAA.AAAAAA.AAA
+IJJJJJJJI..KLLLLLLLLLK..DDDDDD
+...................................HHHHH
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(14)
+C  fg=indexed(14) bold
+D  fg=#707070
+E  fg=indexed(14) bg=#3b3b3b
+F  bg=#3b3b3b
+G  bold
+H  bg=#2d2d2d
+I  fg=#194242
+J  fg=indexed(14) bg=#194242
+K  fg=#422e2e
+L  fg=#ff8080 bg=#422e2e

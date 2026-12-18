@@ -1,0 +1,12 @@
+── chars ──
+Key          Action
+--------------------------------------------------------------------------------
+alt-< alt->  Move by word
+enter        Send message
+── style ──
+AAA..........AAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....A
+── legend ──
+.  default
+A  dim

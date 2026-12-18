@@ -1,6 +1,18 @@
 ── chars ──
-┌╌ table ╌┐
-└╌╌╌╌╌╌╌╌╌┘
+Service         State             Action
+────────────────────────────────────────
+● api           ▐live▌    ▐↻ Restart  r▌
+▣ worker      ▐degraded▌         Promote
+scheduler       ▐down▌          ▐Delete▌
 ── style ──
+AAAAAAA.........AAAAA.............AAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................BBBB......BBBBBBBBBBBB
+A.AAAAAA......AAAAAAAAAA.........AAAAAAA
+CCCCCCCCC........BBBB............DDDDDD
 ── legend ──
 .  default
+A  dim
+B  bold reverse
+C  bold
+D  reverse

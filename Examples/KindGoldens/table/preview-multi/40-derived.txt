@@ -1,0 +1,8 @@
+   Service ↓       Status        Updated
+────────────────────────────────────────
+▌● web             ● degraded        18m
+ ● billing         ● live             4m
+   api             ● live             1h
+────────────────────────────────────────
+2 selected ·  space  picks
+▐↻ Restart▌  ▐Delete▌        Clear  esc

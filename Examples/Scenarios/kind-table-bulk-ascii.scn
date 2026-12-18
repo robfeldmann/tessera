@@ -1,0 +1,8 @@
+# The table kind's `bulk` state in ASCII at 40 columns, cell for cell with its page's ASCII fence.
+app kinds/table/bulk
+size 40x9
+term colors=true glyphs=ascii theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/table.md bulk-ascii-40
+check
