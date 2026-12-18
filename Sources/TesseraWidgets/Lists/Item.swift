@@ -1,10 +1,20 @@
 import TesseraCore
+import TesseraTerminalCore
 
 /// A row of a list (`item`): a label, with a detail, a value, an icon and key hints.
-@_spi(Kinds) public struct Item: KindView {
+///
+/// The row is the one a ``List`` draws: a gutter, the icon where the charset has a glyph for
+/// it, the label, the detail after it, and the value and the key hints at the right edge,
+/// one cell in from it. The detail and the value are `secondary`, the hints are keycaps, and
+/// a disabled row is drawn in `disabled` throughout. A `tone` colours the icon, or the
+/// label when the icon has no glyph in the charset or there is no icon. In a list the list
+/// marks the selected row and takes the keys and the clicks; outside a list the row is not
+/// selected and is no focus stop, and a click on it reports to the action of
+/// ``onSelect(_:)``.
+@_spi(Kinds) public struct Item: InteractiveKind {
   package static var role: String { "item" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -30,8 +40,18 @@ import TesseraCore
   /// Whether it is dimmed and cannot be chosen.
   public var isDisabled = false
 
+  /// What a click on a row outside a list does.
+  private var selectAction: (() -> Void)?
+
+  package var pointerEvents: PointerInterest {
+    selectAction == nil ? [] : .presses
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    ItemRowLeaf(
+      row: ItemRow(
+        label: label, detail: detail, value: value, icon: icon, hint: hint,
+        isDisabled: isDisabled))
   }
 
   /// A row reading `label`.
@@ -67,5 +87,43 @@ import TesseraCore
   /// This row dimmed and not choosable when `disabled` is true.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.isDisabled, disabled)
+  }
+
+  /// This row doing `action` when it is clicked outside a list.
+  public func onSelect(_ action: @escaping () -> Void) -> Self {
+    var row = self
+    row.selectAction = action
+    return row
+  }
+}
+
+extension Item {
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event.name == "select", let selectAction else {
+      return .ignored
+    }
+    selectAction()
+    return .handled
+  }
+}
+
+/// The row drawn by ``ItemRow``.
+private struct ItemRowLeaf: Equatable, LeafView {
+  var row: ItemRow
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? row.idealWidth(in: environment), rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    row.draw(in: &region, context: environment.listRow, environment: environment)
   }
 }

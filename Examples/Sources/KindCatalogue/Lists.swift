@@ -151,7 +151,8 @@ extension ListsPage {
   }
 
   /// The section `item tones`: a row in every tone, a row of styled spans, and three rows
-  /// outside a list.
+  /// outside a list. An item takes no focus and no key; a click on an enabled item outside
+  /// a list reports `select` to its `onSelect`, and a click on a disabled one reaches no one.
   @ViewBuilder
   private static func itemTones() -> some View {
     List {

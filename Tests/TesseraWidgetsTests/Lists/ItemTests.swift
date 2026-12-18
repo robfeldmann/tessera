@@ -1,0 +1,113 @@
+import TesseraCore
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// The item page's `tones` state: a row in each tone and a row of styled spans, then three
+/// items outside a list.
+@MainActor
+@ViewBuilder
+private func tonesState() -> some View {
+  Col(spacing: .sm) {
+    List {
+      ForEach(
+        [
+          Tone.neutral, .accent, .info, .success, .warning, .error, .pending, .muted,
+          .user,
+        ],
+        id: \.self
+      ) { tone in
+        Item("\(tone)").icon(.file).tone(tone)
+      }
+      Item(Spans([TextSpan("deploy "), TextSpan("staging", tokens: [.strong])]))
+        .detail(TextSpan("3 hosts", tokens: [.muted]))
+        .value(TextSpan("↓5", tokens: [.warning]))
+    }
+    Item("Deploy").detail("production").icon(.run).hint("cmd", "enter").tone(.accent)
+    Item("Stop").icon(.trash).hint("cmd", ".").disabled()
+    Item("Roll back").value("v2.2.0").hint("cmd", "shift", "r")
+  }
+}
+
+/// A row that records what a click on it reports.
+private final class ClickApp: Application {
+  var selected = 0
+
+  var body: some View {
+    Col(spacing: .none) {
+      Item("Deploy").onSelect { self.selected += 1 }
+      Item("Stop").disabled().onSelect { self.selected += 10 }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `Item kind` {
+  // MARK: The page's wireframes
+
+  @Test(arguments: [("tones-80", 80), ("tones-40", 40)])
+  func `the tones state is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "item", id: id, columns: columns
+    ) { tonesState() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `the tones state in ASCII is the page's wireframe`() async throws {
+    let difference = try await listDifference(
+      kind: "item", id: "tones-ascii-40", columns: 40, profile: listProbeASCII
+    ) { tonesState() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  // MARK: Colour degradation
+
+  @Test
+  func `without colour a disabled row is dim and an accent row is bold`() async throws {
+    let accent = try await screen(
+      of: { Item("Deploy").tone(.accent) }, columns: 12, rows: 1, profile: listNoColour)
+    let disabled = try await screen(
+      of: { Item("Stop").disabled() }, columns: 12, rows: 1, profile: listNoColour)
+
+    #expect(try accent.styledGridText().contains("bold"))
+    #expect(try disabled.styledGridText().contains("dim"))
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func
+    `a click on an item outside a list reports the selection and a disabled one is inert`()
+  {
+    let app = ClickApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+
+    let enabled = Step.run(
+      app, graph: graph, event: listClick(column: 3, row: 0), isolation: MainActor.shared)
+    let disabled = Step.run(
+      app, graph: graph, event: listClick(column: 3, row: 1), isolation: MainActor.shared)
+
+    #expect(enabled == .handled)
+    #expect(disabled == .ignored)
+    #expect(app.selected == 1)
+  }
+
+  @Test
+  func `an item takes no focus and declares no keys`() {
+    let item = Item("Deploy").onSelect {}
+
+    #expect(!item.takesFocus)
+    #expect(item.keys.isEmpty)
+  }
+}
