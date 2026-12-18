@@ -216,6 +216,13 @@ enum Replayer {
         JSONText.string(for: replayed.focus ?? [])
       )
     }
+    if expected.version >= 5, expected.state != replayed.state {
+      return (
+        "the state changes of the step differ from the recording",
+        JSONText.string(for: expected.state ?? []),
+        JSONText.string(for: replayed.state ?? [])
+      )
+    }
     if expected.drew != replayed.drew {
       return (
         "the recording \(expected.drew ? "drew a frame" : "drew none") and the replay "

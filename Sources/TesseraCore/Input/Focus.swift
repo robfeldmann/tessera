@@ -137,6 +137,60 @@ package struct DeclaredKey: Equatable, Sendable {
   }
 }
 
+extension DeclaredKey {
+  /// The keys the key legend lists for `declared`, in the order it lists them.
+  ///
+  /// Only the keys of the focused view, of the views that hold it, and of views that take
+  /// no focus are listed, as routing offers them: the focused view first, then the views
+  /// that hold it innermost first, then the rest in document order. A key a visible view
+  /// draws on screen is left out unless the focused view or a view that holds it declares
+  /// the same key, which routing reaches first and which the drawn one does not do. A key
+  /// two declarations share is listed once, at its first.
+  package static func legendKeys(from declared: [Self]) -> [Self] {
+    let routedFirst = declared.filter { $0.stage != .declared }.map(\.declaration.key)
+    let drawn = declared.filter {
+      $0.declaration.isDrawn && !routedFirst.contains($0.declaration.key)
+    }.map(\.declaration.key)
+    let focused = declared.filter { $0.stage == .focused }
+    var held: [[Self]] = []
+    for key in declared where key.stage == .ancestor {
+      if held.last?.first?.node == key.node {
+        held[held.count - 1].append(key)
+      } else {
+        held.append([key])
+      }
+    }
+    let others = declared.filter { $0.stage == .declared && !$0.takesFocus }
+
+    var seen: [KeyPattern] = []
+    var listed: [Self] = []
+    for key in focused + held.reversed().flatMap(\.self) + others {
+      guard !drawn.contains(key.declaration.key), !seen.contains(key.declaration.key)
+      else {
+        continue
+      }
+      seen.append(key.declaration.key)
+      listed.append(key)
+    }
+    return listed
+  }
+}
+
+/// A view routing offers a key to, or the graph's own answer to it.
+package struct KeyOffer: Equatable, Sendable {
+  /// The view offered the key; `nil` for ``DispatchStage/focusMove``, which the graph
+  /// answers itself.
+  package var node: NodeIdentity?
+
+  /// Where in routing the key is offered.
+  package var stage: DispatchStage
+
+  package init(node: NodeIdentity?, stage: DispatchStage) {
+    self.node = node
+    self.stage = stage
+  }
+}
+
 package enum _DeclaredKeysKey: EnvironmentKey {
   package static var defaultValue: [DeclaredKey] { [] }
 }

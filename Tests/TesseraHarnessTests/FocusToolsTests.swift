@@ -642,7 +642,8 @@ struct FocusCheckPlayerTests {
     let ran = try #require(report.observations.first { $0.verb == "check" }?.lines.first)
     #expect(
       ran.hasSuffix(
-        "exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates"))
+        "exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, "
+          + "legend-keys-handled"))
   }
 }
 
@@ -670,7 +671,7 @@ struct FocusTraceTests {
       key x
       """)
 
-    #expect(records.map(\.version) == [4, 4, 4, 4])
+    #expect(records.map(\.version) == [5, 5, 5, 5])
     assertInlineSnapshot(of: records.map(\.dispatch), as: .customDump) {
       """
       [

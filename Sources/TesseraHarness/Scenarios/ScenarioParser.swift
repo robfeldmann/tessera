@@ -414,7 +414,7 @@ private struct Parse {
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
           + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
-          + "expect mouse-tracking none|buttons|motion")
+          + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -455,6 +455,16 @@ private struct Parse {
     case "hit":
       return try parseExpectHit(rest, fail: fail)
 
+    case "state":
+      guard rest.count >= 3 else {
+        throw fail(
+          "usage: expect state SEL KEY VALUE (VALUE as the projection writes it: 2, [a, b], "
+            + "true, '\"a string\"')")
+      }
+      return .expectState(
+        try parseLocator(Array(rest.dropLast(2)), fail: fail), key: rest[rest.count - 2],
+        value: rest[rest.count - 1])
+
     case "mouse-tracking":
       guard rest.count == 1,
         let tracking = PointerName.tracking[rest[0]]
@@ -470,7 +480,7 @@ private struct Parse {
       }
       throw fail(
         "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
-          + "wireframe, hit, mouse-tracking"
+          + "wireframe, hit, state, mouse-tracking"
       )
     }
   }

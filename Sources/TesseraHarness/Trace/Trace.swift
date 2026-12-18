@@ -318,6 +318,22 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     package var cause: String
   }
 
+  /// One change of the state a view holds for itself, as the projection's node `state`
+  /// writes it.
+  package struct StateChange: Codable, Equatable, Sendable {
+    /// The identity path of the node whose view holds the state.
+    package var node: String
+
+    /// The name of the state, such as `cursor`.
+    package var key: String
+
+    /// The value before the step; absent when the view named no such state.
+    package var from: String?
+
+    /// The value after the step; absent when the view names no such state now.
+    package var to: String?
+  }
+
   /// The nodes a step changed, by identity path.
   package struct NodeChanges: Codable, Equatable, Sendable {
     /// Nodes that did not exist before the step.
@@ -334,8 +350,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// version 1 reader would take a step's first event for all of its events; it refuses
   /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
   /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
-  /// cannot be replayed.
-  package static let currentVersion = 4
+  /// cannot be replayed. A version 4 record has no ``state``.
+  package static let currentVersion = 5
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.
@@ -363,6 +379,11 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// The focus changes the step made, oldest first, including focus cleared because the
   /// update removed, hid, or clipped the focused view; absent when there were none.
   package var focus: [FocusMove]?
+
+  /// The changes of the state views hold for themselves that the step made, in tree order
+  /// and by key, for the nodes that existed before and after it; absent when there were
+  /// none. A node the step added or removed is in ``nodes`` and not here.
+  package var state: [StateChange]?
   // swiftlint:enable discouraged_optional_collection
 
   /// Whether the step drew a frame; a step that leaves the graph clean draws none.
@@ -410,17 +431,7 @@ extension TraceRecord.Dispatch {
       case .ignored: "ignored"
       }
     handledBy = record.handler?.description
-    stage = record.stage.map {
-      switch $0 {
-      case .ancestor: "ancestor"
-      case .captured: "captured"
-      case .declared: "declared"
-      case .focused: "focused"
-      case .focusMove: "focusMove"
-      case .hit: "hit"
-      case .outside: "outside"
-      }
-    }
+    stage = record.stage?.name
     described = record.describedEvent.map { event in
       event.value.map { "\(event.name) \(DescriptionText.text($0))" } ?? event.name
     }
@@ -439,6 +450,32 @@ extension TraceRecord.FocusMove {
       case .removed: "removed"
       case .tab: "tab"
       }
+  }
+}
+
+extension TraceRecord.StateChange {
+  /// The state changes between two node lists, for the nodes that are in both.
+  static func changes(from before: [NodeDiagnostics], to after: [NodeDiagnostics])
+    -> [Self]
+  {
+    let old = Dictionary(
+      before.map { ($0.identity.description, $0.viewState) }
+    ) { first, _ in first }
+    var changes: [Self] = []
+    for node in after {
+      let path = node.identity.description
+      guard let previous = old[path], previous != node.viewState else {
+        continue
+      }
+      for key in Set(previous.keys).union(node.viewState.keys).sorted() {
+        let from = previous[key].map(DescriptionText.text)
+        let to = node.viewState[key].map(DescriptionText.text)
+        if from != to {
+          changes.append(Self(node: path, key: key, from: from, to: to))
+        }
+      }
+    }
+    return changes
   }
 }
 
@@ -487,7 +524,8 @@ extension TraceRecord {
     rowsBefore: [String],
     rowsAfter: [String],
     dispatch: [Dispatch] = [],
-    focus: [FocusMove] = []
+    focus: [FocusMove] = [],
+    state: [StateChange] = []
   ) {
     let count = max(rowsBefore.count, rowsAfter.count)
     // A row that does not exist reads as an empty one, so the rows a first frame leaves blank
@@ -509,5 +547,21 @@ extension TraceRecord {
         placements: statistics.placements, renders: statistics.renderedNodes))
     self.dispatch = dispatch.isEmpty ? nil : dispatch
     self.focus = focus.isEmpty ? nil : focus
+    self.state = state.isEmpty ? nil : state
+  }
+}
+
+extension DispatchStage {
+  /// The name the trace and the projection write for the stage.
+  var name: String {
+    switch self {
+    case .ancestor: "ancestor"
+    case .captured: "captured"
+    case .declared: "declared"
+    case .focused: "focused"
+    case .focusMove: "focusMove"
+    case .hit: "hit"
+    case .outside: "outside"
+    }
   }
 }

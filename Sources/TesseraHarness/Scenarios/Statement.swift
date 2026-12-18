@@ -86,6 +86,11 @@ package enum Statement: Equatable, Sendable {
   case expectMouseTracking(PointerTracking)
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
+
+  /// `expect state SEL KEY VALUE`: the state `key` of the node the locator selects, which
+  /// holds state its view owns, reads `value`, written as the projection writes it (`2`,
+  /// `[a, b]`, `true`, `"a string"`).
+  case expectState(Locator, key: String, value: String)
   case expectText(row: Int?, text: String)
 
   /// `expect wireframe PATH REF [at SEL]`: the screen, or the node's region, is the wireframe
@@ -124,6 +129,7 @@ package enum Statement: Equatable, Sendable {
     case .expectMouseTracking: "expect mouse-tracking"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"
+    case .expectState: "expect state"
     case .expectText: "expect text"
     case .expectWireframe: "expect wireframe"
     case .focus: "focus"

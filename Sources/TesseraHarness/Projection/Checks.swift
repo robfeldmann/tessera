@@ -22,6 +22,14 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
 
+  /// A key the key legend lists is handled by no view: routing offers it to none, the graph
+  /// takes it itself by moving focus, or the view that declares it is not in the tree.
+  ///
+  /// The key is handled when, at this frame, routing offers it to a view, which is what the
+  /// projection's `legend` records for each key. Whether that view then takes the event from
+  /// its `receive` is the app's own code and is known only by pressing the key.
+  case legendKeysHandled = "legend-keys-handled"
+
   /// A view measured more than the size it was offered on a constrained axis.
   case measuredWithinProposal = "measured-within-proposal"
 
@@ -49,7 +57,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package static let allCases: [Self] = [
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .exactlyOneFocus, .focusResolves, .focusedVisible,
-    .tabCycleTerminates,
+    .tabCycleTerminates, .legendKeysHandled,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -66,8 +74,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package var severity: Severity {
     switch self {
     case .frameInsideClip: .warning
-    case .exactlyOneFocus, .focusResolves, .focusedVisible, .measuredWithinProposal,
-      .noDirtyAfterPass, .requirementsAggregate, .siblingsDisjoint, .tabCycleTerminates:
+    case .exactlyOneFocus, .focusResolves, .focusedVisible, .legendKeysHandled,
+      .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
+      .siblingsDisjoint, .tabCycleTerminates:
       .error
     }
   }
@@ -280,6 +289,30 @@ private struct CheckContext {
     return violations
   }
 
+  /// A key the legend lists that no view handles: its declaring view is not a node, routing
+  /// offers it to no view, or the graph answers it itself by moving focus (Tab and Shift-Tab
+  /// while any view takes focus), so the view that declared it never sees it.
+  func legendKeysHandled() -> [Violation] {
+    projection.legend.compactMap { entry in
+      let reason: String
+      if byPath[entry.node] == nil {
+        reason = "the view that declares it is not in the tree"
+      } else if entry.stage == "focusMove" {
+        reason = "the graph answers it by moving focus, so no view is offered it"
+      } else if entry.handler == nil {
+        reason = "routing offers it to no view"
+      } else {
+        return nil
+      }
+      return Violation(
+        rule: CheckRule.legendKeysHandled.rawValue,
+        severity: CheckRule.legendKeysHandled.severity.rawValue, node: entry.node,
+        detail:
+          "the legend lists \(entry.key) (\(entry.label)) and it is not handled: \(reason)"
+      )
+    }
+  }
+
   /// A leaf with cells whose frame reaches past its clip: some of its content is not drawn.
   func frameInsideClip() -> [Violation] {
     projection.nodes.compactMap { node in
@@ -424,6 +457,7 @@ package enum Checker {
       case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
+      case .legendKeysHandled: context.legendKeysHandled()
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()
       case .requirementsAggregate: context.requirementsAggregate()

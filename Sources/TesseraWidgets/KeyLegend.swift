@@ -80,38 +80,13 @@ package struct KeyLegendEntry: Equatable, Sendable {
 
   /// The entries the legend shows for `declared`, in the order it shows them.
   ///
-  /// Only the keys of the focused view, of the views that hold it, and of views that take
-  /// no focus are listed, as routing offers them: the focused view first, then the views
-  /// that hold it innermost first, then the rest in document order. A key a visible view
-  /// draws on screen is left out unless the focused view or a view that holds it declares
-  /// the same key, which routing reaches first and which the drawn one does not do. A key
-  /// two declarations share is listed once, at its first. The keys one view declares with
-  /// one description are one entry; the keys of two views never are.
+  /// The keys are the ones ``DeclaredKey/legendKeys(from:)`` lists. The keys one view
+  /// declares with one description are one entry; the keys of two views never are.
   package static func entries(from declared: [DeclaredKey]) -> [Self] {
-    let routedFirst = declared.filter { $0.stage != .declared }.map(\.declaration.key)
-    let drawn = declared.filter {
-      $0.declaration.isDrawn && !routedFirst.contains($0.declaration.key)
-    }.map(\.declaration.key)
-    let focused = declared.filter { $0.stage == .focused }
-    var held: [[DeclaredKey]] = []
-    for key in declared where key.stage == .ancestor {
-      if held.last?.first?.node == key.node {
-        held[held.count - 1].append(key)
-      } else {
-        held.append([key])
-      }
-    }
-    let others = declared.filter { $0.stage == .declared && !$0.takesFocus }
-
-    var seen: [KeyPattern] = []
     var entries: [Self] = []
     var owners: [NodeIdentity] = []
-    for key in focused + held.reversed().flatMap(\.self) + others {
+    for key in DeclaredKey.legendKeys(from: declared) {
       let declaration = key.declaration
-      guard !drawn.contains(declaration.key), !seen.contains(declaration.key) else {
-        continue
-      }
-      seen.append(declaration.key)
       if let index = entries.indices.first(where: {
         owners[$0] == key.node && entries[$0].label == declaration.label
       }) {

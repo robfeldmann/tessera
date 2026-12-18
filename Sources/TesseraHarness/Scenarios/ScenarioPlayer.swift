@@ -390,6 +390,15 @@ enum ScenarioPlayer {
               actual: difference.actual))
         }
 
+      case .expectState(let locator, let key, let value):
+        if let difference = stateDifference(
+          locator, key: key, value: value, projection: host.projection)
+        {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: "\(key)=\(value)", actual: difference.actual))
+        }
+
       case .expectHit(let column, let row, let locator):
         if let difference = hitDifference(
           column: column, row: row, locator: locator, host: host)
@@ -593,6 +602,60 @@ enum ScenarioPlayer {
     }
   }
 
+  // MARK: State
+
+  /// Why the state `key` of the node `locator` selects is not `value`, or `nil` when it is.
+  /// Only nodes that hold state are candidates, so `nth` counts among them; a locator that
+  /// matches only nodes with none fails saying so.
+  private static func stateDifference(
+    _ locator: Locator, key: String, value: String, projection: Projection
+  ) -> (message: String, actual: String)? {
+    let node: Projection.Node
+    let holders = locator.resolve(in: projection) { $0.state != nil }
+    switch holders {
+    case .node(let found):
+      node = found
+    case .ambiguous(let matches):
+      return (
+        "locator `\(locator.description)` matches \(matches.count) nodes that hold state; "
+          + "add nth=",
+        matches.map(\.path).joined(separator: ", ")
+      )
+    case .none:
+      switch locator.resolve(in: projection) {
+      case .node(let found):
+        return (
+          "`\(found.path)` (\(found.type)) holds no state: its view names none",
+          "(no state)"
+        )
+      case .ambiguous(let matches):
+        return (
+          "locator `\(locator.description)` matches \(matches.count) nodes and none holds "
+            + "state",
+          matches.map(\.path).joined(separator: ", ")
+        )
+      case .none:
+        return (
+          "locator `\(locator.description)` matches no node",
+          "(no node; types: \(distinctTypes(projection.nodes))"
+            + "\(layoutsSuffix(projection.nodes)))"
+        )
+      }
+    }
+    let state = node.state ?? [:]
+    guard let actual = state[key] else {
+      return ("`\(node.path)` holds no state `\(key)`", stateText(state))
+    }
+    return actual == value
+      ? nil : ("state `\(key)` of `\(node.path)` is \(actual)", actual)
+  }
+
+  /// `{cursor=2, open=[a, b]}`: the entries of `state` by key.
+  private static func stateText(_ state: [String: String]) -> String {
+    let entries = state.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+    return "{\(entries.joined(separator: ", "))}"
+  }
+
   // MARK: Expectations
 
   private static func expectText(row: Int?, text: String, rows: [String])
@@ -762,7 +825,8 @@ enum ScenarioPlayer {
   }
 
   /// One line per node: indentation by depth, identity, type (with the layout algorithm of a
-  /// container that has one), frame, and clip if it differs from the frame.
+  /// container that has one), frame, clip if it differs from the frame, whether it takes or
+  /// holds focus, and the state its view holds for itself.
   static func treeLines(_ projection: Projection) -> [String] {
     var lines = projection.nodes.map { node in
       let type = node.layout.map { "\(node.type)(\($0))" } ?? node.type
@@ -777,6 +841,9 @@ enum ScenarioPlayer {
       }
       if node.focused {
         line += " focused"
+      }
+      if let state = node.state {
+        line += " state=\(stateText(state))"
       }
       return line
     }

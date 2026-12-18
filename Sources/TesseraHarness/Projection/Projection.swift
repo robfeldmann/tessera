@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// What a locator, a check, `dump`, and `tree` read: the graph's diagnostics after one
 /// completed pass, joined to the screen that pass drew.
@@ -126,6 +127,11 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// A described view's props, each value written as text: `cells(1)`, `name(top)`,
     /// `"a string"`. Absent for a view that is not described.
     var props: [String: String]?
+
+    /// The state the node's view holds for itself, each value written as `props` writes it:
+    /// a list's `cursor` as `2`, its `open` rows as `[a, b]`. Absent when the view holds no
+    /// state or names none of it.
+    var state: [String: String]?
     // swiftlint:enable discouraged_optional_collection
 
     var isLeaf: Bool {
@@ -151,6 +157,51 @@ package struct Projection: Encodable, Equatable, Sendable {
     init(_ graph: ViewGraph) {
       focused = graph.focusedIdentity?.description
       order = graph.focusOrder.map(\.description)
+    }
+  }
+
+  /// One key the key legend would list at this frame, and where routing sends it.
+  ///
+  /// A key is handled when routing offers it to a view: ``handler`` names the first view
+  /// offered it and ``stage`` where in routing it is. That is what routing decides without
+  /// pressing the key; whether the view then takes the event from its `receive` is the
+  /// app's code and is not known until the key is pressed.
+  struct LegendKey: Encodable, Equatable, Sendable {
+    /// The key as a scenario's `key` statement spells it: `ArrowDown`, `Ctrl+s`.
+    var key: String
+
+    /// What the legend says the key does.
+    var label: String
+
+    /// The identity path of the view that declares the key.
+    var node: String
+
+    /// Whether the declaring view draws the key on screen itself.
+    var drawn: Bool
+
+    /// The identity path of the first view routing offers the key to; absent when it offers
+    /// it to none.
+    var handler: String?
+
+    /// Where routing offers the key to ``handler``: `focused`, `ancestor`, or `declared`; or
+    /// `focusMove` when the graph answers the key itself by moving focus, as it does for Tab
+    /// and Shift-Tab while any view takes focus. Absent when routing offers the key to
+    /// nothing.
+    var stage: String?
+
+    /// The keys the legend lists for the graph's declared keys, each with where routing
+    /// offers it.
+    static func listed(by graph: ViewGraph) -> [Self] {
+      DeclaredKey.legendKeys(from: graph.keyDeclarations()).map { declared in
+        let pattern = declared.declaration.key
+        let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+        let offer = graph.keyOffers(for: key).first
+        return Self(
+          key: KeyName.name(of: key) ?? KeyName.describe(key),
+          label: declared.declaration.label, node: declared.node.description,
+          drawn: declared.declaration.isDrawn, handler: offer?.node?.description,
+          stage: offer?.stage.name)
+      }
     }
   }
 
@@ -202,7 +253,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 2
+  package static let currentVersion = 3
 
   var version = Self.currentVersion
 
@@ -212,6 +263,10 @@ package struct Projection: Encodable, Equatable, Sendable {
   var pass: Int
   var nodes: [Node]
   var focus: Focus
+
+  /// The keys the key legend would list at this frame, in the order it lists them, each
+  /// with where routing offers it. Empty when no view declares a key.
+  var legend: [LegendKey]
   var requirements: Requirements
   var screen: Screen
   var statistics: Statistics
@@ -219,21 +274,22 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// Memberwise creation, for tests that craft a projection a check should judge.
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
-    statistics: Statistics, focus: Focus = Focus()
+    statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = []
   ) {
     self.pass = pass
     self.nodes = nodes
     self.focus = focus
+    self.legend = legend
     self.requirements = requirements
     self.screen = screen
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus` as the graph
-  /// answers it.
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus` and `legend`
+  /// as the graph answers them.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
-    focus: Focus = Focus()
+    focus: Focus = Focus(), legend: [LegendKey] = []
   ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
@@ -259,7 +315,7 @@ package struct Projection: Encodable, Equatable, Sendable {
           Screen.StyleRun(
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
-      statistics: Statistics(diagnostics.statistics), focus: focus)
+      statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend)
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -338,6 +394,7 @@ extension Projection.Node {
       ?? (node.isStructural ? nil : Self.derivedRole(type: layout ?? type))
     label = node.viewDescription?.label
     props = node.viewDescription.map { DescriptionText.props($0.props) }
+    state = node.viewState.isEmpty ? nil : DescriptionText.props(node.viewState)
   }
 
   /// The role of a view that is not described: its short type name, or for an app's own

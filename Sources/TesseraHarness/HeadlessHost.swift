@@ -163,7 +163,8 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   var projection: Projection {
     Projection(
       diagnostics: driver.graph.diagnostics, screen: screen,
-      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(driver.graph))
+      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(driver.graph),
+      legend: Projection.LegendKey.listed(by: driver.graph))
   }
 
   var keyDeclarations: [DeclaredKey] {

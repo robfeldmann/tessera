@@ -359,7 +359,8 @@ final class Driver<App: Application> {
       rowsBefore: rowsBefore,
       rowsAfter: rows,
       dispatch: dispatch.map(TraceRecord.Dispatch.init),
-      focus: focus.map(TraceRecord.FocusMove.init))
+      focus: focus.map(TraceRecord.FocusMove.init),
+      state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
     record.queued = queued.isEmpty ? nil : queued
     nodesBefore = nodes
     rowsBefore = rows

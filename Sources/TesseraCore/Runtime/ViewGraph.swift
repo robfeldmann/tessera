@@ -1631,6 +1631,46 @@ extension ViewGraph {
     return collectKeyDeclarations()
   }
 
+  /// Where routing would offer `key`, in the order it offers it, without offering it.
+  ///
+  /// This is the order ``dispatch(_:)`` follows for a key: when the graph has focusable
+  /// views, Tab and Shift-Tab are answered by moving focus and no view is offered them;
+  /// otherwise each view on the focus chain that has an event for the key, the focused
+  /// view first, then each visible view off the chain that declares it, in document
+  /// order. A view that is offered a key may still decline it from its `receive`, which
+  /// this cannot know: the list names who is asked, never who answers. Empty when no view
+  /// is offered the key, or when the graph routes no input. The graph lays out first when
+  /// layout is pending.
+  package func keyOffers(for key: Key) -> [KeyOffer] {
+    guard routesInput else {
+      return []
+    }
+    layoutIfNeeded()
+    if !focusableNodes.isEmpty,
+      KeyPattern(.tab).matches(key) || KeyPattern(.tab, modifiers: .shift).matches(key)
+    {
+      return [KeyOffer(node: nil, stage: .focusMove)]
+    }
+    let chain = focusChain()
+    var offers: [KeyOffer] = []
+    for (index, link) in chain.enumerated()
+    where link.view.describedEvent(for: .key(key)) != nil
+      || Self.declaredEvent(of: link.view, for: key) != nil
+    {
+      offers.append(
+        KeyOffer(node: link.node.identity, stage: index == 0 ? .focused : .ancestor))
+    }
+    forEachVisibleDescribedNode(rootNode) { node, view in
+      if !chain.contains(where: { $0.node === node }),
+        Self.declaredEvent(of: view, for: key) != nil
+      {
+        offers.append(KeyOffer(node: node.identity, stage: .declared))
+      }
+      return true
+    }
+    return offers
+  }
+
   /// Gives each reader of the declared keys the keys declared now, when what it reads of
   /// them changed, and answers whether that left layout pending.
   ///
