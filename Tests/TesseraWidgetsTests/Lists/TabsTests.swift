@@ -229,7 +229,7 @@ struct `Tabs kind` {
     let strip = Tabs(underlineItems, selection: nil)
 
     #expect(
-      strip.keys.map(\.event) == [
+      strip.keyBindings.map(\.event) == [
         DescribedEvent(name: "select", value: .string("checks")),
         DescribedEvent(name: "select", value: .string("files")),
       ])
@@ -237,9 +237,10 @@ struct `Tabs kind` {
 
   @Test
   func `an underline strip declares its keys and a segmented strip declares none`() {
-    #expect(Tabs(underlineItems, selection: "files").keys.count == 2)
-    #expect(Tabs(underlineItems, selection: "files").variant(.underline).keys.count == 2)
-    #expect(Tabs(segmentItems, selection: "all").variant(.segmented).keys.isEmpty)
+    #expect(Tabs(underlineItems, selection: "files").keyBindings.count == 2)
+    #expect(
+      Tabs(underlineItems, selection: "files").variant(.underline).keyBindings.count == 2)
+    #expect(Tabs(segmentItems, selection: "all").variant(.segmented).keyBindings.isEmpty)
     #expect(!Tabs(underlineItems, selection: "files").takesFocus)
   }
 
@@ -293,7 +294,7 @@ struct `Tabs kind` {
       kind: .press(.left), position: TerminalPosition(column: 10, row: 0), size: size,
       charset: .unicode)
 
-    #expect(strip.describedEvent(for: click) == strip.keys[1].event)
+    #expect(strip.describedEvent(for: click) == strip.keyBindings[1].event)
   }
 
   // MARK: The active tab mark

@@ -28,7 +28,7 @@ private struct Tally: InteractiveKind {
     true
   }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     [
       KeyDeclaration(
         KeyPattern(.character("+")), label: "bump", event: .init(name: "bump")),

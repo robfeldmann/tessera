@@ -168,6 +168,6 @@ struct `Item kind` {
     let item = Item("Deploy").onSelect {}
 
     #expect(!item.takesFocus)
-    #expect(item.keys.isEmpty)
+    #expect(item.keyBindings.isEmpty)
   }
 }

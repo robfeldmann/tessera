@@ -472,6 +472,6 @@ struct `Pager kind` {
     let pager = Pager(page: 3, pages: 26).variant(.pages)
 
     #expect(!pager.takesFocus)
-    #expect(pager.keys.isEmpty)
+    #expect(pager.keyBindings.isEmpty)
   }
 }

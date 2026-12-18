@@ -34,7 +34,7 @@ import TesseraTerminalInput
     true
   }
 
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     let state = viewState.reconciled(with: nodes)
     let rows = TreeRow.visible(of: nodes, open: state.open)
     guard let index = rows.firstIndex(where: { $0.id == state.cursor }) else {

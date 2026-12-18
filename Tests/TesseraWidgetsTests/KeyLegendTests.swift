@@ -34,6 +34,8 @@ private struct Declarer: InteractiveKind {
   let takesFocus: Bool
   let keys: [KeyDeclaration]
 
+  var keyBindings: [KeyDeclaration] { keys }
+
   var body: some View {
     TesseraCore.Text(text)
   }
@@ -52,6 +54,7 @@ private struct Holder<Content: View>: InteractiveKind {
   let keys: [KeyDeclaration]
   let content: Content
 
+  var keyBindings: [KeyDeclaration] { keys }
   var takesFocus: Bool { false }
 
   var body: some View {
@@ -463,7 +466,7 @@ private struct CountingDeclarer: InteractiveKind {
 
   var takesFocus: Bool { true }
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     tally.keyReads += 1
     return [declare(.character("x"), "act")]
   }

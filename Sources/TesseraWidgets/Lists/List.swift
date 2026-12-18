@@ -142,7 +142,7 @@ extension List {
     ["scroll": .integer(viewState.scroll.offset)]
   }
 
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     let rows = viewState.rows
     let current = selectedIndex(in: rows)
     let enabled = rows.map(\.isEnabled)

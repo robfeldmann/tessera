@@ -35,7 +35,7 @@ package protocol InteractiveKind: KindView {
 
   /// The keys the kind handles while it is enabled, each with its key legend label and the
   /// described event it sends, built from the kind's current value.
-  var keys: [KeyDeclaration] { get }
+  var keyBindings: [KeyDeclaration] { get }
 
   /// The pointer input the kind wants while it is enabled; none unless the kind says so.
   var pointerEvents: PointerInterest { get }
@@ -53,7 +53,7 @@ extension InteractiveKind {
   }
 
   /// A kind that declares no keys.
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     []
   }
 
@@ -79,7 +79,7 @@ extension InteractiveKind {
 
   /// The kind's keys while it is enabled, and none while it is disabled.
   package var declaredKeys: [KeyDeclaration] {
-    isDisabled ? [] : keys
+    isDisabled ? [] : keyBindings
   }
 
   /// Whether the kind captures input now: it says so and is enabled.

@@ -51,7 +51,7 @@ import TesseraTerminalCore
     .presses
   }
 
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     guard variant != .segmented, !items.isEmpty else {
       return []
     }

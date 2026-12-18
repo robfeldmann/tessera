@@ -152,7 +152,7 @@ private func press(
 ) -> TreeOutcome? {
   var tree = Tree(nodes)
   tree.viewState = state
-  guard let declared = tree.keys.first(where: { $0.key == KeyPattern(code) }),
+  guard let declared = tree.keyBindings.first(where: { $0.key == KeyPattern(code) }),
     let event = TreeEvent(declared.event)
   else {
     return nil
@@ -168,7 +168,7 @@ private func press(
 private func declaredKeys(for event: TreeEvent) -> [KeyCode] {
   var tree = Tree(defaultNodes)
   tree.viewState = TreeState().applying(event, to: defaultNodes).state
-  return tree.keys.map(\.key.code)
+  return tree.keyBindings.map(\.key.code)
 }
 
 private func ids(_ rows: [TreeRow]) -> [String] {
@@ -649,7 +649,7 @@ struct TreeKindTests {
 
     tree.viewState =
       tree.viewState.applying(.cursor("src/main.rs"), to: defaultNodes).state
-    let down = tree.keys.first { $0.key.code == .down }
+    let down = tree.keyBindings.first { $0.key.code == .down }
     #expect(down?.event == tree.describedEvent(for: press(9, 2)))
     #expect(down?.event == TreeEvent.cursor("src/lib.rs").described)
   }

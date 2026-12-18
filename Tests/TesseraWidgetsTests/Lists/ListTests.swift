@@ -421,9 +421,9 @@ struct `List kind` {
     list.reconcile(&list.viewState, isFocused: true)
     empty.reconcile(&empty.viewState, isFocused: true)
 
-    let labels = list.keys.map(\.label)
+    let labels = list.keyBindings.map(\.label)
     #expect(Set(labels) == ["move", "first", "last", "page", "open"])
-    #expect(!empty.keys.map(\.label).contains("open"))
+    #expect(!empty.keyBindings.map(\.label).contains("open"))
     #expect(list.takesFocus)
   }
 
@@ -435,8 +435,8 @@ struct `List kind` {
     }
     list.reconcile(&list.viewState, isFocused: true)
 
-    #expect(!list.keys.map(\.label).contains("page"))
-    #expect(list.keys.map(\.label).contains("move"))
+    #expect(!list.keyBindings.map(\.label).contains("page"))
+    #expect(list.keyBindings.map(\.label).contains("move"))
   }
 
   @Test

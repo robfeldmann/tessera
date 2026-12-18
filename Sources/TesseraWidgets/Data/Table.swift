@@ -71,7 +71,7 @@ import TesseraTerminalInput
     isSelectable || isMulti
   }
 
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     TableKeys(table: self, state: viewState).declarations
   }
 
