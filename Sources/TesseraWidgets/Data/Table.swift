@@ -227,17 +227,26 @@ import TesseraTerminalInput
             rows: 1),
           props: ["id": .string(id), "sortable": .bool(column.sortable)]))
     }
-    for hit in frame.hits {
-      guard case .row(let id) = hit.target else {
-        continue
+    for line in frame.rowLines {
+      let others = frame.hits.filter { hit in
+        if case .row = hit.target {
+          return false
+        }
+        return hit.row == line.row
       }
+      // A press selects the row only where no other target of the row takes it, so a part
+      // names the free cell nearest the middle.
+      let middle = size.columns / 2
+      let free = (0..<size.columns).filter { column in
+        !others.contains { $0.columns.contains(column) }
+      }
+      let column = free.min { abs($0 - middle) < abs($1 - middle) } ?? middle
       parts.append(
         DescribedPart(
-          role: "tableRow", label: id,
-          rect: Rect(
-            column: hit.columns.lowerBound, row: hit.row, columns: hit.columns.count,
-            rows: 1),
-          props: ["id": .string(id)]))
+          role: "tableRow", label: line.id,
+          rect: Rect(column: 0, row: line.row, columns: size.columns, rows: 1),
+          props: ["id": .string(line.id), "disabled": .bool(line.isDisabled)],
+          press: TerminalPosition(column: column, row: line.row)))
     }
     return parts
   }

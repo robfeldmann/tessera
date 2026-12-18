@@ -31,6 +31,15 @@ struct TableFrame: Equatable, Sendable {
   var hits: [TableHit]
   /// The head of every column, sortable or not, as `.head` targets; empty without a header.
   var heads: [TableHit] = []
+  /// Every row of the table, disabled or not, with the line it is drawn on.
+  var rowLines: [TableRowLine] = []
+}
+
+/// A row of the table and the line it is drawn on.
+struct TableRowLine: Equatable, Sendable {
+  var row: Int
+  var id: String
+  var isDisabled: Bool
 }
 
 /// A table's rows drawn in a state: the header, the rules, a row for each item, and the
@@ -290,6 +299,8 @@ struct TableDrawing: RowsDrawing {
         frame.hits.append(
           TableHit(row: frame.lines.count, columns: 0..<width, target: .row(row.id)))
       }
+      frame.rowLines.append(
+        TableRowLine(row: frame.lines.count, id: row.id, isDisabled: isDisabled))
       frame.lines.append(line)
     }
   }

@@ -124,6 +124,10 @@ import TesseraTerminalInput
     let rows = TreeRow.visible(of: nodes, open: viewState.open)
     for (line, row) in rows.enumerated().prefix(size.rows) {
       let label = row.label.plainText
+      // A press on the chevron folds the row, so the row part names the cell of its label,
+      // or the gutter when the width leaves no room for the label.
+      let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth
+      let labelColumn = chevron + TreeDrawing.indent
       parts.append(
         DescribedPart(
           role: "treeRow", label: label,
@@ -131,15 +135,16 @@ import TesseraTerminalInput
           props: [
             "id": .string(row.id), "depth": .integer(row.depth),
             "open": .bool(row.isOpen),
-          ]))
+          ],
+          press: TerminalPosition(
+            column: labelColumn < size.columns ? labelColumn : 0, row: line)))
       if row.isParent {
         parts.append(
           DescribedPart(
             role: "treeFold", label: label,
-            rect: Rect(
-              column: TreeDrawing.gutter + TreeDrawing.indent * row.depth, row: line,
-              columns: TreeDrawing.indent, rows: 1),
-            props: ["id": .string(row.id), "open": .bool(row.isOpen)]))
+            rect: Rect(column: chevron, row: line, columns: TreeDrawing.indent, rows: 1),
+            props: ["id": .string(row.id), "open": .bool(row.isOpen)],
+            press: TerminalPosition(column: chevron, row: line)))
       }
     }
     return parts

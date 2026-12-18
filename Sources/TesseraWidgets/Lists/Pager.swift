@@ -122,7 +122,7 @@ import TesseraTerminalCore
 extension Pager {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    figures.parts(within: size.columns)
+    figures.parts(within: size.columns, charset: charset)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -269,6 +269,11 @@ package struct PagerFigures: Equatable {
     return number < 0 ? "-" + grouped : grouped
   }
 
+  /// What the chip says while the next rows load.
+  package static func loadingWords(in charset: Charset) -> String {
+    charset == .ascii ? "Loading..." : "Loading…"
+  }
+
   /// Whether `page` is a page the pager can ask for.
   package func accepts(page: Int) -> Bool {
     page >= 1 && page <= (pageCount ?? .max)
@@ -386,7 +391,7 @@ package struct PagerFigures: Equatable {
 
   /// The arrows, the page slots, and the more chip of a pager `columns` wide, where a press
   /// on each lands.
-  package func parts(within columns: Int) -> [DescribedPart] {
+  package func parts(within columns: Int, charset: Charset) -> [DescribedPart] {
     func arrow(_ label: String, column: Int, isEnabled: Bool) -> DescribedPart {
       DescribedPart(
         role: "pagerArrow", label: label,
@@ -416,9 +421,10 @@ package struct PagerFigures: Equatable {
       parts.append(arrow("next", column: forwardArrowColumn, isEnabled: canGoForward))
       return parts
     case .more:
-      guard case .chip(let words, let left) = moreRow() else {
+      guard case .chip(let ask, let left) = moreRow() else {
         return []
       }
+      let words = isLoading ? Self.loadingWords(in: charset) : ask
       let chip = cellWidth(of: words) + 4
       let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
       let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
@@ -583,8 +589,7 @@ private struct PagerLeaf: Equatable, LeafView {
       let chip = roles[.primary].merging(roles[.surface])
       let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
       let separator = charset == .ascii ? "|" : "·"
-      let words =
-        figures.isLoading ? (charset == .ascii ? "Loading..." : "Loading…") : ask
+      let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
       let glyph =
         figures.isLoading ? spinner(in: charset) : (charset == .ascii ? "v" : "˅")
       let rest = left.map { " \(separator) \($0)" } ?? ""
