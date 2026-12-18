@@ -1598,6 +1598,33 @@ extension ListsPage {
     package func apply(_ event: InputEvent) {}
   }
 
+  /// The `pager pages` and `pager more` looks with the program owning the page: a press on
+  /// an arrow or a page slot of the first pager moves it to that page, and the line under
+  /// it tells the page, and a press on the chip of the second pager shows the next fifty
+  /// commits and tells how many it shows.
+  @MainActor
+  package final class DrivenPager: Application {
+    private var page = 3
+    private var commits = 50
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Pager(page: page, pages: 26)
+          .variant(.pages)
+          .onChange { self.page = $0 }
+        Text("page: \(page)")
+        Pager(page: commits / 50, total: 312, size: 50, label: "commits")
+          .variant(.more)
+          .onMore { self.commits += 50 }
+        Text("commits: \(commits)")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
   /// The `strip` menubar with the program owning the open menu, and a line under it that
   /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
   /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every

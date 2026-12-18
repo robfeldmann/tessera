@@ -13,6 +13,8 @@ click role=menuRow label=Open…
 expect text 0 " File  Edit  View  Go  Help"
 expect text 2 "chosen: open"
 click role=menuTitle label=Edit
+expect text 0 " File ▐Edit▌ View  Go  Help"
+expect text 5 "      │  Copy      │"
 click role=menuRow label=Copy
 expect text 2 "chosen: copy"
 check
