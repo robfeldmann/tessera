@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+--------------------------------------------------------------------------------
+acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
+
+ Deploys 48  Pods 12  Activity  Config
+============--------------------------------------------------------------------
+
+  Version  Change                   State       +- v2.14.0 --- [^ Promote  p] -+
+----------------------------------------------  | Cache cart totals            |
+> v2.14.0  Cache cart totals        * canary    | commit  a1b9f3e              |
+  v2.13.2  Fix tax rounding         * live      | author  Ada Lovelace         |
+  v2.13.1  Retry payment webhooks   * reverted  | pods    3 of 12 at 25%       |
+  v2.13.0  Split the cart           * replaced  | next    50% at 14:32         |
+  v2.12.9  Bump TLS library         * replaced  |                              |
+  v2.12.8  Add Apple Pay            * replaced  |   [ok] Smoke tests   passed  |
+  v2.12.7  Log slow queries         * replaced  |   [ok] Contract te~  passed  |
+  v2.12.6  Trim cart payloads       * reverted  |   [ok] Migrations    passed  |
+  v2.12.5  New Postgres driver      * replaced  |   [*] Soak, 30 min  running  |
+  v2.12.4  Rename tax service       * replaced  |                              |
+                                                | [< Roll back  shift-r]       |
+1-10 of 48 deploys                         < >  +------------------------------+
+
+--------------------------------------------------------------------------------
+  ^   v  move   tab  pane   [   ]  view   F10  menus   Q  quit

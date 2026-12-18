@@ -1,0 +1,19 @@
+# Each tab of the deploy dashboard at 80x24 in a dark terminal: the table and the card side
+# by side with the card's width the oracle draws, the pod tree with its card, the feed and
+# the config page.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect text 4 " Deploys 48  Pods 12  Activity  Config"
+check
+shot deploys
+key ]
+check
+shot pods
+key ]
+check
+shot activity
+key ]
+check
+shot config

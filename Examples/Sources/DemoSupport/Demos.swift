@@ -13,6 +13,7 @@ public enum Demos {
   public static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     register(Counter.self, into: &registry)
+    register(DashboardDemo.self, into: &registry)
     register(ElementsDemo.self, into: &registry)
     register(FlexDemo.self, into: &registry)
     register(ForEachDemo.self, into: &registry)

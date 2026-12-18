@@ -1,0 +1,79 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary at 50%▌           ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────
+  Version  Change
+────────────────────────────────────────
+▌ v2.14.0  Cache cart totals
+  v2.13.2  Fix tax rounding
+  v2.13.1  Retry payment webhooks
+  v2.13.0  Split the cart
+  v2.12.9  Bump TLS library
+  v2.12.8  Add Apple Pay
+1–6 of 48 deploys                    ‹ ›
+
+╭─ v2.14.0 ─────────── ▐↑ Promote  p▌ ─╮
+│ commit  a1b9f3e                      │
+│ author  Ada Lovelace                 │
+│ pods    6 of 12 at 50%               │
+│ next    100% at 15:02                │
+│                                      │
+│   ✔ Smoke tests              passed  │
+│   ✔ Contract tests           passed  │
+│   ✔ Migrations               passed  │
+│   ◷ Soak, 30 min            running  │
+│ ▐↶ Roll back  ⇧ r ┊ Logs  l▌         │
+╰──────────────────────────────────────╯
+────────────────────────────────────────
+  ↑   ↓  move   [   ]  view   Q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEED...........FGHHHHHHHHIIIF
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBB..BBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+
+
+
+
+
+CCCBBBBCCBBBBBBBB....................A
+
+AA.CCCCCCC.AAAAAAAAAAA.KEEEEEEEEEEEEK.AA
+A.BBBBBB...............................A
+A.BBBBBB...............................A
+A.BBBB.................................A
+A.BBBB.................................A
+A......................................A
+A...L..........................BBBBBB..A
+A...L..........................BBBBBB..A
+A...L..........................BBBBBB..A
+A...M.........................BBBBBBB..A
+A.FNNNNNNNNNNNNNNNNOOOHHHHIIIF.........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.HHH.HHH.BBBB..HHH.HHH.BBBB..HHH.BBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  bg=#194242
+K  fg=indexed(14) bold
+L  fg=indexed(10)
+M  fg=#9d9dff
+N  fg=#ff8080 bg=#422e2e
+O  fg=#707070 bg=#2d2d2d

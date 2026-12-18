@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+--------------------------------------------------------------------------------
+acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
+
+ Deploys 48  Pods 12  Activity  Config
+-------------------------------========-----------------------------------------
+
+ (i) General [Environments v] Hooks  Secrets 2  Access
+
+Production
+
+  region     eu-west-1
+  replicas   12, 3 per zone
+  canary     25%, 50%, 100%
+  soak       30 min per step
+  approvers  Ada Lovelace, Grace Hopper
+  rollback   error rate over 0.50% for 5 min
+
+  [Edit  e]
+
+
+
+--------------------------------------------------------------------------------
+  1  5  section   [   ]  view   F10  menus   Q  quit

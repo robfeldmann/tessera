@@ -1,0 +1,30 @@
+ Service  Deploy  View  Help
+----------------------------------------
+acme > checkout-api > production
+[canary at 50%]             [Refresh  r]
+ Deploys 48  Pods 12  Activity  Config
+============----------------------------
+  Version  Change
+----------------------------------------
+> v2.14.0  Cache cart totals
+  v2.13.2  Fix tax rounding
+  v2.13.1  Retry payment webhooks
+  v2.13.0  Split the cart
+  v2.12.9  Bump TLS library
+  v2.12.8  Add Apple Pay
+1-6 of 48 deploys                    < >
+
++- v2.14.0 ----------- [^ Promote  p] -+
+| commit  a1b9f3e                      |
+| author  Ada Lovelace                 |
+| pods    6 of 12 at 50%               |
+| next    100% at 15:02                |
+|                                      |
+|   [ok] Smoke tests           passed  |
+|   [ok] Contract tests        passed  |
+|   [ok] Migrations            passed  |
+|   [*] Soak, 30 min          running  |
+| [< Roll back  shift-r | Logs  l]     |
++--------------------------------------+
+----------------------------------------
+  ^   v  move   [   ]  view   Q  quit

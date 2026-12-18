@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1                                              ▐canary at 50%▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Version  Change                                            State        When  ╭─ v2.14.0 ─────────── ▐↑ Promote  p▌ ─╮
+──────────────────────────────────────────────────────────────────────────────  │ Cache cart totals                    │
+▌ v2.14.0  Cache cart totals                                 ● canary    14:02  │ commit  a1b9f3e                      │
+  v2.13.2  Fix tax rounding                                  ● live      11:40  │ author  Ada Lovelace                 │
+  v2.13.1  Retry payment webhooks                            ● reverted  09:15  │ pods    6 of 12 at 50%               │
+  v2.13.0  Split the cart                                    ● replaced    Mon  │ next    100% at 15:02                │
+  v2.12.9  Bump TLS library                                  ● replaced    Mon  │                                      │
+  v2.12.8  Add Apple Pay                                     ● replaced    Fri  │   ✔ Smoke tests              passed  │
+  v2.12.7  Log slow queries                                  ● replaced    Fri  │   ✔ Contract tests           passed  │
+  v2.12.6  Trim cart payloads                                ● reverted    Thu  │   ✔ Migrations               passed  │
+  v2.12.5  New Postgres driver                               ● replaced    Thu  │   ◷ Soak, 30 min            running  │
+  v2.12.4  Rename tax service                                ● replaced    Wed  │                                      │
+                                                                                │ ▐↶ Roll back  ⇧ r ┊ Logs  l▌         │
+1–10 of 48 deploys                                                         ‹ ›  ╰──────────────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ↑   ↓  move   PgUp   PgDn  page   ⇥  pane   [   ]  view   F10  menus   Q  quit

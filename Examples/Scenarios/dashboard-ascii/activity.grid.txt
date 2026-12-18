@@ -1,0 +1,55 @@
+── chars ──
+ Service  Deploy  View  Help
+--------------------------------------------------------------------------------
+acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
+
+ Deploys 48  Pods 12  Activity  Config
+---------------------==========-------------------------------------------------
+
+  [ok] Refreshed  checkout-api in production                     14:22   enter
+  ^ Canary at 50%  v2.14.0                                       14:21   enter
+  ^ Canary at 25%  v2.14.0 · Ada Lovelace                        14:20   enter
+  [ok] Contract tests passed  v2.14.0                            14:12   enter
+  [ok] Smoke tests passed  v2.14.0                               14:06   enter
+> > Deploy started  v2.14.0 · Ada Lovelace                       14:02   enter
+  (i) Grace Hopper went on call  until Fri 09:00                 12:00   enter
+  [ok] Deploy finished  v2.13.2 · Grace Hopper                   11:52   enter
+  > Deploy started  v2.13.2 · Grace Hopper                       11:40   enter
+  < Rolled back  v2.13.1 · error rate 2.1%                       09:31   enter
+  [!] Error rate over SLO  2.1% against 0.50%                    09:24   enter
+  > Deploy started  v2.13.1 · Ada Lovelace                       09:15   enter
+
+1-12 of 214 events                                                           < >
+
+--------------------------------------------------------------------------------
+  ^   v  move   enter  open   [   ]  view   F10  menus   Q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB..AAAAAAAAA........BBBBBBBBBBBBBBB..........AAA
+
+.AAAAAAAAAA..AAAAAAA..BBBBBBBB..AAAAAA
+AAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..................AAAAAAAAAAAAAAAAAAAAAAAAAA.....................AAAAA
+..B................AAAAAAA.......................................AAAAA
+..B................AAAAAAAAAAAAAAAAAAAAAA........................AAAAA
+..............................AAAAAAA............................AAAAA
+...........................AAAAAAA...............................AAAAA
+AACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................................AAAAAAAAAAAAAAA.................AAAAA
+........................AAAAAAAAAAAAAAAAAAAAAA...................AAAAA
+..B.................AAAAAAAAAAAAAAAAAAAAAA.......................AAAAA
+.................AAAAAAAAAAAAAAAAAAAAAAAAA.......................AAAAA
+...........................AAAAAAAAAAAAAAAAAA....................AAAAA
+..B.................AAAAAAAAAAAAAAAAAAAAAA.......................AAAAA
+
+BBBBAAAABBBAAAAAAA...........................................................A
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........AAAA..........AAAA..........AAAA........AAAAA......AAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim

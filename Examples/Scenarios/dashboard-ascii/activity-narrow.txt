@@ -1,0 +1,30 @@
+ Service  Deploy  View  Help
+----------------------------------------
+acme > checkout-api > production
+[canary at 50%]             [Refresh  r]
+ Deploys 48  Pods 12  Activity  Config
+---------------------==========---------
+  [ok] Refreshed  chec~  14:22   enter
+  ^ Canary at 50%  v2.~  14:21   enter
+  ^ Canary at 25%  v2.~  14:20   enter
+  [ok] Contract tests ~  14:12   enter
+  [ok] Smoke tests pas~  14:06   enter
+> > Deploy started       14:02   enter
+  (i) Grace Hopper wen~  12:00   enter
+  [ok] Deploy finished   11:52   enter
+  > Deploy started       11:40   enter
+  < Rolled back  v2.13~  09:31   enter
+  [!] Error rate over ~  09:24   enter
+  > Deploy started       09:15   enter
+  (i) Config changed     08:50   enter
+  [ok] Deploy finished     Mon   enter
+  > Deploy started  v2.1~  Mon   enter
+  [ok] Smoke tests passed  Mon   enter
+  [ok] Contract tests pa~  Mon   enter
+  [ok] Deploy finished     Mon   enter
+  (i) Config changed       Mon   enter
+  [!] Error rate over SLO  Mon   enter
+
+1-20 of 214 events                   < >
+----------------------------------------
+  ^   v  move   [   ]  view   Q  quit

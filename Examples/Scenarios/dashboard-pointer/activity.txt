@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
+
+▌ ⚠ Error rate over SLO  2.1% against 0.50%                          09:24   ⏎
+  ▶ Deploy started  v2.13.1 · Ada Lovelace                           09:15   ⏎
+  ℹ Config changed  canary steps 25, 50, 100                         08:50   ⏎
+  ✔ Deploy finished  v2.13.0 · Katherine Johnson                       Mon   ⏎
+  ▶ Deploy started  v2.12.9 · Grace Hopper                             Mon   ⏎
+  ✔ Smoke tests passed  v2.12.9 · Grace Hopper                         Mon   ⏎
+  ✔ Contract tests passed  v2.12.9 · Grace Hopper                      Mon   ⏎
+  ✔ Deploy finished  v2.12.9 · Grace Hopper                            Mon   ⏎
+  ℹ Config changed  soak 30 min per step                               Mon   ⏎
+  ⚠ Error rate over SLO  v2.12.9 · Grace Hopper                        Mon   ⏎
+  ▶ Deploy started  v2.12.8 · Margaret Hamilton                        Fri   ⏎
+  ✔ Smoke tests passed  v2.12.8 · Margaret Hamilton                    Fri   ⏎
+
+13–24 of 216 events                                                          ‹ ›
+
+────────────────────────────────────────────────────────────────────────────────
+  ↑   ↓  move   ⏎  open   [   ]  view   F10  menus   Q  quit

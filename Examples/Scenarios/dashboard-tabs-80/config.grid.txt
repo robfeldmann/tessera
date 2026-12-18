@@ -1,0 +1,62 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─────────────────────────────────────────
+
+ ℹ General ▐Environments ˅▌ Hooks  Secrets 2  Access
+
+Production
+
+  region     eu-west-1
+  replicas   12, 3 per zone
+  canary     25%, 50%, 100%
+  soak       30 min per step
+  approvers  Ada Lovelace, Grace Hopper
+  rollback   error rate over 0.50% for 5 min
+
+  ▐✎ Edit  e▌
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+  1  5  section   [   ]  view   F10  menus   Q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+HJHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHHHHHHHHHHHIHHHHHHHHH
+
+CCCCCCCCCC
+
+..BBBBBB
+..BBBBBBBB
+..BBBBBB
+..BBBB
+..BBBBBBBBB
+..BBBBBBBB
+
+..FGHHHHHIIIF
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.HHHHHH.BBBBBBB..HHH.HHH.BBBB..HHHHH.BBBBB..HHH.BBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#9d9dff bg=#2d2d2d

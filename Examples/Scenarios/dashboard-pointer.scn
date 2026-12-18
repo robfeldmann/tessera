@@ -1,0 +1,75 @@
+# The deploy dashboard at 80x24, driven by the pointer alone. A view with a label or a role
+# is found by it: the table (its middle row), the buttons, the tree, the breadcrumb (its first
+# crumb), the list. The page lies under the menubar's `ZStack`, which draws its children as
+# cells, so no described event reaches them and a part that has no locator of its own (a tab,
+# a pager arrow, a nav pill, a menu title) is clicked by its cell, a column and a row. A
+# click on the table picks the deploy under it and fills the card; Promote, Roll back, Logs,
+# Refresh and Restart are clicked by their labels, and a confirm strip's buttons by their
+# order; the pager turns a page, the tabs switch, the tree opens a node, the nav picks a
+# section, Edit toggles, and the menubar opens a menu by its title and chooses a row.
+app deploy-dashboard
+size desktop
+term colors=true theme=dark
+
+click role=table
+expect focused role=table
+expect state role=table cursor "v2.12.9"
+expect text "╭─ v2.12.9"
+click role=button label=Logs
+expect text "Mon rollout of v2.12.9"
+click role=button label=Logs
+click 4,9
+expect state role=table cursor "v2.14.0"
+click role=button label=Promote
+expect text "⚠ Promote v2.14.0 to 50%?"
+click role=button label=Cancel
+expect text "move   ⇥  pane"
+click role=button label=Promote
+click role=button label=Promote nth=1
+expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
+click role=button label="Roll back"
+expect text "⚠ Roll back v2.14.0?"
+click role=button label="Roll back" nth=1
+expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
+click role=button label=Refresh
+expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐⠋ Refresh  r▌"
+click role=breadcrumb
+expect text "The service's environments are not part of this demo"
+check
+shot deploys
+
+click 45,20
+expect text "11–20 of 48 deploys"
+expect text "╭─ v2.12.3"
+click 43,20
+expect text "1–10 of 48 deploys"
+
+click 14,4
+expect text "▾   eu-west-1a"
+click role=tree
+click role=button label=Restart
+expect text "⚠ Restart checkout-7d9f-8mzp?"
+click role=button label=Restart nth=1
+expect text "restarts  1"
+shot pods
+
+click 24,4
+click role=list
+expect text "1–12 of 216 events"
+click 79,20
+expect text "13–24 of 216 events"
+check
+shot activity
+
+click 33,4
+click 29,7
+expect text "pre-deploy   migrate --check"
+click role=button label=Edit
+expect text "▐editing▌"
+click role=button label=Done
+click 4,7
+expect text "General"
+click 14,0
+click 12,5
+click 3,4
+expect text "1–10 of 48 deploys"

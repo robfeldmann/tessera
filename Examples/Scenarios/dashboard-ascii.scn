@@ -1,0 +1,45 @@
+# The deploy dashboard on a terminal that draws ASCII glyphs and no colour, at 80 and then 40
+# columns: every glyph has its ASCII stand-in, the focus, the selection, the badge and the
+# busy button read without colour, and a menu opened over the page and a confirm strip look
+# the same as in colour.
+app deploy-dashboard
+size 80x24
+term colors=none theme=dark glyphs=ascii
+
+check
+shot deploys
+key Tab
+key p
+key y
+expect text "[canary at 50%]"
+key r
+check
+shot busy
+key F10
+key ArrowRight
+check
+shot menu
+key Escape
+key ]
+check
+shot pods
+key ]
+check
+shot activity
+key ]
+check
+shot config
+resize 40x30
+check
+shot config-narrow
+key [
+key [
+key [
+check
+shot deploys-narrow
+key ]
+check
+shot pods-narrow
+key ]
+check
+shot activity-narrow
