@@ -28,7 +28,7 @@ acme > checkout-api > production
 
 1-20 of 214 events                   < >
 ----------------------------------------
-[/] view | up/down move | F10 menus
+[/] view | up/down move | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ AACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BBBBAAAABBBAAAAAAA...................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCAAAAAAAACCCCCCCAAAAAAAACCCAAAAAA
+CCCAAAAAAAACCCCCCCAAAAAAAACAAAAA
 ── legend ──
 .  default
 A  dim

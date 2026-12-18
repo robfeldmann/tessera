@@ -5,20 +5,20 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
 
-  ▾   eu-west-1a                                ╭─ checkout-7d9f-8mzp ─────────╮
-  │ ▾   node-a1                                 │ status    ● ready            │
-  │ │   ● checkout-7d9f-2kq4                    │ image     v2.14.0            │
-  │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │
-  │ │   ● checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
-  │ ▸   node-a2                                 │ age       just now           │
-  ▾   eu-west-1b                                │ restarts  1                  │
-  │ ▾   node-b1                                 │ cpu       310m of 1          │
-  │ │   ● checkout-7d9f-q2lx                    │ memory    612 MiB of 1 GiB   │
-  │ │   ● checkout-6c1e-h8vd                    │                              │
-  │ ▸   node-b2                                 │ ▐↻ Restart  ⇧ s▌             │
-▌ ▸   eu-west-1c                                ╰──────────────────────────────╯
+  ▾   eu-west-1a                                ╭─ eu-west-1c ─────────────────╮
+  │ ▾   node-a1                                 │ Move to a pod to read it.    │
+  │ │   ● checkout-7d9f-4nvx                    │                              │
+  │ │   ● checkout-7d9f-8mzp                    │ ▐↻ Restart  ⇧ s▌             │
+  │ │   ● checkout-6c1e-r5tw                    ╰──────────────────────────────╯
+  │ ▸   node-a2
+  ▾   eu-west-1b
+  │ ▾   node-b1
+  │ │   ● checkout-7d9f-q2lx
+  │ │   ● checkout-6c1e-h8vd
+  │ ▸   node-b2
+▌ ▸   eu-west-1c
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   →  open   [/]  view   F10  menus
+ ↑↓  move   →  open   [/]  view   F10  menus   q  quit

@@ -6,23 +6,23 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
 
-▌ ▾   eu-west-1a                                ╭─ checkout-7d9f-8mzp ─────────╮
-  │ ▾   node-a1                                 │ status    ● ready            │
-  │ │   ● checkout-7d9f-2kq4                    │ image     v2.14.0            │
-  │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │
-  │ │   ● checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
-  │ ▸   node-a2                                 │ age       26m                │
-  ▾   eu-west-1b                                │ restarts  0                  │
-  │ ▾   node-b1                                 │ cpu       310m of 1          │
-  │ │   ● checkout-7d9f-q2lx                    │ memory    612 MiB of 1 GiB   │
-  │ │   ● checkout-6c1e-h8vd                    │                              │
-  │ ▸   node-b2                                 │ ▐↻ Restart  ⇧ s▌             │
-  ▸   eu-west-1c                                ╰──────────────────────────────╯
+  ▾   eu-west-1a                                ╭─ node-a1 ────────────────────╮
+▌ │ ▾   node-a1                                 │ Move to a pod to read it.    │
+  │ │   ● checkout-7d9f-2kq4                    │                              │
+  │ │   ● checkout-7d9f-8mzp                    │ ▐↻ Restart  ⇧ s▌             │
+  │ │   ● checkout-6c1e-r5tw                    ╰──────────────────────────────╯
+  │ ▸   node-a2
+  ▾   eu-west-1b
+  │ ▾   node-b1
+  │ │   ● checkout-7d9f-q2lx
+  │ │   ● checkout-6c1e-h8vd
+  │ ▸   node-b2
+  ▸   eu-west-1c
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   →←  open   [/]  view   F10  menus
+ ↑↓  move   →←  open   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-DJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
-..A.B...........................................A.BBBBBB.......................A
-..A.A...D.......................................A.BBBBB........................A
-..A.A...D.......................................A.BBBB.........................A
-..A.A...D.......................................A.BBBB.........................A
-..A.B...........................................A.BBB..........................A
-..B.............................................A.BBBBBBBB.....................A
-..A.B...........................................A.BBB..........................A
-..A.A...D.......................................A.BBBBBB.......................A
+..B.............................................AA.CCCCCCC.AAAAAAAAAAAAAAAAAAAAA
+DJKJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..A.BBBBBBBBBBBBBBBBBBBBBBBBB....A
 ..A.A...D.......................................A..............................A
-..A.B...........................................A.FGHHHHHHHHIIIIIF.............A
-..B.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.A...D.......................................A.AAAAAAAAAAAAAAAA.............A
+..A.A...D.......................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.B
+..B
+..A.B
+..A.A...D
+..A.A...D
+..A.B
+..B
 
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB
+HHHHBBBBB..HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -60,4 +60,5 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  bg=#194242
-K  fg=#8b8b8b bg=#194242
+K  fg=#707070 bg=#194242
+L  fg=#8b8b8b bg=#194242

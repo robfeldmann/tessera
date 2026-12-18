@@ -22,10 +22,17 @@ import TesseraHarness
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
-///   ask first in a confirm strip in the dock, which `y` confirms and Esc cancels; Enter
-///   stays with the focused table or list.
-/// - `1` to `5` pick the config section (the program), F10 opens the menubar (the menubar),
-///   and `q` quits (the program).
+///   ask first in a confirm strip in the dock, which `y` confirms and Esc cancels (its
+///   buttons); Enter stays with the focused table or list.
+/// - F10 opens the menubar (the menubar). The program declares `q` to quit, `1` to `5` to
+///   pick the config section while Config shows, and Esc to leave editing, each with
+///   `keyBinding` on the page, so the legend lists them and a listed key is a handled key.
+///
+/// On Pods the program owns the tree's cursor, so the card shows the row the bar is on: a
+/// pod's facts, or on a group row (a zone or a node) the group's name over a hint, with
+/// Restart disabled. A restart replaces the pod by a new one on the same node, and the
+/// cursor moves to it in the same update; a question about a pod closes when the cursor
+/// moves.
 ///
 /// There is no clock, so a refresh shows its spinner until the next thing the owner does
 /// and then lands in the feed.
@@ -62,7 +69,13 @@ final class DashboardDemo: @MainActor Demo {
   /// checks.
   var logs: String?
   var folds = Pods.initiallyOpen
-  var restarts: [String: Int] = [:]
+  /// The pods under each node, by the node's id: a restart replaces one.
+  var pods = Pods.initialPods
+  /// The row of the pod tree the cursor is on, which the card shows; a pod or a group.
+  var podCursor = Pods.shown
+  /// The pods a restart made, by name.
+  var replaced: Set<String> = []
+  var replacements = 0
   var news: [FeedEvent] = []
   var feedPage = 1
   var selectedEvent: String?
@@ -100,27 +113,18 @@ final class DashboardDemo: @MainActor Demo {
   }
 
   private func apply(_ key: Key) {
-    if isQuitKey(key) && confirm == nil {
-      quitRequested = true
-      return
-    }
     guard key.modifiers.isEmpty else {
       return
     }
     switch key.code {
     case .pageDown: turnPage(1)
     case .pageUp: turnPage(-1)
-    case .escape: cancel()
-    case .character(let character):
-      if tab == "config", let number = Int(String(character)), (1...5).contains(number) {
-        act {
-          configSection = ConfigSection.section(atPosition: number).id
-          editing = false
-        }
-      }
-    default:
-      break
+    default: break
     }
+  }
+
+  func quit() {
+    quitRequested = true
   }
 }
 
@@ -226,6 +230,11 @@ extension DashboardDemo {
 // MARK: - Actions
 
 extension DashboardDemo {
+  /// The pod the cursor is on, `nil` on a group row.
+  var cursorPod: String? {
+    pods.values.contains { $0.contains(podCursor) } ? podCursor : nil
+  }
+
   /// Runs `change` as something the owner did: a refresh in flight lands first, and the
   /// last notice goes.
   func act(_ change: () -> Void) {
@@ -329,6 +338,10 @@ extension DashboardDemo {
     }
   }
 
+  func pickSection(_ position: Int) {
+    chooseSection(ConfigSection.section(atPosition: position).id)
+  }
+
   func chooseSection(_ id: String) {
     act {
       configSection = id
@@ -340,6 +353,11 @@ extension DashboardDemo {
     act {
       if collapsed {
         folds.remove(id)
+        // The cursor's row folds away: the group that closed is the next row.
+        if Pods.rows(under: id).contains(podCursor) {
+          podCursor = id
+          confirm = nil
+        }
       } else {
         folds.insert(id)
       }
@@ -411,8 +429,27 @@ extension DashboardDemo {
     }
   }
 
+  /// The cursor comes to `row`, and a question about the pod it left closes.
+  func moveCursor(to row: String) {
+    act {
+      podCursor = row
+      confirm = nil
+    }
+  }
+
   func askRestart() {
-    act { confirm = .restart(pod: Pods.shown) }
+    guard let pod = cursorPod else {
+      return
+    }
+    act { confirm = .restart(pod: pod) }
+  }
+
+  /// The node and zone a pod is on.
+  func home(of pod: String) -> (node: String, zone: String)? {
+    guard let node = pods.first(where: { $0.value.contains(pod) })?.key else {
+      return nil
+    }
+    return (node, Pods.zone(of: node) ?? "")
   }
 
   /// Shows the deploy's logs on the Deploys tab, from wherever the owner is.
@@ -492,8 +529,24 @@ extension DashboardDemo {
     record(.history, .error, "Rolled back", version, deploy: version)
   }
 
+  /// Replaces the pod by a new one of its replica set on the same node, and states the new
+  /// pod as the cursor's row when the cursor was on the old one, so the card never names a
+  /// pod that is gone.
   private func restart(_ pod: String) {
-    restarts[pod, default: 0] += 1
+    guard let node = pods.first(where: { $0.value.contains(pod) })?.key,
+      let index = pods[node]?.firstIndex(of: pod)
+    else {
+      notice = "That change no longer applies"
+      return
+    }
+    let spare = Pods.spares[replacements % Pods.spares.count]
+    let successor = "checkout-\(pod.dropFirst(9).prefix(4))-\(spare)"
+    replacements += 1
+    pods[node]?[index] = successor
+    replaced.insert(successor)
+    if podCursor == pod {
+      podCursor = successor
+    }
     record(.repeat, .warning, "Pod restarted", pod, deploy: nil)
   }
 }

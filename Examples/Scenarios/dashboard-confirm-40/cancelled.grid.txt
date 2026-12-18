@@ -5,10 +5,10 @@ acme › checkout-api › production
 ▐rolled back▌             ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-▌ ▾   eu-west-1a
+  ▾   eu-west-1a
   │ ▾   node-a1
   │ │   ● checkout-7d9f-2kq4
-  │ │   ● checkout-7d9f-8mzp
+▌ │ │   ● checkout-7d9f-4nvx
   │ │   ● checkout-6c1e-r5tw
   │ ▸   node-a2
   ▾   eu-west-1b
@@ -18,17 +18,17 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ checkout-7d9f-8mzp ─────────────────╮
+╭─ checkout-7d9f-4nvx ─────────────────╮
 │ status    ● ready                    │
 │ image     v2.14.0                    │
 │ node      node-a1                    │
 │ age       just now                   │
-│ restarts  1                          │
+│ restarts  0                          │
 │                                      │
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- [/]  view   ↑↓  move   F10  menus
+ [/]  view   ↑↓  move   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -36,10 +36,10 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEED.............FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAAJJJJJJJJJAAAAAAAAAAAAAAAAAAA
-BKLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+..B
 ..A.B
 ..A.A...J
-..A.A...J
+BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 ..A.A...J
 ..A.B
 ..B
@@ -59,7 +59,7 @@ A......................................A
 A.FGHHHHHHHHIIIIIF.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHHHBBBBBB
+HHHHHBBBBB..HHHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -73,4 +73,5 @@ H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(14)
 K  bg=#3b3b3b
-L  fg=#8b8b8b bg=#3b3b3b
+L  fg=#707070 bg=#3b3b3b
+M  fg=indexed(14) bg=#3b3b3b

@@ -3,7 +3,7 @@
 # key the legend lists that the view it names never sees, and `shot` pictures the dock. No
 # button on a tab binds a key that a focusable view on the same tab declares, so the legend
 # is true wherever focus is. Tab walks the table and the checks on Deploys, `]` moves on to
-# the tree on Pods (on a parent, then on a leaf) and the feed on Activity, and Config has
+# the tree on Pods (on a leaf, where the cursor starts, then on a parent) and the feed on Activity, and Config has
 # nothing to focus.
 app deploy-dashboard
 size 80x24
@@ -25,11 +25,10 @@ key ]
 key Tab
 expect focused role=tree
 check
-shot tree-parent
-key ArrowDown
-key ArrowDown
-check
 shot tree-leaf
+key ArrowLeft
+check
+shot tree-parent
 key Tab
 key ]
 key Tab
@@ -76,11 +75,10 @@ key ]
 key Tab
 expect focused role=tree
 check
-shot tree-parent-40
-key ArrowDown
-key ArrowDown
-check
 shot tree-leaf-40
+key ArrowLeft
+check
+shot tree-parent-40
 key ]
 key Tab
 expect focused role=list

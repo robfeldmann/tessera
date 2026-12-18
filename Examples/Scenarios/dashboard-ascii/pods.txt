@@ -5,10 +5,10 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ------------=========-----------------------------------------------------------
 
-> -     eu-west-1a                              +- checkout-7d9f-8mzp ---------+
+  -     eu-west-1a                              +- checkout-7d9f-8mzp ---------+
   | -     node-a1                               | status    [x] ready          |
   | |   [x] checkout-7d9f-2kq4                  | image     v2.14.0            |
-  | |   [x] checkout-7d9f-8mzp                  | node      node-a1            |
+> | |   [x] checkout-7d9f-8mzp                  | node      node-a1            |
   | |   [x] checkout-6c1e-r5tw                  | zone      eu-west-1a         |
   | +     node-a2                               | age       26m                |
   -     eu-west-1b                              | restarts  0                  |
@@ -21,4 +21,4 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
 
 
 --------------------------------------------------------------------------------
-[/] view | up/down move | right/left open | F10 menus
+[/] view | up/down move | left out | F10 menus | q quit

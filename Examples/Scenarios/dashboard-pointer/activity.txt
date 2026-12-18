@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 13–24 of 216 events                                                          ‹ ›
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus
+ ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit

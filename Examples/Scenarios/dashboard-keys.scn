@@ -87,18 +87,41 @@ key ]
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
 key Tab
 expect focused role=tree
+expect state role=tree cursor "checkout-7d9f-8mzp"
+expect text "╭─ checkout-7d9f-8mzp"
 key ArrowDown
+expect state role=tree cursor "checkout-6c1e-r5tw"
+expect text "╭─ checkout-6c1e-r5tw"
+expect text "restarts  2"
+key ArrowLeft
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+expect text "Move to a pod to read it."
 key ArrowLeft
 expect state role=tree open ["node-b1", "zone-a", "zone-b"]
 expect text "│ ▸   node-a1"
+shot group-card
+key S
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
 key ArrowRight
+key ArrowRight
+expect state role=tree cursor "checkout-7d9f-2kq4"
 expect text "│ │   ● checkout-7d9f-2kq4"
+expect text "╭─ checkout-7d9f-2kq4"
+key S
+expect text "⚠ Restart checkout-7d9f-2kq4?"
+key y
+expect state role=tree cursor "checkout-7d9f-4nvx"
+expect text "╭─ checkout-7d9f-4nvx"
+expect text "just now"
+expect text "restarts  0"
+check
+shot pod-replaced
 key End
 expect state role=tree cursor "zone-c"
+expect text "╭─ eu-west-1c"
 key S
-expect text "⚠ Restart checkout-7d9f-8mzp?"
-key y
-expect text "restarts  1"
+expect text 22 "────────────────────────────────────────────────────────────────────────────────"
 check
 shot pods
 
@@ -136,7 +159,10 @@ check
 shot config
 key e
 expect text "Done  e"
+expect text 23 " [/]  view   F10  menus   q  quit   esc  cancel   1/2/3/4/5  section"
+shot editing
 key Escape
+expect text 23 " [/]  view   F10  menus   q  quit   1/2/3/4/5  section"
 key 2
 expect text "Production"
 key e

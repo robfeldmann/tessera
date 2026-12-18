@@ -27,4 +27,4 @@ acme > checkout-api > production
 | [Roll back  shift-r | Logs  l]       |
 +--------------------------------------+
 ----------------------------------------
-[/] view | up/down move
+[/] view | up/down move | q quit

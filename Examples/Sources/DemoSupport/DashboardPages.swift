@@ -16,6 +16,15 @@ extension DashboardDemo {
       dock
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
+    .keyBinding("q", label: "quit", priority: 4, isEnabled: confirm == nil) {
+      self.quit()
+    }
+    .keyBinding("esc", label: "cancel", priority: 3, isEnabled: editing) { self.cancel() }
+    .keyBinding("1", label: "section", isEnabled: tab == "config") { self.pickSection(1) }
+    .keyBinding("2", label: "section", isEnabled: tab == "config") { self.pickSection(2) }
+    .keyBinding("3", label: "section", isEnabled: tab == "config") { self.pickSection(3) }
+    .keyBinding("4", label: "section", isEnabled: tab == "config") { self.pickSection(4) }
+    .keyBinding("5", label: "section", isEnabled: tab == "config") { self.pickSection(5) }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
@@ -345,8 +354,8 @@ extension DashboardDemo {
           children: zone.nodes.map { node in
             TreeNode(
               node.id, id: node.id,
-              children: node.pods.map { pod in
-                TreeNode("checkout-\(pod)", id: "checkout-\(pod)", icon: .enabled)
+              children: (pods[node.id] ?? []).map { pod in
+                TreeNode(pod, id: pod, icon: .enabled)
               }
             )
             .open(folds.contains(node.id))
@@ -355,13 +364,36 @@ extension DashboardDemo {
         .open(folds.contains(zone.id))
       }
     )
+    .cursor(podCursor)
+    .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
   }
 
+  /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
+  /// row, the group's name over a hint and a Restart that waits for a pod.
+  @ViewBuilder
   private var podCard: some View {
-    let pod = Pods.shown
-    let home = Pods.home(of: pod)
-    let restarted = restarts[pod, default: 0]
+    if let pod = cursorPod {
+      podFacts(of: pod)
+    } else {
+      Card(Pods.title(ofGroup: podCursor) ?? podCursor) {
+        Col(alignment: .stretch, spacing: .none) {
+          TesseraWidgets.Text([span("Move to a pod to read it.", .muted)])
+          restartButton
+        }
+      }
+    }
+  }
+
+  private var restartButton: some View {
+    Button("Restart", icon: .repeat) { self.askRestart() }
+      .keyboardShortcut("S")
+      .disabled(cursorPod == nil)
+      .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+  }
+
+  private func podFacts(of pod: String) -> some View {
+    let home = home(of: pod)
     var facts = [
       ("image", Pods.image(of: pod)),
       ("node", home?.node ?? ""),
@@ -370,8 +402,8 @@ extension DashboardDemo {
       facts.append(("zone", home?.zone ?? ""))
     }
     facts += [
-      ("age", restarted == 0 ? "26m" : "just now"),
-      ("restarts", "\(restarted)"),
+      ("age", replaced.contains(pod) ? "just now" : "26m"),
+      ("restarts", "\(Pods.restarted[pod, default: 0])"),
     ]
     if !isCompact {
       facts += [
@@ -392,9 +424,7 @@ extension DashboardDemo {
           TesseraWidgets.Text(" ready")
         }
         KV(facts.map { KVItem($0.0, $0.1) })
-        Button("Restart", icon: .repeat) { self.askRestart() }
-          .keyboardShortcut("S")
-          .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+        restartButton
       }
     }
   }

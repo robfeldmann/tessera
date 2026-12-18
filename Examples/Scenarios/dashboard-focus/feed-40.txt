@@ -27,4 +27,4 @@ acme › checkout-api › production
 
 1–20 of 212 events                   ‹ ›
 ────────────────────────────────────────
- ↑↓  move   [/]  view   F10  menus
+ ↑↓  move   [/]  view   q  quit

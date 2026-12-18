@@ -5,10 +5,10 @@ acme › checkout-api › production
 ▐canary at 50%▌           ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-▌ ▾   eu-west-1a
+  ▾   eu-west-1a
   │ ▾   node-a1
   │ │   ● checkout-7d9f-2kq4
-  │ │   ● checkout-7d9f-8mzp
+▌ │ │   ● checkout-7d9f-8mzp
   │ │   ● checkout-6c1e-r5tw
   │ ▸   node-a2
   ▾   eu-west-1b
@@ -28,7 +28,7 @@ acme › checkout-api › production
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- [/]  view   ↑↓  move   F10  menus
+ [/]  view   ↑↓  move   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -36,10 +36,10 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEED...........FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
-BJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+..B
 ..A.B
 ..A.A...D
-..A.A...D
+BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..A.A...D
 ..A.B
 ..B
@@ -59,7 +59,7 @@ A......................................A
 A.FGHHHHHHHHIIIIIF.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHHHBBBBBB
+HHHHHBBBBB..HHHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -72,4 +72,5 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  bg=#3b3b3b
-K  fg=#8b8b8b bg=#3b3b3b
+K  fg=#707070 bg=#3b3b3b
+L  fg=indexed(14) bg=#3b3b3b

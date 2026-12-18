@@ -22,7 +22,7 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
 1-12 of 214 events                                                           < >
 
 --------------------------------------------------------------------------------
-[/] view | up/down move | enter open | F10 menus
+[/] view | up/down move | enter open | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ AACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBAAAABBBAAAAAAA...........................................................A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCAAAAAAAACCCCCCCAAAAAAAACCCCCAAAAAAAACCCAAAAAA
+CCCAAAAAAAACCCCCCCAAAAAAAACCCCCAAAAAAAACCCAAAAAAAAACAAAAA
 ── legend ──
 .  default
 A  dim

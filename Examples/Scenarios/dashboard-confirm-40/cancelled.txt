@@ -4,10 +4,10 @@ acme › checkout-api › production
 ▐rolled back▌             ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-▌ ▾   eu-west-1a
+  ▾   eu-west-1a
   │ ▾   node-a1
   │ │   ● checkout-7d9f-2kq4
-  │ │   ● checkout-7d9f-8mzp
+▌ │ │   ● checkout-7d9f-4nvx
   │ │   ● checkout-6c1e-r5tw
   │ ▸   node-a2
   ▾   eu-west-1b
@@ -17,14 +17,14 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ checkout-7d9f-8mzp ─────────────────╮
+╭─ checkout-7d9f-4nvx ─────────────────╮
 │ status    ● ready                    │
 │ image     v2.14.0                    │
 │ node      node-a1                    │
 │ age       just now                   │
-│ restarts  1                          │
+│ restarts  0                          │
 │                                      │
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- [/]  view   ↑↓  move   F10  menus
+ [/]  view   ↑↓  move   q  quit

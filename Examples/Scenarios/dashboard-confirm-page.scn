@@ -14,7 +14,7 @@ expect text "╭─ v2.12.3"
 shot turned-by-pointer
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
-expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus"
+expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
 shot after-y
 click role=pagerArrow label=previous
 expect text "1–10 of 48 deploys"

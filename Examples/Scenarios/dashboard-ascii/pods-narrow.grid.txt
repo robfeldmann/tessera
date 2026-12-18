@@ -5,10 +5,10 @@ acme > checkout-api > production
 [canary at 50%]             [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ------------=========-------------------
-> -     eu-west-1a
+  -     eu-west-1a
   | -     node-a1
   | |   [x] checkout-7d9f-2kq4
-  | |   [x] checkout-7d9f-8mzp
+> | |   [x] checkout-7d9f-8mzp
   | |   [x] checkout-6c1e-r5tw
   | +     node-a2
   -     eu-west-1b
@@ -28,7 +28,7 @@ acme > checkout-api > production
 | [Restart  shift-s]                   |
 +--------------------------------------+
 ----------------------------------------
-[/] view | up/down move | F10 menus
+[/] view | up/down move | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -36,10 +36,10 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
 BBBBBBBBBBBBBBB.....................AAA
 .AAAAAAAAAA..BBBBAAA..AAAAAAAA..AAAAAA
 AAAAAAAAAAAABBBBBBBBBAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A
 ..A.A
 ..A.A...BBB
-..A.A...BBB
+AAAAAAAACCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..A.A...BBB
 ..A.A
 ..A
@@ -59,7 +59,7 @@ A......................................A
 A.........AAAAAAAAA....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-CCCAAAAAAAACCCCCCCAAAAAAAACCCAAAAAA
+CCCAAAAAAAACCCCCCCAAAAAAAACAAAAA
 ── legend ──
 .  default
 A  dim

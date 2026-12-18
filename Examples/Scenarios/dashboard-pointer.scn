@@ -20,7 +20,7 @@ expect state role=table cursor "v2.14.0"
 click role=button label=Promote
 expect text "⚠ Promote v2.14.0 to 50%?"
 click role=button label=Cancel
-expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 click role=button label=Promote
 click role=button label=Promote nth=1
 expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
@@ -48,7 +48,8 @@ expect state role=tree cursor "checkout-7d9f-8mzp"
 click role=button label=Restart
 expect text "⚠ Restart checkout-7d9f-8mzp?"
 click role=button label=Restart nth=1
-expect text "restarts  1"
+expect text "checkout-7d9f-4nvx"
+expect state role=tree cursor "checkout-7d9f-4nvx"
 shot pods
 
 click role=tab label=Activity

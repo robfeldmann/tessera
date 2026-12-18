@@ -5,11 +5,8 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-▌ ▾   eu-west-1a
-  │ ▾   node-a1
-  │ │   ● checkout-7d9f-2kq4
-  │ │   ● checkout-7d9f-8mzp
-  │ │   ● checkout-6c1e-r5tw
+  ▾   eu-west-1a
+▌ │ ▸   node-a1
   │ ▸   node-a2
   ▾   eu-west-1b
   │ ▾   node-b1
@@ -18,17 +15,20 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ checkout-7d9f-8mzp ─────────────────╮
-│ status    ● ready                    │
-│ image     v2.14.0                    │
-│ node      node-a1                    │
-│ age       26m                        │
-│ restarts  0                          │
+╭─ node-a1 ────────────────────────────╮
+│ Move to a pod to read it.            │
 │                                      │
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
+
+
+
+
+
+
+
 ────────────────────────────────────────
- ↑↓  move   [/]  view   F10  menus
+ ↑↓  move   [/]  view   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -36,11 +36,8 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
-DJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
-..A.B
-..A.A...D
-..A.A...D
-..A.A...D
+..B
+DJKJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..A.B
 ..B
 ..A.B
@@ -49,17 +46,20 @@ DJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..A.B
 ..B
 
-AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
-A.BBBBBB...............................A
-A.BBBBB................................A
-A.BBBB.................................A
-A.BBB..................................A
-A.BBBBBBBB.............................A
+AA.CCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBBBBBBBBBBBBBBBBBBBB............A
 A......................................A
-A.FGHHHHHHHHIIIIIF.....................A
+A.AAAAAAAAAAAAAAAA.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -72,4 +72,5 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  bg=#194242
-K  fg=#8b8b8b bg=#194242
+K  fg=#707070 bg=#194242
+L  fg=#8b8b8b bg=#194242

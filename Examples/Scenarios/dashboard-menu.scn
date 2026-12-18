@@ -1,7 +1,7 @@
 # The deploy dashboard's menubar at 80x24, which lies in a `ZStack` over the content, so an
 # open menu covers the rows under it and pushes nothing down. F10 opens the first menu, Right
 # moves to the next and Down to a row, Enter chooses it and closes the menu; Escape closes
-# without choosing, and the keys that are not the menu's (`q`) reach nothing while it is open.
+# without choosing, and the keys that are not the menu's (`q`, `[` and `]`) reach nothing while it is open.
 # A capital on a row is Shift held: Roll back is `⇧r` and Refresh is `r`, and with a menu open
 # each key chooses its own row. The pointer steps name a title and a row by its locator.
 app deploy-dashboard
@@ -9,6 +9,11 @@ size desktop
 term colors=true theme=dark
 
 key F10
+expect text 0 "▐Service▌ Deploy  View  Help"
+expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
+key ]
+key [
+key q
 expect text 0 "▐Service▌ Deploy  View  Help"
 expect text "│  Open in browser   │"
 expect text 2 "╭────────────────────╮production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"

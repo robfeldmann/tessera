@@ -22,7 +22,7 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  |]
 1-10 of 48 deploys                         < >  +------------------------------+
 
 --------------------------------------------------------------------------------
-up/down move | pgdn page | [/] view | l logs | F10 menus
+up/down move | pgdn page | [/] view | l logs | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ BDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDD..A.AAAAAA.......................A
 BBBBAAAABBAAAAAAAA.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEEEAAAAAA
+EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEEEAAAAAAAAAEAAAAA
 ── legend ──
 .  default
 A  dim

@@ -21,4 +21,4 @@ acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
 1-10 of 48 deploys                         < >  +------------------------------+
 
 --------------------------------------------------------------------------------
-[/] view | up/down move | pgdn page | l logs | F10 menus
+[/] view | up/down move | pgdn page | l logs | F10 menus | q quit

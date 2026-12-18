@@ -284,22 +284,55 @@ enum Pods {
   /// The folds the tree starts in: the first two zones open, and the first node of each.
   static let initiallyOpen: Set<String> = ["zone-a", "node-a1", "zone-b", "node-b1"]
 
-  /// The pod the card shows.
+  /// The pod the cursor starts on, and so the card.
   static let shown = "checkout-7d9f-8mzp"
+
+  /// The names a replacement pod takes, in turn.
+  static let spares = ["4nvx", "9hrc", "2wqe", "k7tm", "p3zy", "x8bd", "m5ja"]
+
+  /// The restarts of the pods the demo starts with, by pod name; the rest have none.
+  static let restarted: [String: Int] = ["checkout-6c1e-r5tw": 2]
+
+  /// The pod rows under each node, by the node's id.
+  static var initialPods: [String: [String]] {
+    var pods: [String: [String]] = [:]
+    for zone in zones {
+      for node in zone.nodes {
+        pods[node.id] = node.pods.map { "checkout-\($0)" }
+      }
+    }
+    return pods
+  }
 
   /// The deploy a pod runs, by its replica set.
   static func image(of pod: String) -> String {
     pod.hasPrefix("checkout-7d9f") ? "v2.14.0" : "v2.13.2"
   }
 
-  /// The node and zone of a pod.
-  static func home(of pod: String) -> (node: String, zone: String)? {
+  /// The ids of the rows under the group `id`, a zone or a node, at any depth.
+  static func rows(under id: String) -> Set<String> {
+    var found: Set<String> = []
     for zone in zones {
-      for node in zone.nodes where node.pods.contains(String(pod.dropFirst(9))) {
-        return (node.id, zone.name)
+      let nodes = zone.id == id ? zone.nodes : zone.nodes.filter { $0.id == id }
+      for node in nodes {
+        found.formUnion(node.pods.map { "checkout-\($0)" })
+        if zone.id == id {
+          found.insert(node.id)
+        }
       }
     }
-    return nil
+    return found
+  }
+
+  /// What a group row is called on the card: a zone by its name, a node by its id.
+  static func title(ofGroup id: String) -> String? {
+    zones.first { $0.id == id }?.name
+      ?? zones.flatMap(\.nodes).first { $0.id == id }?.id
+  }
+
+  /// The zone name of a node.
+  static func zone(of node: String) -> String? {
+    zones.flatMap(\.nodes).first { $0.id == node }?.zone
   }
 }
 

@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ↻ Pod restarted  checkout-7d9f-8mzp                                     14:25
+▌ ↻ Pod restarted  checkout-7d9f-2kq4                                     14:25
   ✔ Refreshed  checkout-api in production                                 14:24
   ↺ Rolled back  v2.14.0                                                  14:23
   ✔ Deploy finished  v2.14.0                                              14:22
@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 1–12 of 217 events                                                           ‹ ›
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus
+ ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
