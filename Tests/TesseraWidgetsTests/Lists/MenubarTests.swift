@@ -487,6 +487,24 @@ struct `Menubar kind` {
     #expect(BarModel(app) == before)
   }
 
+  @Test
+  func `a click inside the wider ASCII ring chooses its row instead of closing the menu`()
+  {
+    let app = BarApp()
+    app.open = "view"
+    let graph = ViewGraph(
+      root: { app.body.environment(\.charset, .ascii) },
+      size: TerminalSize(columns: 40, rows: 10))
+    graph.layoutIfNeeded()
+
+    // The chords are `cmd-+` in ASCII, so the ring spans c12 to c35 where the Unicode ring
+    // ends at c32.
+    Step.run(
+      app, graph: graph, event: click(column: 34, row: 3), isolation: MainActor.shared)
+
+    #expect(app.acted == ["zoom-in"])
+  }
+
   // MARK: The cursor
 
   @Test

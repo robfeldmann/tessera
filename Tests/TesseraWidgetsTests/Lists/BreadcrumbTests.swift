@@ -410,6 +410,23 @@ struct `Breadcrumb kind` {
     #expect(open.isFoldOpen(open.reconciled(reconciled)))
   }
 
+  @Test
+  func `a click on the fold chip of an ASCII trail opens the fold`() throws {
+    let app = BreadcrumbApp()
+    let graph = ViewGraph(
+      root: { app.body.environment(\.charset, .ascii) },
+      size: TerminalSize(columns: 40, rows: 7))
+    graph.layoutIfNeeded()
+
+    // The ASCII trail is `[D] acme > [...] > clusters > prod-eu`, the chip at c11 to c15;
+    // the Unicode trail is narrower, and puts another crumb at c13.
+    Step.run(
+      app, graph: graph, event: click(column: 13, row: 0), isolation: MainActor.shared)
+
+    #expect(app.selected.isEmpty)
+    #expect(try heldState(in: graph)["open"] == .bool(true))
+  }
+
   // MARK: State
 
   @Test

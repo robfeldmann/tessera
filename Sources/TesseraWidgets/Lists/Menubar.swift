@@ -152,7 +152,7 @@ import TesseraTerminalInput
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let plan = hitPlan(width: pointer.size.columns)
+    let plan = hitPlan(width: pointer.size.columns, charset: pointer.charset)
     let hit =
       pointer.isInside
       ? plan.hit(
@@ -206,9 +206,9 @@ import TesseraTerminalInput
     return .handled
   }
 
-  private func hitPlan(width: Int) -> MenubarPlan {
+  private func hitPlan(width: Int, charset: Charset) -> MenubarPlan {
     MenubarPlan(
-      model, state: viewState, width: width, roles: StyleRoles(), charset: .unicode)
+      model, state: viewState, width: width, roles: StyleRoles(), charset: charset)
   }
 }
 

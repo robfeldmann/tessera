@@ -126,7 +126,7 @@ import TesseraTerminalInput
     let state = viewState
     let plan = BreadcrumbPlan(
       model, state: state, width: pointer.size.columns, roles: StyleRoles(),
-      charset: .unicode)
+      charset: pointer.charset)
     let hit =
       pointer.isInside
       ? plan.hit(column: pointer.position.column, row: pointer.position.row) : .none
