@@ -73,9 +73,9 @@ extension Buttons {
 
   /// The key of each button that is enabled, whether or not the group still draws it; the
   /// key legend leaves out the ones a button draws itself.
-  package var keys: [KeyDeclaration] {
+  package var keyBindings: [KeyDeclaration] {
     buttons.enumerated().compactMap { index, button in
-      guard button.disabled == nil, let pattern = KeyPattern(chord: button.chord) else {
+      guard button.disabled == nil, let pattern = KeyPattern(chord: button.keys) else {
         return nil
       }
       return KeyDeclaration(

@@ -101,7 +101,7 @@ O  fg=destructive bg=surface -- a danger icon in the toolbar's well
 
 ▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
 
-▐ Find  ◉  ⋯ ▌    ▐B Bold ┊ I Italic▌
+▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic▌
 ```
 
 ```text
@@ -109,7 +109,7 @@ Callouts (40x5, 0-based):
 1. r0          Dropped -- the row shrinks its three groups in proportion to their widths, and each drops its trailing children to fit: `Redo`; `Today` and `Next`; `Commit` and `Saving`
 2. r0 c12-c14  Stepper -- `Dates` keeps only `Previous`: a group whose children only make sense together drops them apart (see Open questions)
 3. r2          The split buttons fit
-4. r4          Dropped -- `Delete` from the toolbar, `Mono` from the compact group
+4. r4          Dropped -- `Mono` from the compact group; the toolbar keeps all four, as the row gives the cells the compact group leaves to the group that dropped something
 ```
 
 The row's division of its width is approximate here; the goldens hold the exact cells, as on [Row](row.md).

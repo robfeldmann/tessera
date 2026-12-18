@@ -111,11 +111,9 @@ private func previewState() -> some View {
 @MainActor
 private func expectWireframe<Content: View>(
   _ id: String, columns: Int, profile: TerminalProfile = probe,
-  adjusting adjust: (inout Wireframe) -> Void = { _ in },
   @ViewBuilder _ content: @escaping @MainActor @Sendable () -> Content
 ) async throws {
-  var wireframe = try Wireframe.fence("docs/design/kinds/buttons.md", id)
-  adjust(&wireframe)
+  let wireframe = try Wireframe.fence("docs/design/kinds/buttons.md", id)
   let screen = try await screen(
     of: content, columns: columns, rows: wireframe.rowCount, profile: profile)
   let difference = wireframe.difference(
@@ -130,21 +128,7 @@ private func expectWireframe<Content: View>(
 struct `Buttons kind` {
   @Test(arguments: [80, 40])
   func `the default state is the page's wireframe`(columns: Int) async throws {
-    // The page lays the first row's third group at column 19, as if the row advanced by
-    // the cells the second group draws. The row advances by the group's whole share of the
-    // width, 7 cells, so the third group starts at column 23; every other cell is the
-    // page's.
-    let adjust: (inout Wireframe) -> Void = { wireframe in
-      guard columns == 40 else {
-        return
-      }
-      var row = Array(wireframe.rows[0])
-      row.insert(contentsOf: "    ", at: 19)
-      wireframe.rows[0] = String(row)
-    }
-    try await expectWireframe(
-      "default-\(columns)", columns: columns, adjusting: adjust
-    ) { defaultState() }
+    try await expectWireframe("default-\(columns)", columns: columns) { defaultState() }
   }
 
   @Test(arguments: [80, 40])

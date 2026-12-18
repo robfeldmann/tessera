@@ -88,7 +88,7 @@ private struct ScreenKeys<Content: View>: InteractiveKind {
 
   let content: Content
 
-  var keys: [KeyDeclaration] {
+  var keyBindings: [KeyDeclaration] {
     func declare(_ code: KeyCode, _ label: String, _ priority: Double) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: label, event: DescribedEvent(name: label),
@@ -353,8 +353,8 @@ struct `Button interaction` {
     let busyWithIcon = Button("Save", icon: .save) {}.keyboardShortcut("s").busy()
 
     #expect(shown == [true, true])
-    #expect(busy.keys.map(\.isDrawn) == [false])
-    #expect(busyWithIcon.keys.map(\.isDrawn) == [true])
+    #expect(busy.keyBindings.map(\.isDrawn) == [false])
+    #expect(busyWithIcon.keyBindings.map(\.isDrawn) == [true])
   }
 
   @Test

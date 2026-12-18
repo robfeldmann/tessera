@@ -18,7 +18,7 @@ import TesseraTerminalInput
     [
       KindProp("title", \.title),
       KindProp("icon", \.icon),
-      KindProp("keyboardShortcut", \.chord),
+      KindProp("keyboardShortcut", \.keys),
       KindProp("variant", \.variant),
       KindProp("controlSize", \.controlSize),
       KindProp("pressed", \.isPressed),
@@ -32,7 +32,7 @@ import TesseraTerminalInput
   /// The icon before the label; alone, it makes an icon button.
   public var icon: IconName?
   /// The keys of a chord drawn as one keycap after the label.
-  public var chord: [String] = []
+  public var keys: [String] = []
   /// The button's look.
   public var variant: ButtonVariant?
   /// The button's size.
@@ -68,12 +68,12 @@ import TesseraTerminalInput
 
   /// This button showing the key `key` as a keycap after its label.
   public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.chord, [key])
+    setting(\.keys, [key])
   }
 
   /// This button showing `keys` as one keycap for the chord after its label.
   public func keyboardShortcut(_ keys: [String]) -> Self {
-    setting(\.chord, keys)
+    setting(\.keys, keys)
   }
 
   /// This button showing the chord `first`, `second` and `more` as one keycap after its
@@ -81,7 +81,7 @@ import TesseraTerminalInput
   public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
     -> Self
   {
-    setting(\.chord, [first, second] + more)
+    setting(\.keys, [first, second] + more)
   }
 
   /// This button's look.
@@ -121,8 +121,8 @@ extension Button {
   /// The event a click on the button and its key send.
   static let click = DescribedEvent(name: "click")
 
-  package var keys: [KeyDeclaration] {
-    guard let pattern = KeyPattern(chord: chord) else {
+  package var keyBindings: [KeyDeclaration] {
+    guard let pattern = KeyPattern(chord: keys) else {
       return []
     }
     return [
@@ -252,7 +252,7 @@ extension Button {
       label = environment.commonProps.help
     }
     let spinner = SpinnerFrames.braille.frame(0, in: charset)
-    let leadsWithSpinner = isBusy && (icon != nil || chord.isEmpty)
+    let leadsWithSpinner = isBusy && (icon != nil || keys.isEmpty)
     let mark = leadsWithSpinner ? spinner : glyph
     var runs: [ButtonRun] = []
     if !mark.isNone {
@@ -265,7 +265,7 @@ extension Button {
     if let label {
       runs.append(ButtonRun(text: label, style: palette.label))
     }
-    if !chord.isEmpty, !leadsWithSpinner || !isBusy {
+    if !keys.isEmpty, !leadsWithSpinner || !isBusy {
       let key = keyText(charset)
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
@@ -284,7 +284,7 @@ extension Button {
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
   /// hyphens in ASCII.
   private func keyText(_ charset: Charset) -> String {
-    let parts = chord.map { id -> String in
+    let parts = keys.map { id -> String in
       if id.count == 1, !KeyGlyph.ids.contains(id) {
         return id.lowercased()
       }
