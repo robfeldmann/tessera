@@ -36,6 +36,30 @@ private struct Option: DescribedView {
   }
 }
 
+/// A layout of the app's own that puts every subview on the same cells.
+private struct Pile: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews.map { $0.sizeThatFits(proposal) }.first ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    for subview in subviews {
+      subview.place(at: bounds.origin, proposal: proposal)
+    }
+  }
+}
+
+/// A layout of the app's own that places its first subview and drops every other one.
+private struct KeepsFirst: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews.map { $0.sizeThatFits(proposal) }.first ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(at: bounds.origin, proposal: proposal)
+  }
+}
+
 /// A kind that puts each item's row in its default slot, as a list does.
 private struct Listing<Row: View>: DescribedView {
   let items: [String]
@@ -235,9 +259,7 @@ struct EventDeliveryTests {
   }
 
   @Test
-  func `an event for a kind inside an opaque layout says so and reaches no view`()
-    throws
-  {
+  func `an event reaches a kind inside a layout the surface cannot arrange`() throws {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -249,12 +271,74 @@ struct EventDeliveryTests {
     graph.layoutIfNeeded()
     let identity = try #require(runtimeIdentity(labeled: "layered", in: graph))
 
+    let disposition = try graph.deliver(DescribedEvent(name: "select"), to: identity)
+
+    #expect(disposition == .handled)
+    #expect(told.lines == ["layered: select -"])
+  }
+
+  @Test
+  func `an event reaches a kind inside a layout of the app's own`() throws {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        Pile {
+          Text("under")
+          Option(name: "piled", told: told)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    let identity = try #require(runtimeIdentity(labeled: "piled", in: graph))
+
+    let disposition = try graph.deliver(DescribedEvent(name: "select"), to: identity)
+
+    #expect(disposition == .handled)
+    #expect(told.lines == ["piled: select -"])
+  }
+
+  @Test
+  func `text drawn inside a layout is still cells and takes no event`() throws {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        ZStack {
+          Text("plain")
+          Option(name: "layered", told: told)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    let text = try #require(
+      graph.diagnostics.nodes.first { $0.viewType.contains("Text") }?.identity)
+
+    let error = #expect(throws: EventDeliveryError.self) {
+      try graph.deliver(DescribedEvent(name: "select"), to: text)
+    }
+
+    #expect(error == EventDeliveryError.notDescribed(text, .cells))
+    #expect(told.lines.isEmpty)
+  }
+
+  @Test
+  func `a kind a layout the app wrote leaves unplaced takes no event`() throws {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        KeepsFirst {
+          Text("kept")
+          Option(name: "dropped", told: told)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    let identity = try #require(runtimeIdentity(labeled: "dropped", in: graph))
+
     let error = #expect(throws: EventDeliveryError.self) {
       try graph.deliver(DescribedEvent(name: "select"), to: identity)
     }
 
-    #expect(error == EventDeliveryError.notDescribed(identity, .insideLayout("ZStack")))
-    #expect(error?.description.contains("drawn as cells inside `ZStack`") == true)
+    #expect(error == EventDeliveryError.notDescribed(identity, .notPlaced))
     #expect(told.lines.isEmpty)
   }
 
@@ -300,7 +384,7 @@ struct EventDeliveryTests {
   }
 
   @Test
-  func `the reason is the opaque layout, not a stack between it and the kind`() throws {
+  func `an event reaches a kind through a stack inside a layout`() throws {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -314,17 +398,12 @@ struct EventDeliveryTests {
     graph.layoutIfNeeded()
     let identity = try #require(runtimeIdentity(labeled: "stacked", in: graph))
 
-    let error = #expect(throws: EventDeliveryError.self) {
-      try graph.deliver(DescribedEvent(name: "select"), to: identity)
-    }
-
-    #expect(error == EventDeliveryError.notDescribed(identity, .insideLayout("ZStack")))
+    #expect(try graph.deliver(DescribedEvent(name: "select"), to: identity) == .handled)
+    #expect(told.lines == ["stacked: select -"])
   }
 
   @Test
-  func `the opaque layout is the reason for a kind in the slot of a kind under it`()
-    throws
-  {
+  func `an event reaches a kind in the slot of a kind inside a layout`() throws {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -336,11 +415,8 @@ struct EventDeliveryTests {
     graph.layoutIfNeeded()
     let identity = try #require(runtimeIdentity(labeled: "slotted", in: graph))
 
-    let error = #expect(throws: EventDeliveryError.self) {
-      try graph.deliver(DescribedEvent(name: "select"), to: identity)
-    }
-
-    #expect(error == EventDeliveryError.notDescribed(identity, .insideLayout("ZStack")))
+    #expect(try graph.deliver(DescribedEvent(name: "select"), to: identity) == .handled)
+    #expect(told.lines == ["slotted: select -"])
   }
 
   @Test

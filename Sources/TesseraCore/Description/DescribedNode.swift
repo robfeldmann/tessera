@@ -264,6 +264,14 @@ enum DescriptionWalk {
     let walkable = node.view as? any _DescriptionWalkable
     let treatment = Self.treatment(of: node)
     if case .cells = treatment {
+      // The tree a surface receives stops here: a layout it cannot arrange is one cells
+      // node. A search for where an event goes looks on, since a described view the layout
+      // holds still takes the events its node is sent.
+      if let reach {
+        for child in node.children {
+          _ = nodes(in: child, hidden: hidden, reach: reach)
+        }
+      }
       return [
         cellsNode(node, key: key?.key, layout: owned(layout, by: node, claimed: claimed))
       ]
@@ -410,12 +418,13 @@ enum DescriptionWalk {
     node.subviewSpread(of: subviewSpread)
   }
 
-  /// The first thing on the way down `ancestors`, from the root, that keeps the walk from
-  /// describing what is below it: an opaque layout, or a kind whose own body the path goes
-  /// into and does not leave through one of the kind's slots.
+  /// The kind on the way down `ancestors`, from the root, whose own body the path goes into
+  /// and does not leave through one of the kind's slots, which keeps the walk from
+  /// describing what is below it.
   ///
-  /// Stacks, `Flex`, and `Spacer` are described views the walk passes through, so they are
-  /// never the cause.
+  /// Stacks, `Flex`, and `Spacer` are described views the walk passes through, and a layout
+  /// the walk draws as cells is looked through for a described view it holds, so none of
+  /// them is ever the cause.
   private static func cause(along ancestors: ArraySlice<RuntimeNode>)
     -> EventDeliveryError.Reason?
   {
@@ -427,32 +436,29 @@ enum DescriptionWalk {
     while index < ancestors.endIndex {
       let ancestor = ancestors[index]
       index += 1
-      if isKind(ancestor) {
-        // The kind's slots hold nodes of the described tree again; a nested kind's slots
-        // are still the outer kind's own body.
-        var nesting = 0
-        var exit: Int?
-        for candidate in index..<ancestors.endIndex {
-          let node = ancestors[candidate]
-          if node.view is any _SlotMarker {
-            if nesting == 0 {
-              exit = candidate
-              break
-            }
-            nesting -= 1
-          } else if isKind(node) {
-            nesting += 1
-          }
-        }
-        guard let exit else {
-          return .insideKind(typeName(of: ancestor.view))
-        }
-        index = exit + 1
-      } else if !(ancestor.view is any DescribedView),
-        case .cells = treatment(of: ancestor)
-      {
-        return .insideLayout(typeName(of: ancestor.view))
+      guard isKind(ancestor) else {
+        continue
       }
+      // The kind's slots hold nodes of the described tree again; a nested kind's slots
+      // are still the outer kind's own body.
+      var nesting = 0
+      var exit: Int?
+      for candidate in index..<ancestors.endIndex {
+        let node = ancestors[candidate]
+        if node.view is any _SlotMarker {
+          if nesting == 0 {
+            exit = candidate
+            break
+          }
+          nesting -= 1
+        } else if isKind(node) {
+          nesting += 1
+        }
+      }
+      guard let exit else {
+        return .insideKind(typeName(of: ancestor.view))
+      }
+      index = exit + 1
     }
     return nil
   }
