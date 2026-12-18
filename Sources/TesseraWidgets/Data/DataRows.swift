@@ -38,7 +38,7 @@ struct RowLine: Equatable, Sendable {
 
   /// The cells the row takes.
   var width: Int {
-    runs.reduce(0) { $0 + dataCellWidth(of: $1.text) }
+    runs.reduce(0) { $0 + cellWidth(of: $1.text) }
   }
 
   init(_ runs: [RowRun] = []) {
@@ -133,7 +133,7 @@ struct RowLine: Equatable, Sendable {
     guard width > 0 else {
       return Self()
     }
-    let markWidth = dataCellWidth(of: mark)
+    let markWidth = cellWidth(of: mark)
     let room = width - markWidth
     guard room >= 0 else {
       return cropped(to: width)
@@ -175,11 +175,6 @@ struct RowLine: Equatable, Sendable {
   }
 }
 
-/// The cells `text` takes.
-func dataCellWidth(of text: String) -> Int {
-  text.reduce(0) { $0 + max(Cell(character: $1).width, 0) }
-}
-
 /// What a leaf of rows draws: the rows it makes at a width, from the kind's props and the
 /// state it is drawn in.
 protocol RowsDrawing: Equatable, Sendable {
@@ -219,7 +214,7 @@ struct RowsLeaf<Drawing: RowsDrawing>: Equatable, LeafView {
       for run in line.runs {
         region.write(
           run.text, at: TerminalPosition(column: column, row: row), style: run.style)
-        column += dataCellWidth(of: run.text)
+        column += cellWidth(of: run.text)
       }
     }
   }

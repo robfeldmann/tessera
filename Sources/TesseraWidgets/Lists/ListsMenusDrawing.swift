@@ -57,17 +57,12 @@ struct CellCanvas: Equatable {
 
 /// Widths and cuts of text measured in cells.
 enum CellText {
-  /// The cells `text` takes.
-  static func width(_ text: String) -> Int {
-    text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
-  }
-
   /// `text` cut to `limit` cells at its end, with `mark` where it was cut.
   static func cut(_ text: String, to limit: Int, mark: String) -> String {
-    guard width(text) > limit else {
+    guard cellWidth(of: text) > limit else {
       return text
     }
-    let room = limit - width(mark)
+    let room = limit - cellWidth(of: mark)
     guard room > 0 else {
       return limit > 0 ? String(mark.prefix(limit)) : ""
     }
@@ -76,10 +71,10 @@ enum CellText {
 
   /// `text` cut to `limit` cells in the middle, with `mark` where it was cut.
   static func cutMiddle(_ text: String, to limit: Int, mark: String) -> String {
-    guard width(text) > limit else {
+    guard cellWidth(of: text) > limit else {
       return text
     }
-    let room = limit - width(mark)
+    let room = limit - cellWidth(of: mark)
     guard room > 0 else {
       return limit > 0 ? String(mark.prefix(limit)) : ""
     }
@@ -146,7 +141,7 @@ struct PopoverText: Equatable {
   init(_ text: String, _ style: Style) {
     self.text = text
     self.style = style
-    width = CellText.width(text)
+    width = cellWidth(of: text)
   }
 }
 
@@ -315,24 +310,15 @@ struct MenuCursor: Equatable, Sendable {
   /// This cursor after `step`; it stays where it is when no row lies that way.
   func moved(_ step: Step, enabled: [Bool]) -> Self {
     let current = Self.start(on: row, enabled: enabled).row
-    switch step {
-    case .first:
-      return Self(row: enabled.firstIndex(of: true))
-    case .last:
-      return Self(row: enabled.lastIndex(of: true))
-    case .next:
-      guard let current else {
-        return self
+    let move: RowMove =
+      switch step {
+      case .first: .first
+      case .last: .last
+      case .next: .next
+      case .previous: .previous
       }
-      let after = enabled.indices.dropFirst(current + 1).first { enabled[$0] }
-      return Self(row: after ?? current)
-    case .previous:
-      guard let current else {
-        return self
-      }
-      let before = enabled.indices.prefix(current).last { enabled[$0] }
-      return Self(row: before ?? current)
-    }
+    return RowCursor.target(move, from: current, enabled: enabled).map { Self(row: $0) }
+      ?? Self(row: current)
   }
 
   /// This cursor on `target`, or where it is when that row cannot be chosen.

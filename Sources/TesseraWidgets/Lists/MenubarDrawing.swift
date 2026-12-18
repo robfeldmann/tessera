@@ -351,7 +351,7 @@ struct MenubarPlan {
         start = 1
       }
       func total() -> Int {
-        start + shown.reduce(0) { $0 + CellText.width(labels[$1]) + 2 } + 1
+        start + shown.reduce(0) { $0 + cellWidth(of: labels[$1]) + 2 } + 1
       }
       let openIndex = open.flatMap { open in menubar.menus.firstIndex { $0.id == open.id }
       }
@@ -364,7 +364,7 @@ struct MenubarPlan {
     }
     var column = start
     for index in shown {
-      let width = CellText.width(labels[index]) + 2
+      let width = cellWidth(of: labels[index]) + 2
       titles.append(
         Title(index: index, label: labels[index], columns: column..<column + width))
       column += width

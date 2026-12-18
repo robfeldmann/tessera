@@ -248,9 +248,8 @@ struct TableDrawing: RowsDrawing {
   ) {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let fill = isFocused ? roles[.selectionFill] : roles[.selectionInactive]
+    let fill = roles.currentRowFill(isFocused: isFocused)
     let accent = roles[.accent]
-    let secondary = roles[.secondary]
     let picks = Set(pickedRows)
     for row in rows {
       let isDisabled = row.disabled != nil
@@ -283,7 +282,7 @@ struct TableDrawing: RowsDrawing {
       if gutter > 0 {
         line.append(
           isCursor ? GlyphMark.selectionBar.glyph(in: charset).text : " ",
-          isCursor ? (isFocused ? accent : secondary) : Style())
+          isCursor ? roles.currentRowBar(isFocused: isFocused) : Style())
         if isMulti {
           line.append(
             isPicked ? GlyphMark.selectionMember.glyph(in: charset).text : " ",
@@ -640,7 +639,7 @@ struct TableDrawing: RowsDrawing {
         mark = " " + (glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
       }
     }
-    let markWidth = dataCellWidth(of: mark)
+    let markWidth = cellWidth(of: mark)
     let natural = Self.figureCells + markWidth
     guard let width else {
       return CellArt(line: RowLine(), natural: natural)

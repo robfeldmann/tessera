@@ -176,7 +176,7 @@ struct ListBox<Content: View>: _LayoutView {
 
   /// The index of the first row placed.
   private var first: Int {
-    min(max(offset, 0), max(rows.count - visible, 0))
+    ListScroll(offset: offset).clamped(count: rows.count, visible: visible).offset
   }
 
   /// The rows that become children: those in view.

@@ -548,7 +548,8 @@ struct TreeDrawing: RowsDrawing {
       let isCursor = row.id == cursor
       var line = RowLine()
       line.append(
-        isCursor ? bar : " ", isCursor ? (isFocused ? accent : secondary) : Style())
+        isCursor ? bar : " ",
+        isCursor ? roles.currentRowBar(isFocused: isFocused) : Style())
       line.append(" ")
       for _ in 0..<row.depth {
         line.append(rail, border)
@@ -584,8 +585,7 @@ struct TreeDrawing: RowsDrawing {
       guard isCursor else {
         return line
       }
-      let fill = roles[isFocused ? .selectionFill : .selectionInactive]
-      return line.filled(fill, from: 1, to: width)
+      return line.filled(roles.currentRowFill(isFocused: isFocused), from: 1, to: width)
     }
   }
 }

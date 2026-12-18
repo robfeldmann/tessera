@@ -130,11 +130,6 @@ private struct StyledLine {
   }
 }
 
-/// The terminal cells `text` takes.
-func cellWidth(of text: String) -> Int {
-  text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
-}
-
 extension ItemRow {
   /// What a keycap for the hint `key` shows: a one-letter key lower case, as typed.
   private func hintLabel(_ key: String, in charset: Charset) -> String {
@@ -197,14 +192,14 @@ extension ItemRow {
     var fill = Style()
     if let context, context.isSelected {
       let isFocused = environment.isFocused
-      fill = roles[isFocused ? .selectionFill : .selectionInactive]
+      fill = roles.currentRowFill(isFocused: isFocused)
       region.write(
         String(repeating: " ", count: max(width - 1, 0)),
         at: TerminalPosition(column: 1, row: 0), style: fill)
       region.write(
         GlyphMark.selectionBar.glyph(in: charset).text,
         at: TerminalPosition(column: 0, row: 0),
-        style: roles[isFocused ? .accent : .secondary])
+        style: roles.currentRowBar(isFocused: isFocused))
     }
     func put(_ text: String, at column: Int, _ style: Style) {
       region.write(

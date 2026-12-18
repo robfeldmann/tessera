@@ -142,7 +142,7 @@ struct NavPlan {
 
   /// The cells an item takes in: a blank, its parts, and a blank.
   private static func width(of parts: [Part]) -> Int {
-    2 + parts.reduce(0) { $0 + CellText.width($1.text) }
+    2 + parts.reduce(0) { $0 + cellWidth(of: $1.text) }
   }
 
   private static func parts(of item: NavItem, isOpen: Bool, charset: Charset) -> [Part] {
@@ -326,7 +326,7 @@ extension NavPlan {
       var column = start + 1
       for part in entry.parts {
         canvas.put(part.text, column: column, row: 0, style: fill)
-        column += CellText.width(part.text)
+        column += cellWidth(of: part.text)
       }
       canvas.put(
         capStyle == nil ? " " : caps.trailing, column: column, row: 0,
@@ -344,7 +344,7 @@ extension NavPlan {
       case .chevron, .gap, .label: style = well
       }
       canvas.put(part.text, column: column, row: 0, style: style)
-      column += CellText.width(part.text)
+      column += cellWidth(of: part.text)
     }
     canvas.put(" ", column: column, row: 0, style: well)
   }
@@ -360,7 +360,7 @@ extension NavPlan {
       case .gap, .label: style = entry.isActive ? strong : Style()
       }
       canvas.put(part.text, column: column, row: 0, style: style)
-      column += CellText.width(part.text)
+      column += cellWidth(of: part.text)
     }
   }
 }

@@ -469,11 +469,11 @@ struct BreadcrumbPlan: Equatable {
   }
 
   private static func width(of parts: [Part]) -> Int {
-    parts.reduce(0) { $0 + CellText.width($1.text) }
+    parts.reduce(0) { $0 + cellWidth(of: $1.text) }
   }
 
   private static func labelWidth(_ parts: [Part]) -> Int {
-    CellText.width(parts.last?.text ?? "")
+    cellWidth(of: parts.last?.text ?? "")
   }
 
   /// `parts` with its label cut `cells` shorter in the middle.
@@ -482,7 +482,7 @@ struct BreadcrumbPlan: Equatable {
       return
     }
     parts[parts.count - 1].text = CellText.cutMiddle(
-      label.text, to: CellText.width(label.text) - cells, mark: charset.cutMark)
+      label.text, to: cellWidth(of: label.text) - cells, mark: charset.cutMark)
   }
 
   /// The cells of a crumb: its icon and a blank, if the charset has a glyph for it, then its
@@ -638,7 +638,7 @@ extension BreadcrumbPlan {
     )
     canvas.put(mark, column: start + 1, row: 0, style: fill)
     canvas.put(
-      capStyle == nil ? " " : caps.trailing, column: start + 1 + CellText.width(mark),
+      capStyle == nil ? " " : caps.trailing, column: start + 1 + cellWidth(of: mark),
       row: 0,
       style: capStyle ?? fill)
   }
@@ -667,7 +667,7 @@ extension BreadcrumbPlan {
     var column = entry.columns.lowerBound
     for part in entry.parts {
       canvas.put(part.text, column: column, row: 0, style: style)
-      column += CellText.width(part.text)
+      column += cellWidth(of: part.text)
     }
   }
 }
