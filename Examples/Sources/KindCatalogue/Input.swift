@@ -907,7 +907,7 @@ extension InputPage {
   /// Keys: none; a group takes no focus, and no button here declares a key. A left click on
   /// a button sends the described event `click` to it, the event `click` with the button's
   /// index sends to the group; a busy or disabled button sends nothing, and a click on a
-  /// divider or a cap hits the button beside it or none.
+  /// divider is the button's after it, and a click on a cap is no button's.
   @ViewBuilder
   private static func buttons() -> some View {
     Col(spacing: .md) {

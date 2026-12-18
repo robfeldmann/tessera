@@ -151,7 +151,7 @@ The group declares the keys of its children, as [Fitting](#fitting) says, so a c
 
 ## Mouse table
 
-The group handles no event of its own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click`; a divider belongs to the child after it, so a click on a divider is that child's, and the group's caps and the well's padding belong to no child: a click there sends nothing and falls through to the views behind. The group hit-tests whole children, never cells inside one, so the drawing's glyph widths and fills never move a click from one child to another.
+The group handles no event of its own. A click on a child is that child's ([Button](button.md#mouse-table)): the child under the pointer underlines and sends its own `click`; a divider belongs to the child after it, so a click on a divider is that child's, and so is the blank a toolbar pads a child with; the group's caps belong to no child and neither does the well's own padding: a click there sends nothing and falls through to the views behind. The group hit-tests whole children, never cells inside one, so the drawing's glyph widths and fills never move a click from one child to another.
 
 ## Colour
 

@@ -396,6 +396,28 @@ struct `Buttons interaction` {
   }
 
   @Test
+  func `a toolbar's padding belongs to the button it pads, and a cap to none`() {
+    final class Tally { var counts = [0, 0] }
+    let tally = Tally()
+    let app = GroupApp()
+    let graph = ViewGraph(
+      root: {
+        Buttons {
+          Button("Find") { tally.counts[0] += 1 }
+          Button("Bold") { tally.counts[1] += 1 }
+        }.variant(.toolbar)
+      }, size: TerminalSize(columns: 20, rows: 1))
+    graph.layoutIfNeeded()
+
+    // `▐ Find  Bold ▌`: caps at columns 0 and 13, a blank each side of each label.
+    let sent = run(
+      [0, 1, 6, 7, 12, 13].map { click(column: $0) }, on: app, in: graph)
+
+    #expect(sent == [.ignored, .handled, .handled, .handled, .handled, .ignored])
+    #expect(tally.counts == [2, 2])
+  }
+
+  @Test
   func `a group takes no focus and Tab reaches the app`() {
     let app = GroupApp()
     let graph = makeGraph(for: app)
@@ -446,13 +468,16 @@ struct `Buttons interaction` {
   }
 
   @Test
-  func `a button and its group both declare the button's key`() {
+  func `a button's key presses it once though the button and its group both declare it`()
+  {
     let app = GroupApp()
     let graph = makeGraph(for: app)
 
-    let labels = graph.keyDeclarations().map(\.declaration.label)
+    let sent = run([key("c")], on: app, in: graph)
 
-    #expect(labels.filter { $0 == "clear" }.count == 2)
+    #expect(sent == [.handled])
+    #expect(app.counts == [0, 0, 1])
+    #expect(app.applied.isEmpty)
   }
 
   @Test
