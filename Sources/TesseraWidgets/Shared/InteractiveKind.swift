@@ -25,6 +25,10 @@ import TesseraCore
 ///   Glyphs(rows, focused: environment.isFocused)
 /// }
 /// ```
+///
+/// A kind that holds state of its own, such as a cursor or the rows it opened, also
+/// conforms to `StatefulView`: the graph keeps that state for the kind's node, its body,
+/// keys and described events read it as `viewState`, and `receive(_:state:)` changes it.
 package protocol InteractiveKind: KindView {
   /// Whether the kind takes focus while it is enabled; `false` unless the kind says so.
   var takesFocus: Bool { get }

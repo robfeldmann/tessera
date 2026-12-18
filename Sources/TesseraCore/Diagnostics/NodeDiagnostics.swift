@@ -27,6 +27,9 @@ public struct NodeDiagnostics: Equatable, Sendable {
   package var isFocused = false
   /// The pointer input the node's view asks for, whether or not it is visible.
   package var pointerInterest: PointerInterest = []
+  /// The named values of the state the node's view holds for itself, such as a list's
+  /// cursor; empty when the view holds no state of its own or names none of it.
+  package var viewState: [String: DescriptionValue] = [:]
 
   public init(
     identity: NodeIdentity,

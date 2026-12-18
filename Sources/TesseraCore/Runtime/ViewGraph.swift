@@ -92,6 +92,9 @@ public final class ViewGraph {
   /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
   /// costs nothing.
   private var keyReaders: [RuntimeNode] = []
+  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
+  /// them up to date, oldest first.
+  private var stateChangedNodes: [RuntimeNode] = []
 
   /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
@@ -176,6 +179,14 @@ extension ViewGraph {
       environment: baseEnvironment,
       environmentOverrides: []
     )
+    reconcileChangedViewStates()
+    settleWithoutLayout()
+    statistics.updateDuration = start.duration(to: now())
+  }
+
+  /// Settles the input targets and the readers of the declared keys after the tree
+  /// changed, when no layout is pending to settle them.
+  private func settleWithoutLayout() {
     // A layout to come collects the order again; without one, only a view that became
     // focusable or stopped being so, or changed the pointer input it asks for, changes it.
     if inputTargetsAreStale, !rootNode.needsLayout {
@@ -184,7 +195,22 @@ extension ViewGraph {
     if !rootNode.needsLayout {
       _ = settleKeyReaders()
     }
-    statistics.updateDuration = start.duration(to: now())
+  }
+
+  /// Brings up to date, in place, each node whose state an event changed and no update
+  /// has reconciled since: its body is evaluated again with the new state and nothing
+  /// above it, so no other view's body runs.
+  private func reconcileChangedViewStates() {
+    guard !stateChangedNodes.isEmpty else {
+      return
+    }
+    let nodes = stateChangedNodes
+    stateChangedNodes.removeAll(keepingCapacity: true)
+    for node in nodes where node.needsStateUpdate {
+      _ = reconcile(
+        node: node, view: node.view, environment: node.environment,
+        environmentOverrides: node.environmentOverrides)
+    }
   }
 
   /// Measures and places dirty nodes using the graph's vertical composition rule.
@@ -193,6 +219,10 @@ extension ViewGraph {
   /// what it reads changes with this layout, the graph builds that view's content again
   /// and lays out again, up to three passes in all. No other view is evaluated again.
   public func layoutIfNeeded() {
+    if !stateChangedNodes.isEmpty {
+      reconcileChangedViewStates()
+      settleWithoutLayout()
+    }
     guard rootNode.needsLayout else {
       return
     }
@@ -380,8 +410,8 @@ extension ViewGraph {
       throw .notDescribed(identity, reason)
     case 1:
       switch reach.found[0] {
-      case .view(let view):
-        return view.receive(event)
+      case .view(let node, let view):
+        return receive(event, at: node, view: view)
       case .cells:
         throw .notDescribed(identity, .cells)
       case .hidden:
@@ -403,6 +433,7 @@ extension ViewGraph {
     environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
+    let view = withViewState(view, identity: identity, from: nil)
     let node = RuntimeNode(
       identity: identity,
       slot: slot,
@@ -469,17 +500,21 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
+    let view = sameType ? withViewState(view, identity: node.identity, from: node) : view
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
       new: view
     )
 
-    if sameType, sameEnvironment, !node.needsFocusUpdate, viewsAreEqual(node.view, view) {
+    if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
+      viewsAreEqual(node.view, view)
+    {
       statistics.equatableSkips += 1
       return node
     }
     node.needsFocusUpdate = false
+    node.needsStateUpdate = false
 
     guard sameType else {
       let parent = node.parent
@@ -566,6 +601,54 @@ extension ViewGraph {
       viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
     )
     return node
+  }
+
+  /// `view` holding the state of the ``StatefulView`` it is: `node`'s state when the node
+  /// already holds a value of it, a new state otherwise, reconciled with `view`. Any other
+  /// view is answered as it is.
+  private func withViewState<Content: View>(
+    _ view: Content, identity: NodeIdentity, from node: RuntimeNode?
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      return view
+    }
+    let isFocused = identity == focusIdentity && (focusNode == nil || focusNode === node)
+    guard
+      let prepared = stateful._withViewState(from: node?.view, isFocused: isFocused)
+        as? Content
+    else {
+      preconditionFailure("A stateful view keeps its type when it takes its state.")
+    }
+    return prepared
+  }
+
+  /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
+  ///
+  /// When the view is a ``StatefulView`` whose state the event changed, the node holds
+  /// the new state at once, so what is read of the view next sees it, and the node is
+  /// brought up to date before the graph next updates or lays out.
+  private func receive(
+    _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
+  ) -> EventDisposition {
+    guard let stateful = view as? any StatefulView else {
+      return view.receive(event)
+    }
+    var disposition = EventDisposition.ignored
+    guard let changed = stateful._receiving(event, disposition: &disposition) else {
+      return disposition
+    }
+    if changed.isFocusable != view.isFocusable
+      || changed.pointerInterest != view.pointerInterest
+    {
+      inputTargetsAreStale = true
+    }
+    node.view = changed
+    if !node.needsStateUpdate {
+      node.needsStateUpdate = true
+      stateChangedNodes.append(node)
+    }
+    node.markNeedsRender()
+    return disposition
   }
 
   /// Records why `node` changed and marks it and its ancestors for layout, unless nothing
@@ -727,6 +810,7 @@ extension ViewGraph {
     if node === focusNode {
       focusNode = nil
     }
+    node.needsStateUpdate = false
     if node === pointerCapture?.node {
       pointerCapture = nil
     }
@@ -1245,6 +1329,7 @@ extension ViewGraph {
     diagnostics.isFocusable = (node.view as? any DescribedView)?.isFocusable == true
     diagnostics.isFocused = node === focusNode
     diagnostics.pointerInterest = (node.view as? any DescribedView)?.pointerInterest ?? []
+    diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)
@@ -1604,7 +1689,7 @@ extension ViewGraph {
       guard
         let described = link.view.describedEvent(for: event)
           ?? key.flatMap({ Self.declaredEvent(of: link.view, for: $0) }),
-        link.view.receive(described) == .handled
+        receive(described, at: link.node, view: link.view) == .handled
       else {
         continue
       }
@@ -1622,7 +1707,7 @@ extension ViewGraph {
           return true
         }
         path.append(node.identity)
-        guard view.receive(declared) == .handled else {
+        guard receive(declared, at: node, view: view) == .handled else {
           return true
         }
         taken = (node, declared)
@@ -2086,7 +2171,7 @@ extension ViewGraph {
       let pointer = Self.pointerEvent(
         mouse, at: node, clickCount: clicks.count(for: node))
       guard let described = view.describedEvent(for: pointer),
-        view.receive(described) == .handled
+        receive(described, at: node, view: view) == .handled
       else {
         continue
       }
@@ -2115,7 +2200,7 @@ extension ViewGraph {
       let pointer = Self.pointerEvent(
         mouse, at: node, clickCount: clicks.count(for: node))
       guard let described = view.describedEvent(for: pointer),
-        view.receive(described) == .handled
+        receive(described, at: node, view: view) == .handled
       else {
         continue
       }
@@ -2144,7 +2229,7 @@ extension ViewGraph {
     record.path = [node.identity]
     let pointer = Self.pointerEvent(mouse, at: node, clickCount: clickCount)
     guard let described = view.describedEvent(for: pointer),
-      view.receive(described) == .handled
+      receive(described, at: node, view: view) == .handled
     else {
       return nil
     }

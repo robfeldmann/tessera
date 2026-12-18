@@ -23,6 +23,10 @@ package final class RuntimeNode {
   /// Whether focus moved to or from this node or a node below it since the last update, so
   /// the next update reconciles the node even when its view and environment are unchanged.
   package var needsFocusUpdate = false
+  /// Whether an event changed the state of the node's ``StatefulView`` since the graph
+  /// last brought the node up to date, so the graph reconciles it even when its view is
+  /// unchanged.
+  package var needsStateUpdate = false
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?

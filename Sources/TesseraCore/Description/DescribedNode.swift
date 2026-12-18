@@ -170,8 +170,8 @@ enum DescriptionWalk {
       case cells
       /// A node a hidden view holds, which takes no events.
       case hidden
-      /// A described view, which takes events.
-      case view(any DescribedView)
+      /// A described view and its node, which takes events.
+      case view(RuntimeNode, any DescribedView)
     }
 
     /// The identity looked for.
@@ -194,7 +194,7 @@ enum DescriptionWalk {
         if hidden {
           found.append(.hidden)
         } else if !emitted.isCells, let view = node.view as? any DescribedView {
-          found.append(.view(view))
+          found.append(.view(node, view))
         } else {
           found.append(.cells)
         }
