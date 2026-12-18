@@ -28,6 +28,10 @@ private struct _SubviewWrapper {
 
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
+  /// How many layout passes one ``layoutIfNeeded()`` takes at most while the readers of
+  /// the declared keys settle.
+  private static let maximumSettlingPasses = 3
+
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
   private var baseEnvironment: EnvironmentValues
@@ -83,6 +87,10 @@ public final class ViewGraph {
   /// the visible described views. A test reads it to keep the cost of a pointer event, and
   /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
   package private(set) var inputWalkVisits = 0
+  /// The declared keys the readers of them last read.
+  private var declaredKeySnapshot: [DeclaredKey] = []
+  /// Whether the graph has built a ``DeclaredKeysReader``, so settling it is worth a walk.
+  private var hasKeyReaders = false
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
@@ -163,6 +171,9 @@ extension ViewGraph {
     if inputTargetsAreStale, !rootNode.needsLayout {
       refreshInputTargets()
     }
+    if !rootNode.needsLayout {
+      _ = settleKeyReaders()
+    }
     statistics.updateDuration = start.duration(to: now())
   }
 
@@ -174,15 +185,19 @@ extension ViewGraph {
 
     statistics.beginLayoutPass()
     let start = now()
-    layoutMeasurements.removeAll(keepingCapacity: true)
-    subviewSpreads.removeAll(keepingCapacity: true)
-    subviewSpreadVisits = 0
-    let proposal = ProposedSize(width: size.columns, height: size.rows)
-    _ = measure(rootNode, proposal: proposal)
-    let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-    place(rootNode, in: rootFrame, clip: rootFrame)
-    clearLayoutFlags(rootNode)
-    refreshInputTargets()
+    var settlingPasses = 0
+    repeat {
+      layoutMeasurements.removeAll(keepingCapacity: true)
+      subviewSpreads.removeAll(keepingCapacity: true)
+      subviewSpreadVisits = 0
+      let proposal = ProposedSize(width: size.columns, height: size.rows)
+      _ = measure(rootNode, proposal: proposal)
+      let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+      place(rootNode, in: rootFrame, clip: rootFrame)
+      clearLayoutFlags(rootNode)
+      refreshInputTargets()
+      settlingPasses += 1
+    } while settlingPasses < Self.maximumSettlingPasses && settleKeyReaders()
     statistics.layoutDuration = start.duration(to: now())
   }
 
@@ -1448,6 +1463,48 @@ extension ViewGraph {
   /// declared ones the first in document order whose `receive` takes it wins.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
+    return collectKeyDeclarations()
+  }
+
+  /// Gives the readers of the declared keys the keys declared now, when they differ from
+  /// the ones the readers last read, and answers whether that left layout pending.
+  ///
+  /// The keys depend on what the last layout placed and on where focus is, so a reader's
+  /// content, built while the tree updated, can be one step behind them. The graph marks
+  /// every reader, and the views that hold it, for the next reconcile and reconciles the
+  /// root with the value it already holds, which evaluates the readers' content again and
+  /// invalidates layout only when that content changed.
+  private func settleKeyReaders() -> Bool {
+    guard hasKeyReaders else {
+      return false
+    }
+    let keys = collectKeyDeclarations()
+    guard keys != declaredKeySnapshot else {
+      return false
+    }
+    declaredKeySnapshot = keys
+    markKeyReaders(rootNode)
+    rootNode = reconcile(
+      node: rootNode, view: rootNode.view, environment: baseEnvironment,
+      environmentOverrides: [])
+    return rootNode.needsLayout
+  }
+
+  /// Marks each node that holds a ``DeclaredKeysReader``, and every node above it, so the
+  /// next reconcile evaluates it again; answers whether `node` is, or holds, a reader.
+  @discardableResult
+  private func markKeyReaders(_ node: RuntimeNode) -> Bool {
+    var holdsReader = node.view is any _DeclaredKeysReading
+    for child in node.children where markKeyReaders(child) {
+      holdsReader = true
+    }
+    if holdsReader {
+      node.needsFocusUpdate = true
+    }
+    return holdsReader
+  }
+
+  private func collectKeyDeclarations() -> [DeclaredKey] {
     let chain = focusChain()
     var result: [DeclaredKey] = []
     forEachVisibleDescribedNode(rootNode) { node, view in
@@ -1465,7 +1522,9 @@ extension ViewGraph {
       }
       for declaration in declarations {
         result.append(
-          DeclaredKey(node: node.identity, declaration: declaration, stage: stage))
+          DeclaredKey(
+            node: node.identity, declaration: declaration, stage: stage,
+            takesFocus: view.isFocusable))
       }
       return true
     }
@@ -1656,6 +1715,12 @@ extension ViewGraph {
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
+    if view is any _DeclaredKeysReading {
+      hasKeyReaders = true
+      var inner = environment
+      inner.declaredKeys = declaredKeySnapshot
+      return inner
+    }
     guard let described = view as? any DescribedView, described.isFocusable else {
       return environment
     }

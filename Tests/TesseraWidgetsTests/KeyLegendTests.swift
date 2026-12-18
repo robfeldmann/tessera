@@ -1,0 +1,389 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+// MARK: - Fixtures
+
+private func key(_ code: KeyCode) -> KeyPattern {
+  KeyPattern(code)
+}
+
+private func declare(
+  _ code: KeyCode, _ label: String, priority: Double = 0, drawn: Bool = false
+) -> KeyDeclaration {
+  KeyDeclaration(
+    key(code), label: label, event: DescribedEvent(name: label), priority: priority,
+    isDrawn: drawn)
+}
+
+/// A view that declares keys and takes no part in drawing them, such as a tab strip.
+private struct Declarer: InteractiveKind {
+  static var role: String { "declarer" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  let text: String
+  let takesFocus: Bool
+  let keys: [KeyDeclaration]
+
+  var body: some View {
+    TesseraCore.Text(text)
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A view that declares keys and holds a pane, such as a dialog.
+private struct Holder<Content: View>: InteractiveKind {
+  static var role: String { "holder" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  let keys: [KeyDeclaration]
+  let content: Content
+
+  var takesFocus: Bool { false }
+
+  var body: some View {
+    content
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// The keys of the key legend page's screen: move and change in the focused pane; next tab
+/// and search in the dialog that holds it; close in a visible strip beside it, which
+/// declares change again.
+@MainActor
+private func pageScreen() -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    Holder(
+      keys: [
+        declare(.tab, "next tab", priority: 750), declare(.character("/"), "search"),
+      ],
+      content: Declarer(
+        text: "pane", takesFocus: true,
+        keys: [
+          declare(.up, "move", priority: 250), declare(.down, "move", priority: 250),
+          declare(.enter, "change", priority: 1_000),
+        ])
+    )
+    Declarer(
+      text: "strip", takesFocus: false,
+      keys: [declare(.enter, "open"), declare(.escape, "close", priority: 1_000)])
+    KeyLegend()
+  }
+}
+
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
+
+@MainActor
+private final class LegendApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private final class Seen {
+  var grids: [ScreenGrid] = []
+}
+
+/// The screens `root` draws at `columns` by `rows`: before any key, and after each key of
+/// `keys`.
+@MainActor
+private func screens<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  rows: Int = 3,
+  profile: TerminalProfile = TerminalProfile(),
+  keys: [KeyCode] = []
+) async throws -> [ScreenGrid] {
+  var registry = ApplicationRegistry()
+  registry.register("legend", viewports: [.desktop]) { LegendApp(root) }
+  let seen = Seen()
+  try await registry.withHeadlessHost(
+    "legend", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    seen.grids.append(host.screen)
+    for code in keys {
+      try await host.send(.key(Key(code: code)), queued: [])
+      seen.grids.append(host.screen)
+    }
+  }
+  return seen.grids
+}
+
+/// The legend row after Tab focused the pane.
+@MainActor
+private func focusedRow<Root: View>(
+  of root: @escaping @MainActor () -> Root,
+  columns: Int,
+  profile: TerminalProfile = TerminalProfile()
+) async throws -> String {
+  let grids = try await screens(
+    of: root, columns: columns, profile: profile, keys: [.tab])
+  return try #require(grids.last).textRows[2]
+}
+
+// MARK: - Tests
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct KeyLegendTests {
+  @Test
+  func `at 80 columns it draws the page's entries in declared order, leading aligned`()
+    async throws
+  {
+    let grids = try await screens(
+      of: pageScreen, columns: 80, profile: probe, keys: [.tab])
+    let focused = try #require(grids.last)
+    assertInlineSnapshot(of: try focused.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      pane
+      strip
+      ↑↓ move · ⏎ change · ⇥ next tab · / search · esc close
+      ── style ──
+
+
+      AABBBBBCCCABBBBBBBCCCABBBBBBBBBCCCABBBBBBBCCCAAABBBBBB
+      ── legend ──
+      .  default
+      A  fg=secondary bold
+      B  fg=secondary
+      C  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `at 40 columns it drops move and search whole and keeps the rest`() async throws {
+    let grids = try await screens(
+      of: pageScreen, columns: 40, profile: probe, keys: [.tab])
+    let focused = try #require(grids.last)
+    assertInlineSnapshot(of: try focused.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      pane
+      strip
+      ⏎ change · ⇥ next tab · esc close
+      ── style ──
+
+
+      ABBBBBBBCCCABBBBBBBBBCCCAAABBBBBB
+      ── legend ──
+      .  default
+      A  fg=secondary bold
+      B  fg=secondary
+      C  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `in ASCII it spells the keys out, separates with pipes, and drops search at 60`()
+    async throws
+  {
+    let grids = try await screens(
+      of: pageScreen, columns: 60, profile: ascii, keys: [.tab])
+    let focused = try #require(grids.last)
+    assertInlineSnapshot(of: try focused.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      pane
+      strip
+      up/down move | enter change | tab next tab | esc close
+      ── style ──
+
+
+      AAAAAAABBBBBBBBAAAAABBBBBBBBBBAAABBBBBBBBBBBBAAABBBBBB
+      ── legend ──
+      .  default
+      A  bold dim
+      B  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `in ASCII at 80 columns search is back and the row is 65 cells`() async throws {
+    let row = try await focusedRow(of: pageScreen, columns: 80, profile: ascii)
+    #expect(
+      row == "up/down move | enter change | tab next tab | / search | esc close")
+    #expect(row.count == 65)
+  }
+
+  @Test
+  func `keycaps draw each key on a keycap, entries two cells apart`() async throws {
+    let capped = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(
+            text: "pane", takesFocus: true,
+            keys: [
+              declare(.up, "move"), declare(.down, "move"), declare(.enter, "change"),
+            ])
+          Declarer(text: "strip", takesFocus: false, keys: [declare(.escape, "close")])
+          KeyLegend(look: .keycaps)
+        }
+      }, columns: 80, profile: probe, keys: [.tab])
+    let focused = try #require(capped.last)
+    assertInlineSnapshot(of: try focused.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      pane
+      strip
+       ↑↓  move   ⏎  change   esc  close
+      ── style ──
+
+
+      AAAABBBBB..AAABBBBBBB..AAAAABBBBBB
+      ── legend ──
+      .  default
+      A  fg=primary bg=surface
+      B  fg=secondary
+
+      """
+    }
+  }
+
+  @Test
+  func `keycaps fall back to the plain look where the terminal paints no fill`()
+    async throws
+  {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(text: "pane", takesFocus: false, keys: [declare(.enter, "change")])
+          KeyLegend(look: .keycaps)
+        }
+      }, columns: 40, rows: 2,
+      profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"]))
+    #expect(try #require(grids.last).textRows[1] == "⏎ change")
+  }
+
+  @Test
+  func
+    `a key drawn on screen by a visible view is left out and a dropped child's is listed`()
+    async throws
+  {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(
+            text: "[reset]", takesFocus: false,
+            keys: [declare(.character("r"), "reset", drawn: true)])
+          Declarer(
+            text: "[more]", takesFocus: false,
+            keys: [
+              declare(.character("x"), "extra"),
+              declare(.character("r"), "reset again"),
+            ])
+          KeyLegend()
+        }
+      }, columns: 40)
+    #expect(try #require(grids.last).textRows[2] == "x extra")
+  }
+
+  @Test
+  func `a key two views declare is listed once, at its first declaration`() async throws {
+    let row = try await focusedRow(of: pageScreen, columns: 80)
+    #expect(row.contains("⏎ change"))
+    #expect(!row.contains("open"))
+  }
+
+  @Test
+  func `before anything is focused the legend lists only views that take no focus`()
+    async throws
+  {
+    let grids = try await screens(of: pageScreen, columns: 80, keys: [.tab])
+    // The pane, which takes focus, lists nothing until Tab focuses it; the holder and the
+    // strip take none and list theirs.
+    #expect(grids[0].textRows[2] == "⇥ next tab · / search · ⏎ open · esc close")
+    #expect(grids[1].textRows[2].hasPrefix("↑↓ move · ⏎ change"))
+  }
+
+  @Test
+  func `views that hold the focused view are listed innermost first`() async throws {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Holder(
+            keys: [declare(.character("o"), "outer")],
+            content: Holder(
+              keys: [declare(.character("i"), "inner")],
+              content: Declarer(
+                text: "pane", takesFocus: true, keys: [declare(.character("p"), "pane")]))
+          )
+          KeyLegend()
+        }
+      }, columns: 40, rows: 2, keys: [.tab])
+    #expect(try #require(grids.last).textRows[1] == "p pane · i inner · o outer")
+  }
+
+  @Test
+  func `entries of equal priority drop as a unit`() async throws {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(
+            text: "a", takesFocus: false,
+            keys: [
+              declare(.character("a"), "alpha", priority: 5),
+              declare(.character("b"), "beta"), declare(.character("c"), "gamma"),
+            ])
+          KeyLegend()
+        }
+      }, columns: 18, rows: 2)
+    // The full row is 26 cells and `alpha · beta` is 16; beta and gamma share priority 0,
+    // so they drop together even though beta alone would fit beside alpha.
+    #expect(try #require(grids.last).textRows[1] == "a alpha")
+  }
+
+  @Test
+  func `at 20 columns only the required entries stay and below 20 nothing draws`()
+    async throws
+  {
+    let atFloor = try await focusedRow(of: pageScreen, columns: 20)
+    let below = try await focusedRow(of: pageScreen, columns: 19)
+    #expect(atFloor == "⏎ change · esc close")
+    #expect(below.isEmpty)
+  }
+
+  @Test
+  func `the legend follows focus from one pane to the next`() async throws {
+    let grids = try await screens(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Declarer(text: "a", takesFocus: true, keys: [declare(.character("a"), "first")])
+          Declarer(
+            text: "b", takesFocus: true, keys: [declare(.character("b"), "second")])
+          KeyLegend()
+        }
+      }, columns: 40, rows: 3, keys: [.tab, .tab])
+    let rows = grids.map { $0.textRows[2] }
+    #expect(rows == ["", "a first", "b second"])
+  }
+}

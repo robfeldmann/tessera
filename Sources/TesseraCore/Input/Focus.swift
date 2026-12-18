@@ -121,11 +121,78 @@ package struct DeclaredKey: Equatable, Sendable {
   /// ``DispatchStage/declared``.
   package var stage: DispatchStage
 
+  /// Whether the declaring view takes focus. The key legend lists the keys of the focused
+  /// view and of the views that hold it, and of the visible views that take no focus.
+  package var takesFocus: Bool
+
   /// The key `declaration` of the view `node`, offered at `stage`.
-  package init(node: NodeIdentity, declaration: KeyDeclaration, stage: DispatchStage) {
+  package init(
+    node: NodeIdentity, declaration: KeyDeclaration, stage: DispatchStage,
+    takesFocus: Bool = false
+  ) {
     self.node = node
     self.declaration = declaration
     self.stage = stage
+    self.takesFocus = takesFocus
+  }
+}
+
+package enum _DeclaredKeysKey: EnvironmentKey {
+  package static var defaultValue: [DeclaredKey] { [] }
+}
+
+extension EnvironmentValues {
+  /// The keys the visible views declare, as ``ViewGraph/keyDeclarations()`` lists them,
+  /// for a ``DeclaredKeysReader``.
+  ///
+  /// The graph sets it for the content of a reader only, from the layout and focus it
+  /// last settled; it reads `[]` anywhere else.
+  package var declaredKeys: [DeclaredKey] {
+    get { self[_DeclaredKeysKey.self] }
+    set { self[_DeclaredKeysKey.self] = newValue }
+  }
+}
+
+/// A view whose content is built from the keys the visible views declare.
+package protocol _DeclaredKeysReading: View {}
+
+/// Builds its content from the keys the visible views declare, and builds it again when
+/// they change.
+///
+/// Which keys are declared depends on what the layout places and on where focus is, which a
+/// body cannot know while it is evaluated. The graph therefore settles the reader after
+/// layout and after an update: when the declared keys differ from the ones the reader last
+/// read, it evaluates the reader's content again and lays out again, a bounded number of
+/// times, so a frame never shows keys the screen no longer declares. The content takes no
+/// part in the keys: a reader's own views are visible views like any other, and may
+/// declare keys themselves.
+package struct DeclaredKeysReader<Content: View>: View, _DeclaredKeysReading,
+  _StructuralView
+{
+  package typealias Body = Never
+
+  private let content: ([DeclaredKey]) -> Content
+
+  /// A reader whose content is `content` applied to the declared keys.
+  package init(@ViewBuilder _ content: @escaping ([DeclaredKey]) -> Content) {
+    self.content = content
+  }
+
+  package func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    var inner = environment
+    inner.declaredKeys = []
+    visit(
+      _ViewChild(
+        slot: .index(0),
+        view: content(environment.declaredKeys),
+        environment: inner,
+        environmentOverrides: environmentOverrides
+      )
+    )
   }
 }
 

@@ -58,10 +58,25 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// The described event the key sends to the view that declares it.
   package var event: DescribedEvent
 
+  /// How long the key legend keeps the key as its row narrows: the larger value is kept
+  /// longer, and keys of equal priority drop together.
+  package var priority: Double
+
+  /// Whether the declaring view draws the key itself, on screen, as a button draws its
+  /// own. The key legend leaves out a key that is drawn, so a screen never shows it twice.
+  /// A view that declares a key it does not draw, such as a button group for a child it
+  /// dropped, leaves this `false`, and the legend lists the key.
+  package var isDrawn: Bool
+
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
-  package init(_ key: KeyPattern, label: String, event: DescribedEvent) {
+  package init(
+    _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
+    isDrawn: Bool = false
+  ) {
     self.key = key
     self.label = label
     self.event = event
+    self.priority = priority
+    self.isDrawn = isDrawn
   }
 }
