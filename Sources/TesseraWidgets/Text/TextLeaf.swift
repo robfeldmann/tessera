@@ -24,6 +24,9 @@ struct TextLeaf: LeafView {
   var truncation: Truncation?
   var lineLimit: Int?
   var measure: TextMeasure?
+  /// Whether the text takes the primary role where nothing around it set a style; a caller
+  /// that styles every run it draws, blanks apart, turns it off.
+  var inheritsPrimary = true
 
   /// Whether each source line keeps one row: `wrap: none`, and a text that is cut with no
   /// breaking mode or row limit of its own.
@@ -149,8 +152,10 @@ struct TextLeaf: LeafView {
   /// set, and the cut the text asks for.
   private func adjusted(_ environment: EnvironmentValues) -> EnvironmentValues {
     var environment = environment
-    environment.defaultStyle = environment.styleRoles[.primary].merging(
-      environment.defaultStyle)
+    if inheritsPrimary {
+      environment.defaultStyle = environment.styleRoles[.primary].merging(
+        environment.defaultStyle)
+    }
     if let truncation {
       environment.truncationMode =
         switch truncation {

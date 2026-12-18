@@ -556,6 +556,7 @@ private func kindRows(
     // A bar takes its track and a blank first; the label wraps in the columns after them.
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
       ("kv value", 0, { AnyView(KV([KVItem("k", spans)])) }),
+      ("kv inline", 0, { AnyView(KV([KVItem("k", spans)], layout: .inline)) }),
       ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),

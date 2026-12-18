@@ -41,8 +41,7 @@ import TesseraLayout
             if index > 0 {
               TesseraCore.Text(separator).style(roles[.border])
             }
-            TesseraCore.Text(
-              Self.pairRuns(items[index], in: roles).drawnAsText(in: environment.charset))
+            Self.leaf(Self.pairRuns(items[index], in: roles), inheritsPrimary: false)
           }
         }
       }
@@ -58,8 +57,11 @@ import TesseraLayout
 
 extension KV {
   /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
-  private static func leaf(_ spans: [TextSpan]) -> TextLeaf {
-    TextLeaf(spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil)
+  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> TextLeaf
+  {
+    TextLeaf(
+      spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil,
+      inheritsPrimary: inheritsPrimary)
   }
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
