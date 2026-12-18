@@ -120,18 +120,21 @@ private func click(column: Int, row: Int, modifiers: Modifiers = []) -> InputEve
 }
 
 private func press(
-  _ column: Int, _ row: Int, count: Int = 1, in size: TerminalSize
+  _ column: Int, _ row: Int, count: Int = 1, in size: TerminalSize,
+  charset: Charset = .unicode
 ) -> PointerEvent {
   PointerEvent(
     kind: .press(.left), position: TerminalPosition(column: column, row: row), size: size,
-    clickCount: count)
+    clickCount: count, charset: charset)
 }
 
 @MainActor
-private func makeGraph(for app: TableApp, columns: Int = 80, rows: Int = 10) -> ViewGraph
-{
+private func makeGraph(
+  for app: TableApp, columns: Int = 80, rows: Int = 10, charset: Charset = .unicode
+) -> ViewGraph {
   let graph = ViewGraph(
-    root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+    root: { app.body.environment(\.charset, charset) },
+    size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
   return graph
 }
@@ -1083,6 +1086,27 @@ struct TableKindTests {
     #expect(run.keyed == run.delivered)
     #expect(run.byInput.log == ["sort name ascending"])
     #expect(run.keyed.last?.state["sort"] == .string("name ascending"))
+  }
+
+  @Test
+  func `in ASCII a click on the first cells of a bar button presses that button`() throws
+  {
+    let app = TableApp(bulkFixture)
+    let graph = makeGraph(for: app, columns: 40, rows: 9, charset: .ascii)
+    let keys = TableApp(bulkFixture)
+    let keyGraph = makeGraph(for: keys, columns: 40, rows: 9, charset: .ascii)
+
+    // `[Restart]  [Delete]  Hold` : the bracket and the `D` of Delete sit at 11 and 12.
+    Step.run(
+      app, graph: graph, event: click(column: 12, row: 8), isolation: MainActor.shared)
+    let node = try tableNode(keyGraph)
+    _ = try Step.deliver(
+      TableEvent.barAction(Act("delete"), picks: ["billing", "web"]).described,
+      to: node.identity, graph: keyGraph,
+      isolation: MainActor.shared)
+
+    #expect(app.log.contains { $0.hasPrefix("action delete") })
+    #expect(app.log == keys.log)
   }
 
   @Test

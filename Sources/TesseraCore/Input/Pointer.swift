@@ -82,6 +82,10 @@ package struct PointerEvent: Equatable, Sendable {
   /// by the time the host gives with the event.
   package var clickCount: Int
 
+  /// The charset the view was drawn in, which sets the width of glyphs and keycaps, so a
+  /// view that works out what a cell shows measures it the way it was drawn.
+  package var charset: Charset
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -93,12 +97,14 @@ package struct PointerEvent: Equatable, Sendable {
     position: TerminalPosition,
     size: TerminalSize,
     modifiers: Modifiers = [],
-    clickCount: Int = 1
+    clickCount: Int = 1,
+    charset: Charset
   ) {
     self.kind = kind
     self.position = position
     self.size = size
     self.modifiers = modifiers
     self.clickCount = clickCount
+    self.charset = charset
   }
 }

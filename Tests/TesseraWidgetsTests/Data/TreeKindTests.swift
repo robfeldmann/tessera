@@ -519,7 +519,7 @@ struct TreeKindTests {
     let press = { (column: Int, row: Int) in
       PointerEvent(
         kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: TerminalSize(columns: 40, rows: 6))
+        size: TerminalSize(columns: 40, rows: 6), charset: .unicode)
     }
 
     #expect(

@@ -2086,7 +2086,8 @@ extension ViewGraph {
         row: mouse.position.row - node.frame.origin.row),
       size: node.frame.size,
       modifiers: mouse.modifiers,
-      clickCount: clickCount)
+      clickCount: clickCount,
+      charset: node.environment.charset)
   }
 
   /// Collects the input targets at and below `node` into `targets`, in document order,

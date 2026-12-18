@@ -195,8 +195,10 @@ import TesseraTerminalInput
       return nil
     }
     let state = viewState
+    var environment = EnvironmentValues()
+    environment.charset = pointer.charset
     let frame = TableDrawing(self, state: state, isFocused: true)
-      .frame(width: pointer.size.columns, in: EnvironmentValues())
+      .frame(width: pointer.size.columns, in: environment)
     let hits = frame.hits.filter {
       $0.row == pointer.position.row && $0.columns.contains(pointer.position.column)
     }

@@ -678,7 +678,7 @@ struct `List kind` {
     func press(_ column: Int, _ row: Int, count: Int) -> PointerEvent {
       PointerEvent(
         kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: size, clickCount: count)
+        size: size, clickCount: count, charset: .unicode)
     }
 
     #expect(
@@ -784,7 +784,8 @@ struct `List kind` {
     .max(.lines(3))
     let size = TerminalSize(columns: 20, rows: 2)
     let turn = PointerEvent(
-      kind: .scroll(.down), position: TerminalPosition(column: 3, row: 0), size: size)
+      kind: .scroll(.down), position: TerminalPosition(column: 3, row: 0), size: size,
+      charset: .unicode)
 
     #expect(list.describedEvent(for: turn) == nil)
   }

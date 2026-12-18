@@ -422,7 +422,7 @@ struct `Pager kind` {
     func press(_ column: Int, _ row: Int) -> PointerEvent {
       PointerEvent(
         kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: size)
+        size: size, charset: .unicode)
     }
 
     // The line is 35 cells from column 22: the chip fills columns 22 to 45.
@@ -442,7 +442,7 @@ struct `Pager kind` {
     func press(_ column: Int, _ row: Int) -> PointerEvent {
       PointerEvent(
         kind: .press(.left), position: TerminalPosition(column: column, row: row),
-        size: size)
+        size: size, charset: .unicode)
     }
 
     #expect(first.describedEvent(for: press(0, 0)) == nil)

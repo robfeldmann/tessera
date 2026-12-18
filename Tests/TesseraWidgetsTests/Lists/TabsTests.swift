@@ -290,7 +290,8 @@ struct `Tabs kind` {
     let strip = Tabs(underlineItems, selection: "files")
     let size = TerminalSize(columns: 80, rows: 2)
     let click = PointerEvent(
-      kind: .press(.left), position: TerminalPosition(column: 10, row: 0), size: size)
+      kind: .press(.left), position: TerminalPosition(column: 10, row: 0), size: size,
+      charset: .unicode)
 
     #expect(strip.describedEvent(for: click) == strip.keys[1].event)
   }
