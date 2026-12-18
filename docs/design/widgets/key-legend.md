@@ -231,6 +231,10 @@ Schema: [README](../../design.md#state-model-table). Focus is graph-owned, so bo
 
 The legend shows each key once, whatever declares it: a key declared by more than one source is one entry, the first in declared order. Keys that share a label merge into one entry only within one declaring view: one view's `↑` and `↓` declared as `move` read `↑↓ move`, while two views that each declare `delete` give two entries. A key already drawn on screen, on a visible button, as an item's hint, or beside a selection bar's action, is left out, unless the focused view or a view that holds it declares that key: the key reaches that view first, so the legend shows it. When a button is dropped or clipped, so that its key is no longer on screen, the legend takes its key back; a button group that drops a child declares the child's key, so the legend lists it.
 
+A kind can leave a key out of the legend when another entry stands for it: `j` and `k` under `↑↓ move`, Home and End under `move`, and Enter and Space under a tree's `open`. Such a key still routes as declared; the legend only does not list it.
+
+Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): `move` and `view` are 4, `page` and `menus` are 3, `open` and `pick` are 2, and the rest are 1. An open menu's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits; as the row narrows the 1s go first, then the 2s, then the 3s as a unit, so `move`, `view` and `quit` stay longest.
+
 ## Sizing
 
 Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum.

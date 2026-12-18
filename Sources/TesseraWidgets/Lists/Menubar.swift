@@ -62,12 +62,12 @@ import TesseraTerminalInput
       }
       return [
         KeyDeclaration(
-          KeyPattern(.function(10)), label: "menu",
-          event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 1)
+          KeyPattern(.function(10)), label: "menus",
+          event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 3)
       ]
     }
     var declarations: [KeyDeclaration] = []
-    for (code, offset, label) in [(KeyCode.right, 1, "next"), (.left, -1, "previous")] {
+    for (code, offset, label) in [(KeyCode.left, -1, "previous"), (.right, 1, "next")] {
       if let id = model.title(after: menu.id, offset: offset) {
         declarations.append(
           KeyDeclaration(
@@ -77,10 +77,10 @@ import TesseraTerminalInput
     }
     declarations += [
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
+        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
+        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
         KeyPattern(.escape), label: "close",

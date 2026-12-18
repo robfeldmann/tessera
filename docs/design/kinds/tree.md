@@ -175,7 +175,7 @@ Callouts (40x4, 0-based):
 
 ## Key table
 
-The keys reach the tree while it has focus; it takes focus as a single stop. Moves change only the tree's own cursor and send nothing; opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`.
+The keys reach the tree while it has focus; it takes focus as a single stop. The key legend lists ↑ and ↓ as `move` and → and ← as one `open` entry; Home, End, Enter and Space are not listed, since `move` and `open` stand for them. Moves change only the tree's own cursor and send nothing; opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`.
 
 | Key            | Precondition                                                 | Effect                                                                | Consumed |
 | -------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- | -------- |

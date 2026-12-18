@@ -57,11 +57,11 @@ import TesseraTerminalCore
     }
     return [
       KeyDeclaration(
-        KeyPattern(.character("[")), label: "prev tab", event: select(offset: -1),
-        priority: 1),
+        KeyPattern(.character("[")), label: "view", event: select(offset: -1),
+        priority: 4),
       KeyDeclaration(
-        KeyPattern(.character("]")), label: "next tab", event: select(offset: 1),
-        priority: 1),
+        KeyPattern(.character("]")), label: "view", event: select(offset: 1),
+        priority: 4),
     ]
   }
 

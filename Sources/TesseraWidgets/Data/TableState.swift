@@ -362,17 +362,17 @@ struct TableKeys {
 
   private var navigation: [KeyDeclaration] {
     var keys = [
-      key(.down, "move", move(.next), 3),
-      key(.up, "move", move(.previous), 3),
-      key(.home, "first", move(.first), 1),
-      key(.end, "last", move(.last), 1),
+      key(.up, "move", move(.previous), 4),
+      key(.down, "move", move(.next), 4),
+      key(.home, "first", move(.first), 1, isListed: false),
+      key(.end, "last", move(.last), 1, isListed: false),
     ]
     if let rows = viewRows {
-      if let event = page(rows, down: true) {
-        keys.append(key(.pageDown, "page", event, 1))
-      }
       if let event = page(rows, down: false) {
-        keys.append(key(.pageUp, "page", event, 1))
+        keys.append(key(.pageUp, "page", event, 3))
+      }
+      if let event = page(rows, down: true) {
+        keys.append(key(.pageDown, "page", event, 3))
       }
     }
     return keys
@@ -504,10 +504,12 @@ struct TableKeys {
   }
 
   private func key(
-    _ code: KeyCode, _ label: String, _ event: TableEvent, _ priority: Double
+    _ code: KeyCode, _ label: String, _ event: TableEvent, _ priority: Double,
+    isListed: Bool = true
   ) -> KeyDeclaration {
     KeyDeclaration(
-      KeyPattern(code), label: label, event: event.described, priority: priority)
+      KeyPattern(code), label: label, event: event.described, priority: priority,
+      isListed: isListed)
   }
 
   /// A move to `move`'s row: a select or a cursor, or nowhere.

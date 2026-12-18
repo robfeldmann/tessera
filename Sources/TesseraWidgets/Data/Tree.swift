@@ -52,30 +52,36 @@ import TesseraTerminalInput
     }
     let row = rows[index]
     var keys: [KeyDeclaration] = []
-    func key(_ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double) {
+    func key(
+      _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double,
+      isListed: Bool = true
+    ) {
       keys.append(
         KeyDeclaration(
-          KeyPattern(code), label: label, event: event.described, priority: priority))
+          KeyPattern(code), label: label, event: event.described, priority: priority,
+          isListed: isListed))
     }
     func cursor(at target: Int) -> TreeEvent {
       .cursor(rows[min(max(target, 0), rows.count - 1)].id)
     }
-    key(.down, "move", cursor(at: index + 1), 3)
-    key(.up, "move", cursor(at: index - 1), 3)
-    key(.home, "first", cursor(at: 0), 1)
-    key(.end, "last", cursor(at: rows.count - 1), 1)
+    key(.up, "move", cursor(at: index - 1), 4)
+    key(.down, "move", cursor(at: index + 1), 4)
+    key(.home, "first", cursor(at: 0), 1, isListed: false)
+    key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
     if row.isParent {
       if row.isOpen {
         key(.right, "open", cursor(at: index + 1), 2)
-        key(.left, "close", .fold(row.id, collapsed: true), 2)
+        key(.left, "open", .fold(row.id, collapsed: true), 2)
       } else {
         key(.right, "open", .fold(row.id, collapsed: false), 2)
       }
-      key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 2)
-      key(.character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2)
+      key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 2, isListed: false)
+      key(
+        .character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2,
+        isListed: false)
     }
     if !(row.isParent && row.isOpen), let parent = row.parent {
-      key(.left, "close", .cursor(parent), 2)
+      key(.left, "open", .cursor(parent), 2)
     }
     return keys
   }

@@ -18,7 +18,9 @@ import TesseraTerminalCore
 /// survivors' natural widths still exceed the row, those with a `minWidth` give up the
 /// overflow in the order they would drop, each down to its `minWidth` of text at most, and
 /// the last segment standing truncates to the row. The gap takes what is left. A child that
-/// is not a `Seg` never drops or shrinks.
+/// is not a `Seg` never drops or shrinks, and is measured at the row's width, so a view that
+/// fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries, takes no
+/// more than the row.
 @_spi(Kinds) public struct Status<Content: View>: KindView {
   package static var role: String { "status" }
 
@@ -115,6 +117,7 @@ private struct StatusRowLayout: Layout, Equatable {
     let order: [Int?] = left + [nil] + right
     let priorities = Set(fits.compactMap { $0.map { $0.priority ?? 0 } }).sorted()
     let ideal = ProposedSize(width: nil, height: proposal.height)
+    let inRow = ProposedSize(width: proposal.width, height: proposal.height)
     var leftDistance = 0
     var rightDistance = right.count { fits[$0] != nil }
     var items: [PriorityFitItem] = []
@@ -123,11 +126,14 @@ private struct StatusRowLayout: Layout, Equatable {
         items.append(PriorityFitItem(width: 0, rank: 0, growth: 1, role: .spacer))
         continue
       }
-      let width = subviews[position].sizeThatFits(ideal).columns
       guard let fit = fits[position] else {
-        items.append(PriorityFitItem(width: width, rank: 0, role: .spacer))
+        items.append(
+          PriorityFitItem(
+            width: subviews[position].sizeThatFits(inRow).columns, rank: 0, role: .spacer)
+        )
         continue
       }
+      let width = subviews[position].sizeThatFits(ideal).columns
       let rank: Int
       if fit.side == .right {
         rightDistance -= 1

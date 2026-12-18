@@ -556,7 +556,7 @@ m  fg=accent bold -- a filter match
 
 ## Key table
 
-The keys reach the list while it has focus. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
+The keys reach the list while it has focus. The key legend lists ↑ and ↓ as `move`; `j`, `k`, Home and End are not listed, since `move` stands for them. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
 
 | Key            | Precondition                                 | Effect                                                                                       | Consumed |
 | -------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |

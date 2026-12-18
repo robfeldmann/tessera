@@ -69,15 +69,21 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// `false`, and the legend lists the key.
   package var isDrawn: Bool
 
+  /// Whether the key legend lists the key. A key another entry already stands for is left
+  /// out of the legend and routes as any other: `j` is a second way to press what `↓` does,
+  /// and Home and End go to the ends of the rows `↑` and `↓` move through.
+  package var isListed: Bool
+
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
   package init(
     _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
-    isDrawn: Bool = false
+    isDrawn: Bool = false, isListed: Bool = true
   ) {
     self.key = key
     self.label = label
     self.event = event
     self.priority = priority
     self.isDrawn = isDrawn
+    self.isListed = isListed
   }
 }

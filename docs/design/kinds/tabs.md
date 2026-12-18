@@ -318,7 +318,7 @@ C  fg=accent -- the selected segment's caps
 
 ## Key table
 
-The strip is no focus stop; it declares its keys, which reach it after the focused view and its ancestors pass them on.
+The strip is no focus stop; it declares its keys, which reach it after the focused view and its ancestors pass them on. The key legend lists the two keys as one entry, `[/] view`.
 
 | Key      | Precondition                              | Effect                                                        | Consumed |
 | -------- | ----------------------------------------- | ------------------------------------------------------------- | -------- |

@@ -152,17 +152,26 @@ extension List {
       let id = target.map { rows[$0].id } ?? selection
       return DescribedEvent(name: "select", value: id.map { .string($0) })
     }
-    func key(_ code: KeyCode, _ label: String, _ move: RowMove) -> KeyDeclaration {
-      KeyDeclaration(KeyPattern(code), label: label, event: select(move), priority: 2)
+    func key(
+      _ code: KeyCode, _ label: String, _ move: RowMove, priority: Double,
+      isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: select(move), priority: priority,
+        isListed: isListed)
     }
     var keys = [
-      key(.down, "move", .next), key(.character("j"), "move", .next),
-      key(.up, "move", .previous), key(.character("k"), "move", .previous),
-      key(.home, "first", .first), key(.end, "last", .last),
+      key(.up, "move", .previous, priority: 4),
+      key(.character("k"), "move", .previous, priority: 4, isListed: false),
+      key(.down, "move", .next, priority: 4),
+      key(.character("j"), "move", .next, priority: 4, isListed: false),
+      key(.home, "first", .first, priority: 1, isListed: false),
+      key(.end, "last", .last, priority: 1, isListed: false),
     ]
     if rows.count > page {
       keys += [
-        key(.pageDown, "page", .pageDown(page)), key(.pageUp, "page", .pageUp(page)),
+        key(.pageUp, "page", .pageUp(page), priority: 3),
+        key(.pageDown, "page", .pageDown(page), priority: 3),
       ]
     }
     if let current {

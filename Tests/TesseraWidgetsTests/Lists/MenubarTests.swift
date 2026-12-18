@@ -390,7 +390,7 @@ struct `Menubar kind` {
     #expect(closed.map(\.event) == [OwnedMenuEvent.toggle("file", open: true).described])
     #expect(
       open.map(\.key) == [
-        KeyPattern(.right), KeyPattern(.left), KeyPattern(.down), KeyPattern(.up),
+        KeyPattern(.left), KeyPattern(.right), KeyPattern(.up), KeyPattern(.down),
         KeyPattern(.escape), KeyPattern(.enter),
         KeyPattern(.character("n"), modifiers: .super),
         KeyPattern(.character("o"), modifiers: .super),
@@ -399,9 +399,9 @@ struct `Menubar kind` {
     // The rows draw their keys, so the legend leaves them out.
     #expect(
       open.map(\.isDrawn) == [Bool](repeating: false, count: 6) + [true, true, true])
-    #expect(open.first?.event == OwnedMenuEvent.toggle("edit", open: true).described)
+    #expect(open.first?.event == OwnedMenuEvent.toggle("help", open: true).described)
     #expect(
-      open.dropFirst().first?.event == OwnedMenuEvent.toggle("help", open: true).described
+      open.dropFirst().first?.event == OwnedMenuEvent.toggle("edit", open: true).described
     )
   }
 

@@ -1527,7 +1527,7 @@ extension TableKindTests {
     #expect(pageKeys() == [KeyPattern(.pageDown)])
 
     table.viewState.cursor = "r05"
-    #expect(pageKeys() == [KeyPattern(.pageDown), KeyPattern(.pageUp)])
+    #expect(pageKeys() == [KeyPattern(.pageUp), KeyPattern(.pageDown)])
   }
 
   @Test

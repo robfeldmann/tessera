@@ -61,10 +61,10 @@ import TesseraTerminalInput
     }
     var declarations = [
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: BreadcrumbEvent.move(.next).described,
+        KeyPattern(.up), label: "move", event: BreadcrumbEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: BreadcrumbEvent.move(.previous).described,
+        KeyPattern(.down), label: "move", event: BreadcrumbEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
         KeyPattern(.escape), label: "close",

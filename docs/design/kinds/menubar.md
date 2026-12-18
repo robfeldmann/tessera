@@ -670,7 +670,7 @@ m  fg=accent -- the app's mark
 
 ## Key table
 
-The menubar declares F10, and the keys below only while a menu is open. A key not in the table that a row of the open menu shows is declared too, but the legend leaves it out, since the row draws it.
+The menubar declares F10, listed by the key legend as `menus`, and the keys below only while a menu is open. A key not in the table that a row of the open menu shows is declared too, but the legend leaves it out, since the row draws it.
 
 | Key           | Precondition                                   | Effect                                                                        | Consumed |
 | ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
