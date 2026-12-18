@@ -610,6 +610,13 @@ extension ListsPage {
     ]
   }
 
+  /// The sections of the preview with the icon the links form shows on `Issues`.
+  private static var previewLinkItems: [NavItem] {
+    previewNavItems.map { item in
+      item.id == "issues" ? NavItem("Issues", id: "issues").icon(.warn).count(3) : item
+    }
+  }
+
   /// The deploys group of the nav sections, with its four sub-items.
   private static var deploysItem: NavItem {
     NavItem("Deploys", id: "deploys")
@@ -631,6 +638,12 @@ extension ListsPage {
 
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
   /// different item active with the menu closed.
+  ///
+  /// The nav takes no focus and declares one key, `Esc`, while a group is open. The
+  /// described events are `toggle {key: "deploys", open: true}` for a click on a group and
+  /// `toggle {key: "deploys", open: false}` for a second click, a click outside and `Esc`;
+  /// `point "<row>"` for a pointer over a row; `select "<id>"` for a click on an item or on
+  /// a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(
@@ -647,6 +660,8 @@ extension ListsPage {
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
+  ///
+  /// The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
     Nav(
@@ -667,7 +682,7 @@ extension ListsPage {
   @ViewBuilder
   private static func navPreview() -> some View {
     Nav(previewNavItems, active: "usage")
-    Nav(previewNavItems, active: "production")
+    Nav(previewLinkItems, active: "production")
       .variant(.links)
   }
 }

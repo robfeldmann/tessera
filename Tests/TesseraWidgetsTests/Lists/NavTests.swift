@@ -1,0 +1,453 @@
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+private enum NavFixtures {
+  /// The deploys group of the nav sections, with its four sub-items.
+  static var deploys: NavItem {
+    NavItem("Deploys", id: "deploys")
+      .items([
+        NavSubitem("Production", id: "production")
+          .detail("Live in each region")
+          .icon(.rocket),
+        NavSubitem("History", id: "history")
+          .detail("Full history, undos")
+          .icon(.history),
+        NavSubitem("Previews", id: "previews")
+          .detail(12)
+          .icon(.eye),
+        NavSubitem("Hooks", id: "hooks")
+          .detail("Smoke tests before a push")
+          .icon(.bolt),
+      ])
+  }
+
+  static var pillItems: [NavItem] {
+    [
+      NavItem("Overview", id: "overview").icon(.eye),
+      deploys,
+      NavItem("Usage", id: "usage").count("new"),
+      NavItem("Issues", id: "issues").count(3),
+    ]
+  }
+
+  static var linkItems: [NavItem] {
+    [
+      NavItem("Overview", id: "overview").icon(.eye),
+      deploys,
+      NavItem("Usage", id: "usage"),
+      NavItem("Issues", id: "issues").icon(.warn).count(3),
+      NavItem("Settings", id: "settings").icon(.run),
+    ]
+  }
+
+  /// The sections of the preview: a group of two sub-items, a count, and an icon.
+  static func previewItems(icons: Bool) -> [NavItem] {
+    [
+      NavItem("Overview", id: "overview").icon(.eye),
+      NavItem("Deploys", id: "deploys")
+        .items([
+          NavSubitem("Production", id: "production")
+            .detail("Live in each region")
+            .icon(.rocket),
+          NavSubitem("History", id: "history")
+            .detail("Full history, undos")
+            .icon(.history),
+        ]),
+      NavItem("Usage", id: "usage").count("new"),
+      icons ? NavItem("Issues", id: "issues").icon(.warn).count(3) : pillItems[3],
+    ]
+  }
+
+  static func pills(active: String, open: String?) -> Nav {
+    Nav(pillItems, active: active).variant(.pills).open(open)
+  }
+
+  static func links() -> Nav {
+    Nav(linkItems, active: "production").variant(.links).open("deploys")
+  }
+
+  @ViewBuilder
+  static func preview() -> some View {
+    Nav(previewItems(icons: false), active: "usage")
+    Nav(previewItems(icons: true), active: "production").variant(.links)
+  }
+}
+
+/// An app holding a nav whose active item it owns, and the ids the nav told it of.
+private final class NavApp: Application {
+  var active: String? = "production"
+  var open: String? = "deploys"
+  var variant = NavVariant.pills
+  var selected: [String] = []
+
+  var body: some View {
+    Nav(NavFixtures.pillItems, active: active)
+      .variant(variant)
+      .open(open)
+      .onSelect { [self] id in
+        selected.append(id)
+        active = id
+        open = nil
+      }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// What an app's nav changed: the active item and what was selected.
+private struct NavModelOfApp: Equatable {
+  var active: String?
+  var open: String?
+  var selected: [String]
+
+  init(_ app: NavApp) {
+    active = app.active
+    open = app.open
+    selected = app.selected
+  }
+}
+
+@MainActor
+private func makeGraph(for app: NavApp, columns: Int = 80) -> ViewGraph {
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: 10))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+private func press(_ code: KeyCode) -> InputEvent {
+  .key(Key(code: code))
+}
+
+private func click(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func motion(column: Int, row: Int) -> InputEvent {
+  .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
+}
+
+/// The nav's node of `graph`.
+@MainActor
+private func navIdentity(in graph: ViewGraph) throws -> NodeIdentity {
+  try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" }?.identity)
+}
+
+/// The `active` prop of the nav in the frame `graph` emits.
+@MainActor
+private func emittedActive(in graph: ViewGraph) throws -> String? {
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" })
+  guard case .string(let id)? = node.viewDescription?.props["active"] else {
+    return nil
+  }
+  return id
+}
+
+/// What the nav holds for itself, as the projection reads it.
+@MainActor
+private func heldState(in graph: ViewGraph) throws -> [String: DescriptionValue] {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" })
+    .viewState
+}
+
+/// The page's states by id, drawn from the catalogue's data.
+@MainActor
+private func state(_ id: String) -> AnyView {
+  switch id {
+  case "pills": AnyView(NavFixtures.pills(active: "production", open: "deploys"))
+  case "pills-step-1": AnyView(NavFixtures.pills(active: "usage", open: nil))
+  case "links": AnyView(NavFixtures.links())
+  default: AnyView(VStack(alignment: .leading, spacing: 1) { NavFixtures.preview() })
+  }
+}
+
+@MainActor
+@Suite
+struct `Nav kind` {
+  @Test(
+    arguments: ["pills", "pills-step-1", "links", "preview"], [80, 40])
+  func `every state is the page's wireframe at 80 and at 40 columns`(
+    id: String, columns: Int
+  ) async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/nav.md", "\(id)-\(columns)")
+    let screen = try await screen(
+      of: { state(id) }, columns: columns, rows: wireframe.rowCount, profile: probe)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(id) \(columns): \(difference.map { "\($0)" } ?? "")")
+  }
+
+  // MARK: Forms
+
+  @Test(arguments: ["pills", "links"])
+  func `the ASCII forms are the page's wireframes`(id: String) async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/nav.md", "\(id)-ascii-40")
+    let screen = try await screen(
+      of: { state(id) }, columns: 40, rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe))
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(id): \(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `the active pill keeps its caps and turns reverse under NO_COLOR`() async throws {
+    let picture = try await drawnPicture(
+      state("pills-step-1"), columns: 40, rows: 1, profile: .noColor)
+
+    #expect(picture.rows[0] == " ◉ Overview  Deploys ˅ ▐Usage new▌")
+    #expect(picture.styles.contains("reverse"))
+  }
+
+  @Test
+  func `the active link keeps its bold and its underline under NO_COLOR`() async throws {
+    let picture = try await drawnPicture(
+      state("links"), columns: 40, rows: 2, profile: .noColor)
+
+    #expect(picture.rows[1].contains("━━━━━━━━━━━"))
+    #expect(picture.styles.contains("bold"))
+  }
+
+  @Test
+  func `the neutral raised pill is the alternative look`() async throws {
+    var looks = KindLooks()
+    looks.navActivePill = .neutralRaised
+    let drawn = try await drawnPicture(state("pills-step-1"), columns: 40, rows: 1)
+    let raised = try await drawnPicture(
+      AnyView(state("pills-step-1").environment(\.kindLooks, looks)), columns: 40, rows: 1
+    )
+
+    #expect(raised.rows == drawn.rows)
+    #expect(raised.styles != drawn.styles)
+  }
+
+  // MARK: Keys
+
+  @Test
+  func `a nav declares Esc while a group is open and no other key`() {
+    let items = NavFixtures.pillItems
+    let closed = Nav(items, active: "usage").declaredKeys
+    let open = Nav(items, active: "usage").open("deploys").declaredKeys
+
+    #expect(closed.isEmpty)
+    #expect(open.map(\.key) == [KeyPattern(.escape)])
+    #expect(
+      open.map(\.event) == [OwnedMenuEvent.toggle("deploys", open: false).described])
+  }
+
+  @Test
+  func `a nav takes no focus`() {
+    #expect(Nav(NavFixtures.pillItems).takesFocus == false)
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func `a click on an item selects it, by pointer and by described event alike`() throws {
+    let byClick = NavApp()
+    byClick.open = nil
+    let clickGraph = makeGraph(for: byClick)
+    let byEvent = NavApp()
+    byEvent.open = nil
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try navIdentity(in: eventGraph)
+
+    // `Usage` has its cells at 23 to 33 of the closed pills.
+    let disposition = Step.run(
+      byClick, graph: clickGraph, event: click(column: 26, row: 0),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.select("usage").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(disposition == .handled)
+    #expect(byClick.selected == ["usage"])
+    #expect(NavModelOfApp(byClick) == NavModelOfApp(byEvent))
+    #expect(try emittedActive(in: clickGraph) == byClick.active)
+    #expect(try emittedActive(in: eventGraph) == byEvent.active)
+  }
+
+  @Test
+  func `a click on a row of the open group selects it and closes the group`() throws {
+    let byClick = NavApp()
+    let clickGraph = makeGraph(for: byClick)
+    let byEvent = NavApp()
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try navIdentity(in: eventGraph)
+
+    // `Hooks`, the fourth row of the menu, is at row 5.
+    Step.run(
+      byClick, graph: clickGraph, event: click(column: 20, row: 5),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.select("hooks").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(byClick.selected == ["hooks"])
+    #expect(byClick.open == nil)
+    #expect(NavModelOfApp(byClick) == NavModelOfApp(byEvent))
+    #expect(try emittedActive(in: clickGraph) == "hooks")
+    #expect(try emittedActive(in: eventGraph) == "hooks")
+  }
+
+  @Test
+  func `a click on a group, a move over a row and a click outside select nothing`() {
+    let app = NavApp()
+    app.open = nil
+    let graph = makeGraph(for: app)
+
+    let group = Step.run(
+      app, graph: graph, event: click(column: 14, row: 0), isolation: MainActor.shared)
+    #expect(group == .handled)
+    app.open = "deploys"
+    Step.run(
+      app, graph: graph, event: motion(column: 20, row: 3), isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: click(column: 70, row: 5), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
+
+    #expect(app.selected.isEmpty)
+  }
+
+  // MARK: Owned state
+
+  @Test
+  func `a click on a group, a move over a row and Esc end like their described events`()
+    throws
+  {
+    let byPointer = NavApp()
+    byPointer.open = nil
+    let pointerGraph = makeGraph(for: byPointer)
+    let byEvent = NavApp()
+    byEvent.open = nil
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try navIdentity(in: eventGraph)
+
+    // `Deploys` has its cells at 12 to 22; `Hooks` is the fourth row of its menu.
+    Step.run(
+      byPointer, graph: pointerGraph, event: click(column: 14, row: 0),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.toggle("deploys", open: true).described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+    #expect(try heldState(in: pointerGraph)["open"] == .string("deploys"))
+    #expect(try heldState(in: pointerGraph) == heldState(in: eventGraph))
+
+    Step.run(
+      byPointer, graph: pointerGraph, event: motion(column: 20, row: 5),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.point("hooks").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+    #expect(try heldState(in: pointerGraph)["cursor"] == .string("hooks"))
+    #expect(try heldState(in: pointerGraph) == heldState(in: eventGraph))
+
+    Step.run(
+      byPointer, graph: pointerGraph, event: press(.escape), isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.toggle("deploys", open: false).described, to: node,
+      graph: eventGraph, isolation: MainActor.shared)
+    #expect(try heldState(in: pointerGraph)["open"] == nil)
+    #expect(try heldState(in: pointerGraph) == heldState(in: eventGraph))
+    #expect(NavModelOfApp(byPointer) == NavModelOfApp(byEvent))
+  }
+
+  @Test
+  func `a held open group the items lost and a cursor on a lost row start over`() {
+    let nav = Nav(NavFixtures.pillItems, active: "usage")
+    var gone = OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks")
+    var lostRow = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere")
+    var kept = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks")
+
+    nav.reconcile(&gone, isFocused: false)
+    nav.reconcile(&lostRow, isFocused: false)
+    nav.reconcile(&kept, isFocused: false)
+
+    #expect(gone == OwnedMenuState())
+    #expect(lostRow.cursor == nil)
+    #expect(lostRow.open == "deploys")
+    #expect(kept.cursor == "hooks")
+  }
+
+  @Test
+  func `a click on a group opens it and a second click closes it`() {
+    let menu = NavModel(
+      items: NavFixtures.pillItems, active: "usage", open: nil, variant: nil
+    ).menu
+    var state = OwnedMenuState()
+
+    state = menu.applying(.toggle("deploys", open: true), to: state).state
+    #expect(menu.openGroup(state)?.id == "deploys")
+    state = menu.applying(.toggle("deploys", open: false), to: state).state
+    #expect(menu.openGroup(state) == nil)
+  }
+
+  @Test
+  func `a group the program holds open closes on Esc and stays closed`() {
+    let menu = NavModel(
+      items: NavFixtures.pillItems, active: "production", open: "deploys", variant: nil
+    ).menu
+    let start = OwnedMenuState()
+    #expect(menu.openGroup(start)?.id == "deploys")
+
+    let closed = menu.applying(.toggle("deploys", open: false), to: start).state
+
+    #expect(menu.openGroup(closed) == nil)
+  }
+
+  @Test
+  func `the cursor starts on the active sub-item and follows the pointer`() throws {
+    let menu = NavModel(
+      items: NavFixtures.pillItems, active: "history", open: "deploys", variant: nil
+    ).menu
+    var state = OwnedMenuState()
+    let group = try #require(menu.openGroup(state))
+    #expect(
+      group.rows[try #require(menu.cursorIndex(in: group, state: state))] == "history")
+
+    state = menu.applying(.point("hooks"), to: state).state
+    #expect(state.cursor == "hooks")
+    #expect(menu.applying(.point("nowhere"), to: state).isHandled == false)
+  }
+
+  @Test
+  func `selecting a row closes its group and names the row`() {
+    let menu = NavModel(
+      items: NavFixtures.pillItems, active: "usage", open: "deploys", variant: nil
+    ).menu
+
+    let outcome = menu.applying(.select("previews"), to: OwnedMenuState())
+
+    #expect(outcome.selected == "previews")
+    #expect(menu.openGroup(outcome.state) == nil)
+    #expect(menu.applying(.select("nowhere"), to: OwnedMenuState()).isHandled == false)
+  }
+
+  // MARK: Layout
+
+  @Test
+  func `a nav too narrow drops whole items from the end but never the active one`() {
+    let model = NavModel(
+      items: NavFixtures.pillItems, active: "overview", open: nil, variant: .pills)
+    let plan = NavPlan(
+      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
+
+    #expect(plan.entries.map(\.index) == [0, 1])
+    let narrow = NavPlan(
+      model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode)
+    #expect(narrow.entries.map(\.index) == [0])
+  }
+}

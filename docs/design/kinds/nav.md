@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: nav
 swift: Nav
 page: Lists
 group: lists
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - active
@@ -67,7 +67,7 @@ Callouts (80x7, 0-based):
             │  ϟ Hooks       Smoke tests before a push │
             ╰──────────────────────────────────────────╯
 ── style ──
-wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnnwwwwwwwwwn
+wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnnwwwwwwwwwnw
 ............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ............LBSJSSSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 ............L..i...................ddddddddddddddddddd.L
@@ -118,7 +118,7 @@ Callouts (40x7, 0-based):
 │  ϟ Hooks       Smoke tests before a… │
 ╰──────────────────────────────────────╯
 ── style ──
-wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnn
+wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnnw
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..i...............ddddddddddddddddddd.L
@@ -172,7 +172,7 @@ Callouts (40x7, 0-based):
 |  ! Hooks       Smoke tests before a~ |
 +--------------------------------------+
 ── style ──
-wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnn
+wIwwwwwwwwwwpPPPPPPPPPpwwwwwwwnnnw
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 LBSJSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
 L..................ddddddddddddddddddd.L
@@ -279,7 +279,7 @@ Callouts (80x8, 0-based):
             │  ϟ Hooks       Smoke tests before a push │
             ╰──────────────────────────────────────────╯
 ── style ──
-.i...........AAAAAAAAD.........w........D..i
+.i...........AAAAAAAAD.........W........D..i
 LLLLLLLLLLLLUUUUUUUUUUULLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ............LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ............LBSJSSSSSSSSSSSSSSSSSSSTTTTTTTTTTTTTTTTTTTSL
@@ -292,7 +292,7 @@ LLLLLLLLLLLLUUUUUUUUUUULLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L  fg=border -- rings, hairlines and menu separators
 d  fg=secondary -- keys, details and headers
 i  fg=accent -- an icon, in its default role
-w  fg=primary bg=surface -- an item on the pills' well
+W  fg=warning -- the warning icon
 A  fg=primary bold -- the active link
 D  fg=secondary -- a link, a count
 U  fg=accent -- the active link's underline
@@ -435,13 +435,14 @@ Callouts (80x4, 0-based):
 ── style ──
 wIwwwwwwwwwwwwwwwwwwwwwpPPPPPPPPPpwwwwwwwwnw
 
-.i...........AAAAAAAAD........DDD..w........D
+.i...........AAAAAAAAD........DDD..W........D
 LLLLLLLLLLLLUUUUUUUUUUULLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ── legend ──
 .  default
 L  fg=border -- rings, hairlines and menu separators
 i  fg=accent -- an icon, in its default role
 w  fg=primary bg=surface -- an item on the pills' well
+W  fg=warning -- the warning icon
 n  fg=secondary bg=surface -- a count on the well
 P  fg=contrast bg=accent bold -- the active pill, solid(accent)
 p  fg=accent -- the active pill's caps
