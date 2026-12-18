@@ -43,7 +43,9 @@ struct ButtonPalette: Equatable {
     case .primary:
       let solid = roles.solid(.accent)
       var plain = solid
-      plain.attributes.remove(.bold)
+      if !isMonochrome {
+        plain.attributes.remove(.bold)
+      }
       palette = Self(
         caps: solid.chipCaps ?? Style(), bracket: roles[.accent], label: solid,
         icon: plain,
@@ -99,10 +101,13 @@ struct ButtonPalette: Equatable {
     roles[.border].merging(roles[.surface])
   }
 
-  /// The divider inside a solid group: the label's colour, not bold.
+  /// The divider inside a solid group: the label's colour, not bold unless the page has no
+  /// colour, where bold is what sets it apart.
   static func primaryDivider(_ roles: StyleRoles) -> Style {
     var style = roles.solid(.accent)
-    style.attributes.remove(.bold)
+    if roles.inputs.tier != .monochrome {
+      style.attributes.remove(.bold)
+    }
     return style
   }
 }

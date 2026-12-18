@@ -147,6 +147,15 @@ extension Button {
     guard event == Self.click else {
       return .ignored
     }
+    return press()
+  }
+
+  /// A click or its key: the action runs unless the button is busy or disabled; either way
+  /// the press is taken.
+  func press() -> EventDisposition {
+    guard disabled == nil else {
+      return .ignored
+    }
     if !isBusy {
       action?()
     }

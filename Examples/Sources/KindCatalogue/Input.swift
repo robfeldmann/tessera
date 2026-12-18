@@ -903,6 +903,11 @@ extension InputPage {
 
 extension InputPage {
   /// The section `buttons`: joined groups, split buttons, a toolbar, and a plain group.
+  ///
+  /// Keys: none; a group takes no focus, and no button here declares a key. A left click on
+  /// a button sends the described event `click` to it, the event `click` with the button's
+  /// index sends to the group; a busy or disabled button sends nothing, and a click on a
+  /// divider or a cap hits the button beside it or none.
   @ViewBuilder
   private static func buttons() -> some View {
     Col(spacing: .md) {
@@ -960,6 +965,10 @@ extension InputPage {
 
   /// The preview `buttons`: a joined group, a decision group, a split button, and a
   /// toolbar.
+  ///
+  /// Keys: none; the clicks and described events of the section `buttons`. The groups drop
+  /// children from the right as the width shrinks, and a dropped child still takes the key
+  /// it declares and shows it in the key legend.
   @ViewBuilder
   private static func buttonsPreview() -> some View {
     Buttons(label: "History") {
