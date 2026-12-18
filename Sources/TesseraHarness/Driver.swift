@@ -31,6 +31,11 @@ import TesseraTerminalInput
 /// either changed it resolves the style roles again and hands them to the graph, so a view
 /// draws in the roles of the terminal at hand from the step the report arrives in.
 ///
+/// After every step the driver asks the session for the mouse tracking the graph's visible
+/// views need, and never less than the session was configured with: an application whose
+/// views ask for no pointer input leaves the terminal's own text selection alone, and one
+/// whose list asks for the wheel gets wheel events while the list is on screen.
+///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
 @MainActor
@@ -58,6 +63,10 @@ final class Driver<App: Application> {
   private var nodesBefore: [NodeDiagnostics] = []
   private var rowsBefore: [String] = []
   private var bytesBefore = 0
+  /// The tracking the session was configured with, which the driver never goes below.
+  private var trackingFloor: MouseTrackingMode = .disabled
+  /// The tracking the driver last asked the session for.
+  private var tracking: MouseTrackingMode = .disabled
 
   /// Whether the application has asked its host to stop.
   var isFinished: Bool {
@@ -111,15 +120,38 @@ final class Driver<App: Application> {
     )
   }
 
+  /// The terminal mode that reports `request`, or `floor` when that reports more.
+  private static func mouseTracking(
+    for request: PointerTracking, floor: MouseTrackingMode
+  ) -> MouseTrackingMode {
+    let requested: MouseTrackingMode =
+      switch request {
+      case .none: .disabled
+      case .buttons: .buttonEvents
+      case .motion: .anyEvent
+      }
+    let rank: (MouseTrackingMode) -> Int = { mode in
+      switch mode {
+      case .disabled: 0
+      case .buttonEvents: 1
+      case .anyEvent: 2
+      }
+    }
+    return rank(requested) >= rank(floor) ? requested : floor
+  }
+
   /// Tells the application its starting size and draws the first frame.
   ///
   /// The size reaches the application as a resize event, through the same step as every
   /// later event, because an application has no other way to learn the size it starts at.
   func start() async throws {
     let event = InputEvent.resize(size)
+    trackingFloor = await session.mouseTracking
+    tracking = trackingFloor
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
+    try await syncMouseTracking()
     await record(
       TraceEvent(event), statistics: graph.statistics, drew: true,
       focus: focusChanges())
@@ -164,6 +196,7 @@ final class Driver<App: Application> {
     if drew {
       try await present()
     }
+    try await syncMouseTracking()
     statistics.add(graph.statistics)
     moves += focusChanges()
     await record(
@@ -242,10 +275,22 @@ final class Driver<App: Application> {
     if drew {
       try await present()
     }
+    try await syncMouseTracking()
     await record(
       TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew,
       focus: focusChanges())
     return disposition
+  }
+
+  /// Asks the session for the mouse tracking the graph needs, at least the configured
+  /// floor, when that differs from what it last asked for.
+  private func syncMouseTracking() async throws {
+    let wanted = Self.mouseTracking(for: graph.pointerTracking, floor: trackingFloor)
+    guard wanted != tracking else {
+      return
+    }
+    tracking = wanted
+    try await session.setMouseTracking(wanted)
   }
 
   private func present() async throws {

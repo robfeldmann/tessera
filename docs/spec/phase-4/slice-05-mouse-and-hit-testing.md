@@ -1,54 +1,121 @@
 ---
 type: spec
-description: 'Slice 5: Mouse and hit testing'
+description: Mouse and hit testing
 ---
 
-# Slice 5: Mouse and hit testing
+# Mouse and hit testing
 
-Requires Phase 3 Slice 3 (SGR mouse events). This slice delivers hit testing, click-to-focus, and pointer capture; hover and motion requirements; and the text selection decision. Each component's pointer path lands with the component.
+## What this proves
 
-- Layout already records absolute frames; hit testing is deepest-first search of nodes containing the point, respecting clip rects and ZStack order (topmost first), skipping `.allowsHitTesting(false)` subtrees.
+Pointer input takes the same path as keys: the graph finds the view under the pointer, offers it the event, and the view that takes it turns it into a described event for its own `receive`, so a click and the key that does the same end in the same model.
 
-- API:
+Hit testing, pointer routing, click-to-focus, pointer capture, and the tracking request are built, for the cells surface. The handler modifiers, hover, and the components' pointer paths are not built yet; the sections below that describe them are marked as such.
 
-  ```swift
-  extension View {
-      public func onTap(
-          perform: @escaping (inout ResponderContext) -> Void) -> some View
-      public func onMouse(
-          _ handler: @escaping (MouseEvent, inout ResponderContext) -> EventDisposition
-      ) -> some View
-      public func onHover(
-          perform: @escaping (_ isHovered: Bool, inout ResponderContext) -> Void
-      ) -> some View
-      public func allowsHitTesting(_ enabled: Bool) -> some View
-  }
-  ```
+## Pointer model
 
-  `.onTap` is press+release of the primary button within the same node (no drag threshold cleverness — cells are coarse). `.onMouse` exposes the raw stream (move, drag, scroll, per Phase 3's bounded-coalescing policy) for widgets like `List` and `ScrollView`; `.move` events are delivered only while any-event tracking is active.
+A described view takes part through two members of its hook, each with a default that takes no part:
 
-  `onHover` derives enter and exit from hit-testing incoming `.move` positions against the node's frame; it never receives raw mouse events. Because `.move` only exists while any-event tracking is active, a view with an `onHover` handler needs that broader granularity — see `wantsMouseMotion` below.
+```swift
+package protocol DescribedView: View {
+    var pointerInterest: PointerInterest { get }   // presses, motion, wheel, outsidePresses
+    func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
+}
 
-- Routing: hit-test the deepest handler-bearing node, bubble while `.ignored`, same as keys. A primary-button press on a `.focusable` node focuses it before tap delivery (click-to-focus); this is the one built-in behavior, and it is documented and disableable (`.focusOnTap(false)` if real demand appears — do not pre-build it).
+package struct PointerEvent {
+    var kind: MouseEventKind        // press, release, drag, move, scroll
+    var position: TerminalPosition  // relative to the view's top-left cell
+    var size: TerminalSize          // the view's frame
+    var modifiers: Modifiers
+    var isInside: Bool { get }
+}
 
-- Pointer capture: the node that receives a primary-button press keeps receiving the drag that follows until release or cancellation, even outside its frame or clip.
+extension ViewGraph {
+    package func hitPath(at position: TerminalPosition) -> [NodeIdentity]  // innermost first
+    package var pointerInterest: PointerInterest { get }   // of the visible views
+    package var pointerTracking: PointerTracking { get }   // none, buttons, motion
+    package var pointerCaptureIdentity: NodeIdentity? { get }
+}
+```
 
-- Presence of any mouse handler (`.onTap` or `.onMouse`) sets `terminalRequirements.wantsMouse`; presence of any `onHover` handler (or a widget that requests motion directly) sets `terminalRequirements.wantsMouseMotion`. Table and List request motion tracking for their default row hover while they are live in the graph ([terminal requirements](slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); `.rowHover(.disabled)`, a placeholder spelling that [Table](../../design/kinds/table.md) and [List](../../design/kinds/list.md) settle, removes both the hover fill and the request. The session maps these onto Phase 3's `MouseTracking`: `wantsMouseMotion` → `.mouseTracking(.anyEvent)`; `wantsMouse` alone → `.mouseTracking(.buttonEvents)`; neither → mouse tracking disabled. This extends the existing dynamic-disable behavior below to two escalating tiers instead of one on/off switch.
+A kind states its interest once, through the shared `InteractiveKind` hook (`pointerEvents`), and works out which of its parts a pointer event hit from the event's position: a list maps a row, a menu bar a title. A kind whose `disabled` prop holds a value asks for no pointer input.
 
-- Hover state clears on `focusLost` and whenever motion tracking disables — terminals give no mouse-leave signal, so a stuck "hovered" view is otherwise unavoidable once the pointer or focus moves away without a trailing event to notice.
+`presses` covers presses and the drags and releases that follow them; `motion` covers movement with no button held; `wheel` covers scrolling; `outsidePresses` asks for presses that land elsewhere, as an open menu does to close.
 
-- Text selection: this page records either the application-owned selection and copy contract ([Text selection](../../design/primitives/text-selection.md)) or its explicit deferral.
+## Hit testing
 
-- Tests: hit-test tables over constructed layouts (overlapping ZStack children, clipped overflow, disabled subtrees); scroll-event routing; click-to-focus; pointer capture through release and cancellation; hover enter/exit tables over constructed `.move` position sequences; `wantsMouse`/`wantsMouseMotion` escalation and de-escalation as handlers and row-hovering collections are added and removed.
+The view under a position is the deepest node drawn there. A node is hit where its clip, the part of its frame its ancestors leave on screen, covers the position, so a press on a part a scroll view or a frame clips away hits what is drawn there instead. A hidden node, and everything a hidden view holds, is never hit. Where siblings overlap, the later one, drawn over the earlier, is hit, so a `ZStack`'s last child is on top. A node is searched below even when its own clip misses the position, because a wrapper places its children with the clip it was given. This is the same visibility the focus order uses.
+
+## Pointer routing (normative)
+
+`graph.dispatch(event)` for a mouse event lays out first when layout is pending, and then:
+
+1. A press first goes to each visible view that asks for `outsidePresses` and is not under the pointer, the last in document order first; the first that takes it ends routing and holds the press.
+2. A primary-button press on a focusable view, or on a view a focusable view holds, focuses the innermost such view with the cause `click` before any view is offered the press.
+3. A press, a move, or a wheel event goes to the views under the pointer that ask for its kind (`presses`, `motion`, `wheel`), innermost first: each is asked for the described event the pointer sends it and, when it gives one, takes that event in its `receive`. The first that answers `.handled` ends routing.
+4. Pointer capture: the view that took a press receives the drags and the release that follow it, even outside its frame or clip, and no other view does; the release ends the capture, and so does the view leaving the screen or ceasing to ask for presses. A drag or a release with no press held goes to the views under the pointer as in step 3.
+5. A press that no view takes but that moved focus is handled by the graph. Otherwise the event is `.ignored`, and the step hands it to `Application.apply`.
+
+On a described surface the host hands each mouse event it passes through to `Application.apply` without routing it: no view is hit, focus does not move, and nothing is captured.
+
+## Tracking request
+
+The graph asks the terminal to report the pointer only while a visible view asks for pointer input. `pointerTracking` is `none` while none asks, `motion` while one asks for `motion`, and otherwise `buttons`: presses, releases, drags with a button held, and the wheel. After each step the host compares it with what it last asked for and changes the session's mouse tracking when it changed: `buttons` is `MouseTrackingMode.buttonEvents`, `motion` is `.anyEvent`, and `none` is `.disabled`. A view scrolled out of sight asks for nothing, so the request follows what is on screen. The host never asks for less than the tracking the session was configured with, so an application that configures tracking keeps it. An application whose views ask for no pointer input leaves the terminal's own text selection alone, and a launched application gets wheel events while a view that asks for the wheel is on screen.
+
+`TerminalRequirements.wantsMouse` is not set by the graph; the tracking request above is how an application gets pointer input.
+
+## Diagnostics
+
+The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses elsewhere, `focusMove` for a press the graph took by moving focus).
+
+## Handler modifiers and hover
+
+This section describes a planned API; none of it is built.
+
+```swift
+extension View {
+    public func onTap(
+        perform: @escaping (inout ResponderContext) -> Void) -> some View
+    public func onMouse(
+        _ handler: @escaping (MouseEvent, inout ResponderContext) -> EventDisposition
+    ) -> some View
+    public func onHover(
+        perform: @escaping (_ isHovered: Bool, inout ResponderContext) -> Void
+    ) -> some View
+    public func allowsHitTesting(_ enabled: Bool) -> some View
+}
+```
+
+`.onTap` is press and release of the primary button within the same node (no drag threshold cleverness: cells are coarse). `.onMouse` exposes the raw stream (move, drag, scroll, per Phase 3's bounded-coalescing policy); `.move` events are delivered only while any-event tracking is active. `.allowsHitTesting(false)` removes a subtree from hit testing.
+
+`onHover` derives enter and exit from hit-testing incoming `.move` positions against the node's frame; it never receives raw mouse events. Because `.move` only exists while any-event tracking is active, a view with an `onHover` handler asks for motion. Table and List ask for motion for their default row hover while they are on screen; `.rowHover(.disabled)`, a placeholder spelling that [Table](../../design/kinds/table.md) and [List](../../design/kinds/list.md) settle, removes both the hover fill and the request.
+
+Hover state clears on `focusLost` and whenever motion tracking turns off: terminals give no mouse-leave signal, so a stuck hovered view is otherwise unavoidable once the pointer or focus moves away without a trailing event to notice.
+
+## Text selection
+
+Application-owned text selection and copy ([Text selection](../../design/primitives/text-selection.md)) is not part of 1.0. Until a view asks for pointer input the terminal keeps its own selection, and while one asks many terminals still select with Shift held.
+
+## Tests
+
+- Hit-test tables over constructed layouts: overlapping `ZStack` children, clipped overflow, nesting that bubbles to an ancestor.
+- Routing tables for presses, wheel, motion, and presses outside a view; click-to-focus with its cause; pointer capture through drags and the release, outside the frame.
+- A click and the matching key end in equal models for a kind; an unhandled event reaches `apply`; a described surface stays unrouted.
+- The tracking request turns on when a view that asks appears and off when the last one goes, asserted on the bytes the host sends the terminal, and never drops below the configured tracking.
 
 ## Pointer cutover for controls, fields, panes, and viewports
+
+None of this is built yet.
 
 Control clicks activate the focused responder through the same controlled binding/action path as keyboard activation. [`TextField`](../../design/kinds/input.md) gains the click-to-caret substrate: hit testing maps the visible grapheme-cell position to its ephemeral caret state without capturing the bound text. The [`SplitView`](../../design/kinds/split.md) divider gains pointer drag; the drag holds pointer capture and writes the controlled pane state through Phase 2.5's final negotiation.
 
 [`ScrollView`](../../design/kinds/scroll.md) gains pointer input. Wheel events first attempt to change the clamped local offset; when the requested movement reaches a boundary, the viewport returns `.ignored` so the event bubbles to an eligible ancestor. This makes nested viewport boundaries explicit rather than silently swallowing motion. Its indicators stay output-only in 1.0: clicks and drags on them return `.ignored`.
 
-## Definition of done for slice 5
+## Definition of done
 
-Hit testing matches the table tests; a pointer demo mixes keyboard and mouse focus; a press keeps its drag captured until release or cancellation; removing all mouse handlers drops `wantsMouse` and the session disables mouse mode mid-run; adding and removing `onHover` handlers, or Table and List rows with default hover, escalates and de-escalates `wantsMouseMotion` independently of `wantsMouse`; hover state clears correctly on focus loss and on motion-tracking disable. Control clicks, TextField click-to-caret, SplitView divider drag, and ScrollView wheel input with boundary bubbling have deterministic routing tests. Text selection has a contract or a recorded deferral.
+1. Hit testing, pointer routing, click-to-focus, and pointer capture match the table tests, and a click and the matching key end in equal models.
+2. The tracking request turns the session's mouse tracking on when a view asks for pointer input and off when the last one goes, mid-run, and asks for motion only while a view asks for it.
+3. A pointer demo mixes keyboard and mouse focus.
+4. Hover state clears correctly on focus loss and when motion tracking turns off.
+5. Control clicks, TextField click-to-caret, SplitView divider drag, and ScrollView wheel input with boundary bubbling have deterministic routing tests.
 
 ------------------------------------------------------------------------

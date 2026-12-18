@@ -41,16 +41,25 @@ package struct FocusChange: Equatable, Sendable {
   }
 }
 
-/// The step of key routing at which a view takes an event, or would.
+/// The step of routing at which a view takes an event, or would.
 package enum DispatchStage: Equatable, Sendable {
-  /// An ancestor of the focused view.
+  /// For a key, an ancestor of the focused view; for a pointer event, a view that holds
+  /// the first view under the pointer that was offered it.
   case ancestor
+  /// The view that took the press a drag or a release follows.
+  case captured
   /// A visible view that declares the key and is not on the focus chain.
   case declared
   /// The focused view.
   case focused
-  /// The graph itself, which moved focus for Tab or Shift-Tab.
+  /// The graph itself, which moved focus for Tab or Shift-Tab, or for a press on a
+  /// focusable view that no view took.
   case focusMove
+  /// The innermost view under the pointer that asks for the event.
+  case hit
+  /// A view that asks for presses outside it, offered a press elsewhere before the views
+  /// under the pointer.
+  case outside
 }
 
 /// What ``ViewGraph/dispatch(_:)`` did with one input event.
@@ -75,6 +84,10 @@ package struct DispatchRecord: Equatable, Sendable {
   /// Every view offered the event, in the order offered, the handler last.
   package var path: [NodeIdentity]
 
+  /// For a pointer event, the node under the pointer and every node that holds it,
+  /// innermost first; empty for any other event or when the pointer is on no node.
+  package var hitPath: [NodeIdentity]
+
   /// A record of `event` and what became of it.
   package init(
     event: InputEvent,
@@ -82,7 +95,8 @@ package struct DispatchRecord: Equatable, Sendable {
     handler: NodeIdentity? = nil,
     stage: DispatchStage? = nil,
     describedEvent: DescribedEvent? = nil,
-    path: [NodeIdentity] = []
+    path: [NodeIdentity] = [],
+    hitPath: [NodeIdentity] = []
   ) {
     self.event = event
     self.disposition = disposition
@@ -90,6 +104,7 @@ package struct DispatchRecord: Equatable, Sendable {
     self.stage = stage
     self.describedEvent = describedEvent
     self.path = path
+    self.hitPath = hitPath
   }
 }
 

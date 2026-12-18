@@ -7,8 +7,9 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// A kind that takes focus, declares `+` to bump and `r` to reset, and changes the app's
-/// state only in `receive`.
+/// A kind that takes focus, declares `+` to bump and `r` to reset, bumps for a primary
+/// click on its count and resets for a secondary click, and changes the app's state only
+/// in `receive`.
 private struct Tally: InteractiveKind {
   static var role: String { "tally" }
 
@@ -36,8 +37,23 @@ private struct Tally: InteractiveKind {
     ]
   }
 
+  var pointerEvents: PointerInterest {
+    .presses
+  }
+
   var body: some View {
     TesseraCore.Text("\(label) \(count)")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    switch pointer.kind {
+    case .press(.left) where pointer.position.column >= label.count + 1:
+      DescribedEvent(name: "bump")
+    case .press(.right):
+      DescribedEvent(name: "reset")
+    default:
+      nil
+    }
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -78,6 +94,12 @@ private func key(_ character: Character) -> InputEvent {
 
 private let tab = InputEvent.key(Key(code: .tab))
 
+private func click(_ button: MouseButton = .left, column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(button), position: TerminalPosition(column: column, row: row))
+  )
+}
+
 @MainActor
 private func makeGraph(for app: TallyApp) -> ViewGraph {
   let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 4))
@@ -110,6 +132,50 @@ struct InteractiveKindTests {
     #expect(byKey.counts == [3, 9])
     #expect(byKey.counts == byEvent.counts)
     #expect(byKey.applied.isEmpty)
+  }
+
+  @Test
+  func `a click on a kind and the key it declares end in equal models`() {
+    let byKey = TallyApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byClick = TallyApp()
+    let clickGraph = makeGraph(for: byClick)
+
+    let keyed = [tab, tab, key("+"), key("+"), key("r"), key("+")].map {
+      Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
+    }
+    let clicked = [
+      click(column: 2, row: 1), click(column: 2, row: 1),
+      click(.right, column: 0, row: 1),
+      click(column: 2, row: 1),
+    ].map {
+      Step.run(byClick, graph: clickGraph, event: $0, isolation: MainActor.shared)
+    }
+
+    #expect(keyed.allSatisfy { $0 == .handled })
+    #expect(clicked.allSatisfy { $0 == .handled })
+    #expect(byClick.counts == [3, 1])
+    #expect(byKey.counts == byClick.counts)
+    #expect(clickGraph.focusedIdentity == keyGraph.focusedIdentity)
+    #expect(byClick.applied.isEmpty)
+  }
+
+  @Test
+  func `a disabled kind asks for no pointer input and a click on it reaches the app`() {
+    let app = TallyApp()
+    app.isSecondDisabled = true
+    let graph = makeGraph(for: app)
+    let press = click(column: 2, row: 1)
+
+    let interest = graph.diagnostics.nodes.map(\.pointerInterest)
+    let disposition = Step.run(
+      app, graph: graph, event: press, isolation: MainActor.shared)
+
+    #expect(interest.filter { !$0.isEmpty } == [.presses])
+    #expect(disposition == .ignored)
+    #expect(app.applied == [press])
+    #expect(app.counts == [3, 7])
+    #expect(graph.focusedIdentity == nil)
   }
 
   @Test

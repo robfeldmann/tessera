@@ -77,6 +77,13 @@ package protocol DescribedView: View {
   /// focused, after the focused view and its ancestors have ignored it.
   var declaredKeys: [KeyDeclaration] { get }
 
+  /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.
+  ///
+  /// The graph offers a pointer event only to a view that asks for its kind, and asks the
+  /// terminal to report the pointer only while a visible view asks for something. It reads
+  /// this from the view's current value after each update.
+  var pointerInterest: PointerInterest { get }
+
   /// Takes a described event the view's node was sent, and says whether it did.
   ///
   /// This is the one place a kind changes the app's state: it writes through the app's
@@ -95,6 +102,14 @@ package protocol DescribedView: View {
   /// graph sends the event of the first of ``declaredKeys`` that matches it, so a view
   /// that adds paste here keeps its declared keys. By default the view gives no event.
   func describedEvent(for input: InputEvent) -> DescribedEvent?
+
+  /// The described event `pointer` sends to this view, or `nil` when it sends none.
+  ///
+  /// The graph hands the event to ``receive(_:)``, so a click and the key that does the
+  /// same end in the same model. `pointer` carries its position relative to the view's
+  /// top-left cell, from which the view works out which of its parts was hit. By default
+  /// the view gives no event.
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
 }
 
 extension DescribedView {
@@ -108,6 +123,11 @@ extension DescribedView {
     []
   }
 
+  /// A view that asks for no pointer input.
+  package var pointerInterest: PointerInterest {
+    []
+  }
+
   /// A view that takes no event, such as a stack.
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
@@ -115,6 +135,11 @@ extension DescribedView {
 
   /// A view whose only keys are the ones it declares.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    nil
+  }
+
+  /// A view that takes no pointer event.
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     nil
   }
 }

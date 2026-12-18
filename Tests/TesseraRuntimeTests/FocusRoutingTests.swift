@@ -310,7 +310,7 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `a resize and a mouse event are never routed`() {
+  func `a resize is never routed, nor a mouse event no view asks for`() {
     let told = Told()
     let graph = ViewGraph(
       root: { Field(name: "field", told: told, keys: ["j": "next"]) },

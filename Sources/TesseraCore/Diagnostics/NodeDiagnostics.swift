@@ -25,6 +25,8 @@ public struct NodeDiagnostics: Equatable, Sendable {
   package var isFocusable = false
   /// Whether the node holds the graph's focus.
   package var isFocused = false
+  /// The pointer input the node's view asks for, whether or not it is visible.
+  package var pointerInterest: PointerInterest = []
 
   public init(
     identity: NodeIdentity,
