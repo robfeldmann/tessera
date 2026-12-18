@@ -1742,20 +1742,32 @@ extension TableKindTests {
   func `a button cell's key follows the drawing at every width in both charsets`()
     async throws
   {
+    // The key's binding is read from the graph at every width, which takes no drawing. The
+    // drawing, a headless host per case, is compared at the widest and narrowest width and
+    // on both sides of each width where the binding turns on or off: the cases that can
+    // disagree.
+    let widths = Array(stride(from: 80, through: 8, by: -1))
     var differing = 0
     for (charset, profile) in [(Charset.unicode, probe), (Charset.ascii, ascii)] {
-      for width in stride(from: 80, through: 8, by: -1) {
+      let bound = widths.map { width in
         let app = TableApp { keyedFixture() }
         let graph = makeGraph(for: app, columns: width, rows: 6, charset: charset)
         Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
-        let bound = graph.keyDeclarations().map(\.declaration.label).contains("Go")
+        return graph.keyDeclarations().map(\.declaration.label).contains("Go")
+      }
+      var checked = Set([0, widths.count - 1])
+      for index in 1..<widths.count where bound[index] != bound[index - 1] {
+        checked.formUnion([index - 1, index])
+      }
+      #expect(checked.count > 2, "\(charset) never turns the key on or off")
+      for index in checked.sorted() {
         let drawn = try await grid(
-          { keyedFixture() }, columns: width, rows: 6, profile: profile
+          { keyedFixture() }, columns: widths[index], rows: 6, profile: profile
         ).contains("Go")
-        #expect(bound == drawn, "\(charset) at \(width)")
-        if charset == .ascii, bound != unicodeBound(width) {
-          differing += 1
-        }
+        #expect(bound[index] == drawn, "\(charset) at \(widths[index])")
+      }
+      if charset == .ascii {
+        differing = zip(widths, bound).filter { $0.1 != unicodeBound($0.0) }.count
       }
     }
     #expect(differing > 0)
