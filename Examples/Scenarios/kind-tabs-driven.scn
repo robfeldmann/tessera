@@ -1,0 +1,13 @@
+# The tabs kind's `default` strip driven by a program that keeps the active tab: `]` moves
+# it to `Commits`, the `default-step-1` wireframe at 80 and 40 columns, whatever has focus.
+app kinds/tabs/driven
+size 80x2
+term colors=true theme=probe
+
+key ]
+expect wireframe docs/design/kinds/tabs.md default-step-1-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/tabs.md default-step-1-40
+check

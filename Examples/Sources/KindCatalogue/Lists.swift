@@ -111,9 +111,11 @@ extension ListsPage {
   /// `enter` (`activate` the selected row), with the value the row's id, as `select f4`.
   /// A double click on a row sends `activate`; a click on the disabled row sends nothing.
   @ViewBuilder
-  private static func fileList(selection: String, empty: Bool) -> some View {
+  private static func fileList(
+    selection: String, empty: Bool, onSelect: ((String) -> Void)? = nil
+  ) -> some View {
     Col(spacing: .sm) {
-      fileRows(selection: selection)
+      fileRows(selection: selection, onSelect: onSelect)
       if empty {
         List {}
           .empty([span("No results for “zzz”", .muted)])
@@ -122,8 +124,10 @@ extension ListsPage {
   }
 
   @ViewBuilder
-  private static func fileRows(selection: String) -> some View {
-    List(selection: selection) {
+  private static func fileRows(
+    selection: String, onSelect: ((String) -> Void)?
+  ) -> some View {
+    let list = List(selection: selection) {
       Item("session-log")
         .detail("logs/session.log")
         .value("2.1k")
@@ -152,6 +156,11 @@ extension ListsPage {
     }
     .filter("log")
     .max(.lines(4))
+    if let onSelect {
+      list.onSelect(onSelect)
+    } else {
+      list
+    }
   }
 
   /// The section `list virtual`: a log drawn only for the rows in view, capped at half the
@@ -536,9 +545,15 @@ extension ListsPage {
   /// whatever is focused. A click on a tab sends the same `select` with that tab's id, the
   /// active tab included; a click on the hairline sends nothing.
   @ViewBuilder
-  private static func underlineTabs(selection: String) -> some View {
-    Tabs(underlineTabItems, selection: selection)
-      .variant(.underline)
+  private static func underlineTabs(
+    selection: String, onSelect: ((String) -> Void)? = nil
+  ) -> some View {
+    let tabs = Tabs(underlineTabItems, selection: selection).variant(.underline)
+    if let onSelect {
+      tabs.onSelect(onSelect)
+    } else {
+      tabs
+    }
   }
 
   /// The section `tabs segmented`: a segmented filter. It declares no key; a click on a
@@ -1491,5 +1506,45 @@ extension ListsPage {
         "claude-3-haiku", "claude-instant-1-2", "@default", "@smol",
       ])
       .current(["claude-opus-5-5"])
+  }
+}
+
+// MARK: - Driven by a program
+
+extension ListsPage {
+  /// The `default` state with the program owning the selection, which starts at `f2`: `tab`
+  /// focuses the list, then `down`, `down` select `f4` and `f5`, and the frame is the
+  /// `default-step-1` state's. The empty list under the rows draws only while the selection
+  /// is where it started.
+  @MainActor
+  package final class DrivenFileList: Application {
+    private var selection = "f2"
+
+    package var body: some View {
+      ListsPage.fileList(
+        selection: selection, empty: selection == "f2"
+      ) { self.selection = $0 }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `tabs default` state with the program owning the active tab, which starts at
+  /// `files`: `]` sends `select` for `commits`, the `default-step-1` state's frame.
+  @MainActor
+  package final class DrivenTabs: Application {
+    private var selection = "files"
+
+    package var body: some View {
+      ListsPage.underlineTabs(
+        selection: selection
+      ) { self.selection = $0 }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }

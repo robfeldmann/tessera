@@ -1,0 +1,18 @@
+# The list kind's `default` rows driven by a program that keeps the selection: Tab focuses
+# the list and two ArrowDowns select `f4` (the disabled `f3` is skipped) and `f5`, which
+# scrolls past the cap: the `default-step-1` wireframe at 80 and 40 columns. A click on a
+# row then selects it, and the frame follows the program's selection.
+app kinds/list/driven
+size 80x4
+term colors=true theme=probe
+
+key Tab
+expect focused role=list nth=0
+key ArrowDown
+key ArrowDown
+expect wireframe docs/design/kinds/list.md default-step-1-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/list.md default-step-1-40
+check
