@@ -40,30 +40,6 @@ extension Table {
   }
 }
 
-extension Table {
-  /// The id of the enabled row a page of `count` rows from `cursor` lands on, going down
-  /// or up: the first enabled row that far or further, else the last one that way. `nil`
-  /// when no enabled row lies further that way.
-  fileprivate func start(page count: Int, down: Bool, from cursor: String?) -> String? {
-    let enabled = rows.indices.filter { rows[$0].disabled == nil }
-    let place = cursor.flatMap { id in rows.firstIndex { $0.id == id } }
-    let step = max(count, 1)
-    let target: Int?
-    if down {
-      let from = (place ?? -1) + step
-      target =
-        enabled.first { $0 >= from }
-        ?? enabled.last.flatMap { $0 > (place ?? -1) ? $0 : nil }
-    } else {
-      let from = (place ?? rows.count) - step
-      target =
-        enabled.last { $0 <= from }
-        ?? enabled.first.flatMap { $0 < (place ?? rows.count) ? $0 : nil }
-    }
-    return target.map { rows[$0].id }
-  }
-}
-
 /// Where a key moves the cursor.
 enum TableMove: Equatable, Sendable {
   case first
@@ -424,12 +400,6 @@ struct TableKeys {
   /// The keys of the buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
-    let shown = geometry.map { geometry in
-      var environment = EnvironmentValues()
-      environment.charset = geometry.charset
-      return TableDrawing(table, state: state, isFocused: true)
-        .shownColumns(width: geometry.size.columns, in: environment)
-    }
     func declare(_ button: TableButton, _ event: TableEvent) {
       guard !button.disabled else {
         return
@@ -447,10 +417,16 @@ struct TableKeys {
     if let id = state.cursor, table.enabledRow(id) != nil,
       let row = table.rows.first(where: { $0.id == id })
     {
-      for column in table.columns where shown?.contains(column.id) ?? true {
-        if case .button(let button)? = row.cells[column.id]?.content {
-          declare(button, .action(TableEvent.act(of: button), item: id))
+      let cells = table.columns.compactMap { column -> (String, TableButton)? in
+        if case .button(let button)? = row.cells[column.id]?.content, !button.keys.isEmpty
+        {
+          return (column.id, button)
         }
+        return nil
+      }
+      let shown = cells.isEmpty ? [] : shownColumns
+      for (column, button) in cells where shown.contains(column) {
+        declare(button, .action(TableEvent.act(of: button), item: id))
       }
     }
     let picks = table.pickedIDs
@@ -462,10 +438,25 @@ struct TableKeys {
     return keys
   }
 
+  /// The ids of the columns drawn at least in part on screen; every column before the
+  /// first layout.
+  private var shownColumns: Set<String> {
+    guard let geometry else {
+      return Set(table.columns.map(\.id))
+    }
+    var environment = EnvironmentValues()
+    environment.charset = geometry.charset
+    return TableDrawing(table, state: state, isFocused: true)
+      .shownColumns(
+        width: geometry.size.columns, visible: geometry.visible.columnRange,
+        in: environment)
+  }
+
   /// The rows of the table that show on screen, its view; `nil` before the first layout.
   private var viewRows: Int? {
     geometry.map {
-      TableDrawing(table, state: state, isFocused: true).visibleRows(in: $0.visible)
+      TableDrawing.visibleRows(
+        in: $0.visible, columns: table.columns, rowCount: table.rows.count)
     }
   }
 
@@ -532,9 +523,14 @@ struct TableKeys {
 
   /// A page's move of `rows` rows, declared only where it goes somewhere.
   private func page(_ rows: Int, down: Bool) -> TableEvent? {
-    guard let id = table.start(page: rows, down: down, from: state.cursor) else {
+    let place = state.cursor.flatMap { id in table.rows.firstIndex { $0.id == id } }
+    let target = RowCursor.target(
+      down ? .pageDown(rows) : .pageUp(rows), from: place,
+      enabled: table.rows.map { $0.disabled == nil })
+    guard let target else {
       return nil
     }
+    let id = table.rows[target].id
     return table.isSelectable ? .select(id) : .cursor(id)
   }
 }

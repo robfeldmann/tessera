@@ -76,11 +76,6 @@ struct TableDrawing: RowsDrawing {
     columns.contains { $0.head != nil }
   }
 
-  /// The lines above the first row: the header and its rule, when some column has a head.
-  private var headLines: Int {
-    hasHead ? 2 : 0
-  }
-
   /// The ids of the picked rows that show, in row order.
   var pickedRows: [String] {
     isMulti ? rows.map(\.id).filter(picked.contains) : []
@@ -97,21 +92,41 @@ struct TableDrawing: RowsDrawing {
       .joined(separator: charset == .ascii ? "-" : "")
   }
 
+  /// The rows, a row a line, of a table of `rowCount` rows that fall in `visible`, the
+  /// part of its frame on screen.
+  static func visibleRows(in visible: Rect, columns: [TableColumn], rowCount: Int) -> Int
+  {
+    let head = headLines(of: columns)
+    let first = max(visible.origin.row, head)
+    let last = min(visible.origin.row + visible.size.rows, head + rowCount)
+    return max(last - first, 0)
+  }
+
+  /// The lines above the first row: the header and its rule, when some column has a head.
+  private static func headLines(of columns: [TableColumn]) -> Int {
+    columns.contains { $0.head != nil } ? 2 : 0
+  }
+
   func naturalWidth(in environment: EnvironmentValues) -> Int {
     let layout = layout(width: nil, in: environment)
     return gutter + layout.total
   }
 
-  /// The ids of the columns that show at `width` cells: the same fit the drawing keeps.
-  func shownColumns(width: Int, in environment: EnvironmentValues) -> Set<String> {
-    Set(layout(width: width, in: environment).indices.map { columns[$0].id })
-  }
-
-  /// The rows, a row a line, that fall in `visible`, the part of the drawing on screen.
-  func visibleRows(in visible: Rect) -> Int {
-    let first = max(visible.origin.row, headLines)
-    let last = min(visible.origin.row + visible.size.rows, headLines + rows.count)
-    return max(last - first, 0)
+  /// The ids of the columns drawn at `width` cells that overlap `visible`, the columns on
+  /// screen, at least in part: the same fit the drawing keeps.
+  func shownColumns(
+    width: Int, visible: Range<Int>, in environment: EnvironmentValues
+  ) -> Set<String> {
+    let layout = layout(width: width, in: environment)
+    var shown: Set<String> = []
+    for (position, index) in layout.indices.enumerated() {
+      let span =
+        layout.starts[position]..<(layout.starts[position] + layout.widths[position])
+      if span.overlaps(visible) {
+        shown.insert(columns[index].id)
+      }
+    }
+    return shown
   }
 
   func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {

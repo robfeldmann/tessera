@@ -1521,7 +1521,95 @@ extension TableKindTests {
       size: TerminalSize(columns: 80, rows: 32),
       visible: Rect(column: 0, row: 0, columns: 80, rows: 10),
       charset: .unicode)
+    // With no cursor a page goes down to the first view's end and up nowhere.
+    #expect(pageKeys() == [KeyPattern(.pageDown)])
+
+    table.viewState.cursor = "r05"
     #expect(pageKeys() == [KeyPattern(.pageDown), KeyPattern(.pageUp)])
+  }
+
+  @Test
+  func `a page up from a row nearer the top than a page clamps to the first row`() {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    for _ in 0..<2 {
+      _ = press(.down, on: app, in: graph)
+    }
+    #expect(lastSelected(app) == "r03")
+
+    // Eight rows show; the page up from the third row reaches past the first.
+    #expect(press(.pageUp, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r01")
+    #expect(press(.pageUp, on: app, in: graph) == .ignored)
+  }
+
+  @Test
+  func `a page is at least one row when only the head shows`() {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, rows: 2)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    #expect(press(.pageDown, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r02")
+  }
+
+  @Test
+  func `a column counts as drawn when any of its cells is on screen`() {
+    let table = wideFixture()
+    let drawing = TableDrawing(table, state: TableState(), isFocused: true)
+    let width = 40
+    var names = 0
+    var actions = 0
+    for column in 0..<width {
+      let shown = drawing.shownColumns(
+        width: width, visible: column..<(column + 1), in: EnvironmentValues())
+      #expect(shown.count <= 1)
+      names += shown.contains("name") ? 1 : 0
+      actions += shown.contains("act") ? 1 : 0
+    }
+    #expect(names > 1)
+    #expect(actions > 1)
+    #expect(names + actions < width)
+  }
+
+  @Test
+  func `a button cell's key is bound only while its column scrolls into view`() {
+    var offset = TerminalPosition(column: 0, row: 0)
+    let app = TableApp { wideFixture() }
+    let graph = ViewGraph(
+      root: {
+        ScrollView(.horizontal, offset: Binding(get: { offset }, set: { offset = $0 })) {
+          app.body
+        }
+      }, size: TerminalSize(columns: 12, rows: 6))
+    graph.layoutIfNeeded()
+    let width = (try? tableNode(graph).frame.size.columns) ?? 0
+    #expect(width > 30)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    func bound() -> Bool {
+      graph.keyDeclarations().map(\.declaration.label).contains("Go")
+    }
+    var states: [Bool] = []
+    for column in 0...(width - 12) {
+      offset = TerminalPosition(column: column, row: 0)
+      graph.update()
+      graph.layoutIfNeeded()
+      states.append(bound())
+    }
+    // Hidden at the left edge, bound from the offset that shows its first cell on, and
+    // bound at the right edge; nothing flips twice.
+    #expect(states.first == false)
+    #expect(states.last == true)
+    #expect(zip(states, states.dropFirst()).filter { $0 != $1 }.count == 1)
+    #expect(press(.character("p"), on: app, in: graph) == .handled)
+
+    offset = TerminalPosition(column: 0, row: 0)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(press(.character("p"), on: app, in: graph) == .ignored)
+    #expect(app.log == ["action go r01"])
   }
 
   @Test
@@ -1638,6 +1726,26 @@ private func unicodeBound(_ width: Int) -> Bool {
   let graph = makeGraph(for: app, columns: width, rows: 6)
   Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
   return graph.keyDeclarations().map(\.declaration.label).contains("Go")
+}
+
+/// A selectable table 35 cells wide or so whose button column lies past the first twelve.
+private func wideFixture() -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Name", priority: 9, grow: 1),
+      TableColumn("act", priority: 1),
+    ],
+    rows: [
+      TableRow(
+        "r01",
+        cells: [
+          "name": .text("service-with-a-long-name"),
+          "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+        ])
+    ]
+  )
+  .selectable()
+  .selected("r01")
 }
 
 private func podsFixture() -> Table {

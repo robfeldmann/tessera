@@ -156,9 +156,9 @@ package struct LaidOutGeometry: Equatable, Sendable {
 }
 
 /// A ``StatefulView`` that reads where its node was last laid out, where it declares keys
-/// and takes events: a table that pages by the rows that show and keeps its cursor row in
-/// sight, a row of buttons that binds only the keys of the buttons its width left visible,
-/// a breadcrumb that folds what the width hides.
+/// and takes events: a table that pages by the rows that show and binds a button cell's
+/// key only while its column is drawn on screen, a row of buttons that binds only the keys
+/// of the buttons its width left visible, a breadcrumb that folds what the width hides.
 ///
 /// The graph writes ``laidOut`` right after each layout pass, in the walk that collects the
 /// focus order, the pointer input and the declared keys, before it reads any of them, so
