@@ -103,3 +103,7 @@ today
 Callouts (40x23, 0-based):
 1. r0-r22            The same at 40 columns: the labels still fit with hairline on each side; a label wider than the line truncates with `…` and keeps one cell of line each side
 ```
+
+## Open questions
+
+- **The rail between pins.** Consecutive pins join into one rail, `│` at the tee's column in the gap row between them (`|` in ASCII), as the reference draws a transcript. A `Rule` cannot see whether another pin follows it, and the gap row belongs to its parent's spacing, so the parent would draw the rail. Not drawn yet: the drawings above leave the gap row blank. (owner to weigh)
