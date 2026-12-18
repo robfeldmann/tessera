@@ -354,12 +354,12 @@ extension DataPage {
     .empty("No services match this filter")
   }
 
-  /// The section `table bulk`: rows to pick with check boxes, a sort, a selection bar and a
+  /// The section `table bulk`: rows to pick with a mark, a sort, a selection bar and a
   /// hint.
   ///
   /// Keys and the described events they are the same as:
   /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
-  ///   cursor moves to. `Space` and a click on a row's check box are `change` with the new
+  ///   cursor moves to. `Space` and a click on a row are `change` with the new
   ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
   ///   `Enter` and a double click are `activate`.
   /// - A button of the selection bar is `action` with its `act` and the picked ids as
@@ -434,7 +434,7 @@ extension DataPage {
   ///
   /// Keys and the described events they are the same as:
   /// - `Down`, `Up`, `Home`, `End`, `PgDn`, `PgUp` are `cursor` with the id of the row the
-  ///   cursor moves to. `Space` and a click on a row's check box are `change` with the new
+  ///   cursor moves to. `Space` and a click on a row are `change` with the new
   ///   picks as `value` and the row; a shift-click picks the range from the row picked last;
   ///   `Enter` and a double click are `activate`.
   /// - A button of the selection bar is `action` with its `act` and the picked ids as
@@ -632,14 +632,14 @@ extension DataPage {
   /// empty folder, and a leaf.
   ///
   /// Keys and the described events they are the same as:
-  /// - `Down`, `Up`, `Home`, `End` are `move` with the value `next`, `previous`, `first`,
-  ///   `last`.
-  /// - `Right` is `move in`: it opens a closed parent, then steps into it. `Left` is
-  ///   `move out`: it closes an open parent, then steps out to its parent.
-  /// - `Enter` and `Space` are `move toggle`: they fold or unfold the parent under the
-  ///   cursor.
-  /// - A click on a row's label is `cursor` with the item's id; a click on its chevron is
-  ///   `toggle` with the item's id as `key` and `collapsed`, which `onToggle` reports.
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the next, the previous, the
+  ///   first, the last row; a click on a row's label is the same `cursor`.
+  /// - `Right` on a closed parent is `toggle` with its id as `key` and `collapsed` false;
+  ///   on an open parent it is `cursor` with the id of its first child.
+  /// - `Left` on an open parent is `toggle` with `collapsed` true; on a closed parent or a
+  ///   leaf it is `cursor` with the id of its parent, and it is not declared at the top.
+  /// - `Enter` and `Space` are `toggle` on a parent and are not declared on a leaf; a click
+  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports.
   @ViewBuilder
   private static func tree() -> some View {
     Tree([

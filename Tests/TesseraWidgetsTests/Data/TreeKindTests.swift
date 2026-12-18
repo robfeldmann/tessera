@@ -120,6 +120,33 @@ private func makeGraph(for app: TreeApp, columns: Int = 40, rows: Int = 8) -> Vi
   return graph
 }
 
+/// The outcome of the key `code` on a focused tree of `nodes` whose state is `state`, and
+/// the state it leaves; none when the tree declares no such key.
+@MainActor
+private func press(
+  _ code: KeyCode, in state: inout TreeState, nodes: [TreeNode] = defaultNodes
+) -> TreeOutcome? {
+  var tree = Tree(nodes)
+  tree.viewState = state
+  guard let declared = tree.keys.first(where: { $0.key == KeyPattern(code) }),
+    let event = TreeEvent(declared.event)
+  else {
+    return nil
+  }
+  let outcome = state.applying(event, to: nodes)
+  state = outcome.state
+  return outcome
+}
+
+/// The codes of the keys a tree declares with its cursor on the row `event`
+/// moves it to.
+@MainActor
+private func declaredKeys(for event: TreeEvent) -> [KeyCode] {
+  var tree = Tree(defaultNodes)
+  tree.viewState = TreeState().applying(event, to: defaultNodes).state
+  return tree.keys.map(\.key.code)
+}
+
 private func ids(_ rows: [TreeRow]) -> [String] {
   rows.map(\.id)
 }
@@ -353,67 +380,59 @@ struct TreeKindTests {
   @Test
   func `the cursor moves one row, to the ends, and stops at them without an event`() {
     var state = TreeState()
-    func send(_ event: TreeEvent) -> TreeOutcome {
-      let outcome = state.applying(event, to: defaultNodes)
-      state = outcome.state
-      return outcome
-    }
 
-    let down = send(.next)
-    let end = send(.last)
-    let past = send(.next)
-    let home = send(.first)
-    let above = send(.previous)
+    let down = press(.down, in: &state)
+    let end = press(.end, in: &state)
+    let past = press(.down, in: &state)
+    let home = press(.home, in: &state)
+    let above = press(.up, in: &state)
 
-    #expect(down.state.cursor == "src/main.rs")
-    #expect(end.state.cursor == "Cargo.toml")
-    #expect(past.state.cursor == "Cargo.toml")
-    #expect(home.state.cursor == "src")
-    #expect(above.state.cursor == "src")
+    #expect(down?.state.cursor == "src/main.rs")
+    #expect(end?.state.cursor == "Cargo.toml")
+    #expect(past?.state.cursor == "Cargo.toml")
+    #expect(home?.state.cursor == "src")
+    #expect(above?.state.cursor == "src")
     #expect(
-      [down, end, past, home, above].allSatisfy { $0.isHandled && $0.toggled == nil })
+      [down, end, past, home, above].allSatisfy {
+        $0?.isHandled == true && $0?.toggled == nil
+      }
+    )
   }
 
   @Test
-  func `right opens a closed parent, then steps into it, and passes on a leaf`() {
-    var state = TreeState()
-    func send(_ event: TreeEvent) -> TreeOutcome {
-      let outcome = state.applying(event, to: defaultNodes)
-      state = outcome.state
-      return outcome
-    }
-    _ = send(.cursor("src/kinds"))
-
-    let open = send(.into)
-    let step = send(.into)
-    _ = send(.cursor("docs"))
-    let leaf = send(.into)
-
-    #expect(open.toggled == TreeToggle(key: "src/kinds", collapsed: false))
-    #expect(step.state.cursor == "src/kinds/data.rs")
-    #expect(step.toggled == nil)
-    #expect(leaf.isHandled == false)
-  }
-
-  @Test
-  func `left closes an open parent, then steps out to its parent, and passes at the top`()
+  func `right opens a closed parent, then steps into it, and declares nothing on a leaf`()
   {
     var state = TreeState()
-    func send(_ event: TreeEvent) -> TreeOutcome {
-      let outcome = state.applying(event, to: defaultNodes)
-      state = outcome.state
-      return outcome
-    }
-    _ = send(.cursor("src/lib.rs"))
+    state = state.applying(.cursor("src/kinds"), to: defaultNodes).state
 
-    let out = send(.out)
-    let close = send(.out)
-    let top = send(.out)
+    let open = press(.right, in: &state)
+    let step = press(.right, in: &state)
+    state = state.applying(.cursor("docs"), to: defaultNodes).state
 
-    #expect(out.state.cursor == "src")
-    #expect(out.toggled == nil)
-    #expect(close.toggled == TreeToggle(key: "src", collapsed: true))
-    #expect(top.isHandled == false)
+    #expect(open?.toggled == TreeToggle(key: "src/kinds", collapsed: false))
+    #expect(step?.state.cursor == "src/kinds/data.rs")
+    #expect(step?.toggled == nil)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.right) == false)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.enter) == false)
+    #expect(declaredKeys(for: .cursor("src/kinds")).contains(.right) == true)
+  }
+
+  @Test
+  func
+    `left closes an open parent, then steps out to its parent, and is not declared at the top`()
+  {
+    var state = TreeState()
+    state = state.applying(.cursor("src/lib.rs"), to: defaultNodes).state
+
+    let out = press(.left, in: &state)
+    let close = press(.left, in: &state)
+    let top = press(.left, in: &state)
+
+    #expect(out?.state.cursor == "src")
+    #expect(out?.toggled == nil)
+    #expect(close?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(top == nil)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.left) == false)
   }
 
   @Test
@@ -432,14 +451,43 @@ struct TreeKindTests {
   }
 
   @Test
-  func `enter and space toggle a parent and pass on a leaf`() {
-    let state = TreeState()
-    let toggled = state.applying(.toggle, to: defaultNodes)
-    let leaf = state.applying(.cursor("Cargo.toml"), to: defaultNodes).state
-      .applying(.toggle, to: defaultNodes)
+  func
+    `a cursor under a parent the program closes moves to that parent, not the first row`()
+  {
+    func nodes(kindsOpen: Bool) -> [TreeNode] {
+      [
+        TreeNode(
+          "src", id: "src", icon: .folder,
+          children: [
+            TreeNode(
+              "kinds", id: "src/kinds", icon: .folder,
+              children: [TreeNode("data.rs", id: "src/kinds/data.rs")]
+            )
+            .open(kindsOpen)
+          ]
+        )
+        .open()
+      ]
+    }
+    var state = TreeState().reconciled(with: nodes(kindsOpen: true))
+    state = state.applying(.cursor("src/kinds/data.rs"), to: nodes(kindsOpen: true)).state
+    let nodes = nodes(kindsOpen: false)
 
-    #expect(toggled.toggled == TreeToggle(key: "src", collapsed: true))
-    #expect(leaf.isHandled == false)
+    let after = state.reconciled(with: nodes)
+
+    #expect(after.cursor == "src/kinds")
+  }
+
+  @Test
+  func `enter and space toggle a parent and are not declared on a leaf`() {
+    var state = TreeState()
+    let enter = press(.enter, in: &state)
+    var again = TreeState()
+    let space = press(.character(" "), in: &again)
+
+    #expect(enter?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(space?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.character(" ")) == false)
   }
 
   @Test
@@ -554,6 +602,11 @@ struct TreeKindTests {
     #expect(
       tree.describedEvent(for: press(9, 2)) == TreeEvent.cursor("src/lib.rs").described)
     #expect(tree.describedEvent(for: press(2, 9)) == nil)
-    #expect(tree.keys.map(\.event.name) == Array(repeating: "move", count: 8))
+
+    tree.viewState =
+      tree.viewState.applying(.cursor("src/main.rs"), to: defaultNodes).state
+    let down = tree.keys.first { $0.key.code == .down }
+    #expect(down?.event == tree.describedEvent(for: press(9, 2)))
+    #expect(down?.event == TreeEvent.cursor("src/lib.rs").described)
   }
 }

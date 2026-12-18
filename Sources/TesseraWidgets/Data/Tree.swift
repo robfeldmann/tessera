@@ -35,22 +35,39 @@ import TesseraTerminalInput
   }
 
   package var keys: [KeyDeclaration] {
-    func key(_ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double)
-      -> KeyDeclaration
-    {
-      KeyDeclaration(
-        KeyPattern(code), label: label, event: event.described, priority: priority)
+    let state = viewState.reconciled(with: nodes)
+    let rows = TreeRow.visible(of: nodes, open: state.open)
+    guard let index = rows.firstIndex(where: { $0.id == state.cursor }) else {
+      return []
     }
-    return [
-      key(.down, "move", .next, 3),
-      key(.up, "move", .previous, 3),
-      key(.home, "first", .first, 1),
-      key(.end, "last", .last, 1),
-      key(.right, "open", .into, 2),
-      key(.left, "close", .out, 2),
-      key(.enter, "toggle", .toggle, 2),
-      key(.character(" "), "toggle", .toggle, 2),
-    ]
+    let row = rows[index]
+    var keys: [KeyDeclaration] = []
+    func key(_ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double) {
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(code), label: label, event: event.described, priority: priority))
+    }
+    func cursor(at target: Int) -> TreeEvent {
+      .cursor(rows[min(max(target, 0), rows.count - 1)].id)
+    }
+    key(.down, "move", cursor(at: index + 1), 3)
+    key(.up, "move", cursor(at: index - 1), 3)
+    key(.home, "first", cursor(at: 0), 1)
+    key(.end, "last", cursor(at: rows.count - 1), 1)
+    if row.isParent {
+      if row.isOpen {
+        key(.right, "open", cursor(at: index + 1), 2)
+        key(.left, "close", .fold(row.id, collapsed: true), 2)
+      } else {
+        key(.right, "open", .fold(row.id, collapsed: false), 2)
+      }
+      key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 2)
+      key(.character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2)
+    }
+    if !(row.isParent && row.isOpen), let parent = row.parent {
+      key(.left, "close", .cursor(parent), 2)
+    }
+    return keys
   }
 
   package var pointerEvents: PointerInterest {
@@ -214,10 +231,6 @@ package struct TreeState: Equatable, Sendable {
   func applying(_ event: TreeEvent, to nodes: [TreeNode]) -> TreeOutcome {
     var state = reconciled(with: nodes)
     let rows = TreeRow.visible(of: nodes, open: state.open)
-    guard let index = rows.firstIndex(where: { $0.id == state.cursor }) else {
-      return TreeOutcome(state: state, isHandled: false)
-    }
-    let row = rows[index]
     func move(to target: Int) -> TreeOutcome {
       state.cursor = rows[min(max(target, 0), rows.count - 1)].id
       return TreeOutcome(state: state, isHandled: true)
@@ -229,36 +242,6 @@ package struct TreeState: Equatable, Sendable {
     }
 
     switch event {
-    case .next:
-      return move(to: index + 1)
-    case .previous:
-      return move(to: index - 1)
-    case .first:
-      return move(to: 0)
-    case .last:
-      return move(to: rows.count - 1)
-    case .into:
-      if row.isParent, !row.isOpen {
-        return fold(row.id, collapsed: false)
-      }
-      if row.isParent, index + 1 < rows.count {
-        return move(to: index + 1)
-      }
-      return TreeOutcome(state: state, isHandled: false)
-    case .out:
-      if row.isParent, row.isOpen {
-        return fold(row.id, collapsed: true)
-      }
-      if let parent = row.parent, let target = rows.firstIndex(where: { $0.id == parent })
-      {
-        return move(to: target)
-      }
-      return TreeOutcome(state: state, isHandled: false)
-    case .toggle:
-      guard row.isParent else {
-        return TreeOutcome(state: state, isHandled: false)
-      }
-      return fold(row.id, collapsed: row.isOpen)
     case .cursor(let id):
       guard let target = rows.firstIndex(where: { $0.id == id }) else {
         return TreeOutcome(state: state, isHandled: false)
@@ -313,41 +296,13 @@ enum TreeEvent: Equatable, Sendable {
   /// The cursor to the row of an item.
   case cursor(String)
 
-  /// The cursor to the first row.
-  case first
-
   /// A parent opened or closed, its cursor row included when it shows.
   case fold(String, collapsed: Bool)
 
-  /// `→`: open a closed parent, or step into an open one.
-  case into
-
-  /// The cursor to the last row.
-  case last
-
-  /// The cursor to the next row.
-  case next
-
-  /// `←`: close an open parent, or step out to the parent.
-  case out
-
-  /// The cursor to the previous row.
-  case previous
-
-  /// `Enter` and `Space`: fold or unfold the parent under the cursor.
-  case toggle
-
-  /// The event as it describes: a move names where it goes, a fold is the reference's
+  /// The event as it describes: a cursor move names its row, a fold is the reference's
   /// `toggle` with the item's id as `key` and `collapsed`.
   var described: DescribedEvent {
     switch self {
-    case .next: DescribedEvent(name: "move", value: .name("next"))
-    case .previous: DescribedEvent(name: "move", value: .name("previous"))
-    case .first: DescribedEvent(name: "move", value: .name("first"))
-    case .last: DescribedEvent(name: "move", value: .name("last"))
-    case .into: DescribedEvent(name: "move", value: .name("in"))
-    case .out: DescribedEvent(name: "move", value: .name("out"))
-    case .toggle: DescribedEvent(name: "move", value: .name("toggle"))
     case .cursor(let id): DescribedEvent(name: "cursor", value: .string(id))
     case .fold(let id, let collapsed):
       DescribedEvent(
@@ -359,13 +314,6 @@ enum TreeEvent: Equatable, Sendable {
   /// The tree event `event` describes, none for an event the tree does not take.
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
-    case ("move", .name("next")?): self = .next
-    case ("move", .name("previous")?): self = .previous
-    case ("move", .name("first")?): self = .first
-    case ("move", .name("last")?): self = .last
-    case ("move", .name("in")?): self = .into
-    case ("move", .name("out")?): self = .out
-    case ("move", .name("toggle")?): self = .toggle
     case ("cursor", .string(let id)?): self = .cursor(id)
     case ("toggle", .record(let fields)?):
       guard case .string(let id)? = fields["key"],
