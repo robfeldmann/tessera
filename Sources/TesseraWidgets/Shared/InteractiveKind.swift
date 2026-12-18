@@ -41,7 +41,8 @@ package protocol InteractiveKind: KindView {
   var pointerEvents: PointerInterest { get }
 
   /// Whether the kind takes every key and paste while it is enabled and visible, as an open
-  /// menu does, built from the kind's current value; `false` unless the kind says so.
+  /// menu does, built from the kind's current value; `false` unless the kind says so. The
+  /// input captured is every key and every paste, so the name stands for both.
   var capturesKeys: Bool { get }
 }
 

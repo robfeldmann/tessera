@@ -183,7 +183,7 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// answers the key itself or routing offers it to none.
     var handler: String?
 
-    /// Where routing offers the key to ``handler``: `captured`, `focused`, `ancestor`, or `declared`; or
+    /// Where routing offers the key to ``handler``: `inputCapture`, `focused`, `ancestor`, or `declared`; or
     /// `focusMove` when the graph answers the key itself by moving focus, as it does for Tab
     /// and Shift-Tab while any view takes focus. Absent when routing offers the key to nothing.
     var stage: String?

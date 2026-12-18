@@ -255,14 +255,17 @@ private struct TypingField: DescribedView {
   }
 }
 
-/// A view that takes no focus, declares `m` to choose, and captures every key.
+/// A view that takes no focus, declares `m` to choose, and captures every key while it is
+/// open.
 private struct OpenMenu: DescribedView {
+  var isOpen = true
+
   var viewDescription: ViewDescription {
     ViewDescription(role: "menu", label: "Menu")
   }
 
   var capturesInput: Bool {
-    true
+    isOpen
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -283,12 +286,18 @@ private struct OpenMenu: DescribedView {
 }
 
 private final class MenuApp: Application {
+  let isOpen: Bool
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       PickerC()
       CopyHint()
-      OpenMenu()
+      OpenMenu(isOpen: isOpen)
     }
+  }
+
+  init(isOpen: Bool) {
+    self.isOpen = isOpen
   }
 
   func apply(_ event: InputEvent) {}
@@ -324,7 +333,8 @@ private func registry() -> ApplicationRegistry {
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("tags", viewports: [.desktop]) { TagsApp() }
   registry.register("shadow", viewports: [.desktop]) { ShadowApp() }
-  registry.register("menu", viewports: [.desktop]) { MenuApp() }
+  registry.register("menu", viewports: [.desktop]) { MenuApp(isOpen: true) }
+  registry.register("closed-menu", viewports: [.desktop]) { MenuApp(isOpen: false) }
   registry.register("typing", viewports: [.desktop]) { TypingApp() }
   return registry
 }
@@ -333,7 +343,7 @@ private func parse(_ source: String) throws -> Scenario {
   try ScenarioParser.parse(
     source, file: "t.scn",
     knownApps: [
-      "dead", "list", "menu", "plain", "shadow", "tags", "typing",
+      "closed-menu", "dead", "list", "menu", "plain", "shadow", "tags", "typing",
     ])
 }
 
@@ -677,8 +687,8 @@ struct LegendKeysHandledTests {
     let unfocused = try await observe("list").projection
     let focused = try await observe("list", [key(.tab)]).projection
 
-    // Nothing holds focus, so the focusable list's keys are not listed; the button's are.
-    expectNoDifference(unfocused.legend.map(\.key), ["s"])
+    // Nothing holds focus, so the focusable list's keys are listed with the button's.
+    expectNoDifference(unfocused.legend.map(\.key), ["ArrowDown", "s"])
     assertInlineSnapshot(of: focused.legend, as: .customDump) {
       """
       [
@@ -766,32 +776,46 @@ struct LegendKeysHandledTests {
   }
 
   @Test
-  func `while a view captures input only the keys it declares are handled`() async throws
+  func `with nothing focused a lone list takes Down without taking focus`() async throws {
+    let observed = try await observe("list", [key(.down)])
+
+    let stages = observed.records.compactMap { $0.dispatch?.first?.stage }
+    let handlers = observed.records.compactMap { $0.dispatch?.first?.handledBy }
+
+    #expect(stages == ["declared"])
+    #expect(handlers == [listPath])
+    #expect(observed.projection.focus.focused == nil)
+  }
+
+  @Test
+  func `while a view captures input the legend lists only its keys, all handled`()
+    async throws
   {
     let report = try await play(
       """
       app menu
       size 30x8
       check legend-keys-handled
+      check
       """)
+    let open = try await observe("menu").projection
+    let closed = try await observe("closed-menu").projection
 
-    assertInlineSnapshot(of: failures(report), as: .lines) {
-      """
-      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(2) (captured), so root/index(0)/index(1) is not reached
-      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(2) (captured), so root/index(0)/index(1) is not reached
-      """
-    }
+    expectNoDifference(failures(report), "")
+    expectNoDifference(open.legend.map(\.key), ["m"])
+    expectNoDifference(open.legend.map(\.stage), ["inputCapture"])
+    expectNoDifference(closed.legend.map(\.key), ["c", "q", "m"])
   }
 
   @Test
-  func `a key a capturing view swallows is traced at the captured stage`() async throws {
+  func `a key a capturing view swallows is traced as inputCapture`() async throws {
     let observed = try await observe(
       "menu", [.key(Key(code: .character("z"))), .key(Key(code: .tab))])
 
     let stages = observed.records.compactMap { $0.dispatch?.first?.stage }
     let handlers = observed.records.compactMap { $0.dispatch?.first?.handledBy }
 
-    #expect(stages == ["captured", "captured"])
+    #expect(stages == ["inputCapture", "inputCapture"])
     #expect(Set(handlers).count == 1)
     #expect(observed.projection.focus.focused == nil)
   }

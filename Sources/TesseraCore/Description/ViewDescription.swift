@@ -75,8 +75,9 @@ package protocol DescribedView: View {
   ///
   /// A view that takes no focus is offered a key it declares while it is visible, after
   /// the focused view and its ancestors have ignored it. A view that takes focus is offered
-  /// its keys only while it is focused or holds the focused view; with nothing focused they
-  /// reach no one.
+  /// its keys only while it is focused or holds the focused view, except that while no view
+  /// has focus every visible view is offered its declared keys, in document order, so an app
+  /// whose list has not been focused yet still answers the list's keys.
   var declaredKeys: [KeyDeclaration] { get }
 
   /// Whether the view takes every key and paste while it is visible, as an open menu does.
@@ -86,8 +87,9 @@ package protocol DescribedView: View {
   /// first, as the focused view is, and answers it: the event it has is received, and the
   /// input goes no further, whether the view had an event for it or not. No other view is
   /// offered it, the app's `apply(_:)` does not see it, and Tab does not move focus. Ctrl-C
-  /// is not captured, so an app that quits on it stays leavable. A view that does not
-  /// capture is unaffected. Pointer input is not captured.
+  /// is not captured, so an app that quits on it stays leavable. While it captures, the keys
+  /// the graph reports as declared, which the key legend reads, are this view's alone. A view
+  /// that does not capture is unaffected. Pointer input is not captured.
   var capturesInput: Bool { get }
 
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.

@@ -292,7 +292,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// graph itself moved focus.
     package var handledBy: String?
 
-    /// Where in the routing the event was taken: for a key or a paste `captured`,
+    /// Where in the routing the event was taken: for a key or a paste `inputCapture`,
     /// `focused`, `ancestor`, or `declared`; for a mouse event `hit`, `ancestor`, `captured`, or
     /// `outside`; `focusMove` for a press the graph took by moving focus; absent when it
     /// was ignored.
@@ -561,6 +561,7 @@ extension DispatchStage {
     case .focused: "focused"
     case .focusMove: "focusMove"
     case .hit: "hit"
+    case .inputCapture: "inputCapture"
     case .outside: "outside"
     }
   }

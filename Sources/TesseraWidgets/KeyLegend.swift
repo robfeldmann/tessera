@@ -9,7 +9,10 @@ import TesseraTerminalInput
 /// The legend is built from the keys the screen declares, so it always matches what the
 /// keys do. Its entries are the keys of the focused view and of the views that hold it,
 /// innermost first, then the keys of the visible views that take no focus, each key once,
-/// the first declaration winning. A key a visible view already draws on screen, as a
+/// the first declaration winning. While no view has focus, the visible views that take
+/// focus count with the rest, in document order, as routing offers them their keys then.
+/// While a visible view captures input, as an open menu does, the entries are that view's
+/// keys alone. A key a visible view already draws on screen, as a
 /// button draws its own, is left out, unless the focused view or a view that holds it
 /// declares that key: the key reaches that view first, so the legend shows it. A key a view
 /// declares without drawing it, as a button group does for a child it dropped, is listed.

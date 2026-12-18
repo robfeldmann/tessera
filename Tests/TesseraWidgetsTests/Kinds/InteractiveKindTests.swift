@@ -291,9 +291,9 @@ struct InteractiveKindTests {
     #expect(changes == [FocusChange(from: second, to: nil, cause: .removed)])
     #expect(graph.focusOrder.count == 1)
     #expect(graph.diagnostics.nodes.allSatisfy { !$0.isFocused })
-    // The first tally takes focus and has none, so its declared key reaches no view.
-    #expect(disposition == .ignored)
-    #expect(app.counts == [3, 7])
+    // Nothing is focused, so the first tally, which takes focus, is offered its key.
+    #expect(disposition == .handled)
+    #expect(app.counts == [4, 7])
   }
 
   @Test(arguments: ["open", "disabled", "hidden"])

@@ -22,6 +22,7 @@ private struct Field: DescribedView {
   var takesFocus = true
   var keys: [Character: String] = [:]
   var takesEvents = true
+  var captures = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "field", label: name)
@@ -31,9 +32,8 @@ private struct Field: DescribedView {
     takesFocus
   }
 
-  /// Whether the field captures input: its name is in `told.capturing`.
   var capturesInput: Bool {
-    told.capturing.contains(name)
+    captures
   }
 
   var declaredKeys: [KeyDeclaration] {
@@ -155,7 +155,8 @@ private final class CapturingApp: Application {
     VStack(spacing: 0) {
       Field(name: "list", told: told, keys: ["j": "next"])
       Field(
-        name: "menu", told: told, takesFocus: false, keys: ["j": "pick", "m": "pick"])
+        name: "menu", told: told, takesFocus: false, keys: ["j": "pick", "m": "pick"],
+        captures: told.capturing.contains("menu"))
     }
   }
 
@@ -298,9 +299,7 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func
-    `with nothing focused only a view that takes no focus gets its declared key, and paste reaches none`()
-  {
+  func `with nothing focused a focusable view gets a declared key, a paste none`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -317,7 +316,7 @@ struct FocusRoutingTests {
     #expect(
       table == [
         "s handled declared save [save]",
-        "j ignored - - []",
+        "j handled declared list [list]",
         "paste(hi) ignored - - []",
       ])
   }
@@ -545,20 +544,21 @@ struct FocusRoutingTests {
 
     #expect(
       table == [
-        "j handled captured menu [menu]",
-        "m handled captured menu [menu]",
-        "z handled captured menu [menu]",
-        "tab handled captured menu [menu]",
-        "S-tab handled captured menu [menu]",
-        "paste(hi) handled captured menu [menu]",
+        "j handled inputCapture menu [menu]",
+        "m handled inputCapture menu [menu]",
+        "z handled inputCapture menu [menu]",
+        "tab handled inputCapture menu [menu]",
+        "S-tab handled inputCapture menu [menu]",
+        "paste(hi) handled inputCapture menu [menu]",
       ])
     #expect(told.lines == ["menu: pick", "menu: pick", "menu: change"])
     #expect(graph.focusedIdentity == list)
-    #expect(graph.keyOffers(for: Key(code: .character("j"))).map(\.stage) == [.captured])
+    #expect(
+      graph.keyOffers(for: Key(code: .character("j"))).map(\.stage) == [.inputCapture])
     #expect(
       graph.keyOffers(for: Key(code: .character("z"))).map { label($0.node, in: graph) }
         == ["menu"])
-    #expect(graph.keyOffers(for: Key(code: .tab)).map(\.stage) == [.captured])
+    #expect(graph.keyOffers(for: Key(code: .tab)).map(\.stage) == [.inputCapture])
 
     // The step hands the app nothing while the capture holds, so `q` does not quit.
     for event in [key("q"), key("z")] {
@@ -588,8 +588,12 @@ struct FocusRoutingTests {
       root: {
         VStack(spacing: 0) {
           Field(name: "list", told: told, keys: ["j": "next"])
-          Field(name: "menu", told: told, takesFocus: false, keys: ["j": "pick"])
-          Field(name: "popover", told: told, takesFocus: false, keys: ["j": "dismiss"])
+          Field(
+            name: "menu", told: told, takesFocus: false, keys: ["j": "pick"],
+            captures: told.capturing.contains("menu"))
+          Field(
+            name: "popover", told: told, takesFocus: false, keys: ["j": "dismiss"],
+            captures: told.capturing.contains("popover"))
         }
       },
       size: TerminalSize(columns: 20, rows: 6))
@@ -599,8 +603,8 @@ struct FocusRoutingTests {
 
     #expect(
       table == [
-        "j handled captured popover [popover]",
-        "z handled captured popover [popover]",
+        "j handled inputCapture popover [popover]",
+        "z handled inputCapture popover [popover]",
       ])
     #expect(told.lines == ["popover: dismiss"])
   }
@@ -645,27 +649,118 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `with nothing focused the declared keys of focusable views reach no one`() {
+  func `with nothing focused the first focusable view that declares a key takes it`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Field(name: "list", told: told, keys: ["j": "next"])
+          Field(name: "first", told: told, keys: ["j": "next"])
+          Field(name: "second", told: told, keys: ["j": "next"])
           Field(name: "button", told: told, takesFocus: false, keys: ["s": "save"])
         }
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
+    func offers(_ character: Character) -> [String] {
+      graph.keyOffers(for: Key(code: .character(character))).map {
+        "\(label($0.node, in: graph)) \($0.stage)"
+      }
+    }
 
-    #expect(graph.keyOffers(for: Key(code: .character("j"))).isEmpty)
-    #expect(graph.dispatch(key("j")) == .ignored)
-    #expect(told.lines.isEmpty)
-    #expect(graph.dispatch(key("s")) == .handled)
-    #expect(told.lines == ["button: save"])
-
-    _ = graph.dispatch(tab)
+    #expect(offers("j") == ["first declared", "second declared"])
     #expect(graph.dispatch(key("j")) == .handled)
-    #expect(told.lines == ["button: save", "list: next"])
+    #expect(told.lines == ["first: next"])
+    #expect(graph.focusedIdentity == nil)
+
+    // Once a view has focus only it, its holders and views that take no focus are offered.
+    _ = graph.dispatch(tab)
+    _ = graph.dispatch(tab)
+    #expect(label(graph.focusedIdentity, in: graph) == "second")
+    #expect(offers("j") == ["second focused"])
+    #expect(offers("s") == ["button declared"])
+    _ = graph.dispatch(key("j"))
+    #expect(told.lines == ["first: next", "second: next"])
+  }
+
+  @Test
+  func `control-c is left to the app whether it decodes as c or as C`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "list", told: told, keys: ["c": "copy", "C": "copy"])
+          Field(
+            name: "menu", told: told, takesFocus: false,
+            keys: ["c": "copy", "C": "copy"], captures: true)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+
+    let events = decoded("\u{03}")
+    #expect(events.count == 1)
+    guard case .key(let control) = events[0] else {
+      Issue.record("byte 0x03 did not decode to a key")
+      return
+    }
+    #expect(control.modifiers.contains(.control))
+
+    #expect(graph.keyOffers(for: control).isEmpty)
+    #expect(graph.dispatch(events[0]) == .ignored)
+    let lowercase = Key(code: .character("c"), modifiers: .control)
+    #expect(graph.keyOffers(for: lowercase).isEmpty)
+    #expect(graph.dispatch(.key(lowercase)) == .ignored)
+    let capital = Key(code: .character("C"), modifiers: .control)
+    #expect(graph.keyOffers(for: capital).isEmpty)
+    #expect(graph.dispatch(.key(capital)) == .ignored)
+    #expect(graph.dispatch(key("c")) == .handled)
+    #expect(told.lines == ["menu: copy"])
+  }
+
+  @Test
+  func `a key a view declares is offered below a wrapper whose clip is empty`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "top", told: told)
+          ForEach(["p", "q"], id: \.self) { name in
+            Field(name: name, told: told, takesFocus: false, keys: ["k": "kick"])
+          }
+          .frame(height: 0)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+
+    let table = routingTable([key("k")], in: graph)
+
+    #expect(table == ["k handled declared p [top,col,p]"])
+    #expect(told.lines == ["p: kick"])
+  }
+
+  @Test
+  func `a key the focused view handles visits no node to look for a capturing view`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "list", told: told, keys: ["j": "next"])
+          Field(name: "menu", told: told, takesFocus: false, keys: ["m": "pick"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    _ = graph.dispatch(tab)
+    let before = graph.inputWalkVisits
+
+    for _ in 0..<5 {
+      #expect(graph.dispatch(key("j")) == .handled)
+    }
+
+    #expect(graph.inputWalkVisits == before)
   }
 
   @Test
@@ -799,12 +894,12 @@ struct FocusRoutingTests {
 
     #expect(
       table == [
-        "s ignored - - []",
+        "s handled declared field [field]",
         "tab handled focusMove - []",
         "s handled focused field [field]",
         "paste(hi) handled focused field [field]",
       ])
-    #expect(told.lines == ["field: submit", "field: change"])
+    #expect(told.lines == ["field: submit", "field: submit", "field: change"])
   }
 
   @Test

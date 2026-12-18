@@ -46,8 +46,7 @@ package enum DispatchStage: Equatable, Sendable {
   /// For a key, an ancestor of the focused view; for a pointer event, a view that holds
   /// the first view under the pointer that was offered it.
   case ancestor
-  /// For a pointer event, the view that took the press a drag or a release follows. For a
-  /// key or a paste, the visible view that captures input, which takes every one.
+  /// The view that took the press a drag or a release follows.
   case captured
   /// A visible view that declares the key and is not on the focus chain.
   case declared
@@ -58,6 +57,8 @@ package enum DispatchStage: Equatable, Sendable {
   case focusMove
   /// The innermost view under the pointer that asks for the event.
   case hit
+  /// For a key or a paste, the visible view that captures input, which takes every one.
+  case inputCapture
   /// A view that asks for presses outside it, offered a press elsewhere before the views
   /// under the pointer.
   case outside
@@ -117,37 +118,51 @@ package struct DeclaredKey: Equatable, Sendable {
   /// The declaration.
   package var declaration: KeyDeclaration
 
-  /// Where the view stands in routing: ``DispatchStage/focused``,
-  /// ``DispatchStage/ancestor`` for a view on the focus chain, and otherwise
-  /// ``DispatchStage/declared``.
+  /// Where the view stands in routing: ``DispatchStage/inputCapture`` for a view that
+  /// captures input, ``DispatchStage/focused``, ``DispatchStage/ancestor`` for a view on
+  /// the focus chain, and otherwise ``DispatchStage/declared``.
   package var stage: DispatchStage
 
-  /// Whether the declaring view takes focus. The key legend lists the keys of the focused
-  /// view and of the views that hold it, and of the visible views that take no focus.
-  package var takesFocus: Bool
+  /// Whether routing offers the key to the declaring view only while it is focused or
+  /// holds the focused view: the view takes focus and some view has it. While no view has
+  /// focus, a view that takes focus is offered its declared keys like any other.
+  package var requiresFocus: Bool
 
   /// The key `declaration` of the view `node`, offered at `stage`.
   package init(
     node: NodeIdentity, declaration: KeyDeclaration, stage: DispatchStage,
-    takesFocus: Bool
+    requiresFocus: Bool
   ) {
     self.node = node
     self.declaration = declaration
     self.stage = stage
-    self.takesFocus = takesFocus
+    self.requiresFocus = requiresFocus
   }
 }
 
 extension DeclaredKey {
   /// The keys the key legend lists for `declared`, in the order it lists them.
   ///
-  /// Only the keys of the focused view, of the views that hold it, and of views that take
-  /// no focus are listed, as routing offers them: the focused view first, then the views
-  /// that hold it innermost first, then the rest in document order. A key a visible view
+  /// While a view captures input, only its keys are listed, as routing offers nothing else.
+  /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
+  /// that routing offers a key whatever has focus are listed, as routing offers them: the
+  /// focused view first, then the views that hold it innermost first, then the rest in
+  /// document order. While no view has focus, that is every visible view. A key a visible view
   /// draws on screen is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
   /// two declarations share is listed once, at its first.
   package static func legendKeys(from declared: [Self]) -> [Self] {
+    let captured = declared.filter { $0.stage == .inputCapture }
+    guard captured.isEmpty else {
+      var seen: [KeyPattern] = []
+      return captured.filter { key in
+        guard !seen.contains(key.declaration.key) else {
+          return false
+        }
+        seen.append(key.declaration.key)
+        return true
+      }
+    }
     let routedFirst = declared.filter { $0.stage != .declared }.map(\.declaration.key)
     let drawn = declared.filter {
       $0.declaration.isDrawn && !routedFirst.contains($0.declaration.key)
@@ -161,7 +176,7 @@ extension DeclaredKey {
         held.append([key])
       }
     }
-    let others = declared.filter { $0.stage == .declared && !$0.takesFocus }
+    let others = declared.filter { $0.stage == .declared && !$0.requiresFocus }
 
     var seen: [KeyPattern] = []
     var listed: [Self] = []
