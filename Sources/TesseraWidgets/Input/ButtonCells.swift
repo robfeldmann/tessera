@@ -1,0 +1,145 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// How a button looks once its state is settled: a disabled button draws disabled whatever
+/// its variant, a pressed one draws pressed, and any other draws its variant.
+enum ButtonLook: Equatable {
+  case danger
+  case disabled
+  case pressed
+  case primary
+  case quiet
+  case standard
+}
+
+/// The styles a button's cells draw in.
+struct ButtonPalette: Equatable {
+  /// The caps' style, in the fill's colour.
+  var caps: Style
+  /// The caps' style in ASCII, where the brackets draw in the fill's role.
+  var bracket: Style
+  /// The label.
+  var label: Style
+  /// The icon and the spinner.
+  var icon: Style
+  /// The key, and the gap before it.
+  var key: Style
+  /// The blank cell between the icon and the label.
+  var gap: Style
+  /// The divider before a button in a group, and its blank cells.
+  var divider: Style
+
+  /// The palette of `look`, on the plain page or, with `group`, inside a group's fill.
+  static func make(
+    _ look: ButtonLook, group: ButtonGroupContext?, roles: StyleRoles
+  ) -> Self {
+    let surface = roles[.surface]
+    let isMonochrome = roles.inputs.tier == .monochrome
+    let standard = standardPalette(roles: roles, surface: surface)
+    var palette: Self
+    switch look {
+    case .primary:
+      let solid = roles.solid(.accent)
+      var plain = solid
+      plain.attributes.remove(.bold)
+      palette = Self(
+        caps: solid.chipCaps ?? Style(), bracket: roles[.accent], label: solid,
+        icon: plain,
+        key: plain, gap: plain, divider: plain)
+    case .standard:
+      palette = standard
+    case .quiet where group == nil:
+      let label = roles[.primary]
+      palette = Self(
+        caps: Style(), bracket: label, label: label, icon: roles[.accent],
+        key: roles[.secondary], gap: label, divider: standard.divider)
+    case .quiet:
+      palette = standard
+    case .danger where isMonochrome:
+      palette = standard
+    case .danger:
+      let faint = roles.faint(.destructive)
+      var tint = faint
+      if group?.shape == .toolbar {
+        tint = roles[.destructive].merging(surface)
+      }
+      palette = Self(
+        caps: faint.chipCaps ?? Style(), bracket: tint, label: tint, icon: tint,
+        key: tint,
+        gap: tint, divider: standard.divider)
+    case .pressed:
+      let faint = roles.faint(.accent)
+      palette = Self(
+        caps: faint.chipCaps ?? Style(), bracket: faint, label: faint, icon: faint,
+        key: faint, gap: faint, divider: standard.divider)
+    case .disabled:
+      let dim = group != nil ? roles[.disabled].merging(surface) : roles[.disabled]
+      palette = Self(
+        caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
+        divider: standard.divider)
+    }
+    if let group {
+      palette.divider = group.isPrimary ? primaryDivider(roles) : dividerStyle(roles)
+    }
+    return palette
+  }
+
+  private static func standardPalette(roles: StyleRoles, surface: Style) -> Self {
+    let label = roles[.primary].merging(surface)
+    return Self(
+      caps: surface.chipCaps ?? Style(), bracket: label, label: label,
+      icon: roles[.accent].merging(surface), key: roles[.secondary].merging(surface),
+      gap: label, divider: dividerStyle(roles))
+  }
+
+  /// The divider between the buttons of a group on the raised fill.
+  static func dividerStyle(_ roles: StyleRoles) -> Style {
+    roles[.border].merging(roles[.surface])
+  }
+
+  /// The divider inside a solid group: the label's colour, not bold.
+  static func primaryDivider(_ roles: StyleRoles) -> Style {
+    var style = roles.solid(.accent)
+    style.attributes.remove(.bold)
+    return style
+  }
+}
+
+/// One stretch of a button's cells in one style.
+struct ButtonRun: Equatable {
+  var text: String
+  var style: Style
+
+  /// The cells the text takes.
+  var width: Int {
+    text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+  }
+}
+
+/// A button's cells: runs of text on one row, as wide as they are however wide the button is
+/// offered, so a row that is too narrow clips a button and never narrows it.
+struct ButtonCells: Equatable, LeafView {
+  typealias Body = Never
+
+  var runs: [ButtonRun]
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: runs.reduce(0) { $0 + $1.width }, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    var column = 0
+    for run in runs {
+      region.write(
+        run.text, at: TerminalPosition(column: column, row: 0),
+        style: environment.defaultStyle.merging(run.style))
+      column += run.width
+    }
+  }
+}

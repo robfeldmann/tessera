@@ -177,7 +177,7 @@ extension KindDecoders {
       var v = Button("")
       r.set(&v, "text", \.title)
       r.set(&v, "icon", \.icon)
-      r.set(&v, "keys", \.keys)
+      r.set(&v, "keys", \.chord)
       r.set(&v, "variant", \.variant)
       r.set(&v, "size", \.controlSize)
       r.set(&v, "on", \.isPressed)

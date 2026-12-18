@@ -1,0 +1,479 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+/// A terminal with no colour.
+private let noColour = TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
+
+/// A terminal with ASCII glyphs and no colour.
+private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
+
+// MARK: - The page's states
+
+/// The page's `default` state: every variant, the compact size, a pressed, a busy and a
+/// disabled button.
+@MainActor
+@ViewBuilder
+private func defaultState() -> some View {
+  Col(spacing: .md) {
+    Row(spacing: .sm) {
+      Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+      Button("Refresh", icon: .repeat).keyboardShortcut("r")
+      Button("Follow").variant(.quiet).pressed()
+      Button("Delete").variant(.danger).help("Delete this deploy")
+      Button("Cancel").variant(.default).disabled()
+    }
+    Row(spacing: .sm) {
+      Button("Approve").controlSize(.sm)
+      Button("Retry", icon: .repeat).controlSize(.sm)
+      Button("Saving").controlSize(.sm).busy()
+      Button("Publish").controlSize(.sm).disabled(reason: "Log in to publish")
+      Button(icon: .more).controlSize(.sm).help("Other choices")
+      Button("Filter").variant(.quiet).controlSize(.sm).pressed().tone(.accent)
+    }
+    Row(spacing: .sm) {
+      Button("Deploying", icon: .rocket).variant(.primary).busy()
+      Button("Rerun", icon: .repeat)
+    }
+  }
+}
+
+/// The page's `busy` states: a compact primary `Save`, working, and finished.
+@MainActor
+@ViewBuilder
+private func busyState(step: Int) -> some View {
+  switch step {
+  case 0:
+    Button("Save").variant(.primary).controlSize(.sm)
+  case 1:
+    Button("Save").variant(.primary).controlSize(.sm).busy()
+  default:
+    Button("Save").variant(.primary).controlSize(.sm).disabled(reason: "Already saved")
+  }
+}
+
+/// The keys of the screen the page's `keys` state draws: three buttons over a legend.
+@MainActor
+private func keysState() -> some View {
+  keysScreen {
+    Col(spacing: .none) {
+      TesseraCore.Text("Deploy acme-api 1.4.2 to production?")
+      TesseraCore.Text("")
+      Row(spacing: .sm) {
+        Button("Deploy").variant(.primary).keyboardShortcut("cmd", "enter")
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Logs")
+      }
+      TesseraCore.Text("")
+      KeyLegend()
+    }
+  }
+}
+
+/// A view that declares the keys of the rest of the keys state's screen.
+private struct ScreenKeys<Content: View>: InteractiveKind {
+  static var role: String { "screenKeys" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  let content: Content
+
+  var keys: [KeyDeclaration] {
+    func declare(_ code: KeyCode, _ label: String, _ priority: Double) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: DescribedEvent(name: label),
+        priority: priority)
+    }
+    return [
+      declare(.up, "move", 300), declare(.down, "move", 300),
+      declare(.tab, "next pane", 200), declare(.character("q"), "quit", 100),
+    ]
+  }
+
+  var body: some View {
+    content
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private func keysScreen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View
+{
+  ScreenKeys(content: content())
+}
+
+// MARK: - The kind
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button kind` {
+  @Test(arguments: [80, 40])
+  func `the default state is the page's wireframe`(columns: Int) async throws {
+    try await expectWireframe("default-\(columns)", columns: columns) { defaultState() }
+  }
+
+  @Test(arguments: [("busy", 0), ("busy-step-1", 1), ("busy-step-2", 2)], [80, 40])
+  func `the busy states are the page's wireframes`(
+    state: (String, Int), columns: Int
+  ) async throws {
+    try await expectWireframe("\(state.0)-\(columns)", columns: columns) {
+      busyState(step: state.1)
+    }
+  }
+
+  @Test(arguments: [80, 40])
+  func `the keys state leaves the keys the buttons show out of the legend`(columns: Int)
+    async throws
+  {
+    try await expectWireframe("keys-\(columns)", columns: columns) { keysState() }
+  }
+
+  @Test
+  func `the ASCII default state at 40 columns is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/button.md", "default-ascii-40")
+    let screen = try await screen(
+      of: { defaultState() }, columns: 40, rows: wireframe.rowCount, profile: ascii)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `the anatomy is a default button with an icon and a key`() async throws {
+    let wireframe = try Wireframe.fence("docs/design/kinds/button.md", "anatomy")
+    let screen = try await screen(
+      of: { Button("Refresh", icon: .repeat).keyboardShortcut("r") },
+      columns: 14, rows: 1, profile: probe)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+}
+
+@MainActor
+private func expectWireframe<Content: View>(
+  _ id: String, columns: Int,
+  @ViewBuilder _ content: @escaping @MainActor @Sendable () -> Content
+) async throws {
+  let wireframe = try Wireframe.fence("docs/design/kinds/button.md", id)
+  let screen = try await screen(
+    of: content, columns: columns, rows: wireframe.rowCount, profile: probe)
+  let difference = wireframe.difference(
+    from: screen, column: 0, row: 0, isWholeScreen: true)
+  #expect(difference == nil, "\(id): \(difference.map { "\($0)" } ?? "")")
+}
+
+// MARK: - Interaction
+
+/// An app with three buttons, one to a row: `Deploy` on Cmd-Enter, `Refresh` on `r` and
+/// `Logs` with no key.
+private final class ButtonApp: Application {
+  var deploys = 0
+  var refreshes = 0
+  var logs = 0
+  var isRefreshDisabled = false
+  var isRefreshBusy = false
+  private(set) var applied: [InputEvent] = []
+
+  var counts: [Int] { [deploys, refreshes, logs] }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Button("Deploy") { self.deploys += 1 }.variant(.primary)
+        .keyboardShortcut("cmd", "enter")
+      Button("Refresh", icon: .repeat) { self.refreshes += 1 }.keyboardShortcut("r")
+        .disabled(isRefreshDisabled).busy(isRefreshBusy)
+      Button("Logs") { self.logs += 1 }
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+private let refreshKey = InputEvent.key(Key(code: .character("r")))
+private let deployKey = InputEvent.key(Key(code: .enter, modifiers: .super))
+
+private func click(column: Int, row: Int, _ button: MouseButton = .left) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(button), position: TerminalPosition(column: column, row: row))
+  )
+}
+
+@MainActor
+private func makeGraph(for app: ButtonApp) -> ViewGraph {
+  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 3))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func node(_ label: String, in graph: ViewGraph) throws -> NodeIdentity {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.label == label })
+    .identity
+}
+
+@MainActor
+private func run(_ events: [InputEvent], on app: ButtonApp, in graph: ViewGraph)
+  -> [EventDisposition]
+{
+  events.map { Step.run(app, graph: graph, event: $0, isolation: MainActor.shared) }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button interaction` {
+  @Test
+  func `a button's key and the click it declares end in equal models`() throws {
+    let byKey = ButtonApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byEvent = ButtonApp()
+    let eventGraph = makeGraph(for: byEvent)
+
+    let dispositions = run([deployKey, refreshKey, refreshKey], on: byKey, in: keyGraph)
+    for label in ["Deploy", "Refresh", "Refresh"] {
+      try Step.deliver(
+        DescribedEvent(name: "click"), to: node(label, in: eventGraph), graph: eventGraph,
+        isolation: MainActor.shared)
+    }
+
+    #expect(dispositions == [.handled, .handled, .handled])
+    #expect(byKey.counts == [1, 2, 0])
+    #expect(byKey.counts == byEvent.counts)
+    #expect(byKey.applied.isEmpty)
+  }
+
+  @Test
+  func `a click on a button and its key end in equal models without moving focus`() {
+    let byKey = ButtonApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byClick = ButtonApp()
+    let clickGraph = makeGraph(for: byClick)
+
+    let keyed = run([deployKey, refreshKey, refreshKey], on: byKey, in: keyGraph)
+    let clicked = run(
+      [click(column: 3, row: 0), click(column: 1, row: 1), click(column: 12, row: 1)],
+      on: byClick, in: clickGraph)
+
+    #expect(keyed == [.handled, .handled, .handled])
+    #expect(clicked == [.handled, .handled, .handled])
+    #expect(byClick.counts == [1, 2, 0])
+    #expect(byKey.counts == byClick.counts)
+    #expect(clickGraph.focusedIdentity == nil)
+    #expect(keyGraph.focusedIdentity == nil)
+    #expect(byClick.applied.isEmpty)
+  }
+
+  @Test
+  func `a button with no key is reached by the pointer alone`() {
+    let app = ButtonApp()
+    let graph = makeGraph(for: app)
+
+    let clicked = run([click(column: 2, row: 2)], on: app, in: graph)
+    let declared = graph.keyDeclarations().map(\.declaration.label)
+
+    #expect(clicked == [.handled])
+    #expect(app.counts == [0, 0, 1])
+    #expect(declared == ["deploy", "refresh"])
+  }
+
+  @Test
+  func `a button takes no focus and Tab reaches the app`() {
+    let app = ButtonApp()
+    let graph = makeGraph(for: app)
+    let tab = InputEvent.key(Key(code: .tab))
+
+    let disposition = run([tab], on: app, in: graph)
+
+    #expect(graph.focusOrder.isEmpty)
+    #expect(disposition == [.ignored])
+    #expect(app.applied == [tab])
+  }
+
+  @Test
+  func `a disabled button declares no key, takes no click, and its key reaches the app`()
+  {
+    let app = ButtonApp()
+    app.isRefreshDisabled = true
+    let graph = makeGraph(for: app)
+
+    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+    let declared = graph.keyDeclarations().map(\.declaration.label)
+
+    #expect(sent == [.ignored, .ignored])
+    #expect(app.refreshes == 0)
+    #expect(app.applied == [refreshKey, click(column: 1, row: 1)])
+    #expect(declared == ["deploy"])
+  }
+
+  @Test
+  func `a busy button consumes its key and its click and sends nothing`() {
+    let app = ButtonApp()
+    app.isRefreshBusy = true
+    let graph = makeGraph(for: app)
+
+    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+
+    #expect(sent == [.handled, .handled])
+    #expect(app.counts == [0, 0, 0])
+    #expect(app.applied.isEmpty)
+  }
+
+  @Test
+  func `a secondary click sends nothing`() {
+    let app = ButtonApp()
+    let graph = makeGraph(for: app)
+
+    let sent = run([click(column: 2, row: 0, .right)], on: app, in: graph)
+
+    #expect(sent == [.ignored])
+    #expect(app.counts == [0, 0, 0])
+  }
+
+  @Test
+  func `a key shown on a button is drawn, and one the spinner replaces is not`() {
+    let app = ButtonApp()
+    let graph = makeGraph(for: app)
+    let shown = graph.keyDeclarations().map(\.declaration.isDrawn)
+
+    let busy = Button("Save") {}.keyboardShortcut("s").busy()
+    let busyWithIcon = Button("Save", icon: .save) {}.keyboardShortcut("s").busy()
+
+    #expect(shown == [true, true])
+    #expect(busy.keys.map(\.isDrawn) == [false])
+    #expect(busyWithIcon.keys.map(\.isDrawn) == [true])
+  }
+
+  @Test
+  func `a chord of key ids is the key pattern it names`() {
+    #expect(KeyPattern(chord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
+    #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
+    #expect(KeyPattern(chord: ["R"]) == KeyPattern(.character("R")))
+    #expect(
+      KeyPattern(chord: ["ctrl", "shift", "tab"])
+        == KeyPattern(.tab, modifiers: [.control, .shift]))
+    #expect(KeyPattern(chord: ["f5"]) == KeyPattern(.function(5)))
+    #expect(KeyPattern(chord: ["esc"]) == KeyPattern(.escape))
+    #expect(KeyPattern(chord: ["hyper", "r"]) == nil)
+    #expect(KeyPattern(chord: ["bogus"]) == nil)
+    #expect(KeyPattern(chord: []) == nil)
+  }
+}
+
+// MARK: - Looks and degradation
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button looks` {
+  private func text(
+    _ content: some View, columns: Int = 40, looks: KindLooks = KindLooks()
+  ) async throws -> String {
+    try await drawnPicture(
+      content.environment(\.kindLooks, looks), columns: columns, rows: 1,
+      profile: .unicode
+    ).rows.joined(separator: "\n")
+  }
+
+  @Test
+  func `the alternative danger look adds the warn mark to a danger button`() async throws
+  {
+    var warn = KindLooks()
+    warn.buttonDanger = .warnMark
+
+    let drawn = try await text(Button("Delete").variant(.danger))
+    let marked = try await text(Button("Delete").variant(.danger), looks: warn)
+    let other = try await text(Button("Delete"), looks: warn)
+
+    #expect(drawn == "▐Delete▌")
+    #expect(marked == "▐⚠ Delete▌")
+    #expect(other == "▐Delete▌")
+  }
+
+  @Test
+  func `the padded size pads an md button inside its caps and leaves sm alone`()
+    async throws
+  {
+    var padded = KindLooks()
+    padded.buttonSize = .padded
+
+    let md = try await text(Button("Deploy"), looks: padded)
+    let sm = try await text(Button("Deploy").controlSize(.sm), looks: padded)
+    let quiet = try await text(Button("More").variant(.quiet), looks: padded)
+
+    #expect(md == "▐ Deploy ▌")
+    #expect(sm == "▐Deploy▌")
+    #expect(quiet == "More")
+  }
+
+  @Test
+  func `no colour keeps the variants apart by attribute alone`() async throws {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Deploy").variant(.primary)
+        Button("Refresh")
+        Button("More").variant(.quiet)
+        Button("Delete").variant(.danger)
+        Button("Follow").pressed()
+        Button("Cancel").disabled()
+      }, columns: 60, rows: 1, profile: .noColor)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ▐Deploy▌  ▐Refresh▌  More  ▐Delete▌  ▐Follow▌  ▐Cancel▌
+      ── style ──
+      .AAAAAA...............................BBBBBB...CCCCCCCC
+      ── legend ──
+      .  default
+      A  bold reverse
+      B  reverse
+      C  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `a quiet button draws no caps, in ASCII too, and the rest draw brackets`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("More").variant(.quiet)
+        Button("Retry", icon: .repeat).keyboardShortcut("cmd", "enter")
+        Button("Save").busy()
+      }, columns: 40, rows: 1, profile: .ascii)
+
+    #expect(picture.rows == ["More  [Retry  cmd-enter]  [| Save]"])
+  }
+
+  @Test
+  func `an icon-only button whose icon has no glyph draws its help`() async throws {
+    let drawn = try await text(Button(icon: .search).help("Find"))
+    let marked = try await drawnPicture(
+      Button(icon: .search).help("Find"), columns: 10, rows: 1, profile: .ascii)
+
+    #expect(drawn == "▐Find▌")
+    #expect(marked.rows == ["[[/]]"])
+  }
+
+  @Test
+  func `a button is as wide as its content however narrow the row is`() async throws {
+    let drawn = try await text(Button("Publish"), columns: 5)
+
+    #expect(drawn == "▐Publ")
+  }
+}

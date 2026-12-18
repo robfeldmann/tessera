@@ -36,6 +36,13 @@ extension KindLook {
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn
 
+  /// How a `danger` button reads without colour.
+  package var buttonDanger = ButtonDanger.drawn
+  /// Whether an `md` button pads its label inside its caps.
+  package var buttonSize = ButtonSize.drawn
+  /// The divider between the buttons of a `buttons` group.
+  package var buttonsDivider = ButtonsDivider.drawn
+
   /// Looks that draw the first look of every question.
   public init() {}
 }

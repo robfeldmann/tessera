@@ -729,8 +729,8 @@ struct CommonPropsTests {
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
       fallback box:
-      ┌╌ button ╌┐┌╌ button ╌┐┌╌ button ╌┐
-      └╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌┘
+      ▐x▐x▐x
+
       row
         button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
         button maxWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])

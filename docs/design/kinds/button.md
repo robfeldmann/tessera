@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: button
 swift: Button
 page: Input
 group: input
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions

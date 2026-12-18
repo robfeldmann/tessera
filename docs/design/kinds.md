@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 51    |
+| fallback | 50    |
 | stand-in | 0     |
-| drawn    | 25    |
+| drawn    | 26    |
 
 ## Kinds
 
@@ -81,7 +81,7 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | fallback | yes       | sketch      |
-| [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | fallback | yes       | ready       |
+| [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | drawn    | yes       | implemented |
 | [`buttons`](kinds/buttons.md)         | `Buttons`      | Input  | input                | 2         | fallback | yes       | ready       |
 | [`calendar`](kinds/calendar.md)       | `CalendarView` | Input  | choices              | 3         | fallback | yes       | sketch      |
 | [`date`](kinds/date.md)               | `DateView`     | Input  | choices              | 3         | fallback | yes       | sketch      |
