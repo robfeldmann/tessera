@@ -21,7 +21,11 @@ import TesseraTerminalCore
 /// is not a `Seg` never drops or shrinks, and is measured at its natural width, except a view
 /// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
 /// which is measured at the row's width and so takes no more than the row.
-@_spi(Kinds) public struct Status<Content: View>: KindView {
+///
+/// The strip stays visible whatever it drops, so it declares the key of every button its
+/// segments hold: the key of a button in a segment that dropped is not drawn, the key
+/// legend lists it, and pressing it sends the button's own `click`.
+@_spi(Kinds) public struct Status<Content: View>: InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -57,6 +61,20 @@ import TesseraTerminalCore
   /// This strip with no fill, so it shows what is behind it.
   public func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
+  }
+}
+
+// MARK: - Interaction
+
+extension Status {
+  /// The key of each enabled button the segments hold, whether or not the strip still
+  /// draws it; the key legend leaves out the ones a button draws itself.
+  package var keyBindings: [KeyDeclaration] {
+    ButtonEntry.keyBindings(of: ButtonEntry.entries(in: content))
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    ButtonEntry.press(event, in: ButtonEntry.entries(in: content))
   }
 }
 

@@ -147,6 +147,14 @@ import TesseraLayout
   }
 }
 
+extension Seg: ButtonHosting {
+  func _visitHostedChildren(_ visit: (any View) -> Void) {
+    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
+      visit($0.view)
+    }
+  }
+}
+
 extension Seg where Content == EmptyView {
   /// A segment of `text` after `icon`, in group `side`, dropped before segments of higher
   /// `priority` when the strip is narrow.

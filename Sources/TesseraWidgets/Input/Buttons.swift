@@ -72,34 +72,18 @@ extension Buttons {
     entries.map(\.button)
   }
 
-  private var entries: [(button: Button, help: String?)] {
-    ButtonGroupChildren.entries(in: content)
+  private var entries: [ButtonEntry] {
+    ButtonEntry.entries(in: content)
   }
 
   /// The key of each button that is enabled, whether or not the group still draws it; the
   /// key legend leaves out the ones a button draws itself.
   package var keyBindings: [KeyDeclaration] {
-    entries.enumerated().compactMap { index, entry in
-      entry.button.keyBindings(help: entry.help).first.map {
-        KeyDeclaration($0.key, label: $0.label, event: Self.press(index))
-      }
-    }
-  }
-
-  /// The event a button's key sends the group: its `click`, with the button's place.
-  private static func press(_ index: Int) -> DescribedEvent {
-    DescribedEvent(name: Button.click.name, value: .integer(index))
+    ButtonEntry.keyBindings(of: entries)
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard event.name == Button.click.name, case .integer(let index)? = event.value else {
-      return .ignored
-    }
-    let buttons = buttons
-    guard buttons.indices.contains(index) else {
-      return .ignored
-    }
-    return buttons[index].press()
+    ButtonEntry.press(event, in: entries)
   }
 }
 
@@ -120,29 +104,6 @@ struct ButtonGroupChildren<Content: View>: View, _SlotMarker, _ViewList {
   var context: ButtonGroupContext
 
   var name: String? { nil }
-
-  /// The buttons `content` holds with the tooltip each is given, looking through the
-  /// modifiers around each.
-  static func entries(in content: Content) -> [(button: Button, help: String?)] {
-    var found: [(button: Button, help: String?)] = []
-    _visitLayoutChildren(content, in: EnvironmentValues(), environmentOverrides: []) {
-      collect($0.view, help: nil, into: &found)
-    }
-    return found
-  }
-
-  private static func collect(
-    _ view: any View, help: String?, into found: inout [(button: Button, help: String?)]
-  ) {
-    let help = view.modifierProps.help ?? help
-    if let button = view as? Button {
-      found.append((button, help))
-    } else if let structural = view as? any _StructuralView {
-      structural._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
-        collect($0.view, help: help, into: &found)
-      }
-    }
-  }
 
   func _visitChildren(
     in environment: EnvironmentValues,

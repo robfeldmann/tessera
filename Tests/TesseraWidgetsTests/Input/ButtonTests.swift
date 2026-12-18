@@ -656,6 +656,41 @@ struct `Button looks` {
   }
 
   @Test
+  func `a busy button keeps its width in both charsets whether or not its icon is drawn`()
+    async throws
+  {
+    func row(_ button: some View, _ profile: PictureProfile) async throws -> String {
+      try await drawnPicture(button, columns: 40, rows: 1, profile: profile).rows[0]
+    }
+    let keyed = Button("Retry", icon: .repeat).keyboardShortcut("s")
+
+    // `repeat` draws as `↻` in Unicode and has no glyph in ASCII.
+    #expect(try await row(keyed, .unicode) == "▐↻ Retry  s▌")
+    #expect(try await row(keyed.busy(), .unicode) == "▐⠋ Retry  s▌")
+    #expect(try await row(keyed, .ascii) == "[Retry  s]")
+    #expect(try await row(keyed.busy(), .ascii) == "[Retry  |]")
+  }
+
+  @Test
+  func `a busy button whose icon has no glyph draws as one with no icon`() async throws {
+    let unmarked = try await drawnPicture(
+      Button("Retry", icon: .repeat).busy(), columns: 40, rows: 1, profile: .ascii)
+    let plain = try await drawnPicture(
+      Button("Retry").busy(), columns: 40, rows: 1, profile: .ascii)
+
+    #expect(unmarked.rows == ["[| Retry]"])
+    #expect(unmarked.rows == plain.rows)
+  }
+
+  @Test
+  func `a busy button's key is drawn only while its icon is`() {
+    let busy = Button("Retry", icon: .repeat).keyboardShortcut("s").busy()
+
+    #expect(busy.keyBindings(help: nil, charset: .unicode).map(\.isDrawn) == [true])
+    #expect(busy.keyBindings(help: nil, charset: .ascii).map(\.isDrawn) == [false])
+  }
+
+  @Test
   func `a capital key draws as Shift and the letter in lower case`() async throws {
     let capital = try await text(Button("Redo").keyboardShortcut("R"))
     let chord = try await text(Button("Redo").keyboardShortcut("cmd", "R"))

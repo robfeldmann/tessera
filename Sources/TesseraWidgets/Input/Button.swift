@@ -49,7 +49,9 @@ import TesseraTerminalInput
 
   public var body: some View {
     EnvironmentReader { environment in
-      ButtonKeys(button: self, help: environment.commonProps.help) {
+      ButtonKeys(
+        button: self, help: environment.commonProps.help, charset: environment.charset
+      ) {
         cells(in: environment)
       }
     }
@@ -127,7 +129,7 @@ extension Button {
   /// read this: the `ButtonKeys` view in the button's body declares the key, labelled by
   /// the tooltip when the button has no title.
   package var keyBindings: [KeyDeclaration] {
-    keyBindings(help: nil)
+    keyBindings(help: nil, charset: .unicode)
   }
 
   /// No key of its own: ``ButtonKeys``, inside its body, declares it, because the label of
@@ -141,15 +143,16 @@ extension Button {
   }
 
   /// The key the button binds, labelled in the key legend by its title, or, for an icon
-  /// button, by `help`, its tooltip.
-  func keyBindings(help: String?) -> [KeyDeclaration] {
+  /// button, by `help`, its tooltip. Whether the key is drawn depends on whether the icon
+  /// is, which `charset` decides.
+  func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
     guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
       return []
     }
     return [
       KeyDeclaration(
         pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
-        isDrawn: drawsKey)
+        isDrawn: drawsKey(in: charset))
     ]
   }
 
@@ -183,11 +186,6 @@ extension Button {
 // MARK: - Drawing
 
 extension Button {
-  /// Whether the button shows its key: it does unless the spinner takes its cells.
-  private var drawsKey: Bool {
-    !(isBusy && icon == nil)
-  }
-
   /// The look the button draws in: disabled first, then pressed, then its variant.
   private var look: ButtonLook {
     if disabled != nil {
@@ -202,6 +200,17 @@ extension Button {
     case .quiet: return .quiet
     case .default, nil: return .standard
     }
+  }
+
+  /// Whether the button draws an icon in `charset`: an icon with no glyph there is not
+  /// drawn, and the button is as one with no icon.
+  private func drawsIcon(in charset: Charset) -> Bool {
+    icon.map { !$0.glyph(in: charset).isNone } ?? false
+  }
+
+  /// Whether the button shows its key: it does unless the spinner takes its cells.
+  private func drawsKey(in charset: Charset) -> Bool {
+    !(isBusy && !drawsIcon(in: charset))
   }
 
   /// The cells the button draws in `environment`.
@@ -277,7 +286,7 @@ extension Button {
     let spinner = SpinnerFrames.braille.frame(0, in: charset)
     // The spinner takes the icon's place; a button with no icon gives it the key's cells,
     // or, with no key either, leads its label.
-    let leadsWithSpinner = isBusy && (icon != nil || keys.isEmpty)
+    let leadsWithSpinner = isBusy && (drawsIcon(in: charset) || keys.isEmpty)
     var runs: [ButtonRun] = []
     if environment.kindLooks.buttonDanger == .warnMark, look == .danger {
       runs += markRuns(.warn, charset: charset, palette: palette)
@@ -298,7 +307,7 @@ extension Button {
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
       var style = palette.key
-      if isBusy, icon == nil {
+      if isBusy, !drawsKey(in: charset) {
         let frame = spinner.text.trimmingCharacters(in: .whitespaces)
         text = frame + String(repeating: " ", count: max(0, cells - frame.count))
         style = palette.icon
@@ -338,6 +347,7 @@ extension Button {
 struct ButtonKeys<Content: View>: DescribedView {
   var button: Button
   var help: String?
+  var charset: Charset
   var content: Content
 
   var viewDescription: ViewDescription {
@@ -345,16 +355,19 @@ struct ButtonKeys<Content: View>: DescribedView {
   }
 
   var declaredKeys: [KeyDeclaration] {
-    button.keyBindings(help: help)
+    button.keyBindings(help: help, charset: charset)
   }
 
   var body: some View {
     content
   }
 
-  init(button: Button, help: String?, @ViewBuilder content: () -> Content) {
+  init(
+    button: Button, help: String?, charset: Charset, @ViewBuilder content: () -> Content
+  ) {
     self.button = button
     self.help = help
+    self.charset = charset
     self.content = content()
   }
 

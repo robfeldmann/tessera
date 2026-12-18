@@ -60,7 +60,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
-- **Busy.** The spinner takes the icon's place; with no icon, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing.
+- **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
 - **Disabled.** A disabled button keeps its shape and loses its fill, so its width never changes. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
@@ -261,7 +261,7 @@ Callouts (40x1, 0-based):
 
 ## Key table
 
-The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key, drawn or not.
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) or a [status](status.md) strip stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key, drawn or not.
 
 | Key       | Precondition              | Effect                                                                   | Consumed |
 | --------- | ------------------------- | ------------------------------------------------------------------------ | -------- |

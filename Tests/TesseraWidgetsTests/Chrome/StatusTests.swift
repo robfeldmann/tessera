@@ -685,3 +685,101 @@ private func expectDrawing(
     difference == nil, "\(difference.map { "\($0)" } ?? "")",
     sourceLocation: sourceLocation)
 }
+
+// MARK: - Keys
+
+/// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
+/// which share one priority, so the second is the one that drops when the row is short.
+@MainActor
+private final class ConfirmApp: @MainActor Application {
+  var confirms = 0
+  private(set) var applied: [InputEvent] = []
+
+  var body: some View {
+    Status {
+      Seg("Deploy the whole fleet to production now?", priority: 9)
+      Seg(priority: 9) {
+        Button("OK") { self.confirms += 1 }.keyboardShortcut("y")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+@MainActor
+private func makeGraph(for app: ConfirmApp, columns: Int) -> ViewGraph {
+  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: columns, rows: 2))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func press(_ character: Character, on app: ConfirmApp, in graph: ViewGraph)
+  -> EventDisposition
+{
+  Step.run(
+    app, graph: graph, event: .key(Key(code: .character(character))),
+    isolation: MainActor.shared)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Status keys` {
+  @Test
+  func `a segment the strip dropped keeps the key of its button and the legend lists it`()
+    async throws
+  {
+    let app = ConfirmApp()
+    let graph = makeGraph(for: app, columns: 44)
+    let picture = try await drawnPicture(app.body, columns: 44, rows: 2)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(!picture.rows[1].contains("OK"))
+    #expect(sent == .handled)
+    #expect(app.confirms == 1)
+    #expect(app.applied.isEmpty)
+    #expect(entries.map(\.label) == ["ok"])
+  }
+
+  @Test
+  func `a button the strip draws is pressed once and its key is not listed`() async throws
+  {
+    let app = ConfirmApp()
+    let graph = makeGraph(for: app, columns: 80)
+    let picture = try await drawnPicture(app.body, columns: 80, rows: 2)
+
+    let sent = press("y", on: app, in: graph)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+
+    #expect(picture.rows[1].contains("OK"))
+    #expect(sent == .handled)
+    #expect(app.confirms == 1)
+    #expect(entries.isEmpty)
+  }
+
+  @Test
+  func `a disabled button in a dropped segment declares no key`() {
+    let app = ConfirmApp()
+    let graph = ViewGraph(
+      root: {
+        Status {
+          Seg("Deploy the whole fleet to production now?", priority: 9)
+          Seg(priority: 9) {
+            Button("OK") { app.confirms += 1 }.keyboardShortcut("y").disabled()
+          }
+        }
+      }, size: TerminalSize(columns: 44, rows: 2))
+    graph.layoutIfNeeded()
+
+    let sent = press("y", on: app, in: graph)
+
+    #expect(sent == .ignored)
+    #expect(app.confirms == 0)
+    #expect(graph.keyDeclarations().isEmpty)
+  }
+}
