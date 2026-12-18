@@ -7,8 +7,8 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
 
   ▾   eu-west-1a                                ╭─ checkout-7d9f-8mzp ─────────╮
-  │ ▾   node-a1                                 │ status    ● ready            │
-  │ │   ● checkout-7d9f-2kq4                    │ image     v2.14.0            │
+  │ ▾   node-a1                                 │ image     v2.14.0            │
+  │ │   ● checkout-7d9f-2kq4                    │ status    ● ready            │
 ▌ │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │
   │ │   ● checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
   │ ▸   node-a2                                 │ age       26m                │
@@ -32,8 +32,8 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..B.............................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
-..A.B...........................................A.BBBBBB....JJ.................A
-..A.A...J.......................................A.BBBBB........................A
+..A.B...........................................A.BBBBB........................A
+..A.A...J.......................................A.BBBBBB....JJ.................A
 DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBB.........................A
 ..A.A...J.......................................A.BBBB.........................A
 ..A.B...........................................A.BBB..........................A

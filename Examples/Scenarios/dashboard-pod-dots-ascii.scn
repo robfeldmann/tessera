@@ -10,7 +10,7 @@ expect text 10 "> | |   [x] checkout-7d9f-8mzp                  | node      node
 expect cell 9,8 fg=success
 expect cell 9,10 fg=success
 expect cell 10,9 fg=success bg=selection.inactive
-expect cell 8,60 fg=success
-expect cell 8,62 fg=success
+expect cell 9,60 fg=success
+expect cell 9,62 fg=success
 check
 shot dots-ascii

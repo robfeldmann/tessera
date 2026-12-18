@@ -19,8 +19,8 @@ acme > checkout-api > production
   +     eu-west-1c
 
 +- checkout-7d9f-8mzp -----------------+
-| status    [x] ready                  |
 | image     v2.14.0                    |
+| status    [x] ready                  |
 | node      node-a1                    |
 | age       26m                        |
 | restarts  0                          |
@@ -50,8 +50,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..A
 
 AA.BBBBBBBBBBBBBBBBBB.AAAAAAAAAAAAAAAAAA
-A.AAAAAA...............................A
 A.AAAAA................................A
+A.AAAAAA...............................A
 A.AAAA.................................A
 A.AAA..................................A
 A.AAAAAAAA.............................A

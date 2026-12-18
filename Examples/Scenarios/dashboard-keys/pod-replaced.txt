@@ -6,8 +6,8 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
 
   ▾   eu-west-1a                                ╭─ checkout-7d9f-4nvx ─────────╮
-  │ ▾   node-a1                                 │ status    ● ready            │
-▌ │ │   ● checkout-7d9f-4nvx                    │ image     v2.14.0            │
+  │ ▾   node-a1                                 │ image     v2.14.0            │
+▌ │ │   ● checkout-7d9f-4nvx                    │ status    ● ready            │
   │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │
   │ │   ● checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
   │ ▸   node-a2                                 │ age       just now           │

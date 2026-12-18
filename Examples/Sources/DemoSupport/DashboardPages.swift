@@ -399,8 +399,8 @@ extension DashboardDemo {
   private func podFacts(of pod: String) -> some View {
     let home = home(of: pod)
     var facts = [
-      KVItem("status", "ready", icon: .enabled, tone: .success),
       KVItem("image", Pods.image(of: pod)),
+      KVItem("status", "ready", icon: .enabled, tone: .success),
       KVItem("node", home?.node ?? ""),
     ]
     if !isCompact {
