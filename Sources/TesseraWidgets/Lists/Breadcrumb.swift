@@ -4,6 +4,11 @@ import TesseraTerminalInput
 
 /// The trail from a root to where a person is (`breadcrumb`). Clicking a crumb but the
 /// last names it; the program navigates and sends the new trail.
+///
+/// The program's `open` opens the fold; a person can always close it, with Esc, a press
+/// outside or a choice, and the close holds until the program gives `open` another value.
+/// Put the trail in a `ZStack` over the content: an open fold is drawn over what is below
+/// it, and in a `VStack` it would push the content down instead.
 @_spi(Kinds) public struct Breadcrumb: InteractiveKind, StatefulView {
   package static var role: String { "breadcrumb" }
 

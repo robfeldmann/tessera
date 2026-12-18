@@ -182,6 +182,37 @@ private final class BarApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An app whose menubar the program holds open: it never honours `toggle`, so only a
+/// person's own close can end it. Shortcuts show on the rows of two menus.
+private final class StubbornApp: Application {
+  var open: String? = "file"
+  var acted: [String] = []
+  var toggles: [String] = []
+  var applied: [InputEvent] = []
+
+  var body: some View {
+    Menubar([
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("save", label: "Save").keyboardShortcut("ctrl", "S"),
+          MenuItem("export", label: "Export").keyboardShortcut("ctrl", "E")
+            .disabled(reason: "Nothing to export"),
+        ]),
+      MenubarMenu(
+        "Edit", id: "edit",
+        items: [MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "Z")]),
+    ])
+    .open(open)
+    .onToggle { [self] id, isOpen in toggles.append("\(id) \(isOpen)") }
+    .onAction { [self] id in acted.append(id) }
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
 /// An app with a menubar over rows that take focus, both owned by the app.
 private final class FocusApp: Application {
   var open: String?
@@ -334,11 +365,35 @@ struct `Menubar kind` {
       open.map(\.key) == [
         KeyPattern(.right), KeyPattern(.left), KeyPattern(.down), KeyPattern(.up),
         KeyPattern(.escape), KeyPattern(.enter),
+        KeyPattern(.character("n"), modifiers: .super),
+        KeyPattern(.character("o"), modifiers: .super),
+        KeyPattern(.character("w"), modifiers: .super),
       ])
+    // The rows draw their keys, so the legend leaves them out.
+    #expect(
+      open.map(\.isDrawn) == [Bool](repeating: false, count: 6) + [true, true, true])
     #expect(open.first?.event == OwnedMenuEvent.toggle("edit", open: true).described)
     #expect(
       open.dropFirst().first?.event == OwnedMenuEvent.toggle("help", open: true).described
     )
+  }
+
+  @Test
+  func `the names of a row's chord spell the key it shows`() {
+    #expect(
+      KeyPattern(menuRowChord: ["ctrl", "S"])
+        == KeyPattern(.character("s"), modifiers: .control)
+    )
+    #expect(
+      KeyPattern(menuRowChord: ["cmd", "shift", "C"])
+        == KeyPattern(.character("C"), modifiers: [.super, .shift]))
+    #expect(
+      KeyPattern(menuRowChord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
+    #expect(KeyPattern(menuRowChord: ["F5"]) == KeyPattern(.function(5)))
+    #expect(KeyPattern(menuRowChord: ["D"]) == KeyPattern(.character("d")))
+    #expect(KeyPattern(menuRowChord: []) == nil)
+    #expect(KeyPattern(menuRowChord: ["hyper", "x"]) == nil)
+    #expect(KeyPattern(menuRowChord: ["ctrl", "nonsense"]) == nil)
   }
 
   @Test
@@ -406,8 +461,8 @@ struct `Menubar kind` {
   @Test
   func `a held cursor on a row the open menu does not have starts over`() {
     let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
-    var gone = MenubarState(cursor: "close")
-    var kept = MenubarState(cursor: "undo")
+    var gone = OwnedMenuState(cursor: "close")
+    var kept = OwnedMenuState(cursor: "undo")
 
     bar.reconcile(&gone, isFocused: false)
     bar.reconcile(&kept, isFocused: false)
@@ -584,6 +639,97 @@ struct `Menubar kind` {
     #expect(app.selection == "beta")
   }
 
+  @Test
+  func
+    `Esc and an outside click close a menu the program holds open and ignores toggle for`()
+    throws
+  {
+    let app = StubbornApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let quit = InputEvent.key(Key(code: .character("q")))
+
+    let swallowed = send(quit)
+    let escape = send(press(.escape))
+    graph.update()
+    let freed = send(quit)
+
+    #expect(swallowed == .handled)
+    #expect(escape == .handled)
+    #expect(freed == .ignored)
+    #expect(app.applied == [quit])
+    #expect(app.toggles == ["file false"])
+    #expect(try heldCursor(in: graph) == nil)
+
+    // The program's `open` wins once it changes, and a click outside closes that menu too.
+    app.open = "edit"
+    graph.update()
+    #expect(send(quit) == .handled)
+    _ = send(click(column: 70, row: 8))
+    graph.update()
+    #expect(send(quit) == .ignored)
+    #expect(app.applied == [quit, quit])
+    #expect(app.toggles == ["file false", "edit false"])
+  }
+
+  @Test
+  func `a key shown on a row of the open menu chooses it, as Enter on it does`() throws {
+    let byKey = StubbornApp()
+    let keyGraph = ViewGraph(
+      root: { byKey.body }, size: TerminalSize(columns: 80, rows: 10))
+    keyGraph.layoutIfNeeded()
+    let byEvent = StubbornApp()
+    let eventGraph = ViewGraph(
+      root: { byEvent.body }, size: TerminalSize(columns: 80, rows: 10))
+    eventGraph.layoutIfNeeded()
+    let node = try menubarIdentity(in: eventGraph)
+
+    let chosen = Step.run(
+      byKey, graph: keyGraph,
+      event: .key(Key(code: .character("s"), modifiers: .control)),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      OwnedMenuEvent.select("save").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(chosen == .handled)
+    #expect(byKey.acted == ["save"])
+    #expect(byKey.toggles == ["file false"])
+    #expect(byKey.applied.isEmpty)
+    #expect(byKey.acted == byEvent.acted)
+    #expect(byKey.toggles == byEvent.toggles)
+    #expect(try heldCursor(in: keyGraph) == heldCursor(in: eventGraph))
+  }
+
+  @Test
+  func `a shortcut of a disabled row or of a row in another menu is swallowed`() throws {
+    let app = StubbornApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    func send(_ code: Character) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: .character(code), modifiers: .control)),
+        isolation: MainActor.shared)
+    }
+
+    let disabled = send("e")
+    let other = send("z")
+
+    #expect(disabled == .handled)
+    #expect(other == .handled)
+    #expect(app.acted.isEmpty)
+    #expect(app.toggles.isEmpty)
+    #expect(app.applied.isEmpty)
+    // With the menu closed, the same keys reach the app.
+    app.open = nil
+    graph.update()
+    #expect(send("z") == .ignored)
+    #expect(app.applied.count == 1)
+  }
+
   // MARK: The cursor
 
   @Test
@@ -593,7 +739,7 @@ struct `Menubar kind` {
     let model = MenubarModel(
       menus: MenubarFixtures.stripMenus, variant: .strip, icon: nil, open: "edit",
       active: "copy")
-    let start = MenubarState()
+    let start = OwnedMenuState()
 
     var state = model.applying(.move(.next), to: start).state
     // `Paste` is disabled, so the row after `Copy` is none: the cursor stays.
@@ -610,8 +756,8 @@ struct `Menubar kind` {
       menus: MenubarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
       active: nil)
 
-    let outcome = model.applying(.select("open"), to: MenubarState())
-    let none = model.applying(.select("paste"), to: MenubarState())
+    let outcome = model.applying(.select("open"), to: OwnedMenuState())
+    let none = model.applying(.select("paste"), to: OwnedMenuState())
 
     #expect(outcome.reports == [.action("open"), .toggle("file", open: false)])
     #expect(none.isHandled == false)

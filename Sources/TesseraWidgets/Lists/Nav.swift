@@ -4,6 +4,11 @@ import TesseraTerminalInput
 
 /// A row of navigation items, one of them active, whose groups open menus (`nav`).
 /// Choosing an item or a group's entry names it.
+///
+/// The program's `open` opens a group; a person can always close it, with Esc, a press
+/// outside or a choice, and the close holds until the program gives `open` another value.
+/// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
+/// it, and in a `VStack` it would push the content down instead.
 @_spi(Kinds) public struct Nav: InteractiveKind, StatefulView {
   package static var role: String { "nav" }
 

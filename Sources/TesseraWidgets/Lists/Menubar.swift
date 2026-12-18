@@ -4,6 +4,12 @@ import TesseraTerminalInput
 
 /// A row of menus across the top of an app (`menubar`). Opening or closing a menu names
 /// it and says whether it is now open.
+///
+/// The program's `open` opens a menu; a person can always close it, with Esc, a press
+/// outside or a choice, and the close holds until the program gives `open` another value.
+/// Where the bar sits, at the top or the bottom of a window, comes from its place in the
+/// layout. Put it in a `ZStack` over the content: an open menu is drawn over what is below
+/// it, and in a `VStack` it would push the content down instead.
 @_spi(Kinds) public struct Menubar: InteractiveKind, StatefulView {
   package static var role: String { "menubar" }
 
@@ -31,6 +37,7 @@ import TesseraTerminalInput
   public var active: String?
 
   private var isDocked = false
+  private var isInert = false
   private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
@@ -40,13 +47,16 @@ import TesseraTerminalInput
 
   /// Whether a menu is open, which takes every key until it closes.
   package var capturesKeys: Bool {
-    model.openMenu != nil
+    !isInert && model.openMenu(viewState) != nil
   }
 
   /// The F10 key while no menu is open; while one is, the keys that move among the menus
-  /// and rows, choose a row and close the menu.
+  /// and rows, choose a row and close the menu, and the keys its enabled rows show.
   package var keyBindings: [KeyDeclaration] {
-    guard let menu = model.openMenu else {
+    guard !isInert else {
+      return []
+    }
+    guard let menu = model.openMenu(viewState) else {
       guard let first = menus.first else {
         return []
       }
@@ -82,16 +92,34 @@ import TesseraTerminalInput
           KeyPattern(.enter), label: "choose", event: OwnedMenuEvent.select(id).described,
           priority: 4))
     }
+    // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
+    // out, since the rows draw them.
+    for item in menu.items {
+      guard case .row(let facts) = item.shape, !facts.isDisabled,
+        let key = KeyPattern(menuRowChord: facts.keys),
+        !declarations.contains(where: { $0.key == key })
+      else {
+        continue
+      }
+      declarations.append(
+        KeyDeclaration(
+          key, label: facts.label, event: OwnedMenuEvent.select(facts.id).described,
+          isDrawn: true))
+    }
     return declarations
   }
 
   /// Presses and, while a menu is open, the pointer's moves and the presses outside.
   package var pointerEvents: PointerInterest {
-    model.openMenu == nil ? .presses : [.presses, .motion, .outsidePresses]
+    if isInert {
+      return []
+    }
+    return model.openMenu(viewState) == nil
+      ? .presses : [.presses, .motion, .outsidePresses]
   }
 
   /// The cursor the menubar keeps for itself; the graph holds it per node.
-  package var viewState = MenubarState()
+  package var viewState = OwnedMenuState()
 
   package var stateDescription: [String: DescriptionValue] {
     guard let cursor = model.chosenID(state: viewState) else {
@@ -122,6 +150,15 @@ import TesseraTerminalInput
   @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
     var copy = self
     copy.isDocked = docked
+    return copy
+  }
+
+  /// This menubar as a picture when `inert` is true: it draws as it would, open menu
+  /// included, but declares no key, captures none and takes no pointer input, so a menu
+  /// drawn open does not hold the keys of the app it is shown in.
+  @_spi(Kinds) public func inert(_ inert: Bool = true) -> Self {
+    var copy = self
+    copy.isInert = inert
     return copy
   }
 
@@ -157,17 +194,20 @@ import TesseraTerminalInput
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState
+    let openID = model.openID(state)
     let plan = hitPlan(width: pointer.size.columns, charset: pointer.charset)
     let hit =
       pointer.isInside
       ? plan.hit(
-        column: pointer.position.column, row: pointer.position.row, menubar: model)
+        column: pointer.position.column, row: pointer.position.row, menubar: model,
+        state: state)
       : .none
     let event: OwnedMenuEvent?
     switch (pointer.kind, hit) {
     case (.press(.left), .title(let id)):
-      event = .toggle(id, open: model.open != id)
-    case (.move, .title(let id)) where model.open != nil && model.open != id:
+      event = .toggle(id, open: model.openID(state) != id)
+    case (.move, .title(let id)) where openID != nil && openID != id:
       event = .toggle(id, open: true)
     case (.move, .row(let id)):
       event = .point(id)
@@ -175,24 +215,20 @@ import TesseraTerminalInput
       event = .select(id)
     case (.press(.left), .menu):
       event = .consume
-    case (.press(.left), .none) where model.openMenu != nil:
-      event = model.open.map { .toggle($0, open: false) }
+    case (.press(.left), .none) where model.openMenu(state) != nil:
+      event = openID.map { .toggle($0, open: false) }
     default:
       event = nil
     }
     return event?.described
   }
 
-  /// A cursor that names no choosable row of the open menu starts over: the drawing and
-  /// `chosenID` already resolve it, so the held cursor is kept only while it names one.
-  package func reconcile(_ state: inout MenubarState, isFocused: Bool) {
-    if let cursor = state.cursor, !model.hasRow(cursor) {
-      state.cursor = nil
-    }
+  package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
+    state = model.reconciled(state)
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout MenubarState
+    _ event: DescribedEvent, state: inout OwnedMenuState
   ) -> EventDisposition {
     guard let event = OwnedMenuEvent(event) else {
       return .ignored
@@ -222,7 +258,7 @@ private struct MenubarCells: Equatable, LeafView {
   typealias Body = Never
 
   let model: MenubarModel
-  let state: MenubarState
+  let state: OwnedMenuState
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues

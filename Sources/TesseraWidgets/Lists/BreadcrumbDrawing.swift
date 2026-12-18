@@ -28,29 +28,19 @@ extension BreadcrumbModel {
     return end > 1 ? 1..<end : 1..<1
   }
 
-  /// The crumbs a fold could hold when the trail is too narrow: all but the first and the
-  /// last.
-  var foldable: Range<Int> {
-    items.count > 2 ? 1..<(items.count - 1) : 1..<1
-  }
-
-  /// The crumbs a fold the program opened holds, as far as the keys can tell without a
-  /// width: the ones `max` folds, else any middle ones.
-  var menuDomain: Range<Int> {
-    maxFolded.isEmpty ? foldable : maxFolded
-  }
-
   /// The crumbs the keys of an open fold walk, by index: the ones the person's opening
-  /// named, which the width folded, else `menuDomain`.
+  /// named, which the width folded, else the ones `max` folds.
   func domain(_ state: BreadcrumbState) -> [Int] {
     guard state.hasOpened else {
-      return Array(menuDomain)
+      return Array(maxFolded)
     }
     return items.indices.filter { index in state.folded.contains(items[index].id) }
   }
 
   /// Whether the fold's menu shows in `state`: a person's choice once there is one, else
-  /// the program's, and only in a trail with a fold to open.
+  /// the program's, and only in a trail with a fold to open. The program's `open` opens the
+  /// fold `max` makes: a trail that folds nothing there draws no menu, so it takes no key
+  /// and no click.
   func isFoldOpen(_ state: BreadcrumbState) -> Bool {
     guard !isPath, !domain(state).isEmpty else {
       return false
@@ -110,7 +100,7 @@ extension BreadcrumbModel {
       // the ones `max` folds.
       let ids =
         folded.isEmpty
-        ? menuDomain.map { items[$0].id }
+        ? maxFolded.map { items[$0].id }
         : folded.filter { id in items.contains { $0.id == id } }
       guard !isPath, open ? !ids.isEmpty : wasOpen else {
         return unhandled(state)

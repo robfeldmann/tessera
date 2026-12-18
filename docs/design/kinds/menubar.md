@@ -26,13 +26,14 @@ TSP reference: `elements/lists.md#menubar`.
 
 Each title is its label with one blank cell on each side, so titles sit two cells apart. An open menu hangs under its title, its left edge on the title's first cell, moved left when it would cross the right edge; it is drawn over what is below, in a rounded ring.
 
-- `dock`: the strip pinned to the top or bottom edge of the window. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. The kind knows which edge it is docked to from its place in the layout: a dock whose row is in the lower half of the window opens upward.
 - `pill`: one row in a rounded ring as wide as its titles, led by the `mark` glyph in `accent`. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
-A menu row is the bar's cell and a blank cell, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown only; the program binds them ([key rules](../tokens.md#keys)). One-letter keys draw lower case.
+A strip pinned to the top or bottom edge of the window is a placement, not a variant: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. Put the bar in a `ZStack` over the content, so an open menu is drawn over what is below and does not push it down.
 
-The menubar does not take focus. It declares F10; while a menu is open it also takes the keys below, and closing the menu gives them back. The program owns which menu is open: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
+A menu row is the bar's cell and a blank cell, a check column when any row has a check, the icon and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. One-letter keys draw lower case.
+
+The menubar does not take focus. It declares F10; while a menu is open it also takes the keys below, and closing the menu gives them back. The program's `open` opens a menu: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with `toggle`. The same rule holds for the [Nav](nav.md) and the [Breadcrumb](breadcrumb.md). The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
 
 ## States
 
@@ -491,7 +492,7 @@ m  fg=accent -- the app's mark
 
 ### dock
 
-A dock at the bottom of the window with the File menu open: the menu opens upward over the content, its last row above the hairline. The catalogue's dock state sets `.variant(.strip)`; it is drawn here as the reference draws a dock.
+A dock at the bottom of the window with the File menu open: the menu opens upward over the content, its last row above the hairline. The catalogue's dock state sets `.docked()`, which places the bar at the bottom edge as its row in a window would.
 
 ```wireframe 80x8 id=dock-80
 ╭───────────────────╮
@@ -669,19 +670,21 @@ m  fg=accent -- the app's mark
 
 ## Key table
 
-The menubar declares F10, and the keys below only while a menu is open.
+The menubar declares F10, and the keys below only while a menu is open. A key not in the table that a row of the open menu shows is declared too, but the legend leaves it out, since the row draws it.
 
-| Key           | Precondition                              | Effect                                                                       | Consumed |
-| ------------- | ----------------------------------------- | ---------------------------------------------------------------------------- | -------- |
-| F10           | declared: no menu open                    | sends `toggle` with the first title's id                                     | yes      |
-| →             | a menu open                               | sends `toggle` with the next title's id, from the last the first             | yes      |
-| ←             | a menu open                               | sends `toggle` with the previous title's id, from the first the last         | yes      |
-| ↓             | a menu open                               | moves the kind's own cursor to the next enabled row, no event                | yes      |
-| ↑             | a menu open                               | moves the kind's own cursor to the previous enabled row, no event            | yes      |
-| Enter         | a menu open, the cursor on an enabled row | sends `action` with the row's id, then `toggle` with the title's id to close | yes      |
-| Esc           | a menu open                               | sends `toggle` with the open title's id to close                             | yes      |
-| a row's keys  | always                                    | none; the program binds them                                                 | no       |
-| any other key | a menu open                               | none; the menu stays open                                                    | yes      |
+| Key           | Precondition                                   | Effect                                                                        | Consumed |
+| ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
+| F10           | declared: no menu open                         | sends `toggle` with the first title's id                                      | yes      |
+| →             | a menu open                                    | sends `toggle` with the next title's id, from the last the first              | yes      |
+| ←             | a menu open                                    | sends `toggle` with the previous title's id, from the first the last          | yes      |
+| ↓             | a menu open                                    | moves the kind's own cursor to the next enabled row, no event                 | yes      |
+| ↑             | a menu open                                    | moves the kind's own cursor to the previous enabled row, no event             | yes      |
+| Enter         | a menu open, the cursor on an enabled row      | sends `action` with the row's id, then `toggle` with the title's id to close  | yes      |
+| Esc           | a menu open                                    | closes the menu and sends `toggle` with the open title's id                   | yes      |
+| a row's keys  | no menu open                                   | none; the program binds them                                                  | no       |
+| a row's keys  | a menu open, the row of the open menu, enabled | sends `action` with the row's id, then `toggle` to close, as Enter on it does | yes      |
+| a row's keys  | a menu open, any other row                     | none; the menu stays open                                                     | yes      |
+| any other key | a menu open                                    | none; the menu stays open                                                     | yes      |
 
 ## Mouse table
 
@@ -719,7 +722,7 @@ The rows for an open menu, from Menu row on, hold for every kind that draws this
 
 ## Open questions
 
-- **Menu under a docked bar.** A bottom dock opens its menus upward, and the kind tells the bottom from its row's place in the window. The alternatives always open down, or take the edge from a prop. The catalogue's dock state sets `.variant(.strip)` and needs `.variant(.dock)` to match the drawing.
+- **Menu under a docked bar.** A bottom dock opens its menus upward. The alternatives always open down, or take the edge from a prop. The catalogue's dock state sets `.docked()` until the kind learns its row in the window.
 - **The menu cursor.** The kind keeps its own cursor, starting on `active`, since the reference sends no event for it. The alternative leaves `active` to the program, which would need an event for every move.
 - **Keys beyond the reference.** The reference's menubar is driven by the pointer and by the program's keys; in a terminal the kind takes F10, the arrows, Enter and Esc so a menu is reachable by keyboard.
 - **Current row look.** `▌` and `selection.fill`, one look with List. The alternative is the `❯` cursor and a bold label, the look of a Picker menu.

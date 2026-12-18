@@ -96,6 +96,7 @@ private final class BreadcrumbApp: Application {
 /// An app with a breadcrumb whose fold the program may open, over rows that take focus.
 private final class FocusApp: Application {
   var open = false
+  var max: Int? = 3
   var selected: [BreadcrumbID] = []
   var selection = "alpha"
   var applied: [InputEvent] = []
@@ -103,7 +104,7 @@ private final class FocusApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Breadcrumb(BreadcrumbFixtures.clusters(icons: true))
-        .max(3)
+        .max(max)
         .open(open)
         .onSelect { [self] id in selected.append(id) }
       SelectableRows(
@@ -462,10 +463,95 @@ struct `Breadcrumb kind` {
     #expect(state.cursor == "infra")
     #expect(model.applying(.point("k8s"), to: state).isHandled == false)
     #expect(model.domain(state).map { model.items[$0].id } == ["infra"])
-    // An event that names no crumbs holds the crumbs `max` folds, here none, so any middle
-    // crumb.
-    let program = model.applying(.toggle(open: true), to: BreadcrumbState()).state
-    #expect(model.domain(program).count == 3)
+    // An event that names no crumbs holds the crumbs `max` folds, here none, so it opens
+    // nothing.
+    #expect(model.applying(.toggle(open: true), to: BreadcrumbState()).isHandled == false)
+    var folding = model
+    folding.max = 3
+    let program = folding.applying(.toggle(open: true), to: BreadcrumbState()).state
+    #expect(folding.domain(program).count == 2)
+  }
+
+  @Test
+  func `a fold the program opens where nothing is folded takes no key and no click`()
+    throws
+  {
+    let app = FocusApp()
+    app.open = true
+    app.max = nil
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 12))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let model = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: true), variant: nil, max: nil,
+      isOpen: true,
+      active: nil)
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).open()
+    let pointer = PointerEvent(
+      kind: .press(.left), position: TerminalPosition(column: 70, row: 0),
+      size: TerminalSize(columns: 80, rows: 1), charset: .unicode)
+
+    _ = send(press(.tab))
+    _ = send(press(.down))
+    let unrelated = send(.key(Key(code: .character("q"))))
+
+    #expect(bar.capturesKeys == false)
+    #expect(model.isFoldOpen(BreadcrumbState()) == false)
+    #expect(bar.keyBindings.isEmpty)
+    #expect(bar.describedEvent(for: pointer) == nil)
+    #expect(app.selection == "beta")
+    #expect(unrelated == .ignored)
+    #expect(app.applied.count == 1)
+  }
+
+  @Test
+  func `Esc closes a fold the program holds open, and the keys go back to the app`()
+    throws
+  {
+    let app = FocusApp()
+    app.open = true
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    func send(_ event: InputEvent) -> EventDisposition {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let swallowed = send(.key(Key(code: .character("q"))))
+    let escape = send(press(.escape))
+    graph.update()
+    _ = send(.key(Key(code: .character("q"))))
+
+    #expect(swallowed == .handled)
+    #expect(escape == .handled)
+    #expect(app.applied.count == 1)
+    #expect(try heldState(in: graph)["open"] == nil)
+
+    app.open = false
+    graph.update()
+    app.open = true
+    graph.update()
+    let reopened = send(.key(Key(code: .character("q"))))
+    #expect(reopened == .handled)
+    #expect(app.applied.count == 1)
+  }
+
+  @Test
+  func `a program's open on a trail the width folds walks the crumbs drawn in the ring`()
+    throws
+  {
+    let model = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      isOpen: true,
+      active: nil)
+    let plan = BreadcrumbPlan(
+      model, state: BreadcrumbState(), width: 25, roles: StyleRoles(), charset: .unicode)
+
+    // The program's fold waits for the laid-out size; until then the ring is not drawn.
+    withKnownIssue("the program's open has no laid-out size to name the folded crumbs") {
+      #expect(model.domain(BreadcrumbState()) == Array(plan.folded))
+      #expect(model.isFoldOpen(BreadcrumbState()))
+    }
   }
 
   @Test

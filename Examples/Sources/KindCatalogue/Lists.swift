@@ -451,13 +451,15 @@ extension ListsPage {
 
   /// The section `menubar strip`: the strip with one menu open and a row highlighted.
   ///
-  /// Keys, from the closed strip to a chosen row: `F10` opens the first menu, `→` the next,
-  /// `↓` the next row, `Enter` chooses it. The described events are
-  /// `toggle {key: "file", open: true}`, `toggle {key: "edit", open: true}`,
-  /// `move next`, and `select "<row>"`.
+  /// The strip is a picture and takes no input, so a menu drawn open does not hold the
+  /// keys of the catalogue; `kinds/menubar/driven` takes them. Keys, from the closed strip
+  /// to a chosen row: `F10` opens the first menu, `→` the next, `↓` the next row, `Enter`
+  /// chooses it. The described events are `toggle {key: "file", open: true}`,
+  /// `toggle {key: "edit", open: true}`, `move next`, and `select "<row>"`.
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
+      .inert()
       .variant(.strip)
       .open(open)
       .active(active)
@@ -465,8 +467,9 @@ extension ListsPage {
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
   ///
-  /// The keys and described events are those of the strip; a click on a title is
-  /// `toggle`, a click on a row is `select`, and a pointer over a row is `point`.
+  /// A picture, like the strip. The keys and described events are those of the strip; a
+  /// click on a title is `toggle`, a click on a row is `select`, and a pointer over a row
+  /// is `point`.
   @ViewBuilder
   private static func pillMenubar(open: String?, active: String?) -> some View {
     Menubar([
@@ -496,6 +499,7 @@ extension ListsPage {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
+    .inert()
     .variant(.pill)
     .icon(.bolt)
     .open(open)
@@ -519,6 +523,7 @@ extension ListsPage {
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
+    .inert()
     .docked()
     .open("file")
     .active("open")
@@ -529,7 +534,9 @@ extension ListsPage {
   private static func menubarPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Menubar(previewMenus)
+        .inert()
       Menubar(previewMenus)
+        .inert()
         .variant(.pill)
         .icon(.bolt)
     }
@@ -1594,11 +1601,14 @@ extension ListsPage {
   /// The `strip` menubar with the program owning the open menu, and a line under it that
   /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
   /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
-  /// key, so `tab` and a letter change nothing, and `escape` closes the menu.
+  /// key, so `tab` and a letter change nothing, and `escape` closes the menu. A line under
+  /// that tells the last character key the app itself received, which a menu open over it
+  /// never changes, since the menubar keeps every key from the app.
   @MainActor
   package final class DrivenMenubar: Application {
     private var open: String?
     private var chosen = "nothing"
+    private var lastKey = "none"
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
@@ -1611,11 +1621,16 @@ extension ListsPage {
             self.open = nil
           }
         Text("chosen: \(chosen)")
+        Text("app key: \(lastKey)")
       }
     }
 
     package init() {}
 
-    package func apply(_ event: InputEvent) {}
+    package func apply(_ event: InputEvent) {
+      if case .key(let key) = event, case .character(let character) = key.code {
+        lastKey = String(character)
+      }
+    }
   }
 }

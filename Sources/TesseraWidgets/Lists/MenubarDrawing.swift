@@ -3,16 +3,9 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The cursor a menubar keeps of its own: the row it is on in the open menu, by the row's
-/// id. A cursor that names no choosable row of the open menu starts over from `active`, then
-/// from the first choosable row.
-package struct MenubarState: Equatable, Sendable {
-  package var cursor: String?
-}
-
 /// What a menubar made of an event: its new state, and what to tell the program.
 struct MenubarOutcome: Equatable, Sendable {
-  var state: MenubarState
+  var state: OwnedMenuState
   var reports: [MenuReport] = []
   var isHandled = true
 }
@@ -46,9 +39,29 @@ extension MenubarModel {
     }
   }
 
-  /// The menu showing, `nil` when `open` names none.
-  var openMenu: MenubarMenu? {
-    open.flatMap { id in menus.first { $0.id == id } }
+  /// The id of the menu showing in `state`: a person's choice once there is one, else the
+  /// program's.
+  func openID(_ state: OwnedMenuState) -> String? {
+    state.hasOpened ? state.open : open
+  }
+
+  /// The menu showing in `state`, `nil` when the id names none.
+  func openMenu(_ state: OwnedMenuState) -> MenubarMenu? {
+    openID(state).flatMap { id in menus.first { $0.id == id } }
+  }
+
+  /// `state` with what no longer holds dropped: a program that has changed `open` since a
+  /// person's choice takes the choice back, and a cursor on a row the open menu lacks
+  /// starts over.
+  func reconciled(_ state: OwnedMenuState) -> OwnedMenuState {
+    if state.hasOpened, state.programOpen != open {
+      return OwnedMenuState()
+    }
+    var state = state
+    if let cursor = state.cursor, !hasRow(cursor, state: state) {
+      state.cursor = nil
+    }
+    return state
   }
 
   /// The id of the title `offset` places from the open one, wrapping at the ends.
@@ -71,7 +84,7 @@ extension MenubarModel {
 
   /// The index in `menu` of the row the cursor is on in `state`: the row it names, else the
   /// `active` row, else the first row that can be chosen.
-  func cursorIndex(in menu: MenubarMenu, state: MenubarState) -> Int? {
+  func cursorIndex(in menu: MenubarMenu, state: OwnedMenuState) -> Int? {
     let choosable = isChoosable(menu)
     func index(of id: String?) -> Int? {
       id.flatMap { id in
@@ -98,7 +111,7 @@ extension MenubarModel {
   }
 
   /// `state` after `event`, with what to report: the one place a menubar changes.
-  func applying(_ event: OwnedMenuEvent, to state: MenubarState) -> MenubarOutcome {
+  func applying(_ event: OwnedMenuEvent, to state: OwnedMenuState) -> MenubarOutcome {
     var outcome = MenubarOutcome(state: state)
     switch event {
     case .consume:
@@ -108,10 +121,11 @@ extension MenubarModel {
         outcome.isHandled = false
         return outcome
       }
-      outcome.state.cursor = nil
+      outcome.state = OwnedMenuState(
+        hasOpened: true, open: isOpen ? id : nil, programOpen: open)
       outcome.reports = [.toggle(id, open: isOpen)]
     case .move(let step):
-      guard let menu = openMenu else {
+      guard let menu = openMenu(state) else {
         outcome.isHandled = false
         return outcome
       }
@@ -119,7 +133,7 @@ extension MenubarModel {
       let moved = current.moved(step, enabled: isChoosable(menu))
       outcome.state.cursor = rowID(at: moved.row, in: menu)
     case .point(let id):
-      guard let menu = openMenu else {
+      guard let menu = openMenu(state) else {
         outcome.isHandled = false
         return outcome
       }
@@ -137,11 +151,13 @@ extension MenubarModel {
       let pointed = current.pointed(at: index, enabled: isChoosable(menu))
       outcome.state.cursor = rowID(at: pointed.row, in: menu)
     case .select(let id):
-      guard let menu = openMenu, let index = choosableIndex(of: id, in: menu) else {
+      guard let menu = openMenu(state), let index = choosableIndex(of: id, in: menu)
+      else {
         outcome.isHandled = false
         return outcome
       }
-      outcome.state.cursor = rowID(at: index, in: menu)
+      outcome.state = OwnedMenuState(
+        hasOpened: true, open: nil, cursor: rowID(at: index, in: menu), programOpen: open)
       outcome.reports = [.action(id), .toggle(menu.id, open: false)]
     }
     return outcome
@@ -158,8 +174,8 @@ extension MenubarModel {
   }
 
   /// Whether the open menu has a row with this id.
-  func hasRow(_ id: String) -> Bool {
-    openMenu?.items.contains {
+  func hasRow(_ id: String, state: OwnedMenuState) -> Bool {
+    openMenu(state)?.items.contains {
       if case .row(let facts) = $0.shape {
         return facts.id == id
       }
@@ -168,8 +184,8 @@ extension MenubarModel {
   }
 
   /// The id of the row `Enter` chooses: the one the cursor is on.
-  func chosenID(state: MenubarState) -> String? {
-    guard let menu = openMenu else {
+  func chosenID(state: OwnedMenuState) -> String? {
+    guard let menu = openMenu(state) else {
       return nil
     }
     return rowID(at: cursorIndex(in: menu, state: state), in: menu)
@@ -214,11 +230,12 @@ struct MenubarPlan {
   }
 
   init(
-    _ menubar: MenubarModel, state: MenubarState, width proposed: Int?, roles: StyleRoles,
+    _ menubar: MenubarModel, state: OwnedMenuState, width proposed: Int?,
+    roles: StyleRoles,
     charset: Charset
   ) {
     variant = menubar.layout
-    let open = menubar.openMenu
+    let open = menubar.openMenu(state)
     let labels = menubar.menus.map { $0.label ?? $0.id }
     placeTitles(menubar, labels: labels, open: open, proposed: proposed, charset: charset)
     var content = titleEnd
@@ -396,13 +413,13 @@ extension MenubarPlan {
   }
 
   /// What lies at `column`, `row` of the menubar.
-  func hit(column: Int, row: Int, menubar: MenubarModel) -> Hit {
+  func hit(column: Int, row: Int, menubar: MenubarModel, state: OwnedMenuState) -> Hit {
     if row == titleRow,
       let title = titles.first(where: { $0.columns.contains(column) })
     {
       return .title(menubar.menus[title.index].id)
     }
-    guard let popover, let open = menubar.openMenu else {
+    guard let popover, let open = menubar.openMenu(state) else {
       return .none
     }
     let line = row - popoverRow - 1
@@ -422,7 +439,7 @@ extension MenubarPlan {
 extension MenubarPlan {
   /// The canvas of the plan: the titles, the hairline or the pill's ring, and the open menu.
   func canvas(
-    for menubar: MenubarModel, state: MenubarState, roles: StyleRoles, charset: Charset,
+    for menubar: MenubarModel, state: OwnedMenuState, roles: StyleRoles, charset: Charset,
     looks: KindLooks
   ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
