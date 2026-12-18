@@ -168,14 +168,27 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       type = "focusGained"
     case .focusLost:
       type = "focusLost"
-    case .mouse:
-      detail = "mouse"
+    case .mouse(let mouse):
+      detail = Self.detail(of: mouse)
     case .colorReport, .colorSchemeChanged, .kittyGraphicsResponse,
       .kittyKeyboardEnhancementFlags, .primaryDeviceAttributes, .privateModeStatus:
       detail = "terminalReply"
     case .unknown:
       detail = "unknown"
     }
+  }
+
+  /// A mouse event as `mouse KIND COLUMN,ROW`, such as `mouse press left 3,1`.
+  private static func detail(of mouse: MouseEvent) -> String {
+    let kind =
+      switch mouse.kind {
+      case .drag(let button): "drag \(button)"
+      case .move: "move"
+      case .press(let button): "press \(button)"
+      case .release(let button): "release\(button.map { " \($0)" } ?? "")"
+      case .scroll(let direction): "scroll \(direction)"
+      }
+    return "mouse \(kind) \(mouse.position.column),\(mouse.position.row)"
   }
 }
 
@@ -199,8 +212,10 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// graph itself moved focus.
     package var handledBy: String?
 
-    /// Where in the routing the event was taken: `focused`, `ancestor`, `declared`, or
-    /// `focusMove`; absent when it was ignored.
+    /// Where in the routing the event was taken: for a key or a paste `focused`,
+    /// `ancestor`, or `declared`; for a mouse event `hit`, `ancestor`, `captured`, or
+    /// `outside`; `focusMove` for a press the graph took by moving focus; absent when it
+    /// was ignored.
     package var stage: String?
 
     /// The described event the view received, as `name` or `name value`; absent when no view
@@ -258,9 +273,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// a step that delivered one event leaves the key out.
   package var queued: [TraceEvent]?
 
-  /// What the graph did with each key or paste of the step, in the order they were
-  /// delivered: ``event`` first, then ``queued``. Absent when the step routed none, so the
-  /// line of a resize or a described event leaves the key out.
+  /// What the graph did with each key, paste, or mouse event of the step, in the order
+  /// they were delivered: ``event`` first, then ``queued``. Absent when the step routed
+  /// none, so the line of a resize or a described event leaves the key out.
   package var dispatch: [Dispatch]?
 
   /// The focus changes the step made, oldest first, including focus cleared because the
@@ -316,9 +331,12 @@ extension TraceRecord.Dispatch {
     stage = record.stage.map {
       switch $0 {
       case .ancestor: "ancestor"
+      case .captured: "captured"
       case .declared: "declared"
       case .focused: "focused"
       case .focusMove: "focusMove"
+      case .hit: "hit"
+      case .outside: "outside"
       }
     }
     described = record.describedEvent.map { event in
