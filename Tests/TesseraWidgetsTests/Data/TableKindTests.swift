@@ -1393,9 +1393,199 @@ extension TableKindTests {
   }
 }
 
+// MARK: - Paging and hidden columns
+
+private let pageDown = key(.pageDown)
+private let pageUp = key(.pageUp)
+
+/// The step of the table's key `code` and what the program was told afterwards.
+@MainActor
+private func press(_ code: KeyCode, on app: TableApp, in graph: ViewGraph)
+  -> EventDisposition
+{
+  Step.run(app, graph: graph, event: key(code), isolation: MainActor.shared)
+}
+
+/// The row the program last selected.
+@MainActor
+private func lastSelected(_ app: TableApp) -> String? {
+  app.selected.flatMap(\.self)
+}
+
+/// The labels the keys declared on `graph` carry, in the order the legend reads them.
+@MainActor
+private func legendLabels(_ graph: ViewGraph) -> [String] {
+  KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label)
+}
+
+extension TableKindTests {
+  @Test
+  func `page keys move the cursor by the rows that show, at two heights`() {
+    // A header and its rule take two lines of the screen; `r09` is disabled, so the page of
+    // eight rows from `r01` lands on the enabled row after it.
+    for (screen, down, up) in [(10, "r10", "r02"), (6, "r05", "r01")] {
+      let app = TableApp { pagedFixture() }
+      let graph = makeGraph(for: app, rows: screen)
+      Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+      #expect(press(.pageDown, on: app, in: graph) == .handled)
+      #expect(lastSelected(app) == down)
+      #expect(press(.pageUp, on: app, in: graph) == .handled)
+      #expect(lastSelected(app) == up)
+    }
+  }
+
+  @Test
+  func `a page is the height the table was last laid out at`() {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r10")
+
+    Step.run(
+      app, graph: graph, event: .resize(TerminalSize(columns: 80, rows: 6)),
+      isolation: MainActor.shared)
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r14")
+
+    Step.run(
+      app, graph: graph, event: .resize(TerminalSize(columns: 80, rows: 4)),
+      isolation: MainActor.shared)
+    _ = press(.pageUp, on: app, in: graph)
+    #expect(lastSelected(app) == "r12")
+  }
+
+  @Test
+  func `in a scroll view a page is the part of the table that shows`() throws {
+    var offset = TerminalPosition(column: 0, row: 0)
+    let app = TableApp { pagedFixture() }
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          app.body
+        }
+      }, size: TerminalSize(columns: 80, rows: 6))
+    graph.layoutIfNeeded()
+    let table = try tableNode(graph)
+    #expect(table.frame.size.rows == 32)
+    var tabs = 0
+    while graph.focusedIdentity != table.identity, tabs < 3 {
+      Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+      tabs += 1
+    }
+    #expect(graph.focusedIdentity == table.identity)
+
+    // The screen starts at the table's top: four rows show under the header.
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r05")
+
+    // Scrolled four lines down, the screen shows the rows from the third to the eighth: six.
+    offset = TerminalPosition(column: 0, row: 4)
+    graph.update()
+    graph.layoutIfNeeded()
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r11")
+  }
+
+  @Test
+  func `a page stops at the last enabled row and the key then goes on to the program`() {
+    let app = TableApp { pagedFixture(count: 12) }
+    let graph = makeGraph(for: app, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    let first = graph.keyDeclarations().map(\.declaration.key)
+    #expect(first.contains(KeyPattern(.pageDown)))
+
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r10")
+    _ = press(.pageDown, on: app, in: graph)
+    #expect(lastSelected(app) == "r12")
+
+    let declared = graph.keyDeclarations().map(\.declaration.key)
+    #expect(!declared.contains(KeyPattern(.pageDown)))
+    #expect(declared.contains(KeyPattern(.pageUp)))
+    #expect(press(.pageDown, on: app, in: graph) == .ignored)
+    #expect(app.log == ["select r10", "select r12"])
+  }
+
+  @Test
+  func `a table not yet laid out declares no page key`() {
+    var table = pagedFixture()
+    func pageKeys() -> [KeyPattern] {
+      table.keyBindings.map(\.key)
+        .filter { $0 == KeyPattern(.pageDown) || $0 == KeyPattern(.pageUp) }
+    }
+    #expect(pageKeys().isEmpty)
+
+    table.laidOut = LaidOutGeometry(
+      size: TerminalSize(columns: 80, rows: 32),
+      visible: Rect(column: 0, row: 0, columns: 80, rows: 10))
+    #expect(pageKeys() == [KeyPattern(.pageDown), KeyPattern(.pageUp)])
+  }
+
+  @Test
+  func `page keys and their described events end a table with equal models`() throws {
+    let run = try drive(
+      { pagedFixture() },
+      inputs: [tab, pageDown, pageDown, pageUp],
+      events: [.select("r10"), .select("r18"), .select("r10")])
+
+    #expect(Array(run.keyed.dropFirst()) == run.delivered)
+    #expect(run.byInput.log == ["select r10", "select r18", "select r10"])
+    #expect(run.byEvent.log == run.byInput.log)
+    for step in run.keyed.dropFirst() {
+      #expect(step.selected == step.program)
+    }
+  }
+
+  @Test
+  func `a button cell's key is bound only while its column shows`()
+    throws
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, columns: 80, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    #expect(graph.keyDeclarations().map(\.declaration.label).contains("Go"))
+
+    graph.resize(to: TerminalSize(columns: 8, rows: 10))
+    #expect(!graph.keyDeclarations().map(\.declaration.label).contains("Go"))
+    #expect(!legendLabels(graph).contains("Go"))
+    #expect(press(.character("p"), on: app, in: graph) == .ignored)
+    #expect(app.log.isEmpty)
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 10))
+    #expect(graph.keyDeclarations().map(\.declaration.label).contains("Go"))
+    #expect(press(.character("p"), on: app, in: graph) == .handled)
+    #expect(app.log == ["action go r01"])
+  }
+}
+
 // MARK: - Fixtures
 
 private let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
+
+/// A selectable table of `count` rows named `r01` on, whose ninth is disabled, with a
+/// button in every row that a column the width drops first holds.
+private func pagedFixture(count: Int = 30) -> Table {
+  Table(
+    columns: [
+      TableColumn("name", head: "Name", priority: 9, grow: 1),
+      TableColumn("act", priority: 1),
+    ],
+    rows: (1...count).map { number in
+      let id = number < 10 ? "r0\(number)" : "r\(number)"
+      let row = TableRow(
+        id,
+        cells: [
+          "name": .text(id),
+          "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+        ])
+      return number == 9 ? row.disabled(reason: "Busy") : row
+    }
+  )
+  .selectable()
+  .selected("r01")
+}
 
 private func podsFixture() -> Table {
   Table(

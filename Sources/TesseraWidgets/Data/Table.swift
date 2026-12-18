@@ -13,10 +13,12 @@ import TesseraTerminalInput
 /// clicks turns its arrow at once, and holds until the program states another sort.
 ///
 /// A table that is selectable or picked from takes focus. `↓`, `↑`, `Home` and `End` move
-/// to the next, previous, first and last enabled row, `Enter` activates the cursor row,
-/// `Space` picks or unpicks it, and the keys of a button in the cursor row, or of a button
-/// in the selection bar while rows are picked, press that button.
-@_spi(Kinds) public struct Table: InteractiveKind, StatefulView {
+/// to the next, previous, first and last enabled row, `PgDn` and `PgUp` move a view of rows
+/// further, `Enter` activates the cursor row, `Space` picks or unpicks it, and the keys of
+/// a button in the cursor row, or of a button in the selection bar while rows are picked,
+/// press that button. A view is the rows of the table that show on screen, and a button
+/// cell's key is bound while its column shows at the table's width.
+@_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView {
   package static var role: String { "table" }
 
   package static var cells: KindCells { .drawn }
@@ -65,6 +67,9 @@ import TesseraTerminalInput
   /// anything reads the table.
   package var viewState = TableState()
 
+  /// Where the graph last laid the table out: its size and the part of it on screen.
+  package var laidOut: LaidOutGeometry?
+
   private var handlers = TableHandlers()
 
   package var takesFocus: Bool {
@@ -72,7 +77,7 @@ import TesseraTerminalInput
   }
 
   package var keyBindings: [KeyDeclaration] {
-    TableKeys(table: self, state: viewState).declarations
+    TableKeys(table: self, state: viewState, geometry: laidOut).declarations
   }
 
   package var pointerEvents: PointerInterest {

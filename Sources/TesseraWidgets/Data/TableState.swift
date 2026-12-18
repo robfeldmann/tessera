@@ -40,6 +40,30 @@ extension Table {
   }
 }
 
+extension Table {
+  /// The id of the enabled row a page of `count` rows from `cursor` lands on, going down
+  /// or up: the first enabled row that far or further, else the last one that way. `nil`
+  /// when no enabled row lies further that way.
+  fileprivate func start(page count: Int, down: Bool, from cursor: String?) -> String? {
+    let enabled = rows.indices.filter { rows[$0].disabled == nil }
+    let place = cursor.flatMap { id in rows.firstIndex { $0.id == id } }
+    let step = max(count, 1)
+    let target: Int?
+    if down {
+      let from = (place ?? -1) + step
+      target =
+        enabled.first { $0 >= from }
+        ?? enabled.last.flatMap { $0 > (place ?? -1) ? $0 : nil }
+    } else {
+      let from = (place ?? rows.count) - step
+      target =
+        enabled.last { $0 <= from }
+        ?? enabled.first.flatMap { $0 < (place ?? rows.count) ? $0 : nil }
+    }
+    return target.map { rows[$0].id }
+  }
+}
+
 /// Where a key moves the cursor.
 enum TableMove: Equatable, Sendable {
   case first
@@ -350,6 +374,8 @@ enum TableEvent: Equatable, Sendable {
 struct TableKeys {
   let table: Table
   let state: TableState
+  /// Where the table was last laid out; `nil` before its first layout.
+  let geometry: LaidOutGeometry?
 
   var declarations: [KeyDeclaration] {
     guard table.takesFocus else {
@@ -365,11 +391,13 @@ struct TableKeys {
       key(.home, "first", move(.first), 1),
       key(.end, "last", move(.last), 1),
     ]
-    if let event = page(.last) {
-      keys.append(key(.pageDown, "page", event, 1))
-    }
-    if let event = page(.first) {
-      keys.append(key(.pageUp, "page", event, 1))
+    if let rows = viewRows {
+      if let event = page(rows, down: true) {
+        keys.append(key(.pageDown, "page", event, 1))
+      }
+      if let event = page(rows, down: false) {
+        keys.append(key(.pageUp, "page", event, 1))
+      }
     }
     return keys
   }
@@ -396,6 +424,10 @@ struct TableKeys {
   /// The keys of the buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
+    let shown = geometry.map {
+      TableDrawing(table, state: state, isFocused: true)
+        .shownColumns(width: $0.size.columns, in: EnvironmentValues())
+    }
     func declare(_ button: TableButton, _ event: TableEvent) {
       guard !button.disabled else {
         return
@@ -413,7 +445,7 @@ struct TableKeys {
     if let id = state.cursor, table.enabledRow(id) != nil,
       let row = table.rows.first(where: { $0.id == id })
     {
-      for column in table.columns {
+      for column in table.columns where shown?.contains(column.id) ?? true {
         if case .button(let button)? = row.cells[column.id]?.content {
           declare(button, .action(TableEvent.act(of: button), item: id))
         }
@@ -426,6 +458,13 @@ struct TableKeys {
       }
     }
     return keys
+  }
+
+  /// The rows of the table that show on screen, its view; `nil` before the first layout.
+  private var viewRows: Int? {
+    geometry.map {
+      TableDrawing(table, state: state, isFocused: true).visibleRows(in: $0.visible)
+    }
   }
 
   /// The key a button's text names: a character as written, a name, or a chord of
@@ -489,10 +528,9 @@ struct TableKeys {
     return table.isSelectable ? .select(id) : .cursor(id)
   }
 
-  /// A page's move, declared only where it goes somewhere; the table has no frame height,
-  /// so a page is every row.
-  private func page(_ move: TableMove) -> TableEvent? {
-    guard let id = table.start(of: move, from: state.cursor), id != state.cursor else {
+  /// A page's move of `rows` rows, declared only where it goes somewhere.
+  private func page(_ rows: Int, down: Bool) -> TableEvent? {
+    guard let id = table.start(page: rows, down: down, from: state.cursor) else {
       return nil
     }
     return table.isSelectable ? .select(id) : .cursor(id)

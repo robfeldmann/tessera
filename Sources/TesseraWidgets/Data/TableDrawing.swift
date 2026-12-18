@@ -1,6 +1,7 @@
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
+import TesseraTerminalCore
 
 /// What a press on a drawn table lands on.
 enum TableTarget: Equatable, Sendable {
@@ -75,6 +76,11 @@ struct TableDrawing: RowsDrawing {
     columns.contains { $0.head != nil }
   }
 
+  /// The lines above the first row: the header and its rule, when some column has a head.
+  private var headLines: Int {
+    hasHead ? 2 : 0
+  }
+
   /// The ids of the picked rows that show, in row order.
   var pickedRows: [String] {
     isMulti ? rows.map(\.id).filter(picked.contains) : []
@@ -94,6 +100,18 @@ struct TableDrawing: RowsDrawing {
   func naturalWidth(in environment: EnvironmentValues) -> Int {
     let layout = layout(width: nil, in: environment)
     return gutter + layout.total
+  }
+
+  /// The ids of the columns that show at `width` cells: the same fit the drawing keeps.
+  func shownColumns(width: Int, in environment: EnvironmentValues) -> Set<String> {
+    Set(layout(width: width, in: environment).indices.map { columns[$0].id })
+  }
+
+  /// The rows, a row a line, that fall in `visible`, the part of the drawing on screen.
+  func visibleRows(in visible: Rect) -> Int {
+    let first = max(visible.origin.row, headLines)
+    let last = min(visible.origin.row + visible.size.rows, headLines + rows.count)
+    return max(last - first, 0)
   }
 
   func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
