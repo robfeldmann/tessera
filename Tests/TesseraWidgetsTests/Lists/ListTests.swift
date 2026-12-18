@@ -82,6 +82,56 @@ private final class LogApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Three rows, the middle one disabled, written out or given by a `ForEach`.
+@MainActor
+private final class RowsApp: @MainActor Application {
+  var selection: String? = "a"
+  let usesForEach: Bool
+
+  var body: some View {
+    List(selection: selection) {
+      if usesForEach {
+        ForEach(["a", "b", "c"], id: \.self) { id in
+          Item("row \(id)").detail("detail \(id)").value(id).disabled(id == "b")
+            .id(id)
+        }
+      } else {
+        Item("row a").detail("detail a").value("a").id("a")
+        Item("row b").detail("detail b").value("b").disabled().id("b")
+        Item("row c").detail("detail c").value("c").id("c")
+      }
+    }
+    .max(.lines(2))
+    .onSelect { self.selection = $0 }
+  }
+
+  init(usesForEach: Bool) {
+    self.usesForEach = usesForEach
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Six rows capped at three, `r1` selected, the program holding the selection and the
+/// number of rows.
+@MainActor
+private final class WheelApp: @MainActor Application {
+  var selection: String? = "r1"
+  var count = 6
+
+  var body: some View {
+    List(selection: selection) {
+      ForEach((1...count).map { "r\($0)" }, id: \.self) { id in
+        Item("row \(id)").id(id)
+      }
+    }
+    .max(.lines(3))
+    .onSelect { self.selection = $0 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let tab = listKey(.tab)
 private let down = listKey(.down)
 private let up = listKey(.up)
@@ -97,6 +147,18 @@ private func framedSelection(in graph: ViewGraph) -> String? {
     return nil
   }
   return id
+}
+
+/// How far the list is scrolled, as the graph describes the node's state.
+@MainActor
+private func scrolled(in graph: ViewGraph) throws -> DescriptionValue? {
+  try listNode(in: graph).viewState["scroll"]
+}
+
+/// A turn of the wheel over the list's first rows.
+private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .scroll(direction), position: TerminalPosition(column: 3, row: 1)))
 }
 
 @MainActor
@@ -139,9 +201,22 @@ struct `List kind` {
       of: { FilesApp(showsEmpty: true, fileIcon: nil) }, columns: 40,
       rows: wireframe.rowCount, profile: listProbeASCII, keys: [tab])
     let difference = wireframe.difference(
-      from: screen, column: 0, row: 0, isWholeScreen: true)
+      from: screen, column: 0, row: 0, isWholeScreen: true
+    ).map { "default-ascii-40: \($0)" }
 
     #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test
+  func `rows given by a ForEach draw as the written-out rows do`() async throws {
+    let keys = [tab, down]
+    let written = try await listScreen(
+      of: { RowsApp(usesForEach: false) }, columns: 40, rows: 3, keys: keys)
+    let generated = try await listScreen(
+      of: { RowsApp(usesForEach: true) }, columns: 40, rows: 3, keys: keys)
+
+    #expect(try generated.styledGridText() == written.styledGridText())
+    #expect(try generated.styledGridText().contains("row c"))
   }
 
   @Test(arguments: [("default-step-1-80", 80), ("default-step-1-40", 40)])
@@ -304,6 +379,8 @@ struct `List kind` {
     #expect(byKey.activated == byEvent.activated)
     #expect(keyFrames == [nil, "f4", "f5", "f5"].map { $0 ?? "f2" })
     #expect(Array(keyFrames.dropFirst()) == eventFrames)
+    #expect(try scrolled(in: keyGraph) == scrolled(in: eventGraph))
+    #expect(try listNode(in: keyGraph).viewState == listNode(in: eventGraph).viewState)
   }
 
   @Test
@@ -349,12 +426,13 @@ struct `List kind` {
   func
     `a double click describes select then activate for the row and the indicator none`()
   {
-    let list = List(selection: "f3") {
+    var list = List(selection: "f3") {
       Item("one").id("f1")
       Item("two").id("f2")
       Item("three").id("f3")
     }
     .max(.lines(2))
+    list.viewState.scroll = ListScroll(offset: 1)
     let size = TerminalSize(columns: 20, rows: 2)
     func press(_ column: Int, _ row: Int, count: Int) -> PointerEvent {
       PointerEvent(
@@ -370,6 +448,104 @@ struct `List kind` {
         == DescribedEvent(name: "activate", value: .string("f3")))
     #expect(list.describedEvent(for: press(19, 1, count: 1)) == nil)
     #expect(list.describedEvent(for: press(3, 5, count: 1)) == nil)
+  }
+
+  // MARK: The scroll the list keeps
+
+  @Test
+  func `the wheel scrolls three rows a notch, clamped, and leaves the selection`() throws
+  {
+    let app = WheelApp()
+    let graph = makeGraph(for: app, rows: 4)
+    var trail: [DescriptionValue?] = []
+    for event in [wheel(.down), wheel(.down), wheel(.down), wheel(.up), wheel(.up)] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      trail.append(try scrolled(in: graph))
+    }
+
+    #expect(trail == [.integer(3), .integer(3), .integer(3), .integer(0), .integer(0)])
+    #expect(app.selection == "r1")
+    #expect(framedSelection(in: graph) == "r1")
+  }
+
+  @Test
+  func `the wheel and the described scroll it sends end in equal models`() throws {
+    let byWheel = WheelApp()
+    let wheelGraph = makeGraph(for: byWheel, rows: 4)
+    let byEvent = WheelApp()
+    let eventGraph = makeGraph(for: byEvent, rows: 4)
+    let list = try listNode(in: eventGraph)
+
+    Step.run(byWheel, graph: wheelGraph, event: wheel(.down), isolation: MainActor.shared)
+    try Step.deliver(
+      DescribedEvent(name: "scroll", value: .integer(3)), to: list.identity,
+      graph: eventGraph, isolation: MainActor.shared)
+
+    #expect(try listNode(in: wheelGraph).viewState == listNode(in: eventGraph).viewState)
+    #expect(byWheel.selection == byEvent.selection)
+    #expect(try scrolled(in: wheelGraph) == .integer(3))
+  }
+
+  @Test
+  func `a click on a scrolled list selects the row under the pointer`() throws {
+    let app = WheelApp()
+    let graph = makeGraph(for: app, rows: 4)
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: listClick(column: 3, row: 1), isolation: MainActor.shared)
+
+    #expect(app.selection == "r5")
+    #expect(try scrolled(in: graph) == .integer(3))
+  }
+
+  @Test
+  func `the list scrolls to the selection when the program moves it, not at each update`()
+    throws
+  {
+    let app = WheelApp()
+    let graph = makeGraph(for: app, rows: 4)
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: listKey("x"), isolation: MainActor.shared)
+    let afterUnrelated = try scrolled(in: graph)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    for _ in 0..<5 {
+      Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    }
+
+    #expect(afterUnrelated == .integer(3))
+    #expect(app.selection == "r6")
+    #expect(try scrolled(in: graph) == .integer(3))
+    Step.run(app, graph: graph, event: listKey(.home), isolation: MainActor.shared)
+    #expect(app.selection == "r1")
+    #expect(try scrolled(in: graph) == .integer(0))
+  }
+
+  @Test
+  func `rows that shrink under the scroll leave it on the last rows`() throws {
+    let app = WheelApp()
+    let graph = makeGraph(for: app, rows: 4)
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    app.count = 4
+    Step.run(app, graph: graph, event: listKey("x"), isolation: MainActor.shared)
+
+    #expect(try scrolled(in: graph) == .integer(1))
+  }
+
+  @Test
+  func `a list that fits its rows ignores the wheel`() {
+    let list = List(selection: "a") {
+      Item("one").id("a")
+      Item("two").id("b")
+    }
+    .max(.lines(3))
+    let size = TerminalSize(columns: 20, rows: 2)
+    let turn = PointerEvent(
+      kind: .scroll(.down), position: TerminalPosition(column: 3, row: 0), size: size)
+
+    #expect(list.describedEvent(for: turn) == nil)
   }
 
   // MARK: Rows the program passes

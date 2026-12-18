@@ -13,8 +13,10 @@ import TesseraTerminalInput
 ///
 /// A list capped by `max` shows that many rows, scrolls to keep the selected row in view,
 /// and draws a scroll indicator in the column after its rows. A fraction is of a window of
-/// 24 rows.
-@_spi(Kinds) public struct List<Content: View>: InteractiveKind {
+/// 24 rows. The wheel scrolls a capped list three rows a notch, clamped, and leaves the
+/// selection where it is; the list scrolls to show the selection again only when the
+/// program moves it.
+@_spi(Kinds) public struct List<Content: View>: InteractiveKind, StatefulView {
   package static var role: String { "list" }
 
   package static var cells: KindCells { .drawn }
@@ -43,6 +45,10 @@ import TesseraTerminalInput
   /// Whether only the rows in view are drawn.
   public var isVirtual = false
 
+  /// What the list holds for its node: how far it is scrolled. The graph replaces this
+  /// placeholder with the node's state before anything reads the list.
+  package var viewState = ListState()
+
   private let content: Content
   private var selectAction: ((String) -> Void)?
   private var activateAction: ((String) -> Void)?
@@ -53,7 +59,7 @@ import TesseraTerminalInput
       ListBox(
         content: content, rows: rows, selection: selection, filter: filter, empty: empty,
         emptyLook: environment.kindLooks.listEmpty, cap: cap,
-        offset: scroll(over: rows).offset)
+        offset: viewState.scroll.offset)
     }
   }
 
@@ -118,19 +124,6 @@ extension List {
   private func selectedIndex(in rows: [ListRowInfo]) -> Int? {
     selection.flatMap { id in rows.firstIndex { $0.id == id } }
   }
-
-  /// How far the list is scrolled over `rows`.
-  ///
-  /// This is the one place the list's own scroll state enters: until the list holds it as
-  /// state of its node, the list is scrolled the least distance from its first row that
-  /// shows the selected row.
-  fileprivate func scroll(over rows: [ListRowInfo]) -> ListScroll {
-    let visible = visibleRows(of: rows.count)
-    guard let index = selectedIndex(in: rows) else {
-      return ListScroll()
-    }
-    return ListScroll().revealing(index, count: rows.count, visible: visible)
-  }
 }
 
 // MARK: - Keys and pointer
@@ -141,7 +134,11 @@ extension List {
   }
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.presses, .wheel]
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    ["scroll": .integer(viewState.scroll.offset)]
   }
 
   package var keys: [KeyDeclaration] {
@@ -174,13 +171,19 @@ extension List {
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard pointer.kind == .press(.left) else {
+    let rows = ListScan.rows(of: content)
+    let overflows = rows.count > visibleRows(of: rows.count)
+    switch pointer.kind {
+    case .scroll(.down) where overflows:
+      return DescribedEvent(name: "scroll", value: .integer(ListScroll.wheelRows))
+    case .scroll(.up) where overflows:
+      return DescribedEvent(name: "scroll", value: .integer(-ListScroll.wheelRows))
+    case .press(.left):
+      break
+    default:
       return nil
     }
-    let rows = ListScan.rows(of: content)
-    let scroll = scroll(over: rows)
-    let overflows = rows.count > visibleRows(of: rows.count)
-    let row = scroll.offset + pointer.position.row
+    let row = viewState.scroll.offset + pointer.position.row
     guard rows.indices.contains(row), rows[row].isEnabled, pointer.position.row >= 0,
       pointer.position.column >= 0,
       pointer.position.column < pointer.size.columns - (overflows ? 1 : 0)
@@ -190,6 +193,33 @@ extension List {
     return DescribedEvent(
       name: pointer.clickCount >= 2 ? "activate" : "select",
       value: .string(rows[row].id))
+  }
+
+  package func reconcile(_ state: inout ListState, isFocused: Bool) {
+    let rows = ListScan.rows(of: content)
+    let visible = visibleRows(of: rows.count)
+    if state.shown != selection {
+      state.shown = selection
+      if let index = selectedIndex(in: rows) {
+        state.scroll = state.scroll.revealing(index, count: rows.count, visible: visible)
+      }
+    }
+    state.scroll = state.scroll.clamped(count: rows.count, visible: visible)
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout ListState)
+    -> EventDisposition
+  {
+    guard event.name == "scroll" else {
+      return receive(event)
+    }
+    guard case .integer(let rows)? = event.value else {
+      return .ignored
+    }
+    let count = ListScan.rows(of: content).count
+    state.scroll = state.scroll.scrolled(
+      by: rows, count: count, visible: visibleRows(of: count))
+    return .handled
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -213,4 +243,17 @@ extension List {
       return .ignored
     }
   }
+}
+
+/// What a ``List`` holds for its node: how far it is scrolled, and the selection that
+/// scroll last brought into view.
+package struct ListState: Equatable, Sendable {
+  /// How far the list is scrolled.
+  package var scroll = ListScroll()
+  /// The selection the list last scrolled to show, so the list scrolls to the selection
+  /// when the program moves it and not at every update.
+  package var shown: String?
+
+  /// The state of a list not yet shown.
+  package init() {}
 }
