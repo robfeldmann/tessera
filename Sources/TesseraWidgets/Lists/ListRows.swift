@@ -55,11 +55,13 @@ package struct ItemRow: Equatable, Sendable {
   }
 }
 
-/// One cell of styled text: a grapheme, its width, and its style.
+/// One cell of styled text: a grapheme, its width, and its style; `isIcon` when it belongs
+/// to an icon span or the gap after one.
 private struct StyledCell {
   var text: String
   var width: Int
   var style: Style
+  var isIcon = false
 }
 
 /// A line of styled graphemes, as the row's label, detail and value are.
@@ -70,37 +72,40 @@ private struct StyledLine {
     cells.reduce(0) { $0 + $1.width }
   }
 
-  var text: String {
-    cells.map(\.text).joined()
-  }
-
   init() {}
 
   /// The graphemes of `spans` as they draw in `charset`, each in its span's style over
   /// `base`; with `flatten`, in `base` alone.
   init(_ spans: Spans, roles: StyleRoles, charset: Charset, base: Style, flatten: Bool) {
-    for (index, span) in spans.runs.enumerated() {
+    for span in spans.runs.drawnInRow(in: charset) {
       let style = flatten ? base : base.merging(span.resolvedStyle(in: roles))
-      var content = span.content
-      if span.form == .icon {
-        content = span.drawnIcon(in: charset)
-        let next =
-          spans.runs.indices.contains(index + 1) ? spans.runs[index + 1].content : ""
-        if !content.isEmpty, !next.hasPrefix(" ") {
-          content += " "
-        }
-      }
-      for grapheme in content {
+      for grapheme in span.content {
         let text = String(grapheme)
         cells.append(
-          StyledCell(text: text, width: terminalCellWidth(of: text), style: style))
+          StyledCell(
+            text: text, width: terminalCellWidth(of: text), style: style,
+            isIcon: span.form == .icon))
       }
     }
   }
 
-  /// This line with `change` merged over the cells of the graphemes in `range`.
-  mutating func restyle(_ range: Range<Int>, by change: Style) {
-    for index in range where cells.indices.contains(index) {
+  /// The indices of the cells that hold the first match of `query` in the text of the
+  /// cells no icon owns; the match may straddle an icon, whose cells are left out of it.
+  func matchedCells(of query: String) -> [Int] {
+    let indices = cells.indices.filter { !cells[$0].isIcon }
+    let text = indices.map { cells[$0].text }.joined()
+    guard !query.isEmpty, let found = text.range(of: query, options: [.caseInsensitive])
+    else {
+      return []
+    }
+    let start = text.distance(from: text.startIndex, to: found.lowerBound)
+    let length = text.distance(from: found.lowerBound, to: found.upperBound)
+    return Array(indices[start..<(start + length)])
+  }
+
+  /// This line with `change` merged over the cells at `indices`.
+  mutating func restyle(_ indices: [Int], by change: Style) {
+    for index in indices {
       cells[index].style = cells[index].style.merging(change)
     }
   }
@@ -135,19 +140,6 @@ extension ItemRow {
   private func hintLabel(_ key: String, in charset: Charset) -> String {
     let label = KeyGlyph.label(key, in: charset)
     return key.count == 1 && label == key.uppercased() ? key.lowercased() : label
-  }
-
-  /// Where the first match of `query` lies in the drawn `label`, in graphemes.
-  private func matchRange(of query: String, in label: StyledLine) -> Range<Int>? {
-    let text = label.text
-    guard !query.isEmpty,
-      let found = text.range(of: query, options: [.caseInsensitive])
-    else {
-      return nil
-    }
-    let start = text.distance(from: text.startIndex, to: found.lowerBound)
-    let length = text.distance(from: found.lowerBound, to: found.upperBound)
-    return start..<(start + length)
   }
 
   /// The cells the row needs to show everything it holds, the gutter and the blank cell
@@ -245,11 +237,10 @@ extension ItemRow {
     }
     var label = StyledLine(
       self.label, roles: roles, charset: charset, base: labelBase, flatten: isDisabled)
-    if !isDisabled, let query = context?.filter,
-      let range = matchRange(of: query, in: label)
-    {
+    if !isDisabled, let query = context?.filter {
       label.restyle(
-        range, by: Style(foreground: roles[.accent].foreground, attributes: .bold))
+        label.matchedCells(of: query),
+        by: Style(foreground: roles[.accent].foreground, attributes: .bold))
     }
     let secondary = isDisabled ? dim : roles[.secondary]
     let detail = detail.map {

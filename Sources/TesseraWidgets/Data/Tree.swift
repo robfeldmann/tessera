@@ -129,7 +129,7 @@ import TesseraTerminalInput
     var parts: [DescribedPart] = []
     let rows = TreeRow.visible(of: nodes, open: viewState.open)
     for (line, row) in rows.enumerated().prefix(size.rows) {
-      let label = row.label.labelText
+      let label = row.label.labelText ?? row.id
       // A press on the chevron folds the row, so the row part names the cell of its label,
       // or the gutter when the width leaves no room for the label.
       let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth

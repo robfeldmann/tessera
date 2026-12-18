@@ -228,61 +228,48 @@ struct RowsLeaf<Drawing: RowsDrawing>: Equatable, LeafView {
 // MARK: - Spans
 
 extension TextSpan {
-  private static func withoutPrivateUse(_ text: String, in charset: Charset) -> String {
-    guard charset != .nerdFont,
-      text.unicodeScalars.contains(where: { (0xE000...0xF8FF).contains($0.value) })
-    else {
-      return text
-    }
-    var scalars = String.UnicodeScalarView()
-    scalars.append(
-      contentsOf: text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })
-    return String(scalars)
-  }
-
-  /// This span's text as a data kind draws it in `base`: a keycap spelled, padded unless the charset is ASCII, an
-  /// icon followed by its gap, and a private-use character that no icon draws gone.
-  func rowRuns(base: Style, in environment: EnvironmentValues) -> [RowRun] {
-    let roles = environment.styleRoles
-    let style =
-      look != nil
-      ? Style().merging(resolvedStyle(in: roles)) : base.merging(self.style)
-    let charset = environment.charset
-    switch form {
-    case .keycap:
-      let label = content.contains(" ") ? content : keycapLabel(content, in: charset)
-      return [
-        RowRun(text: charset == .ascii ? label : Keycap.padded(label), style: style)
-      ]
-    case .icon:
-      let glyph = drawnIcon(in: charset)
-      return glyph.isEmpty ? [] : [RowRun(text: glyph + " ", style: style)]
-    case .path, nil:
-      let text = Self.withoutPrivateUse(content, in: charset)
-      return text.isEmpty ? [] : [RowRun(text: text, style: style)]
-    }
-  }
-
   /// The keys of a chord spelled in `charset`: glyphs side by side, or in ASCII words in
   /// lower case joined by a hyphen.
-  private func keycapLabel(_ content: String, in charset: Charset) -> String {
+  fileprivate static func keycapLabel(_ content: String, in charset: Charset) -> String {
     let keys = content.split(separator: "+", omittingEmptySubsequences: false)
       .map { KeyGlyph.label(String($0), in: charset) }
     return charset == .ascii
       ? keys.map { $0.lowercased() }.joined(separator: "-") : keys.joined()
   }
+
+  /// This span's text as a data kind draws it in `base`.
+  func rowRun(base: Style, in environment: EnvironmentValues) -> RowRun {
+    let style =
+      look != nil
+      ? Style().merging(resolvedStyle(in: environment.styleRoles))
+      : base.merging(self.style)
+    return RowRun(text: content, style: style)
+  }
 }
 
 extension Spans {
-  /// These spans as a row drawn in `base` unless a span says otherwise.
+  /// These spans as a row drawn in `base` unless a span says otherwise: the spans as
+  /// ``Array/drawn(in:keycap:)`` draws them, a keycap spelled and padded unless the charset
+  /// is ASCII.
   func rowLine(base: Style, in environment: EnvironmentValues) -> RowLine {
     var line = RowLine()
-    for run in runs {
-      for piece in run.rowRuns(base: base, in: environment) {
-        line.append(piece.text, piece.style)
-      }
+    for span in runs.drawnInRow(in: environment.charset) {
+      let run = span.rowRun(base: base, in: environment)
+      line.append(run.text, run.style)
     }
     return line
+  }
+}
+
+extension Array where Element == TextSpan {
+  /// The spans as a row of a data or list kind draws them in `charset`: a keycap as one
+  /// cap, its keys spelled, and padded unless the charset is ASCII.
+  func drawnInRow(in charset: Charset) -> [TextSpan] {
+    drawn(in: charset) { content in
+      let label =
+        content.contains(" ") ? content : TextSpan.keycapLabel(content, in: charset)
+      return charset == .ascii ? label : Keycap.padded(label)
+    }
   }
 }
 

@@ -16,10 +16,9 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
     runs.count == 1 ? runs[0].content : runs.map(\.content).joined()
   }
 
-  /// The name a person reads for these spans: the runs' text without its `icon` runs, whose
-  /// codepoints are glyphs and no part of a name, and without the blanks that lead it once
-  /// an icon led the text.
-  package var labelText: String {
+  /// The name a person reads for these spans, `nil` when there is none: the runs' text
+  /// without its `icon` runs and the blanks around them.
+  package var labelText: String? {
     runs.labelText
   }
 
@@ -31,6 +30,22 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   /// Text of one plain run of `value`.
   public init(stringLiteral value: String) {
     self.init([TextSpan(value)])
+  }
+}
+
+extension String {
+  /// This text without its private-use characters outside a Nerd Font, where they draw
+  /// nothing.
+  func withoutPrivateUse(in charset: Charset) -> String {
+    guard charset != .nerdFont,
+      unicodeScalars.contains(where: { (0xE000...0xF8FF).contains($0.value) })
+    else {
+      return self
+    }
+    var scalars = Self.UnicodeScalarView()
+    scalars.append(
+      contentsOf: unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })
+    return String(scalars)
   }
 }
 
@@ -51,13 +66,94 @@ extension TextSpan {
 }
 
 extension Array where Element == TextSpan {
-  /// The runs' text as a name: see ``Spans/labelText``.
-  package var labelText: String {
-    guard contains(where: { $0.form == .icon }) else {
-      return map(\.content).joined()
+  /// The name a person reads for these runs, `nil` when there is none. With no `icon` run
+  /// it is the runs' text as written. Otherwise the icons, whose codepoints are glyphs and
+  /// no part of a name, are left out; the blanks on both sides of a left-out icon become
+  /// one, or none when there were none, and the name is trimmed at both ends. A name that
+  /// is empty is no name.
+  package var labelText: String? {
+    var name = ""
+    if contains(where: { $0.form == .icon }) {
+      var gap = false
+      for run in self {
+        if run.form == .icon {
+          gap = true
+          continue
+        }
+        var text = Substring(run.content)
+        if gap {
+          let blank = name.last == " " || text.first == " "
+          while name.last == " " { name.removeLast() }
+          text = text.drop { $0 == " " }
+          if blank, !name.isEmpty, !text.isEmpty { name += " " }
+          gap = false
+        }
+        name += text
+      }
+      while name.last == " " { name.removeLast() }
+      name = String(name.drop { $0 == " " })
+    } else {
+      name = map(\.content).joined()
     }
-    let text = filter { $0.form != .icon }.map(\.content).joined()
-    return first?.form == .icon ? String(text.drop { $0 == " " }) : text
+    return name.isEmpty ? nil : name
+  }
+
+  /// The spans as a kind draws them in `charset`, one rule for every kind that writes
+  /// spans:
+  ///
+  /// - an `icon` span is the glyph it names, followed by a gap of one blank cell unless the
+  ///   next span starts with a space, which is then the gap; both keep the form `icon`, so
+  ///   a kind can tell the cells an icon owns;
+  /// - a `path` span is split at its last `/`, the directories in `secondary`; the
+  ///   directories keep the form `path`;
+  /// - a plain span loses its private-use characters outside a Nerd Font;
+  /// - a `key` span's text is what `keycap` makes of it, as the kind draws its keycaps.
+  func drawn(in charset: Charset, keycap: (String) -> String) -> [TextSpan] {
+    var drawn: [TextSpan] = []
+    for (index, span) in enumerated() {
+      switch span.form {
+      case .keycap:
+        var cap = span
+        cap.content = keycap(span.content)
+        drawn.append(cap)
+      case .icon:
+        var icon = span
+        icon.content = span.drawnIcon(in: charset)
+        guard !icon.content.isEmpty else {
+          break
+        }
+        drawn.append(icon)
+        let next = indices.contains(index + 1) ? self[index + 1].content : ""
+        if !next.hasPrefix(" ") {
+          var gap = TextSpan(" ", style: span.style)
+          gap.form = .icon
+          drawn.append(gap)
+        }
+      case .path:
+        guard let slash = span.content.lastIndex(of: "/") else {
+          var name = span
+          name.form = nil
+          drawn.append(name)
+          break
+        }
+        let end = span.content.index(after: slash)
+        var directories = span
+        directories.content = String(span.content[..<end])
+        directories.look = .role(.secondary)
+        var name = span
+        name.content = String(span.content[end...])
+        name.form = nil
+        drawn.append(directories)
+        if !name.content.isEmpty {
+          drawn.append(name)
+        }
+      case nil:
+        var plain = span
+        plain.content = span.content.withoutPrivateUse(in: charset)
+        drawn.append(plain)
+      }
+    }
+    return drawn
   }
 }
 

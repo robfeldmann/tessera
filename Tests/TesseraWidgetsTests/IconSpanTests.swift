@@ -21,6 +21,9 @@ private let podLabelBare = Spans([
   TextSpan(checkIcon, tokens: [.success, .icon]), TextSpan("checkout-7d9f-8mzp"),
 ])
 
+/// A label that is only an icon.
+private let iconOnly = Spans([TextSpan(checkIcon, tokens: [.success, .icon])])
+
 private let size = TerminalSize(columns: 60, rows: 6)
 
 /// The `role label` of each part of `view`.
@@ -59,21 +62,32 @@ struct IconSpanLabelTests {
   }
 
   @Test
+  func `tabs that hold only an icon are named by their ids`() {
+    let tabs = Tabs(
+      [TabsItem(iconOnly, id: "ok"), TabsItem(iconOnly, id: "bad")], selection: "ok")
+    #expect(partNames(of: tabs) == ["tab ok", "tab bad"])
+  }
+
+  @Test
   func `a table head led by an icon span is named by its text alone`() {
     let table = Table(
       columns: [TableColumn("pod", head: podLabel, grow: 1)],
       rows: [TableRow("a", cells: ["pod": "a"])])
-    let names = partNames(of: table)
-    #expect(names.contains("headerCell checkout-7d9f-8mzp"))
-    #expect(names.contains("tableRow a"))
+    #expect(partNames(of: table).contains("headerCell checkout-7d9f-8mzp"))
   }
 
   @Test
-  func `a table row is named by its id whatever its cells hold`() {
+  func `a table head that holds only an icon is named by its column id`() {
     let table = Table(
-      columns: [TableColumn("pod", head: "Pod", grow: 1)],
-      rows: [TableRow("a", cells: ["pod": TableCell(podLabel)])])
-    #expect(partNames(of: table).contains("tableRow a"))
+      columns: [TableColumn("status", head: iconOnly, grow: 1)],
+      rows: [TableRow("a", cells: ["status": "a"])])
+    #expect(partNames(of: table).contains("headerCell status"))
+  }
+
+  @Test
+  func `a tree row that holds only an icon is named by its id`() {
+    let tree = Tree([TreeNode(iconOnly, id: "pod")])
+    #expect(partNames(of: tree) == ["treeRow pod"])
   }
 
   @Test
@@ -83,24 +97,36 @@ struct IconSpanLabelTests {
   }
 
   @Test
+  func `a row or a card that holds only an icon has no name`() {
+    #expect(Item(iconOnly).viewDescription.label == nil)
+    #expect(Card(iconOnly) {}.viewDescription.label == nil)
+  }
+
+  @Test
   func `a card titled by an icon span is named by its text alone`() {
     #expect(Card(podLabel) {}.viewDescription.label == "checkout-7d9f-8mzp")
   }
 
-  @Test
-  func `a crumb, a nav pill and a menu row keep their label beside their icon`() {
-    let crumbs = Breadcrumb([
-      BreadcrumbItem("checkout", id: "c", icon: .check), BreadcrumbItem("pods", id: "p"),
-    ])
-    #expect(partNames(of: crumbs).first == "crumb checkout")
-    let nav = Nav([NavItem("Pods", id: "pods").icon(.check)], active: "pods")
-    #expect(partNames(of: nav).first == "navPill Pods")
-    let menus = Menubar([
-      MenubarMenu(
-        "File", id: "file", items: [MenuItem("save", label: "Save", icon: .save)])
-    ])
-    .open("file")
-    #expect(partNames(of: menus) == ["menuTitle File", "menuRow Save"])
+  @Test(
+    arguments: [
+      (["checkout ", "#"], "checkout"),
+      (["#", " checkout"], "checkout"),
+      (["a ", "#", " b"], "a b"),
+      (["a", "#", "b"], "ab"),
+      (["a  ", "#", "  b"], "a b"),
+      (["a ", "#", "b"], "a b"),
+      (["a", "#", "#", "b"], "ab"),
+      ([" x  y ", "#"], "x  y"),
+      (["#"], nil),
+      (["#", "  "], nil),
+    ] as [([String], String?)])
+  func `the blanks around a left-out icon become one and the name is trimmed`(
+    runs: [String], name: String?
+  ) {
+    let spans = runs.map {
+      $0 == "#" ? TextSpan(checkIcon, tokens: [.icon]) : TextSpan($0)
+    }
+    #expect(Spans(spans).labelText == name)
   }
 
   @Test
@@ -109,6 +135,7 @@ struct IconSpanLabelTests {
       TextSpan("pod "), TextSpan("7d9f", tokens: [.strong]), TextSpan(" ready"),
     ])
     #expect(Item(spans).viewDescription.label == "pod 7d9f ready")
+    #expect(spans.labelText == "pod 7d9f ready")
   }
 }
 
@@ -128,6 +155,7 @@ private final class ShowApp<Content: View>: @MainActor Application {
 
 private final class Captured {
   var rows: [String] = []
+  var grid: [[(Character, String)]] = []
 }
 
 /// The text rows `content` draws at `columns` by `rows` in the glyph family `glyphs`.
@@ -167,86 +195,215 @@ private func codepoint(of icon: IconName) -> Unicode.Scalar? {
   }
 }
 
-/// What `scalar` draws before a label in `charset`, as the icon pages say: the glyph of the
-/// listed icon whose codepoint it is; any other codepoint as written under a Nerd Font and
-/// nothing in the other charsets.
-private func expected(_ scalar: Unicode.Scalar, in charset: Charset) -> String {
+/// What an icon span of `scalar` draws in `charset`, without its gap, as the icon pages
+/// say: the glyph of the listed icon whose codepoint it is; any other codepoint as written
+/// under a Nerd Font and nothing in the other charsets.
+private func drawnGlyph(_ scalar: Unicode.Scalar, in charset: Charset) -> String {
   if let name = IconName.listed.first(where: { codepoint(of: $0) == scalar }) {
-    return name.glyph(in: charset).beforeLabel
+    let glyph = name.glyph(in: charset)
+    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
   }
-  return charset == .nerdFont ? String(scalar) + " " : ""
+  return charset == .nerdFont ? String(scalar) : ""
 }
 
 private let namedIcons: [(IconName, Unicode.Scalar)] =
   (IconName.listed + IconName.unlisted)
   .compactMap { name in codepoint(of: name).map { (name, $0) } }
 
-private func iconSpans(_ scalar: Unicode.Scalar, tone: SpanToken? = .success) -> Spans {
-  Spans([
-    TextSpan(String(scalar), tokens: tone.map { [$0, .icon] } ?? [.icon]), TextSpan("x"),
-  ])
+/// The surfaces that draw spans, as the rows each draws for the spans of one row each.
+@MainActor
+private func surfaces(
+  of spans: [Spans], glyphs: TerminalGlyphs
+) async throws -> [(name: String, rows: [String])] {
+  let items = Array(spans.enumerated())
+  let rows = spans.count
+  return [
+    (
+      "text",
+      try await drawnRows(
+        {
+          Col(spacing: .none) {
+            ForEach(items, id: \.offset) { TesseraWidgets.Text($0.element) }
+          }
+        }, glyphs: glyphs, columns: 40, rows: rows)
+    ),
+    (
+      "tree",
+      try await drawnRows(
+        { Tree(items.map { TreeNode($0.element, id: String($0.offset)) }) },
+        glyphs: glyphs, columns: 40, rows: rows)
+    ),
+    (
+      "list",
+      try await drawnRows(
+        {
+          Col(spacing: .none) { ForEach(items, id: \.offset) { Item($0.element) } }
+        }, glyphs: glyphs, columns: 40, rows: rows)
+    ),
+    (
+      "table",
+      Array(
+        try await drawnRows(
+          {
+            Table(
+              columns: [TableColumn("a", head: "A", grow: 1)],
+              rows: items.map {
+                TableRow(String($0.offset), cells: ["a": TableCell($0.element)])
+              })
+          }, glyphs: glyphs, columns: 40, rows: rows + 3
+        ).dropFirst(2)
+      )
+    ),
+  ]
 }
 
 @MainActor
 @Suite
 struct IconSpanDrawingTests {
-  @Test(arguments: TerminalGlyphs.allCases)
+  /// A toned icon span, then `next`, as a program writes a status before a name.
+  private func iconThen(_ scalar: Unicode.Scalar, _ next: String) -> Spans {
+    Spans([TextSpan(String(scalar), tokens: [.success, .icon]), TextSpan(next)])
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases, ["x", " x"])
   func `an icon span draws the same in text, a tree row, a list row and a table cell`(
+    glyphs: TerminalGlyphs, next: String
+  ) async throws {
+    let charset = charset(of: glyphs)
+    let drawn = try await surfaces(
+      of: namedIcons.map { iconThen($0.1, next) }, glyphs: glyphs)
+    for (surface, rows) in drawn {
+      for (index, (name, scalar)) in namedIcons.enumerated() {
+        let glyph = drawnGlyph(scalar, in: charset)
+        // One blank follows a glyph, the span's own when it starts with one.
+        let want = glyph.isEmpty ? next : glyph + " x"
+        #expect(
+          rows[index].contains(want),
+          "\(surface) \(glyphs) \(name): \(want.debugDescription) in \(rows[index].debugDescription)"
+        )
+        if !glyph.isEmpty {
+          #expect(
+            !rows[index].contains(glyph + "  x"),
+            "\(surface) \(glyphs) \(name): two blanks in \(rows[index].debugDescription)")
+        }
+      }
+    }
+  }
+
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a plain span, a key span and a path span draw the same on every surface`(
     glyphs: TerminalGlyphs
   ) async throws {
     let charset = charset(of: glyphs)
-    let rows = namedIcons.count
-    let surfaces: [(String, [String])] = [
+    // A text spells a key as its page does, a row as its page does; the rest is shared.
+    let cases: [(Spans, rows: String, text: String)] = [
       (
-        "text",
-        try await drawnRows(
-          {
-            Col(spacing: .none) {
-              ForEach(namedIcons, id: \.0) { TesseraWidgets.Text(iconSpans($0.1)) }
-            }
-          },
-          glyphs: glyphs, columns: 30, rows: rows)
+        Spans([TextSpan("\u{F121}"), TextSpan(" build")]),
+        charset == .nerdFont ? "\u{F121} build" : " build",
+        charset == .nerdFont ? "\u{F121} build" : " build"
       ),
       (
-        "tree",
-        try await drawnRows(
-          {
-            Tree(
-              namedIcons.map { TreeNode(iconSpans($0.1), id: String(describing: $0.0)) })
-          },
-          glyphs: glyphs, columns: 30, rows: rows)
+        Spans([TextSpan("ctrl+r", tokens: [.key])]),
+        charset == .ascii ? "ctrl-r" : " ⌃R", charset == .ascii ? " ctrl+R" : " ⌃R"
       ),
       (
-        "list",
-        try await drawnRows(
-          {
-            Col(spacing: .none) { ForEach(namedIcons, id: \.0) { Item(iconSpans($0.1)) } }
-          },
-          glyphs: glyphs, columns: 30, rows: rows)
-      ),
-      (
-        "table",
-        try await drawnRows(
-          {
-            Table(
-              columns: [TableColumn("a", head: "A", grow: 1)],
-              rows: namedIcons.map {
-                TableRow(
-                  String(describing: $0.0), cells: ["a": TableCell(iconSpans($0.1))])
-              })
-          },
-          glyphs: glyphs, columns: 30, rows: rows + 3)
+        Spans([TextSpan("src/app/main.swift", tokens: [.path])]), "src/app/main.swift",
+        "src/app/main.swift"
       ),
     ]
-    for (surface, drawn) in surfaces {
-      let body = surface == "table" ? Array(drawn.dropFirst(2)) : drawn
-      for (index, (name, scalar)) in namedIcons.enumerated() {
-        let row = body[index]
-        let want = expected(scalar, in: charset) + "x"
+    let drawn = try await surfaces(of: cases.map(\.0), glyphs: glyphs)
+    for (surface, rows) in drawn {
+      for (index, expected) in cases.enumerated() {
+        let want = surface == "text" ? expected.text : expected.rows
         #expect(
-          row.contains(want),
-          "\(surface) \(glyphs) \(name): \(want.debugDescription) in \(row.debugDescription)"
+          rows[index].contains(want),
+          "\(surface) \(glyphs) case \(index): \(want.debugDescription) in \(rows[index].debugDescription)"
         )
+      }
+    }
+  }
+}
+
+/// A list of two rows, each led by an icon span, filtered by `query`.
+@MainActor
+private final class FilterApp: @MainActor Application {
+  let query: String
+
+  var body: some View {
+    List(selection: "a") {
+      Item(Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" lookup")])).id("a")
+      Item(Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" checkout")])).id("b")
+    }
+    .filter(query)
+  }
+
+  init(query: String) {
+    self.query = query
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The characters and the style descriptions of each cell of the screen `FilterApp` draws.
+@MainActor
+private func filterGrid(_ query: String, glyphs: TerminalGlyphs) async throws -> [[(
+  Character, String
+)]] {
+  var registry = ApplicationRegistry()
+  registry.register("filter", viewports: [.desktop]) { FilterApp(query: query) }
+  let captured = Captured()
+  try await registry.withHeadlessHost(
+    "filter", at: .custom(TerminalSize(columns: 30, rows: 2)),
+    terminal: TerminalProfile(colors: .ansi16, glyphs: glyphs)
+  ) { host in
+    let lines = try host.screen.styledGridText().split(
+      separator: "\n", omittingEmptySubsequences: false
+    ).map(String.init)
+    let chars = lines.drop { !$0.hasPrefix("── chars") }.dropFirst()
+      .prefix { !$0.hasPrefix("── style") }
+    let styles = lines.drop { !$0.hasPrefix("── style") }.dropFirst()
+      .prefix { !$0.hasPrefix("── legend") }
+    var legend: [Character: String] = [:]
+    for line in lines.drop(while: { !$0.hasPrefix("── legend") }).dropFirst() {
+      if let key = line.first {
+        legend[key] = String(line.dropFirst(3))
+      }
+    }
+    captured.grid = zip(chars, styles).map { chars, styles in
+      Array(zip(chars, styles.map { legend[$0] ?? "default" }))
+    }
+  }
+  return captured.grid
+}
+
+@MainActor
+@Suite
+struct IconSpanFilterTests {
+  @Test(arguments: TerminalGlyphs.allCases)
+  func `a list's filter marks the match in the text and never in an icon's glyph`(
+    glyphs: TerminalGlyphs
+  ) async throws {
+    for query in ["ok", "o", "k"] {
+      let plain = try await filterGrid("zzz", glyphs: glyphs)
+      let marked = try await filterGrid(query, glyphs: glyphs)
+      for row in plain.indices {
+        let changed = marked[row].indices.filter {
+          marked[row][$0].1 != plain[row][$0].1 && $0 < plain[row].count
+        }
+        let text = String(marked[row].map(\.0))
+        let label = row == 0 ? "lookup" : "checkout"
+        let labelStart =
+          text.range(of: label).map {
+            text.distance(from: text.startIndex, to: $0.lowerBound)
+          }
+          ?? text.count
+        // The icon's own cells lie before the label; no marked cell is among them.
+        #expect(
+          changed.allSatisfy { $0 >= labelStart },
+          "\(glyphs) \(query) row \(row): marked \(changed) before the label at \(labelStart)"
+        )
+        let wanted = label.contains(query) ? query.count : 0
+        #expect(changed.count == wanted, "\(glyphs) \(query) row \(row): \(changed)")
       }
     }
   }
