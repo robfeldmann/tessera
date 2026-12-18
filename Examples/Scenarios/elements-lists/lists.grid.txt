@@ -1,50 +1,122 @@
 ── chars ──
 elements · Lists · page 4 of 9
 Layout Text Data [Lists] Motion Input Chrome Work El
-────────────────────────────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────────────────────────────────────────────────
 list/default
-  session-log  logs/session.log                                           2.1k █
-▌ ⎇ fix-login  origin/fix-login                                             ↑2 █
-  catalog  no remote                                                           █
-  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
+  session-log  logs/session.log                                                               2.1k █
+▌ ⎇ fix-login  origin/fix-login                                                                 ↑2 █
+  catalog  no remote                                                                               █
+  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  │
 
   No results for “zzz”
 
 list/default-step-1
-  ⎇ fix-login  origin/fix-login                                             ↑2 │
-  catalog  no remote                                                           █
-  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md                                                 █
+  ⎇ fix-login  origin/fix-login                                                                 ↑2 │
+  catalog  no remote                                                                               █
+  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  █
+▌ deploy-notes  docs/deploy.md                                                                     █
 
 list/virtual
   step 1 · checkout
   step 2 · install
 ▌ step 3 · tests failed
   step 4 · retry tests
-────────────────────────────────────────────────────────────────────────────────
+  step 5 · lint
+  step 6 · package
+  step 7 · upload
+  step 8 · notify
+
+list/virtual-step-1
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+
+item/tones
+  neutral
+  accent
+  info
+  success
+  warning
+  error
+  pending
+  muted
+  user
+  deploy staging  3 hosts                                                                        ↓5
+
+  ▶ Deploy  production                                                                       ⌘   ⏎
+
+  ⌫ Stop                                                                                     ⌘   .
+
+  Roll back                                                                     v2.2.0   ⌘   ⇧   r
+
+menu/more
+┌╌ menu ╌┐
+└╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAAAAAA
-..........AAA..BBBBBBBBBBBBBBBB...........................................BBBB.A
-BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
-..BBBBBBB..BBBBBBBBB...........................................................A
-..A.........AAA..BBBBBBBBBBB...................................................B
+..........AAA..BBBBBBBBBBBBBBBB...............................................................BBBB.A
+BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+..BBBBBBB..BBBBBBBBB...............................................................................A
+..A.........AAA..BBBBBBBBBBB.......................................................................B
 
 ..BBBBBBBBBBBBBBBBBBBB
 
 AAAAAAAAAAAAAAAAAAA
-........AAA....BBBBBBBBBBBBBBBB.............................................BB.B
-..BBBBBBB..BBBBBBBBB...........................................................A
-..A.........AAA..BBBBBBBBBBB...................................................A
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+........AAA....BBBBBBBBBBBBBBBB.................................................................BB.B
+..BBBBBBB..BBBBBBBBB...............................................................................A
+..A.........AAA..BBBBBBBBBBB.......................................................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 
 AAAAAAAAAAAA
 
 
-BBBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAA
+
+
+.................AAAA
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+AAAAAAAAAA
+
+..AAAAAA
+
+
+
+
+
+..BBBBB
+
+.........AAAAAAA..BBBBBBB........................................................................BB
+
+..A.........BBBBBBBBBB
+
+..B.BBBB....................................................................................BBBBBBB
+
+................................................................................BBBBBB
+
+AAAAAAAAA
+
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
