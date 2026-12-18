@@ -16,8 +16,14 @@ extension KeyPattern {
       }
       modifiers.insert(modifier)
     }
-    guard let code = Self.code(last) else {
+    guard var code = Self.code(last) else {
       return nil
+    }
+    // A chord that names Shift and a lower case letter is the capital the terminal sends.
+    if modifiers.contains(.shift), case .character(let character) = code,
+      character.isLetter
+    {
+      code = .character(Character(character.uppercased()))
     }
     self.init(code, modifiers: modifiers)
   }
@@ -55,5 +61,34 @@ extension KeyPattern {
       return .function(number)
     }
     return id.count == 1 ? .character(Character(id)) : nil
+  }
+}
+
+extension KeyGlyph {
+  /// Whether `chord` is a capital letter written without Shift: a capital reads as Shift
+  /// held, so a keycap draws the Shift and the letter in lower case, and the key binds the
+  /// capital.
+  static func impliesShift(_ chord: [String]) -> Bool {
+    guard let id = chord.last, id.count == 1, id.uppercased() == id,
+      id.lowercased() != id
+    else {
+      return false
+    }
+    return !chord.dropLast().contains { label($0, in: .ascii) == "shift" }
+  }
+
+  /// The keys of `chord` as a keycap shows them in `charset`, one string each: a one-letter
+  /// key in lower case, as typed, and the Shift a capital stands for before it.
+  static func keycapLabels(_ chord: [String], in charset: Charset) -> [String] {
+    var labels = chord.map { id -> String in
+      if id.count == 1, !ids.contains(id) {
+        return id.lowercased()
+      }
+      return label(id, in: charset)
+    }
+    if impliesShift(chord) {
+      labels.insert(label("shift", in: charset), at: labels.count - 1)
+    }
+    return labels
   }
 }

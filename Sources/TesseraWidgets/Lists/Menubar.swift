@@ -96,7 +96,7 @@ import TesseraTerminalInput
     // out, since the rows draw them.
     for item in menu.items {
       guard case .row(let facts) = item.shape, !facts.isDisabled,
-        let key = KeyPattern(menuRowChord: facts.keys),
+        let key = KeyPattern(chord: facts.keys),
         !declarations.contains(where: { $0.key == key })
       else {
         continue

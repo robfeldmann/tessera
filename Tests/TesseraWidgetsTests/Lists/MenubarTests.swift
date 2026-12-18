@@ -18,10 +18,10 @@ private enum MenubarFixtures {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "View", id: "view",
@@ -43,15 +43,15 @@ private enum MenubarFixtures {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "Z"),
+          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
           "-",
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
@@ -99,7 +99,7 @@ private enum MenubarFixtures {
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
-            .keyboardShortcut("cmd", "D"),
+            .keyboardShortcut("cmd", "d"),
           MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
           "-",
           MenuItem("rollback", label: "Roll back", icon: .undo)
@@ -112,7 +112,7 @@ private enum MenubarFixtures {
           MenuItem("degraded", label: "Degraded", icon: .warn),
           MenuItem("paused", label: "Paused", icon: .history),
           "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("N"),
+          MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenubarMenu(
         "Logs", id: "logs",
@@ -135,10 +135,10 @@ private enum MenubarFixtures {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Help", id: "help",
@@ -157,6 +157,33 @@ private enum MenubarFixtures {
       .variant(.pill)
       .icon(.bolt)
   }
+}
+
+/// Two rows whose keys differ only in case, and one that names Shift and a command.
+private enum CapitalRows {
+  static var menubar: Menubar {
+    Menubar([
+      MenubarMenu(
+        "File", id: "file",
+        items: [
+          MenuItem("redo", label: "Redo").keyboardShortcut("R"),
+          MenuItem("refresh", label: "Refresh").keyboardShortcut("r"),
+          MenuItem("both", label: "Both").keyboardShortcut("cmd", "N"),
+        ])
+    ])
+    .open("file")
+  }
+}
+
+/// An app whose open menu holds the rows of ``CapitalRows``.
+private final class CapitalApp: Application {
+  var acted: [String] = []
+
+  var body: some View {
+    CapitalRows.menubar.onAction { [self] id in acted.append(id) }
+  }
+
+  func apply(_ event: InputEvent) {}
 }
 
 /// An app holding a menubar whose open menu it owns, and the actions it was told of.
@@ -195,13 +222,13 @@ private final class StubbornApp: Application {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("save", label: "Save").keyboardShortcut("ctrl", "S"),
-          MenuItem("export", label: "Export").keyboardShortcut("ctrl", "E")
+          MenuItem("save", label: "Save").keyboardShortcut("ctrl", "s"),
+          MenuItem("export", label: "Export").keyboardShortcut("ctrl", "e")
             .disabled(reason: "Nothing to export"),
         ]),
       MenubarMenu(
         "Edit", id: "edit",
-        items: [MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "Z")]),
+        items: [MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")]),
     ])
     .open(open)
     .onToggle { [self] id, isOpen in toggles.append("\(id) \(isOpen)") }
@@ -379,21 +406,76 @@ struct `Menubar kind` {
   }
 
   @Test
-  func `the names of a row's chord spell the key it shows`() {
+  func `the names of a row's chord spell the key it binds`() {
     #expect(
-      KeyPattern(menuRowChord: ["ctrl", "S"])
-        == KeyPattern(.character("s"), modifiers: .control)
+      KeyPattern(chord: ["ctrl", "s"]) == KeyPattern(.character("s"), modifiers: .control)
     )
     #expect(
-      KeyPattern(menuRowChord: ["cmd", "shift", "C"])
+      KeyPattern(chord: ["cmd", "shift", "C"])
         == KeyPattern(.character("C"), modifiers: [.super, .shift]))
+    // Shift and a lower case letter is the capital a terminal sends.
     #expect(
-      KeyPattern(menuRowChord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
-    #expect(KeyPattern(menuRowChord: ["F5"]) == KeyPattern(.function(5)))
-    #expect(KeyPattern(menuRowChord: ["D"]) == KeyPattern(.character("d")))
-    #expect(KeyPattern(menuRowChord: []) == nil)
-    #expect(KeyPattern(menuRowChord: ["hyper", "x"]) == nil)
-    #expect(KeyPattern(menuRowChord: ["ctrl", "nonsense"]) == nil)
+      KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R"), modifiers: .shift))
+    #expect(KeyPattern(chord: ["R"]) == KeyPattern(.character("R")))
+    #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
+    #expect(
+      KeyPattern(chord: ["cmd", "enter"]) == KeyPattern(.enter, modifiers: .super))
+    #expect(KeyPattern(chord: ["F5"]) == KeyPattern(.function(5)))
+    #expect(KeyPattern(chord: []) == nil)
+    #expect(KeyPattern(chord: ["hyper", "x"]) == nil)
+    #expect(KeyPattern(chord: ["ctrl", "nonsense"]) == nil)
+  }
+
+  @Test
+  func `a capital on a row draws as Shift and the letter and binds the capital`()
+    async throws
+  {
+    let keys = CapitalRows.menubar.declaredKeys.filter(\.isDrawn).map(\.key)
+    #expect(
+      keys == [
+        KeyPattern(.character("R")), KeyPattern(.character("r")),
+        KeyPattern(.character("N"), modifiers: .super),
+      ])
+
+    let unicode = try await drawnPicture(
+      CapitalRows.menubar, columns: 24, rows: 6, profile: .noColor)
+    let ascii = try await drawnPicture(
+      CapitalRows.menubar.environment(\.charset, .ascii), columns: 28, rows: 6,
+      profile: .noColor)
+    func row(_ picture: DrawnPicture, _ label: String) throws -> String {
+      try #require(picture.rows.first { $0.contains(label) })
+    }
+    #expect(try row(unicode, "Redo") == "│▌ Redo      ⇧r │")
+    #expect(try row(unicode, "Refresh") == "│  Refresh    r │")
+    #expect(try row(unicode, "Both") == "│  Both     ⌘⇧n │")
+    #expect(try row(ascii, "Redo") == "|> Redo         shift-r |")
+    #expect(try row(ascii, "Refresh") == "|  Refresh            r |")
+    #expect(try row(ascii, "Both") == "|  Both     cmd-shift-n |")
+  }
+
+  @Test(
+    arguments: [
+      ("a legacy capital", Key(code: .character("R"))),
+      (
+        "a Shift-R the kitty protocol reports as r with Shift",
+        Key(code: .character("r"), modifiers: .shift, shiftedCode: .character("R"))
+      ),
+    ])
+  func `Shift-R chooses the capital row and r the lower case row`(
+    name: String, shifted: Key
+  ) {
+    func choose(_ key: Key) -> [String] {
+      let app = CapitalApp()
+      let graph = ViewGraph(
+        root: { app.body }, size: TerminalSize(columns: 40, rows: 10))
+      graph.layoutIfNeeded()
+      _ = Step.run(
+        app, graph: graph, event: .key(key), isolation: MainActor.shared)
+      return app.acted
+    }
+
+    #expect(choose(shifted) == ["redo"], "\(name)")
+    #expect(choose(Key(code: .character("r"))) == ["refresh"])
   }
 
   @Test

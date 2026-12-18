@@ -281,7 +281,7 @@ private var samples: [any View] {
       items: [
         "new", "-", .header("Recent"),
         MenuItem("open", label: "Open", icon: .folder)
-          .keyboardShortcut("cmd", "O")
+          .keyboardShortcut("cmd", "o")
           .detail("a file")
           .checked()
           .radio("group")

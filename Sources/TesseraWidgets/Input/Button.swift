@@ -204,17 +204,6 @@ extension Button {
     }
   }
 
-  /// Whether the chord's key is a capital letter written without Shift: a capital reads as
-  /// Shift held, so the keycap draws the Shift and the letter in lower case.
-  private var holdsShift: Bool {
-    guard let id = keys.last, id.count == 1, id.uppercased() == id,
-      id.lowercased() != id
-    else {
-      return false
-    }
-    return !keys.dropLast().contains { KeyGlyph.label($0, in: .ascii) == "shift" }
-  }
-
   /// The cells the button draws in `environment`.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
     let runs = runs(in: environment)
@@ -339,16 +328,8 @@ extension Button {
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
   /// hyphens in ASCII.
   private func keyText(_ charset: Charset) -> String {
-    var parts = keys.map { id -> String in
-      if id.count == 1, !KeyGlyph.ids.contains(id) {
-        return id.lowercased()
-      }
-      return KeyGlyph.label(id, in: charset)
-    }
-    if holdsShift {
-      parts.insert(KeyGlyph.label("shift", in: charset), at: parts.count - 1)
-    }
-    return parts.joined(separator: charset == .ascii ? "-" : " ")
+    KeyGlyph.keycapLabels(keys, in: charset)
+      .joined(separator: charset == .ascii ? "-" : " ")
   }
 }
 

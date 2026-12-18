@@ -419,6 +419,8 @@ struct `Button interaction` {
     #expect(KeyPattern(chord: ["r"]) == KeyPattern(.character("r")))
     #expect(KeyPattern(chord: ["R"]) == KeyPattern(.character("R")))
     #expect(
+      KeyPattern(chord: ["shift", "r"]) == KeyPattern(.character("R"), modifiers: .shift))
+    #expect(
       KeyPattern(chord: ["ctrl", "shift", "tab"])
         == KeyPattern(.tab, modifiers: [.control, .shift]))
     #expect(KeyPattern(chord: ["f5"]) == KeyPattern(.function(5)))

@@ -328,13 +328,11 @@ struct MenubarPlan {
     return row
   }
 
-  /// A row's keys as it shows them: `⌘n`, or `cmd-n` in ASCII; one letter draws lower case.
+  /// A row's keys as it shows them: `⌘n`, `⌘⇧n` for a capital, or `cmd-n` in ASCII; one
+  /// letter draws lower case.
   static func chord(_ keys: [String], charset: Charset) -> String {
-    let labels = keys.map { key -> String in
-      let label = KeyGlyph.label(key, in: charset)
-      return label.count == 1 ? label.lowercased() : label
-    }
-    return labels.joined(separator: charset == .ascii ? "-" : "")
+    KeyGlyph.keycapLabels(keys, in: charset)
+      .joined(separator: charset == .ascii ? "-" : "")
   }
 
   private mutating func placeTitles(

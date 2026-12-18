@@ -232,7 +232,7 @@ extension ListsPage {
   private static var moreMenuItems: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "L"),
+      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
       MenuItem("follow", label: "Tail output", icon: .history).checked(),
       "-",
       MenuItem("copy", label: "Copy URL", icon: .file)
@@ -272,7 +272,7 @@ extension ListsPage {
       items: [
         .header("Sort by"),
         MenuItem("name", label: "Name").radio("sort").checked(),
-        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("D"),
+        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
         MenuItem("size", label: "Size").radio("sort"),
         "-",
         .header("Show"),
@@ -385,10 +385,10 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "View", id: "view",
@@ -410,15 +410,15 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "Z"),
+          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
           "-",
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
@@ -477,7 +477,7 @@ extension ListsPage {
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
-            .keyboardShortcut("cmd", "D"),
+            .keyboardShortcut("cmd", "d"),
           MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
           "-",
           MenuItem("rollback", label: "Roll back", icon: .undo)
@@ -490,7 +490,7 @@ extension ListsPage {
           MenuItem("degraded", label: "Degraded", icon: .warn),
           MenuItem("paused", label: "Paused", icon: .history),
           "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("N"),
+          MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenubarMenu(
         "Logs", id: "logs",
@@ -514,10 +514,10 @@ extension ListsPage {
       MenubarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "N"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "O"),
+          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
           "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "W"),
+          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenubarMenu(
         "Help", id: "help",
