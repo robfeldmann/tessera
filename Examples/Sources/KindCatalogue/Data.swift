@@ -646,9 +646,10 @@ extension DataPage {
   /// - `Left` on an open parent is `toggle` with `collapsed` true; on a closed parent or a
   ///   leaf it is `cursor` with the id of its parent, and it is not declared at the top.
   /// - `Enter` and `Space` are `toggle` on a parent and are not declared on a leaf; a click
-  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports.
-  @ViewBuilder
-  private static func tree() -> some View {
+  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports. A move that
+  ///   comes to rest on another row is reported by `onCursor`, which `kinds/tree/driven`
+  ///   shows.
+  private static func tree() -> Tree {
     Tree([
       TreeNode(
         "src", id: "src", icon: .folder,
@@ -687,6 +688,35 @@ extension DataPage {
       .open(),
       TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
     ])
+  }
+}
+
+extension DataPage {
+  /// The `default` tree with the program hearing of the cursor: the first line over
+  /// the tree names the row the cursor last came to rest on, and the second the last fold.
+  /// `Tab` focuses the tree; every move of its cursor, by a key or a click, changes the
+  /// first line, and a move that leaves the cursor where it is changes nothing. A fold that
+  /// hides the cursor's row moves the cursor to the parent and names it.
+  @MainActor
+  package final class DrivenTree: Application {
+    private var cursor = "src"
+    private var fold = "none"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("cursor: \(cursor)")
+        Text("fold: \(fold)")
+        DataPage.tree()
+          .onCursor { self.cursor = $0 }
+          .onToggle { id, collapsed in
+            self.fold = "\(id) \(collapsed ? "closed" : "open")"
+          }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
   }
 }
 

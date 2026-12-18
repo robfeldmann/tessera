@@ -1,0 +1,33 @@
+# The tree kind's `default` rows driven by a program that hears of the cursor: the first line
+# over the tree names the row the cursor last came to rest on, and the second the last fold. A key,
+# a click and a described `cursor` event each move it and are heard once; a fold that hides
+# the cursor's row moves the cursor to the parent, which is heard too.
+app kinds/tree/driven
+size 40x8
+term colors=true theme=probe
+
+key Tab
+expect focused role=tree
+expect text 0 "cursor: src"
+expect text 1 "fold: none"
+key ArrowDown
+expect text 0 "cursor: src/main.rs"
+key End
+expect text 0 "cursor: Cargo.toml"
+key ArrowDown
+expect text 0 "cursor: Cargo.toml"
+click role=treeRow label=lib.rs
+expect text 0 "cursor: src/lib.rs"
+click role=treeFold label=src
+expect text 0 "cursor: src"
+expect text 1 "fold: src closed"
+event role=tree cursor Cargo.toml
+expect text 0 "cursor: Cargo.toml"
+key Home
+expect text 0 "cursor: src"
+key ArrowRight
+expect text 0 "cursor: src"
+expect text 1 "fold: src open"
+key ArrowRight
+expect text 0 "cursor: src/main.rs"
+check

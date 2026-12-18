@@ -40,6 +40,8 @@ import TesseraTerminalInput
 
   private var toggle: ((String, Bool) -> Void)?
 
+  private var cursorMoved: ((String) -> Void)?
+
   package var takesFocus: Bool {
     true
   }
@@ -124,6 +126,19 @@ import TesseraTerminalInput
     return copy
   }
 
+  /// This tree calling `action` with the id of the item its cursor comes to rest on, when
+  /// the cursor moves to another item.
+  ///
+  /// The cursor moves by a key or a click, to the parent of a row that folds away under a
+  /// closing parent, and to the nearest item that shows when the nodes change and its own
+  /// item is gone; it starts on the first item, which is not a move. The program never
+  /// sets the cursor, and a cursor that stays on its item says nothing.
+  public func onCursor(_ action: @escaping (_ id: String) -> Void) -> Self {
+    var copy = self
+    copy.cursorMoved = action
+    return copy
+  }
+
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     var parts: [DescribedPart] = []
@@ -176,7 +191,13 @@ import TesseraTerminalInput
   }
 
   package func reconcile(_ state: inout TreeState, isFocused: Bool) {
-    state = state.reconciled(with: nodes)
+    let reconciled = state.reconciled(with: nodes)
+    // The cursor's item left the rows or folded away under a parent: it comes to rest on
+    // another one, which is a move the program hears of like any other.
+    if let before = state.cursor, let after = reconciled.cursor, before != after {
+      cursorMoved?(after)
+    }
+    state = reconciled
   }
 
   package func receive(_ event: DescribedEvent, state: inout TreeState)
@@ -189,7 +210,11 @@ import TesseraTerminalInput
     guard outcome.isHandled else {
       return .ignored
     }
+    let before = state.cursor
     state = outcome.state
+    if let before, let after = state.cursor, before != after {
+      cursorMoved?(after)
+    }
     if let toggled = outcome.toggled {
       toggle?(toggled.key, toggled.collapsed)
     }

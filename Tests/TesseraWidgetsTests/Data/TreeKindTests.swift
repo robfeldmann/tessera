@@ -81,6 +81,84 @@ private final class TreeApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An application whose root is a tree of nodes it can replace, and everything the tree
+/// told it, in order. Without `reports` the tree has no cursor handler.
+@MainActor
+private final class CursorApp: @MainActor Application {
+  var nodes: [TreeNode]
+  var log: [String] = []
+  let reports: Bool
+
+  var body: some View {
+    let tree = Tree(nodes).onToggle { id, collapsed in
+      self.log.append("toggle \(id) \(collapsed)")
+    }
+    if reports {
+      return tree.onCursor { id in self.log.append("cursor \(id)") }
+    }
+    return tree
+  }
+
+  init(_ nodes: [TreeNode] = defaultNodes, reports: Bool = true) {
+    self.nodes = nodes
+    self.reports = reports
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// What the app was told by `event`, run as a step of `graph`.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, by event: InputEvent
+) -> [String] {
+  let count = app.log.count
+  Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+  return Array(app.log[count...])
+}
+
+/// What the app was told by the described `event`, delivered to the tree's node.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, byDescribed event: TreeEvent
+) throws -> [String] {
+  let count = app.log.count
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+  try Step.deliver(
+    event.described, to: node.identity, graph: graph, isolation: MainActor.shared)
+  return Array(app.log[count...])
+}
+
+/// What the app was told by the nodes it replaced with `nodes`, in the update that follows.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, byReplacing nodes: [TreeNode]
+) -> [String] {
+  let count = app.log.count
+  app.nodes = nodes
+  graph.update()
+  return Array(app.log[count...])
+}
+
+/// A focused tree of `nodes` with its cursor moved to `id`, and the app that holds it.
+@MainActor
+private func focusedGraph(
+  _ app: CursorApp, cursor id: String? = nil
+) throws -> ViewGraph {
+  let graph = makeGraph(for: app)
+  Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+  if let id {
+    let node = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+    try Step.deliver(
+      TreeEvent.cursor(id).described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+    app.log.removeAll()
+  }
+  return graph
+}
+
 /// A tree with folds above a flat one, and the folds each was told of.
 @MainActor
 private final class TwoTreesApp: @MainActor Application {
@@ -141,7 +219,9 @@ private func click(column: Int, row: Int) -> InputEvent {
 }
 
 @MainActor
-private func makeGraph(for app: TreeApp, columns: Int = 40, rows: Int = 8) -> ViewGraph {
+private func makeGraph(for app: some Application, columns: Int = 40, rows: Int = 8)
+  -> ViewGraph
+{
   let graph = ViewGraph(
     root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
@@ -688,5 +768,217 @@ struct TreeKindTests {
     let down = tree.keyBindings.first { $0.key.code == .down }
     #expect(down?.event == tree.describedEvent(for: press(9, 2)))
     #expect(down?.event == TreeEvent.cursor("src/lib.rs").described)
+  }
+
+  // MARK: Cursor reports
+
+  @Test
+  func `each key that moves the cursor tells the program the row it rests on`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(app.log.isEmpty)
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, by: key(.end)) == ["cursor Cargo.toml"])
+    #expect(told(app, graph, by: key(.home)) == ["cursor src"])
+    #expect(told(app, graph, by: key(.right)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: key(.left)) == ["cursor src"])
+    #expect(told(app, graph, by: key(.up)).isEmpty == true)
+  }
+
+  @Test
+  func `a key that leaves the cursor on its row tells the program nothing`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.up)).isEmpty)
+    #expect(told(app, graph, by: key(.home)).isEmpty)
+    #expect(told(app, graph, by: key(.end)) == ["cursor Cargo.toml"])
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(told(app, graph, by: key(.end)).isEmpty)
+    #expect(told(app, graph, by: key(.right)).isEmpty)
+    #expect(told(app, graph, by: key(.left)).isEmpty)
+  }
+
+  @Test
+  func `closing and opening a parent with the cursor on it tell only the fold`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+    #expect(told(app, graph, by: key(.right)) == ["toggle src false"])
+    #expect(told(app, graph, by: key(.enter)) == ["toggle src true"])
+  }
+
+  @Test
+  func `a click on a row tells the program its row once, and on that row again, nothing`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: click(column: 9, row: 2)) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, by: click(column: 9, row: 2)).isEmpty)
+    #expect(told(app, graph, by: click(column: 9, row: 5)) == ["cursor Cargo.toml"])
+  }
+
+  @Test
+  func `a click on a chevron tells the cursor's row before the fold`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, by: click(column: 4, row: 3))
+        == ["cursor src/kinds", "toggle src/kinds false"])
+    #expect(told(app, graph, by: click(column: 4, row: 3)) == ["toggle src/kinds true"])
+  }
+
+  @Test
+  func `a fold that hides the cursor's row moves the cursor to the parent and says so`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+
+    #expect(
+      told(app, graph, by: click(column: 2, row: 0))
+        == ["cursor src", "toggle src true"])
+
+    let byEvent = CursorApp()
+    let eventGraph = try focusedGraph(byEvent, cursor: "src/lib.rs")
+    let log = try told(byEvent, eventGraph, byDescribed: .fold("src", collapsed: true))
+
+    #expect(log == ["cursor src", "toggle src true"])
+  }
+
+  @Test
+  func `the keys and the described events tell the program the same`() throws {
+    let moves: [(InputEvent, TreeEvent)] = [
+      (key(.down), .cursor("src/main.rs")),
+      (key(.end), .cursor("Cargo.toml")),
+      (key(.up), .cursor("docs")),
+      (key(.home), .cursor("src")),
+      (key(.left), .fold("src", collapsed: true)),
+      (key(.right), .fold("src", collapsed: false)),
+      (key(.right), .cursor("src/main.rs")),
+      (key(.left), .cursor("src")),
+    ]
+    let byKeys = CursorApp()
+    let keyGraph = try focusedGraph(byKeys)
+    let byEvents = CursorApp()
+    let eventGraph = try focusedGraph(byEvents)
+
+    for (input, event) in moves {
+      let keyed = told(byKeys, keyGraph, by: input)
+      let delivered = try told(byEvents, eventGraph, byDescribed: event)
+      #expect(keyed == delivered)
+    }
+
+    #expect(byKeys.log == byEvents.log)
+    #expect(byKeys.log.isEmpty == false)
+  }
+
+  @Test
+  func `the cursor event a move delivers is the one in the step's dispatch record`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    Step.run(app, graph: graph, event: key(.down), isolation: MainActor.shared)
+
+    #expect(
+      graph.lastDispatch?.describedEvent == TreeEvent.cursor("src/main.rs").described)
+    #expect(graph.lastDispatch?.describedEvent?.name == "cursor")
+    #expect(app.log == ["cursor src/main.rs"])
+  }
+
+  @Test
+  func `nodes that close the cursor's parent move it there and tell the program once`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+    var closed = defaultNodes
+    closed[0] = closed[0].open(false)
+
+    #expect(told(app, graph, byReplacing: closed) == ["cursor src"])
+    #expect(told(app, graph, byReplacing: closed).isEmpty)
+    #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
+  }
+
+  @Test
+  func
+    `nodes that drop the cursor's row move it to the nearest parent, or the first row`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+    let fewer = [
+      TreeNode(
+        "src", id: "src", icon: .folder,
+        children: [TreeNode("main.rs", id: "src/main.rs", icon: .fileCode)]
+      )
+      .open(),
+      defaultNodes[1], defaultNodes[2],
+    ]
+
+    #expect(told(app, graph, byReplacing: fewer) == ["cursor src"])
+
+    let top = CursorApp()
+    let topGraph = try focusedGraph(top, cursor: "docs")
+
+    #expect(
+      told(top, topGraph, byReplacing: [defaultNodes[0], defaultNodes[2]])
+        == ["cursor src"])
+  }
+
+  @Test
+  func `nodes that leave the cursor's row where it is, or start the tree, tell nothing`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "docs")
+    var changed = defaultNodes
+    changed[2] = TreeNode("Cargo.lock", id: "Cargo.lock", icon: .file)
+
+    #expect(told(app, graph, byReplacing: changed).isEmpty)
+
+    let empty = CursorApp([])
+    let emptyGraph = makeGraph(for: empty)
+
+    #expect(told(empty, emptyGraph, byReplacing: defaultNodes).isEmpty)
+    #expect(try focusedGraph(CursorApp()).diagnostics.nodes.isEmpty == false)
+  }
+
+  @Test
+  func `a tree with no cursor handler looks and keeps state as one with it`() throws {
+    let inputs = [
+      tab, key(.down), key(.end), key(.up), key(.left), click(column: 2, row: 0),
+      click(column: 9, row: 2), key(.home), key(.right),
+    ]
+    let with = CursorApp(reports: true)
+    let withGraph = makeGraph(for: with)
+    let without = CursorApp(reports: false)
+    let withoutGraph = makeGraph(for: without)
+
+    for input in inputs {
+      Step.run(with, graph: withGraph, event: input, isolation: MainActor.shared)
+      Step.run(without, graph: withoutGraph, event: input, isolation: MainActor.shared)
+      let a = try #require(
+        withGraph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+      let b = try #require(
+        withoutGraph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+      #expect(a.viewState == b.viewState)
+      #expect(a.viewDescription == b.viewDescription)
+      #expect(
+        withGraph.lastDispatch?.describedEvent
+          == withoutGraph.lastDispatch?.describedEvent)
+    }
+
+    #expect(with.log.contains { $0.hasPrefix("cursor") })
+    #expect(without.log.allSatisfy { $0.hasPrefix("toggle") })
+    #expect(with.log.filter { $0.hasPrefix("toggle") } == without.log)
   }
 }
