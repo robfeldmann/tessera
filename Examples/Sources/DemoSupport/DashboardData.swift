@@ -287,7 +287,7 @@ enum Pods {
   /// The pod the cursor starts on, and so the card.
   static let shown = "checkout-7d9f-8mzp"
 
-  /// The names a replacement pod takes, in turn.
+  /// The names the first replacement pods take, in turn.
   static let spares = ["4nvx", "9hrc", "2wqe", "k7tm", "p3zy", "x8bd", "m5ja"]
 
   /// The restarts of the pods the demo starts with, by pod name; the rest have none.
@@ -304,24 +304,18 @@ enum Pods {
     return pods
   }
 
+  /// The name suffix of the `count`th replacement pod: one of the `spares`, then a counter
+  /// that no spare and no earlier pod shares.
+  static func spare(_ count: Int) -> String {
+    count < spares.count
+      ? spares[count]
+      : "r" + String(repeating: "0", count: max(0, 3 - String(count).count))
+        + String(count)
+  }
+
   /// The deploy a pod runs, by its replica set.
   static func image(of pod: String) -> String {
     pod.hasPrefix("checkout-7d9f") ? "v2.14.0" : "v2.13.2"
-  }
-
-  /// The ids of the rows under the group `id`, a zone or a node, at any depth.
-  static func rows(under id: String) -> Set<String> {
-    var found: Set<String> = []
-    for zone in zones {
-      let nodes = zone.id == id ? zone.nodes : zone.nodes.filter { $0.id == id }
-      for node in nodes {
-        found.formUnion(node.pods.map { "checkout-\($0)" })
-        if zone.id == id {
-          found.insert(node.id)
-        }
-      }
-    }
-    return found
   }
 
   /// What a group row is called on the card: a zone by its name, a node by its id.

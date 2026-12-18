@@ -1,0 +1,14 @@
+# The deploy dashboard at 80x24: a notice gives way to a menu that opens over it, as a
+# confirm strip does, so the dock lists the menu's keys; the notice does not come back when
+# the menu closes.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+click role=crumb label=acme
+expect text 23 " ℹ The services list is not part of this demo"
+key F10
+expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
+shot menu-over-notice
+key Escape
+expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"

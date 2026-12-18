@@ -16,10 +16,14 @@ extension DashboardDemo {
       dock
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    .keyBinding("q", label: "quit", priority: 4, isEnabled: confirm == nil) {
+    .keyBinding(
+      "q", label: "quit", priority: 4, isEnabled: confirm == nil && !editorShows
+    ) {
       self.quit()
     }
-    .keyBinding("esc", label: "cancel", priority: 3, isEnabled: editing) { self.cancel() }
+    .keyBinding(
+      "esc", label: "cancel", priority: 3, isEnabled: editing && tab == "config"
+    ) { self.cancel() }
     .keyBinding("1", label: "section", isEnabled: tab == "config") { self.pickSection(1) }
     .keyBinding("2", label: "section", isEnabled: tab == "config") { self.pickSection(2) }
     .keyBinding("3", label: "section", isEnabled: tab == "config") { self.pickSection(3) }
@@ -527,7 +531,6 @@ extension DashboardDemo {
         }
       } else if let notice {
         Seg(notice, icon: .info, priority: 9)
-        Seg("quit", priority: 6) { Kbd("q") }
       } else {
         legend
       }

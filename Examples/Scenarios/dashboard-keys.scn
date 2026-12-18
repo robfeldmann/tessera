@@ -159,7 +159,7 @@ check
 shot config
 key e
 expect text "Done  e"
-expect text 23 " [/]  view   F10  menus   q  quit   esc  cancel   1/2/3/4/5  section"
+expect text 23 " [/]  view   F10  menus   esc  cancel   1/2/3/4/5  section"
 shot editing
 key Escape
 expect text 23 " [/]  view   F10  menus   q  quit   1/2/3/4/5  section"

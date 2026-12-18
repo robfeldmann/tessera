@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ The services list is not part of this demo   Q  quit
+ ℹ The services list is not part of this demo

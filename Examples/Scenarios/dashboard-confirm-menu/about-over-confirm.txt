@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ℹ Deploy dashboard, a Tessera demo   Q  quit
+ ℹ Deploy dashboard, a Tessera demo

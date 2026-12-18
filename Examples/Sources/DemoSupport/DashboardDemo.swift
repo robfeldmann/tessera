@@ -27,6 +27,8 @@ import TesseraHarness
 /// - F10 opens the menubar (the menubar). The program declares `q` to quit, `1` to `5` to
 ///   pick the config section while Config shows, and Esc to leave editing, each with
 ///   `keyBinding` on the page, so the legend lists them and a listed key is a handled key.
+///   `q` is off while a confirm strip or the Config editor shows, so neither is lost by a
+///   stray key; Esc is on only while the editor shows.
 ///
 /// On Pods the program owns the tree's cursor, so the card shows the row the bar is on: a
 /// pod's facts, or on a group row (a zone or a node) the group's name over a hint, with
@@ -235,6 +237,12 @@ extension DashboardDemo {
     pods.values.contains { $0.contains(podCursor) } ? podCursor : nil
   }
 
+  /// Whether the Config editor is open and on screen: the keys that would lose or close its
+  /// edit belong to it only then.
+  var editorShows: Bool {
+    editing && tab == "config"
+  }
+
   /// Runs `change` as something the owner did: a refresh in flight lands first, and the
   /// last notice goes.
   func act(_ change: () -> Void) {
@@ -353,23 +361,20 @@ extension DashboardDemo {
     act {
       if collapsed {
         folds.remove(id)
-        // The cursor's row folds away: the group that closed is the next row.
-        if Pods.rows(under: id).contains(podCursor) {
-          podCursor = id
-          confirm = nil
-        }
       } else {
         folds.insert(id)
       }
     }
   }
 
-  /// A menu that opens takes every key, so a confirm strip under it could not be answered:
-  /// it closes, as when the selection it asked about changes.
+  /// A menu that opens takes every key, so a confirm strip under it could not be answered
+  /// and a notice would hide the menu's keys: both close, as a confirm does when the
+  /// selection it asked about changes.
   func setMenu(_ id: String, isOpen: Bool) {
     openMenu = isOpen ? id : nil
     if isOpen {
       confirm = nil
+      notice = nil
     }
   }
 
@@ -446,10 +451,15 @@ extension DashboardDemo {
 
   /// The node and zone a pod is on.
   func home(of pod: String) -> (node: String, zone: String)? {
-    guard let node = pods.first(where: { $0.value.contains(pod) })?.key else {
+    guard let node = node(of: pod) else {
       return nil
     }
     return (node, Pods.zone(of: node) ?? "")
+  }
+
+  /// The node a pod is on, found in the order the tree draws its nodes.
+  private func node(of pod: String) -> String? {
+    Pods.zones.lazy.flatMap(\.nodes).first { pods[$0.id]?.contains(pod) == true }?.id
   }
 
   /// Shows the deploy's logs on the Deploys tab, from wherever the owner is.
@@ -533,14 +543,13 @@ extension DashboardDemo {
   /// pod as the cursor's row when the cursor was on the old one, so the card never names a
   /// pod that is gone.
   private func restart(_ pod: String) {
-    guard let node = pods.first(where: { $0.value.contains(pod) })?.key,
+    guard let node = node(of: pod),
       let index = pods[node]?.firstIndex(of: pod)
     else {
       notice = "That change no longer applies"
       return
     }
-    let spare = Pods.spares[replacements % Pods.spares.count]
-    let successor = "checkout-\(pod.dropFirst(9).prefix(4))-\(spare)"
+    let successor = "checkout-\(pod.dropFirst(9).prefix(4))-\(Pods.spare(replacements))"
     replacements += 1
     pods[node]?[index] = successor
     replaced.insert(successor)

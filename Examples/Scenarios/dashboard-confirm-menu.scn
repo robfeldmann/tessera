@@ -28,5 +28,5 @@ key ArrowRight
 key ArrowRight
 key ArrowDown
 key Enter
-expect text 23 " ℹ Deploy dashboard, a Tessera demo   Q  quit"
+expect text 23 " ℹ Deploy dashboard, a Tessera demo"
 shot about-over-confirm
