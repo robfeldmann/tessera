@@ -47,6 +47,10 @@ package protocol ScenarioHost: AnyObject {
   /// The graph's diagnostics and the screen, joined as of the last completed step.
   var projection: Projection { get }
 
+  /// The keys the visible views declare, in document order, each with the stage routing
+  /// offers it at.
+  var keyDeclarations: [DeclaredKey] { get }
+
   /// The record of the last step, which is the first frame until an event has been sent.
   var lastRecord: TraceRecord? { get }
 
@@ -141,6 +145,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     Projection(
       diagnostics: driver.graph.diagnostics, screen: screen,
       pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(driver.graph))
+  }
+
+  var keyDeclarations: [DeclaredKey] {
+    driver.graph.keyDeclarations()
   }
 
   var lastRecord: TraceRecord? {

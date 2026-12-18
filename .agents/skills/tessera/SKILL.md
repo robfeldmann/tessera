@@ -108,6 +108,7 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | `tessera shot NAME [SIZE]` | Print one app's screen as text; `--svg FILE` also writes it as an SVG picture. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
+| `tessera coverage NAME [SIZE]` | Find the shortest key route to each focusable view (Tab, Shift-Tab, and the declared keys, breadth-first, `--depth N` and `--states N` bound it and are reported when reached); one line per view with its locator and `key` statements, or `unreachable`, which fails the command (exit 1). With `--json`, `route` is one scenario statement per entry. |
 | `tessera replay FILE --app NAME` | Run a recorded trace again against an app and report what differs. |
 | `tessera conform PATH... [--pins DIR]... [--scenarios DIR]` | List the wireframe fences of the design pages under each PATH as pinned (by an `expect wireframe` step of a scenario that parses under a `--pins DIR`, which may repeat and defaults to the current directory, or under `--scenarios DIR`) or held; exit 1 when a page whose `status` is `implemented` holds a fence, when a pin names a fence its page lacks, or when a scenario under DIR does not parse. |
 | `tessera help [COMMAND]` | Print the commands, or one command's usage. `tessera COMMAND --help` prints the same. |
@@ -151,7 +152,7 @@ When an app looks wrong, work down this list and stop at the first step that nam
 2. `tessera run Scenarios/NAME.scn` and read the report: each failure's `line`, `statement`, `message`, and `expected` against `actual`.
 3. `tessera tree NAME mobile` for the nodes and their frames, and a `dump` statement for everything the projection holds.
 4. `tessera run … --trace DIR` and read the trace: which step redrew, and the `reasons` the library gave.
-5. `tessera check NAME` (or a `check` statement) for the broken invariant, with the rule and the node.
+5. `tessera check NAME` (or a `check` statement) for the broken invariant, with the rule and the node. `tessera coverage NAME` for a focusable view the keyboard cannot reach.
 6. Fix the app and rerun, or, when the fault is Tessera's, report a Tessera bug. Never `--record` to make a failing run pass.
 
 ## Picture a state

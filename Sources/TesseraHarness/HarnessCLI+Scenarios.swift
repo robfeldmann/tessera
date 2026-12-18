@@ -39,18 +39,26 @@ extension HarnessCLI {
       return .picture(
         try await ScenarioPlayer.picture(
           of: target.name, at: target.viewport, registry: context.registry))
-    } catch let error as RegistryError {
-      return .refused(
-        registryFailure(error, command: command, json: context.asJSON))
-    } catch let error as HostError {
-      // A size the app cannot take is a mistake in the command, not a failed expectation.
-      return .refused(
-        failure(
-          error.message, exitCode: error.verb == "size" ? 2 : 3, command: command,
-          json: context.asJSON))
     } catch {
-      return .refused(
-        failure("\(error)", exitCode: 3, command: command, json: context.asJSON))
+      return .refused(refusal(for: error, command: command, json: context.asJSON))
+    }
+  }
+
+  /// The output for an error a one-off command met while it ran an application: an unknown
+  /// name and a size the application cannot take are usage errors, anything else a harness
+  /// error.
+  static func refusal(for error: any Error, command: String, json: Bool) -> CommandOutput
+  {
+    switch error {
+    case let error as RegistryError:
+      return registryFailure(error, command: command, json: json)
+    case let error as HostError:
+      // A size the app cannot take is a mistake in the command, not a failed expectation.
+      return failure(
+        error.message, exitCode: error.verb == "size" ? 2 : 3, command: command,
+        json: json)
+    default:
+      return failure("\(error)", exitCode: 3, command: command, json: json)
     }
   }
 }
