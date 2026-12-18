@@ -100,20 +100,6 @@ struct TextLeaf: LeafView {
     return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
   }
 
-  /// The icon an icon span of `content` draws in `charset`, without the gap after it: the
-  /// glyph of the icon its codepoint names, and a codepoint no icon names as written under a
-  /// Nerd Font and as nothing in any other charset.
-  private static func icon(_ content: String, in charset: Charset) -> String {
-    guard let scalar = content.unicodeScalars.first else {
-      return ""
-    }
-    guard let name = IconName(nerdFont: scalar) else {
-      return charset == .nerdFont ? content : ""
-    }
-    let glyph = name.glyph(in: charset)
-    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
-  }
-
   /// `text` without its private-use characters outside a Nerd Font, where they draw nothing.
   private static func withoutPrivateUse(_ text: String, in charset: Charset) -> String {
     guard charset != .nerdFont,
@@ -290,7 +276,7 @@ struct TextLeaf: LeafView {
       case .icon:
         var icon = span
         icon.form = nil
-        icon.content = Self.icon(span.content, in: environment.charset)
+        icon.content = span.drawnIcon(in: environment.charset)
         drawn.append(icon)
         let next = spans.indices.contains(index + 1) ? spans[index + 1].content : ""
         if !icon.content.isEmpty, !next.hasPrefix(" ") {

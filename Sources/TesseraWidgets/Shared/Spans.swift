@@ -16,6 +16,13 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
     runs.count == 1 ? runs[0].content : runs.map(\.content).joined()
   }
 
+  /// The name a person reads for these spans: the runs' text without its `icon` runs, whose
+  /// codepoints are glyphs and no part of a name, and without the blanks that lead it once
+  /// an icon led the text.
+  package var labelText: String {
+    runs.labelText
+  }
+
   /// Text of `runs`, in order.
   public init(_ runs: [TextSpan]) {
     self.runs = runs
@@ -24,6 +31,33 @@ public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sen
   /// Text of one plain run of `value`.
   public init(stringLiteral value: String) {
     self.init([TextSpan(value)])
+  }
+}
+
+extension TextSpan {
+  /// What an `icon` span draws in `charset`, without the gap after it: the glyph of the
+  /// icon its first codepoint names among the listed icons, and for a codepoint no listed
+  /// icon names, the codepoint itself under a Nerd Font and nothing in any other charset.
+  func drawnIcon(in charset: Charset) -> String {
+    guard let scalar = content.unicodeScalars.first else {
+      return ""
+    }
+    guard let name = IconName(nerdFont: scalar) else {
+      return charset == .nerdFont ? content : ""
+    }
+    let glyph = name.glyph(in: charset)
+    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+  }
+}
+
+extension Array where Element == TextSpan {
+  /// The runs' text as a name: see ``Spans/labelText``.
+  package var labelText: String {
+    guard contains(where: { $0.form == .icon }) else {
+      return map(\.content).joined()
+    }
+    let text = filter { $0.form != .icon }.map(\.content).joined()
+    return first?.form == .icon ? String(text.drop { $0 == " " }) : text
   }
 }
 

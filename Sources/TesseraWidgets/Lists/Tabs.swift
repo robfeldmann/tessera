@@ -108,7 +108,7 @@ extension Tabs {
     return placements.map { placed in
       let item = items[placed.index]
       return DescribedPart(
-        role: "tab", label: item.label.plainText,
+        role: "tab", label: item.label.labelText,
         rect: Rect(column: placed.column, row: 0, columns: placed.width, rows: 1),
         props: ["id": .string(item.id), "active": .bool(item.id == selection)])
     }

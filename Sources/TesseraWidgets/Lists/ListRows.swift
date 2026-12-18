@@ -70,14 +70,27 @@ private struct StyledLine {
     cells.reduce(0) { $0 + $1.width }
   }
 
+  var text: String {
+    cells.map(\.text).joined()
+  }
+
   init() {}
 
-  /// The graphemes of `spans`, each in its span's style over `base`; with `flatten`, in
-  /// `base` alone.
-  init(_ spans: Spans, roles: StyleRoles, base: Style, flatten: Bool) {
-    for span in spans.runs {
+  /// The graphemes of `spans` as they draw in `charset`, each in its span's style over
+  /// `base`; with `flatten`, in `base` alone.
+  init(_ spans: Spans, roles: StyleRoles, charset: Charset, base: Style, flatten: Bool) {
+    for (index, span) in spans.runs.enumerated() {
       let style = flatten ? base : base.merging(span.resolvedStyle(in: roles))
-      for grapheme in span.content {
+      var content = span.content
+      if span.form == .icon {
+        content = span.drawnIcon(in: charset)
+        let next =
+          spans.runs.indices.contains(index + 1) ? spans.runs[index + 1].content : ""
+        if !content.isEmpty, !next.hasPrefix(" ") {
+          content += " "
+        }
+      }
+      for grapheme in content {
         let text = String(grapheme)
         cells.append(
           StyledCell(text: text, width: terminalCellWidth(of: text), style: style))
@@ -124,9 +137,9 @@ extension ItemRow {
     return key.count == 1 && label == key.uppercased() ? key.lowercased() : label
   }
 
-  /// Where the first match of `query` lies in the label, in graphemes.
-  private func matchRange(of query: String) -> Range<Int>? {
-    let text = label.plainText
+  /// Where the first match of `query` lies in the drawn `label`, in graphemes.
+  private func matchRange(of query: String, in label: StyledLine) -> Range<Int>? {
+    let text = label.text
     guard !query.isEmpty,
       let found = text.range(of: query, options: [.caseInsensitive])
     else {
@@ -145,13 +158,20 @@ extension ItemRow {
     if let glyph = icon?.glyph(in: charset), !glyph.isNone {
       width += cellWidth(of: glyph.beforeLabel)
     }
-    width += cellWidth(of: label.plainText)
+    func drawnWidth(_ spans: Spans) -> Int {
+      StyledLine(
+        spans, roles: environment.styleRoles, charset: charset, base: Style(),
+        flatten: true
+      )
+      .width
+    }
+    width += drawnWidth(label)
     if let detail {
-      width += 2 + cellWidth(of: detail.plainText)
+      width += 2 + drawnWidth(detail)
     }
     var right = 0
     if let value {
-      right += cellWidth(of: value.plainText)
+      right += drawnWidth(value)
     }
     if !hint.isEmpty {
       right += (right > 0 ? 2 : 0) + hintWidth(in: charset)
@@ -223,17 +243,20 @@ extension ItemRow {
     } else if let tone, !hasGlyph {
       labelBase = roles[tone.role]
     }
-    var label = StyledLine(self.label, roles: roles, base: labelBase, flatten: isDisabled)
-    if !isDisabled, let query = context?.filter, let range = matchRange(of: query) {
+    var label = StyledLine(
+      self.label, roles: roles, charset: charset, base: labelBase, flatten: isDisabled)
+    if !isDisabled, let query = context?.filter,
+      let range = matchRange(of: query, in: label)
+    {
       label.restyle(
         range, by: Style(foreground: roles[.accent].foreground, attributes: .bold))
     }
     let secondary = isDisabled ? dim : roles[.secondary]
     let detail = detail.map {
-      StyledLine($0, roles: roles, base: secondary, flatten: isDisabled)
+      StyledLine($0, roles: roles, charset: charset, base: secondary, flatten: isDisabled)
     }
     let value = value.map {
-      StyledLine($0, roles: roles, base: secondary, flatten: isDisabled)
+      StyledLine($0, roles: roles, charset: charset, base: secondary, flatten: isDisabled)
     }
     let capStyle = isDisabled ? dim : roles.keycap
     let caps = hint.map { Keycap.padded(hintLabel($0, in: charset)) }

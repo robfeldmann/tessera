@@ -255,16 +255,7 @@ extension TextSpan {
         RowRun(text: charset == .ascii ? label : Keycap.padded(label), style: style)
       ]
     case .icon:
-      guard let scalar = content.unicodeScalars.first else {
-        return []
-      }
-      var glyph = content
-      if let name = IconName(nerdFont: scalar) {
-        let named = name.glyph(in: charset)
-        glyph = named.endsInGap ? String(named.text.dropLast()) : named.text
-      } else if charset != .nerdFont {
-        glyph = ""
-      }
+      let glyph = drawnIcon(in: charset)
       return glyph.isEmpty ? [] : [RowRun(text: glyph + " ", style: style)]
     case .path, nil:
       let text = Self.withoutPrivateUse(content, in: charset)

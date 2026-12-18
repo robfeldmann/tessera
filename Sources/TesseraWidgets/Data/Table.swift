@@ -259,7 +259,7 @@ import TesseraTerminalInput
       }
       parts.append(
         DescribedPart(
-          role: "headerCell", label: column.head?.plainText ?? id,
+          role: "headerCell", label: column.head?.labelText ?? id,
           rect: Rect(
             column: head.columns.lowerBound, row: head.row, columns: head.columns.count,
             rows: 1),
