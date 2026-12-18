@@ -8,21 +8,21 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 
 ▌ ▾   eu-west-1a                                ╭─ checkout-7d9f-8mzp ─────────╮
   │ ▾   node-a1                                 │ image     v2.14.0            │
-  │ │   ☐ checkout-7d9f-2kq4                    │ status    ready              │
-  │ │   ☐ checkout-7d9f-8mzp                    │ node      node-a1            │
-  │ │   ☐ checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
+  │ │     ● checkout-7d9f-2kq4                  │ status    ready              │
+  │ │     ● checkout-7d9f-8mzp                  │ node      node-a1            │
+  │ │     ● checkout-6c1e-r5tw                  │ zone      eu-west-1a         │
   │ ▸   node-a2                                 │ age       26m                │
   ▾   eu-west-1b                                │ restarts  0                  │
   │ ▾   node-b1                                 │ cpu       310m of 1          │
-  │ │   ☐ checkout-7d9f-q2lx                    │ memory    612 MiB of 1 GiB   │
-  │ │   ☐ checkout-6c1e-h8vd                    │                              │
+  │ │     ● checkout-7d9f-q2lx                  │ memory    612 MiB of 1 GiB   │
+  │ │     ● checkout-6c1e-h8vd                  │                              │
   │ ▸   node-b2                                 │ ▐↻ Restart  ⇧ s▌             │
   ▸   eu-west-1c                                ╰──────────────────────────────╯
 
 
 
 ────────────────────────────────────────────────────────────────────────────────
-  ↑   ↓  move   →   ←  open   [   ]  view   F10  menus   Q  quit
+ ↓↑  move   →  open   ←  close   ⏎/space  toggle
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -33,21 +33,21 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 BJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
 ..A.B...........................................A.BBBBB........................A
-..A.A...D.......................................A.BBBBBB....LLLLL..............A
-..A.A...D.......................................A.BBBB.........................A
-..A.A...D.......................................A.BBBB.........................A
+..A.A.....LL....................................A.BBBBBB....LLLLL..............A
+..A.A.....LL....................................A.BBBB.........................A
+..A.A.....LL....................................A.BBBB.........................A
 ..A.B...........................................A.BBB..........................A
 ..B.............................................A.BBBBBBBB.....................A
 ..A.B...........................................A.BBB..........................A
-..A.A...D.......................................A.BBBBBB.......................A
-..A.A...D.......................................A..............................A
+..A.A.....LL....................................A.BBBBBB.......................A
+..A.A.....LL....................................A..............................A
 ..A.B...........................................A.FGHHHHHHHHIIIIIF.............A
 ..B.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.HHH.HHH.BBBB..HHH.HHH.BBBB..HHH.HHH.BBBB..HHHHH.BBBBB..HHH.BBBB
+HHHHBBBBB..HHHBBBBB..HHHBBBBBB..HHHHHHHHHBBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

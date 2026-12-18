@@ -12,7 +12,7 @@ key ArrowUp
 expect state role=table cursor "v2.12.5"
 expect text "╭─ v2.12.5"
 key p
-expect text "move   PgUp   PgDn  page"
+expect text "⇟/⇞  page"
 key ArrowUp
 key ArrowUp
 key ArrowUp

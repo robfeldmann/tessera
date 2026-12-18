@@ -6,23 +6,23 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change                   State       ╭─ v2.14.0 ─── ▐↑ Promote  p▌ ─╮
+  Version  Change            State        When  ╭─ v2.14.0 ─── ▐↑ Promote  p▌ ─╮
 ──────────────────────────────────────────────  │ Cache cart totals            │
-▌ v2.14.0  Cache cart totals        ● reverted  │ commit  a1b9f3e              │
-  v2.13.2  Fix tax rounding         ● live      │ author  Ada Lovelace         │
-  v2.13.1  Retry payment webhooks   ● reverted  │ pods    0 of 12              │
-  v2.13.0  Split the cart           ● replaced  │ reason  error rate over SLO  │
-  v2.12.9  Bump TLS library         ● replaced  │                              │
-  v2.12.8  Add Apple Pay            ● replaced  │ ▌ ✔ Smoke tests      passed  │
-  v2.12.7  Log slow queries         ● replaced  │   ✔ Contract tests   passed  │
-  v2.12.6  Trim cart payloads       ● reverted  │   ✔ Migrations       passed  │
-  v2.12.5  New Postgres driver      ● replaced  │   ✔ Soak, 30 min     passed  │
-  v2.12.4  Rename tax service       ● replaced  │                              │
+▌ v2.14.0  Cache cart tota…  ● reverted  14:02  │ commit  a1b9f3e              │
+  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │
+  v2.13.1  Retry payment w…  ● reverted  09:15  │ pods    0 of 12              │
+  v2.13.0  Split the cart    ● replaced    Mon  │ reason  error rate over SLO  │
+  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
+  v2.12.8  Add Apple Pay     ● replaced    Fri  │ ▌ ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart paylo…  ● reverted    Thu  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres dr…  ● replaced    Thu  │   ✔ Soak, 30 min     passed  │
+  v2.12.4  Rename tax serv…  ● replaced    Wed  │                              │
                                                 │ ▐↶ Roll back  ⇧ r ┊ Logs  l▌ │
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
-  ↑   ↓  move   ⇥  pane   [   ]  view   F10  menus   Q  quit
+ ↓↑  move   ⏎  open   j/k  move
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 JJJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB...................BBBBB.......AA.CCCCCCC.AAA.KKKKKKKKKKKKKK.AA
+..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.KKKKKKKKKKKKKK.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-BLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLL..A.BBBBBB.......................A
-....................................N...........A.BBBBBB.......................A
-....................................D...........A.BBBB.........................A
-....................................B...........A.BBBBBB.......................A
-....................................B...........A..............................A
-....................................B...........A.BLOLLLLLLLLLLLLLLLLLLPPPPPPL.A
-....................................B...........A...N..................BBBBBB..A
-....................................D...........A...N..................BBBBBB..A
-....................................B...........A...N..................BBBBBB..A
-....................................B...........A..............................A
+BLLLLLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLL..A.BBBBBB.......................A
+.............................N..................A.BBBBBB.......................A
+.............................D..................A.BBBB.........................A
+.............................B..................A.BBBBBB.......................A
+.............................B..................A..............................A
+.............................B..................A.BLOLLLLLLLLLLLLLLLLLLPPPPPPL.A
+.............................B..................A...N..................BBBBBB..A
+.............................D..................A...N..................BBBBBB..A
+.............................B..................A...N..................BBBBBB..A
+.............................B..................A..............................A
 ................................................A.FQQQQQQQQQQQQQQQQQQQHHHHIIIF.A
 CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.HHH.HHH.BBBB..HHH.BBBB..HHH.HHH.BBBB..HHHHH.BBBBB..HHH.BBBB
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

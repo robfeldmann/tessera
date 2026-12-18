@@ -21,4 +21,4 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  r]
 1-12 of 214 events                                                           < >
 
 --------------------------------------------------------------------------------
-  ^   v  move   enter  open   [   ]  view   F10  menus   Q  quit
+down/j/up/k move | home first | end last | enter open

@@ -28,7 +28,7 @@ Production
 
 
 ────────────────────────────────────────
-  1  5  section   [   ]  view   Q  quit
+ [  prev tab   ]  next tab   F10  menu
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ CCCCCCCCCC
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.HHHHHH.BBBBBBB..HHH.HHH.BBBB..HHH.BBBB
+HHHBBBBBBBBB..HHHBBBBBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

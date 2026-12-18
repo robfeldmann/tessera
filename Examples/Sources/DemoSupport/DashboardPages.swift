@@ -175,6 +175,14 @@ extension DashboardDemo {
     }
   }
 
+  /// The cells the Change column gets: the table's width less what Version, State, When and
+  /// the gaps need to stay, because the table drops a whole column before it shortens one
+  /// that grows.
+  private var changeWidth: Int {
+    let table = isCompact ? size.columns : size.columns - cardWidth - 2
+    return max(table - 30, 10)
+  }
+
   private var deployTable: some View {
     Table(
       columns: [
@@ -188,7 +196,7 @@ extension DashboardDemo {
           deploy.version,
           cells: [
             "version": TableCell(deploy.version),
-            "change": TableCell(deploy.change),
+            "change": TableCell(clipped(deploy.change, to: changeWidth)),
             "state": .text(deploy.state.words, dot: deploy.state.tone),
             "when": TableCell(deploy.when),
           ])
@@ -328,7 +336,9 @@ extension DashboardDemo {
             TreeNode(
               node.id, id: node.id,
               children: node.pods.map { pod in
-                TreeNode("checkout-\(pod)", id: "checkout-\(pod)", icon: .box)
+                TreeNode(
+                  [span("● ", .success), TextSpan("checkout-\(pod)")],
+                  id: "checkout-\(pod)")
               }
             )
             .open(folds.contains(node.id))
@@ -470,29 +480,8 @@ extension DashboardDemo {
     }
   }
 
-  @ViewBuilder
   private var legend: some View {
-    switch tab {
-    case "deploys":
-      Seg("move", priority: 5) { Kbd("↑", "↓") }
-      Seg("page", priority: 1) { Kbd("PgUp", "PgDn") }
-      Seg("pane", priority: 2) { Kbd("⇥") }
-    case "pods":
-      Seg("move", priority: 5) { Kbd("↑", "↓") }
-      Seg("open", priority: 3) { Kbd("→", "←") }
-    case "activity":
-      Seg("move", priority: 5) { Kbd("↑", "↓") }
-      Seg("open", priority: 3) { Kbd("⏎") }
-      Seg("page", priority: 1) { Kbd("PgUp", "PgDn") }
-    default:
-      Seg("section", priority: 5) {
-        Kbd("1")
-        Kbd("5")
-      }
-    }
-    Seg("view", priority: 4) { Kbd("[", "]") }
-    Seg("menus", priority: 2) { Kbd("F10") }
-    Seg("quit", priority: 6) { Kbd("q") }
+    KeyLegend(look: .keycaps).frame(width: size.columns)
   }
 
   private func confirmWords(_ confirm: Confirm) -> String {
@@ -589,6 +578,11 @@ private struct DashboardAside: Layout {
       at: TerminalPosition(column: origin.column + mainWidth + 2, row: origin.row),
       proposal: ProposedSize(width: asideWidth, height: asideRows))
   }
+}
+
+/// `text`, cut to `width` cells with a closing `…` when it is longer.
+private func clipped(_ text: String, to width: Int) -> String {
+  text.count > width ? text.prefix(width - 1) + "…" : text
 }
 
 /// A run of `text` in the span style `tokens`.

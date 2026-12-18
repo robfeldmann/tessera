@@ -55,7 +55,7 @@ expect text "⚠ Promote v2.14.0 to 50%?"
 check
 shot promote-ask
 key Escape
-expect text "move   ⇥  pane"
+expect text "⏎  open"
 key p
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
@@ -63,12 +63,12 @@ expect text "pods    6 of 12 at 50%"
 key p
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1       ▐v2.14.0 live▌  ▐↻ Refresh  r▌"
-expect text "● live      │ commit"
+expect text "● live"
 key R
 expect text "⚠ Roll back v2.14.0?"
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
-expect text "v2.13.2  Fix tax rounding         ● live"
+expect text "v2.13.2  Fix tax rounding  ● live"
 check
 shot rolled-back
 
@@ -86,7 +86,7 @@ key ArrowLeft
 expect state role=tree open ["node-b1", "zone-a", "zone-b"]
 expect text "│ ▸   node-a1"
 key ArrowRight
-expect text "│ │   ☐ checkout-7d9f-2kq4"
+expect text "│ │     ● checkout-7d9f-2kq4"
 key End
 expect state role=tree cursor "zone-c"
 key S

@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1                                 
 1–10 of 48 deploys                                                         ‹ ›  ╰──────────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  ↑   ↓  move   PgUp   PgDn  page   ⇥  pane   [   ]  view   F10  menus   Q  quit
+ ↓↑  move   ↖  first   ↘  last   ⇟  page   ⏎  open   [  prev tab   ]  next tab   F10  menu

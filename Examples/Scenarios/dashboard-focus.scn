@@ -1,0 +1,51 @@
+# The deploy dashboard's key legend with focus on each focusable view in turn, at 80 columns
+# and at 120: `check` runs every rule, among them `legend-keys-handled`, which finds a key the
+# legend lists that the view it names never sees. No button on a tab binds a key that a
+# focusable view on the same tab declares, so the legend is true wherever focus is. Tab
+# walks the table and the checks on Deploys, `]` moves on to the tree on Pods and the feed on
+# Activity, and Config has nothing to focus.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused none
+check
+key Tab
+expect focused role=table
+check
+key Tab
+expect focused role=list
+check
+key Tab
+expect focused role=table
+key ]
+key Tab
+expect focused role=tree
+check
+key ]
+key Tab
+expect focused role=list
+check
+key ]
+key Tab
+expect focused none
+check
+
+resize 120x30
+key [
+key [
+key [
+key Tab
+expect focused role=table
+check
+key Tab
+expect focused role=list
+check
+key ]
+key Tab
+expect focused role=tree
+check
+key ]
+key Tab
+expect focused role=list
+check

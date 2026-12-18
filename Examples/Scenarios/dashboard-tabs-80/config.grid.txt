@@ -22,7 +22,7 @@ Production
 
 
 ────────────────────────────────────────────────────────────────────────────────
-  1  5  section   [   ]  view   F10  menus   Q  quit
+ [  prev tab   ]  next tab   F10  menu
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ CCCCCCCCCC
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.HHHHHH.BBBBBBB..HHH.HHH.BBBB..HHHHH.BBBBB..HHH.BBBB
+HHHBBBBBBBBB..HHHBBBBBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

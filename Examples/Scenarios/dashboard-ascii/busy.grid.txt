@@ -6,23 +6,23 @@ acme > checkout-api > production  eu-west-1      [canary at 50%]  [| Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ============--------------------------------------------------------------------
 
-  Version  Change                   State       +- v2.14.0 --- [^ Promote  p] -+
+  Version  Change            State        When  +- v2.14.0 --- [^ Promote  p] -+
 ----------------------------------------------  | Cache cart totals            |
-> v2.14.0  Cache cart totals        * canary    | commit  a1b9f3e              |
-  v2.13.2  Fix tax rounding         * live      | author  Ada Lovelace         |
-  v2.13.1  Retry payment webhooks   * reverted  | pods    6 of 12 at 50%       |
-  v2.13.0  Split the cart           * replaced  | next    100% at 15:02        |
-  v2.12.9  Bump TLS library         * replaced  |                              |
-  v2.12.8  Add Apple Pay            * replaced  |   [ok] Smoke tests   passed  |
-  v2.12.7  Log slow queries         * replaced  |   [ok] Contract te~  passed  |
-  v2.12.6  Trim cart payloads       * reverted  |   [ok] Migrations    passed  |
-  v2.12.5  New Postgres driver      * replaced  |   [*] Soak, 30 min  running  |
-  v2.12.4  Rename tax service       * replaced  |                              |
+> v2.14.0  Cache cart tota…  * canary    14:02  | commit  a1b9f3e              |
+  v2.13.2  Fix tax rounding  * live      11:40  | author  Ada Lovelace         |
+  v2.13.1  Retry payment w…  * reverted  09:15  | pods    6 of 12 at 50%       |
+  v2.13.0  Split the cart    * replaced    Mon  | next    100% at 15:02        |
+  v2.12.9  Bump TLS library  * replaced    Mon  |                              |
+  v2.12.8  Add Apple Pay     * replaced    Fri  |   [ok] Smoke tests   passed  |
+  v2.12.7  Log slow queries  * replaced    Fri  |   [ok] Contract te~  passed  |
+  v2.12.6  Trim cart paylo…  * reverted    Thu  |   [ok] Migrations    passed  |
+  v2.12.5  New Postgres dr…  * replaced    Thu  |   [*] Soak, 30 min  running  |
+  v2.12.4  Rename tax serv…  * replaced    Wed  |                              |
                                                 | [< Roll back  shift-r]       |
 1-10 of 48 deploys                         < >  +------------------------------+
 
 --------------------------------------------------------------------------------
-  ^   v  move   tab  pane   [   ]  view   F10  menus   Q  quit
+down/up move | enter open
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,26 +31,27 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB..AAAAAAAAA......BBBBBBBBBBBBBBB...B........AAA
 .BBBBBBBAAA..AAAAAAA..AAAAAAAA..AAAAAA
 BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..AAAAAAA..AAAAAA...................AAAAA.......AA.BBBBBBB.AAA.BCCCCCCCCCCCCB.AA
+..AAAAAAA..AAAAAA............AAAAA........AAAA..AA.BBBBBBB.AAA.BCCCCCCCCCCCCB.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-BDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDD..A.AAAAAA.......................A
+BDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDD..A.AAAAAA.......................A
 ................................................A.AAAAAA.......................A
 ................................................A.AAAA.........................A
-....................................A...........A.AAAA.........................A
-....................................A...........A..............................A
-....................................A...........A......................AAAAAA..A
-....................................A...........A......................AAAAAA..A
+.............................A..................A.AAAA.........................A
+.............................A..................A..............................A
+.............................A..................A......................AAAAAA..A
+.............................A..................A......................AAAAAA..A
 ................................................A......................AAAAAA..A
-....................................A...........A.....................AAAAAAA..A
-....................................A...........A..............................A
+.............................A..................A.....................AAAAAAA..A
+.............................A..................A..............................A
 ................................................A..B..........AAAAAAAAA........A
 BBBBAAAABBAAAAAAAA.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.........AAAA........AAAA..........AAAA........AAAAA......AAAA
+EEEEEEEAAAAAAAAEEEEEAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
 C  bold reverse
 D  reverse
+E  bold dim

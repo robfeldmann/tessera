@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1                                 
 1–10 of 48 deploys                                                         ‹ ›  ╰──────────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  ↑   ↓  move   PgUp   PgDn  page   ⇥  pane   [   ]  view   F10  menus   Q  quit
+ [  prev tab   ]  next tab   ↓↑  move   ↖  first   ↘  last   ⇟/⇞  page   ⏎  open   j/k  move   F10  menu
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -47,7 +47,7 @@ BKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKK..
 CCCCBBBBCCBBBBBBBB.........................................................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.HHH.HHH.BBBB..HHHHHH.HHHHHH.BBBB..HHH.BBBB..HHH.HHH.BBBB..HHHHH.BBBBB..HHH.BBBB
+HHHBBBBBBBBB..HHHBBBBBBBBB..HHHHBBBBB..HHHBBBBBB..HHHBBBBB..HHHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

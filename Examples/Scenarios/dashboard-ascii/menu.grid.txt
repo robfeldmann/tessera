@@ -6,18 +6,18 @@ acme > ch+-----------------+tion  eu-west-1      [canary at 50%]  [| Refresh  r]
  Deploys |  < Roll back  r |ty  Config
 =========|  Logs         l |----------------------------------------------------
          +-----------------+
-  Version|  Refresh      r |        State       +- v2.14.0 --- [^ Promote  p] -+
+  Version|  Refresh      r | State        When  +- v2.14.0 --- [^ Promote  p] -+
 ---------+-----------------+------------------  | Cache cart totals            |
-> v2.14.0  Cache cart totals        * canary    | commit  a1b9f3e              |
-  v2.13.2  Fix tax rounding         * live      | author  Ada Lovelace         |
-  v2.13.1  Retry payment webhooks   * reverted  | pods    6 of 12 at 50%       |
-  v2.13.0  Split the cart           * replaced  | next    100% at 15:02        |
-  v2.12.9  Bump TLS library         * replaced  |                              |
-  v2.12.8  Add Apple Pay            * replaced  |   [ok] Smoke tests   passed  |
-  v2.12.7  Log slow queries         * replaced  |   [ok] Contract te~  passed  |
-  v2.12.6  Trim cart payloads       * reverted  |   [ok] Migrations    passed  |
-  v2.12.5  New Postgres driver      * replaced  |   [*] Soak, 30 min  running  |
-  v2.12.4  Rename tax service       * replaced  |                              |
+> v2.14.0  Cache cart tota…  * canary    14:02  | commit  a1b9f3e              |
+  v2.13.2  Fix tax rounding  * live      11:40  | author  Ada Lovelace         |
+  v2.13.1  Retry payment w…  * reverted  09:15  | pods    6 of 12 at 50%       |
+  v2.13.0  Split the cart    * replaced    Mon  | next    100% at 15:02        |
+  v2.12.9  Bump TLS library  * replaced    Mon  |                              |
+  v2.12.8  Add Apple Pay     * replaced    Fri  |   [ok] Smoke tests   passed  |
+  v2.12.7  Log slow queries  * replaced    Fri  |   [ok] Contract te~  passed  |
+  v2.12.6  Trim cart paylo…  * reverted    Thu  |   [ok] Migrations    passed  |
+  v2.12.5  New Postgres dr…  * replaced    Thu  |   [*] Soak, 30 min  running  |
+  v2.12.4  Rename tax serv…  * replaced    Wed  |                              |
                                                 | [< Roll back  shift-r]       |
 1-10 of 48 deploys                         < >  +------------------------------+
 
@@ -31,18 +31,18 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCC..BBBBBBBBB......CCCCCCCCCCCCCCC...C........BBB
 .CCCCCCCBB..C............B.BBB..BBBBBB
 CCCCCCCCCB...............B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .........BBBBBBBBBBBBBBBBBBB
-..BBBBBBBB...............B.B........BBBBB.......BB.CCCCCCC.BBB.CAAAAAAAAAAAAC.BB
+..BBBBBBBB...............B.B.BBBBB........BBBB..BB.CCCCCCC.BBB.CAAAAAAAAAAAAC.BB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..B..............................B
-CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDADDDDDDDDD..B.BBBBBB.......................B
+CDDDDDDDDDDDDDDDDDDDDDDDDDDDDADDDDDDDDDDDDDDDD..B.BBBBBB.......................B
 ................................................B.BBBBBB.......................B
 ................................................B.BBBB.........................B
-....................................B...........B.BBBB.........................B
-....................................B...........B..............................B
-....................................B...........B......................BBBBBB..B
-....................................B...........B......................BBBBBB..B
+.............................B..................B.BBBB.........................B
+.............................B..................B..............................B
+.............................B..................B......................BBBBBB..B
+.............................B..................B......................BBBBBB..B
 ................................................B......................BBBBBB..B
-....................................B...........B.....................BBBBBBB..B
-....................................B...........B..............................B
+.............................B..................B.....................BBBBBBB..B
+.............................B..................B..............................B
 ................................................B..C..........BBBBBBBBB........B
 CCCCBBBBCCBBBBBBBB.........................B....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
