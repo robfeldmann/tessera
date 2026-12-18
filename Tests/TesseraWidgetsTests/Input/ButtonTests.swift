@@ -429,6 +429,168 @@ struct `Button interaction` {
   }
 }
 
+// MARK: - Routing beside other views
+
+/// A kind that takes focus and declares the Down key, as a list does.
+private struct Listing: InteractiveKind {
+  static var role: String { "listing" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  var takesFocus: Bool { true }
+
+  var keyBindings: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.down), label: "move", event: DescribedEvent(name: "move"))
+    ]
+  }
+
+  var body: some View {
+    TesseraCore.Text("list")
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+/// A kind that takes no focus and, while open, captures every key and declares `x`.
+private struct Modal: InteractiveKind {
+  static var role: String { "modal" }
+  static var cells: KindCells { .drawn }
+  static var props: [KindProp<Self>] { [] }
+
+  var capturesKeys: Bool { true }
+
+  var keyBindings: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("x")), label: "close", event: DescribedEvent(name: "close"))
+    ]
+  }
+
+  var body: some View {
+    TesseraCore.Text("open")
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
+  }
+}
+
+private final class BesideApp: Application {
+  var refreshes = 0
+  var applied: [InputEvent] = []
+
+  var body: some View {
+    EmptyView()
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+@MainActor
+private func besideGraph<Content: View>(
+  _ app: BesideApp, columns: Int = 30, @ViewBuilder _ beside: () -> Content
+) -> ViewGraph {
+  let content = beside()
+  let graph = ViewGraph(
+    root: {
+      HStack(spacing: 2) {
+        content
+        Button("Refresh") { app.refreshes += 1 }.keyboardShortcut("r")
+      }
+    }, size: TerminalSize(columns: columns, rows: 1))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func step(_ event: InputEvent, _ app: BesideApp, _ graph: ViewGraph)
+  -> EventDisposition
+{
+  Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button routing` {
+  @Test
+  func `a button's key presses it while a focusable view beside it has focus`() {
+    let app = BesideApp()
+    let graph = besideGraph(app) { Listing() }
+    let listing = graph.focusOrder.first
+
+    let focused = step(InputEvent.key(Key(code: .tab)), app, graph)
+    let pressed = step(refreshKey, app, graph)
+
+    #expect(listing != nil)
+    #expect(focused == .handled)
+    #expect(graph.focusedIdentity == listing)
+    #expect(pressed == .handled)
+    #expect(app.refreshes == 1)
+    #expect(app.applied.isEmpty)
+    #expect(
+      KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label) == ["move"])
+  }
+
+  @Test
+  func `a button's key does not fire and is not listed while another view captures keys`()
+  {
+    let app = BesideApp()
+    let graph = besideGraph(app) { Modal() }
+
+    let pressed = step(refreshKey, app, graph)
+
+    #expect(pressed == .handled)
+    #expect(app.refreshes == 0)
+    #expect(graph.keyDeclarations().map(\.declaration.label) == ["close"])
+    #expect(
+      KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label) == ["close"])
+  }
+
+  @Test
+  func
+    `a button clipped wholly out of sight declares no key and its key goes to the app`()
+  {
+    let app = BesideApp()
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          Button("Publish everything") { app.refreshes += 1 }.keyboardShortcut("p")
+          Button("Zap") { app.refreshes += 100 }.keyboardShortcut("z")
+        }
+      }, size: TerminalSize(columns: 12, rows: 1))
+    graph.layoutIfNeeded()
+
+    let zap = step(InputEvent.key(Key(code: .character("z"))), app, graph)
+
+    #expect(graph.keyDeclarations().map(\.declaration.label) == ["publish everything"])
+    #expect(zap == .ignored)
+    #expect(app.refreshes == 0)
+    #expect(app.applied == [InputEvent.key(Key(code: .character("z")))])
+  }
+
+  @Test
+  func `a button clipped in part keeps its key`() {
+    let app = BesideApp()
+    let graph = ViewGraph(
+      root: {
+        Button("Publish everything") { app.refreshes += 1 }.keyboardShortcut("p")
+      }, size: TerminalSize(columns: 12, rows: 1))
+    graph.layoutIfNeeded()
+
+    let published = step(InputEvent.key(Key(code: .character("p"))), app, graph)
+
+    #expect(graph.keyDeclarations().map(\.declaration.label) == ["publish everything"])
+    #expect(published == .handled)
+    #expect(app.refreshes == 1)
+  }
+}
+
 // MARK: - Looks and degradation
 
 @MainActor

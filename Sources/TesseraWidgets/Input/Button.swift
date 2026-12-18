@@ -123,7 +123,9 @@ extension Button {
   /// The event a click on the button and its key send.
   static let click = DescribedEvent(name: "click")
 
-  /// The key the button binds, labelled in the key legend by its title.
+  /// The key the button binds, labelled in the key legend by its title. Routing does not
+  /// read this: the `ButtonKeys` view in the button's body declares the key, labelled by
+  /// the tooltip when the button has no title.
   package var keyBindings: [KeyDeclaration] {
     keyBindings(help: nil)
   }

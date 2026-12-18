@@ -69,7 +69,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 
 ### Keys
 
-A key shown on a button is bound by the button: pressing it sends the button's `click`, wherever focus is. This is unlike an [Item's](item.md) hint, which shows a key the program binds. A key resolves to the focused kind, then its ancestors, then a visible kind that declares it, then `Application.apply`, so a button's key works without moving focus; a visible [`Buttons`](buttons.md#fitting) group declares the keys of the children it dropped and passes each to its child. The [key legend](../widgets/key-legend.md) reads the keys declared by the focused chain and by visible kinds, a group's dropped children included; it leaves out a key a visible button already shows and takes back the key of a button that is dropped or clipped, so every declared key is on screen once.
+A key shown on a button is bound by the button: pressing it sends the button's `click`, wherever focus is, unless a view that captures keys is open. This is unlike an [Item's](item.md) hint, which shows a key the program binds. A button takes no focus, so its key is always on offer: a view that takes focus is offered the keys it declares only while it or a view inside it has focus, or while nothing has focus, and a view that captures keys takes every key and only its own are declared. A visible [`Buttons`](buttons.md#fitting) group declares the keys of the children it dropped and passes each to its child. A button clipped wholly out of sight declares no key, as no view out of sight does; a button clipped in part keeps its key. The [key legend](../widgets/key-legend.md) reads the keys declared now: it leaves out a key a visible button already shows and lists the key of a button a group dropped, so every declared key is on screen once.
 
 A button with no declared key draws no key, here `Logs`, and is reached by the pointer only; `tessera check` reports it as an action the keyboard cannot reach, so an app gives it a key or puts the same action under a key elsewhere. The alternatives are under [Open questions](#open-questions).
 
@@ -261,7 +261,7 @@ Callouts (40x1, 0-based):
 
 ## Key table
 
-The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key.
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key, drawn or not.
 
 | Key       | Precondition              | Effect                                                                   | Consumed |
 | --------- | ------------------------- | ------------------------------------------------------------------------ | -------- |
@@ -326,6 +326,7 @@ Callouts (40x5, 0-based):
 
 ## Open questions
 
+- **A clipped key.** Proposed: a button clipped in part keeps its key, and the legend leaves it out as it does a key the button draws, though the clip may have cut the key off. The alternative lists the key of every button clipped in part; a kind sees no clip, so it would need the graph to tell a declaration how much of its view is in sight. (owner to weigh)
 - **A disabled button's key.** Proposed: undeclared, so the key falls through to `Application.apply` and the legend lists nothing for it. The alternative declares and consumes it, so the key does nothing rather than reaching another kind, and the legend draws it dim. (owner to weigh)
 - **Beyond the reference.** The reference's keys are display only and the program binds them; here the button binds the key it shows and sends `click`, because in a terminal a button without focus is reachable by keyboard only through its key.
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
