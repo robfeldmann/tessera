@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: buttons
 swift: Buttons
 page: Input

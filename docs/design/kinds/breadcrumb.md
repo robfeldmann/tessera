@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: breadcrumb
 swift: Breadcrumb
 page: Lists

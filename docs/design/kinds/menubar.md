@@ -1,6 +1,6 @@
 ---
 kind: view
-status: wireframed
+status: ready
 wire: menubar
 swift: Menubar
 page: Lists
