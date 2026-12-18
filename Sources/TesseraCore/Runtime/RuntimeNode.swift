@@ -88,9 +88,8 @@ private final class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
   private var leaf: Leaf
   private var state: Leaf.NodeState
 
-  var isBlank: Bool {
-    leaf is any _BlankLeafView
-  }
+  /// Fixed by the leaf's type, so the walk after each layout reads it without a cast.
+  let isBlank = Leaf.self is any _BlankLeafView.Type
 
   init(_ leaf: Leaf) {
     self.leaf = leaf

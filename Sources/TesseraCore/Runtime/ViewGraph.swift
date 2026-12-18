@@ -694,7 +694,7 @@ extension ViewGraph {
       focusNode = nil
     }
     if node === pointerCapture?.node {
-      pointerCapture?.isGone = true
+      pointerCapture = nil
     }
     for child in node.children {
       destroy(child)
@@ -1609,6 +1609,10 @@ extension ViewGraph {
     visiblePointerInterest = targets.interest
     outsidePressNodes = targets.outside
     inputTargetsAreStale = false
+    if targets.interest.isEmpty {
+      // The host stops the terminal reporting the pointer, so the release never comes.
+      pointerCapture = nil
+    }
     guard let focusIdentity else {
       return
     }
@@ -1677,16 +1681,35 @@ private struct PointerCapture {
   let button: MouseButton
   /// The click count of the press, which the drags and the release that follow carry.
   let clickCount: Int
-  /// Whether the node has left the graph, so the rest of the gesture reaches no view.
-  var isGone = false
 }
 
-/// The last press, which a press of the same button on the same cell soon after continues.
+/// The last press a view took, which a press of the same button on the same cell soon
+/// after continues for that view.
 private struct PressRecord {
   let button: MouseButton
   let position: TerminalPosition
   let time: Duration
+  /// The node of the view that took the press; held weakly, so a view that leaves the
+  /// graph is not kept for a click that can no longer continue.
+  weak var taker: RuntimeNode?
+  /// The click count the taker received.
   let clickCount: Int
+}
+
+/// The click count a press gives each view offered it: one more than the press it
+/// continues to the view that took that press, and 1 to every other view.
+private struct ClickCount {
+  /// A press that continues no earlier one.
+  static var single: Self { Self(taker: nil, previous: 0) }
+
+  /// The node of the view that took the press this one continues.
+  let taker: RuntimeNode?
+  /// The click count that view received for it.
+  let previous: Int
+
+  func count(for node: RuntimeNode) -> Int {
+    node === taker ? previous + 1 : 1
+  }
 }
 
 /// What one walk over the current frames collects for routing input.
@@ -1843,13 +1866,24 @@ extension ViewGraph {
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
     case .press(let button):
-      let clickCount = countClick(of: button, at: mouse.position, time: time)
+      let clicks = continuedClick(of: button, at: mouse.position, time: time)
+      let taker: RuntimeNode?
       if let capture = pointerCapture, capture.button != button {
-        offerCaptured(mouse, clickCount: clickCount, to: &record)
-        return record
+        taker = offerCaptured(
+          mouse, clickCount: clicks.count(for: capture.node), to: &record)
+      } else {
+        // A press of the button that holds the capture means its release was lost.
+        pointerCapture = nil
+        taker = routePress(
+          mouse, button: button, clicks: clicks, along: chain, to: &record)
       }
-      pointerCapture = nil
-      routePress(mouse, button: button, clickCount: clickCount, along: chain, to: &record)
+      if let time, let taker {
+        lastPress = PressRecord(
+          button: button, position: mouse.position, time: time, taker: taker,
+          clickCount: clicks.count(for: taker))
+      } else {
+        lastPress = nil
+      }
     case .drag, .release:
       guard let capture = pointerCapture else {
         return record
@@ -1869,22 +1903,31 @@ extension ViewGraph {
 
   /// Routes a press with no press held: to the views that ask for presses outside them,
   /// then along `chain`; the view that takes it captures what follows, and a primary press
-  /// focuses the view it is meant for.
+  /// focuses the view it is meant for. Answers the node of the view that took the press.
   private func routePress(
-    _ mouse: MouseEvent, button: MouseButton, clickCount: Int, along chain: [RuntimeNode],
+    _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
+    along chain: [RuntimeNode], to record: inout DispatchRecord
+  ) -> RuntimeNode? {
+    if let taker = offerOutside(mouse, clicks: clicks, skipping: chain, to: &record) {
+      pointerCapture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker))
+      return taker
+    }
+    let taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
+    if let taker {
+      pointerCapture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker))
+    }
+    focusOnPress(button: button, taker: taker, along: chain, to: &record)
+    return taker
+  }
+
+  /// Focuses the innermost focusable view on `chain` with the cause `click` after a
+  /// primary press, when it or a view inside it took the press or it asks for no presses.
+  private func focusOnPress(
+    button: MouseButton, taker: RuntimeNode?, along chain: [RuntimeNode],
     to record: inout DispatchRecord
   ) {
-    if let taker = offerOutside(
-      mouse, clickCount: clickCount, skipping: chain, to: &record)
-    {
-      pointerCapture = PointerCapture(node: taker, button: button, clickCount: clickCount)
-      return
-    }
-    let taker = offer(
-      mouse, clickCount: clickCount, along: chain, asking: .presses, to: &record)
-    if let taker {
-      pointerCapture = PointerCapture(node: taker, button: button, clickCount: clickCount)
-    }
     guard button == .left,
       let index = chain.firstIndex(where: isInFocusOrder),
       let target = (chain[index].view as? any DescribedView)
@@ -1908,25 +1951,19 @@ extension ViewGraph {
     }
   }
 
-  /// The click count of a press of `button` at `position` at `time`: one more than the
-  /// last press's when that press was of the same button, on the same cell, and no longer
-  /// than ``multiClickInterval`` before; otherwise 1, as always with no time.
-  private func countClick(
+  /// The click a press of `button` at `position` at `time` continues: the last press a view
+  /// took, when it was of the same button, on the same cell, and no longer than
+  /// ``multiClickInterval`` before; otherwise none, as always with no time.
+  private func continuedClick(
     of button: MouseButton, at position: TerminalPosition, time: Duration?
-  ) -> Int {
-    guard let time else {
-      lastPress = nil
-      return 1
+  ) -> ClickCount {
+    guard let time, let last = lastPress, let taker = last.taker, last.button == button,
+      last.position == position, last.time <= time,
+      time - last.time <= Self.multiClickInterval
+    else {
+      return .single
     }
-    var count = 1
-    if let last = lastPress, last.button == button, last.position == position,
-      last.time <= time, time - last.time <= Self.multiClickInterval
-    {
-      count = last.clickCount + 1
-    }
-    lastPress = PressRecord(
-      button: button, position: position, time: time, clickCount: count)
-    return count
+    return ClickCount(taker: taker, previous: last.clickCount)
   }
 
   /// Whether `node` is in the focus order.
@@ -1941,7 +1978,7 @@ extension ViewGraph {
   /// first, until one takes it; answers the node of the one that did.
   @discardableResult
   private func offer(
-    _ mouse: MouseEvent, clickCount: Int = 1, along chain: [RuntimeNode],
+    _ mouse: MouseEvent, clicks: ClickCount = .single, along chain: [RuntimeNode],
     asking interest: PointerInterest, to record: inout DispatchRecord
   ) -> RuntimeNode? {
     var offered = 0
@@ -1953,7 +1990,8 @@ extension ViewGraph {
       }
       record.path.append(node.identity)
       offered += 1
-      let pointer = Self.pointerEvent(mouse, at: node, clickCount: clickCount)
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
       guard let described = view.describedEvent(for: pointer),
         view.receive(described) == .handled
       else {
@@ -1972,7 +2010,7 @@ extension ViewGraph {
   /// `chain`, the last in document order, drawn on top, first; answers the node of the one
   /// that took it.
   private func offerOutside(
-    _ mouse: MouseEvent, clickCount: Int, skipping chain: [RuntimeNode],
+    _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
     to record: inout DispatchRecord
   ) -> RuntimeNode? {
     for node in outsidePressNodes.reversed() where !chain.contains(where: { $0 === node })
@@ -1981,7 +2019,8 @@ extension ViewGraph {
         continue
       }
       record.path.append(node.identity)
-      let pointer = Self.pointerEvent(mouse, at: node, clickCount: clickCount)
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
       guard let described = view.describedEvent(for: pointer),
         view.receive(described) == .handled
       else {
@@ -1997,14 +2036,16 @@ extension ViewGraph {
   }
 
   /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
-  /// while it is still in the graph and not hidden; otherwise the event reaches no view.
+  /// while it is not hidden; otherwise the event reaches no view. Answers the node of the
+  /// view when it took the event.
+  @discardableResult
   private func offerCaptured(
     _ mouse: MouseEvent, clickCount: Int, to record: inout DispatchRecord
-  ) {
-    guard let capture = pointerCapture, !capture.isGone, !capture.node.isHidden,
+  ) -> RuntimeNode? {
+    guard let capture = pointerCapture, !capture.node.isHidden,
       let view = capture.node.view as? any DescribedView
     else {
-      return
+      return nil
     }
     let node = capture.node
     record.path = [node.identity]
@@ -2012,12 +2053,13 @@ extension ViewGraph {
     guard let described = view.describedEvent(for: pointer),
       view.receive(described) == .handled
     else {
-      return
+      return nil
     }
     record.disposition = .handled
     record.handler = node.identity
     record.stage = .captured
     record.describedEvent = described
+    return node
   }
 }
 

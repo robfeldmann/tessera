@@ -350,7 +350,7 @@ struct PointerRoutingTests {
   }
 
   @Test
-  func `a held press outlives the view that took it, and the rest reaches no view`() {
+  func `a held press ends with the view that took it, and its release reaches no view`() {
     let told = Told()
     let graph = makeGraph {
       VStack(spacing: 0) {
@@ -364,20 +364,95 @@ struct PointerRoutingTests {
     let pressed = routingTable([pointer(.press(.left), 1, 0)], in: graph)
     told.showsWheel = false
     graph.update()
-    let rest = routingTable(
-      [pointer(.drag(.left), 1, 0), pointer(.press(.right), 1, 0)], in: graph)
     let heldAfterLeaving = graph.pointerCaptureIdentity != nil
-    let released = routingTable([pointer(.release(.left), 1, 0)], in: graph)
+    let rest = routingTable(
+      [
+        pointer(.drag(.left), 1, 0), pointer(.release(.left), 1, 0),
+        pointer(.press(.right), 1, 0),
+      ], in: graph)
 
     #expect(pressed == ["press(1,0) handled hit grab [grab] hit [grab]"])
+    #expect(!heldAfterLeaving)
     #expect(
       rest == [
-        "drag(1,0) ignored - - [] hit [other]", "press(1,0) ignored - - [] hit [other]",
+        "drag(1,0) ignored - - [] hit [other]", "release(1,0) ignored - - [] hit [other]",
+        "press(1,0) handled hit other [other] hit [other]",
       ])
-    #expect(heldAfterLeaving)
-    #expect(released == ["release(1,0) ignored - - [] hit [other]"])
-    #expect(graph.pointerCaptureIdentity == nil)
-    #expect(told.lines == ["grab: press 1,0"])
+    #expect(told.lines == ["grab: press 1,0", "other: press 1,0"])
+  }
+
+  @Test
+  func `a held press ends when no view asks for the pointer, so later presses route`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("grab", told: told, width: 5, interest: told.showsWheel ? .presses : [])
+        if !told.menuOpen {
+          Pad("table", told: told, width: 5)
+        }
+      }
+    }
+
+    _ = graph.dispatch(pointer(.press(.left), 1, 0))
+    told.showsWheel = false
+    graph.update()
+    let trackingWhileNoneAsks = graph.pointerTracking
+    told.menuOpen = false
+    graph.update()
+    let table = routingTable([pointer(.press(.right), 1, 1)], in: graph)
+
+    #expect(trackingWhileNoneAsks == .none)
+    #expect(table == ["press(1,1) handled hit table [table] hit [table]"])
+    #expect(told.lines == ["grab: press 1,0", "table: press 1,0"])
+  }
+
+  @Test
+  func `a press of the held button ends a capture whose release never came`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("first", told: told, width: 5)
+        Pad("second", told: told, width: 5)
+      }
+    }
+
+    let table = routingTable(
+      [
+        pointer(.press(.left), 1, 0), pointer(.press(.left), 1, 1),
+        pointer(.release(.left), 2, 0),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(1,0) handled hit first [first] hit [first]",
+        "press(1,1) handled hit second [second] hit [second]",
+        "release(2,0) handled captured second [second] hit [first]",
+      ])
+    #expect(
+      told.lines == [
+        "first: press 1,0", "second: press 1,0", "second: release 2,-1 outside",
+      ])
+  }
+
+  @Test
+  func `a press another view took does not count toward the next view's clicks`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(spacing: 0) {
+        Pad("list", told: told, width: 5)
+        if told.menuOpen {
+          Pad(
+            "menu", told: told, width: 5, interest: [.presses, .outsidePresses],
+            closesMenu: true)
+        }
+      }
+    }
+
+    _ = graph.dispatch(pointer(.press(.left), 1, 0), at: .zero)
+    graph.update()
+    _ = graph.dispatch(pointer(.press(.left), 1, 0), at: .milliseconds(100))
+
+    #expect(told.lines == ["menu: press 1,-1 outside", "list: press 1,0"])
   }
 
   @Test

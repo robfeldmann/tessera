@@ -53,6 +53,49 @@ private final class WheelApp: Application {
   }
 }
 
+/// A view that takes presses and records the click count of each.
+private struct Clicker: DescribedView {
+  let app: ClickApp
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "clicker", label: "clicker")
+  }
+
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    Text("clicker")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard case .press = pointer.kind else {
+      return nil
+    }
+    return DescribedEvent(name: "press", value: .integer(pointer.clickCount))
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard case .integer(let count) = event.value else {
+      return .ignored
+    }
+    app.clickCounts.append(count)
+    return .handled
+  }
+}
+
+/// An app showing a view that records the click count of every press it takes.
+private final class ClickApp: Application {
+  var clickCounts: [Int] = []
+
+  var body: some View {
+    Clicker(app: self)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// The mouse tracking requests among `bytes`, in order.
 private func trackingRequests(in bytes: [UInt8]) -> [String] {
   let text = String(bytes: bytes, encoding: .utf8) ?? ""
@@ -144,5 +187,78 @@ struct MouseTrackingTests {
 
     #expect(
       requests == [["?1002h", "?1006h"], [], [], ["?1003l", "?1002l", "?1006l"]])
+  }
+
+  @Test
+  func `presses on one cell count up only with the times the host gives them`()
+    async throws
+  {
+    let device = InMemoryTerminalDevice(
+      size: Self.size, cellPixelSize: nil, inputBytes: [], keepsInputOpen: true)
+    let configuration = TerminalApplicationConfiguration(
+      synchronizedOutput: .disabled, colorCapability: .force(.noColor))
+    let app = ClickApp()
+    let press = InputEvent.mouse(
+      MouseEvent(kind: .press(.left), position: TerminalPosition(column: 1, row: 0)))
+    let release = InputEvent.mouse(
+      MouseEvent(kind: .release(.left), position: TerminalPosition(column: 1, row: 0)))
+    let scope: @MainActor (TerminalSession) async throws -> Void = { session in
+      let driver = Driver(app: app, size: Self.size, session: session)
+      try await driver.start()
+      try await driver.step(press, queued: [release, press, release, press])
+      try await driver.step(
+        press, at: .seconds(10), queued: [release, press, release, press],
+        queuedAt: [
+          .seconds(10), .milliseconds(10_100), .milliseconds(10_100), .seconds(11),
+        ])
+    }
+    try await InMemoryTerminalSession(device: device).withApplicationTerminal(
+      configuration: configuration
+    ) { session in
+      try await scope(session)
+      await device.closeInput()
+    }
+
+    #expect(app.clickCounts == [1, 1, 1, 1, 2, 1])
+  }
+
+  @Test
+  func `a pointer step's trace record says which view took the press, and how`()
+    async throws
+  {
+    let device = InMemoryTerminalDevice(
+      size: Self.size, cellPixelSize: nil, inputBytes: [], keepsInputOpen: true)
+    let configuration = TerminalApplicationConfiguration(
+      synchronizedOutput: .disabled, colorCapability: .force(.noColor))
+    var records: [TraceRecord] = []
+    let scope: @MainActor (TerminalSession) async throws -> Void = { session in
+      let driver = Driver(app: ClickApp(), size: Self.size, session: session) {
+        records.append($0)
+      }
+      try await driver.start()
+      try await driver.step(
+        .mouse(
+          MouseEvent(kind: .press(.left), position: TerminalPosition(column: 1, row: 0))),
+        queued: [
+          .mouse(
+            MouseEvent(kind: .press(.left), position: TerminalPosition(column: 1, row: 2))
+          )
+        ])
+    }
+    try await InMemoryTerminalSession(device: device).withApplicationTerminal(
+      configuration: configuration
+    ) { session in
+      try await scope(session)
+      await device.closeInput()
+    }
+
+    let dispatches = records.last?.dispatch ?? []
+    #expect(
+      dispatches.map(\.event) == [
+        "mouse press left 1,0 (not replayable)", "mouse press left 1,2 (not replayable)",
+      ])
+    #expect(dispatches.map(\.stage) == ["hit", nil])
+    #expect(dispatches.map(\.handledBy) == ["root/index(0)", nil])
+    #expect(dispatches.map(\.described) == ["press 1", nil])
   }
 }

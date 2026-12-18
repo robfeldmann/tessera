@@ -58,7 +58,6 @@ final class Driver<App: Application> {
   private let colorFGBG: String?
   private var colorInputs: TerminalColorInputs
   private let makeRoles: (TerminalColorInputs) -> StyleRoles
-  private let inputTime: @MainActor () -> Duration
   private let onRecord: (@MainActor (TraceRecord) -> Void)?
   private var steps = 0
   private var nodesBefore: [NodeDiagnostics] = []
@@ -83,9 +82,6 @@ final class Driver<App: Application> {
   ///     colour scheme while the terminal has not reported its background.
   ///   - onRecord: Called with each step's record, on the main actor, before the step
   ///     returns.
-  ///   - inputTime: The time on the host's input clock as each event is applied, which the
-  ///     graph counts double clicks by. The default keeps every event at time zero, so
-  ///     presses on one cell count up as quick clicks do; a live host reads its clock.
   init(
     app: App,
     size: TerminalSize,
@@ -94,8 +90,7 @@ final class Driver<App: Application> {
     colorInputs: TerminalColorInputs = TerminalColorInputs(),
     colorFGBG: String? = nil,
     onRecord: (@MainActor (TraceRecord) -> Void)? = nil,
-    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) },
-    inputTime: @escaping @MainActor () -> Duration = { .zero }
+    makeRoles: @escaping (TerminalColorInputs) -> StyleRoles = { StyleRoles($0) }
   ) {
     self.app = app
     self.size = size
@@ -104,7 +99,6 @@ final class Driver<App: Application> {
     self.colorInputs = colorInputs
     self.colorFGBG = colorFGBG
     self.makeRoles = makeRoles
-    self.inputTime = inputTime
     self.onRecord = onRecord
     var rolesEnvironment = environment
     rolesEnvironment.styleRoles = makeRoles(colorInputs)
@@ -177,25 +171,34 @@ final class Driver<App: Application> {
   /// The step's record counts the work of every event's update and layout and of the one
   /// render, and holds the reasons of all of them.
   ///
+  /// - Parameters:
+  ///   - time: When `event` arrived on the host's input clock, a duration from any origin
+  ///     the host keeps fixed, which the graph counts double clicks by; `nil` makes every
+  ///     press a single click.
+  ///   - times: When each event in `queued` arrived, in order, on the same clock; empty when
+  ///     they carry no time.
   /// - Returns: How the graph disposed of `event`.
   @discardableResult
-  func step(_ event: InputEvent, queued: [InputEvent] = []) async throws
-    -> EventDisposition
-  {
+  func step(
+    _ event: InputEvent, at time: Duration? = nil, queued: [InputEvent] = [],
+    queuedAt times: [Duration] = []
+  ) async throws -> EventDisposition {
+    precondition(
+      times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
     await refreshColors()
     var dispatches: [DispatchRecord] = []
     var moves: [FocusChange] = []
-    let disposition = apply(event, noting: &dispatches)
+    let disposition = apply(event, at: time, noting: &dispatches)
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
     var delivered = 0
-    for event in queued where !isFinished {
+    for (index, event) in queued.enumerated() where !isFinished {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
       // The next event's step forgets the focus changes of this one, so they are read first,
       // after the layout that can make some of them.
       moves += focusChanges()
-      apply(event, noting: &dispatches)
+      apply(event, at: times.isEmpty ? nil : times[index], noting: &dispatches)
       delivered += 1
     }
     let drew = graph.needsRender
@@ -211,16 +214,16 @@ final class Driver<App: Application> {
     return disposition
   }
 
-  /// Applies `event` and, when it is a key or a paste, which the graph routes to its views,
-  /// notes how the graph routed it.
+  /// Applies `event` and, when it is a key, a paste, or a mouse event, which the graph
+  /// routes to its views, notes how the graph routed it.
   @discardableResult
-  private func apply(_ event: InputEvent, noting dispatches: inout [DispatchRecord])
-    -> EventDisposition
-  {
-    let disposition = apply(event)
+  private func apply(
+    _ event: InputEvent, at time: Duration?, noting dispatches: inout [DispatchRecord]
+  ) -> EventDisposition {
+    let disposition = apply(event, at: time)
     if onRecord != nil, let routed = graph.lastDispatch {
       switch event {
-      case .key, .paste: dispatches.append(routed)
+      case .key, .mouse, .paste: dispatches.append(routed)
       default: break
       }
     }
@@ -256,12 +259,12 @@ final class Driver<App: Application> {
   }
 
   @discardableResult
-  private func apply(_ event: InputEvent) -> EventDisposition {
+  private func apply(_ event: InputEvent, at time: Duration?) -> EventDisposition {
     if case .resize(let newSize) = event {
       size = newSize
     }
     return Step.run(
-      app, graph: graph, event: event, time: inputTime(), isolation: MainActor.shared)
+      app, graph: graph, event: event, time: time, isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything
