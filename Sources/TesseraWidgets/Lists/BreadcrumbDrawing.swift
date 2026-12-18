@@ -1,0 +1,579 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// What a breadcrumb is made of: the values of its props that decide how it draws and what
+/// its events do.
+struct BreadcrumbModel: Equatable, Sendable {
+  var items: [BreadcrumbItem]
+  var variant: BreadcrumbVariant?
+  var max: Int?
+  var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  var active: String?
+
+  /// Whether the trail is a path: slashes, no icons, and a fold that opens nothing.
+  var isPath: Bool {
+    variant == .path
+  }
+}
+
+extension BreadcrumbModel {
+  /// The crumbs `max` folds: the ones between the first and the last `max - 1`.
+  var maxFolded: Range<Int> {
+    guard let max, max > 0 else {
+      return 1..<1
+    }
+    let end = items.count - Swift.max(max - 1, 1)
+    return end > 1 ? 1..<end : 1..<1
+  }
+
+  /// The crumbs a fold could hold when the trail is too narrow: all but the first and the
+  /// last.
+  var foldable: Range<Int> {
+    items.count > 2 ? 1..<(items.count - 1) : 1..<1
+  }
+
+  /// The crumbs the keys of an open fold walk: the ones `max` folds, else any middle ones.
+  var menuDomain: Range<Int> {
+    maxFolded.isEmpty ? foldable : maxFolded
+  }
+
+  /// Whether the fold's menu shows in `state`: a person's choice once there is one, else
+  /// the program's, and only in a trail whose fold opens.
+  func isFoldOpen(_ state: BreadcrumbState) -> Bool {
+    guard !isPath, !menuDomain.isEmpty else {
+      return false
+    }
+    return state.hasOpened ? state.isOpen : isOpen == true
+  }
+
+  /// Whether `item` is the crumb the program points at.
+  func isActive(_ item: BreadcrumbItem) -> Bool {
+    active.map(item.id.matches) ?? false
+  }
+
+  /// The index of the crumb the cursor is on among `rows` in `state`: the one it names, else
+  /// the active one, else the first.
+  func cursorIndex(in rows: Range<Int>, state: BreadcrumbState) -> Int? {
+    let named = state.cursor.flatMap { id in rows.first { items[$0].id == id } }
+    let preferred = named ?? rows.first { isActive(items[$0]) }
+    let offset = preferred.map { $0 - rows.lowerBound }
+    return MenuCursor.start(on: offset, enabled: rows.map { _ in true }).row
+      .map { rows.lowerBound + $0 }
+  }
+
+  /// The id of the crumb the cursor is on in the open menu.
+  func cursorID(state: BreadcrumbState) -> BreadcrumbID? {
+    guard isFoldOpen(state) else {
+      return nil
+    }
+    return cursorIndex(in: menuDomain, state: state).map { items[$0].id }
+  }
+
+  /// `state` with a cursor on a crumb the fold does not hold dropped.
+  func reconciled(_ state: BreadcrumbState) -> BreadcrumbState {
+    var state = state
+    if let cursor = state.cursor, !menuDomain.contains(where: { items[$0].id == cursor })
+    {
+      state.cursor = nil
+    }
+    return state
+  }
+
+  /// `state` after `event`, with the crumb to select: the one place a breadcrumb changes.
+  func applying(_ event: BreadcrumbEvent, to state: BreadcrumbState) -> BreadcrumbOutcome
+  {
+    var outcome = BreadcrumbOutcome(state: state)
+    let isOpen = isFoldOpen(state)
+    switch event {
+    case .toggle(let open):
+      guard !isPath, !menuDomain.isEmpty, open || isOpen else {
+        return unhandled(state)
+      }
+      outcome.state = BreadcrumbState(hasOpened: true, isOpen: open)
+    case .move(let step):
+      guard isOpen else {
+        return unhandled(state)
+      }
+      let rows = menuDomain
+      let moved = MenuCursor(
+        row: cursorIndex(in: rows, state: state).map { $0 - rows.lowerBound }
+      )
+      .moved(step, enabled: rows.map { _ in true })
+      outcome.state.cursor = moved.row.map { items[rows.lowerBound + $0].id }
+    case .point(let id):
+      guard isOpen, menuDomain.contains(where: { items[$0].id == id }) else {
+        return unhandled(state)
+      }
+      outcome.state.cursor = id
+    case .select(let id):
+      guard items.dropLast().contains(where: { $0.id == id }) else {
+        return unhandled(state)
+      }
+      if isOpen {
+        outcome.state = BreadcrumbState(hasOpened: true, isOpen: false)
+      }
+      outcome.selected = id
+    }
+    return outcome
+  }
+
+  private func unhandled(_ state: BreadcrumbState) -> BreadcrumbOutcome {
+    BreadcrumbOutcome(state: state, isHandled: false)
+  }
+}
+
+extension BreadcrumbID {
+  /// The id a described value names.
+  init?(_ value: DescriptionValue) {
+    guard case .record(let fields) = value, fields.count == 1 else {
+      return nil
+    }
+    switch (fields["string"], fields["number"]) {
+    case (.string(let string)?, nil): self = .string(string)
+    case (nil, .integer(let number)?): self = .number(number)
+    default: return nil
+    }
+  }
+
+  /// Whether `text` names this id: a string id as it is, a number id as its digits.
+  func matches(_ text: String) -> Bool {
+    switch self {
+    case .string(let string): string == text
+    case .number(let number): String(number) == text
+    }
+  }
+}
+
+// MARK: - State and events
+
+/// What a breadcrumb keeps for itself: whether a person has opened or closed its fold, so
+/// `open` no longer decides, and the crumb the cursor is on in the open menu.
+package struct BreadcrumbState: Equatable, Sendable {
+  /// Whether a person has opened or closed the fold.
+  package var hasOpened = false
+  /// Whether the fold is open, after a person's change.
+  package var isOpen = false
+  /// The id of the crumb the cursor is on in the open menu.
+  package var cursor: BreadcrumbID?
+
+  package init(hasOpened: Bool = false, isOpen: Bool = false, cursor: BreadcrumbID? = nil)
+  {
+    self.hasOpened = hasOpened
+    self.isOpen = isOpen
+    self.cursor = cursor
+  }
+}
+
+/// What a person asks of a breadcrumb, by key or by pointer: the same events both ways.
+enum BreadcrumbEvent: Equatable, Sendable {
+  /// The cursor steps in the open menu.
+  case move(MenuCursor.Step)
+  /// The cursor goes to the crumb with this id.
+  case point(BreadcrumbID)
+  /// The crumb with this id is selected.
+  case select(BreadcrumbID)
+  /// The fold's menu opens, or closes when `open` is false.
+  case toggle(open: Bool)
+
+  /// The event as it describes.
+  var described: DescribedEvent {
+    switch self {
+    case .move(let step):
+      DescribedEvent(name: "move", value: .name(OwnedMenuEvent.name(of: step)))
+    case .point(let id):
+      DescribedEvent(name: "point", value: id.descriptionValue)
+    case .select(let id):
+      DescribedEvent(name: "select", value: id.descriptionValue)
+    case .toggle(let open):
+      DescribedEvent(name: "toggle", value: .record(["open": .bool(open)]))
+    }
+  }
+
+  /// The event `event` describes, `nil` for one a breadcrumb does not take.
+  init?(_ event: DescribedEvent) {
+    switch (event.name, event.value) {
+    case ("point", let value?):
+      guard let id = BreadcrumbID(value) else {
+        return nil
+      }
+      self = .point(id)
+    case ("select", let value?):
+      guard let id = BreadcrumbID(value) else {
+        return nil
+      }
+      self = .select(id)
+    case ("move", .name(let name)?):
+      guard let step = OwnedMenuEvent.step(named: name) else {
+        return nil
+      }
+      self = .move(step)
+    case ("toggle", .record(let fields)?):
+      guard case .bool(let open)? = fields["open"] else {
+        return nil
+      }
+      self = .toggle(open: open)
+    default:
+      return nil
+    }
+  }
+}
+
+/// What a breadcrumb made of an event: its new state, and the crumb to tell the program.
+struct BreadcrumbOutcome: Equatable, Sendable {
+  var state: BreadcrumbState
+  var selected: BreadcrumbID?
+  var isHandled = true
+}
+
+// MARK: - Plan
+
+/// Where a breadcrumb puts its crumbs, its fold and its open menu, for a width and a
+/// charset: the one layout the drawing and the pointer share.
+struct BreadcrumbPlan: Equatable {
+  /// A part of a crumb's cells.
+  struct Part: Equatable {
+    var isIcon: Bool
+    var text: String
+  }
+
+  /// What a stretch of the trail is.
+  enum Slot: Equatable {
+    case crumb(Int)
+    case separator
+    case fold
+  }
+
+  /// A stretch of the trail and the cells it takes.
+  struct Entry: Equatable {
+    var slot: Slot
+    var columns: Range<Int>
+    var parts: [Part]
+  }
+
+  /// What lies at a cell of the breadcrumb.
+  enum Hit: Equatable {
+    /// A crumb of the trail.
+    case crumb(Int)
+    /// The fold.
+    case fold
+    /// The row of the open menu for the crumb at this index.
+    case row(Int)
+    /// Nothing a pointer acts on.
+    case none
+  }
+
+  /// The cells of the separator between crumbs.
+  static let separatorWidth = 3
+
+  /// The cells a crumb must keep when the trail is too narrow for it: six, for a parent.
+  private static let minimumParent = 6
+
+  var model: BreadcrumbModel
+  var entries: [Entry] = []
+  /// The crumbs the fold holds.
+  var folded: Range<Int> = 1..<1
+  /// The open menu's ring, where its top-left cell is, and the index of the crumb it holds
+  /// the cursor on.
+  var popover: Popover?
+  var popoverColumn = 0
+  var size = TerminalSize(columns: 0, rows: 0)
+
+  init(
+    _ model: BreadcrumbModel, state: BreadcrumbState, width proposed: Int?,
+    roles: StyleRoles, charset: Charset
+  ) {
+    self.model = model
+    let items = model.items
+    guard !items.isEmpty else {
+      return
+    }
+    var crumbs = items.indices.map {
+      Self.parts(of: items[$0], model: model, charset: charset)
+    }
+    let foldWidth = Self.foldWidth(model: model, charset: charset)
+    let last = items.count - 1
+    // Fold middle crumbs, from the one after the first, until the trail fits.
+    var foldEnd = model.maxFolded.upperBound
+    func total(_ foldEnd: Int) -> Int {
+      var cells = Self.width(of: crumbs[0])
+      var pieces = 1
+      if foldEnd > 1 {
+        cells += foldWidth
+        pieces += 1
+      }
+      for index in Swift.max(foldEnd, 1)...Swift.max(last, 1)
+      where index <= last && index >= 1 {
+        cells += Self.width(of: crumbs[index])
+        pieces += 1
+      }
+      return cells + (pieces - 1) * Self.separatorWidth
+    }
+    if let proposed {
+      while total(foldEnd) > proposed, foldEnd < last, last >= 2 {
+        foldEnd = Swift.max(foldEnd + 1, 2)
+      }
+      // Cut parents in the middle, down to six cells each, then the current crumb.
+      var excess = total(foldEnd) - proposed
+      let parents = (0..<last).filter { $0 == 0 || $0 >= foldEnd }
+      while excess > 0 {
+        let widest = parents.max {
+          Self.labelWidth(crumbs[$0]) < Self.labelWidth(crumbs[$1])
+        }
+        guard let widest, Self.labelWidth(crumbs[widest]) > Self.minimumParent else {
+          break
+        }
+        Self.cut(&crumbs[widest], by: 1, charset: charset)
+        excess -= 1
+      }
+      if excess > 0 {
+        Self.cut(
+          &crumbs[last], by: Swift.min(excess, Self.labelWidth(crumbs[last]) - 1),
+          charset: charset)
+      }
+    }
+    folded = foldEnd > 1 ? 1..<foldEnd : 1..<1
+    var column = 0
+    func place(_ slot: Slot, parts: [Part]) {
+      let width = Self.width(of: parts)
+      entries.append(Entry(slot: slot, columns: column..<(column + width), parts: parts))
+      column += width
+    }
+    func separate() {
+      place(.separator, parts: [Part(isIcon: false, text: model.isPath ? " / " : " › ")])
+      if charset == .ascii && !model.isPath {
+        entries[entries.count - 1].parts = [Part(isIcon: false, text: " > ")]
+      }
+    }
+    place(.crumb(0), parts: crumbs[0])
+    if !folded.isEmpty {
+      separate()
+      place(.fold, parts: Self.foldParts(model: model, charset: charset))
+    }
+    for index in Swift.max(foldEnd, 1)...Swift.max(last, 1)
+    where index >= 1 && index <= last {
+      separate()
+      place(.crumb(index), parts: crumbs[index])
+    }
+    var content = column
+    var ringHeight = 0
+    if model.isFoldOpen(state), !folded.isEmpty,
+      let fold = entries.first(where: { $0.slot == .fold }),
+      !model.isPath
+    {
+      let ring = Self.ring(
+        model: model, folded: folded, state: state, limit: proposed, roles: roles,
+        charset: charset)
+      popover = ring
+      let limit = proposed ?? Swift.max(content, fold.columns.lowerBound + ring.width)
+      popoverColumn = Swift.min(fold.columns.lowerBound, Swift.max(limit - ring.width, 0))
+      content = Swift.max(content, popoverColumn + ring.width)
+      ringHeight = ring.height
+    }
+    size = TerminalSize(
+      columns: proposed.map { Swift.min(content, $0) } ?? content, rows: 1 + ringHeight)
+  }
+
+  private static func width(of parts: [Part]) -> Int {
+    parts.reduce(0) { $0 + CellText.width($1.text) }
+  }
+
+  private static func labelWidth(_ parts: [Part]) -> Int {
+    CellText.width(parts.last?.text ?? "")
+  }
+
+  /// `parts` with its label cut `cells` shorter in the middle.
+  private static func cut(_ parts: inout [Part], by cells: Int, charset: Charset) {
+    guard let label = parts.last, cells > 0 else {
+      return
+    }
+    parts[parts.count - 1].text = CellText.cutMiddle(
+      label.text, to: CellText.width(label.text) - cells, mark: charset.cutMark)
+  }
+
+  /// The cells of a crumb: its icon and a blank, if the charset has a glyph for it, then its
+  /// label. A path draws no icons.
+  private static func parts(
+    of item: BreadcrumbItem, model: BreadcrumbModel, charset: Charset
+  ) -> [Part] {
+    var parts: [Part] = []
+    if !model.isPath, let icon = item.icon {
+      let glyph = icon.glyph(in: charset)
+      if !glyph.isNone {
+        parts.append(Part(isIcon: true, text: glyph.text + (glyph.endsInGap ? "" : " ")))
+      }
+    }
+    parts.append(Part(isIcon: false, text: item.label ?? idText(item.id)))
+    return parts
+  }
+
+  private static func idText(_ id: BreadcrumbID) -> String {
+    switch id {
+    case .string(let string): string
+    case .number(let number): String(number)
+    }
+  }
+
+  /// The fold's cells: a chip on the surface in a chevron trail, a bare mark in a path.
+  private static func foldParts(model: BreadcrumbModel, charset: Charset) -> [Part] {
+    let mark = charset.foldMark
+    guard !model.isPath else {
+      return [Part(isIcon: false, text: mark)]
+    }
+    let caps = CapShape.squared.caps(in: charset)
+    return [Part(isIcon: false, text: caps.leading + mark + caps.trailing)]
+  }
+
+  private static func foldWidth(model: BreadcrumbModel, charset: Charset) -> Int {
+    width(of: foldParts(model: model, charset: charset))
+  }
+
+  /// The ring of the folded crumbs: icon and label, the label cut to what `limit` leaves.
+  private static func ring(
+    model: BreadcrumbModel, folded: Range<Int>, state: BreadcrumbState, limit: Int?,
+    roles: StyleRoles, charset: Charset
+  ) -> Popover {
+    let cursor = model.cursorIndex(in: folded, state: state)
+    var rows: [PopoverRow] = []
+    for index in folded {
+      let item = model.items[index]
+      let isCurrent = index == cursor
+      var row = PopoverRow(isCurrent: isCurrent)
+      if let icon = item.icon {
+        let glyph = icon.glyph(in: charset)
+        if !glyph.isNone {
+          row.left.append(
+            PopoverText(glyph.text, isCurrent ? roles[.accent] : roles[icon.defaultRole]))
+          if !glyph.endsInGap {
+            row.left.append(PopoverText(" ", Style()))
+          }
+        }
+      }
+      row.left.append(PopoverText(item.label ?? idText(item.id), Style()))
+      rows.append(row)
+    }
+    let natural = Popover.naturalInnerWidth(of: rows)
+    guard let limit, limit - 2 < natural else {
+      return Popover(rows: rows, innerWidth: natural)
+    }
+    let inner = Swift.max(limit - 2, 0)
+    for index in rows.indices {
+      let room = inner - Popover.gutter - 1
+      guard let label = rows[index].left.last, room > 0 else {
+        continue
+      }
+      let used = rows[index].leftWidth - label.width
+      rows[index].left[rows[index].left.count - 1] = PopoverText(
+        CellText.cut(label.text, to: Swift.max(room - used, 0), mark: charset.cutMark),
+        label.style)
+    }
+    return Popover(rows: rows, innerWidth: inner)
+  }
+}
+
+// MARK: - Hits
+
+extension BreadcrumbPlan {
+  /// What lies at `column`, `row` of the breadcrumb.
+  func hit(column: Int, row: Int) -> Hit {
+    if row == 0 {
+      guard let entry = entries.first(where: { $0.columns.contains(column) }) else {
+        return .none
+      }
+      switch entry.slot {
+      case .crumb(let index): return .crumb(index)
+      case .fold: return model.isPath ? .none : .fold
+      case .separator: return .none
+      }
+    }
+    guard let popover else {
+      return .none
+    }
+    let line = row - 2
+    guard popover.rows.indices.contains(line),
+      (popoverColumn + 1)..<(popoverColumn + 1 + popover.innerWidth) ~= column
+    else {
+      return .none
+    }
+    return .row(folded.lowerBound + line)
+  }
+}
+
+// MARK: - Cells
+
+extension BreadcrumbPlan {
+  /// The canvas of the plan: the trail, and the open menu below it.
+  func canvas(roles: StyleRoles, charset: Charset) -> CellCanvas {
+    var canvas = CellCanvas(columns: size.columns, rows: size.rows)
+    let secondary = roles[.secondary]
+    for entry in entries {
+      switch entry.slot {
+      case .separator:
+        canvas.put(
+          entry.parts[0].text, column: entry.columns.lowerBound, row: 0, style: secondary)
+      case .fold:
+        drawFold(entry, in: &canvas, roles: roles, charset: charset)
+      case .crumb(let index):
+        drawCrumb(entry, index: index, in: &canvas, roles: roles)
+      }
+    }
+    if let popover {
+      popover.draw(
+        in: &canvas, column: popoverColumn, row: 1, roles: roles, charset: charset)
+    }
+    return canvas
+  }
+
+  private func drawFold(
+    _ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset
+  ) {
+    let text = entry.parts[0].text
+    let start = entry.columns.lowerBound
+    guard !model.isPath else {
+      canvas.put(text, column: start, row: 0, style: roles[.secondary])
+      return
+    }
+    let fill = roles[.secondary].merging(roles[.surface])
+    let caps = CapShape.squared.caps(in: charset)
+    let capStyle =
+      caps.inFill ? fill.chipCaps : roles[.secondary].merging(roles[.surface])
+    let mark = charset.foldMark
+    canvas.put(
+      capStyle == nil ? " " : caps.leading, column: start, row: 0, style: capStyle ?? fill
+    )
+    canvas.put(mark, column: start + 1, row: 0, style: fill)
+    canvas.put(
+      capStyle == nil ? " " : caps.trailing, column: start + 1 + CellText.width(mark),
+      row: 0,
+      style: capStyle ?? fill)
+  }
+
+  private func drawCrumb(
+    _ entry: Entry, index: Int, in canvas: inout CellCanvas, roles: StyleRoles
+  ) {
+    let item = model.items[index]
+    let isCurrent = index == model.items.count - 1
+    var style =
+      isCurrent ? roles[.primary].merging(Style(attributes: .bold)) : roles[.secondary]
+    if item.href != nil {
+      style = style.merging(Style(underlineStyle: .single))
+    }
+    if model.isActive(item) {
+      let hover = roles[.hover]
+      if hover.background == .default {
+        // No fill can stand apart: the crumb turns reverse video, as a tinted fill does.
+        style = Style(attributes: .reverse)
+          .merging(item.href == nil ? Style() : Style(underlineStyle: .single))
+      } else {
+        style = style.merging(roles[.primary]).merging(hover)
+          .merging(Style(underlineStyle: .single))
+      }
+    }
+    var column = entry.columns.lowerBound
+    for part in entry.parts {
+      canvas.put(part.text, column: column, row: 0, style: style)
+      column += CellText.width(part.text)
+    }
+  }
+}

@@ -406,7 +406,7 @@ struct `Lists kinds` {
 
   @Test
   func `the Lists page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(ListsKinds.kinds) == 3)
+    #expect(fallbackCount(ListsKinds.kinds) == 2)
   }
 
   @Test

@@ -726,6 +726,14 @@ extension ListsPage {
 
   /// The section `breadcrumb fold`: a path folded to two crumbs, and a chevron trail folded
   /// to three with its menu open.
+  ///
+  /// The breadcrumb takes no focus and declares keys only while a fold is open: `↓` and `↑`
+  /// move the cursor, `Esc` closes the fold, `Enter` chooses the crumb under the cursor. The
+  /// described events are `toggle {open: true}` for a click on the chip and
+  /// `toggle {open: false}` for a second click, a click outside and `Esc`; `move next` and
+  /// `move previous` for the arrows; `point "<id>"` for a pointer over a row; `select "<id>"`
+  /// for `Enter`, a click on a row of the menu and a click on a parent crumb. The fold of a
+  /// path opens nothing.
   @ViewBuilder
   private static func foldedBreadcrumbs() -> some View {
     Breadcrumb(clusterCrumbs(icons: false))

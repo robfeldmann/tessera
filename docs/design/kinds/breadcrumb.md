@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: breadcrumb
 swift: Breadcrumb
 page: Lists
 group: lists
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - active
@@ -232,51 +232,53 @@ b  fg=accent bg=selection.fill -- the selection bar on the current row
 
 #### 40 columns, ASCII
 
-The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; the trail is two cells wider.
+The fold becomes `...`, the separator `>`, the chip's caps `[` `]`, rings `+-|`, and the bar `>`; icons take their ASCII forms, so `folder` shows as `[D]`; the trail is wider by the two cells of the chip and the cells of the icons.
 
 ```wireframe 40x7 id=fold-ascii-40 waits=menu
 acme / ... / prod-eu
 
-acme > [...] > clusters > prod-eu
-       +--------+
-       |> infra |
-       |  k8s   |
-       +--------+
+[D] acme > [...] > clusters > prod-eu
+           +------------+
+           |> [D] infra |
+           |  [D] k8s   |
+           +------------+
 ```
 
 ```text
 Callouts (40x7, 0-based):
 1. r0 c7-c9  Fold -- `...` in place of `…`, and ` / ` between crumbs
-2. r2 c7-c11  Fold chip -- `[...]`: the chip's caps become `[` `]`; separators are `>`
-3. r4 c8-c8  Current row -- `>` in the bar's cell; the fill is reverse video
+2. r2 c0-c2  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode; the path draws none
+3. r2 c11-c15  Fold chip -- `[...]`: the chip's caps become `[` `]` and sit in the fill; separators are `>`
+4. r4 c12-c12  Current row -- `>` in the bar's cell; the fill is reverse video
+5. r4-r5 c14-c16  Menu icons -- `[D]` in `accent`, as the icon of a crumb in the open menu
 ```
 
 ```text
 ── chars ──
 acme / ... / prod-eu
 
-acme > [...] > clusters > prod-eu
-       +--------+
-       |> infra |
-       |  k8s   |
-       +--------+
+[D] acme > [...] > clusters > prod-eu
+           +------------+
+           |> [D] infra |
+           |  [D] k8s   |
+           +------------+
 ── style ──
 dddddddddddddBBBBBBB
 
-dddddddkKKKkddddddddddddddBBBBBBB
-.......LLLLLLLLLL
-.......LbSSSSSSSL
-.......L........L
-.......LLLLLLLLLL
+dddddddddddKKKKKddddddddddddddBBBBBBB
+...........LLLLLLLLLLLLLL
+...........LbSbbbSSSSSSSL
+...........L..AAA.......L
+...........LLLLLLLLLLLLLL
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
-k  fg=surface -- its caps
-K  fg=secondary bg=surface -- the fold chip
+K  fg=secondary bg=surface -- the fold chip with its caps
 B  fg=primary bold -- the current crumb
 L  fg=border -- rings, hairlines and menu separators
-b  fg=accent bg=selection.fill -- the selection bar on the current row
+b  fg=accent bg=selection.fill -- the selection bar and the icon on the current row
 S  bg=selection.fill -- the current row: the fill runs to the ring
+A  fg=accent -- the icon of a row that is not the current one
 ```
 
 ### long

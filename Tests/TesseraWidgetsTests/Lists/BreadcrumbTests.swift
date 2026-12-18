@@ -1,0 +1,393 @@
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+private enum BreadcrumbFixtures {
+  static var path: [BreadcrumbItem] {
+    [
+      BreadcrumbItem("work", id: "work"),
+      BreadcrumbItem("src", id: "src"),
+      BreadcrumbItem("main.ts", id: "main"),
+    ]
+  }
+
+  static var long: [BreadcrumbItem] {
+    [
+      BreadcrumbItem("observability-platform", id: "org"),
+      BreadcrumbItem("ingest", id: "pipes"),
+      BreadcrumbItem("observability-ingest-pipeline-eu-west", id: "leaf"),
+    ]
+  }
+
+  /// The five crumbs of the `chevron` and `fold` states, with folder icons on the first
+  /// three.
+  static func clusters(icons: Bool) -> [BreadcrumbItem] {
+    [
+      BreadcrumbItem("acme", id: "acme", icon: icons ? .folder : nil),
+      BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
+      BreadcrumbItem("k8s", id: "k8s", icon: icons ? .folder : nil),
+      BreadcrumbItem("clusters", id: "clusters"),
+      BreadcrumbItem("prod-eu", id: "prod-eu"),
+    ]
+  }
+
+  static func chevron() -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb([
+        BreadcrumbItem("acme", id: "acme", icon: .folder),
+        BreadcrumbItem("infra", id: "infra", icon: .folder),
+        BreadcrumbItem("k8s", id: "k8s", icon: .folder),
+        BreadcrumbItem("clusters", id: "clusters"),
+        BreadcrumbItem(
+          "prod-eu", id: "prod-eu", href: "https://console.acme.dev/clusters/prod-eu"),
+      ])
+      .variant(.chevron)
+      .active("clusters")
+      Breadcrumb(path).variant(.path)
+    }
+  }
+
+  static func fold() -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusters(icons: false)).variant(.path).max(2).active("k8s")
+      Breadcrumb(clusters(icons: true)).variant(.chevron).max(3).open().active("infra")
+    }
+  }
+
+  static func preview() -> some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Breadcrumb(clusters(icons: true)).active("clusters")
+      Breadcrumb(path).variant(.path)
+      Breadcrumb(clusters(icons: true)).max(3)
+    }
+  }
+}
+
+/// An app holding a breadcrumb folded by `max`, and the ids the breadcrumb told it of.
+private final class BreadcrumbApp: Application {
+  var items = BreadcrumbFixtures.clusters(icons: true)
+  var selected: [BreadcrumbID] = []
+  var active: String? = "clusters"
+
+  var body: some View {
+    Breadcrumb(items)
+      .max(3)
+      .active(active)
+      .onSelect { [self] id in
+        selected.append(id)
+        if case .string(let text) = id {
+          active = text
+        }
+      }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private func makeGraph(for app: BreadcrumbApp, columns: Int = 80) -> ViewGraph {
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: 10))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+private func press(_ code: KeyCode) -> InputEvent {
+  .key(Key(code: code))
+}
+
+private func click(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func motion(column: Int, row: Int) -> InputEvent {
+  .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
+}
+
+/// The breadcrumb's node of `graph`.
+@MainActor
+private func breadcrumbIdentity(in graph: ViewGraph) throws -> NodeIdentity {
+  try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "breadcrumb" }?.identity)
+}
+
+/// What the breadcrumb holds for itself, as the projection reads it.
+@MainActor
+private func heldState(in graph: ViewGraph) throws -> [String: DescriptionValue] {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "breadcrumb" })
+    .viewState
+}
+
+/// The `active` prop of the breadcrumb in the frame `graph` emits.
+@MainActor
+private func emittedActive(in graph: ViewGraph) throws -> String? {
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "breadcrumb" })
+  guard case .string(let id)? = node.viewDescription?.props["active"] else {
+    return nil
+  }
+  return id
+}
+
+/// The page's states by id, drawn from the catalogue's data.
+@MainActor
+private func state(_ id: String) -> AnyView {
+  switch id {
+  case "chevron": AnyView(BreadcrumbFixtures.chevron())
+  case "fold": AnyView(BreadcrumbFixtures.fold())
+  case "long": AnyView(Breadcrumb(BreadcrumbFixtures.long))
+  default: AnyView(BreadcrumbFixtures.preview())
+  }
+}
+
+@MainActor
+@Suite
+struct `Breadcrumb kind` {
+  @Test(arguments: ["chevron", "fold", "long", "preview"], [80, 40])
+  func `every state is the page's wireframe at 80 and at 40 columns`(
+    id: String, columns: Int
+  ) async throws {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/breadcrumb.md", "\(id)-\(columns)")
+    let screen = try await screen(
+      of: { state(id) }, columns: columns, rows: wireframe.rowCount, profile: probe)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(id) \(columns): \(difference.map { "\($0)" } ?? "")")
+  }
+
+  // MARK: Forms
+
+  @Test
+  func `the ASCII fold is the page's wireframe`() async throws {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/breadcrumb.md", "fold-ascii-40")
+    let screen = try await screen(
+      of: { state("fold") }, columns: 40, rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe))
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `without colour the active crumb is reverse video and a link keeps its underline`()
+    async throws
+  {
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/breadcrumb.md", "chevron-nocolor-40")
+    let screen = try await screen(
+      of: { state("chevron") }, columns: 40, rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .none))
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  // MARK: Keys
+
+  @Test
+  func `a breadcrumb declares no key while its fold is closed`() {
+    let closed = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
+    let open = closed.open()
+
+    #expect(closed.declaredKeys.isEmpty)
+    #expect(
+      open.declaredKeys.map(\.key) == [
+        KeyPattern(.down), KeyPattern(.up), KeyPattern(.escape), KeyPattern(.enter),
+      ])
+    #expect(open.declaredKeys.first?.event == BreadcrumbEvent.move(.next).described)
+    #expect(open.declaredKeys.last?.event == BreadcrumbEvent.select("infra").described)
+    #expect(open.takesFocus == false)
+  }
+
+  @Test
+  func `the keys and the described events of an open fold end in equal states`() throws {
+    let byKey = BreadcrumbApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byEvent = BreadcrumbApp()
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try breadcrumbIdentity(in: eventGraph)
+
+    // The chip of `acme › ▐…▌ › clusters › prod-eu` is at 7 to 9.
+    Step.run(
+      byKey, graph: keyGraph, event: click(column: 8, row: 0), isolation: MainActor.shared
+    )
+    try Step.deliver(
+      BreadcrumbEvent.toggle(open: true).described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+    #expect(
+      try heldState(in: keyGraph)["cursor"]
+        == BreadcrumbID.string("infra").descriptionValue)
+    #expect(try heldState(in: keyGraph) == heldState(in: eventGraph))
+
+    Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
+    try Step.deliver(
+      BreadcrumbEvent.move(.next).described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+    #expect(
+      try heldState(in: keyGraph)["cursor"] == BreadcrumbID.string("k8s").descriptionValue
+    )
+    #expect(try heldState(in: keyGraph) == heldState(in: eventGraph))
+
+    Step.run(byKey, graph: keyGraph, event: press(.enter), isolation: MainActor.shared)
+    try Step.deliver(
+      BreadcrumbEvent.select("k8s").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(byKey.selected == ["k8s"])
+    #expect(byKey.selected == byEvent.selected)
+    #expect(byKey.active == byEvent.active)
+    #expect(try emittedActive(in: keyGraph) == byKey.active)
+    #expect(try emittedActive(in: eventGraph) == byEvent.active)
+    #expect(try heldState(in: keyGraph).isEmpty)
+    #expect(try heldState(in: keyGraph) == heldState(in: eventGraph))
+  }
+
+  @Test
+  func `Esc closes the open fold and tells the program nothing`() throws {
+    let app = BreadcrumbApp()
+    let graph = makeGraph(for: app)
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    #expect(try heldState(in: graph)["open"] == .bool(true))
+
+    Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
+
+    #expect(try heldState(in: graph).isEmpty)
+    #expect(app.selected.isEmpty)
+  }
+
+  // MARK: Pointer
+
+  @Test
+  func `a click on a parent crumb selects it, as the described event does`() throws {
+    let byClick = BreadcrumbApp()
+    let clickGraph = makeGraph(for: byClick)
+    let byEvent = BreadcrumbApp()
+    let eventGraph = makeGraph(for: byEvent)
+    let node = try breadcrumbIdentity(in: eventGraph)
+
+    // `clusters` has its cells at 13 to 20 of the folded trail.
+    let disposition = Step.run(
+      byClick, graph: clickGraph, event: click(column: 15, row: 0),
+      isolation: MainActor.shared)
+    try Step.deliver(
+      BreadcrumbEvent.select("clusters").described, to: node, graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(disposition == .handled)
+    #expect(byClick.selected == ["clusters"])
+    #expect(byClick.selected == byEvent.selected)
+  }
+
+  @Test
+  func `a click on a row of the open fold selects it and closes the fold`() throws {
+    let app = BreadcrumbApp()
+    let graph = makeGraph(for: app)
+
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    // The menu holds `infra` at row 2 and `k8s` at row 3.
+    Step.run(
+      app, graph: graph, event: motion(column: 10, row: 3), isolation: MainActor.shared)
+    #expect(
+      try heldState(in: graph)["cursor"] == BreadcrumbID.string("k8s").descriptionValue)
+    Step.run(
+      app, graph: graph, event: click(column: 10, row: 3), isolation: MainActor.shared)
+
+    #expect(app.selected == ["k8s"])
+    #expect(try emittedActive(in: graph) == "k8s")
+    #expect(try heldState(in: graph).isEmpty)
+  }
+
+  @Test
+  func `a click on the current crumb, and one outside the open fold, select nothing`()
+    throws
+  {
+    let app = BreadcrumbApp()
+    let graph = makeGraph(for: app)
+
+    let current = Step.run(
+      app, graph: graph, event: click(column: 27, row: 0), isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    Step.run(
+      app, graph: graph, event: click(column: 70, row: 6), isolation: MainActor.shared)
+
+    #expect(current == .ignored)
+    #expect(app.selected.isEmpty)
+    #expect(try heldState(in: graph).isEmpty)
+  }
+
+  @Test
+  func `a click on the fold of a path opens nothing`() throws {
+    let graph = ViewGraph(
+      root: {
+        Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+      },
+      size: TerminalSize(columns: 80, rows: 4))
+    graph.layoutIfNeeded()
+
+    #expect(try heldState(in: graph).isEmpty)
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).variant(.path).max(2)
+    let pointer = PointerEvent(
+      kind: .press(.left), position: TerminalPosition(column: 7, row: 0),
+      size: TerminalSize(columns: 80, rows: 1), charset: .unicode)
+    #expect(bar.describedEvent(for: pointer) == nil)
+  }
+
+  // MARK: State
+
+  @Test
+  func `a held cursor on a crumb the fold does not hold starts over`() {
+    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
+    var gone = BreadcrumbState(hasOpened: true, isOpen: true, cursor: "prod-eu")
+    var kept = BreadcrumbState(hasOpened: true, isOpen: true, cursor: "k8s")
+
+    bar.reconcile(&gone, isFocused: false)
+    bar.reconcile(&kept, isFocused: false)
+
+    #expect(gone.cursor == nil)
+    #expect(gone.isOpen)
+    #expect(kept.cursor == "k8s")
+  }
+
+  @Test
+  func `the cursor starts on the active crumb when it is folded, else on the first`() {
+    let model = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: true), variant: nil, max: 3, isOpen: true,
+      active: "k8s")
+    var plain = model
+    plain.active = "prod-eu"
+
+    #expect(model.cursorID(state: BreadcrumbState()) == "k8s")
+    #expect(plain.cursorID(state: BreadcrumbState()) == "infra")
+  }
+
+  // MARK: Layout
+
+  @Test
+  func `a trail too narrow folds its middle crumbs before it cuts any label`() {
+    let model = BreadcrumbModel(
+      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      isOpen: nil,
+      active: nil)
+    let plan = BreadcrumbPlan(
+      model, state: BreadcrumbState(), width: 25, roles: StyleRoles(), charset: .unicode)
+
+    #expect(plan.folded == 1..<4)
+    #expect(plan.size.columns <= 25)
+    #expect(plan.entries.map { $0.parts.map(\.text).joined() }.last == "prod-eu")
+  }
+}

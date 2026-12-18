@@ -50,7 +50,7 @@ enum OwnedMenuEvent: Equatable, Sendable {
     }
   }
 
-  private static func name(of step: MenuCursor.Step) -> String {
+  static func name(of step: MenuCursor.Step) -> String {
     switch step {
     case .first: "first"
     case .last: "last"
@@ -59,7 +59,7 @@ enum OwnedMenuEvent: Equatable, Sendable {
     }
   }
 
-  private static func step(named name: String) -> MenuCursor.Step? {
+  static func step(named name: String) -> MenuCursor.Step? {
     switch name {
     case "first": .first
     case "last": .last
@@ -118,8 +118,6 @@ struct OwnedMenuModel: Equatable, Sendable {
     return id.flatMap { id in groups.first { $0.id == id && !$0.rows.isEmpty } }
   }
 
-  /// The index in `group` of the row the cursor is on in `state`: the row it names, else
-  /// the `active` row, else the first.
   /// `state` with what no longer exists dropped: an open group that is gone hands the
   /// choice back to the program, a cursor on a row the open group lost starts over.
   func reconciled(_ state: OwnedMenuState) -> OwnedMenuState {
@@ -133,6 +131,8 @@ struct OwnedMenuModel: Equatable, Sendable {
     return state
   }
 
+  /// The index in `group` of the row the cursor is on in `state`: the row it names, else
+  /// the `active` row, else the first.
   func cursorIndex(in group: Group, state: OwnedMenuState) -> Int? {
     let preferred =
       state.cursor.flatMap { group.rows.firstIndex(of: $0) }
