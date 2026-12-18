@@ -192,6 +192,60 @@ private final class ManyFieldsApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+private final class HiddenMode {
+  var on = false
+  var revealed = false
+}
+
+/// Two declared keys: `m` toggles a mode the screen does not show, and `n` reveals a field
+/// only while that mode is on.
+private struct HiddenModeKeys: DescribedView {
+  let mode: HiddenMode
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "button", label: "modes")
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    [
+      KeyDeclaration(
+        KeyPattern(.character("m")), label: "mode", event: DescribedEvent(name: "mode")),
+      KeyDeclaration(
+        KeyPattern(.character("n")), label: "reveal",
+        event: DescribedEvent(name: "reveal")),
+    ]
+  }
+
+  var body: some View {
+    Text("modes")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    switch event.name {
+    case "mode": mode.on.toggle()
+    case "reveal": mode.revealed = mode.revealed || mode.on
+    default: return .ignored
+    }
+    return .handled
+  }
+}
+
+private final class HiddenModeApp: Application {
+  let mode = HiddenMode()
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HiddenModeKeys(mode: mode)
+      CoverageField(name: "first")
+      if mode.revealed {
+        CoverageField(name: "secret")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// A view declaring a key that it handles and that changes nothing.
 private struct NoopKey: DescribedView {
   let pattern: KeyPattern
@@ -322,6 +376,7 @@ private func registry() -> ApplicationRegistry {
   registry.register("many", viewports: [.desktop]) { ManyFieldsApp() }
   registry.register("noisy", viewports: [.desktop]) { NoisyApp() }
   registry.register("scroll", viewports: [.desktop]) { ScrollFieldsApp() }
+  registry.register("hidden", viewports: [.desktop]) { HiddenModeApp() }
   return registry
 }
 
@@ -386,7 +441,7 @@ struct CoverageTests {
     let output = await run("coverage", "three", "30x8")
     assertInlineSnapshot(of: output.stdout, as: .lines) {
       """
-      coverage three at 30x8: 3 focusable views, 3 reached, 0 unreachable (4 states searched, 2 launches)
+      coverage three at 30x8: 3 focusable views, 3 reached, 0 unreachable (4 states searched, 4 launches)
         role=field label=name   key Tab
         role=field label=email  key Tab, key Tab
         role=field label=notes  key Shift+Tab
@@ -415,7 +470,7 @@ struct CoverageTests {
     let output = await run("coverage", "clipped", "30x8")
     assertInlineSnapshot(of: output.stdout, as: .lines) {
       """
-      coverage clipped at 30x8: 3 focusable views, 2 reached, 1 unreachable (3 states searched, 2 launches)
+      coverage clipped at 30x8: 3 focusable views, 2 reached, 1 unreachable (3 states searched, 4 launches)
         role=field label=name   key Tab
         role=field label=ghost  unreachable
         role=field label=email  key Shift+Tab
@@ -480,12 +535,13 @@ struct CoverageTests {
     async throws
   {
     // Twenty fields and ten keys that change nothing: a launch per state and key would be
-    // 253 launches; one walk presses the keys at each state it stands in.
+    // 253 launches; one walk presses the keys at each state it stands in, and playing the
+    // routes shares launches between a route and its prefixes.
     let result = try await coverage("noisy", "30x40")
     #expect(result.exitCode == 0)
     #expect(result.views.count == 20)
     let launches = try #require(result.json["launches"] as? Int)
-    #expect(launches <= 3, "\(launches) launches")
+    #expect(launches <= 5, "\(launches) launches")
     #expect(result.json["states"] as? Int == 21)
   }
 
@@ -524,12 +580,19 @@ struct CoverageTests {
     #expect(keyed.views.allSatisfy { $0.status == "reached" })
   }
 
-  @Test func `a key given twice or unknown to the scenario grammar is a usage error`()
-    async
-  {
+  @Test func `an unknown --key is a usage error`() async {
     let output = await runArguments(["coverage", "three", "--key", "PageSideways"])
     #expect(output.exitCode == 2)
     #expect(output.stderr.contains("unknown key `PageSideways`"))
+  }
+
+  @Test func `a key given twice, or one already tried, is pressed once`() async throws {
+    let once = try await coverage("scroll", "30x8", "--key", "PageDown")
+    let twice = try await coverage(
+      "scroll", "30x8", "--key", "PageDown", "--key", "PageDown", "--key", "Tab")
+    #expect(twice.json["states"] as? Int == once.json["states"] as? Int)
+    #expect(twice.json["launches"] as? Int == once.json["launches"] as? Int)
+    #expect(twice.views.map(\.route) == once.views.map(\.route))
   }
 
   @Test func `a route through a key the tokenizer reads as a comment is quoted`()
@@ -560,7 +623,7 @@ struct CoverageTests {
       configuration: .default)
     assertInlineSnapshot(of: output.stdout, as: .lines) {
       """
-      {"app":"clipped","bounds":{"depth":{"hit":false,"limit":5},"launches":{"hit":false,"limit":100},"states":{"hit":false,"limit":200}},"command":"coverage","exitCode":1,"launches":2,"size":"30x8","states":3,"unspelledKeys":[],"views":[{"label":"name","locator":"role=field label=name","path":"root/index(0)/index(0)","role":"field","route":["key Tab"],"status":"reached"},{"label":"ghost","locator":"role=field label=ghost","path":"root/index(0)/index(1)/index(0)","role":"field","route":null,"status":"unreachable"},{"label":"email","locator":"role=field label=email","path":"root/index(0)/index(2)","role":"field","route":["key Shift+Tab"],"status":"reached"}]}
+      {"app":"clipped","bounds":{"depth":{"hit":false,"limit":5},"launches":{"hit":false,"limit":100},"states":{"hit":false,"limit":200}},"command":"coverage","exitCode":1,"launches":4,"size":"30x8","states":3,"unspelledKeys":[],"views":[{"label":"name","locator":"role=field label=name","path":"root/index(0)/index(0)","role":"field","route":["key Tab"],"status":"reached"},{"label":"ghost","locator":"role=field label=ghost","path":"root/index(0)/index(1)/index(0)","role":"field","route":null,"status":"unreachable"},{"label":"email","locator":"role=field label=email","path":"root/index(0)/index(2)","role":"field","route":["key Shift+Tab"],"status":"reached"}]}
 
       """
     }
@@ -624,6 +687,103 @@ struct CoverageTests {
         #expect(report.failures.isEmpty, "\(name) \(view.locator): \(report.failures)")
       }
     }
+  }
+
+  @Test func `no printed route fails when a scenario plays it, whatever the app hides`()
+    async throws
+  {
+    // `m` turns on a mode the screen does not show, and `n` reveals `secret` only in it, so
+    // a route that presses `n` without `m` first reaches nothing.
+    let result = try await coverage("hidden", "30x8")
+    let secret = try #require(result.views.first { $0.label == "secret" })
+    #expect(secret.status == "unverified")
+    #expect(secret.route == nil)
+    #expect(result.exitCode == 1)
+    let text = await run("coverage", "hidden", "30x8")
+    #expect(text.exitCode == 1)
+    #expect(text.stdout.contains("secret  unverified\n"))
+    #expect(text.stdout.contains("depends on state the screen does not show"))
+    for view in result.views {
+      guard let route = view.route else {
+        continue
+      }
+      let report = try await play(
+        "app hidden\nsize 30x8\n\(route.joined(separator: "\n"))\n"
+          + "expect focused \(view.locator)\n")
+      #expect(report.failures.isEmpty, "\(view.locator): \(report.failures)")
+    }
+  }
+
+  @Test func `a route that does not focus its view when played fails verification`()
+    async throws
+  {
+    let entry = try registry().entry(named: "hidden")
+    let views =
+      try await coverage("hidden", "30x8").json["views"] as? [[String: Any]] ?? []
+    func view(_ label: String) throws -> FocusCoverage.View {
+      let json = try #require(views.first { $0["label"] as? String == label })
+      return FocusCoverage.View(
+        path: json["path"] as? String ?? "", role: "field", label: label,
+        locator: "role=field label=\(label)", route: [], status: .unsearched)
+    }
+    let first = try view("first")
+    let secret = try view("secret")
+
+    // The route the walk could record when the mode was already on: `n` alone does nothing
+    // from a launch, and Tab focuses `first`.
+    let broken = try await FocusCoverage.verify(
+      [first, secret], along: [first.path: ["Tab"], secret.path: ["n", "Tab"]], of: entry,
+      at: .desktop, launchesLeft: 10)
+    #expect(broken.holds == [first.path])
+    #expect(broken.failed == [secret.path])
+
+    let sound = try await FocusCoverage.verify(
+      [secret], along: [secret.path: ["m", "n", "Tab", "Tab"]], of: entry, at: .desktop,
+      launchesLeft: 10)
+    #expect(sound.holds == [secret.path])
+    #expect(sound.failed.isEmpty)
+  }
+
+  @Test func `a route that is a prefix of another is checked in the other's launch`()
+    async throws
+  {
+    let entry = try registry().entry(named: "three")
+    let result = try await coverage("three", "30x8")
+    let views = (result.json["views"] as? [[String: Any]] ?? []).map {
+      FocusCoverage.View(
+        path: $0["path"] as? String ?? "", role: "field", label: $0["label"] as? String,
+        locator: $0["locator"] as? String ?? "", route: [], status: .unsearched)
+    }
+    let routes = Dictionary(
+      uniqueKeysWithValues: zip(
+        views.map(\.path), [["Tab"], ["Tab", "Tab"], ["Shift+Tab"]]))
+    let verification = try await FocusCoverage.verify(
+      views, along: routes, of: entry, at: .desktop, launchesLeft: 10)
+    #expect(verification.holds.count == 3)
+    #expect(verification.launches == 2)
+
+    let short = try await FocusCoverage.verify(
+      views, along: routes, of: entry, at: .desktop, launchesLeft: 1)
+    #expect(short.boundHit)
+    #expect(short.launches == 1)
+    #expect(short.holds.count + short.failed.count < 3)
+  }
+
+  @Test func `the shallowest states are searched first when a bound ends the search`()
+    async throws
+  {
+    let result = try await coverage("many", "30x40", "--states", "25")
+    #expect(result.bound("states") == (true, 25))
+    #expect(result.exitCode == 1)
+    let routes = result.views.map { ($0.route ?? []).joined(separator: ", ") }
+    #expect(
+      routes[23] == Array(repeating: "key Shift+Tab", count: 7).joined(separator: ", "))
+    #expect(routes[29] == "key Shift+Tab")
+    #expect(routes[0] == "key Tab")
+    #expect(routes[1] == "key Tab, key Tab")
+    #expect(result.views.filter { $0.status == "reached" }.count >= 24)
+    let text = await run("coverage", "many", "30x40", "--states", "25")
+    #expect(text.stdout.contains("the shortest found, not necessarily the shortest"))
   }
 
   @Test func `a route shorter than the printed one does not focus the view`() async throws

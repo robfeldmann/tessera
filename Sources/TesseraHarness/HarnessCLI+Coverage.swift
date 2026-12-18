@@ -25,7 +25,7 @@ struct CoverageCommand: HarnessCommand {
       var states: Bound
     }
 
-    /// One focusable view. `route` is `null` for a view no route reaches.
+    /// One focusable view. `route` is `null` for a view that is not `reached`.
     struct View: Encodable {
       enum CodingKeys: String, CodingKey {
         case label, locator, path, role, route, status
@@ -71,21 +71,27 @@ struct CoverageCommand: HarnessCommand {
       projection shows, so a key that changes nothing ends its branch. One launch of the \
       application walks as far as the keys it has seen allow before another is started. Each \
       view is one line: its locator as a scenario writes it after `focus` or `expect \
-      focused`, and the `key` statements that focus it, one scenario statement each. A view \
-      shown in a visited state that no route focuses is `unreachable` when the search ran to \
-      its end, which proves only that no route of the keys tried reaches it: an application \
-      may handle other keys, such as PageDown in a scroll view, without declaring them, and \
-      a view that no visited state shows is not listed. When a bound stopped the search it is \
-      `unsearched`. Either fails the command (exit 1).
+      focused`, and the `key` statements that focus it, one scenario statement each. Each \
+      route is played from a fresh launch before it is printed, so `reached` means those \
+      lines followed by `expect focused LOCATOR` hold; one that does not is `unverified`, \
+      because the application's response to a key depends on state the screen does not show. \
+      A view shown in a visited state that no route focuses is `unreachable` when the search \
+      ran to its end, which proves only that no route of the keys tried reaches it: an \
+      application may handle other keys, such as PageDown in a scroll view, without \
+      declaring them, and a view that no visited state shows is not listed. When a bound \
+      stopped the search or the playing of routes it is `unsearched`. Each of these fails \
+      the command (exit 1). Under a bound, a route is the shortest found.
 
       The search stops at --depth keys in a route (no bound by default), --states distinct \
-      states, and --launches started applications, and says so when it does. The JSON form is \
+      states, and --launches started applications, playing the routes included, and says so \
+      when it does. The JSON form is \
       {"app", "bounds": {"depth": {"hit", "limit"}, "launches": {"hit", "limit"}, "states": \
       {"hit", "limit"}}, "command": "coverage", "exitCode", "launches", "size", "states", \
       "unspelledKeys", "views": [{"label", "locator", "path", "role", "route", "status"}]}, \
       where "limit" is `null` for no bound, "route" holds the statements, one per entry and \
-      `null` for a view with no route, "status" is `reached`, `unreachable`, or \
-      `unsearched`, and "unspelledKeys" lists declared keys the scenario grammar cannot \
+      `null` unless the view is `reached`, "status" is `reached`, `unreachable`, \
+      `unverified`, or `unsearched`, and "unspelledKeys" lists declared keys the scenario \
+      grammar cannot \
       spell, by key name, which no route presses. Errors are those of `shot`.
       """)
 
@@ -147,9 +153,13 @@ struct CoverageCommand: HarnessCommand {
     } catch {
       return HarnessCLI.refusal(for: error, command: "coverage", json: context.asJSON)
     }
-    let missing = found.isExhaustive ? "unreachable" : "unsearched"
-    let statuses = found.views.map { $0.route == nil ? missing : "reached" }
+    let statuses = found.views.map(\.status.rawValue)
     let unreached = statuses.filter { $0 != "reached" }.count
+    let missing = ["unreachable", "unverified", "unsearched"].compactMap { name in
+      let count = statuses.filter { $0 == name }.count
+      return count == 0 ? nil : "\(count) \(name)"
+    }
+    let missingText = missing.isEmpty ? "0 unreachable" : missing.joined(separator: ", ")
     let code: Int32 = unreached == 0 ? 0 : 1
     let size = "\(found.size.columns)x\(found.size.rows)"
     let name = target.name
@@ -162,7 +172,9 @@ struct CoverageCommand: HarnessCommand {
             app: name,
             bounds: Result.Bounds(
               depth: Result.Bound(hit: found.depthBoundHit, limit: depth),
-              launches: Result.Bound(hit: found.launchesBoundHit, limit: launches),
+              launches: Result.Bound(
+                hit: found.launchesBoundHit || found.verificationBoundHit, limit: launches
+              ),
               states: Result.Bound(hit: found.statesBoundHit, limit: states)),
             exitCode: code, launches: found.launches, size: size, states: found.states,
             unspelledKeys: found.unspelledKeys,
@@ -176,7 +188,7 @@ struct CoverageCommand: HarnessCommand {
     let count = found.views.count
     var lines = [
       "coverage \(name) at \(size): \(count) focusable \(count == 1 ? "view" : "views"), "
-        + "\(count - unreached) reached, \(unreached) \(missing) "
+        + "\(count - unreached) reached, \(missingText) "
         + "(\(found.states) \(found.states == 1 ? "state" : "states") searched, "
         + "\(found.launches) \(found.launches == 1 ? "launch" : "launches"))"
     ]
@@ -204,6 +216,21 @@ struct CoverageCommand: HarnessCommand {
         "note: the search stopped after \(launches) launches (--launches); raise it to "
           + "search further")
     }
+    if found.verificationBoundHit {
+      lines.append(
+        "note: \(launches) launches (--launches) were not enough to play every route; "
+          + "raise it to verify the rest")
+    }
+    if !found.isExhaustive, found.views.contains(where: { $0.status == .reached }) {
+      lines.append(
+        "note: a bound stopped the search, so a route is the shortest found, not "
+          + "necessarily the shortest")
+    }
+    if found.views.contains(where: { $0.status == .unverified }) {
+      lines.append(
+        "note: a route found did not focus its view when played from a fresh launch; the "
+          + "application's response to a key depends on state the screen does not show")
+    }
     if !found.unspelledKeys.isEmpty {
       lines.append(
         "note: declared keys no scenario `key` statement can spell were not pressed: "
@@ -212,7 +239,7 @@ struct CoverageCommand: HarnessCommand {
     lines.append(
       unreached == 0
         ? "PASS \(name)"
-        : "FAIL \(name): \(unreached) \(missing)")
+        : "FAIL \(name): \(missing.joined(separator: ", "))")
     return CommandOutput(exitCode: code, stdout: lines.joined(separator: "\n") + "\n")
   }
 }
