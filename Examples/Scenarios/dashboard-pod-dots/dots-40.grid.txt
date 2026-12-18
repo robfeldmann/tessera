@@ -1,0 +1,79 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────
+  ▾   eu-west-1a
+  │ ▾   node-a1
+  │ │   ● checkout-7d9f-2kq4
+▌ │ │   ● checkout-7d9f-8mzp
+  │ │   ● checkout-6c1e-r5tw
+  │ ▸   node-a2
+  ▾   eu-west-1b
+  │ ▾   node-b1
+  │ │   ● checkout-7d9f-q2lx
+  │ │   ● checkout-6c1e-h8vd
+  │ ▸   node-b2
+  ▸   eu-west-1c
+
+╭─ checkout-7d9f-8mzp ─────────────────╮
+│ status    ● ready                    │
+│ image     v2.14.0                    │
+│ node      node-a1                    │
+│ age       26m                        │
+│ restarts  0                          │
+│                                      │
+│ ▐↻ Restart  ⇧ s▌                     │
+╰──────────────────────────────────────╯
+────────────────────────────────────────
+ ↑↓  move   [/]  view   q  quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCDDDDDDDDDD
+EFFFFFFFFFFFFFFE..........GHIIIIIIIIJJJG
+.CCCCCCCCCC..DDDDCCC..CCCCCCCC..CCCCCC
+BBBBBBBBBBBBEEEEEEEEEBBBBBBBBBBBBBBBBBBB
+..C...AAAAAAAAAA
+..B.C...AAAAAAA
+..B.B...K.AAAAAAAAAAAAAAAAAA
+ELMLMLLLNLOOOOOOOOOOOOOOOOOOLLLLLLLLLLLL
+..B.B...K.AAAAAAAAAAAAAAAAAA
+..B.C...AAAAAAA
+..C...AAAAAAAAAA
+..B.C...AAAAAAA
+..B.B...K.AAAAAAAAAAAAAAAAAA
+..B.B...K.AAAAAAAAAAAAAAAAAA
+..B.C...AAAAAAA
+..C...AAAAAAAAAA
+
+BB.DDDDDDDDDDDDDDDDDD.BBBBBBBBBBBBBBBBBB
+B.CCCCCC....KKAAAAA....................B
+B.CCCCC.....AAAAAAA....................B
+B.CCCC......AAAAAAA....................B
+B.CCC.......AAA........................B
+B.CCCCCCCC..A..........................B
+B......................................B
+B.GHIIIIIIIIJJJJJG.....................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+IIIICCCCC..IIIIICCCCC..IIICCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=surface
+H  fg=accent bg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=success
+L  bg=selection.fill
+M  fg=border bg=selection.fill
+N  fg=success bg=selection.fill
+O  fg=primary bg=selection.fill

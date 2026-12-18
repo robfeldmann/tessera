@@ -359,7 +359,7 @@ extension DashboardDemo {
             TreeNode(
               node.id, id: node.id,
               children: (pods[node.id] ?? []).map { pod in
-                TreeNode(pod, id: pod, icon: .enabled)
+                TreeNode(pod, id: pod, icon: .enabled, tone: .success)
               }
             )
             .open(folds.contains(node.id))
@@ -399,35 +399,26 @@ extension DashboardDemo {
   private func podFacts(of pod: String) -> some View {
     let home = home(of: pod)
     var facts = [
-      ("image", Pods.image(of: pod)),
-      ("node", home?.node ?? ""),
+      KVItem("status", "ready", icon: .enabled, tone: .success),
+      KVItem("image", Pods.image(of: pod)),
+      KVItem("node", home?.node ?? ""),
     ]
     if !isCompact {
-      facts.append(("zone", home?.zone ?? ""))
+      facts.append(KVItem("zone", home?.zone ?? ""))
     }
     facts += [
-      ("age", replaced.contains(pod) ? "just now" : "26m"),
-      ("restarts", "\(Pods.restarted[pod, default: 0])"),
+      KVItem("age", replaced.contains(pod) ? "just now" : "26m"),
+      KVItem("restarts", "\(Pods.restarted[pod, default: 0])"),
     ]
     if !isCompact {
       facts += [
-        ("cpu", "310m of 1"),
-        ("memory", "612 MiB of 1 GiB"),
+        KVItem("cpu", "310m of 1"),
+        KVItem("memory", "612 MiB of 1 GiB"),
       ]
     }
-    // The status line is a row with an icon, which draws its dot in the terminal's glyphs
-    // where a pair of the key-value kind would not, so its key takes the pairs' key column
-    // and the gap they leave.
-    let keyColumn = (facts.map(\.0.count).max() ?? 0) + 2
     return Card(pod) {
       Col(alignment: .stretch, spacing: .none) {
-        Row(spacing: .none) {
-          TesseraWidgets.Text([span("status", .muted)])
-            .frame(width: keyColumn, alignment: .leading)
-          Icon(.enabled).tone(.success)
-          TesseraWidgets.Text(" ready")
-        }
-        KV(facts.map { KVItem($0.0, $0.1) })
+        KV(facts)
         restartButton
       }
     }
