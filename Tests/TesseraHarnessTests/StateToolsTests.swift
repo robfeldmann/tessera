@@ -446,6 +446,32 @@ struct ExpectStateTests {
   }
 
   @Test
+  func `a comment ends the value, and a hash inside quotes or a list does not`() throws {
+    func value(_ line: String) throws -> String? {
+      let statement = try parse("app tags\n" + line).lines.first?.statement
+      guard case .expectState(_, _, let value)? = statement else {
+        return nil
+      }
+      return value
+    }
+
+    expectNoDifference(
+      try [
+        value("expect state role=tagBox note \"two words\"  # why"),
+        value("expect state role=tagBox note two words # why"),
+        value("expect state role=tagBox note \"a # b\" # why"),
+        value("expect state role=tagBox tags [\"#a\", #b] # why"),
+        value("expect state role=tagBox note a#b"),
+      ],
+      ["\"two words\"", "two words", "\"a # b\"", "[\"#a\", #b]", "a#b"]
+    )
+    let none = #expect(throws: ScenarioParseError.self) {
+      try parse("app tags\nexpect state role=tagBox note # nothing")
+    }
+    #expect(none?.message.contains("needs a value after `note`") == true)
+  }
+
+  @Test
   func `a list and a string with spaces match as the tree prints them, and only so`()
     async throws
   {

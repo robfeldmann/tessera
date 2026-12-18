@@ -16,9 +16,10 @@ import TesseraTerminalInput
 /// has one, follows keys already seen to reach it, and starts a new application only when
 /// no seen keys lead there from where it stands. The routes are the shortest paths over the
 /// keys seen, from a launch. A state is what the projection shows, and state it does not
-/// show, including the state a kind owns, is merged, so a route built from keys seen under different hidden state may not
-/// hold; the search therefore plays each route from a fresh launch, and reports a view as
-/// reached only when its route focuses it there. Those launches count against the bound.
+/// show, including the state a kind owns, is merged, so a route built from keys seen under
+/// different hidden state may not hold; the search therefore plays each route from a fresh
+/// launch, and reports a view as reached only when its route focuses it there. Those
+/// launches count against the bound.
 @MainActor
 enum FocusCoverage {
   /// How far the search goes before it stops and says so.

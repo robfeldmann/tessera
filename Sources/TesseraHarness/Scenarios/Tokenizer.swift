@@ -23,14 +23,19 @@ enum Tokenizer {
   }
 
   /// The words of `line`, each with `end`: the number of characters of `line` up to where
-  /// the word ends, so the rest of the line, as written, is `line.dropFirst(end)`.
-  static func wordsWithEnds(in line: String) throws -> [(word: Word, end: Int)] {
+  /// the word ends, so the rest of the line, as written, is `line.dropFirst(end)`. With
+  /// `groupsBrackets`, a `#` inside an unquoted `[…]` is text, so a list value that holds
+  /// one is not cut short as a comment.
+  static func wordsWithEnds(in line: String, groupsBrackets: Bool = false) throws
+    -> [(word: Word, end: Int)]
+  {
     var tokens: [(word: Word, end: Int)] = []
     var current = ""
     var inToken = false
     var isQuoted = false
     var iterator = line.makeIterator()
     var pulled = 0
+    var depth = 0
     func advance() -> Character? {
       let next = iterator.next()
       if next != nil {
@@ -54,7 +59,7 @@ enum Tokenizer {
       switch character {
       case " ", "\t", "\r":
         flush(end: pulled - (pending == nil ? 1 : 2))
-      case "#" where !inToken:
+      case "#" where !inToken && depth == 0:
         pending = nil
       case "\"":
         inToken = true
@@ -117,6 +122,13 @@ enum Tokenizer {
       default:
         inToken = true
         current.append(character)
+        if groupsBrackets {
+          if character == "[" {
+            depth += 1
+          } else if character == "]" {
+            depth = max(0, depth - 1)
+          }
+        }
       }
     }
     flush(end: pulled)

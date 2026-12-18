@@ -610,7 +610,8 @@ private struct Parse {
 
   /// `expect state SEL KEY VALUE`: the selector is the leading `key=value` words, `KEY` the
   /// next word, and `VALUE` the rest of the line exactly as written, so `[a, b]`, `"a string"`
-  /// and a value with spaces are written as `tree` and `dump` print them; a `#` in it is part
+  /// and a value with spaces are written as `tree` and `dump` print them. A comment ends
+  /// the value where it starts, as in every statement; a `#` inside quotes or a `[…]` is part
   /// of the value.
   private func parseExpectState(
     _ raw: String,
@@ -621,7 +622,7 @@ private struct Parse {
       + "it: 2, true, [a, b], \"a string\")"
     let words: [(word: Tokenizer.Word, end: Int)]
     do {
-      words = try Tokenizer.wordsWithEnds(in: raw)
+      words = try Tokenizer.wordsWithEnds(in: raw, groupsBrackets: true)
     } catch let error as Tokenizer.Failure {
       throw fail(error.message)
     }
@@ -633,7 +634,9 @@ private struct Parse {
       throw fail("expect state needs the name of the state and its value; \(usage)")
     }
     let key = words[2 + selector.count]
-    let value = raw.dropFirst(key.end).trimmingCharacters(in: .whitespacesAndNewlines)
+    let last = words[words.count - 1].end
+    let value = raw.dropFirst(key.end).prefix(last - key.end)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
     guard !value.isEmpty else {
       throw fail("expect state needs a value after `\(key.word.text)`; \(usage)")
     }
