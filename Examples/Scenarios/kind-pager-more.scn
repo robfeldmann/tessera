@@ -1,0 +1,11 @@
+# The pager kind's `more` state: the row that asks for the next page, at the first page, the last, past it, counted by pages, with no count, and with a huge one.
+app kinds/pager/more
+size 80x17
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md more-80
+check
+
+resize 40x17
+expect wireframe docs/design/kinds/pager.md more-40
+check

@@ -30,6 +30,9 @@ extension KindLook {
   /// The line a list shows while it has no rows.
   public var listEmpty = ListEmptyLook.drawn
 
+  /// The mark of a page strip's current page.
+  public var pagerCurrent = PagerCurrentLook.drawn
+
   /// The mark of a row of tabs' active tab.
   public var tabsMark = TabsMarkLook.drawn
 

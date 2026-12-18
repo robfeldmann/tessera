@@ -48,6 +48,7 @@ extension ListsPage {
       KindState("pager", "range") { rangePagers() },
       KindState("pager", "pages") { pagePagers() },
       KindState("pager", "more") { morePagers() },
+      KindState("pager", "more-ascii") { moreASCIIPagers() },
       KindState("pager", "more-load") { loadingPager(page: 1, loading: false) },
       KindState("pager", "more-load-step-1") { loadingPager(page: 2, loading: true) },
       KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
@@ -726,6 +727,11 @@ extension ListsPage {
 extension ListsPage {
   /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
+  ///
+  /// A pager takes no focus and declares no key, so the program binds the keys that page.
+  /// The program owns `page`, so each pager is what it draws once the program has set `page`
+  /// to what a click sent. A click on `‹` sends `change` with the page before and a click on
+  /// `›` the page after; an arrow at a bound sends nothing.
   @ViewBuilder
   private static func rangePagers() -> some View {
     Pager(page: 2, total: 312, size: 12, label: "rows")
@@ -743,6 +749,9 @@ extension ListsPage {
 
   /// The section `pager pages`: page pills at the ends and the middle, a short run, a
   /// single page, a huge count, and a busy one.
+  ///
+  /// A click on a page that is not the current one sends `change` with its number, and a
+  /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePagers() -> some View {
     Pager(page: 1, pages: 26).variant(.pages)
@@ -756,19 +765,36 @@ extension ListsPage {
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
-  /// last, and past it, counted by pages, with no count, and with a huge one.
-  @ViewBuilder
+  /// last, and past it, counted by pages, with no count, and with a huge one, a row apart.
+  ///
+  /// A click on a chip sends `action` with `more`; the line that follows the last page has
+  /// no chip and sends nothing.
   private static func morePagers() -> some View {
-    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
-    Pager(page: 2, pages: 5).variant(.more)
-    Pager(size: 100, label: "events").variant(.more)
-    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+    Col(spacing: .sm) {
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 2, pages: 5).variant(.more)
+      Pager(size: 100, label: "events").variant(.more)
+      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+    }
+  }
+
+  /// The section `pager more ascii`: the first page and the line after the last, the
+  /// rows the page draws in ASCII at 40 columns.
+  private static func moreASCIIPagers() -> some View {
+    Col(spacing: .sm) {
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+      Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+    }
   }
 
   /// The section `pager more load`: the row, then asking for the next page, then having
   /// it.
+  ///
+  /// A click on the chip sends `action` with `more`, and the program sets `loading` and
+  /// asks for page 2 (`more-load-step-1`); while it loads, a click sends nothing. When page
+  /// 2 has come the program sets `page` to 2 and clears `loading` (`more-load-step-2`).
   @ViewBuilder
   private static func loadingPager(page: Int, loading: Bool) -> some View {
     Pager(page: page, total: 312, size: 50, label: "commits")
@@ -777,11 +803,12 @@ extension ListsPage {
   }
 
   /// The preview `pager`: its three looks.
-  @ViewBuilder
   private static func pagerPreview() -> some View {
-    Pager(page: 2, total: 312, size: 12, label: "rows")
-    Pager(page: 3, total: 312, size: 12).variant(.pages)
-    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    Col(spacing: .sm) {
+      Pager(page: 2, total: 312, size: 12, label: "rows")
+      Pager(page: 3, total: 312, size: 12).variant(.pages)
+      Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    }
   }
 }
 

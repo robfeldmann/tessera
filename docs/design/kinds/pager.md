@@ -1,12 +1,12 @@
 ---
 kind: view
-status: ready
+status: implemented
 wire: pager
 swift: Pager
 page: Lists
 group: lists
 milestone: 2
-cells: fallback
+cells: drawn
 described: true
 props:
 - label
@@ -505,17 +505,16 @@ m  fg=surface -- its caps
 
 Caps, the chevron, the separator and the hairline take their ASCII forms.
 
-```wireframe 40x6 id=more-ascii-40
+```wireframe 40x5 id=more-ascii-40
 ----------------------------------------
   [Show 50 more commits v] | 262 left
 
-----------------------------------------
 ----------------------------------------
          All 312 commits shown
 ```
 
 ```text
-Callouts (40x6, 0-based):
+Callouts (40x5, 0-based):
 1. r1 c2-c24  More chip -- caps `[` `]`, the chevron `v`
 2. r1 c26-c26  Separator -- `|` for `·`
 3. r0 c0-c39  Hairline -- `-`
@@ -527,13 +526,11 @@ Callouts (40x6, 0-based):
   [Show 50 more commits v] | 262 left
 
 ----------------------------------------
-----------------------------------------
          All 312 commits shown
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
 
-LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .........ddddddddddddddddddddd
 ── legend ──

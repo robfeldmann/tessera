@@ -1,0 +1,11 @@
+# The pager kind's `preview` state: its three looks, one row apart.
+app kinds/pager/preview
+size 80x6
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md preview-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/pager.md preview-40
+check
