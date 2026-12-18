@@ -8,8 +8,8 @@ scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━�
 AAA..........................................B.CCC..AAAAAA
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ....................................................BBBBBBBBBBBBDDDDDDDDDDDDDDDD
-....................................................EEEEEEEEEEEEEEEEEEEEDDDDDDEE
-....................................................FFFFFFFFFFFFFFFFFFFFFFFFDDFF
+....................................................EEEEEEEEEEEEEEEEEEEEDDDDDD.E
+....................................................FFFFFFFFFFFFFFFFFFFFFFFFDD.F
 ── legend ──
 .  default
 A  fg=#8b8b8b

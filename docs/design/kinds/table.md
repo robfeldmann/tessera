@@ -82,7 +82,7 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 Three pods with a middle-truncating name, a sortable CPU column sorted ascending, and a growing memory column of meters whose thresholds are `0.7` and `0.9`. The program sorts the rows; the table draws them as given and marks the sorted header.
 
 ```wireframe 80x5 id=pods-80
-Pod                                          CPU ↑  Memory
+Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
 api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
 worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
@@ -91,13 +91,13 @@ scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━�
 
 ```text
 ── chars ──
-Pod                                          CPU ↑  Memory
+Pod                                          ↑ CPU  Memory
 ────────────────────────────────────────────────────────────────────────────────
 api-7d9f8c6b5-x2kqp                           120m  ━━━━━━━━━━━━────────────────
 worker-5c8d7f9b4-m7lzt                        860m  ━━━━━━━━━━━━━━━━━━━━────── ⚠
 scheduler-6b9c4d8f7-qq8rn                      35m  ━━━━━━━━━━━━━━━━━━━━━━━━── ✘
 ── style ──
-aaa..........................................bbb.c..aaaaaa
+aaa..........................................c.bbb..aaaaaa
 dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
 eeeeeeeeeeeeeeeeeee...........................eeee..ccccccccccccdddddddddddddddd
 eeeeeeeeeeeeeeeeeeeeee........................eeee..ffffffffffffffffffffdddddd.f
@@ -755,7 +755,7 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 
 ## Degradation
 
-- ASCII: the rules are `-`, the bar `>`, the member mark `*`, the sort arrows `^` and `v`, the truncation mark `~`, meters `=` on `-`, button caps brackets, keycaps their spelled names, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog); an icon with none drops with its blank.
+- ASCII: the rules are `-`, the bar `>`, the member mark `*`, the sort arrows `^` and `v`, the truncation mark `~`, the divider `·` as `|`, meters `=` on `-`, button caps brackets, keycaps their spelled names, and icons their ASCII forms from the [icon catalog](../tokens.md#icon-catalog); an icon with none drops with its blank.
 - Hover: where fills do not draw, the row's first text is underlined instead of filled.
 - `NO_COLOR`: the selection fill is reverse video, the bar cell excepted, so the cursor and picked rows still stand out; the bar, the member mark and the sort arrow carry cursor, picks and sort without hue. Tones lose their hue; badges keep their words and meters their level marks.
 

@@ -24,10 +24,10 @@ package struct ColumnFitColumn: Equatable, Sendable {
 /// when the rest fit or one column is left. The fit test counts a column that grows as at
 /// most ``growLeast`` cells wide, so a long growing column is cut rather than pushing
 /// others out. The spare width goes to the growing columns in proportion to their `grow`,
-/// and a cell that does not divide evenly goes to the earliest of them. When the kept
+/// each share rounded down, and the last of them takes what rounding leaves. When the kept
 /// columns still overflow, the growing columns give up width first, each down to
-/// ``growLeast`` at most, in proportion to its width above that; a cell that does not
-/// divide evenly comes off the earliest of them. Because the fit test already counted them
+/// ``growLeast`` at most, in proportion to its width above that; the cells that do not
+/// divide evenly come off the last of them. Because the fit test already counted them
 /// at that width, this always makes several kept columns fit; only the last column
 /// standing can still overflow, and it narrows to the available width.
 ///
@@ -78,14 +78,43 @@ package enum ColumnFit {
     for (place, index) in kept.enumerated() {
       widths[index] = resolution.widths[place]
     }
-    if let available, kept.count > 1 {
+    if let available {
       let natural = kept.reduce(max(kept.count - 1, 0) * gap) { $0 + columns[$1].width }
-      if natural > available {
+      if natural > available, kept.count > 1 {
         giveUp(columns, kept: kept, overflow: natural - available, widths: &widths)
+        return PriorityFitResolution(widths: widths, total: available)
+      }
+      let growing = kept.filter { columns[$0].grow > 0 }
+      if natural < available, !growing.isEmpty {
+        grow(
+          columns, growing: growing, spare: available - natural, largest: largest,
+          widths: &widths)
         return PriorityFitResolution(widths: widths, total: available)
       }
     }
     return PriorityFitResolution(widths: widths, total: resolution.total)
+  }
+
+  /// Gives `spare` cells to the `growing` kept columns in proportion to their `grow`, each
+  /// share rounded down, and what rounding leaves to the last of them.
+  private static func grow(
+    _ columns: [ColumnFitColumn],
+    growing: [Int],
+    spare: Int,
+    largest: Double,
+    widths: inout [Int?]
+  ) {
+    let weights = growing.map { shares(columns[$0].grow, largest: largest) }
+    let weight = weights.reduce(0, +)
+    var remainder = spare
+    for (place, index) in growing.enumerated() {
+      let share =
+        place == growing.count - 1
+        ? remainder
+        : min(_saturatingMultiplyDivide(spare, weights[place], weight), remainder)
+      widths[index] = columns[index].width + share
+      remainder -= share
+    }
   }
 
   /// Takes `overflow` cells off the growing kept columns in proportion to their width
@@ -102,7 +131,8 @@ package enum ColumnFit {
     let reducible = rooms.reduce(0, +)
     var taken = rooms.map { _saturatingMultiplyDivide(overflow, $0, reducible) }
     var remainder = overflow - taken.reduce(0, +)
-    for place in rooms.indices where remainder > 0 && taken[place] < rooms[place] {
+    for place in rooms.indices.reversed()
+    where remainder > 0 && taken[place] < rooms[place] {
       taken[place] += 1
       remainder -= 1
     }

@@ -1,15 +1,15 @@
 ── chars ──
-Pod                          Memory
+Pod                         Memory
 ────────────────────────────────────────
-api-7d9f8c6b5-x2kqp          ━━━━━──────
-worker-5c8d7f9b4-m7lzt       ━━━━━━━── ⚠
-scheduler-6b9c4d8f7-qq8rn    ━━━━━━━━─ ✘
+api-7d9f8c6b5-x2kqp         ━━━━━───────
+worker-5c8d7f9b4-m7lzt      ━━━━━━━━── ⚠
+scheduler-6b9c4d8f7-qq8rn   ━━━━━━━━━─ ✘
 ── style ──
-AAA..........................AAAAAA
+AAA.........................AAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.............................CCCCCBBBBBB
-.............................DDDDDDDBBDD
-.............................EEEEEEEEBEE
+............................CCCCCBBBBBBB
+............................DDDDDDDDBB.D
+............................EEEEEEEEEB.E
 ── legend ──
 .  default
 A  fg=#8b8b8b

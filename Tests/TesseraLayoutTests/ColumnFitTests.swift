@@ -82,17 +82,17 @@ private let columnCases = [
     testDescription: "fractional grow shares the spare width in proportion",
     columns: [column(4, grow: 0.5), column(4, grow: 1.5), column(4)], gap: 0,
     available: 52,
-    widths: [14, 34, 4], total: 52
+    widths: [13, 35, 4], total: 52
   ),
   ColumnCase(
-    testDescription: "an odd spare cell goes to the earliest growing column",
+    testDescription: "an odd spare cell goes to the last growing column",
     columns: [column(4, grow: 1), column(4, grow: 1)], gap: 0, available: 11,
-    widths: [6, 5], total: 11
+    widths: [5, 6], total: 11
   ),
   ColumnCase(
     testDescription: "every column growing shares the spare width by grow alone",
     columns: [column(2, grow: 1), column(6, grow: 2)], gap: 1, available: 31,
-    widths: [10, 20], total: 31
+    widths: [9, 21], total: 31
   ),
   ColumnCase(
     testDescription: "spare width stays unused without a growing column",
@@ -118,13 +118,13 @@ private let columnCases = [
     testDescription:
       "overflowing growing columns give up width in proportion to their room",
     columns: [column(60, grow: 1), column(40, grow: 1)], gap: 0, available: 70,
-    widths: [39, 31], total: 70
+    widths: [40, 30], total: 70
   ),
   ColumnCase(
     testDescription: "the overflow ignores grow and spares a column that does not grow",
     columns: [column(50, grow: 1), column(34, grow: 3), column(10)], gap: 1,
     available: 70,
-    widths: [31, 27, 10], total: 70
+    widths: [32, 26, 10], total: 70
   ),
   ColumnCase(
     testDescription: "tiny grow weights keep their proportion",

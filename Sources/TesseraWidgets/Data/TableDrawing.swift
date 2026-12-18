@@ -386,7 +386,7 @@ struct TableDrawing: RowsDrawing {
     var label =
       column.head?.rowLine(base: roles[.secondary], in: environment) ?? RowLine()
     let sorted = sort.flatMap { $0.column == column.id ? $0 : nil }
-    var accent = roles[.accent]
+    let accent = roles[.accent]
     if sorted != nil {
       var bold = accent
       bold.attributes.insert(.bold)
@@ -403,7 +403,6 @@ struct TableDrawing: RowsDrawing {
     } else {
       arrow.append(" ")
     }
-    accent = Style()
     var line = RowLine()
     if column.alignment == .end {
       line.append(arrow)
@@ -592,8 +591,9 @@ struct TableDrawing: RowsDrawing {
     for cell in cells.first ?? [] {
       line.append(cell.text, cell.role.map { roles[$0] } ?? Style())
     }
-    if let level {
-      line.append(mark, roles[level.role])
+    if let level, !mark.isEmpty {
+      line.append(" ", Style())
+      line.append(String(mark.dropFirst()), roles[level.role])
     }
     return CellArt(line: line, natural: natural)
   }
