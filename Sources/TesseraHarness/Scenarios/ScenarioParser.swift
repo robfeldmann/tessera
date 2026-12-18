@@ -345,6 +345,9 @@ private struct Parse {
       }
       return .focus(try parseLocator(arguments, fail: fail))
 
+    case "click", "double-click", "wheel", "drag":
+      return try parsePointer(verb, arguments, fail: fail)
+
     case "type":
       guard arguments.count == 1 else { throw fail("usage: type \"text\"") }
       return .type(arguments[0])
@@ -410,7 +413,8 @@ private struct Parse {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
           + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
-          + "expect wireframe PATH REF [at SEL]")
+          + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
+          + "expect mouse-tracking none|buttons|motion")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -448,6 +452,17 @@ private struct Parse {
     case "wireframe":
       return try parseExpectWireframe(rest, fail: fail)
 
+    case "hit":
+      return try parseExpectHit(rest, fail: fail)
+
+    case "mouse-tracking":
+      guard rest.count == 1,
+        let tracking = PointerName.tracking[rest[0]]
+      else {
+        throw fail("usage: expect mouse-tracking none|buttons|motion")
+      }
+      return .expectMouseTracking(tracking)
+
     default:
       if ScenarioGrammar.notYetExpressible.contains(where: { $0.form == "expect \(kind)" }
       ) {
@@ -455,9 +470,110 @@ private struct Parse {
       }
       throw fail(
         "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
-          + "wireframe"
+          + "wireframe, hit, mouse-tracking"
       )
     }
+  }
+
+  /// The click, double click, wheel turn, or drag `arguments` spell:
+  /// `click [BUTTON] TARGET`, `double-click [BUTTON] TARGET`, `wheel DIRECTION [N] TARGET`,
+  /// or `drag [BUTTON] TARGET to TARGET`, each with an optional trailing `at TIME`.
+  private func parsePointer(
+    _ verb: String,
+    _ arguments: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      switch verb {
+      case "wheel": "usage: wheel up|down|left|right [N] TARGET [at TIME]"
+      case "drag": "usage: drag [BUTTON] TARGET to TARGET [at TIME]"
+      default: "usage: \(verb) [BUTTON] TARGET [at TIME]"
+      }
+    let guide =
+      usage + "; TARGET is X,Y (column, row) or a selector; "
+      + (verb == "wheel" ? "" : "BUTTON is \(PointerName.buttonWords); ")
+      + "TIME is 250ms or 2s"
+
+    var words = arguments
+    var time: Duration?
+    if let index = words.lastIndex(of: "at") {
+      guard index == words.count - 2, let parsed = PointerName.duration(words[index + 1])
+      else {
+        throw fail(guide)
+      }
+      time = parsed
+      words.removeLast(2)
+    }
+
+    var button = MouseButton.left
+    if verb != "wheel", let first = words.first, let named = PointerName.buttons[first] {
+      button = named
+      words.removeFirst()
+    }
+
+    switch verb {
+    case "click":
+      return .click(
+        button: button, target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    case "double-click":
+      return .clickTwice(
+        button: button, target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    case "drag":
+      guard let split = words.firstIndex(of: "to"), words.lastIndex(of: "to") == split
+      else {
+        throw fail(guide)
+      }
+      return .drag(
+        button: button,
+        from: try parseTarget(Array(words[..<split]), guide: guide, fail: fail),
+        to: try parseTarget(Array(words[(split + 1)...]), guide: guide, fail: fail),
+        time: time)
+    default:
+      guard let name = words.first, let direction = PointerName.directions[name] else {
+        throw fail(guide)
+      }
+      words.removeFirst()
+      var count = 1
+      if let first = words.first, !first.isEmpty,
+        first.allSatisfy({ $0.isASCII && $0.isNumber })
+      {
+        guard let turns = Int(first), turns >= 1 else {
+          throw fail("a wheel count is a whole number of at least 1, got `\(first)`")
+        }
+        count = turns
+        words.removeFirst()
+      }
+      return .wheel(
+        direction, count: count, target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    }
+  }
+
+  /// A pointer target: the cell `X,Y`, or the locator `words` spell.
+  private func parseTarget(
+    _ words: [String], guide: String, fail: (String) -> ScenarioParseError
+  ) throws -> PointerTarget {
+    guard !words.isEmpty else {
+      throw fail(guide)
+    }
+    if words.count == 1, let cell = PointerName.cell(words[0]) {
+      return .cell(column: cell.column, row: cell.row)
+    }
+    return .node(try parseLocator(words, fail: fail))
+  }
+
+  /// `expect hit X,Y SEL`.
+  private func parseExpectHit(
+    _ words: [String], fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    guard words.count >= 2, let cell = PointerName.cell(words[0]) else {
+      throw fail("usage: expect hit X,Y SEL (the cell is column, then row)")
+    }
+    return .expectHit(
+      column: cell.column, row: cell.row,
+      try parseLocator(Array(words.dropFirst()), fail: fail))
   }
 
   /// The locator `words` spell.

@@ -74,7 +74,7 @@ The graph asks the terminal to report the pointer only while a visible view asks
 
 ## Diagnostics
 
-The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses elsewhere, `focusMove` for a press the graph took by moving focus to a view that asks for no presses).
+The graph records what it did for the tooling: per node the pointer input its view asks for, with `pointer` among its handler kinds when it asks for any; the view under a position (`hitPath(at:)`); the tracking request and the held press; and for each dispatched mouse event its disposition, the described views under the pointer innermost first, every view offered it in order, the view that took it, and the stage it took it at (`hit` for the innermost view offered, `ancestor` for one that holds it, `captured` for the view holding the press, `outside` for a view that asked for presses elsewhere, `focusMove` for a press the graph took by moving focus to a view that asks for no presses). The harness drives and reads this through the scenario statements `click`, `double-click`, `wheel`, `drag`, `expect hit`, and `expect mouse-tracking`, the `tessera hit` command, and the `mouse` events of a trace, which `tessera replay` delivers again.
 
 ## Handler modifiers and hover
 

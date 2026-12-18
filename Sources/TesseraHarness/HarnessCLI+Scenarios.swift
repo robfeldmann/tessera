@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import TesseraTerminalCore
 
 extension HarnessCLI {
   /// What a one-off command found: the application's picture, or the output that says why
@@ -35,10 +36,22 @@ extension HarnessCLI {
   static func loadPicture(
     _ command: String, _ target: PictureArguments, in context: Context
   ) async -> Loaded {
+    await loadPicture(
+      command, name: target.name, viewport: target.viewport, hitting: nil, in: context)
+  }
+
+  /// Shows the application `name` at `viewport`, with the views a press at `position`
+  /// reaches read into the picture when `position` is given.
+  @MainActor
+  static func loadPicture(
+    _ command: String, name: String, viewport: Viewport,
+    hitting position: TerminalPosition?,
+    in context: Context
+  ) async -> Loaded {
     do {
       return .picture(
         try await ScenarioPlayer.picture(
-          of: target.name, at: target.viewport, registry: context.registry))
+          of: name, at: viewport, hitting: position, registry: context.registry))
     } catch {
       return .refused(refusal(for: error, command: command, json: context.asJSON))
     }
@@ -110,12 +123,21 @@ struct RunCommand: HarnessCommand {
       `app NAME`, `size SIZE`, and `term colors=... theme=...` (a theme is `light`, `dark`, or `probe`). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
       event to the described node SEL selects, and `focus SEL`, which gives focus to the \
-      focusable node SEL selects. \
+      focusable node SEL selects. The pointer statements are `click [BUTTON] TARGET`, \
+      `double-click [BUTTON] TARGET`, `wheel up|down|left|right [N] TARGET`, and `drag \
+      [BUTTON] TARGET to TARGET`, where TARGET is a cell `X,Y` (column, then row) or a \
+      selector, which means a cell of the view where a press hits it, and BUTTON is `left`, \
+      `middle`, or `right`. Each takes a trailing `at TIME` (`250ms`, `2s`), the time its \
+      events arrive on the input clock; a statement with none passes no time, so every press \
+      is a single click. A `double-click` passes its two clicks 100 ms apart. A selector \
+      whose view no press reaches fails the step and names what covers it. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
       "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect focused \
       SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
-      and `check [RULE...]`. A statement outside this list is a parse error.
+      `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
+      selects), `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
+      views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
       parse or a path is not a scenario, 3 a harness error. When several apply, the \
@@ -341,6 +363,112 @@ struct TreeCommand: HarnessCommand {
   }
 }
 
+struct HitCommand: HarnessCommand {
+  /// `hit`'s JSON object.
+  private struct Result: Encodable {
+    var app: String
+    var command = "hit"
+    var exitCode: Int32 = 0
+    var size: String
+    var position: String
+    var reaches: HitReading.Entry?
+    var chain: [HitReading.Entry]
+    var offered: [HitReading.Entry]
+  }
+
+  static let configuration = CommandConfiguration(
+    commandName: "hit",
+    abstract: "Print the view a press at one cell reaches.",
+    discussion: """
+      Shows the registered application at the size, with no input, and reads what a press \
+      at the cell X,Y (column, then row) would reach: the innermost described view under \
+      the cell, the chain of views that hold it, innermost first, and the views the press \
+      is offered to, in order: first the visible views that ask for presses outside themselves, the last in \
+      document order first, then the views on the chain that ask for presses. Each view \
+      shows its identity path, type, role, label, and the pointer input it asks for \
+      (presses, motion, wheel, outside-presses). A cell on no view reaches nothing. The \
+      JSON form is {"app", "command": "hit", "exitCode", "size", "position", "reaches", \
+      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}. \
+      A cell outside the screen is a usage error (exit 2); other errors are those of \
+      `shot`. A scenario's `expect hit` statement checks the same reading after its input.
+      """)
+
+  @OptionGroup var output: OutputOptions
+
+  @Argument(
+    help: "The application to read, as `apps` lists it.",
+    completion: HarnessCLI.appNameCompletion)
+  var name: String
+
+  @Argument(help: ArgumentHelp("The cell, column then row.", valueName: "X,Y"))
+  var cell: String
+
+  @Argument(
+    help: ArgumentHelp(
+      "The terminal size: desktop, mobile, mobileScreen, or WxH.", valueName: "size"),
+    completion: .list(["desktop", "mobile", "mobileScreen"]))
+  var size = "desktop"
+
+  func validate() throws {
+    guard !name.isEmpty else {
+      throw ValidationError(emptyArgumentMessage)
+    }
+    guard PointerName.cell(cell) != nil else {
+      throw ValidationError("bad cell `\(cell)`; expected X,Y (column, then row)")
+    }
+    guard ScenarioParser.viewport(spelled: size) != nil else {
+      throw ValidationError(
+        "bad size `\(size)`; expected WxH, desktop, mobile, or mobileScreen")
+    }
+  }
+
+  @MainActor
+  func execute(in context: HarnessCLI.Context) async -> CommandOutput {
+    guard let position = PointerName.cell(cell),
+      let viewport = ScenarioParser.viewport(spelled: size)
+    else {
+      return HarnessCLI.failure(
+        "bad cell or size", exitCode: 2, command: "hit", json: context.asJSON)
+    }
+    let picture: ScenarioPlayer.Picture
+    switch await HarnessCLI.loadPicture(
+      "hit", name: name, viewport: viewport, hitting: position, in: context)
+    {
+    case .refused(let refusal):
+      return refusal
+    case .picture(let loaded):
+      picture = loaded
+    }
+    let extent = "\(picture.size.columns)x\(picture.size.rows)"
+    guard position.column < picture.size.columns, position.row < picture.size.rows,
+      let reading = picture.hit
+    else {
+      return HarnessCLI.failure(
+        "cell \(cell) is outside the \(extent) screen", exitCode: 2, command: "hit",
+        json: context.asJSON)
+    }
+    if context.asJSON {
+      return CommandOutput(
+        exitCode: 0,
+        stdout: HarnessCLI.encode(
+          Result(
+            app: name, size: extent, position: cell, reaches: reading.reaches,
+            chain: reading.chain, offered: reading.offered)) + "\n")
+    }
+    var lines = ["hit \(name) at \(cell) on \(extent)"]
+    lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    if !reading.chain.isEmpty {
+      lines.append("chain, innermost first:")
+      lines += reading.chain.map { "  \($0.line)" }
+    }
+    if !reading.offered.isEmpty {
+      lines.append("offered a press, in order:")
+      lines += reading.offered.map { "  \($0.line)" }
+    }
+    return CommandOutput(exitCode: 0, stdout: lines.joined(separator: "\n") + "\n")
+  }
+}
+
 struct CheckCommand: HarnessCommand {
   /// `check`'s JSON object.
   private struct Result: Encodable {
@@ -422,9 +550,9 @@ struct ReplayCommand: HarnessCommand {
       recording on why the frame was drawn, the nodes and rows that changed, and the \
       cost, which are the same on any terminal; the bytes a frame wrote are not \
       compared. A step that differs is a `replay` failure (exit 1) that shows both. Keys, \
-      pastes, resizes, and the terminal's focus changes replay; a trace that holds any \
-      other event (a mouse event, a described event, a terminal reply), or that is not a trace, is a usage \
-      error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
+      pastes, resizes, mouse events, and the terminal's focus changes replay; a trace that \
+      holds any other event (a described event, a terminal reply, a mouse event recorded \
+      before trace version 4), or that is not a trace, is a usage error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
       "scenarios": [REPORT]}, whose observation holds the final screen.
       """)
 

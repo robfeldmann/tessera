@@ -175,12 +175,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -358,7 +363,7 @@ struct ScenarioRunnerFileTests {
               line: 3,
               statement: "blink 3",
               verb: "parse",
-              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe",
+              message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect mouse-tracking",
               expected: nil,
               actual: nil,
               screen: nil,
@@ -379,12 +384,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -445,12 +455,12 @@ struct ScenarioRunnerFileTests {
     assertInlineSnapshot(of: scratch.redacted(reports[0].description), as: .lines) {
       """
       FAIL <scratch>/a-bad.scn
-      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe
+      <scratch>/a-bad.scn:3: error: unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect mouse-tracking
       """
     }
     assertInlineSnapshot(of: scratch.redacted(reports[0].json), as: .lines) {
       """
-      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
+      {"failures":[{"line":3,"message":"unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect mouse-tracking","statement":"blink 3","verb":"parse"}],"observations":[],"passed":false,"scenario":"<scratch>/a-bad.scn"}
       """
     }
   }
@@ -555,12 +565,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -614,12 +629,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -663,12 +683,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -715,12 +740,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -818,12 +848,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -877,12 +912,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -926,12 +966,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -978,12 +1023,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1060,12 +1110,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1119,12 +1174,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1168,12 +1228,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1220,12 +1285,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1363,12 +1433,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1422,12 +1497,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1471,12 +1551,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1523,12 +1608,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1625,12 +1715,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1684,12 +1779,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1733,12 +1833,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1785,12 +1890,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -1912,12 +2022,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -1971,12 +2086,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2020,12 +2140,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2072,12 +2197,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2180,12 +2310,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -2239,12 +2374,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2288,12 +2428,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2340,12 +2485,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2507,12 +2657,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -2566,12 +2721,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2615,12 +2775,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2667,12 +2832,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2779,12 +2949,17 @@ struct ScenarioRunnerFileTests {
           seconds: [],
           trace: [
             [0]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 0,
               event: TraceEvent(
                 type: "resize",
                 key: nil,
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: "40x10",
                 detail: nil,
@@ -2838,12 +3013,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [1]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 1,
               event: TraceEvent(
                 type: "key",
                 key: "R",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2887,12 +3067,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [2]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 2,
               event: TraceEvent(
                 type: "key",
                 key: "o",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,
@@ -2939,12 +3124,17 @@ struct ScenarioRunnerFileTests {
               )
             ),
             [3]: TraceRecord(
-              version: 3,
+              version: 4,
               seq: 3,
               event: TraceEvent(
                 type: "key",
                 key: "b",
                 kind: nil,
+                button: nil,
+                direction: nil,
+                position: nil,
+                modifiers: nil,
+                at: nil,
                 text: nil,
                 size: nil,
                 detail: nil,

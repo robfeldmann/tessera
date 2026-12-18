@@ -209,8 +209,11 @@ final class Driver<App: Application> {
     statistics.add(graph.statistics)
     moves += focusChanges()
     await record(
-      TraceEvent(event), queued: queued.prefix(delivered), statistics: statistics,
-      drew: drew, dispatch: dispatches, focus: moves)
+      TraceEvent(event, at: time),
+      queued: queued.prefix(delivered).enumerated().map { index, event in
+        TraceEvent(event, at: times.isEmpty ? nil : times[index])
+      },
+      statistics: statistics, drew: drew, dispatch: dispatches, focus: moves)
     return disposition
   }
 
@@ -324,7 +327,7 @@ final class Driver<App: Application> {
 
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
-    _ event: TraceEvent, queued: ArraySlice<InputEvent> = [], statistics: GraphStatistics,
+    _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
     drew: Bool, dispatch: [DispatchRecord] = [], focus: [FocusChange] = []
   ) async {
     guard let onRecord else {
@@ -347,7 +350,7 @@ final class Driver<App: Application> {
       rowsAfter: rows,
       dispatch: dispatch.map(TraceRecord.Dispatch.init),
       focus: focus.map(TraceRecord.FocusMove.init))
-    record.queued = queued.isEmpty ? nil : queued.map(TraceEvent.init)
+    record.queued = queued.isEmpty ? nil : queued
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn

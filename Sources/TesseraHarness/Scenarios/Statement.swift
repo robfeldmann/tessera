@@ -27,12 +27,37 @@ package struct CostBound: CustomStringConvertible, Equatable, Sendable {
   }
 }
 
+/// Where a pointer statement acts: a cell, written `X,Y` (column, then row), or the view a
+/// selector selects.
+package enum PointerTarget: CustomStringConvertible, Equatable, Sendable {
+  case cell(column: Int, row: Int)
+  case node(Locator)
+
+  package var description: String {
+    switch self {
+    case .cell(let column, let row): "\(column),\(row)"
+    case .node(let locator): locator.description
+    }
+  }
+}
+
 /// One executable scenario statement.
 package enum Statement: Equatable, Sendable {
   case bytes([UInt8])
 
   /// `check [RULE...]`; an empty list runs every rule.
   case check(rules: [CheckRule])
+
+  /// `click [BUTTON] TARGET [at TIME]`: a press and a release of `button` on the target.
+  case click(button: MouseButton, target: PointerTarget, time: Duration?)
+
+  /// `double-click [BUTTON] TARGET [at TIME]`: two clicks 100 ms apart on the target, the
+  /// second press within the click interval of the first, so it carries click count 2.
+  case clickTwice(button: MouseButton, target: PointerTarget, time: Duration?)
+
+  /// `drag [BUTTON] TARGET to TARGET [at TIME]`: a press on the first target, a drag to the
+  /// second, and a release there.
+  case drag(button: MouseButton, from: PointerTarget, to: PointerTarget, time: Duration?)
   case dump
 
   /// `event SEL NAME [VALUE]`: a described event for the one node the locator selects.
@@ -45,6 +70,14 @@ package enum Statement: Equatable, Sendable {
   /// `expect focused SEL` or `expect focused none`: the node the locator selects holds
   /// focus, or (with `nil`) no node does.
   case expectFocused(Locator?)
+
+  /// `expect hit X,Y SEL`: a press at the cell reaches the view the locator selects, the
+  /// innermost described view under the cell.
+  case expectHit(column: Int, row: Int, Locator)
+
+  /// `expect mouse-tracking none|buttons|motion`: the pointer reporting the application has
+  /// asked the terminal for.
+  case expectMouseTracking(PointerTracking)
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
   case expectText(row: Int?, text: String)
@@ -62,16 +95,26 @@ package enum Statement: Equatable, Sendable {
   case tree
   case type(String)
 
+  /// `wheel up|down|left|right [N] TARGET [at TIME]`: `count` turns of the wheel over the
+  /// target.
+  case wheel(
+    MouseScrollDirection, count: Int, target: PointerTarget, time: Duration?)
+
   /// The verb as it appears in reports.
   package var verb: String {
     switch self {
     case .bytes: "bytes"
     case .check: "check"
+    case .click: "click"
+    case .clickTwice: "double-click"
+    case .drag: "drag"
     case .dump: "dump"
     case .event: "event"
     case .expectCell: "expect cell"
     case .expectCost: "expect cost"
     case .expectFocused: "expect focused"
+    case .expectHit: "expect hit"
+    case .expectMouseTracking: "expect mouse-tracking"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"
     case .expectText: "expect text"
@@ -83,6 +126,7 @@ package enum Statement: Equatable, Sendable {
     case .shot: "shot"
     case .tree: "tree"
     case .type: "type"
+    case .wheel: "wheel"
     }
   }
 }

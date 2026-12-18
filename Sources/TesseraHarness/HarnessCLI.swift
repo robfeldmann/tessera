@@ -92,7 +92,7 @@ extension HarnessCLI {
 
   static let commands: [any HarnessCommand.Type] = [
     AppsCommand.self, LaunchCommand.self, RunCommand.self, ShotCommand.self,
-    TreeCommand.self, CheckCommand.self, CoverageCommand.self, ReplayCommand.self,
+    TreeCommand.self, HitCommand.self, CheckCommand.self, CoverageCommand.self, ReplayCommand.self,
     ConformCommand.self,
   ]
 

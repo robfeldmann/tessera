@@ -57,13 +57,26 @@ package protocol ScenarioHost: AnyObject {
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
+  /// The pointer reporting the views on screen ask the terminal for.
+  var pointerTracking: PointerTracking { get }
+
   /// Every byte the session has written to the terminal so far, the frames' escape
   /// sequences included.
   func writtenBytes() async -> [UInt8]
 
+  /// The nodes a press at `position` reaches, innermost first; empty when it reaches none.
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity]
+
   /// Delivers `event`, then each event of `queued` as though it had been waiting behind
   /// it, and returns once the one frame drawn for them is committed.
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws
+  ///
+  /// With `time` and `times` the events arrive at those times on the host's input clock,
+  /// which the graph counts double clicks by; with none, every press is a single click.
+  /// `times` is empty or holds one time for each queued event.
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -81,6 +94,12 @@ package protocol ScenarioHost: AnyObject {
 }
 
 extension ScenarioHost {
+  /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
+  /// is committed.
+  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+    try await send(event, at: nil, queued: queued, queuedAt: [])
+  }
+
   /// Delivers one event and returns once the resulting frame is committed.
   func send(_ event: InputEvent) async throws {
     try await send(event, queued: [])
@@ -157,6 +176,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   var records: [TraceRecord] {
     log.records
+  }
+
+  var pointerTracking: PointerTracking {
+    driver.graph.pointerTracking
   }
 
   private init(
@@ -248,12 +271,19 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     await device.bytes
   }
 
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
+    driver.graph.hitPath(at: position)
+  }
+
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws {
     for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event, queued: queued)
+    try await driver.step(event, at: time, queued: queued, queuedAt: times)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws

@@ -51,20 +51,43 @@ package struct StepCost: Codable, Equatable, Sendable {
 /// window has no scenario statement, but a live session receives it, so it is recorded as
 /// `focusGained` or `focusLost` and replays like the others. A described event, which a
 /// scenario's `event` statement sends to one node, is recorded as `event` with the node that
-/// received it; it is not input, so `replay` refuses it by name. An event neither the grammar
-/// nor replay can deliver (a mouse event, a terminal reply) is
+/// received it; it is not input, so `replay` refuses it by name. A mouse event is recorded
+/// as `mouse` with its kind, button or wheel direction, cell, modifiers, and the time it
+/// arrived on the host's input clock, which is what the graph counts double clicks by, so
+/// it replays as it happened. An event neither the grammar nor replay can deliver (a terminal
+/// reply, a mouse event with a modifier that has no name) is
 /// recorded as `other`, so the trace stays complete and `replay` can refuse it by name. A
 /// scenario's `focus` statement moves focus to one node without input, so it is recorded as
 /// `focus` with the node that took it, and `replay` refuses it by name too.
 package struct TraceEvent: Codable, Equatable, Sendable {
-  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `event`, `focus`, or `other`.
+  /// `key`, `paste`, `resize`, `focusGained`, `focusLost`, `mouse`, `event`, `focus`, or
+  /// `other`.
   package var type: String
 
   /// For a key, its name as a `key` statement spells it.
   package var key: String?
 
-  /// For a key that was not a plain press, `repeat` or `release`.
+  /// For a key that was not a plain press, `repeat` or `release`; for a mouse event,
+  /// `press`, `release`, `drag`, `move`, or `scroll`.
   package var kind: String?
+
+  /// For a mouse press, drag, or release, the button, `left`, `middle`, or `right`; a
+  /// release that reports no button leaves it out.
+  package var button: String?
+
+  /// For a mouse scroll, the direction of the wheel, `up`, `down`, `left`, or `right`.
+  package var direction: String?
+
+  /// For a mouse event, the cell as `COLUMN,ROW`.
+  package var position: String?
+
+  /// For a mouse event with modifiers held, their names joined with `+`, as `Ctrl+Shift`.
+  package var modifiers: String?
+
+  /// For a mouse event that arrived with a time, the time in milliseconds on the host's
+  /// input clock; absent when the host gave none, and every press then counts as a single
+  /// click.
+  package var at: Int?
 
   /// For a paste, the pasted text.
   package var text: String?
@@ -109,9 +132,42 @@ package struct TraceEvent: Codable, Equatable, Sendable {
       return .focusGained
     case "focusLost":
       return .focusLost
+    case "mouse":
+      return mouseEvent.map(InputEvent.mouse)
     default:
       return nil
     }
+  }
+
+  /// The mouse event a `mouse` record spells, or `nil` when a field is missing or unknown.
+  private var mouseEvent: MouseEvent? {
+    guard let position = position.flatMap(PointerName.cell) else {
+      return nil
+    }
+    let held: Modifiers
+    if let modifiers {
+      guard let parsed = PointerName.parseModifiers(modifiers) else {
+        return nil
+      }
+      held = parsed
+    } else {
+      held = []
+    }
+    let pressed = button.flatMap { PointerName.buttons[$0] }
+    let eventKind: MouseEventKind
+    switch (kind, pressed) {
+    case ("press", let pressed?): eventKind = .press(pressed)
+    case ("drag", let pressed?): eventKind = .drag(pressed)
+    case ("release", _): eventKind = .release(pressed)
+    case ("move", _): eventKind = .move
+    case ("scroll", _):
+      guard let wheel = direction.flatMap({ PointerName.directions[$0] }) else {
+        return nil
+      }
+      eventKind = .scroll(wheel)
+    default: return nil
+    }
+    return MouseEvent(kind: eventKind, position: position, modifiers: held)
   }
 
   /// The event as a statement reads, for a failure that names the step.
@@ -122,6 +178,9 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case "resize": "resize \(size ?? "?")"
     case "focusGained": "focus gained"
     case "focusLost": "focus lost"
+    case "mouse":
+      "mouse \([kind, button ?? direction].compactMap(\.self).joined(separator: " ")) "
+        + "\(position ?? "?")"
     case "event":
       "event \(name ?? "?") on \(node ?? "?")\(value.map { " \($0)" } ?? "") (not replayable)"
     case "focus": "focus on \(node ?? "?") (not replayable)"
@@ -143,7 +202,9 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     value = event.value.map(DescriptionText.text)
   }
 
-  package init(_ event: InputEvent) {
+  /// The record of `event`, which arrived at `time` on the host's input clock when the host
+  /// keeps one. Only a mouse event keeps the time, which is what its click count follows.
+  package init(_ event: InputEvent, at time: Duration? = nil) {
     type = "other"
     switch event {
     case .key(let key):
@@ -169,26 +230,39 @@ package struct TraceEvent: Codable, Equatable, Sendable {
     case .focusLost:
       type = "focusLost"
     case .mouse(let mouse):
-      detail = Self.detail(of: mouse)
+      let held = PointerName.modifiers(mouse.modifiers)
+      if mouse.modifiers.isEmpty
+        || held.flatMap(PointerName.parseModifiers) == mouse.modifiers
+      {
+        type = "mouse"
+        modifiers = held
+        at = time.map(PointerName.milliseconds)
+        position = "\(mouse.position.column),\(mouse.position.row)"
+        switch mouse.kind {
+        case .drag(let pressed):
+          kind = "drag"
+          button = PointerName.name(of: pressed)
+        case .move:
+          kind = "move"
+        case .press(let pressed):
+          kind = "press"
+          button = PointerName.name(of: pressed)
+        case .release(let released):
+          kind = "release"
+          button = released.map(PointerName.name)
+        case .scroll(let wheel):
+          kind = "scroll"
+          direction = PointerName.name(of: wheel)
+        }
+      } else {
+        detail = "mouse with a modifier that has no name"
+      }
     case .colorReport, .colorSchemeChanged, .kittyGraphicsResponse,
       .kittyKeyboardEnhancementFlags, .primaryDeviceAttributes, .privateModeStatus:
       detail = "terminalReply"
     case .unknown:
       detail = "unknown"
     }
-  }
-
-  /// A mouse event as `mouse KIND COLUMN,ROW`, such as `mouse press left 3,1`.
-  private static func detail(of mouse: MouseEvent) -> String {
-    let kind =
-      switch mouse.kind {
-      case .drag(let button): "drag \(button)"
-      case .move: "move"
-      case .press(let button): "press \(button)"
-      case .release(let button): "release\(button.map { " \($0)" } ?? "")"
-      case .scroll(let direction): "scroll \(direction)"
-      }
-    return "mouse \(kind) \(mouse.position.column),\(mouse.position.row)"
   }
 }
 
@@ -252,8 +326,10 @@ package struct TraceRecord: Codable, Equatable, Sendable {
 
   /// The schema version the record carries. A version 1 record has no ``queued``, so a
   /// version 1 reader would take a step's first event for all of its events; it refuses
-  /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``.
-  package static let currentVersion = 3
+  /// this version instead. A version 2 record has no ``dispatch`` and no ``focus``. A
+  /// version 3 record keeps a mouse event as `other`, with no cell, button, or time, so it
+  /// cannot be replayed.
+  package static let currentVersion = 4
 
   /// The schema versions a trace file is read in: a version 1 trace reads as one in which
   /// no step delivered queued events.

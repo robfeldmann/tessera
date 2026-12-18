@@ -255,7 +255,7 @@ struct MouseTrackingTests {
     let dispatches = records.last?.dispatch ?? []
     #expect(
       dispatches.map(\.event) == [
-        "mouse press left 1,0 (not replayable)", "mouse press left 1,2 (not replayable)",
+        "mouse press left 1,0", "mouse press left 1,2",
       ])
     #expect(dispatches.map(\.stage) == ["hit", nil])
     #expect(dispatches.map(\.handledBy) == ["root/index(0)", nil])

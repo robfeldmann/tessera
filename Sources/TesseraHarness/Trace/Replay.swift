@@ -13,8 +13,11 @@ import TesseraTerminalCore
 /// the recording ran on. A step that differs is a `replay` failure, and the run goes on to
 /// report the rest.
 ///
-/// A trace that holds an event the grammar cannot say (a mouse event before pointer input
-/// exists) cannot be replayed: it is refused before anything runs, naming the step.
+/// A mouse event replays at the cell, button, modifiers, and time the recording kept, so a
+/// press that continued a click in the recording continues it in the replay. A trace that
+/// holds an event the grammar cannot say (a mouse event recorded before trace version 4, or
+/// one held with a modifier that has no name) cannot be replayed: it is refused before
+/// anything runs, naming the step.
 @MainActor
 enum Replayer {
   /// What a replay collected.
@@ -111,8 +114,12 @@ enum Replayer {
         return
       }
       let queued = (expected.queued ?? []).compactMap(\.inputEvent)
+      let queuedTimes = (expected.queued ?? []).compactMap(\.at)
       do {
-        try await host.send(event, queued: queued)
+        try await host.send(
+          event, at: expected.event.at.map(Duration.milliseconds), queued: queued,
+          queuedAt: queuedTimes.count == queued.count
+            ? queuedTimes.map(Duration.milliseconds) : [])
       } catch {
         outcome.failures.append(
           ScenarioFailure(
@@ -148,11 +155,16 @@ enum Replayer {
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
       for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
+        let predatesMouse = record.version < 4 && event.detail?.hasPrefix("mouse") == true
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",
           message:
             "step \(record.seq) holds an event replay cannot deliver: "
-            + "\(event.summary); replay delivers keys, pastes, resizes, and focus changes"
+            + "\(event.summary); "
+            + (predatesMouse
+              ? "a mouse event recorded before trace version 4 keeps no cell or time, so "
+                + "record the scenario again"
+              : "replay delivers keys, pastes, resizes, focus changes, and mouse events")
         )
       }
     }

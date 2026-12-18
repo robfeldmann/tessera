@@ -37,6 +37,10 @@ enum ScenarioPlayer {
     var tree: [String]
     var projection: Projection
     var svg: String
+
+    /// What a press at the cell `picture(of:at:hitting:registry:)` was asked about
+    /// reaches; `nil` when it was asked about none.
+    var hit: HitReading?
   }
 
   /// Plays `scenario` and reports it under `name`.
@@ -94,6 +98,7 @@ enum ScenarioPlayer {
   static func picture(
     of name: String,
     at viewport: Viewport,
+    hitting position: TerminalPosition? = nil,
     registry: ApplicationRegistry
   ) async throws -> Picture {
     final class Box {
@@ -107,7 +112,8 @@ enum ScenarioPlayer {
         rows: host.screenRows.dropTrailingEmptyRows(),
         tree: treeLines(projection),
         projection: projection,
-        svg: ScreenSVG.text(of: host.screen, theme: .dark))
+        svg: ScreenSVG.text(of: host.screen, theme: .dark),
+        hit: position.map { HitReading.read(at: $0, in: host) })
     }
     guard let picture = box.picture else {
       throw HostError(verb: "harness", message: "the application never started")
@@ -133,6 +139,7 @@ enum ScenarioPlayer {
       outcome.trace = host.records
     }
     var finisher: ScenarioLine?
+    var pointerClock: Duration = .zero
     for line in scenario.lines {
       func failure(
         _ message: String, verb: String? = nil, expected: String? = nil,
@@ -266,6 +273,26 @@ enum ScenarioPlayer {
           }
         }
 
+      case .click, .clickTwice, .wheel, .drag:
+        switch pointerPlan(for: line.statement, host: host, clock: &pointerClock) {
+        case .failure(let message, let actual):
+          outcome.failures.append(failure(message, actual: actual))
+        case .step(let step):
+          do {
+            try await host.send(
+              step.events[0], at: step.times.first,
+              queued: Array(step.events.dropFirst()),
+              queuedAt: Array(step.times.dropFirst()))
+          } catch {
+            outcome.failures.append(
+              failure("the host could not deliver the event: \(error)", verb: "harness"))
+            return
+          }
+          if host.isFinished {
+            finisher = line
+          }
+        }
+
       case .bytes(let bytes):
         var parser = InputParser()
         let events = parser.feed(contentsOf: bytes) + parser.flush()
@@ -362,6 +389,24 @@ enum ScenarioPlayer {
             failure(
               difference.message, expected: locator?.description ?? "none",
               actual: difference.actual))
+        }
+
+      case .expectHit(let column, let row, let locator):
+        if let difference = hitDifference(
+          column: column, row: row, locator: locator, host: host)
+        {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: locator.description, actual: difference.actual
+            ))
+        }
+
+      case .expectMouseTracking(let expected):
+        if let actual = trackingDifference(expected, host: host) {
+          outcome.failures.append(
+            failure(
+              "the application asks the terminal for \(actual) pointer tracking",
+              expected: "\(expected)", actual: actual))
         }
 
       case .expectCell(let row, let column, let words):
@@ -709,7 +754,7 @@ enum ScenarioPlayer {
 
   /// `; layouts: …` when some node has a layout algorithm, so a `layout=` locator that
   /// matched nothing shows what it could have named.
-  private static func layoutsSuffix(_ nodes: [Projection.Node]) -> String {
+  static func layoutsSuffix(_ nodes: [Projection.Node]) -> String {
     var seen: [String] = []
     for layout in nodes.compactMap(\.layout) where !seen.contains(layout) {
       seen.append(layout)
