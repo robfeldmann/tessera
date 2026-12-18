@@ -117,7 +117,9 @@ import TesseraCore
   public var key: Spans
   /// The value.
   public var value: Spans
-  /// The icon before the value. A value that wraps keeps the icon with its first word.
+  /// The icon before the value. A value that wraps keeps the icon with its first word when
+  /// the two fit the column; when they cannot fit a row, the icon ends its row and the word
+  /// starts the next.
   public var icon: IconName?
   /// The tone of the icon, or of the value when there is no icon to draw.
   public var tone: Tone?

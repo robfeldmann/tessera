@@ -35,24 +35,26 @@ private func drawn(_ icon: IconName, in glyphs: TerminalGlyphs) -> String {
 @Suite
 struct `KV icon wrap` {
   @Test
-  func `a value that wraps keeps its icon with its first word at every width`()
+  func `a value that wraps never ends a row in its icon while the pair fits the column`()
     async throws
   {
     let values = ["passing", "internationalization is long", "a b c d e f g h"]
     for glyphs in TerminalGlyphs.allCases {
       let icon = drawn(.check, in: glyphs)
-      for layout in [KVLayout.grid, .inline] {
-        for value in values {
-          let item = KVItem("build", value, icon: .check, tone: .success)
-          // A row of the icon and its blank has no room for a word: the word is next.
-          for columns in (icon.count + 2)...24 {
-            let picture = try await rows(
-              KV([item], layout: layout), columns: columns, glyphs: glyphs, height: 12)
-            for row in picture where row.hasSuffix(icon) {
-              Issue.record(
-                "\(glyphs) \(layout) \(columns) columns \(value): `\(row)` ends in the icon\n\(picture.joined(separator: "\n"))"
-              )
-            }
+      for value in values {
+        let item = KVItem("build", value, icon: .check, tone: .success)
+        // The key and its two blanks take 7 columns; the value has the rest.
+        for columns in (icon.count + 2 + 7)...30 {
+          let picture = try await rows(
+            KV([item]), columns: columns, glyphs: glyphs, height: 12
+          ).map { String($0.dropFirst(7)) }
+          for (index, row) in picture.enumerated()
+          where row.hasSuffix(icon) && index + 1 < picture.count {
+            let word = picture[index + 1].prefix { $0 != " " }.count
+            #expect(
+              icon.count + 1 + word > columns - 7,
+              "\(glyphs) \(columns) columns \(value): `\(row)` ends in the icon\n\(picture.joined(separator: "\n"))"
+            )
           }
         }
       }
@@ -60,13 +62,15 @@ struct `KV icon wrap` {
   }
 
   @Test
-  func `a value that wraps at 15 columns keeps the icon with its word`() async throws {
+  func `a value that wraps at 15 columns keeps the icon with its word when they fit`()
+    async throws
+  {
     let item = KVItem("build", "healthy", icon: .check, tone: .success)
     let grid = try await rows(KV([item]), columns: 15, glyphs: .unicode)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
-      build  ✔ health
-             y
+      build  ✔
+             healthy
       """
     }
     let inline = try await rows(KV([item], layout: .inline), columns: 9, glyphs: .unicode)
@@ -79,25 +83,53 @@ struct `KV icon wrap` {
   }
 
   @Test
-  func `a first word too long for the row breaks by character after the whole icon`()
+  func `a first word too long for any row starts its own row and breaks by character`()
     async throws
   {
     let item = KVItem("build", "internationalization", icon: .check, tone: .success)
     let grid = try await rows(KV([item]), columns: 16, glyphs: .unicode)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
-      build  ✔ interna
-             tionaliza
-             tion
+      build  ✔
+             internati
+             onalizati
+             on
       """
     }
     let ascii = try await rows(KV([item]), columns: 16, glyphs: .ascii)
     assertInlineSnapshot(of: ascii.joined(separator: "\n"), as: .lines) {
       """
-      build  [ok] inte
-             rnational
-             ization
+      build  [ok]
+             internati
+             onalizati
+             on
       """
+    }
+  }
+
+  @Test
+  func `an icon with a key cap value never splits the cap`() async throws {
+    let key = TextSpan("ctrl+c", tokens: [.key])
+    let item = KVItem(
+      "quit", Spans([key, TextSpan(" now")]), icon: .check, tone: .success)
+    let ascii = try await rows(KV([item]), columns: 15, glyphs: .ascii)
+    assertInlineSnapshot(of: ascii.joined(separator: "\n"), as: .lines) {
+      """
+      quit  [ok]
+             ctrl+C
+            now
+      """
+    }
+    for glyphs in TerminalGlyphs.allCases {
+      let cap = glyphs == .ascii ? "ctrl+C" : "\u{2303}C"
+      for columns in 1...30 {
+        let picture = try await rows(KV([item]), columns: columns, glyphs: glyphs)
+        if columns >= 4 + 2 + cap.count + 2 {
+          #expect(
+            picture.joined(separator: "\n").contains(cap),
+            "\(glyphs) \(columns): \(picture)")
+        }
+      }
     }
   }
 
@@ -109,8 +141,9 @@ struct `KV icon wrap` {
       """
       k
       [ok
-      ] w
-      ord
+      ]
+      wor
+      d
       """
     }
   }

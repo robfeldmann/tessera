@@ -149,9 +149,9 @@ extension Array where Element == TextSpan {
   /// spans:
   ///
   /// - an `icon` span is the glyph it names, followed by a gap of one blank cell, which is
-  ///   the space the next plain span starts with when it starts with one; both keep the
-  ///   form `icon`, so a kind can tell the cells an icon owns, and a text that wraps keeps
-  ///   the icon with the word after it;
+  ///   the space the next span starts with when it starts with one, and none when the icon
+  ///   ends the spans or the next text starts a new line; both keep the form `icon`, so a
+  ///   kind can tell the cells an icon owns;
   /// - a `path` span is split at its last `/`, the directories in `secondary`; the
   ///   directories keep the form `path`;
   /// - a plain span loses its private-use characters outside a Nerd Font;
@@ -180,10 +180,17 @@ extension Array where Element == TextSpan {
           break
         }
         drawn.append(icon)
+        guard
+          let following = indices.dropFirst(index + 1).first(where: {
+            !self[$0].content.isEmpty
+          }), self[following].content.first?.isNewline == false
+        else {
+          break
+        }
         var gap = TextSpan(" ", style: span.style)
-        if indices.contains(index + 1), self[index + 1].content.hasPrefix(" ") {
+        if following == index + 1, self[following].content.hasPrefix(" ") {
           // The next span's leading space is the gap, in the look of that span.
-          gap = self[index + 1]
+          gap = self[following]
           gap.content = " "
           isGapDrawn = true
         }

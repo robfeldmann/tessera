@@ -87,8 +87,8 @@ extension KV {
   /// The runs of a value as a text draws them: the icon in the tone's role, or in `accent`
   /// with none, and a blank after it unless the value is empty, then the value, which takes
   /// the tone's role instead when the icon draws nothing, except a run that names a colour
-  /// of its own. The icon and its blank keep the form `icon`, so a value that wraps moves
-  /// them with its first word.
+  /// of its own. The icon and its blank keep the form `icon`, so a value that wraps keeps
+  /// them with its first word when the two fit a row.
   private static func valueRuns(
     _ item: KVItem, in environment: EnvironmentValues
   ) -> [TextSpan] {

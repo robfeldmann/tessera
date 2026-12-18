@@ -587,21 +587,23 @@ private func kindRows(
     }
   }
 
-  @Test(arguments: TerminalGlyphs.allCases, [6, 7, 8, 9])
-  func `a surface that wraps keeps an icon span on the row of the word after it`(
+  @Test(arguments: TerminalGlyphs.allCases, [6, 7, 8, 9, 12, 13, 14, 16])
+  func `a surface that wraps keeps an icon span with the word after it when they fit`(
     glyphs: TerminalGlyphs, columns: Int
   ) async throws {
     let drawn = drawnGlyph("\u{F00C}", in: charset(of: glyphs))
     let withGap = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" passing")])
     let bare = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("passing")])
-    let surfaces: [(String, @MainActor @Sendable () -> AnyView)] = [
-      ("text", { AnyView(TesseraWidgets.Text(withGap)) }),
-      ("text bare", { AnyView(TesseraWidgets.Text(bare)) }),
-      ("kv value", { AnyView(KV([KVItem("k", bare)])) }),
+    // The cells a surface has for the value: a key and its two blanks come first in a kv.
+    let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
+      ("text", 0, { AnyView(TesseraWidgets.Text(withGap)) }),
+      ("text bare", 0, { AnyView(TesseraWidgets.Text(bare)) }),
+      ("kv value", 3, { AnyView(KV([KVItem("k", bare)])) }),
     ]
-    for (name, make) in surfaces {
+    for (name, track, make) in surfaces {
       let grid = try await drawnGrid(make, glyphs: glyphs, columns: columns, rows: 8)
-      for row in grid.rows where !drawn.isEmpty {
+      let fits = drawn.count + 1 + "passing".count <= columns - track
+      for row in grid.rows where !drawn.isEmpty && fits {
         let line = row.reversed().drop { $0 == " " }.reversed().map(String.init).joined()
         #expect(
           !(line.hasSuffix(drawn) && line.contains(drawn)),
