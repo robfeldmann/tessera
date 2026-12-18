@@ -150,24 +150,20 @@ package struct DeclaredKey: Equatable, Sendable {
 ///
 /// The keys are not ``DescribedView/declaredKeys``: those are offered to a view by where it
 /// stands in focus, and a program's key never beats a key a kind or a button declares, so
-/// routing visits these views in a step of their own, ``DispatchStage/program``. The
-/// described tree looks through such a view: it holds no kind, so it is no node of the tree.
-package protocol _ProgramKeyView: DescribedView {
+/// routing visits these views in a step of their own, ``DispatchStage/program``. Such a view
+/// is no described view: it holds no kind, so it is no node of the described tree and no
+/// link of the focus chain, and layout, drawing and the described tree look through it.
+package protocol _ProgramKeyView: View {
   /// The keys the program declares on this view, each with the event it sends to
-  /// ``DescribedView/receive(_:)``.
+  /// ``receive(_:)``.
   var programKeys: [KeyDeclaration] { get }
 
-  /// Whether the keys are offered only while this view holds the focused view, or is it,
-  /// and not whenever the view is visible.
+  /// Whether the keys are offered only while the focused view is this view or below it, and
+  /// not whenever the view is visible.
   var isFocusScoped: Bool { get }
-}
 
-extension _ProgramKeyView {
-  /// A description no walk reads: the described tree looks through a view of the program's
-  /// keys.
-  package var viewDescription: ViewDescription {
-    ViewDescription(role: "programKeys")
-  }
+  /// Takes the event a key of ``programKeys`` sends.
+  func receive(_ event: DescribedEvent) -> EventDisposition
 }
 
 extension DeclaredKey {
@@ -178,7 +174,7 @@ extension DeclaredKey {
   /// that routing offers a key whatever has focus are listed, as routing offers them: the
   /// focused view first, then the views that hold it innermost first, then the rest in
   /// document order. While no view has focus, that is every visible view. A key a visible view
-  /// draws on screen is left out unless the focused view or a view that holds it declares
+  /// draws on screen, and that routing offers the key to, is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
   /// two declarations share is listed once, at its first. The keys a program declares come
   /// after all of these, in the order routing offers them. A key that is not listed, because
@@ -199,7 +195,8 @@ extension DeclaredKey {
     let routedFirst = declared.filter { $0.stage != .declared && $0.stage != .program }
       .map(\.declaration.key)
     let drawn = declared.filter {
-      $0.declaration.isDrawn && !routedFirst.contains($0.declaration.key)
+      $0.declaration.isDrawn && !$0.requiresFocus
+        && !routedFirst.contains($0.declaration.key)
     }.map(\.declaration.key)
     let focused = declared.filter { $0.stage == .focused }
     var held: [[Self]] = []

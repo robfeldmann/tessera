@@ -1537,6 +1537,9 @@ extension ViewGraph {
 
 // MARK: - Focus and key routing
 
+/// A node of a view that holds the program's keys.
+private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView)
+
 extension ViewGraph {
   /// The identity of the view that holds focus, or `nil` when none does.
   ///
@@ -1583,9 +1586,23 @@ extension ViewGraph {
     !node.isHidden && node.clip.size.columns > 0 && node.clip.size.rows > 0
   }
 
+  /// The node the described tree has in place of `node`, the node of a view that holds the
+  /// program's keys: the first below it that is a described view, since the tree looks
+  /// through the view and a record of routing names only nodes the tree has.
+  private static func standIn(for node: RuntimeNode) -> RuntimeNode {
+    var node = node
+    while !(node.view is any DescribedView), node.children.count == 1 {
+      node = node.children[0]
+    }
+    return node
+  }
+
   /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
   /// `key` when it declares keys.
   private static func handlerKinds(of view: any View) -> [String] {
+    if let program = view as? any _ProgramKeyView {
+      return program.programKeys.isEmpty ? [] : ["key"]
+    }
     guard let described = view as? any DescribedView else {
       return []
     }
@@ -1593,9 +1610,7 @@ extension ViewGraph {
     if described.isFocusable {
       kinds.append("focus")
     }
-    if !described.declaredKeys.isEmpty
-      || !((described as? any _ProgramKeyView)?.programKeys.isEmpty ?? true)
-    {
+    if !described.declaredKeys.isEmpty {
       kinds.append("key")
     }
     if !described.pointerInterest.isEmpty {
@@ -1771,63 +1786,80 @@ extension ViewGraph {
     let chain = focusChain()
     let someViewHasFocus = focusNode != nil
     var result: [DeclaredKey] = []
-    forEachVisibleDescribedNode(rootNode) { node, view in
-      let declarations = view.declaredKeys
-      guard !declarations.isEmpty else {
+    var programs: [ProgramKeyNode] = []
+    forEachVisibleDescribedNode(
+      rootNode,
+      program: { node, view in programs.append((node, view)) },
+      { node, view in
+        let declarations = view.declaredKeys
+        guard !declarations.isEmpty else {
+          return true
+        }
+        let stage: DispatchStage
+        if node === chain.first?.node {
+          stage = .focused
+        } else if chain.contains(where: { $0.node === node }) {
+          stage = .ancestor
+        } else {
+          stage = .declared
+        }
+        for declaration in declarations {
+          result.append(
+            DeclaredKey(
+              node: node.identity, declaration: declaration, stage: stage,
+              requiresFocus: someViewHasFocus && view.isFocusable))
+        }
         return true
-      }
-      let stage: DispatchStage
-      if node === chain.first?.node {
-        stage = .focused
-      } else if chain.contains(where: { $0.node === node }) {
-        stage = .ancestor
-      } else {
-        stage = .declared
-      }
-      for declaration in declarations {
+      })
+    for (node, view) in offered(programs) {
+      for declaration in view.programKeys
+      where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
         result.append(
           DeclaredKey(
-            node: node.identity, declaration: declaration, stage: stage,
-            requiresFocus: someViewHasFocus && view.isFocusable))
-      }
-      return true
-    }
-    for (node, view) in programKeyViews(chain: chain) {
-      for declaration in view.programKeys {
-        result.append(
-          DeclaredKey(
-            node: node.identity, declaration: declaration, stage: .program,
+            node: Self.standIn(for: node).identity, declaration: declaration,
+            stage: .program,
             requiresFocus: false))
       }
     }
     return result
   }
 
-  /// The views that hold the program's keys, in the order routing offers them: innermost
-  /// first, so a view's keys come before those of the views around it and the modifiers of
-  /// one view read in the order they are written, then the views side by side in document
-  /// order. A view whose keys are offered only while it holds focus is left out unless it
-  /// is on the focus chain.
-  private func programKeyViews(
-    chain: [(node: RuntimeNode, view: any DescribedView)]
-  ) -> [(node: RuntimeNode, view: any _ProgramKeyView)] {
-    var found: [(node: RuntimeNode, view: any _ProgramKeyView)] = []
-    func visit(_ node: RuntimeNode) {
-      inputWalkVisits += 1
-      guard !node.isHidden else {
-        return
-      }
-      for child in node.children {
-        visit(child)
-      }
-      if Self.isVisible(node), let program = node.view as? any _ProgramKeyView,
-        !program.isFocusScoped || chain.contains(where: { $0.node === node })
-      {
-        found.append((node, program))
-      }
+  /// The views of `found`, which are in the order the walk finished them, that routing
+  /// offers a program's key: the views whose keys are scoped to focus only when they hold
+  /// the focused view, those that hold it first, then the rest, each group innermost first
+  /// and then side by side in document order.
+  private func offered(_ found: [ProgramKeyNode]) -> [ProgramKeyNode] {
+    guard !found.isEmpty else {
+      return found
     }
-    visit(rootNode)
-    return found
+    var path: [RuntimeNode] = []
+    var node = focusNode
+    while let current = node {
+      path.append(current)
+      node = current.parent
+    }
+    func holdsFocus(_ node: RuntimeNode) -> Bool {
+      path.contains { $0 === node }
+    }
+    let held = found.filter { holdsFocus($0.node) }
+    let rest = found.filter { !holdsFocus($0.node) && !$0.view.isFocusScoped }
+    return held + rest
+  }
+
+  /// Whether the graph answers `key` before any program's key is offered: Tab and Shift-Tab
+  /// move focus while a view takes it, and a view on the focus chain that takes `key` as
+  /// typed text has an event for it. Such a key is never a program's, and the legend does
+  /// not list it.
+  private func isAnsweredBeforeProgram(
+    _ key: KeyPattern, chain: [(node: RuntimeNode, view: any DescribedView)]
+  ) -> Bool {
+    if !focusableNodes.isEmpty,
+      key == KeyPattern(.tab) || key == KeyPattern(.tab, modifiers: .shift)
+    {
+      return true
+    }
+    let pressed = InputEvent.key(Key(code: key.code, modifiers: key.modifiers))
+    return chain.contains { $0.view.describedEvent(for: pressed) != nil }
   }
 
   /// The focused node and each ancestor whose view is described, innermost first.
@@ -1884,7 +1916,18 @@ extension ViewGraph {
     let chain = focusChain()
     forEachRouteCandidate(of: event, key: key, chain: chain) { node, view, sent, stage in
       path.append(node.identity)
-      guard let sent, receive(sent, at: node, view: view) == .handled else {
+      guard let sent else {
+        return true
+      }
+      let disposition: EventDisposition
+      if stage == .program, let program = view as? any _ProgramKeyView {
+        disposition = program.receive(sent)
+      } else if let described = view as? any DescribedView {
+        disposition = receive(sent, at: node, view: described)
+      } else {
+        disposition = .ignored
+      }
+      guard disposition == .handled else {
         return true
       }
       taken = DispatchRecord(
@@ -1911,7 +1954,7 @@ extension ViewGraph {
     of event: InputEvent,
     key: Key?,
     chain: [(node: RuntimeNode, view: any DescribedView)],
-    _ body: (RuntimeNode, any DescribedView, DescribedEvent?, DispatchStage) -> Bool
+    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) {
     for (index, link) in chain.enumerated() {
       let described =
@@ -1926,21 +1969,28 @@ extension ViewGraph {
       return
     }
     let someViewHasFocus = focusNode != nil
-    forEachVisibleDescribedNode(rootNode) { node, view in
-      guard !chain.contains(where: { $0.node === node }),
-        !(view.isFocusable && someViewHasFocus),
-        let declared = Self.declaredEvent(of: view, for: key)
-      else {
-        return true
-      }
-      return body(node, view, declared, .declared)
+    var programs: [ProgramKeyNode] = []
+    let reached = forEachVisibleDescribedNode(
+      rootNode,
+      program: { node, view in programs.append((node, view)) },
+      { node, view in
+        guard !chain.contains(where: { $0.node === node }),
+          !(view.isFocusable && someViewHasFocus),
+          let declared = Self.declaredEvent(of: view, for: key)
+        else {
+          return true
+        }
+        return body(node, view, declared, .declared)
+      })
+    guard reached else {
+      return
     }
-    for (node, view) in programKeyViews(chain: chain) {
+    for (node, view) in offered(programs) {
       guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
       else {
         continue
       }
-      guard body(node, view, declared, .program) else {
+      guard body(Self.standIn(for: node), view, declared, .program) else {
         return
       }
     }
@@ -1956,6 +2006,7 @@ extension ViewGraph {
   @discardableResult
   private func forEachVisibleDescribedNode(
     _ node: RuntimeNode,
+    program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
     inputWalkVisits += 1
@@ -1966,8 +2017,12 @@ extension ViewGraph {
     {
       return false
     }
-    for child in node.children where !forEachVisibleDescribedNode(child, body) {
+    for child in node.children
+    where !forEachVisibleDescribedNode(child, program: program, body) {
       return false
+    }
+    if let program, Self.isVisible(node), let view = node.view as? any _ProgramKeyView {
+      program(node, view)
     }
     return true
   }

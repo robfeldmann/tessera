@@ -27,12 +27,23 @@ private struct Pane: InteractiveKind {
   let text: String
   let takesFocus: Bool
   let keys: [KeyDeclaration]
+  var takesCharacters = false
   var onReceive: () -> Void = {}
 
   var keyBindings: [KeyDeclaration] { keys }
 
   var body: some View {
     TesseraCore.Text(text)
+  }
+
+  /// A pane that takes typed characters, as a text field does.
+  func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    guard takesCharacters, case .key(let key) = input, case .character = key.code,
+      key.modifiers.isEmpty
+    else {
+      return nil
+    }
+    return DescribedEvent(name: "type")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -364,6 +375,35 @@ struct `Program key bindings` {
   }
 
   @Test
+  func `a key's label and action are the ones the model has now`() async throws {
+    let tally = Tally()
+    var registry = ApplicationRegistry()
+    var rows: [String] = []
+    registry.register("bindings", viewports: [.desktop]) {
+      BindingApp(tally) {
+        let count = tally.applied.count
+        return VStack(alignment: .leading, spacing: 0) {
+          Pane(text: "list", takesFocus: false, keys: [])
+          KeyLegend()
+        }
+        .keyBinding("q", label: "quit \(count)") { tally.panes.append("q\(count)") }
+      }
+    }
+    try await registry.withHeadlessHost(
+      "bindings", at: .custom(TerminalSize(columns: 40, rows: 2)),
+      terminal: TerminalProfile()
+    ) { host in
+      rows.append(host.screen.textRows[1])
+      try await host.send(.key(Key(code: .character("x"))), queued: [])
+      rows.append(host.screen.textRows[1])
+      try await host.send(.key(Key(code: .character("q"))), queued: [])
+    }
+
+    #expect(rows == ["q quit 0", "q quit 1"])
+    #expect(tally.panes == ["q1"])
+  }
+
+  @Test
   func `a chord is one key and a program's key with a modifier is matched with it`()
     async throws
   {
@@ -437,7 +477,10 @@ struct `Program key bindings and the legend check` {
   }
 
   @Test
-  func `a program key that the graph answers by moving focus is flagged`() async throws {
+  func
+    `a program key that the graph answers by moving focus is neither listed nor flagged`()
+    async throws
+  {
     let failures = try await failures(
       of: {
         VStack(alignment: .leading, spacing: 0) {
@@ -452,10 +495,7 @@ struct `Program key bindings and the legend check` {
         check legend-keys-handled
         """)
 
-    #expect(failures.count == 1)
-    #expect(
-      failures.first?.contains("the legend lists Tab (next) and it is not handled")
-        == true)
+    #expect(failures.isEmpty)
   }
 }
 
@@ -477,5 +517,258 @@ struct `Program key bindings in the described tree` {
 
     #expect(root.viewDescription?.role == "col")
     #expect(root.children.map { $0.viewDescription?.role } == [nil, "pane"])
+  }
+}
+
+// MARK: - Routing, graph level
+
+@MainActor
+private func routedGraph(
+  columns: Int = 40, rows: Int = 8, @ViewBuilder _ root: () -> some View
+) -> ViewGraph {
+  let content = root()
+  let graph = ViewGraph(
+    root: { content }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func press(_ graph: ViewGraph, _ code: KeyCode) -> DispatchRecord {
+  let event = InputEvent.key(Key(code: code))
+  _ = graph.dispatch(event)
+  return graph.lastDispatch ?? DispatchRecord(event: event, disposition: .ignored)
+}
+
+@MainActor
+private func legendLabels(_ graph: ViewGraph) -> [String] {
+  DeclaredKey.legendKeys(from: graph.keyDeclarations()).map(\.declaration.label)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Program key bindings and the views that take keys` {
+  @Test
+  func `a key a view outside the focus path takes does not run the program's action`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "list", takesFocus: true, keys: [declare("j", "move")])
+        Pane(text: "bar", takesFocus: false, keys: [declare("q", "close")]) {
+          tally.panes.append("bar")
+        }
+      }
+      .keyBinding("q", label: "quit") { tally.quits += 1 }
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character("q"))
+
+    #expect(tally.quits == 0)
+    #expect(tally.panes == ["bar"])
+    #expect(record.stage == .declared)
+  }
+
+  @Test
+  func `a key a button takes runs the button and not the program's action`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Save") { tally.panes.append("save") }.keyboardShortcut("q")
+      }
+      .keyBinding("q", label: "quit") { tally.quits += 1 }
+    }
+    let record = press(graph, .character("q"))
+
+    #expect(tally.panes == ["save"])
+    #expect(tally.quits == 0)
+    #expect(record.stage == .declared)
+  }
+
+  @Test
+  func `a key a busy button takes does nothing and does not run the program's action`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Save") { tally.panes.append("save") }.keyboardShortcut("q").busy()
+      }
+      .keyBinding("q", label: "quit") { tally.quits += 1 }
+    }
+    let record = press(graph, .character("q"))
+
+    #expect(tally.panes.isEmpty)
+    #expect(tally.quits == 0)
+    #expect(record.stage == .declared)
+  }
+
+  @Test
+  func
+    `a program's key is listed beside a visible button of the same key only as the button`()
+  {
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Save") {}.keyboardShortcut("q")
+      }
+      .keyBinding("q", label: "quit") {}
+    }
+
+    #expect(!legendLabels(graph).contains("quit"))
+  }
+
+  @Test
+  func `a key drawn by a view that is not offered it does not hide the program's key`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(
+          text: "row", takesFocus: true,
+          keys: [
+            KeyDeclaration(
+              KeyPattern(.character("x")), label: "mark",
+              event: DescribedEvent(name: "mark"), isDrawn: true)
+          ])
+        Pane(text: "other", takesFocus: true, keys: [])
+      }
+      .keyBinding("x", label: "extra") { tally.quits += 1 }
+    }
+    _ = press(graph, .tab)
+    _ = press(graph, .tab)
+
+    #expect(legendLabels(graph) == ["extra"])
+    _ = press(graph, .character("x"))
+    #expect(tally.quits == 1)
+  }
+
+  @Test
+  func `a program key that the graph answers by moving focus is not listed`() {
+    let withFocus = routedGraph {
+      Pane(text: "list", takesFocus: true, keys: [])
+        .keyBinding("Tab", label: "next") {}
+    }
+    let without = routedGraph {
+      Pane(text: "list", takesFocus: false, keys: [])
+        .keyBinding("Tab", label: "next") {}
+    }
+
+    #expect(legendLabels(withFocus).isEmpty)
+    #expect(legendLabels(without) == ["next"])
+  }
+
+  @Test
+  func `a program key a focused view takes as typed text is not listed and does not run`()
+  {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "field", takesFocus: true, keys: []) {
+          tally.panes.append("typed")
+        }
+        .typingCharacters()
+        Pane(text: "other", takesFocus: true, keys: [])
+      }
+      .keyBinding("q", label: "quit") { tally.quits += 1 }
+    }
+    _ = press(graph, .tab)
+
+    #expect(legendLabels(graph).isEmpty)
+    _ = press(graph, .character("q"))
+    #expect(tally.quits == 0)
+    #expect(tally.panes == ["typed"])
+  }
+
+  @Test
+  func `views with the same key are offered it on the focus path first, innermost out`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "first", takesFocus: true, keys: [])
+          .keyBinding("x", label: "first") { tally.panes.append("first") }
+        Pane(text: "second", takesFocus: true, keys: [])
+          .keyBinding("x", label: "second") { tally.panes.append("second") }
+      }
+      .keyBinding("x", label: "outer") { tally.panes.append("outer") }
+    }
+    _ = press(graph, .tab)
+    _ = press(graph, .tab)
+
+    #expect(legendLabels(graph) == ["second"])
+    _ = press(graph, .character("x"))
+    #expect(tally.panes == ["second"])
+  }
+
+  @Test
+  func `views off the focus path are listed after those on it in innermost first order`()
+  {
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "first", takesFocus: true, keys: [])
+          .keyBinding("a", label: "first-a") {}
+        Pane(text: "second", takesFocus: true, keys: [])
+          .keyBinding("b", label: "second-b") {}
+      }
+      .keyBinding("c", label: "outer-c") {}
+    }
+    _ = press(graph, .tab)
+    _ = press(graph, .tab)
+
+    #expect(legendLabels(graph) == ["second-b", "outer-c", "first-a"])
+  }
+
+  @Test
+  func `a view with no room neither lists nor runs its program key`() {
+    let tally = Tally()
+    let graph = routedGraph(rows: 1) {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("only row")
+        TesseraCore.Text("no room")
+          .keyBinding("q", label: "quit") { tally.quits += 1 }
+      }
+    }
+    _ = press(graph, .character("q"))
+
+    #expect(legendLabels(graph).isEmpty)
+    #expect(tally.quits == 0)
+  }
+
+  @Test
+  func `a dispatch path holds only the identities the described tree has`() throws {
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "list", takesFocus: true, keys: [declare("j", "move")])
+      }
+      .keyBinding("q", label: "quit") {}
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character("q"))
+
+    func identities(_ node: DescribedNode) -> [NodeIdentity] {
+      [node.identity] + node.children.flatMap(identities)
+    }
+    let known = graph.describedNodes().flatMap(identities)
+    #expect(record.stage == .program)
+    #expect(record.path.allSatisfy(known.contains))
+    #expect(record.handler.map(known.contains) == true)
+  }
+
+  @Test
+  func `an unhandled key walks the tree once when the program declares no key`() {
+    let graph = routedGraph(rows: 24) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(0..<20, id: \.self) { index in
+          Pane(text: "row \(index)", takesFocus: false, keys: [declare("j", "move")])
+        }
+      }
+    }
+    let before = graph.inputWalkVisits
+    _ = press(graph, .character("z"))
+
+    #expect(graph.inputWalkVisits - before == graph.statistics.nodesCreated)
+  }
+}
+
+extension Pane {
+  fileprivate func typingCharacters() -> Self {
+    var copy = self
+    copy.takesCharacters = true
+    return copy
   }
 }

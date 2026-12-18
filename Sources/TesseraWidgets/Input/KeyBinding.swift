@@ -5,7 +5,7 @@ public enum KeyBindingScope: Equatable, Sendable {
   /// Whenever the view is on screen, whatever has focus.
   ///
   /// ```swift
-  /// Dashboard()
+  /// Report()
   ///   .keyBinding("q", label: "quit", priority: 4, when: .always) { running = false }
   /// ```
   case always
@@ -30,24 +30,31 @@ extension View {
   /// the root, the way a kind declares its own: they join the keys the legend reads, so the
   /// legend shows what the key does, the `legend-keys-handled` check holds them to it, and
   /// they drop with the rest as the row narrows. The key and `action` are one declaration,
-  /// so a key the legend lists is always one that runs.
+  /// so the legend lists a program's key only when `action` takes it.
   ///
   /// Every other view is offered a key first. A kind's or a button's key beats a program's
-  /// key of the same key while that view is offered it, and the legend then lists only
-  /// the kind's; a text field takes the characters typed into it before any program key. An
-  /// open menu or any view that captures input takes every key, so a program's key does not
-  /// run while one is open and the legend does not list it. Several views that declare
-  /// the same key are offered it innermost first when they hold the focused view, then in
-  /// document order.
+  /// key of the same key, whether or not that view has focus, and the legend then does not
+  /// list the program's; a button's key, a busy button's included, never runs `action`.
+  /// Tab and Shift-Tab move focus while any view takes it, and a key the focused view or a
+  /// view that holds it takes as typed text, such as a character typed into a field, goes to
+  /// that view: neither is ever a program's key, and the legend does not list one. An open
+  /// menu or any view that captures input takes every key but Ctrl-C, which stays the
+  /// terminal's, so `action` does not run while one is open and the legend does not list
+  /// it.
   ///
-  /// `first` and `more` name one key or a chord, as `Button`'s `keyboardShortcut`
-  /// does: a single character such as `"q"`, a key's name such as `"enter"`, `"esc"` or
-  /// `"f10"`, with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal
-  /// has no name for, or an empty name, is never on offer.
+  /// The keys the focused view holds are offered first, the innermost view first, then the
+  /// rest, each view's keys before those of the views around it and views side by side in
+  /// document order; a key two views declare is offered to the first and listed once. A
+  /// view with no room on screen offers no key.
+  ///
+  /// `first` and `more` name one key or a chord, as the `keyboardShortcut` of a button does:
+  /// a single character such as `"q"`, a key's name such as `"enter"`, `"esc"` or `"f10"`,
+  /// with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal has no
+  /// name for, or an empty name, is never on offer.
   ///
   /// ```swift
   /// VStack {
-  ///   Content()
+  ///   Report()
   ///   KeyLegend()
   /// }
   /// .keyBinding("q", label: "quit", priority: 4) { running = false }
@@ -59,9 +66,8 @@ extension View {
   ///   - more: The rest of a chord.
   ///   - label: What the key does, as the legend shows it: `quit`, `refresh`.
   ///   - priority: How long the legend keeps the key as its row narrows: the larger value
-  ///     is kept longer and keys of equal priority drop together. The kinds' keys use one
-  ///     small scale, `move` at 5, `view` and `quit` at 4, `page`, `menus` and `pane` at 3,
-  ///     the rest at 2 or 1; 0, the default, drops first.
+  ///     is kept longer and keys of equal priority drop together. A key that ranks among the
+  ///     kinds' own uses their small numbers; 0, the default, drops first.
   ///   - scope: When the key is on offer: ``KeyBindingScope/always`` by default.
   ///   - isEnabled: Whether the key is on offer at all. A key that is not is not listed and
   ///     goes on to the program's own handling of input as any key no view takes does.
