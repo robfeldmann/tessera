@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─────────────────────────────────────────
+
+ ◉ General  Environments ˅  Hooks  Secrets 2 ▐Access▌
+
+Access
+
+  deployers  Payments, Platform
+  approvers  Ada Lovelace, Grace Hopper
+  viewers    everyone at acme
+
+  ▐✎ Edit  e▌
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [/]  view   F10  menus   q  quit   1/2/3/4/5  section

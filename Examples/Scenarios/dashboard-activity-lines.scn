@@ -1,0 +1,34 @@
+# The deploy dashboard's Activity feed at 80x24 in a dark terminal, after the changes a
+# person makes from the keys: Promote to 50%, Promote to live and Roll back each put a line
+# at the top of the feed (`Canary at 50%`, `Deploy finished`, `Rolled back`) and Done on the
+# Config page's Production section puts `Config changed`. The feed counts the new events.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key p
+key y
+key p
+key y
+key R
+key y
+key ]
+key ]
+expect text 5 "─────────────────────━━━━━━━━━━─────────────────────────────────────────────────"
+expect text 7 "  ↺ Rolled back  v2.14.0                                                  14:23"
+expect text 8 "  ✔ Deploy finished  v2.14.0                                              14:22"
+expect text 9 "  ⇑ Canary at 50%  v2.14.0                                                14:21"
+expect text "1–12 of 215 events"
+check
+shot rolled-back
+
+key ]
+key 2
+key e
+key e
+key [
+expect text 7 "  ℹ Config changed  Production                                            14:24"
+expect text 8 "  ↺ Rolled back  v2.14.0                                                  14:23"
+expect text "1–12 of 216 events"
+check
+shot config-changed
