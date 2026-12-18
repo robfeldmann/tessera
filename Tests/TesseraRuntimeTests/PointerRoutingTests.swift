@@ -759,14 +759,19 @@ struct PointerRoutingTests {
     let told = Told()
     let app = PadApp(told: told)
     let graph = makeGraph { app.body }
+    #expect(graph.pointerTracking != .none)
+    graph.routesInput = false
     let press = pointer(.press(.left), 1, 0)
 
-    Step.runUnrouted(app, graph: graph, event: press, isolation: MainActor.shared)
+    let disposition = Step.run(
+      app, graph: graph, event: press, isolation: MainActor.shared)
 
+    #expect(disposition == .ignored)
     #expect(app.applied == [press])
     #expect(told.lines.isEmpty)
     #expect(graph.focusedIdentity == nil)
     #expect(graph.pointerCaptureIdentity == nil)
+    #expect(graph.pointerTracking == .none)
   }
 
   @Test

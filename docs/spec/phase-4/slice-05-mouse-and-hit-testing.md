@@ -64,7 +64,7 @@ The hit targets, the pointer interest of the visible views, and the views that a
 4. Pointer capture: the view that holds a press receives the drags, the release, and any other button's press that follow it, even outside its frame or clip, and no other view does, until the release of the button that started it. A new press of that button ends a capture whose release never came and routes as a press with no press held. The capture ends with the view: when the view leaves the graph, or when no visible view asks for pointer input any more, so that the host turns reporting off and the release cannot come, the capture is dropped; while the view is only hidden, the gesture's drags and release reach no view. A drag or a release with no press held reaches no view, so a release after a press that closed a menu acts on nothing beneath it.
 5. Otherwise the event is `.ignored`, and the step hands it to `Application.apply`.
 
-On a described surface the host hands each mouse event it passes through to `Application.apply` without routing it: no view is hit, focus does not move, and nothing is captured.
+On a described surface the host turns the graph's input routing off, so `dispatch` answers every mouse event `.ignored` and the step hands it to `Application.apply`: no view is hit, focus does not move, nothing is captured, and the graph asks the terminal for no mouse tracking.
 
 ## Tracking request
 

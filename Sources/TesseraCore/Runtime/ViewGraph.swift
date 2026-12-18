@@ -96,9 +96,10 @@ public final class ViewGraph {
   /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
   /// `false`: ``dispatch(_:)`` then answers every event `.ignored`, so the graph takes no
-  /// Tab, moves no focus and offers no key to a view, and no view declares a key, so
-  /// ``keyDeclarations()`` and the readers of the declared keys, such as the key legend,
-  /// list none.
+  /// Tab, hits no view with a pointer event, moves no focus, holds no press and offers no
+  /// key to a view. No view then declares a key, so ``keyDeclarations()`` and the readers
+  /// of the declared keys, such as the key legend, list none, and ``pointerInterest`` and
+  /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
 
   /// Terminal features declaratively requested by the current graph.
@@ -1817,8 +1818,12 @@ extension ViewGraph {
   ///
   /// The graph lays out first when layout is pending. A view is visible as for
   /// ``focusOrder``, so a view scrolled out of sight asks for nothing. The value is
-  /// collected with the focus order, so reading it walks no tree.
+  /// collected with the focus order, so reading it walks no tree. A graph that routes no
+  /// input asks for none.
   package var pointerInterest: PointerInterest {
+    guard routesInput else {
+      return []
+    }
     layoutIfNeeded()
     return visiblePointerInterest
   }
