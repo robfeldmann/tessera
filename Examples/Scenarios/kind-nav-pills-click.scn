@@ -1,7 +1,7 @@
 # The nav kind's open group by the pointer: a click on the nav's middle lands on the row of
 # the ring there and closes the group, the same as the key that selects the row. It is
 # found by its role, not by a cell.
-app kinds/nav/pills
+app kinds/nav/driven
 size 80x7
 term colors=true theme=probe
 

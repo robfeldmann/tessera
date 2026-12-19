@@ -29,6 +29,21 @@ struct ListsQuitTests {
   }
 
   @Test
+  func `every state of a nav leaves q to the catalogue, open group or not`()
+    async throws
+  {
+    let states = Catalogue.states.filter { $0.kind == "nav" && $0.name != "driven" }
+    #expect(states.count >= 4)
+    let registry = Demos.registry()
+    for state in states {
+      try await registry.withHeadlessHost(state.appName, at: .desktop) { host in
+        try await host.send(quit)
+        #expect(host.isFinished, "\(state.appName) did not quit on q")
+      }
+    }
+  }
+
+  @Test
   func `a person closes the breadcrumb's open fold with Esc, and q then quits`()
     async throws
   {

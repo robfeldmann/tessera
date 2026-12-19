@@ -29,4 +29,25 @@ expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work El"
 key [
 expect text 0 "elements · Lists · page 4 of 9"
 expect text 3 "list/default"
+
+# A nav the page shows with a group open is a picture: once its state is in view, the page's
+# keys still step its states and turn the page.
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+key j
+expect text "nav/pills"
+expect text 3 "menubar/pill"
+key j
+expect text 3 "menubar/pill-step-1"
+key ]
+expect text 0 "elements · Motion · page 5 of 9"
 key q

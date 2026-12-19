@@ -1,7 +1,7 @@
 # A nav's items are parts, `navPill` for each item of the bar and `navItem` for each row of the
 # open group's menu. The kind starts with the Deploys group open, so a click on its row
 # `History` chooses it and closes the menu, and a click on the pill opens it again.
-app kinds/nav/pills
+app kinds/nav/driven
 size 80x7
 term colors=true theme=probe
 

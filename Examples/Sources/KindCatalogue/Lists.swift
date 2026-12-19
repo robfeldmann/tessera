@@ -647,11 +647,23 @@ extension ListsPage {
       ])
   }
 
+  /// The items of `nav pills`.
+  fileprivate static var pillsNavItems: [NavItem] {
+    [
+      NavItem("Overview", id: "overview").icon(.eye),
+      deploysItem,
+      NavItem("Usage", id: "usage").count("new"),
+      NavItem("Issues", id: "issues").count(3),
+    ]
+  }
+
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
   /// different item active with the menu closed.
   ///
-  /// The nav takes no focus. While no group is open it declares the digits of its first
-  /// nine items: an item's digit sends `select "<id>"`, the active group's digit
+  /// The nav is a picture and takes no input, so a group drawn open does not hold the keys
+  /// of the catalogue; `kinds/nav/driven` takes them. The nav takes no focus. While no
+  /// group is open it declares the nine digits, those past its items doing nothing: an
+  /// item's digit sends `select "<id>"`, the active group's digit
   /// `toggle {key: "deploys", open: true}`, and the active item's, when it is no group,
   /// `consume`. While a group is open it takes every key: ↑ and ↓ send `move previous` and
   /// `move next`, Enter `select "<row>"`, and Esc and the group's digit
@@ -661,22 +673,15 @@ extension ListsPage {
   /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
-    Nav(
-      [
-        NavItem("Overview", id: "overview").icon(.eye),
-        deploysItem,
-        NavItem("Usage", id: "usage").count("new"),
-        NavItem("Issues", id: "issues").count(3),
-      ],
-      active: active
-    )
-    .variant(.pills)
-    .open(open)
+    Nav(pillsNavItems, active: active)
+      .inert()
+      .variant(.pills)
+      .open(open)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
   ///
-  /// The keys and described events are those of `nav pills`.
+  /// A picture, like `nav pills`. The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
     Nav(
@@ -689,6 +694,7 @@ extension ListsPage {
       ],
       active: "production"
     )
+    .inert()
     .variant(.links)
     .open("deploys")
   }
@@ -1622,6 +1628,30 @@ extension ListsPage {
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
       }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+
+  /// The `nav pills` state with the program owning the active item and the open group,
+  /// which start at `production` with `deploys` open, the `pills` state's frame: Esc or a
+  /// press outside closes the group, a digit or a click selects an item or a row, and a
+  /// selection makes it active and closes the group.
+  @MainActor
+  package final class DrivenNav: Application {
+    private var active = "production"
+    private var open: String? = "deploys"
+
+    package var body: some View {
+      Nav(ListsPage.pillsNavItems, active: active)
+        .variant(.pills)
+        .open(open)
+        .onSelect { id in
+          self.active = id
+          self.open = nil
+        }
     }
 
     package init() {}

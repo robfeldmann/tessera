@@ -7,7 +7,9 @@ import TesseraTerminalInput
 ///
 /// The digits `1` to `9` reach the first nine items, in order, whether or not the nav has
 /// room to draw them: an item's digit selects it, and the digit of the active item, when it
-/// is a group, opens the group's menu and closes it again. An open group takes every key,
+/// is a group, opens the group's menu and closes it again. The nav takes all nine digits,
+/// those past its items doing nothing, so on a screen with two navs the digits belong to
+/// the first in document order and never reach the second. An open group takes every key,
 /// as an open menubar menu does: ↑ and ↓ move its cursor, which starts on the active
 /// sub-item and stops at the ends, Enter chooses the row, and Esc closes it.
 ///
@@ -38,6 +40,7 @@ import TesseraTerminalInput
   /// The nav's look.
   public var variant: NavVariant?
 
+  private var isInert = false
   private var selected: ((String) -> Void)?
 
   public var body: some View {
@@ -46,12 +49,15 @@ import TesseraTerminalInput
 
   /// Whether a group is open, which takes every key until it closes.
   package var capturesKeys: Bool {
-    menu.openGroup(viewState) != nil
+    !isInert && menu.openGroup(viewState) != nil
   }
 
-  /// The digits of the first nine items while no group is open; while one is, the keys
-  /// that move in its menu, choose a row and close it, its own digit among them.
+  /// The nine digits while no group is open; while one is, the keys that move in its menu,
+  /// choose a row and close it, its own digit among them.
   package var keyBindings: [KeyDeclaration] {
+    guard !isInert else {
+      return []
+    }
     guard let open = menu.openGroup(viewState) else {
       return digitKeys
     }
@@ -84,11 +90,20 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// A digit for each of the first nine items: an item's selects it, and the active item's
-  /// opens its group, or, when it is no group, is taken and does nothing, so the legend's
-  /// one entry for the digits stays true whichever item is active.
+  /// The nine digits: an item's selects it, and the active item's opens its group, or,
+  /// when it is no group, is taken and does nothing, so the legend's one entry for the
+  /// digits stays true whichever item is active. A digit past the items is taken and does
+  /// nothing, and the legend leaves it out; so are all of them when the nav has one item
+  /// and it is no group, which no digit changes.
   private var digitKeys: [KeyDeclaration] {
-    items.prefix(9).enumerated().map { position, item in
+    let isListed = items.count > 1 || items.contains { !$0.items.isEmpty }
+    return (0..<9).map { position in
+      guard items.indices.contains(position) else {
+        return KeyDeclaration(
+          Self.digit(position), label: "section", event: OwnedMenuEvent.consume.described,
+          isListed: false)
+      }
+      let item = items[position]
       let event: OwnedMenuEvent
       switch (model.isActive(item), item.items.isEmpty) {
       case (false, _): event = .select(item.id)
@@ -96,13 +111,18 @@ import TesseraTerminalInput
       case (true, true): event = .consume
       }
       return KeyDeclaration(
-        Self.digit(position), label: "section", event: event.described)
+        Self.digit(position), label: "section", event: event.described,
+        isListed: isListed)
     }
   }
 
   /// Presses and, while a group is open, the pointer's moves and the presses outside.
   package var pointerEvents: PointerInterest {
-    menu.openGroup(viewState) == nil ? .presses : [.presses, .motion, .outsidePresses]
+    if isInert {
+      return []
+    }
+    return menu.openGroup(viewState) == nil
+      ? .presses : [.presses, .motion, .outsidePresses]
   }
 
   /// What the nav keeps for itself, the open group a person chose and its cursor; the graph
@@ -137,6 +157,15 @@ import TesseraTerminalInput
   /// The digit of the item at `position`: `1` for the first.
   private static func digit(_ position: Int) -> KeyPattern {
     KeyPattern(.character(Character(String(position + 1))))
+  }
+
+  /// This nav as a picture when `inert` is true: it draws as it would, open group
+  /// included, but declares no key, captures none and takes no pointer input, so a group
+  /// drawn open does not hold the keys of the app it is shown in.
+  @_spi(Kinds) public func inert(_ inert: Bool = true) -> Self {
+    var copy = self
+    copy.isInert = inert
+    return copy
   }
 
   /// This nav's look.

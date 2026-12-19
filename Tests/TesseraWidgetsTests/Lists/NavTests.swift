@@ -243,19 +243,66 @@ struct `Nav kind` {
   // MARK: Keys
 
   @Test
-  func `a closed nav lists its digits and an open group the menu's keys`() {
+  func `a closed nav takes all nine digits and lists those of its items`() {
     let items = NavFixtures.pillItems
     let closed = Nav(items, active: "usage").declaredKeys
     let open = Nav(items, active: "usage").open("deploys").declaredKeys
 
-    #expect(closed.map(\.key) == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
-    #expect(closed.allSatisfy { $0.label == "section" && $0.isListed })
+    let digits = (1...9).map { KeyPattern(.character(Character("\($0)"))) }
+    #expect(closed.map(\.key) == digits)
+    #expect(closed.allSatisfy { $0.label == "section" })
+    #expect(
+      closed.filter(\.isListed).map(\.key)
+        == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
     #expect(
       open.filter(\.isListed).map(\.key) == [
         KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
       ])
     #expect(Nav(items, active: "usage").capturesKeys == false)
     #expect(Nav(items, active: "usage").open("deploys").capturesKeys)
+  }
+
+  @Test
+  func `a nav of one item that is no group lists no digit`() {
+    let lone = Nav([NavItem("Overview", id: "overview")], active: "overview")
+    let group = Nav([NavFixtures.deploys], active: "production")
+
+    #expect(lone.declaredKeys.allSatisfy { !$0.isListed })
+    #expect(
+      group.declaredKeys.filter(\.isListed).map(\.key) == [KeyPattern(.character("1"))])
+  }
+
+  @Test
+  func `an inert nav draws its open group but takes no key and no pointer`() {
+    let nav = NavFixtures.pills(active: "production", open: "deploys").inert()
+
+    #expect(nav.declaredKeys.isEmpty)
+    #expect(nav.capturesKeys == false)
+    #expect(nav.pointerEvents.isEmpty)
+  }
+
+  @Test
+  func `on a screen of two navs the digits belong to the first`() {
+    var chosen: [String] = []
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          Nav(Array(NavFixtures.pillItems.prefix(2)), active: "overview")
+            .onSelect { chosen.append("first " + $0) }
+          Nav(NavFixtures.linkItems, active: "overview")
+            .variant(.links)
+            .onSelect { chosen.append("second " + $0) }
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+    #expect(entries.map(\.keys) == [["1", "2"].map { KeyPattern(.character($0)) }])
+    for number in [2, 3, 5] {
+      _ = graph.dispatch(digit(number))
+    }
+
+    #expect(chosen == ["first deploys"])
   }
 
   @Test
@@ -626,6 +673,18 @@ struct `Nav kind` {
     let narrow = NavPlan(
       model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode)
     #expect(narrow.entries.map(\.index) == [0])
+  }
+
+  @Test
+  func `a nav too narrow keeps the open group's item and its menu`() {
+    let model = NavModel(
+      items: NavFixtures.pillItems, active: "issues", open: "deploys", variant: .pills)
+    let plan = NavPlan(
+      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
+
+    #expect(plan.entries.map(\.index) == [1, 3])
+    #expect(plan.openEntry?.index == 1)
+    #expect(plan.popover != nil)
   }
 }
 

@@ -1,7 +1,7 @@
 # The nav kind's open group from the keyboard: Esc closes it, the group holding the active
 # item stays the active pill, and the ring leaves the rows below the nav empty. The state is
 # reached by input, not configured.
-app kinds/nav/pills
+app kinds/nav/driven
 size 80x7
 term colors=true theme=probe
 
