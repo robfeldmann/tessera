@@ -52,3 +52,4 @@ Research records answer one question each: what was observed, with citations tha
 - 049 (2026-10-27) [Intuitive TUI design](research/intuitive-tui-design.md)
 - 050 (2026-12-05) [Tessera's view layer: approaches, a recommendation, and an order](research/view-layer-approaches.md)
 - 051 (2026-12-05) [One page, two surfaces: findings](research/spike-one-page-two-surfaces.md)
+- 052 (2026-12-19) [Rex block plugins and a Tessera host for them](research/rex-block-plugins.md)
