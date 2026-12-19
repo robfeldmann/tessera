@@ -43,6 +43,9 @@ import TesseraTerminalInput
   public var disabled: Disabling?
   /// Whether the button shows a spinner and refuses clicks.
   public var isBusy = false
+  /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
+  /// draws a solid accent chip, where it is the one button that makes the change.
+  package var isSolid = false
 
   /// What the button does when it is clicked or its key is pressed.
   public var action: (() -> Void)?
@@ -116,6 +119,11 @@ import TesseraTerminalInput
   /// This button showing a spinner and refusing clicks when `busy` is true.
   public func busy(_ busy: Bool = true) -> Self {
     setting(\.isBusy, busy)
+  }
+
+  /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
+  package func solid() -> Self {
+    setting(\.isSolid, true)
   }
 }
 
@@ -196,7 +204,7 @@ extension Button {
       return .pressed
     }
     switch variant {
-    case .danger: return .danger
+    case .danger: return isSolid ? .solidDanger : .danger
     case .primary: return .primary
     case .quiet: return .quiet
     case .default, nil: return .standard
@@ -215,20 +223,34 @@ extension Button {
   }
 
   /// The cells the button draws in `environment`.
+  ///
+  /// A button alone on a fill that reverse video paints, as every fill is with no colour,
+  /// draws a chip that reverse video paints without it, between brackets: reversed again,
+  /// the chip would draw as the fill does.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
-    let runs = runs(in: environment)
-    guard let group = environment.buttonGroup, group.shape == .joined, !group.isFirst
-    else {
-      return ButtonCells(runs: runs)
+    let group = environment.buttonGroup
+    var palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
+    let unreverses =
+      group == nil && look != .quiet
+      && environment.defaultStyle.attributes.contains(.reverse)
+      && palette.label.attributes.contains(.reverse)
+    if unreverses {
+      palette = palette.unreversed()
+    }
+    let runs = runs(in: environment, palette: palette, bracketed: unreverses)
+    guard let group, group.shape == .joined, !group.isFirst else {
+      return ButtonCells(runs: runs, clearsReverse: unreverses)
     }
     return ButtonCells(runs: runs, dividerWidth: runs.first?.width ?? 0)
   }
 
-  /// The runs of cells the button draws in `environment`, caps and group padding included.
-  func runs(in environment: EnvironmentValues) -> [ButtonRun] {
+  /// The runs of cells the button draws in `environment` in `palette`, caps and group
+  /// padding included; with `bracketed`, the caps are the ASCII brackets.
+  private func runs(
+    in environment: EnvironmentValues, palette: ButtonPalette, bracketed: Bool
+  ) -> [ButtonRun] {
     let charset = environment.charset
     let group = environment.buttonGroup
-    let palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
     var body = bodyRuns(in: environment, palette: palette)
     if let group {
       return groupRuns(body, group: group, environment: environment, palette: palette)
@@ -240,7 +262,7 @@ extension Button {
       let pad = ButtonRun(text: " ", style: palette.label)
       body = [pad] + body + [pad]
     }
-    let caps = CapShape.squared.caps(in: charset)
+    let caps = CapShape.squared.caps(in: bracketed ? .ascii : charset)
     let style = caps.inFill ? palette.caps : palette.bracket
     return [ButtonRun(text: caps.leading, style: style)] + body
       + [ButtonRun(text: caps.trailing, style: style)]
@@ -289,7 +311,9 @@ extension Button {
     // or, with no key either, leads its label.
     let leadsWithSpinner = isBusy && (drawsIcon(in: charset) || keys.isEmpty)
     var runs: [ButtonRun] = []
-    if environment.kindLooks.buttonDanger == .warnMark, look == .danger {
+    if environment.kindLooks.buttonDanger == .warnMark,
+      look == .danger || look == .solidDanger
+    {
       runs += markRuns(.warn, charset: charset, palette: palette)
     }
     let mark = leadsWithSpinner ? spinner : glyph

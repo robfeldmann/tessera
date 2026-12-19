@@ -130,7 +130,7 @@ Keep the view's identity the same across the states, so it stays put while its c
 
 Every action the pointer reaches, a key reaches, and the keys show.
 
-- The program owns the keys. A button never takes focus from the program, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, Left, Right and Tab move its highlight between its two buttons, and Return presses the highlighted one.
+- The program owns the keys. A button never takes focus from the program, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Show each key where its action is: on the button, and the page's other keys in the legend in the dock.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - Use the usual ones: Tab and Shift-Tab move focus, `[` and `]` switch views, the arrows and `j`/`k` move the selection of a list, a table and a tree, Home and End or `g` and `G` go to its first and its last row, Return opens it, `r` refreshes, `/` filters.

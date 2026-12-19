@@ -34,7 +34,9 @@ public struct Confirm: View {
 }
 ```
 
-An ordinary ask has the accent tone and a `primary` confirming button; `destructive()` gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc.
+An ordinary ask has the accent tone and a `primary` confirming button; `destructive()` gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc. A key the confirm keeps for itself, Left, Right, Tab, Shift-Tab, Enter or Esc, is refused: the confirm reports an issue and keeps the key it had.
+
+A screen shows one confirm at a time. With two, the keys go to the later one, and a click on either one's button is a press outside the other, which cancels it.
 
 ## Anatomy
 
@@ -49,10 +51,10 @@ An ordinary ask at 60 columns, the highlight on its confirming button.
 Callouts (60x2, 0-based):
 1. r0 c0-c59   Rule -- the strip's rule, `border`
 2. r1 c0-c59   Row -- the whole row in the tone's faint fill
-3. r1 c1-c25   Question -- the tone's icon, then the question in `primary`
-4. r1 c28      Highlight -- the cursor `❯` in bold `focus`, before the highlighted button
-5. r1 c30-c41  Confirming button -- `primary` for an ordinary ask, `danger` for a destructive one, its key drawn on it
-6. r1 c45-c55  Cancel button -- `quiet`, its key `esc` in `secondary`
+3. r1 c1-c25   Question -- the tone's icon, then the question in `primary`, which sets no colour of its own in the stock themes, so the question draws in the tone's colour
+4. r1 c28      Highlight -- the cursor `❯` in bold `focus`, before the highlighted button; the cursor alone marks it
+5. r1 c30-c41  Confirming button -- a solid chip, `accent` for an ordinary ask and `destructive` for a destructive one, its key drawn on it
+6. r1 c45-c55  Cancel button -- `quiet`, its label in `primary` as the question is, its key `esc` in `secondary`
 ```
 
 ```text
@@ -77,7 +79,7 @@ G  fg=secondary bg=faint(accent)
 
 ### Destructive
 
-The error tone and a `danger` button, and the highlight starts on Cancel, so Enter alone never destroys.
+The error tone and a `danger` button drawn as a solid `destructive` chip, as the ordinary ask's button is a solid `accent` one, so it stands apart from the row's faint fill. The highlight starts on Cancel, so Enter alone never destroys.
 
 ```wireframe 60x2
 ────────────────────────────────────────────────────────────
@@ -90,16 +92,17 @@ The error tone and a `danger` button, and the highlight starts on Cancel, so Ent
  ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBCCCCCCCCCCCCCCCCCCBBDBEFFFFFFFFFFFFEBDBCCCCCCGGGGGBBBBBBB
+BBBCCCCCCCCCCCCCCCCCCBBDBEFFFFFFFFFGGGEBDBCCCCCCHHHHHBBBBBBB
 ── legend ──
 .  default
 A  fg=border
 B  fg=error bg=faint(error)
 C  fg=primary bg=faint(error)
 D  fg=focus bg=faint(error) bold
-E  fg=faint(destructive) bg=faint(error)
-F  fg=destructive bg=faint(destructive)
-G  fg=secondary bg=faint(error)
+E  fg=destructive bg=faint(error)
+F  fg=contrast bg=destructive bold
+G  fg=contrast bg=destructive
+H  fg=secondary bg=faint(error)
 ```
 
 ### Mobile (40 columns)
@@ -117,16 +120,17 @@ The question narrows to six cells of text and then drops; the buttons stay, and 
    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BCBDEEEEEEEEEEEEDBCBFFFFFFGGGGGBBBBBBBBB
+BCBDEEEEEEEEEFFFDBCBGGGGGGHHHHHBBBBBBBBB
 ── legend ──
 .  default
 A  fg=border
 B  fg=error bg=faint(error)
 C  fg=focus bg=faint(error) bold
-D  fg=faint(destructive) bg=faint(destructive)
-E  fg=destructive bg=faint(destructive)
-F  fg=primary bg=faint(error)
-G  fg=secondary bg=faint(error)
+D  fg=destructive bg=faint(error)
+E  fg=contrast bg=destructive bold
+F  fg=contrast bg=destructive
+G  fg=primary bg=faint(error)
+H  fg=secondary bg=faint(error)
 ```
 
 ### Min (30 columns)
@@ -152,25 +156,29 @@ The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts
 
 ## Key table
 
-| Key       | Precondition | Effect                                                         | Consumed |
-| --------- | ------------ | -------------------------------------------------------------- | -------- |
-| Left      | shown        | moves highlighted to the confirming button in NodeState        | yes      |
-| Right     | shown        | moves highlighted to Cancel in NodeState                       | yes      |
-| Tab       | shown        | moves highlighted to the other button in NodeState             | yes      |
-| Shift-Tab | shown        | moves highlighted to the other button in NodeState             | yes      |
-| Enter     | shown        | calls the highlighted button's action                          | yes      |
-| `y`       | shown        | calls onConfirm (the confirming key)                           | yes      |
-| Esc       | shown        | calls onCancel                                                 | yes      |
-| any other | shown        | none: the key reaches nothing under the confirm                | yes      |
-| Ctrl-c    | shown        | none: Ctrl-C passes to the program, as it passes every capture | no       |
+| Key       | Precondition | Effect                                                                               | Consumed |
+| --------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
+| Left      | shown        | moves highlighted to the confirming button in NodeState; stops there, never wrapping | yes      |
+| Right     | shown        | moves highlighted to Cancel in NodeState; stops there, never wrapping                | yes      |
+| Tab       | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
+| Shift-Tab | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
+| Enter     | shown        | calls the highlighted button's action                                                | yes      |
+| `y`       | shown        | calls onConfirm (the confirming key)                                                 | yes      |
+| Esc       | shown        | calls onCancel                                                                       | yes      |
+| any other | shown        | none: the key reaches nothing under the confirm                                      | yes      |
+| Ctrl-c    | shown        | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
+
+The confirming key may be any key but those the table gives the confirm: `keyboardShortcut(_:)` with Left, Right, Tab, Shift-Tab, Enter or Esc reports an issue and keeps `y`, or the key given before.
 
 ## Mouse table
 
-| Event | Region            | Precondition | Effect                                      | Consumed |
-| ----- | ----------------- | ------------ | ------------------------------------------- | -------- |
-| click | Confirming button | shown        | calls onConfirm                             | yes      |
-| click | Cancel button     | shown        | calls onCancel                              | yes      |
-| click | anywhere          | shown        | outside the confirm: calls onCancel, as Esc | yes      |
+| Event      | Region            | Precondition | Effect                                              | Consumed |
+| ---------- | ----------------- | ------------ | --------------------------------------------------- | -------- |
+| click      | Confirming button | shown        | calls onConfirm once, for the press and its release | yes      |
+| click      | Cancel button     | shown        | calls onCancel once, for the press and its release  | yes      |
+| click      | anywhere          | shown        | outside the confirm: calls onCancel once, as Esc    | yes      |
+| wheel-up   | anywhere          | shown        | none: the wheel reaches nothing under the confirm   | yes      |
+| wheel-down | anywhere          | shown        | none: the wheel reaches nothing under the confirm   | yes      |
 
 ## Sizing
 
@@ -183,7 +191,7 @@ The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts
 
 ## Environment
 
-`border` for the rule; `faint(accent)` or `faint(error)` for the row; `accent` or `error` for the icon; `primary` for the question; bold `focus` for the cursor; the `primary`, `danger` and `quiet` button looks; `secondary` for Cancel's key. All are in [tokens.md](../tokens.md).
+`border` for the rule; `faint(accent)` or `faint(error)` for the row; `accent` or `error` for the icon; `primary` for the question and Cancel's label; bold `focus` for the cursor; the solid `accent` and `destructive` chips, `contrast` on the role, for the confirming button; the `quiet` button look; `secondary` for Cancel's key. All are in [tokens.md](../tokens.md).
 
 ## Primitive dependencies
 
@@ -194,7 +202,10 @@ The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts
 - `measures two rows, as wide as offered or as its parts when nothing is` (sizing: nil x nil, 200x2)
 - `the whole row takes the tone's fill where the question no longer fits` (Mobile; Anatomy: Row)
 - `the highlighted button has the cursor before it, with or without colour` (Anatomy: Highlight; Degradation)
+- `a destructive ask's button is a solid chip that stands apart from the row` (Destructive; Anatomy: Confirming button)
+- `with no colour the confirming button is unreversed on the reversed row` (Degradation)
 - `a new question places the highlight again` (state: highlighted)
+- `a key the confirm keeps for itself is refused and the default kept` (state: confirming key; key table: Left, Right, Tab, Shift-Tab, Enter, Esc)
 
 ### Focus
 
@@ -210,11 +221,38 @@ The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts
 
 ### Pointer
 
-- `a press outside the confirm cancels it and reaches nothing under it` (mouse table: anywhere)
+- `a press outside the confirm cancels it and reaches nothing under it` (mouse table: click anywhere)
+- `a press and a release outside the confirm cancel it once` (mouse table: click anywhere)
+- `a click on each button answers once with a press and a release` (mouse table: click Confirming button, Cancel button)
+- `the wheel is taken and moves nothing under the confirm` (mouse table: wheel-up, wheel-down)
+- `the wheel reaches the page again once the confirm is answered` (state: shown)
 
 ## Degradation
 
-With no colour, the faint fill is reverse video across the row, as the [degradation ladder](../tokens.md#degradation-ladder) draws `faint`; the `primary` chip is bold reverse inside it, and the cursor is what tells the highlighted button apart. ASCII draws the cursor `>` and the chips in brackets:
+With no colour, the faint fill is reverse video across the row, as the [degradation ladder](../tokens.md#degradation-ladder) draws `faint`. A solid chip is reverse video too, so on that row the confirming button draws without it, bold between brackets, for an ordinary and a destructive ask alike; the cursor is what tells the highlighted button apart.
+
+```wireframe 60x2
+────────────────────────────────────────────────────────────
+ ⚠ Roll back v2.14.0?    [Roll back  y] ❯ Cancel  esc
+```
+
+```text
+── chars ──
+────────────────────────────────────────────────────────────
+ ⚠ Roll back v2.14.0?    [Roll back  y] ❯ Cancel  esc
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBCBDDDDDDDDDDDDDDBCBBBBBBBEEEEEBBBBBBB
+── legend ──
+.  default
+A  dim
+B  reverse
+C  bold reverse
+D  bold
+E  dim reverse
+```
+
+ASCII draws the cursor `>` and the chips in brackets:
 
 ```text
 ------------------------------------------------------------
@@ -223,7 +261,6 @@ With no colour, the faint fill is reverse video across the row, as the [degradat
 
 ## Open questions
 
-- The public name, `Confirm`, is the owner's call (owner to weigh). The alternatives: a form of the status strip, `Status { … }.confirm(…)`, or a default button on `Buttons` with a capture modifier.
 - The key legend is hidden while a confirm shows, because the confirm takes the dock's row. A program that wants the legend beside it has no place for it; unblocked by a design for a two-row dock.
 
 ## Inspiration

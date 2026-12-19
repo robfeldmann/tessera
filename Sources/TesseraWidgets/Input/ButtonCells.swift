@@ -4,7 +4,8 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// How a button looks once its state is settled: a disabled button draws disabled, as a
-/// chip unless it is quiet, a pressed one draws pressed, and any other draws its variant.
+/// chip unless it is quiet, a pressed one draws pressed, and any other draws its variant;
+/// a solid `danger` button draws as a `primary` one does, in `destructive`.
 enum ButtonLook: Equatable {
   case danger
   case disabled
@@ -12,6 +13,7 @@ enum ButtonLook: Equatable {
   case pressed
   case primary
   case quiet
+  case solidDanger
   case standard
 
   /// Whether the look draws caps around the label: every look but the quiet ones.
@@ -47,15 +49,9 @@ struct ButtonPalette: Equatable {
     var palette: Self
     switch look {
     case .primary:
-      let solid = roles.solid(.accent)
-      var plain = solid
-      if !isMonochrome {
-        plain.attributes.remove(.bold)
-      }
-      palette = Self(
-        caps: solid.chipCaps ?? Style(), bracket: roles[.accent], label: solid,
-        icon: plain,
-        key: plain, gap: plain, divider: plain)
+      palette = solidPalette(.accent, roles: roles)
+    case .solidDanger:
+      palette = solidPalette(.destructive, roles: roles)
     case .standard:
       palette = standard
     case .quiet where group == nil:
@@ -108,6 +104,19 @@ struct ButtonPalette: Equatable {
     return palette
   }
 
+  /// A solid chip in `role` with a bold label, and its icon and key not bold unless the
+  /// page has no colour.
+  private static func solidPalette(_ role: StyleRole, roles: StyleRoles) -> Self {
+    let solid = roles.solid(role)
+    var plain = solid
+    if roles.inputs.tier != .monochrome {
+      plain.attributes.remove(.bold)
+    }
+    return Self(
+      caps: solid.chipCaps ?? Style(), bracket: roles[role], label: solid, icon: plain,
+      key: plain, gap: plain, divider: plain)
+  }
+
   private static func standardPalette(roles: StyleRoles, surface: Style) -> Self {
     let label = roles[.primary].merging(surface)
     return Self(
@@ -129,6 +138,19 @@ struct ButtonPalette: Equatable {
       style.attributes.remove(.bold)
     }
     return style
+  }
+
+  /// This palette without reverse video, for a chip on a fill that reverse video paints,
+  /// where a reversed chip would draw as the fill does: the brackets take the label's style.
+  func unreversed() -> Self {
+    func plain(_ style: Style) -> Style {
+      var style = style
+      style.attributes.remove(.reverse)
+      return style
+    }
+    return Self(
+      caps: plain(caps), bracket: plain(label), label: plain(label), icon: plain(icon),
+      key: plain(key), gap: plain(gap), divider: plain(divider))
   }
 }
 
@@ -154,6 +176,8 @@ struct ButtonCells: Equatable, LeafView {
   var runs: [ButtonRun]
   /// The cells of the first run when it is a divider, else zero.
   var dividerWidth = 0
+  /// Whether the runs draw without the reverse video of the fill they sit on.
+  var clearsReverse = false
 
   private var naturalWidth: Int {
     runs.reduce(0) { $0 + $1.width }
@@ -173,6 +197,10 @@ struct ButtonCells: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let withdrawsDivider = dividerWidth > 0 && region.bounds.size.columns < naturalWidth
+    var base = environment.defaultStyle
+    if clearsReverse {
+      base.attributes.remove(.reverse)
+    }
     var column = 0
     for (index, run) in runs.enumerated() {
       if index == 0, withdrawsDivider {
@@ -180,7 +208,7 @@ struct ButtonCells: Equatable, LeafView {
       }
       region.write(
         run.text, at: TerminalPosition(column: column, row: 0),
-        style: environment.defaultStyle.merging(run.style))
+        style: base.merging(run.style))
       column += run.width
     }
   }

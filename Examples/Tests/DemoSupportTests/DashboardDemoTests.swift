@@ -96,29 +96,26 @@ struct DashboardDemoTests {
   }
 
   @Test
-  func `a confirm that is open when the page turns is closed and acts on nothing`()
-    async throws
-  {
+  func `Page Down under a confirm turns no page and y still promotes`() async throws {
     // Tab moves focus from the table of deploys, which has it at launch, to the card's
-    // checks, whose Page Down turns the deploys page and so selects another deploy than
-    // the one `p` asked about.
-    let turned = try await screen(
+    // checks, whose Page Down would turn the deploys page; the confirm takes the key, so
+    // the page and the deploy it asks about stay.
+    let asked = try await screen(
       at: .desktop,
       after: [
         .key(Key(code: .tab)), key("p"),
         .key(Key(code: .pageDown)),
       ])
-    #expect(contains(turned, "11–20 of 48 deploys"))
-    #expect(!contains(turned, "Promote v2.14.0 to 50%?"))
+    #expect(contains(asked, "1–10 of 48 deploys"))
+    #expect(contains(asked, "Promote v2.14.0 to 50%?"))
 
     let confirmed = try await screen(
       at: .desktop,
       after: [
-        .key(Key(code: .tab)), .key(Key(code: .tab)), key("p"),
+        .key(Key(code: .tab)), key("p"),
         .key(Key(code: .pageDown)), key("y"),
       ])
-    #expect(contains(confirmed, "canary running"))
-    #expect(!contains(confirmed, "canary at 50%"))
+    #expect(contains(confirmed, "canary at 50%"))
   }
 
   @Test

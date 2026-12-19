@@ -23,6 +23,11 @@ package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
   /// under it.
   package static let outsidePresses = Self(rawValue: 1 << 3)
 
+  /// The wheel turned anywhere outside the view, offered before the views under the
+  /// pointer, as a view that holds the screen while it asks needs the wheel to move nothing
+  /// under it.
+  package static let outsideWheel = Self(rawValue: 1 << 4)
+
   package var rawValue: UInt8
 
   package init(rawValue: UInt8) {

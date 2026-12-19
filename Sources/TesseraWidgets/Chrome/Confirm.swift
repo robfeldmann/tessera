@@ -1,3 +1,4 @@
+import IssueReporting
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalInput
@@ -11,14 +12,21 @@ import TesseraTerminalInput
 /// `y` unless the program gives another, confirms, and Esc cancels, wherever the
 /// highlight is. Every other key is taken and does nothing, so nothing under the confirm
 /// moves while it asks; Ctrl-C alone passes, as it passes every view that takes the keys.
-/// A press outside the confirm cancels it, as Esc does, and is taken, so the press reaches
-/// nothing under it.
+/// Left and Right stop at the ends. A press outside the confirm cancels it, as Esc does,
+/// and is taken, so the press reaches nothing under it; the wheel is taken too, over the
+/// confirm and outside it.
 ///
-/// An ordinary ask has the accent tone and a `primary` confirming button, and the
-/// highlight starts on that button. A destructive ask has the error tone and a `danger`
-/// button, and the highlight starts on Cancel, so Enter alone never destroys. The whole
-/// row takes the tone's faint fill. The highlighted button has the `focus` cursor before
-/// it, `❯` or `>` in ASCII, and the other a blank cell, so the two differ without colour.
+/// An ordinary ask has the accent tone and a `primary` confirming button, a solid accent
+/// chip, and the highlight starts on that button. A destructive ask has the error tone and
+/// a `danger` button drawn as a solid `destructive` chip, and the highlight starts on
+/// Cancel, so Enter alone never destroys. The whole row takes the tone's faint fill. With
+/// no colour the row is reverse video and the confirming button draws without it, bold
+/// between brackets. The highlighted button has the `focus` cursor before it, `❯` or `>`
+/// in ASCII, and the other a blank cell; the cursor alone marks it, so the two differ
+/// without colour.
+///
+/// A screen shows one confirm at a time: with two, the keys go to the later one, and a
+/// click on either one's button is a press outside the other, which cancels it.
 ///
 /// The strip is a ``Status`` of two segments: the question after its icon, which narrows
 /// down to six cells of text and then drops, and the two buttons, which stay. The highlight
@@ -88,8 +96,19 @@ import TesseraTerminalInput
   }
 
   /// This confirm confirming on the key `key`.
+  ///
+  /// The keys the confirm keeps for itself, Left, Right, Tab, Shift-Tab, Enter and Esc,
+  /// are refused: the confirm reports an issue and keeps the key it had.
   public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.keys, [key])
+    if let pattern = KeyPattern(chord: [key]), Self.reservedKeys.contains(pattern) {
+      reportIssue(
+        """
+        A confirm keeps "\(key)" for itself; it confirms on \
+        "\(keys.joined(separator: "-"))" as before.
+        """)
+      return self
+    }
+    return setting(\.keys, [key])
   }
 
   /// This confirm calling `perform` when the change is confirmed.
@@ -120,6 +139,7 @@ import TesseraTerminalInput
       case .confirm:
         Button(action) { confirmed?() }
           .variant(isDestructive ? .danger : .primary)
+          .solid()
           .keyboardShortcut(keys)
       case .cancel:
         Button("Cancel") { cancelled?() }
@@ -133,6 +153,13 @@ import TesseraTerminalInput
 // MARK: - Interaction
 
 extension Confirm {
+  /// The keys that move the highlight, press it and cancel, which no program's key may
+  /// take.
+  private static let reservedKeys = [
+    KeyPattern(.left), KeyPattern(.right), KeyPattern(.tab),
+    KeyPattern(.tab, modifiers: .shift), KeyPattern(.enter), KeyPattern(.escape),
+  ]
+
   /// Whether the confirm takes the keys: always while it shows.
   package var capturesKeys: Bool {
     true
@@ -171,10 +198,10 @@ extension Confirm {
     return declarations
   }
 
-  /// The presses outside the confirm, which cancel it; a press on a button is the
-  /// button's.
+  /// The presses outside the confirm, which cancel it, and the wheel anywhere, which it
+  /// takes; a press on a button is the button's.
   package var pointerEvents: PointerInterest {
-    .outsidePresses
+    [.outsidePresses, .outsideWheel, .wheel]
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -194,10 +221,11 @@ extension Confirm {
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    if case .press = pointer.kind, !pointer.isInside {
-      return ConfirmEvent.cancel.described
+    switch pointer.kind {
+    case .press where !pointer.isInside: ConfirmEvent.cancel.described
+    case .scroll: ConfirmEvent.wheel.described
+    default: nil
     }
-    return nil
   }
 
   package func receive(_ event: DescribedEvent, state: inout ConfirmState)
@@ -217,6 +245,8 @@ extension Confirm {
       answer(.confirm)
     case .cancel:
       answer(.cancel)
+    case .wheel:
+      break
     }
     return .handled
   }
@@ -260,6 +290,8 @@ enum ConfirmEvent: Equatable {
   case other
   /// Presses the highlighted button.
   case press
+  /// The wheel turned, which the confirm takes and does nothing with.
+  case wheel
 
   var described: DescribedEvent {
     switch self {
@@ -269,6 +301,7 @@ enum ConfirmEvent: Equatable {
     case .press: DescribedEvent(name: "press")
     case .confirm: DescribedEvent(name: "confirm")
     case .cancel: DescribedEvent(name: "cancel")
+    case .wheel: DescribedEvent(name: "wheel")
     }
   }
 
@@ -283,6 +316,7 @@ enum ConfirmEvent: Equatable {
     case ("press", nil): self = .press
     case ("confirm", nil): self = .confirm
     case ("cancel", nil): self = .cancel
+    case ("wheel", nil): self = .wheel
     default: return nil
     }
   }

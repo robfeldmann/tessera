@@ -23,8 +23,9 @@ import TesseraHarness
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
 ///   ask first in a confirm in the dock, which takes every key while it shows: `y`
-///   confirms, Esc cancels, Left, Right and Tab move its highlight, Enter presses the
-///   highlighted button, and no other key reaches the page (the confirm).
+///   confirms, Esc cancels, Left, Right, Tab and Shift-Tab move its highlight, Enter
+///   presses the highlighted button, and no other key but Ctrl-C reaches the page (the
+///   confirm).
 /// - F10 opens the menubar (the menubar). On Config `1` to `5` pick the section, and `2`
 ///   pressed again on Environments opens its group, whose open menu takes ↑, ↓, Enter and
 ///   Esc and holds every other key (the nav).
@@ -366,13 +367,13 @@ extension DashboardDemo {
     }
   }
 
-  /// A menu that opens takes every key, so a confirm under it could not be answered
-  /// and a notice would take room from the legend that lists the menu's keys: both close,
-  /// as a confirm does when the selection it asked about changes.
+  /// A notice would take room from the legend that lists an open menu's keys, so it
+  /// closes when a menu opens. No menu opens while a confirm shows: the confirm takes F10
+  /// with every other key, and a press on the menubar is a press outside it, which
+  /// cancels it and reaches nothing.
   func setMenu(_ id: String, isOpen: Bool) {
     openMenu = isOpen ? id : nil
     if isOpen {
-      confirm = nil
       notice = nil
     }
   }

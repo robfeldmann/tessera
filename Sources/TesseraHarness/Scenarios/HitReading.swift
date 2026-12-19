@@ -12,7 +12,7 @@ struct HitReading: Encodable, Equatable, Sendable {
     var label: String?
 
     /// The pointer input the view asks for: `presses`, `motion`, `wheel`,
-    /// `outside-presses`.
+    /// `outside-presses`, `outside-wheel`.
     var asks: [String]
 
     /// The view as a failure names it: its path, type, and label.
@@ -69,7 +69,7 @@ struct HitReading: Encodable, Equatable, Sendable {
       let asked = interest[path] ?? []
       let names: [(PointerInterest, String)] = [
         (.presses, "presses"), (.motion, "motion"), (.wheel, "wheel"),
-        (.outsidePresses, "outside-presses"),
+        (.outsidePresses, "outside-presses"), (.outsideWheel, "outside-wheel"),
       ]
       return Entry(
         path: path, type: node?.type ?? "?", role: node?.role, label: node?.label,

@@ -406,8 +406,9 @@ struct HitCommand: HarnessCommand {
       is offered to, in order: first the visible views that ask for presses outside themselves, the last in \
       document order first, then the views on the chain that ask for presses. Each view \
       shows its identity path, type, role, label, and the pointer input it asks for \
-      (presses, motion, wheel, outside-presses). A cell on no view reaches nothing. The \
-      JSON form is {"app", "command": "hit", "exitCode", "size", "position", "reaches", \
+      (presses, motion, wheel, outside-presses, outside-wheel). A cell on no view \
+      reaches nothing. The JSON form is {"app", "command": "hit", "exitCode", "size", \
+      "position", "reaches", \
       "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
       `shot`. A scenario's `expect hit` statement checks the same reading after its input.

@@ -80,9 +80,9 @@ public final class ViewGraph {
   private var inputCapturer: RuntimeNode?
   /// The pointer input the visible views ask for together, as of the last collection.
   private var visiblePointerInterest: PointerInterest = []
-  /// The visible views that ask for presses outside them, in document order, as of the
-  /// last collection.
-  private var outsidePressNodes: [RuntimeNode] = []
+  /// The visible views that ask for presses or the wheel outside them, in document order,
+  /// as of the last collection.
+  private var outsideNodes: [RuntimeNode] = []
   /// The focus changes made since ``beginStep()``, oldest first.
   private var stepFocusChanges: [FocusChange] = []
   /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
@@ -2130,10 +2130,10 @@ extension ViewGraph {
   }
 
   /// Collects, in one walk over the current frames, the focus order, the view that captures
-  /// input, the pointer input the visible views ask for, the views that ask for presses
-  /// outside them, and each node's hit target and hit bounds; then, when no view has focus
-  /// or the focused view has left the focus order, gives focus to the view that has it by
-  /// default, or to none when the order is empty. The same walk tells each
+  /// input, the pointer input the visible views ask for, the views that ask for presses or
+  /// the wheel outside them, and each node's hit target and hit bounds; then, when no view
+  /// has focus or the focused view has left the focus order, gives focus to the view that
+  /// has it by default, or to none when the order is empty. The same walk tells each
   /// ``SizeAwareView`` where it was laid out, before anything is read of it.
   private func refreshInputTargets() {
     var targets = InputTargets()
@@ -2142,7 +2142,7 @@ extension ViewGraph {
     focusableNodes = nodes
     inputCapturer = targets.capturer
     visiblePointerInterest = targets.interest
-    outsidePressNodes = targets.outside
+    outsideNodes = targets.outside
     inputTargetsAreStale = false
     if targets.interest.isEmpty {
       // The host stops the terminal reporting the pointer, so the release never comes.
@@ -2403,7 +2403,7 @@ extension ViewGraph {
         if captures {
           targets.capturer = node
         }
-        if interest.contains(.outsidePresses) {
+        if !interest.isDisjoint(with: [.outsidePresses, .outsideWheel]) {
           targets.outside.append(node)
         }
         isTarget = isFocusable || !interest.isEmpty
@@ -2569,7 +2569,11 @@ extension ViewGraph {
     case .move:
       offer(mouse, along: chain, asking: .motion, to: &record)
     case .scroll:
-      offer(mouse, along: chain, asking: .wheel, to: &record)
+      let outside = offerOutside(
+        mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record)
+      if outside == nil {
+        offer(mouse, along: chain, asking: .wheel, to: &record)
+      }
     }
     return record
   }
@@ -2581,7 +2585,9 @@ extension ViewGraph {
     _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
     along chain: [RuntimeNode], to record: inout DispatchRecord
   ) -> RuntimeNode? {
-    if let taker = offerOutside(mouse, clicks: clicks, skipping: chain, to: &record) {
+    if let taker = offerOutside(
+      mouse, clicks: clicks, skipping: chain, asking: .outsidePresses, to: &record)
+    {
       pointerCapture = PointerCapture(
         node: taker, button: button, clickCount: clicks.count(for: taker))
       return taker
@@ -2679,16 +2685,17 @@ extension ViewGraph {
     return nil
   }
 
-  /// Offers a press to each visible view that asks for presses outside it and is not on
-  /// `chain`, the last in document order, drawn on top, first; answers the node of the one
-  /// that took it.
+  /// Offers a press or a turn of the wheel to each visible view that asks for `interest`,
+  /// the presses or the wheel outside it, and is not on `chain`, the last in document
+  /// order, drawn on top, first; answers the node of the one that took it.
   private func offerOutside(
     _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
-    to record: inout DispatchRecord
+    asking interest: PointerInterest, to record: inout DispatchRecord
   ) -> RuntimeNode? {
-    for node in outsidePressNodes.reversed() where !chain.contains(where: { $0 === node })
-    {
-      guard let view = node.view as? any DescribedView else {
+    for node in outsideNodes.reversed() where !chain.contains(where: { $0 === node }) {
+      guard let view = node.view as? any DescribedView,
+        view.pointerInterest.contains(interest)
+      else {
         continue
       }
       record.path.append(node.identity)

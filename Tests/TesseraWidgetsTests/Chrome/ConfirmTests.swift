@@ -17,21 +17,27 @@ private final class AskingApp: Application {
   var quits = 0
   var applied: [InputEvent] = []
 
+  var wheelTurns = 0
+  /// Whether an answer closes the confirm; when false it stays, so a second answer to one
+  /// gesture would show.
+  var closesOnAnswer = true
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       SelectableRows(rows: ["alpha", "beta"], selection: selection) { [self] id in
         selection = id
       }
+      WheelCounter { [self] in wheelTurns += 1 }
       if asks {
         Confirm("Roll back v2.14.0?", action: "Roll back")
           .destructive(isDestructive)
           .onConfirm { [self] in
             answers.append("confirm")
-            asks = false
+            asks = !closesOnAnswer
           }
           .onCancel { [self] in
             answers.append("cancel")
-            asks = false
+            asks = !closesOnAnswer
           }
       }
     }
@@ -43,9 +49,42 @@ private final class AskingApp: Application {
   }
 }
 
+/// A row that counts the wheel turned over it.
+private struct WheelCounter: InteractiveKind {
+  static var role: String { "wheel-counter" }
+
+  static var cells: KindCells { .drawn }
+
+  static var props: [KindProp<Self>] {
+    []
+  }
+
+  let turned: () -> Void
+
+  var pointerEvents: PointerInterest {
+    .wheel
+  }
+
+  var body: some View {
+    TesseraCore.Text("wheel")
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    if case .scroll = pointer.kind {
+      return DescribedEvent(name: "turn")
+    }
+    return nil
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    turned()
+    return .handled
+  }
+}
+
 @MainActor
 private func makeGraph(for app: AskingApp) -> ViewGraph {
-  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 60, rows: 6))
+  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 60, rows: 7))
   graph.layoutIfNeeded()
   return graph
 }
@@ -68,6 +107,55 @@ private func type(_ character: Character) -> InputEvent {
 private func click(column: Int, row: Int) -> InputEvent {
   .mouse(
     MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func release(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .release(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func wheel(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .scroll(.down), position: TerminalPosition(column: column, row: row))
+  )
+}
+
+/// The middle cell of the confirm's button titled `title`.
+@MainActor
+private func button(_ title: String, in graph: ViewGraph) throws -> TerminalPosition {
+  let node = try #require(
+    graph.diagnostics.nodes.first {
+      $0.viewDescription?.role == "button"
+        && $0.viewDescription?.props["title"] == .string(title)
+    })
+  return TerminalPosition(
+    column: node.frame.origin.column + node.frame.size.columns / 2,
+    row: node.frame.origin.row)
+}
+
+/// The style of the cell at `column` on `row` of `picture`, as its style legend names it.
+private func cellStyle(_ picture: DrawnPicture, row: Int, column: Int) throws -> String {
+  let lines = picture.styles.split(separator: "\n", omittingEmptySubsequences: false)
+  let grid = try #require(lines.firstIndex(of: "── style ──"))
+  let legend = try #require(lines.firstIndex(of: "── legend ──"))
+  let letter = try #require(Array(lines[grid + 1 + row]).dropFirst(column).first)
+  let entry = try #require(lines[(legend + 1)...].first { $0.first == letter })
+  return entry.dropFirst(3).trimmingCharacters(in: .whitespaces)
+}
+
+/// The value of the `name=` word of a cell's style, `nil` when it has none.
+private func styleWord(_ name: String, in style: String) -> Substring? {
+  style.split(separator: " ").first { $0.hasPrefix("\(name)=") }?
+    .dropFirst(name.count + 1)
+}
+
+/// The column of the first cell of `text` on `row` of `picture`.
+private func column(of text: String, row: Int, in picture: DrawnPicture) throws -> Int {
+  let cells = Array(picture.rows[row])
+  let wanted = Array(text)
+  return try #require(
+    cells.indices.first { Array(cells.dropFirst($0).prefix(wanted.count)) == wanted })
 }
 
 /// The button the confirm highlights, as the projection reads it.
@@ -233,16 +321,17 @@ struct `Confirm kind` {
          ▐Roll back  y▌ ❯ Cancel  esc
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      BCBDEEEEEEEEEEEEDBCBFFFFFFGGGGGBBBBBBBBB
+      BCBDEEEEEEEEEFFFDBCBGGGGGGHHHHHBBBBBBBBB
       ── legend ──
       .  default
       A  fg=border
       B  fg=error bg=faint(error)
       C  fg=focus bg=faint(error) bold
-      D  fg=faint(destructive) bg=faint(error)
-      E  fg=destructive bg=faint(destructive)
-      F  fg=primary bg=faint(error)
-      G  fg=secondary bg=faint(error)
+      D  fg=destructive bg=faint(error)
+      E  fg=contrast bg=destructive bold
+      F  fg=contrast bg=destructive
+      G  fg=primary bg=faint(error)
+      H  fg=secondary bg=faint(error)
 
       """
     }
@@ -260,7 +349,111 @@ struct `Confirm kind` {
     let ascii = try await drawnPicture(
       destructive, columns: 60, rows: 2, profile: .ascii)
 
-    #expect(unicode.rows[1] == " ⚠ Promote v2.14.0?  ❯ ▐Promote  y▌   Cancel  esc")
+    #expect(unicode.rows[1] == " ⚠ Promote v2.14.0?  ❯ [Promote  y]   Cancel  esc")
     #expect(ascii.rows[1] == " [!] Promote v2.14.0?    [Promote  y] > Cancel  esc")
+  }
+
+  @Test
+  func `a destructive ask's button is a solid chip that stands apart from the row`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Confirm("Undo the release?", action: "Roll back").destructive(),
+      columns: 60, rows: 2, profile: .dark)
+    let label = try column(of: "Roll back", row: 1, in: picture)
+
+    let row = try cellStyle(picture, row: 1, column: 0)
+    let cap = try cellStyle(picture, row: 1, column: label - 1)
+    let title = try cellStyle(picture, row: 1, column: label)
+
+    let rowFill = try #require(styleWord("bg", in: row))
+    #expect(styleWord("bg", in: title) != rowFill)
+    #expect(styleWord("fg", in: cap) != rowFill)
+    #expect(styleWord("fg", in: cap) == styleWord("bg", in: title))
+  }
+
+  @Test(arguments: [false, true])
+  func `with no colour the confirming button is unreversed on the reversed row`(
+    destructive: Bool
+  ) async throws {
+    let picture = try await drawnPicture(
+      Confirm("Undo the release?", action: "Roll back").destructive(destructive),
+      columns: 60, rows: 2, profile: .noColor)
+    let label = try column(of: "Roll back", row: 1, in: picture)
+
+    let row = try cellStyle(picture, row: 1, column: 0)
+    let title = try cellStyle(picture, row: 1, column: label)
+
+    #expect(row.contains("reverse"))
+    #expect(!title.contains("reverse"))
+    #expect(title.contains("bold"))
+    #expect(Array(picture.rows[1])[label - 1] == "[")
+  }
+
+  @Test(arguments: ["esc", "enter", "tab", "left", "right"])
+  func `a key the confirm keeps for itself is refused and the default kept`(key: String) {
+    var confirm = Confirm("Roll back?", action: "Roll back")
+
+    withKnownIssue {
+      confirm = confirm.keyboardShortcut(key)
+    }
+
+    #expect(confirm.keys == ["y"])
+  }
+
+  @Test
+  func `a click on each button answers once with a press and a release`() throws {
+    let confirming = AskingApp()
+    let cancelling = AskingApp()
+    confirming.closesOnAnswer = false
+    cancelling.closesOnAnswer = false
+    let confirmingGraph = makeGraph(for: confirming)
+    let cancellingGraph = makeGraph(for: cancelling)
+    let action = try button("Roll back", in: confirmingGraph)
+    let cancel = try button("Cancel", in: cancellingGraph)
+
+    send(
+      click(column: action.column, row: action.row),
+      release(column: action.column, row: action.row),
+      to: confirming, graph: confirmingGraph)
+    send(
+      click(column: cancel.column, row: cancel.row),
+      release(column: cancel.column, row: cancel.row),
+      to: cancelling, graph: cancellingGraph)
+
+    #expect(confirming.answers == ["confirm"])
+    #expect(cancelling.answers == ["cancel"])
+  }
+
+  @Test
+  func `a press and a release outside the confirm cancel it once`() {
+    let app = AskingApp()
+    app.closesOnAnswer = false
+    let graph = makeGraph(for: app)
+
+    send(click(column: 2, row: 1), release(column: 2, row: 1), to: app, graph: graph)
+
+    #expect(app.answers == ["cancel"])
+  }
+
+  @Test
+  func `the wheel is taken and moves nothing under the confirm`() {
+    let app = AskingApp()
+    let graph = makeGraph(for: app)
+
+    send(wheel(column: 1, row: 2), to: app, graph: graph)
+
+    #expect(app.wheelTurns == 0)
+    #expect(app.answers.isEmpty)
+  }
+
+  @Test
+  func `the wheel reaches the page again once the confirm is answered`() {
+    let app = AskingApp()
+    let graph = makeGraph(for: app)
+
+    send(press(.escape), wheel(column: 1, row: 2), to: app, graph: graph)
+
+    #expect(app.wheelTurns == 1)
   }
 }
