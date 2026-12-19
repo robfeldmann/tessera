@@ -190,7 +190,7 @@ extension Button {
   /// The look the button draws in: disabled first, then pressed, then its variant.
   private var look: ButtonLook {
     if disabled != nil {
-      return variant == .quiet ? .disabledQuiet : .disabled
+      return variant == .quiet && !isPressed ? .disabledQuiet : .disabled
     }
     if isPressed {
       return .pressed

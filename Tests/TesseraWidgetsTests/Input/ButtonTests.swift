@@ -831,6 +831,17 @@ struct `Button looks` {
   }
 
   @Test
+  func `a pressed quiet button is as wide disabled as enabled`() async throws {
+    let enabled = try await drawnPicture(
+      Button("Follow").variant(.quiet).pressed(), columns: 20, rows: 1, profile: .dark)
+    let disabled = try await drawnPicture(
+      Button("Follow").variant(.quiet).pressed().disabled(), columns: 20, rows: 1,
+      profile: .dark)
+    #expect(enabled.rows == ["▐Follow▌"])
+    #expect(disabled.rows == ["▐Follow▌"])
+  }
+
+  @Test
   func `a disabled quiet button is as wide as the enabled one and draws no caps`()
     async throws
   {
