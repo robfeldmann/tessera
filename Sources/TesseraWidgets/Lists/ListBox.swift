@@ -223,7 +223,7 @@ struct ListBox<Content: View>: _LayoutView {
       visit(
         _ViewChild(
           slot: .explicit("list.indicator"),
-          view: ListIndicator(
+          view: ScrollMark(
             thumb: ScrollThumb(
               track: visible, content: rows.count, viewport: visible, offset: offset)),
           environment: environment, environmentOverrides: environmentOverrides))
@@ -282,32 +282,6 @@ struct ListBox<Content: View>: _LayoutView {
     if showsEmpty {
       all[next].place(
         at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 1))
-    }
-  }
-}
-
-/// The scroll indicator of a capped list: a thumb on a track, one cell wide.
-private struct ListIndicator: Equatable, LeafView {
-  var thumb: ScrollThumb
-
-  func sizeThatFits(
-    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
-  ) -> TerminalSize {
-    TerminalSize(columns: 1, rows: proposal.height ?? thumb.start + thumb.length)
-  }
-
-  func render(
-    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
-  ) {
-    let roles = environment.styleRoles
-    let isASCII = environment.charset == .ascii
-    let thumbRange = thumb.start..<(thumb.start + thumb.length)
-    for row in 0..<region.bounds.size.rows {
-      let isThumb = thumbRange.contains(row)
-      region.write(
-        isThumb ? (isASCII ? "#" : "█") : (isASCII ? "|" : "│"),
-        at: TerminalPosition(column: 0, row: row),
-        style: roles[isThumb ? .accent : .border])
     }
   }
 }

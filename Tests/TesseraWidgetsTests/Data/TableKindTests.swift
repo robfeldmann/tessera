@@ -1741,7 +1741,8 @@ extension TableKindTests {
     var actions = 0
     for column in 0..<width {
       let shown = drawing.shownColumns(
-        width: width, visible: column..<(column + 1), in: EnvironmentValues())
+        size: TerminalSize(columns: width, rows: 24), visible: column..<(column + 1),
+        in: EnvironmentValues())
       #expect(shown.count <= 1)
       names += shown.contains("name") ? 1 : 0
       actions += shown.contains("act") ? 1 : 0
@@ -1795,7 +1796,7 @@ extension TableKindTests {
     let run = try drive(
       { pagedFixture() },
       inputs: [tab, pageDown, pageDown, pageUp],
-      events: [.select("r10"), .select("r18"), .select("r10")])
+      events: [.page("r10", rows: 8), .page("r18", rows: 8), .page("r10", rows: -8)])
 
     #expect(Array(run.keyed.dropFirst()) == run.delivered)
     #expect(run.byInput.log == ["select r10", "select r18", "select r10"])
@@ -1901,6 +1902,224 @@ extension TableKindTests {
       }
     }
     #expect(differing > 0)
+  }
+}
+
+// MARK: - Scrolling
+
+/// A turn of the wheel over the table's rows.
+private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .scroll(direction), position: TerminalPosition(column: 3, row: 4)))
+}
+
+/// How far the table of `graph` has scrolled its rows.
+@MainActor
+private func scrolled(_ graph: ViewGraph) throws -> DescriptionValue? {
+  try tableNode(graph).viewState["scroll"]
+}
+
+/// The `selected` prop of the table of `graph`.
+@MainActor
+private func selection(_ graph: ViewGraph) throws -> DescriptionValue? {
+  try tableNode(graph).viewDescription?.props["selected"]
+}
+
+/// The characters of a styled grid, without its styles.
+private func chars(_ grid: String) -> String {
+  grid.components(separatedBy: "── style ──")[0]
+    .replacingOccurrences(of: "── chars ──\n", with: "")
+}
+
+extension TableKindTests {
+  @Test
+  func `rows that overflow the frame scroll under the fixed heads beside a scroll mark`()
+    async throws
+  {
+    let top = try await grid({ pagedFixture() }, columns: 40, rows: 6)
+    let wheeled = try await grid(
+      { pagedFixture() }, keys: [wheel(.down)], columns: 40, rows: 6)
+
+    let end = try await grid({ pagedFixture() }, keys: [key(.end)], columns: 40, rows: 6)
+
+    assertInlineSnapshot(of: chars(top) + chars(wheeled) + chars(end), as: .lines) {
+      """
+        Name
+      ────────────────────────────────────────
+      ▌ r01                          ▐Go  p▌ █
+        r02                          ▐Go  p▌ │
+        r03                          ▐Go  p▌ │
+        r04                          ▐Go  p▌ │
+        Name
+      ────────────────────────────────────────
+        r04                          ▐Go  p▌ █
+        r05                          ▐Go  p▌ │
+        r06                          ▐Go  p▌ │
+        r07                          ▐Go  p▌ │
+        Name
+      ────────────────────────────────────────
+        r27                          ▐Go  p▌ │
+        r28                          ▐Go  p▌ │
+        r29                          ▐Go  p▌ │
+      ▌ r30                          ▐Go  p▌ █
+
+      """
+    }
+  }
+
+  @Test
+  func `the wheel scrolls the rows and leaves the selection where it is`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+        == .handled)
+    #expect(try scrolled(graph) == .integer(3))
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(try scrolled(graph) == .integer(9))
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    #expect(try scrolled(graph) == .integer(6))
+    #expect(try selection(graph) == .string("r01"))
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `the wheel stops at the first and the last row and goes no further`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+        == .handled)
+    #expect(try scrolled(graph) == .integer(0))
+    for _ in 0..<10 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+        == .handled)
+    #expect(try scrolled(graph) == .integer(22))
+  }
+
+  @Test
+  func `a key after the wheel scrolls the rows back to the selection`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    for _ in 0..<3 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+
+    #expect(press(.down, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r02")
+    #expect(try scrolled(graph) == .integer(1))
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(press(.enter, on: app, in: graph) == .handled)
+    #expect(app.log.last == "activate r02")
+    #expect(try scrolled(graph) == .integer(1))
+  }
+
+  @Test
+  func `a click on a scrolled row selects that row and leaves the rows where they are`()
+    throws
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+
+    Step.run(
+      app, graph: graph, event: click(column: 10, row: 2), isolation: MainActor.shared)
+
+    #expect(lastSelected(app) == "r04")
+    #expect(try scrolled(graph) == .integer(3))
+  }
+
+  @Test
+  func `a press on a scrolled table lands on the row drawn under it`() {
+    var table = pagedFixture()
+    table.viewState.scroll = ListScroll(offset: 6)
+    table.viewState.shown = "r01"
+    let size = TerminalSize(columns: 80, rows: 10)
+    func events(onLine line: Int) -> [DescribedEvent] {
+      (0..<80).compactMap { table.describedEvent(for: press($0, line, in: size)) }
+    }
+
+    let first = events(onLine: 2)
+    #expect(first.contains(TableEvent.select("r07").described))
+    #expect(first.contains(TableEvent.action(Act("go"), item: "r07").described))
+    #expect(events(onLine: 4).isEmpty)
+    #expect(events(onLine: 5).contains(TableEvent.select("r10").described))
+  }
+
+  @Test
+  func
+    `a page key moves the selection and the rows a view, so the selection keeps its line`()
+    throws
+  {
+    let app = TableApp { pagedFixture().selected("r03") }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    #expect(press(.pageDown, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r11")
+    #expect(try scrolled(graph) == .integer(8))
+    #expect(press(.pageUp, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r03")
+    #expect(try scrolled(graph) == .integer(0))
+  }
+
+  @Test
+  func `End selects the last row and scrolls it into view`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    #expect(press(.end, on: app, in: graph) == .handled)
+    #expect(lastSelected(app) == "r30")
+    #expect(try scrolled(graph) == .integer(22))
+  }
+
+  @Test
+  func `the rows scroll to show a selection the program moves`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+
+    app.selected = "r20"
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(try scrolled(graph) == .integer(12))
+  }
+
+  @Test
+  func `a table takes the height it is offered and leaves the rest to what follows`()
+    throws
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = ViewGraph(
+      root: {
+        VStack {
+          app.body
+          Text("below")
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    #expect(try tableNode(graph).frame.size.rows == 9)
+  }
+
+  @Test
+  func `a table that fits its frame leaves the wheel to what is behind it`() {
+    let turn = PointerEvent(
+      kind: .scroll(.down), position: TerminalPosition(column: 3, row: 3),
+      size: TerminalSize(columns: 80, rows: 10), charset: .unicode)
+
+    #expect(pagedFixture(count: 8).describedEvent(for: turn) == nil)
+    #expect(pagedFixture(count: 9).describedEvent(for: turn) != nil)
   }
 }
 

@@ -96,25 +96,17 @@ struct DashboardDemoTests {
   }
 
   @Test
-  func `Page Down under a confirm turns no page and y still promotes`() async throws {
-    // Tab moves focus from the table of deploys, which has it at launch, to the card's
-    // checks, whose Page Down would turn the deploys page; the confirm takes the key, so
-    // the page and the deploy it asks about stay.
+  func `Page Down under a confirm moves no selection and y still promotes`() async throws {
+    // The table of deploys has focus at launch, and its Page Down would select another
+    // deploy than the one `p` asked about; the confirm takes the key, so the selection
+    // and the deploy it asks about stay.
     let asked = try await screen(
-      at: .desktop,
-      after: [
-        .key(Key(code: .tab)), key("p"),
-        .key(Key(code: .pageDown)),
-      ])
-    #expect(contains(asked, "1–10 of 48 deploys"))
+      at: .desktop, after: [key("p"), .key(Key(code: .pageDown))])
+    #expect(contains(asked, "╭─ v2.14.0"))
     #expect(contains(asked, "Promote v2.14.0 to 50%?"))
 
     let confirmed = try await screen(
-      at: .desktop,
-      after: [
-        .key(Key(code: .tab)), key("p"),
-        .key(Key(code: .pageDown)), key("y"),
-      ])
+      at: .desktop, after: [key("p"), .key(Key(code: .pageDown)), key("y")])
     #expect(contains(confirmed, "canary at 50%"))
   }
 

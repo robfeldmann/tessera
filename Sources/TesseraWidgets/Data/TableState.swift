@@ -51,7 +51,8 @@ enum TableMove: Equatable, Sendable {
 // MARK: - State
 
 /// What a table keeps for itself: the cursor of a table that is picked from and not
-/// selectable, the row picked last, and the sort a reader asked for.
+/// selectable, the row picked last, the sort a reader asked for, and how far its rows are
+/// scrolled.
 package struct TableState: Equatable, Sendable {
   /// The id of the row the cursor is on.
   var cursor: String?
@@ -61,6 +62,11 @@ package struct TableState: Equatable, Sendable {
   var sort: TableSort?
   /// The sort the program last stated, so that a changed one is noticed.
   var declaredSort: TableSort?
+  /// How far the rows are scrolled: the index of the first row in view.
+  var scroll = ListScroll()
+  /// The cursor the rows last scrolled to show, so the rows scroll to the cursor when it
+  /// moves and not at every update.
+  var shown: String?
 
   package init() {}
 
@@ -95,8 +101,10 @@ package struct TableState: Equatable, Sendable {
     let refused = TableOutcome(state: state, reports: [], isHandled: false)
 
     switch event {
-    case .stay:
+    case .stay, .scroll:
       return handled()
+    case .page(let id, _):
+      return applying(table.isSelectable ? .select(id) : .cursor(id), to: table)
     case .select(let id):
       guard table.isSelectable, table.enabledRow(id) != nil else {
         return refused
@@ -187,6 +195,11 @@ enum TableEvent: Equatable, Sendable {
   case change([String], row: String?)
   /// The cursor of a table that is not selectable to a row.
   case cursor(String)
+  /// A page key: the cursor or the selection to a row, and the rows scrolled the same
+  /// number of rows, down or, when negative, up.
+  case page(String, rows: Int)
+  /// The wheel: the rows scrolled down or, when negative, up, the selection left alone.
+  case scroll(Int)
   /// A row selected.
   case select(String)
   /// A sortable head asked for a sort.
@@ -218,6 +231,11 @@ enum TableEvent: Equatable, Sendable {
           ].compactMapValues { $0 }))
     case .cursor(let id):
       DescribedEvent(name: "cursor", value: .string(id))
+    case .page(let id, let rows):
+      DescribedEvent(
+        name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
+    case .scroll(let rows):
+      DescribedEvent(name: "scroll", value: .integer(rows))
     case .select(let id):
       DescribedEvent(name: "select", value: .string(id))
     case .sort(let sort):
@@ -232,6 +250,17 @@ enum TableEvent: Equatable, Sendable {
     }
   }
 
+  /// The row a key or a press on it acts on, which the rows scroll to show: none for the
+  /// wheel, a sort, the selection bar and `Clear`.
+  var row: String? {
+    switch self {
+    case .action(_, let item): item
+    case .activate(let id), .cursor(let id), .page(let id, _), .select(let id): id
+    case .change(_, let row): row
+    case .barAction, .scroll, .sort, .stay: nil
+    }
+  }
+
   /// The table event `event` describes, none for an event the table does not take.
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
@@ -241,6 +270,15 @@ enum TableEvent: Equatable, Sendable {
       self = .select(id)
     case ("cursor", .string(let id)?):
       self = .cursor(id)
+    case ("page", .record(let fields)?):
+      guard case .string(let id)? = fields["row"],
+        case .integer(let rows)? = fields["rows"]
+      else {
+        return nil
+      }
+      self = .page(id, rows: rows)
+    case ("scroll", .integer(let rows)?):
+      self = .scroll(rows)
     case ("activate", .string(let id)?):
       self = .activate(id)
     case ("change", .record(let fields)?):
@@ -456,15 +494,16 @@ struct TableKeys {
     environment.charset = geometry.charset
     return TableDrawing(table, state: state, isFocused: true)
       .shownColumns(
-        width: geometry.size.columns, visible: geometry.visible.columnRange,
-        in: environment)
+        size: geometry.size, visible: geometry.visible.columnRange, in: environment)
   }
 
-  /// The rows of the table that show on screen, its view; `nil` before the first layout.
+  /// The rows of the table in view and on screen, its view; `nil` before the first layout.
   private var viewRows: Int? {
     geometry.map {
-      TableDrawing.visibleRows(
-        in: $0.visible, columns: table.columns, rowCount: table.rows.count)
+      var environment = EnvironmentValues()
+      environment.charset = $0.charset
+      return TableDrawing(table, state: state, isFocused: true)
+        .viewRows(in: $0.visible, size: $0.size, in: environment)
     }
   }
 
@@ -532,7 +571,8 @@ struct TableKeys {
     return table.isSelectable ? .select(id) : .cursor(id)
   }
 
-  /// A page's move of `rows` rows, declared only where it goes somewhere.
+  /// A page's move of `rows` rows, declared only where it goes somewhere: the cursor moves
+  /// that many rows, and the rows scroll as many, so the cursor keeps its line.
   private func page(_ rows: Int, down: Bool) -> TableEvent? {
     let place = state.cursor.flatMap { id in table.rows.firstIndex { $0.id == id } }
     let target = RowCursor.target(
@@ -541,7 +581,6 @@ struct TableKeys {
     guard let target else {
       return nil
     }
-    let id = table.rows[target].id
-    return table.isSelectable ? .select(id) : .cursor(id)
+    return .page(table.rows[target].id, rows: down ? rows : -rows)
   }
 }

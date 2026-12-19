@@ -177,28 +177,28 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var deploysView: some View {
-    DashboardAside(
-      compact: isCompact, asideWidth: cardWidth, stretchAside: true, pinLast: true
-    ) {
+    DashboardAside(compact: isCompact, asideWidth: cardWidth, stretchAside: true) {
       deployTable
-      deployPager
       deployCard
     }
   }
 
   /// The cells the Change column gets: the table drops a whole column before it shortens
   /// one that grows, so the program cuts the text to what the other columns leave, each
-  /// as wide as its widest cell on the page. Beside the card that is all four columns;
-  /// stacked over the card, Version, Change and State, and the table drops When.
+  /// as wide as its widest cell, and the table's scroll mark. Beside the card that is all
+  /// four columns; stacked over the card, Version, Change and State, and the table drops
+  /// When.
   private var changeWidth: Int {
-    let rows = pageDeploys
+    let rows = deploys
     let version = max(7, rows.map(\.version.count).max() ?? 0)
     let state = max(5, (rows.map(\.state.words.count).max() ?? 0) + 2)
     let when = max(4, rows.map(\.when.count).max() ?? 0)
     let others = isCompact ? [version, state] : [version, state, when]
     let table = isCompact ? size.columns : size.columns - cardWidth - 2
-    // The gutter's two cells, and the gap of two cells before each other column.
-    return max(table - 2 - others.reduce(0, +) - 2 * others.count, 10)
+    // The gutter's two cells, the gap of two cells before each other column, and the
+    // scroll mark's two, a blank and the mark, which the table takes while its rows
+    // overflow.
+    return max(table - 2 - others.reduce(0, +) - 2 * others.count - 2, 10)
   }
 
   private var deployTable: some View {
@@ -209,7 +209,7 @@ extension DashboardDemo {
         TableColumn("state", head: "State", priority: 2),
         TableColumn("when", head: "When", alignment: .end, priority: 1),
       ],
-      rows: pageDeploys.map { deploy in
+      rows: deploys.map { deploy in
         TableRow(
           deploy.version,
           cells: [
@@ -224,12 +224,7 @@ extension DashboardDemo {
     .selected(selected)
     .onSelect { id in self.chooseDeploy(id) }
     .prefersDefaultFocus()
-  }
-
-  private var deployPager: some View {
-    Pager(page: page, total: deploys.count, size: deployRows, label: "deploys")
-      .variant(.range)
-      .onChange { page in self.turnTo(page) }
+    .frame(maxHeight: .lines(deployLines))
   }
 
   private var deployCard: some View {
@@ -340,7 +335,7 @@ extension DashboardDemo {
   @ViewBuilder
   private var podsView: some View {
     DashboardAside(
-      compact: isCompact, asideWidth: cardWidth, stretchAside: false, pinLast: false
+      compact: isCompact, asideWidth: cardWidth, stretchAside: false
     ) {
       podTree
       podCard
@@ -444,7 +439,7 @@ extension DashboardDemo {
       Spacer().grow()
       Pager(page: feedPage, total: feedTotal, size: feedRows, label: "events")
         .variant(.range)
-        .onChange { page in self.turnTo(page) }
+        .onChange { page in self.turnFeed(page) }
     }
     .frame(minHeight: .lines(feedRows + 2))
   }
@@ -538,16 +533,15 @@ extension DashboardDemo {
   }
 }
 
-/// A main column of views and one aside, the last view: side by side while the page is wide,
-/// and stacked, the aside under a blank row, while it is narrow. Both arrangements keep
+/// A main view and an aside, the last view: side by side while the page is wide, each as
+/// tall as the page offers, and stacked, the aside under a blank row and the main view
+/// given what the aside leaves, while it is narrow. Both arrangements keep
 /// every view in the same place of the tree, so a focus and a state survive a resize.
 private struct DashboardAside: Layout {
   var compact: Bool
   var asideWidth: Int
   /// Wide: whether the aside is as tall as the page, not as tall as its content.
   var stretchAside: Bool
-  /// Wide: whether the last main view sits at the bottom of the main column.
-  var pinLast: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let width = proposal.width ?? 80
@@ -591,20 +585,8 @@ private struct DashboardAside: Layout {
       return
     }
     let mainWidth = max(width - asideWidth - 2, 0)
-    var bottom = origin.row + height
-    if pinLast, aside > 1 {
-      let rows = subviews[aside - 1].sizeThatFits(
-        ProposedSize(width: mainWidth, height: nil)
-      ).rows
-      bottom -= rows
-      subviews[aside - 1].place(
-        at: TerminalPosition(column: origin.column, row: bottom),
-        proposal: ProposedSize(width: mainWidth, height: rows))
-    }
     subviews[0].place(
-      at: origin,
-      proposal: ProposedSize(
-        width: mainWidth, height: pinLast ? nil : bottom - origin.row))
+      at: origin, proposal: ProposedSize(width: mainWidth, height: height))
     let asideRows =
       stretchAside
       ? height

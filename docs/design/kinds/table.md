@@ -37,6 +37,7 @@ From the top: the header row, a `─` rule in `border`, one row per item, and, w
 - **Gutter.** A table that is `selectable` or has a `selected` row keeps two cells on the left: the `selection.bar` `▌` and a blank on the cursor row, blank elsewhere. A `multi` table keeps three: the bar, then the `selection.member` mark `●` on each picked row, then a blank. A picked row that is not the cursor carries `●` and no bar.
 - **Header.** Each head in `secondary`, aligned like its column. The sorted column's head is bold in `accent` with `↑` (ascending) or `↓` (descending): after the label in a start- or centre-aligned column, before it in an end-aligned one. A sortable head always keeps the two cells its arrow needs, so sorting never shifts a column or its label.
 - **Rows.** Each cell aligned at the start, the centre or the end of its column. The cursor row and every picked row draw the selection fill behind their cells, starting after the bar: `selection.fill` while the table is focused, `selection.inactive` otherwise. A disabled row draws every cell in `disabled` and sends nothing.
+- **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is a [ScrollIndicator](../primitives/scroll-indicator.md), as a capped list draws one: an `accent` `█` thumb on a `│` track in `border`, as long as the share of rows in view and placed at the offset. The columns are laid out two cells narrower, a blank and the mark, so the last column's text never touches it; the header, the rules and the selection bar keep the full width. A table whose rows fit draws no mark and keeps its full width.
 - **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and `Clear` with an `esc` keycap at the right end. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
 
 The `check` and `bar` variants draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
@@ -50,6 +51,18 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 3. **Shrink.** When the columns that stay are still too wide, the `grow` columns give up width first, each down to 24 cells, then every column shrinks in proportion. A cell cut short truncates per its column's `truncation`: at the end, the start or the middle, marked with `…`.
 
 `TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit.
+
+### Scrolling
+
+The table keeps a row offset, the first row in view, and draws the rows from it under the header and its rule, which stay in place. It takes the height it is offered, from its header, one row and the selection bar up to all its rows: in a frame or a plain stack that offers less than all its rows, it shows what fits. A `Col` gives each view at least its content's height, so a table in a `Col` is capped with `max`, as a list is. A table whose rows fit its frame draws every row, as it would with no offset.
+
+- **Wheel.** The wheel scrolls the rows three a notch, as the list does, and leaves the cursor where it is: the cursor can scroll out of view, and nothing marks where it went. The rows stop at the first and the last row, and a turn past them still stops at the table. A table whose rows fit takes no wheel, which goes on to the view behind it.
+- **Keys.** A key that moves the cursor or acts on its row scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.
+- **Pages.** PgDn and PgUp move the cursor one view of rows and scroll the rows as many, so the cursor keeps its line on screen, as [ScrollView](scroll.md)'s page keys do in a collection with a selection; at the first or the last row the rows only show the cursor.
+- **Clicks.** A click lands on the row drawn under it, buttons and disabled rows included, and leaves the rows where they are.
+- **The program's selection.** When the program moves `selected`, the rows scroll at the next layout to show the new cursor.
+
+A program that loads its rows a page at a time still pages them with a [Pager](pager.md).
 
 ### Cells
 
@@ -71,7 +84,6 @@ The reference sizes columns from pixels and gives the table no width props; the 
 - **Column tint.** In the `bar` variant the reference tints the sorted column faintly and draws its head as a pill; the cells draw the sorted head as in the `check` variant and leave the column untinted.
 - **Row menu.** The reference's row menu, whose items send `action`; the table adds `Copy row` at its end and handles it itself. The cells draw no menu: a right-click does nothing, and `Copy row` is not offered.
 - **Hover.** The `hover` fill, or the underline where fills do not draw, is not drawn: a move over a row changes nothing.
-- **Scrolling.** The table keeps no row offset and draws every row it has, so rows beyond its frame are clipped. A cursor moved past the last row in view, by ↓, End or a page, is not brought back in sight; a table longer than its frame is paged by the program with a [Pager](pager.md).
 - **Tooltips.** Cell, row and disabled-reason help.
 - **Wrapping.** Cells never wrap and rows are one line high.
 
@@ -702,26 +714,85 @@ Callouts (40x4, 0-based):
 1. r2-r3            Narrow -- identical: the key column keeps its natural width, the action column takes the rest
 ```
 
+### scrolled
+
+The `pick` state in a frame four lines high: two of its four rows show under the header, and the scroll mark stands in the last column beside them.
+
+```wireframe 80x4 id=scrolled-80
+  Service                   State      Version     p95  Latency
+────────────────────────────────────────────────────────────────────────────────
+  ● api-gateway             ▐live▌     1.4.2    182 ms  ▅▇▇█▇                  █
+▌ ● billing                 ▐waiting▌  2.0.0     96 ms  ▁▁▅▁█     ▐Promote  p▌ │
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r2-r3 c79        Scroll mark -- a 1-row `█` thumb in `accent` at the top of a 2-row `│` track in `border`: two of four rows in view, from the first
+2. r0-r1            Header -- the header and its rule keep the full width; the columns are laid out at 78 cells, a blank and the mark taking the last two, so `State` starts two cells sooner than in `pick-80`
+3. r3 c78           Selected row -- the fill ends with the row; the blank before the mark takes none
+```
+
+```wireframe 40x4 id=scrolled-40
+  Service            p95
+────────────────────────────────────────
+  ● api-gateway   182 ms               █
+▌ ● billing        96 ms  ▐Promote  p▌ │
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r2-r3 c39        Scroll mark -- the same thumb and track at 40 columns
+```
+
+### scrolled-away
+
+The `scrolled` state after one turn of the wheel down: the rows scroll to the last two, clamped, and `billing` stays selected out of view. Nothing marks the selection; the next key that moves it brings the rows back to it.
+
+```wireframe 80x4 id=scrolled-away-80
+  Service                   State      Version     p95  Latency
+────────────────────────────────────────────────────────────────────────────────
+  ● ☐ legacy                ▐waiting▌  0.9.8    340 ms  ▅▅▅▅▅        ▐Promote▌ │
+  ● worker                  ▐down▌     1.4.2         -  ▁▁▁▁▁                  █
+```
+
+```text
+Callouts (80x4, 0-based):
+1. r2-r3            Rows -- `legacy` and `worker`, the last two; the selected `billing` is above them, out of view
+2. r3 c79           Scroll mark -- the thumb at the end of the track
+```
+
+```wireframe 40x4 id=scrolled-away-40
+  Service            p95
+────────────────────────────────────────
+  ● ☐ legacy      340 ms     ▐Promote▌ │
+  ● worker             -               █
+```
+
+```text
+Callouts (40x4, 0-based):
+1. r2-r3 c39        Scroll mark -- the same at 40 columns
+```
+
 ## Key table
 
-The table takes focus when it is `selectable` or `multi`; the keys below reach it while it is focused. One view has focus whenever any view on screen takes it, so a table that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). It translates them into the reference's events and never writes `selected` or `picked` itself: a move sends `select`, and the bar follows once the program sets `selected`. Disabled rows are skipped. The table declares a key only for an event the program reads, as a disabled button declares no key: on a `selectable` table the keys that move need an `onSelect` handler, Enter needs `onActivate`, Space needs `onChange`, and a button's key needs `onAction`; a key with no handler goes on to the program and the key legend does not list it. The table draws two kinds of key: a key on a button cell or a bar button is bound by that button, and a key in the `hint` is the program's, which the hint only names. The key legend lists ↑ and ↓ as `move` and PgUp and PgDn as `page`; Home, End, `j`, `k`, `g` and `G` are not listed, since `move` stands for them. The letters move as the arrows do: while the table has focus and its moves are declared, a program's key of the same letter does not run and a button's key of the same letter loses to the move. While another view has focus the letter goes on to the program.
+The table takes focus when it is `selectable` or `multi`; the keys below reach it while it is focused. One view has focus whenever any view on screen takes it, so a table that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). It translates them into the reference's events and never writes `selected` or `picked` itself: a move sends `select`, and the bar follows once the program sets `selected`. Disabled rows are skipped. A key that moves the cursor or acts on its row scrolls the rows to show the cursor (see [Scrolling](#scrolling)). The table declares a key only for an event the program reads, as a disabled button declares no key: on a `selectable` table the keys that move need an `onSelect` handler, Enter needs `onActivate`, Space needs `onChange`, and a button's key needs `onAction`; a key with no handler goes on to the program and the key legend does not list it. The table draws two kinds of key: a key on a button cell or a bar button is bound by that button, and a key in the `hint` is the program's, which the hint only names. The key legend lists ↑ and ↓ as `move` and PgUp and PgDn as `page`; Home, End, `j`, `k`, `g` and `G` are not listed, since `move` stands for them. The letters move as the arrows do: while the table has focus and its moves are declared, a program's key of the same letter does not run and a button's key of the same letter loses to the move. While another view has focus the letter goes on to the program.
 
-| Key                 | Precondition                                                                                                                                        | Effect                                                                                                                                                                                  | Consumed |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`      | `selectable`, `onSelect` set, an enabled row after or before the cursor                                                                             | sends `select` for the next or the previous enabled row                                                                                                                                 | yes      |
-| ↓, ↑, `j`, `k`      | `multi` and not `selectable`, an enabled row after or before                                                                                        | moves the kind's own cursor to the next or the previous enabled row, no event                                                                                                           | yes      |
-| ↓, ↑, `j`, `k`      | `onSelect` set or not `selectable`, no enabled row further that way                                                                                 | nothing moves; the key stops here                                                                                                                                                       | yes      |
-| Home, End, `g`, `G` | `onSelect` set or not `selectable`, an enabled row                                                                                                  | as ↓ and ↑, to the first or the last enabled row of the rows the table is given; a program that pages the rows turns the page itself                                                    | yes      |
-| PgDn, PgUp          | `onSelect` set or not `selectable`, the table laid out, an enabled row further that way, and for PgUp a cursor                                      | as ↓ and ↑, to the enabled row one view further, where a view is the rows of the table that show on screen (its frame cut by what clips it), at least one, clamped to the last or first | yes      |
-| PgDn, PgUp          | `onSelect` set or not `selectable`, the cursor on the last or the first enabled row                                                                 | none; the key goes on to the program, which can turn a [Pager](pager.md)'s page                                                                                                         | no       |
-| Enter               | the cursor on an enabled row, `onActivate` set                                                                                                      | sends `activate` for the cursor row                                                                                                                                                     | yes      |
-| Space               | `multi`, `onChange` set, the cursor on an enabled row                                                                                               | sends `change` with the picks, the cursor row added or removed                                                                                                                          | yes      |
-| Space               | not `multi`, or no `onChange`                                                                                                                       | none                                                                                                                                                                                    | no       |
-| a button cell's key | the cell's row is the cursor row, its column is drawn at the table's width and shows on screen at least in part, the button enabled, `onAction` set | sends `action` with the button's `act` and the row as `item`                                                                                                                            | yes      |
-| a bar button's key  | rows picked, the button enabled, `onAction` set                                                                                                     | sends `action` with the button's `act` and the picks as `value`                                                                                                                         | yes      |
-| Esc                 | always                                                                                                                                              | none; the `esc` keycap beside `Clear` is a hint, and the program clears `picked` on Esc                                                                                                 | no       |
-| Tab, Shift-Tab      | always                                                                                                                                              | none; focus moves to the next or the previous stop                                                                                                                                      | no       |
-| other keys          | always                                                                                                                                              | none; they go on to the program, such as the keys a `hint` names                                                                                                                        | no       |
+| Key                 | Precondition                                                                                                                                        | Effect                                                                                                                                                                                                                                         | Consumed |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`      | `selectable`, `onSelect` set, an enabled row after or before the cursor                                                                             | sends `select` for the next or the previous enabled row                                                                                                                                                                                        | yes      |
+| ↓, ↑, `j`, `k`      | `multi` and not `selectable`, an enabled row after or before                                                                                        | moves the kind's own cursor to the next or the previous enabled row, no event                                                                                                                                                                  | yes      |
+| ↓, ↑, `j`, `k`      | `onSelect` set or not `selectable`, no enabled row further that way                                                                                 | nothing moves; the key stops here                                                                                                                                                                                                              | yes      |
+| Home, End, `g`, `G` | `onSelect` set or not `selectable`, an enabled row                                                                                                  | as ↓ and ↑, to the first or the last enabled row                                                                                                                                                                                               | yes      |
+| PgDn, PgUp          | `onSelect` set or not `selectable`, the table laid out, an enabled row further that way, and for PgUp a cursor                                      | as ↓ and ↑, to the enabled row one view further, where a view is the rows of the table that show on screen (its frame cut by what clips it), at least one, clamped to the last or first; the rows scroll as many, so the cursor keeps its line | yes      |
+| PgDn, PgUp          | `onSelect` set or not `selectable`, the cursor on the last or the first enabled row                                                                 | none; the key goes on to the program, which can turn a [Pager](pager.md)'s page when it loads a page at a time                                                                                                                                 | no       |
+| Enter               | the cursor on an enabled row, `onActivate` set                                                                                                      | sends `activate` for the cursor row                                                                                                                                                                                                            | yes      |
+| Space               | `multi`, `onChange` set, the cursor on an enabled row                                                                                               | sends `change` with the picks, the cursor row added or removed                                                                                                                                                                                 | yes      |
+| Space               | not `multi`, or no `onChange`                                                                                                                       | none                                                                                                                                                                                                                                           | no       |
+| a button cell's key | the cell's row is the cursor row, its column is drawn at the table's width and shows on screen at least in part, the button enabled, `onAction` set | sends `action` with the button's `act` and the row as `item`                                                                                                                                                                                   | yes      |
+| a bar button's key  | rows picked, the button enabled, `onAction` set                                                                                                     | sends `action` with the button's `act` and the picks as `value`                                                                                                                                                                                | yes      |
+| Esc                 | always                                                                                                                                              | none; the `esc` keycap beside `Clear` is a hint, and the program clears `picked` on Esc                                                                                                                                                        | no       |
+| Tab, Shift-Tab      | always                                                                                                                                              | none; focus moves to the next or the previous stop                                                                                                                                                                                             | no       |
+| other keys          | always                                                                                                                                              | none; they go on to the program, such as the keys a `hint` names                                                                                                                                                                               | no       |
 
 ## Mouse table
 
@@ -733,6 +804,10 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | double-click | Row           | `selectable` or `multi`, enabled   | sends `activate` for the row; its second click leaves the pick alone                                                                      | yes      |
 | right-click  | Row           | enabled                            | opens the row's menu; an item sends `action` with the item and the row, and `Copy row` copies the row's text                              | yes      |
 | click        | Disabled row  | always                             | none                                                                                                                                      | no       |
+| wheel-down   | Rows          | the rows overflow the frame        | scrolls the rows three down, clamped to the last; the cursor stays                                                                        | yes      |
+| wheel-up     | Rows          | the rows overflow the frame        | scrolls the rows three up, clamped to the first; the cursor stays                                                                         | yes      |
+| wheel-down   | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                | no       |
+| wheel-up     | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                | no       |
 | click        | Sortable head | always                             | sends `action` `sort` with the column and the direction: the other way when it is already sorted, else ascending; the arrow turns at once | yes      |
 | click        | Button cell   | the button enabled                 | sends `action` with the button's `act` and the row as `item`; the row is not selected                                                     | yes      |
 | click        | Bar buttons   | the button enabled                 | sends `action` with the button's `act` and the picks as `value`                                                                           | yes      |

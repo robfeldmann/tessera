@@ -9,16 +9,19 @@ import TesseraHarness
 /// Every tab keeps the same chrome: the menubar strip over the content, the head row (the
 /// breadcrumb, the region, the rollout's badge and Refresh), the tab strip, and the key
 /// legend in the dock. The page is built only from Tessera's kinds, and one model holds
-/// everything a control changes: the tab, the deploy and its page, the folds of the pod
-/// tree, the feed's page, the config section and the state of the rollout.
+/// everything a control changes: the tab, the deploy, the folds of the pod tree, the feed's
+/// page, the config section and the state of the rollout. The table holds all the deploys
+/// and scrolls them under its heads; the feed is paged.
 ///
 /// The keys, and the view that owns each:
 ///
 /// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
 ///   the tree and the lists; on Deploys the card follows. Right and Left open and close the pod tree's parents.
-/// - Page down and page up turn the page of Deploys and Activity: the table moves to its
-///   last row first, then the program turns the page.
+/// - Page down and page up move the table's selection a view of rows, the rows scrolling as
+///   far (Deploys), and turn the feed's page on Activity: the list moves to its last row
+///   first, then the program turns the page. The wheel scrolls the table's rows and leaves
+///   the selection where it is.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
@@ -67,7 +70,6 @@ final class DashboardDemo: @MainActor Demo {
   var tab = "deploys"
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
-  var page = 1
   /// How far the canary of the newest deploy has been promoted.
   var canaryStep = 25
   var checkSelection: String?
@@ -105,9 +107,7 @@ final class DashboardDemo: @MainActor Demo {
     switch event {
     case .resize(let size):
       self.size = size
-      // The page the selection is on follows the new page size.
-      page = Self.page(
-        of: deploys.firstIndex { $0.version == selected } ?? 0, size: deployRows)
+      // The feed's page follows the new page size to the selected event.
       if let index = eventIndex(selectedEvent) {
         feedPage = Self.page(of: index, size: feedRows)
       }
@@ -123,8 +123,8 @@ final class DashboardDemo: @MainActor Demo {
       return
     }
     switch key.code {
-    case .pageDown: turnPage(1)
-    case .pageUp: turnPage(-1)
+    case .pageDown where tab == "activity": turnFeed(feedPage + 1)
+    case .pageUp where tab == "activity": turnFeed(feedPage - 1)
     default: break
     }
   }
@@ -149,9 +149,12 @@ extension DashboardDemo {
     size.columns >= 100 ? 40 : 32
   }
 
-  /// The rows of the table a page holds: what the screen has left under the table's chrome.
-  var deployRows: Int {
-    max(size.rows - (isCompact ? 24 : 14), 1)
+  /// The lines the deploys table takes, its heads and the rows in view: the height of the
+  /// tab under the chrome, less the card and the blank row over it while the card stacks
+  /// under the table. A column gives a view at least its content's height, so the table
+  /// holds all the deploys and scrolls them in this many lines.
+  var deployLines: Int {
+    max(size.rows - (isCompact ? 21 : 10), 3)
   }
 
   /// The rows of the feed a page holds.
@@ -159,18 +162,8 @@ extension DashboardDemo {
     max(size.rows - (isCompact ? 10 : 12), 1)
   }
 
-  var deployPages: Int {
-    (deploys.count + deployRows - 1) / deployRows
-  }
-
   var feedPages: Int {
     (feedTotal + feedRows - 1) / feedRows
-  }
-
-  /// The deploys on the current page.
-  var pageDeploys: ArraySlice<DashboardDeploy> {
-    let start = min((page - 1) * deployRows, deploys.count)
-    return deploys[start..<min(start + deployRows, deploys.count)]
   }
 
   var deploy: DashboardDeploy {
@@ -295,37 +288,14 @@ extension DashboardDemo {
     act { logs = logs == nil || check != nil ? (check ?? "deploy") : nil }
   }
 
-  func turnTo(_ newPage: Int) {
-    switch tab {
-    case "deploys":
-      let target = min(max(newPage, 1), deployPages)
-      act {
-        page = target
-        if let first = pageDeploys.first {
-          selected = first.version
-          checkSelection = nil
-          logs = nil
-          confirm = nil
-        }
+  /// Turns the feed to `newPage`, held to its pages, and selects the page's first event.
+  func turnFeed(_ newPage: Int) {
+    let target = min(max(newPage, 1), feedPages)
+    act {
+      feedPage = target
+      if let first = pageEvents.first {
+        selectedEvent = first.id
       }
-    case "activity":
-      let target = min(max(newPage, 1), feedPages)
-      act {
-        feedPage = target
-        if let first = pageEvents.first {
-          selectedEvent = first.id
-        }
-      }
-    default:
-      break
-    }
-  }
-
-  func turnPage(_ delta: Int) {
-    switch tab {
-    case "deploys": turnTo(page + delta)
-    case "activity": turnTo(feedPage + delta)
-    default: break
     }
   }
 
@@ -342,8 +312,6 @@ extension DashboardDemo {
       selectedEvent = eventID
       tab = "deploys"
       selected = version
-      page = Self.page(
-        of: deploys.firstIndex { $0.version == version } ?? 0, size: deployRows)
       checkSelection = nil
       logs = nil
       confirm = nil

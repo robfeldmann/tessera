@@ -24,6 +24,17 @@ struct TableHit: Equatable, Sendable {
   var target: TableTarget
 }
 
+/// The rows of a table that show at a height: the first and how many, and whether the
+/// rows overflow the height, so that the table scrolls them and draws its scroll mark.
+struct TableWindow: Equatable, Sendable {
+  /// The index of the first row in view.
+  var first: Int
+  /// How many rows are in view.
+  var count: Int
+  /// Whether some row is out of view.
+  var overflows: Bool
+}
+
 /// The rows a table draws at a width, and what each part of them answers to.
 struct TableFrame: Equatable, Sendable {
   var lines: [RowLine]
@@ -31,7 +42,7 @@ struct TableFrame: Equatable, Sendable {
   var hits: [TableHit]
   /// The head of every column, sortable or not, as `.head` targets; empty without a header.
   var heads: [TableHit] = []
-  /// Every row of the table, disabled or not, with the line it is drawn on.
+  /// Every row of the table in view, disabled or not, with the line it is drawn on.
   var rowLines: [TableRowLine] = []
 }
 
@@ -42,9 +53,12 @@ struct TableRowLine: Equatable, Sendable {
   var isDisabled: Bool
 }
 
-/// A table's rows drawn in a state: the header, the rules, a row for each item, and the
-/// selection bar.
-struct TableDrawing: RowsDrawing {
+/// A table's rows drawn in a state: the header, the rules, a row for each item in view, and
+/// the selection bar.
+///
+/// Given a height its rows do not fit, the table draws the rows from its offset under the
+/// header, with a scroll mark in its last column beside them, and the selection bar below.
+struct TableDrawing: Equatable, Sendable {
   /// The columns that show, with their widths and where each starts.
   private struct Layout {
     var indices: [Int] = []
@@ -64,6 +78,10 @@ struct TableDrawing: RowsDrawing {
   /// The cells a meter or a sparkline takes by itself.
   static let figureCells = 8
 
+  /// The columns the scroll mark takes from the rows while they overflow: a blank, so the
+  /// last column's text never touches the mark, then the mark.
+  static let markCells = 2
+
   let columns: [TableColumn]
   let rows: [TableRow]
   let isSelectable: Bool
@@ -76,6 +94,11 @@ struct TableDrawing: RowsDrawing {
   let hint: Spans?
   let cursor: String?
   let isFocused: Bool
+  /// The index of the first row in view, as the table last scrolled it.
+  let offset: Int
+  /// Whether the rows scroll to bring the cursor into view: the cursor moved since the
+  /// table last showed it.
+  let revealsCursor: Bool
 
   /// The cells on the left that carry the bar and the pick mark: two for a table whose
   /// rows are selected, three when rows are picked, none otherwise.
@@ -92,6 +115,16 @@ struct TableDrawing: RowsDrawing {
     isMulti ? rows.map(\.id).filter(picked.contains) : []
   }
 
+  /// The index of the cursor row.
+  var cursorIndex: Int? {
+    cursor.flatMap { id in rows.firstIndex { $0.id == id } }
+  }
+
+  /// The lines above the first row: the header and its rule, when some column has a head.
+  private var headLines: Int {
+    hasHead ? 2 : 0
+  }
+
   /// How a key draws in a button: a character as written, a name by the key table, a chord
   /// of those joined.
   private static func keyLabel(_ key: String, in charset: Charset) -> String {
@@ -103,19 +136,52 @@ struct TableDrawing: RowsDrawing {
       .joined(separator: charset == .ascii ? "-" : "")
   }
 
-  /// The rows, a row a line, of a table of `rowCount` rows that fall in `visible`, the
-  /// part of its frame on screen.
-  static func visibleRows(in visible: Rect, columns: [TableColumn], rowCount: Int) -> Int
+  /// The rows in view at `width` cells and `height` lines; every row when `height` is
+  /// `nil` or the rows fit.
+  func window(width: Int, height: Int?, in environment: EnvironmentValues) -> TableWindow
   {
-    let head = headLines(of: columns)
-    let first = max(visible.origin.row, head)
-    let last = min(visible.origin.row + visible.size.rows, head + rowCount)
-    return max(last - first, 0)
+    window(height: height, barLines: barFrame(width: width, in: environment)?.lines.count)
   }
 
-  /// The lines above the first row: the header and its rule, when some column has a head.
-  private static func headLines(of columns: [TableColumn]) -> Int {
-    columns.contains { $0.head != nil } ? 2 : 0
+  private func window(height: Int?, barLines: Int?) -> TableWindow {
+    let all = TableWindow(first: 0, count: rows.count, overflows: false)
+    guard let height else {
+      return all
+    }
+    let room = max(height - headLines - (barLines.map { $0 + 1 } ?? 0), 0)
+    guard rows.count > room else {
+      return all
+    }
+    return TableWindow(first: scroll(room: room).offset, count: room, overflows: true)
+  }
+
+  /// The scroll of the rows with `room` rows in view: the offset held to the rows, or moved
+  /// the least distance that shows the cursor when it moved.
+  func scroll(room: Int) -> ListScroll {
+    let scroll = ListScroll(offset: offset)
+    if revealsCursor, let index = cursorIndex {
+      return scroll.revealing(index, count: rows.count, visible: room)
+    }
+    return scroll.clamped(count: rows.count, visible: room)
+  }
+
+  /// The fewest lines the table takes at `width` cells: its header, a row, the selection bar
+  /// and the empty line, whichever it has.
+  func minimumHeight(width: Int, in environment: EnvironmentValues) -> Int {
+    let bar = barFrame(width: width, in: environment).map { $0.lines.count + 1 } ?? 0
+    let body = rows.isEmpty ? (empty == nil ? 0 : 1) : 1
+    return headLines + body + bar
+  }
+
+  /// The rows of the table in view, its view: the rows drawn at `size` that fall in
+  /// `visible`, the part of its frame on screen.
+  func viewRows(in visible: Rect, size: TerminalSize, in environment: EnvironmentValues)
+    -> Int
+  {
+    let window = window(width: size.columns, height: size.rows, in: environment)
+    let first = max(visible.origin.row, headLines)
+    let last = min(visible.origin.row + visible.size.rows, headLines + window.count)
+    return max(last - first, 0)
   }
 
   func naturalWidth(in environment: EnvironmentValues) -> Int {
@@ -123,12 +189,14 @@ struct TableDrawing: RowsDrawing {
     return gutter + layout.total
   }
 
-  /// The ids of the columns drawn at `width` cells that overlap `visible`, the columns on
-  /// screen, at least in part: the same fit the drawing keeps.
+  /// The ids of the columns drawn at `size` that overlap `visible`, the columns on screen,
+  /// at least in part: the same fit the drawing keeps.
   func shownColumns(
-    width: Int, visible: Range<Int>, in environment: EnvironmentValues
+    size: TerminalSize, visible: Range<Int>, in environment: EnvironmentValues
   ) -> Set<String> {
-    let layout = layout(width: width, in: environment)
+    let window = window(width: size.columns, height: size.rows, in: environment)
+    let layout = layout(
+      width: size.columns - (window.overflows ? Self.markCells : 0), in: environment)
     var shown: Set<String> = []
     for (position, index) in layout.indices.enumerated() {
       let span =
@@ -138,10 +206,6 @@ struct TableDrawing: RowsDrawing {
       }
     }
     return shown
-  }
-
-  func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
-    frame(width: width, in: environment).lines
   }
 
   // MARK: Layout
@@ -183,11 +247,18 @@ struct TableDrawing: RowsDrawing {
 
   // MARK: Drawing
 
-  /// The rows at `width` cells with the targets they answer to.
-  func frame(width: Int, in environment: EnvironmentValues) -> TableFrame {
+  /// The rows at `width` cells and `height` lines with the targets they answer to: every
+  /// row when `height` is `nil` or they fit, else the rows in view and the scroll mark,
+  /// which takes the last two columns from the header and the rows.
+  func frame(width: Int, height: Int? = nil, in environment: EnvironmentValues)
+    -> TableFrame
+  {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let layout = layout(width: width, in: environment)
+    let bar = barFrame(width: width, in: environment)
+    let window = window(height: height, barLines: bar?.lines.count)
+    let rowsWidth = width - (window.overflows ? Self.markCells : 0)
+    let layout = layout(width: rowsWidth, in: environment)
     let border = roles[.border]
     let rule = RowLine([
       RowRun(
@@ -222,7 +293,25 @@ struct TableDrawing: RowsDrawing {
       frame.lines.append(rule)
     }
 
-    appendRows(to: &frame, layout: layout, width: width, in: environment)
+    appendRows(
+      window.first..<(window.first + window.count), to: &frame, layout: layout,
+      width: rowsWidth, in: environment)
+    if window.overflows {
+      let thumb = ScrollThumb(
+        track: window.count, content: rows.count, viewport: window.count,
+        offset: window.first)
+      for row in 0..<window.count {
+        let index = headLines + row
+        let mark = ScrollMark.cell(row, of: thumb, in: environment)
+        var line = frame.lines[index]
+        line = line.width > rowsWidth ? line.cropped(to: rowsWidth) : line
+        frame.lines[index] =
+          line.padded(to: width - 1)
+          + RowLine([
+            RowRun(text: mark.text, style: mark.style)
+          ])
+      }
+    }
 
     if rows.isEmpty, let empty {
       let line = empty.rowLine(base: roles[.secondary], in: environment)
@@ -234,16 +323,33 @@ struct TableDrawing: RowsDrawing {
       frame.lines.append(centred)
     }
 
-    if !pickedRows.isEmpty {
+    if let bar {
       frame.lines.append(rule)
-      appendBar(to: &frame, width: width, in: environment)
+      let start = frame.lines.count
+      frame.lines += bar.lines
+      frame.hits += bar.hits.map { hit in
+        var hit = hit
+        hit.row += start
+        return hit
+      }
     }
     frame.lines = frame.lines.map { $0.width > width ? $0.cropped(to: width) : $0 }
     return frame
   }
 
+  /// The selection bar at `width` cells, its targets on its own lines; none while no row is
+  /// picked.
+  private func barFrame(width: Int, in environment: EnvironmentValues) -> TableFrame? {
+    guard !pickedRows.isEmpty else {
+      return nil
+    }
+    var frame = TableFrame(lines: [], hits: [])
+    appendBar(to: &frame, width: width, in: environment)
+    return frame
+  }
+
   private func appendRows(
-    to frame: inout TableFrame, layout: Layout, width: Int,
+    _ shown: Range<Int>, to frame: inout TableFrame, layout: Layout, width: Int,
     in environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
@@ -251,7 +357,7 @@ struct TableDrawing: RowsDrawing {
     let fill = roles.currentRowFill(isFocused: isFocused)
     let accent = roles[.accent]
     let picks = Set(pickedRows)
-    for row in rows {
+    for row in rows[shown] {
       let isDisabled = row.disabled != nil
       var cells: [RowLine] = []
       for (position, index) in layout.indices.enumerated() {
@@ -694,7 +800,47 @@ extension TableDrawing {
       columns: table.columns, rows: table.rows, isSelectable: table.isSelectable,
       selected: table.selected, empty: table.empty, sort: state.sort,
       isMulti: table.isMulti, picked: table.picked, bar: table.bar, hint: table.hint,
-      cursor: state.cursor, isFocused: isFocused)
+      cursor: state.cursor, isFocused: isFocused, offset: state.scroll.offset,
+      revealsCursor: state.cursor != state.shown)
+  }
+}
+
+/// A table drawn in the cells it is given: the width it is offered, and the height it is
+/// offered down to its header, a row and its selection bar, scrolling the rows that do not
+/// fit.
+struct TableLeaf: Equatable, LeafView {
+  typealias Body = Never
+
+  let drawing: TableDrawing
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    let width = proposal.width ?? drawing.naturalWidth(in: environment)
+    let natural = drawing.frame(width: width, in: environment).lines.count
+    guard let height = proposal.height else {
+      return TerminalSize(columns: width, rows: natural)
+    }
+    return TerminalSize(
+      columns: width,
+      rows: max(
+        min(natural, height), drawing.minimumHeight(width: width, in: environment)))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let size = region.bounds.size
+    let lines = drawing.frame(width: size.columns, height: size.rows, in: environment)
+      .lines
+    for (row, line) in lines.enumerated() where row < size.rows {
+      var column = 0
+      for run in line.runs {
+        region.write(
+          run.text, at: TerminalPosition(column: column, row: row), style: run.style)
+        column += cellWidth(of: run.text)
+      }
+    }
   }
 }
 

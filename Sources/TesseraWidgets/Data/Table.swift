@@ -23,12 +23,19 @@ import TesseraTerminalInput
 /// not selectable keeps a cursor of its own that the keys move; a sorted header a reader
 /// clicks turns its arrow at once, and holds until the program states another sort.
 ///
+/// A table takes the height it is offered, down to its header, a row and its selection bar.
+/// Rows that do not fit scroll under the fixed header, with a scroll mark in the table's
+/// last column beside them. The wheel scrolls them three rows a notch and leaves the
+/// selection where it is; a key or a click on a row scrolls the rows to show the row it
+/// acts on, and the rows scroll to show the selection when the program moves it.
+///
 /// A table that is selectable or picked from takes focus. `↓`, `↑`, `Home` and `End` move
 /// to the next, previous, first and last enabled row, `PgDn` and `PgUp` move a view of rows
-/// further, `Enter` activates the cursor row, `Space` picks or unpicks it, and the keys of
-/// a button in the cursor row, or of a button in the selection bar while rows are picked,
-/// press that button. A view is the rows of the table that show on screen, and a button
-/// cell's key is bound while its column shows at the table's width.
+/// further and scroll the rows as far, so the cursor keeps its line, `Enter` activates the
+/// cursor row, `Space` picks or unpicks it, and the keys of a button in the cursor row, or
+/// of a button in the selection bar while rows are picked, press that button. A view is the
+/// rows of the table in view and on screen, and a button cell's key is bound while its
+/// column shows at the table's width.
 @_spi(Kinds) public struct Table: InteractiveKind, SizeAwareView {
   package static var role: String { "table" }
 
@@ -73,8 +80,8 @@ import TesseraTerminalInput
   /// The muted text after the count in the selection bar.
   public var hint: Spans?
 
-  /// What the table keeps for itself between events: its cursor, the row picked last and
-  /// the sort a reader asked for. The graph holds it for the node and writes it before
+  /// What the table keeps for itself between events: its cursor, the row picked last, the
+  /// sort a reader asked for and how far its rows are scrolled. The graph holds it for the node and writes it before
   /// anything reads the table.
   package var viewState = TableState()
 
@@ -97,7 +104,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.presses, .wheel]
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -108,12 +115,13 @@ import TesseraTerminalInput
     if let sort = viewState.sort {
       description["sort"] = .string("\(sort.column) \(sort.direction)")
     }
+    description["scroll"] = .integer(viewState.scroll.offset)
     return description
   }
 
   public var body: some View {
     EnvironmentReader { environment in
-      RowsLeaf(
+      TableLeaf(
         drawing: TableDrawing(self, state: viewState, isFocused: environment.isFocused))
     }
   }
@@ -249,7 +257,7 @@ import TesseraTerminalInput
     var environment = EnvironmentValues()
     environment.charset = charset
     let frame = TableDrawing(self, state: viewState, isFocused: true)
-      .frame(width: size.columns, in: environment)
+      .frame(width: size.columns, height: size.rows, in: environment)
     var parts: [DescribedPart] = []
     for head in frame.heads {
       guard case .head(let id) = head.target,
@@ -270,14 +278,31 @@ import TesseraTerminalInput
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard case .press(.left) = pointer.kind else {
-      return nil
-    }
     let state = viewState
     var environment = EnvironmentValues()
     environment.charset = pointer.charset
-    let frame = TableDrawing(self, state: state, isFocused: true)
-      .frame(width: pointer.size.columns, in: environment)
+    let drawing = TableDrawing(self, state: state, isFocused: true)
+    switch pointer.kind {
+    case .press(.left):
+      break
+    case .scroll(let direction):
+      guard
+        drawing.window(
+          width: pointer.size.columns, height: pointer.size.rows, in: environment
+        ).overflows
+      else {
+        return nil
+      }
+      switch direction {
+      case .down: return TableEvent.scroll(ListScroll.wheelRows).described
+      case .up: return TableEvent.scroll(-ListScroll.wheelRows).described
+      default: return nil
+      }
+    default:
+      return nil
+    }
+    let frame = drawing.frame(
+      width: pointer.size.columns, height: pointer.size.rows, in: environment)
     let hits = frame.hits.filter {
       $0.row == pointer.position.row && $0.columns.contains(pointer.position.column)
     }
@@ -295,7 +320,28 @@ import TesseraTerminalInput
   }
 
   package func reconcile(_ state: inout TableState, isFocused: Bool) {
-    state = state.reconciled(with: self)
+    state = settled(state)
+  }
+
+  /// The rows in view in `state` at the last layout; `nil` before the first.
+  private func window(_ state: TableState) -> TableWindow? {
+    laidOut.map { geometry in
+      var environment = EnvironmentValues()
+      environment.charset = geometry.charset
+      return TableDrawing(self, state: state, isFocused: true)
+        .window(width: geometry.size.columns, height: geometry.size.rows, in: environment)
+    }
+  }
+
+  /// `state` reconciled with this table and, once it is laid out, holding the offset its
+  /// rows show at, the cursor shown.
+  private func settled(_ state: TableState) -> TableState {
+    var state = state.reconciled(with: self)
+    if let window = window(state) {
+      state.scroll = ListScroll(offset: window.first)
+      state.shown = state.cursor
+    }
+    return state
   }
 
   package func receive(_ event: DescribedEvent, state: inout TableState)
@@ -304,11 +350,27 @@ import TesseraTerminalInput
     guard let event = TableEvent(event) else {
       return .ignored
     }
-    let outcome = state.applying(event, to: self)
+    let settled = settled(state)
+    let window = window(settled)
+    if case .scroll(let rows) = event {
+      guard let window, window.overflows else {
+        return .ignored
+      }
+      state = settled
+      state.scroll = settled.scroll.scrolled(
+        by: rows, count: self.rows.count, visible: window.count)
+      return .handled
+    }
+    let outcome = settled.applying(event, to: self)
     guard outcome.isHandled else {
       return .ignored
     }
     state = outcome.state
+    if let window, window.overflows {
+      state.scroll = scrolled(
+        settled.scroll, by: event, from: settled.cursor, to: state.cursor, in: window)
+      state.shown = state.cursor
+    }
     for report in outcome.reports {
       switch report {
       case .action(let act, let rows): handlers.action?(act, rows)
@@ -319,6 +381,32 @@ import TesseraTerminalInput
       }
     }
     return .handled
+  }
+}
+
+extension Table {
+  /// `scroll` after `event` moves the cursor from `previous` to `cursor`, with `window` in
+  /// view: a page scrolled as many rows as it moves the cursor when the cursor was in view,
+  /// then moved the least distance that shows the row the event acts on, or the cursor for
+  /// a key that moves nothing.
+  fileprivate func scrolled(
+    _ scroll: ListScroll, by event: TableEvent, from previous: String?,
+    to cursor: String?,
+    in window: TableWindow
+  ) -> ListScroll {
+    var scroll = scroll
+    func index(_ id: String?) -> Int? {
+      id.flatMap { id in rows.firstIndex { $0.id == id } }
+    }
+    if case .page(_, let rows) = event, let place = index(previous),
+      (window.first..<(window.first + window.count)).contains(place)
+    {
+      scroll = scroll.scrolled(by: rows, count: self.rows.count, visible: window.count)
+    }
+    if let row = index(event.row ?? (event == .stay ? cursor : nil)) {
+      scroll = scroll.revealing(row, count: rows.count, visible: window.count)
+    }
+    return scroll
   }
 }
 
