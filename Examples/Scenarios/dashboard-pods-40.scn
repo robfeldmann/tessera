@@ -9,7 +9,7 @@ click role=tab label="Pods 12"
 expect state role=tree cursor "checkout-7d9f-8mzp"
 expect text "╭─ checkout-7d9f-8mzp"
 shot start
-key Tab
+expect focused role=tree
 key ArrowDown
 expect text "╭─ checkout-6c1e-r5tw"
 key ArrowLeft

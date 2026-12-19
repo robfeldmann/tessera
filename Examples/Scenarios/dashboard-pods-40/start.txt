@@ -27,4 +27,4 @@ acme › checkout-api › production
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- [/]  view   ↑↓  move   q  quit
+ ↑↓  move   [/]  view   q  quit

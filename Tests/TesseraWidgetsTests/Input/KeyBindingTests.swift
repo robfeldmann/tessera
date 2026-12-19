@@ -872,7 +872,7 @@ private func rowList(_ tally: Tally, reads: Bool = true) -> some View {
 @Suite(.timeLimit(.minutes(1)))
 struct `Program keys and the letters a row kind takes` {
   @Test(arguments: rowLetters)
-  func `a focused list takes the letter and the program's key of it does not run`(
+  func `a list focused from launch takes the letter and the program's key does not run`(
     letter: Character, row: String
   ) {
     let tally = Tally()
@@ -882,7 +882,6 @@ struct `Program keys and the letters a row kind takes` {
       }
       .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
     }
-    _ = press(graph, .tab)
     let record = press(graph, .character(letter))
 
     #expect(tally.rows == [row])
@@ -891,21 +890,21 @@ struct `Program keys and the letters a row kind takes` {
   }
 
   @Test(arguments: rowLetters)
-  func `with nothing focused a list takes the letter and the program's key does not run`(
+  func `an inert list leaves the letter to the program's key`(
     letter: Character, row: String
   ) {
     let tally = Tally()
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        rowList(tally)
+        rowList(tally).inert()
       }
       .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
     }
     let record = press(graph, .character(letter))
 
-    #expect(tally.rows == [row])
-    #expect(tally.quits == 0)
-    #expect(record.stage == .declared)
+    #expect(tally.rows.isEmpty)
+    #expect(tally.quits == 1)
+    #expect(record.stage == .program)
   }
 
   @Test(arguments: rowLetters)
@@ -920,7 +919,6 @@ struct `Program keys and the letters a row kind takes` {
       }
       .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
     }
-    _ = press(graph, .tab)
     let record = press(graph, .character(letter))
 
     #expect(tally.rows.isEmpty)
@@ -967,7 +965,7 @@ struct `Program keys and the letters a row kind takes` {
 
   @Test
   func
-    `with nothing focused the first of a button and a list in document order takes it`()
+    `the list has focus from launch and takes the letter before or after a button of it`()
   {
     let before = Tally()
     let buttonFirst = routedGraph {
@@ -986,12 +984,12 @@ struct `Program keys and the letters a row kind takes` {
     let first = press(buttonFirst, .character("j"))
     let second = press(listFirst, .character("j"))
 
-    #expect(before.panes == ["down"])
-    #expect(before.rows.isEmpty)
-    #expect(first.stage == .declared)
+    #expect(before.rows == ["c"])
+    #expect(before.panes.isEmpty)
+    #expect(first.stage == .focused)
     #expect(after.rows == ["c"])
     #expect(after.panes.isEmpty)
-    #expect(second.stage == .declared)
+    #expect(second.stage == .focused)
   }
 
   @Test
@@ -1006,7 +1004,6 @@ struct `Program keys and the letters a row kind takes` {
         Button("Down") { tally.panes.append("down") }.keyboardShortcut("j")
       }
     }
-    _ = press(graph, .tab)
     let record = press(graph, .character("j"))
 
     #expect(tally.panes == ["down"])
@@ -1015,7 +1012,7 @@ struct `Program keys and the letters a row kind takes` {
   }
 
   @Test
-  func `a table and a tree take the letters before the program's key as a list does`() {
+  func `a table and a tree have focus from launch and take the letters as a list does`() {
     let tally = Tally()
     let graph = routedGraph(rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
@@ -1029,14 +1026,13 @@ struct `Program keys and the letters a row kind takes` {
       }
       .keyBinding("j", label: "mine") { tally.quits += 1 }
     }
-    let nothing = press(graph, .character("j"))
-    _ = press(graph, .tab)
-    let focused = press(graph, .character("G"))
+    let down = press(graph, .character("j"))
+    let last = press(graph, .character("G"))
 
     #expect(tally.rows == ["c", "c"])
     #expect(tally.quits == 0)
-    #expect(nothing.stage == .declared)
-    #expect(focused.stage == .focused)
+    #expect(down.stage == .focused)
+    #expect(last.stage == .focused)
 
     let tree = routedGraph(rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
@@ -1046,11 +1042,11 @@ struct `Program keys and the letters a row kind takes` {
       }
       .keyBinding("j", label: "mine") { tally.quits += 1 }
     }
-    let beside = press(tree, .character("j"))
+    let next = press(tree, .character("j"))
 
     #expect(tally.rows == ["c", "c", "b"])
     #expect(tally.quits == 0)
-    #expect(beside.stage == .declared)
+    #expect(next.stage == .focused)
   }
 }
 

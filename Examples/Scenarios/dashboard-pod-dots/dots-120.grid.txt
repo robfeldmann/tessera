@@ -28,7 +28,7 @@ acme › checkout-api › production  eu-west-1                                 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ←  out   F10  menus   q  quit
+ ↑↓  move   ←  out   [/]  view   F10  menus   q  quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -40,7 +40,7 @@ BBBBBBBBBBBBEEEEEEEEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..C...AAAAAAAAAA................................................................BB.DDDDDDDDDDDDDDDDDD.BBBBBBBBBBBBBBBBBB
 ..B.C...AAAAAAA.................................................................B.CCCCC.....AAAAAAA....................B
 ..B.B...K.AAAAAAAAAAAAAAAAAA....................................................B.CCCCCC....KKAAAAA....................B
-CLMLMLLLNLOOOOOOOOOOOOOOOOOOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..B.CCCC......AAAAAAA....................B
+ELMLMLLLNLOOOOOOOOOOOOOOOOOOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..B.CCCC......AAAAAAA....................B
 ..B.B...K.AAAAAAAAAAAAAAAAAA....................................................B.CCCC......AAAAAAAAAA.................B
 ..B.C...AAAAAAA.................................................................B.CCC.......AAA........................B
 ..C...AAAAAAAAAA................................................................B.CCCCCCCC..A..........................B
@@ -59,7 +59,7 @@ CLMLMLLLNLOOOOOOOOOOOOOOOOOOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-IIIIICCCCC..IIIICCCCC..IIICCCC..IIIIICCCCCC..IIICCCCC
+IIIICCCCC..IIICCCC..IIIIICCCCC..IIIIICCCCCC..IIICCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -73,7 +73,7 @@ H  fg=accent bg=surface
 I  fg=primary bg=surface
 J  fg=secondary bg=surface
 K  fg=success
-L  bg=selection.inactive
-M  fg=border bg=selection.inactive
-N  fg=success bg=selection.inactive
-O  fg=primary bg=selection.inactive
+L  bg=selection.fill
+M  fg=border bg=selection.fill
+N  fg=success bg=selection.fill
+O  fg=primary bg=selection.fill

@@ -1,17 +1,19 @@
 # The deploy dashboard's Pods tab under the probe theme, where every style role has a colour
 # of its own: each pod row draws its status dot in `success` through the row's `tone`, on
 # the cursor row over the selection fill as well as off it, with the pod's name left in
-# `primary`; a group row has no dot; the card's status fact, second after the image, draws its dot in `success` and
-# leaves "ready" in `primary`. At 120, 80 and 40 columns, and with the tree focused.
+# `primary`; a group row has no dot; the card's status fact, second after the image, draws
+# its dot in `success` and leaves "ready" in `primary`. At 120, 80 and 40 columns, with the
+# tree focused, as it is from the moment the tab shows.
 app deploy-dashboard
 size 120x30
 term colors=true theme=probe
 
 key ]
+expect focused role=tree
 expect cell 9,8 fg=success
 expect cell 9,10 fg=primary
-expect cell 10,8 fg=success bg=selection.inactive
-expect cell 10,10 fg=primary bg=selection.inactive
+expect cell 10,8 fg=success bg=selection.fill
+expect cell 10,10 fg=primary bg=selection.fill
 expect cell 11,8 fg=success
 expect cell 15,8 fg=success
 expect cell 9,92 fg=success
@@ -21,19 +23,12 @@ shot dots-120
 
 resize 80x24
 expect cell 9,8 fg=success
-expect cell 10,8 fg=success bg=selection.inactive
+expect cell 10,8 fg=success bg=selection.fill
 expect cell 16,8 fg=success
 expect cell 9,60 fg=success
 expect cell 9,62 fg=primary
 check
 shot dots-80
-
-key Tab
-expect focused role=tree
-expect cell 10,8 fg=success bg=selection.fill
-expect cell 9,8 fg=success
-check
-shot dots-80-focused
 
 resize 40x30
 expect cell 8,8 fg=success

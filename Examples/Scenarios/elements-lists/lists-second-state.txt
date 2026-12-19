@@ -21,6 +21,16 @@ list/virtual-step-1
 ▌ step 7 · upload
   step 8 · notify
 
+list/virtual-step-1-unfocused
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+
 item/tones
   neutral
   accent
@@ -44,16 +54,6 @@ menu/more
 └╌╌╌╌╌╌╌╌┘
 
 menu/more-step-1
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-
-menu/sort
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
-
-menu/triggers
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
 ┌╌ menu ╌┐
 └╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────

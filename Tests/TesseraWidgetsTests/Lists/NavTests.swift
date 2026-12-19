@@ -269,12 +269,22 @@ struct `Nav kind` {
   }
 
   @Test
-  func `an inert nav draws its open group but takes no key and no pointer`() {
-    let nav = NavFixtures.pills(active: "production", open: "deploys").inert()
+  func `an inert nav with its group open holds no key and asks for no pointer`() {
+    var quits = 0
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          NavFixtures.pills(active: "production", open: "deploys").inert()
+        }
+        .keyBinding("q", label: "quit") { quits += 1 }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
 
-    #expect(nav.declaredKeys.isEmpty)
-    #expect(nav.capturesKeys == false)
-    #expect(nav.pointerEvents.isEmpty)
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+    #expect(entries.map(\.label) == ["quit"])
+    #expect(graph.pointerInterest.isEmpty)
+    _ = graph.dispatch(press(.character("q")))
+    #expect(quits == 1)
   }
 
   @Test

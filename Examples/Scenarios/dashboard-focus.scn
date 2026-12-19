@@ -2,16 +2,14 @@
 # at 120 and at 40: `check` runs every rule, among them `legend-keys-handled`, which finds a
 # key the legend lists that the view it names never sees, and `shot` pictures the dock. No
 # button on a tab binds a key that a focusable view on the same tab declares, so the legend
-# is true wherever focus is. Tab walks the table and the checks on Deploys, `]` moves on to
-# the tree on Pods (on a leaf, where the cursor starts, then on a parent) and the feed on Activity, and Config has
-# nothing to focus.
+# is true wherever focus is. The table on Deploys has focus from launch and Tab walks on to
+# the checks; `]` moves on to Pods, where the tree has focus (on a leaf, where the cursor
+# starts, then on a parent), and to Activity, where the feed has it, and Config has nothing
+# to focus.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
-expect focused none
-check
-key Tab
 expect focused role=table
 check
 shot table
@@ -22,22 +20,17 @@ shot checks
 key Tab
 expect focused role=table
 key ]
-key Tab
 expect focused role=tree
 check
 shot tree-leaf
 key ArrowLeft
 check
 shot tree-parent
-key Tab
 key ]
-key Tab
 expect focused role=list
 check
 shot feed
-key Tab
 key ]
-key Tab
 expect focused none
 check
 
@@ -45,25 +38,21 @@ resize 120x30
 key [
 key [
 key [
-key Tab
 expect focused role=table
 check
 key Tab
 expect focused role=list
 check
 key ]
-key Tab
 expect focused role=tree
 check
 key ]
-key Tab
 expect focused role=list
 check
 
 resize 40x30
 key [
 key [
-key Tab
 expect focused role=table
 check
 shot table-40
@@ -72,7 +61,6 @@ expect focused role=list
 check
 shot checks-40
 key ]
-key Tab
 expect focused role=tree
 check
 shot tree-leaf-40
@@ -80,7 +68,6 @@ key ArrowLeft
 check
 shot tree-parent-40
 key ]
-key Tab
 expect focused role=list
 check
 shot feed-40

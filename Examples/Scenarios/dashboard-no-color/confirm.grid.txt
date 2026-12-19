@@ -33,7 +33,7 @@ BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..AAAAAAA..AAAAAA............AAAAA........AAAA..AA.BBBBBBB.AAA..CCCCCCCCCCCC..AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAA..A.AAAAAA.......................A
+BDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDD..A.AAAAAA.......................A
 ................................................A.AAAAAA.......................A
 ................................................A.AAAA.........................A
 .............................A..................A.AAAA.........................A
@@ -53,4 +53,4 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A  dim
 B  bold
 C  bold reverse
-D  bold dim
+D  reverse

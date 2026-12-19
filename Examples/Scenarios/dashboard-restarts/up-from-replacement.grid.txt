@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ←  out   F10  menus   q  quit
+ ↑↓  move   ←  out   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -33,7 +33,7 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..B.............................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
 ..A.B...........................................A.BBBBB........................A
-BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..A.BBBBBB....MM.................A
+DJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..A.BBBBBB....MM.................A
 ..A.A...M.......................................A.BBBB.........................A
 ..A.A...M.......................................A.BBBB.........................A
 ..A.B...........................................A.BBB..........................A
@@ -47,7 +47,7 @@ BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ..A.BBBBBB....MM.................A
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -59,7 +59,7 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#3b3b3b
-K  fg=#707070 bg=#3b3b3b
-L  fg=indexed(10) bg=#3b3b3b
+J  bg=#194242
+K  fg=#707070 bg=#194242
+L  fg=indexed(10) bg=#194242
 M  fg=indexed(10)

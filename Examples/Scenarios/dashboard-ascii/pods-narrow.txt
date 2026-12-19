@@ -27,4 +27,4 @@ acme > checkout-api > production
 | [Restart  shift-s]                   |
 +--------------------------------------+
 ----------------------------------------
-[/] view | up/down move | q quit
+up/down move | [/] view | q quit

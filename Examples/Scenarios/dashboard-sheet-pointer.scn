@@ -5,7 +5,7 @@ size 80x24
 term colors=true theme=dark
 
 click role=crumb label=acme
-expect text 23 " ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 shot acme
 
 click role=tab label="Pods 12"

@@ -28,7 +28,7 @@ acme › checkout-api › production
 │ ▐↻ Restart  ⇧ s▌                     │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- [/]  view   ↑↓  move   q  quit
+ ↑↓  move   [/]  view   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -39,7 +39,7 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
 ..B
 ..A.B
 ..A.A...J
-BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 ..A.A...J
 ..A.B
 ..B
@@ -59,7 +59,7 @@ A......................................A
 A.FGHHHHHHHHIIIIIF.....................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -72,6 +72,6 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(10)
-K  bg=#3b3b3b
-L  fg=#707070 bg=#3b3b3b
-M  fg=indexed(10) bg=#3b3b3b
+K  bg=#194242
+L  fg=#707070 bg=#194242
+M  fg=indexed(10) bg=#194242

@@ -1,11 +1,10 @@
-# The list kind's `default` state driven the way a person drives it: Tab focuses the list
-# and the other keys and clicks reach it and its rows by role and label. The state's
+# The list kind's `default` state driven the way a person drives it: the list has focus
+# from launch and the keys and clicks reach it and its rows by role and label. The state's
 # program keeps its selection, so the frame stays the wireframe's after each input.
 app kinds/list/default
 size 80x6
 term colors=true theme=probe
 
-key Tab
 expect focused role=list nth=0
 expect wireframe docs/design/kinds/list.md default-80
 key ArrowDown

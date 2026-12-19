@@ -9,18 +9,17 @@
 ..AAAAAAA..............AAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..C
-ADEDDDDDDDDDDDDDDDDDDDDDDDDDFGGGGGGGGGGF
-..A.H..........................IJJJJJJJI
+DEFEEEEEEEEEEEEEEEEEEEEEEEEEGHHHHHHHHHHG
+..A.D..........................IGGGGGGGI
 ..B.BBBBBB...............B
 ── legend ──
 .  default
 A  fg=#8b8b8b
 B  fg=#707070
 C  fg=indexed(10)
-D  bg=#3b3b3b
-E  fg=#ff66ff bg=#3b3b3b
-F  fg=indexed(14) bg=#3b3b3b
-G  fg=#1e1e1e bg=indexed(14) bold
-H  fg=indexed(14)
+D  fg=indexed(14)
+E  bg=#194242
+F  fg=#ff66ff bg=#194242
+G  fg=indexed(14) bg=#194242
+H  fg=#1e1e1e bg=indexed(14) bold
 I  fg=#194242
-J  fg=indexed(14) bg=#194242

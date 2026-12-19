@@ -7,7 +7,6 @@ size 80x24
 term colors=true theme=dark
 
 key Tab
-key Tab
 expect focused role=list
 key End
 expect text "▌ ◷ Soak"
@@ -17,7 +16,6 @@ expect text "▌ ✔ Smoke tests"
 
 key ]
 key ]
-key Tab
 expect focused role=list
 key ArrowDown
 expect text "▌ ℹ Grace Hopper"

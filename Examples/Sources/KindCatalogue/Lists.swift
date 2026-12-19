@@ -678,9 +678,9 @@ extension ListsPage {
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(pillsNavItems, active: active)
-      .inert()
       .variant(.pills)
       .open(open)
+      .inert()
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -698,9 +698,9 @@ extension ListsPage {
       ],
       active: "production"
     )
-    .inert()
     .variant(.links)
     .open("deploys")
+    .inert()
   }
 
   /// The preview `nav`: pills and links.

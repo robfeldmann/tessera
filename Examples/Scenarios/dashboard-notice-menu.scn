@@ -6,9 +6,9 @@ size 80x24
 term colors=true theme=dark
 
 click role=crumb label=acme
-expect text 23 " ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key F10
 expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
 shot menu-over-notice
 key Escape
-expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"

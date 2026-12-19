@@ -41,7 +41,6 @@ import TesseraTerminalInput
   /// The nav's look.
   public var variant: NavVariant?
 
-  private var isInert = false
   private var selected: ((String) -> Void)?
 
   public var body: some View {
@@ -50,15 +49,12 @@ import TesseraTerminalInput
 
   /// Whether a group is open, which takes every key until it closes.
   package var capturesKeys: Bool {
-    !isInert && menu.openGroup(viewState) != nil
+    menu.openGroup(viewState) != nil
   }
 
   /// The digits of the first nine items while no group is open; while one is, the keys
   /// that move in its menu, choose a row and close it, its own digit among them.
   package var keyBindings: [KeyDeclaration] {
-    guard !isInert else {
-      return []
-    }
     guard let open = menu.openGroup(viewState) else {
       return digitKeys
     }
@@ -113,10 +109,7 @@ import TesseraTerminalInput
 
   /// Presses and, while a group is open, the pointer's moves and the presses outside.
   package var pointerEvents: PointerInterest {
-    if isInert {
-      return []
-    }
-    return menu.openGroup(viewState) == nil
+    menu.openGroup(viewState) == nil
       ? .presses : [.presses, .motion, .outsidePresses]
   }
 
@@ -152,15 +145,6 @@ import TesseraTerminalInput
   /// The digit of the item at `position`: `1` for the first.
   private static func digit(_ position: Int) -> KeyPattern {
     KeyPattern(.character(Character(String(position + 1))))
-  }
-
-  /// This nav as a picture when `inert` is true: it draws as it would, open group
-  /// included, but declares no key, captures none and takes no pointer input, so a group
-  /// drawn open does not hold the keys of the app it is shown in.
-  @_spi(Kinds) public func inert(_ inert: Bool = true) -> Self {
-    var copy = self
-    copy.isInert = inert
-    return copy
   }
 
   /// This nav's look.

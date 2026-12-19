@@ -33,17 +33,17 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 ..EEEEEEE..EEEEEE............EEEEE........EEEE..CC.DDDDDDD.CCC.FMMGGGGGGGMMMF.CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C..............................C
-ENNNNNNNNNNNNNNNNNNNNNNNNNNNNONNNNNNNNNNNNNNNN..C.EEEEEE.......................C
-.............................P..................C.EEEEEE.......................C
-.............................Q..................C.EEEE.........................C
+FLLLLLLLLLLLLLLLLLLLLLLLLLLLLKLLLLLLLLLLLLLLLL..C.EEEEEE.......................C
+.............................N..................C.EEEEEE.......................C
+.............................O..................C.EEEE.........................C
 .............................E..................C.EEEE.........................C
 .............................E..................C..............................C
-.............................E..................C...P..................EEEEEE..C
-.............................E..................C...P..................EEEEEE..C
-.............................Q..................C...P..................EEEEEE..C
-.............................E..................C...R.................EEEEEEE..C
+.............................E..................C...N..................EEEEEE..C
+.............................E..................C...N..................EEEEEE..C
+.............................O..................C...N..................EEEEEE..C
+.............................E..................C...P.................EEEEEEE..C
 .............................E..................C..............................C
-................................................C.ASSSSSSSSSSSSSSSSTTTIIIIJJJA.C
+................................................C.AQQQQQQQQQQQQQQQQRRRIIIIJJJA.C
 DDDDEEEEDDEEEEEEEE.........................C....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -63,10 +63,8 @@ J  fg=#8b8b8b bg=#2d2d2d
 K  fg=indexed(14) bg=#194242
 L  bg=#194242
 M  fg=#1e1e1e bg=indexed(14)
-N  bg=#3b3b3b
-O  fg=indexed(14) bg=#3b3b3b
-P  fg=indexed(10)
-Q  fg=#ff8080
-R  fg=#9d9dff
-S  fg=#ff8080 bg=#422e2e
-T  fg=#707070 bg=#2d2d2d
+N  fg=indexed(10)
+O  fg=#ff8080
+P  fg=#9d9dff
+Q  fg=#ff8080 bg=#422e2e
+R  fg=#707070 bg=#2d2d2d

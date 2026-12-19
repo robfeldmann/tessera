@@ -6,7 +6,7 @@ app deploy-dashboard
 size 120x24
 term colors=true theme=dark
 
-key Tab
+expect focused role=table
 key PageDown
 key ArrowUp
 expect state role=table cursor "v2.12.5"

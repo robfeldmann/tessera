@@ -44,6 +44,7 @@ key j
 key j
 key j
 key j
+key j
 expect text "nav/pills"
 expect text 3 "menubar/pill"
 key j

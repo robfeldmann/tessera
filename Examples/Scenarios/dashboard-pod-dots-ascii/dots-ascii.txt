@@ -21,4 +21,4 @@ acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
 
 
 --------------------------------------------------------------------------------
- [/]  view   up/down  move   left  out   F10  menus   q  quit
+ up/down  move   left  out   [/]  view   F10  menus   q  quit

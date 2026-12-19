@@ -14,10 +14,10 @@ DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ...DDDD...................................................D.DDDDDDDDD.........DD
 ..........................................................E
 ..........................................................F
-AGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHH
+BGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHH
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 J.JJJJJJJJ.A.KKK.AAAAA.AAA.AAAAAA.AAA
-LMMMMMMML..NOOOOOOOOON..DDDDDD.............................................KKKKK
+LGGGGGGGL..MNNNNNNNNNM..DDDDDD.............................................KKKKK
 ── legend ──
 .  default
 A  fg=#8b8b8b
@@ -26,12 +26,11 @@ C  fg=indexed(14) bold
 D  fg=#707070
 E  fg=#9d9dff
 F  fg=indexed(10)
-G  fg=indexed(14) bg=#3b3b3b
-H  bg=#3b3b3b
-I  fg=indexed(11) bg=#3b3b3b
+G  fg=indexed(14) bg=#194242
+H  bg=#194242
+I  fg=indexed(11) bg=#194242
 J  bold
 K  bg=#2d2d2d
 L  fg=#194242
-M  fg=indexed(14) bg=#194242
-N  fg=#422e2e
-O  fg=#ff8080 bg=#422e2e
+M  fg=#422e2e
+N  fg=#ff8080 bg=#422e2e

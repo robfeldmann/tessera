@@ -7,9 +7,11 @@
 ...........AAA....BBBBBBBBBBBBBBBB..........................................BB.B
 ..BBB.BBBBBBB..BBBBBBBBB.......................................................A
 ..........AAA..BBBBBBBBBBB.....................................................A
-BBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ACDDDCCCCCCCCCCCCCCCEEEEEEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
 ── legend ──
 .  default
 A  bold
 B  dim
-C  bold dim
+C  reverse
+D  bold reverse
+E  dim reverse

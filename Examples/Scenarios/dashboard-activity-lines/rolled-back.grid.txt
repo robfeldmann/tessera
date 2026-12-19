@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
 1–12 of 215 events                                                           ‹ ›
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ⏎  open   F10  menus   q  quit
+ ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -37,7 +37,7 @@ AAAAAAAAAAAAAAAAAAAAAJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..J................BBBBBBBBBBBBBBBBBBBBB..................................BBBBB
 ..K........................BBBBBBB........................................BBBBB
 ..K.....................BBBBBBB...........................................BBBBB
-BLMLLLLLLLLLLLLLLLLLNNNNNNNNNNNNNNNNNNNNNLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNLLHHHL
+JLMLLLLLLLLLLLLLLLLLNNNNNNNNNNNNNNNNNNNNNLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNLLHHHL
 ..O............................BBBBBBBBBBBBBBB............................BBBBB
 ..K..................BBBBBBBBBBBBBBBBBBBBB................................BBBBB
 ..J.................BBBBBBBBBBBBBBBBBBBBB.................................BBBBB
@@ -47,7 +47,7 @@ BLMLLLLLLLLLLLLLLLLLNNNNNNNNNNNNNNNNNNNNNLLLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNLLHHHL
 CCCCBBBBCCCBBBBBBB...........................................................A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -61,8 +61,8 @@ H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(14)
 K  fg=indexed(10)
-L  bg=#3b3b3b
-M  fg=indexed(14) bg=#3b3b3b
-N  fg=#8b8b8b bg=#3b3b3b
+L  bg=#194242
+M  fg=indexed(14) bg=#194242
+N  fg=#8b8b8b bg=#194242
 O  fg=#9d9dff
 P  fg=indexed(11)

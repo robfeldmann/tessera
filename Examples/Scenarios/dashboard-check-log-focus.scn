@@ -1,0 +1,19 @@
+# Where focus goes when Enter on one of the card's checks opens its log, as the dashboard
+# behaves today: Tab moves focus from the table to the checks, Enter shows the check's log
+# in their place, and the checks leave the screen with the focus they held, so focus goes
+# back to the view that has it by default, the table, and the legend leads with the table's
+# keys.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused role=table
+key Tab
+expect focused role=list
+key ArrowDown
+key Enter
+expect text "Smoke tests: started 14:02"
+expect focused role=table
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+check
+shot log-open

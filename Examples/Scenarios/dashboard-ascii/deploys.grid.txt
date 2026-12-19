@@ -22,7 +22,7 @@ acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
 1-10 of 48 deploys                         < >  +------------------------------+
 
 --------------------------------------------------------------------------------
-[/] view | up/down move | pgdn page | l logs | F10 menus | q quit
+up/down move | pgdn page | [/] view | l logs | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -33,7 +33,7 @@ BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..AAAAAAA..AAAAAA............AAAAA........AAAA..AA.BBBBBBB.AAA.BCCCCCCCCCCCCB.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAA..A.AAAAAA.......................A
+BDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDD..A.AAAAAA.......................A
 ................................................A.AAAAAA.......................A
 ................................................A.AAAA.........................A
 .............................A..................A.AAAA.........................A
@@ -47,10 +47,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAA..A.AAAAAA.......................A
 BBBBAAAABBAAAAAAAA.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DDDAAAAAAAADDDDDDDAAAAAAAADDDDAAAAAAAADAAAAAAAADDDAAAAAAAAADAAAAA
+EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEEEAAAAAAAAAEAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
 C  bold reverse
-D  bold dim
+D  reverse
+E  bold dim

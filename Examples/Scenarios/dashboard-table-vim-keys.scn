@@ -1,11 +1,10 @@
-# The deploy dashboard's table takes j and k as Down and Up, and g and G as Home and End:
-# `j` moves the bar from v2.14.0 to v2.13.2, `k` brings it back, `G` goes to the last row
-# of the page shown and `g` to the first. `shot` pictures each, and the legend still lists
-# the arrows only.
+# The deploy dashboard's table, which has focus from launch, takes j and k as Down and Up,
+# and g and G as Home and End: `j` moves the bar from v2.14.0 to v2.13.2, `k` brings it
+# back, `G` goes to the last row of the page shown and `g` to the first. `shot` pictures
+# each, and the legend still lists the arrows only.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
-key Tab
 expect focused role=table
 key j
 expect state role=table cursor "v2.13.2"

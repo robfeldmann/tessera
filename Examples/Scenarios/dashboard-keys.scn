@@ -87,7 +87,6 @@ expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled 
 
 key ]
 expect text 5 "────────────━━━━━━━━━───────────────────────────────────────────────────────────"
-key Tab
 expect focused role=tree
 expect state role=tree cursor "checkout-7d9f-8mzp"
 expect text "╭─ checkout-7d9f-8mzp"
@@ -129,7 +128,6 @@ shot pods
 
 key ]
 expect text "1–12 of 217 events"
-key Tab
 expect focused role=list
 key PageDown
 expect text "13–24 of 217 events"

@@ -7,7 +7,7 @@
   No results for “zzz”
 ── style ──
 ..........AAA..BBBBBBBBBBBBBBBB...BBBB.A
-BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+ACCCCCCCDDDCCCCEEEEEEEEEEEEEEEECCCCCEECA
 ..BBBBBBB..BBBBBBBBB...................A
 ..A.........AAA..BBBBBBBBBBB...........B
 
@@ -16,4 +16,6 @@ BBBBBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
 .  default
 A  bold
 B  dim
-C  bold dim
+C  reverse
+D  bold reverse
+E  dim reverse

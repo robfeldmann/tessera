@@ -22,7 +22,7 @@ acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
 
 
 --------------------------------------------------------------------------------
- [/]  view   up/down  move   left  out   F10  menus   q  quit
+ up/down  move   left  out   [/]  view   F10  menus   q  quit
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -34,7 +34,7 @@ BBBBBBBBBBBBEEEEEEEEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..C.....AAAAAAAAAA..............................BB.DDDDDDDDDDDDDDDDDD.BBBBBBBBBB
 ..B.C.....AAAAAAA...............................B.CCCCC.....AAAAAAA............B
 ..B.B...HHH.AAAAAAAAAAAAAAAAAA..................B.CCCCCC....HHHHAAAAA..........B
-CIJIJIIIKKKILLLLLLLLLLLLLLLLLLIIIIIIIIIIIIIIII..B.CCCC......AAAAAAA............B
+EIJIJIIIKKKILLLLLLLLLLLLLLLLLLIIIIIIIIIIIIIIII..B.CCCC......AAAAAAA............B
 ..B.B...HHH.AAAAAAAAAAAAAAAAAA..................B.CCCC......AAAAAAAAAA.........B
 ..B.C.....AAAAAAA...............................B.CCC.......AAA................B
 ..C.....AAAAAAAAAA..............................B.CCCCCCCC..A..................B
@@ -47,7 +47,7 @@ CIJIJIIIKKKILLLLLLLLLLLLLLLLLLIIIIIIIIIIIIIIII..B.CCCC......AAAAAAA............B
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FFFFFCCCCC..FFFFFFFFFCCCCC..FFFFFFCCCC..FFFFFCCCCCC..FFFCCCCC
+FFFFFFFFFCCCCC..FFFFFFCCCC..FFFFFCCCCC..FFFFFCCCCCC..FFFCCCCC
 ── legend ──
 .  default
 A  fg=primary
@@ -58,7 +58,7 @@ E  fg=accent
 F  fg=primary bg=surface
 G  fg=secondary bg=surface
 H  fg=success
-I  bg=selection.inactive
-J  fg=border bg=selection.inactive
-K  fg=success bg=selection.inactive
-L  fg=primary bg=selection.inactive
+I  bg=selection.fill
+J  fg=border bg=selection.fill
+K  fg=success bg=selection.fill
+L  fg=primary bg=selection.fill

@@ -27,4 +27,4 @@ acme › checkout-api › production  eu-west-1                                 
 1–16 of 48 deploys                                                         ‹ ›
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ℹ The services list is not part of this demo  [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit
+ ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit

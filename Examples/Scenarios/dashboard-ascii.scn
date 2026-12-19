@@ -9,7 +9,6 @@ term colors=none theme=dark glyphs=ascii
 
 check
 shot deploys
-key Tab
 key p
 shot confirm
 key y

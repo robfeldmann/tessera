@@ -9,13 +9,12 @@
 ..AAAAAAA.............................................................AAAAA......AAAAAAA.....AAA..AAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .......................................................................BBBB.......................CCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDDDA
-..A.C..................................................................BBBBBBB....................AAAAA.........EEEEEEE
+CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDBBBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDBBBBBBBBBBD
+..A.C..................................................................BBBBBBB....................AAAAA.........DDDDDDD
 ..A.AAAAAA............................................................AAAAAA.....AAAAA.........A..AAAAA
 ── legend ──
 .  default
 A  dim
 B  bold reverse
 C  bold
-D  bold dim reverse
-E  reverse
+D  reverse

@@ -10,8 +10,9 @@
 ── style ──
 
 
-AAAAAAAAAAAAAAAAABBBBAAAAAAAAAAAAAAAAAAA
+ABBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  dim
-B  bold dim
+A  bold
+B  reverse
+C  bold reverse

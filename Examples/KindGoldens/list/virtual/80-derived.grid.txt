@@ -13,6 +13,6 @@
 ABBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  fg=#8b8b8b
-B  bg=#3b3b3b
-C  fg=indexed(14) bg=#3b3b3b bold
+A  fg=indexed(14)
+B  bg=#194242
+C  fg=indexed(14) bg=#194242 bold

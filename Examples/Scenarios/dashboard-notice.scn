@@ -7,14 +7,14 @@ size 120x30
 term colors=true theme=dark
 
 click role=crumb label=acme
-expect text 29 " ℹ The services list is not part of this demo  [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+expect text 29 " ℹ The services list is not part of this demo  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot notice-120
 resize 80x24
-expect text 23 " ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 check
 shot notice-80
 resize 40x30
-expect text 29 " ℹ The…   [/]  view   ↑↓  move   q  quit"
+expect text 29 " ℹ The…   ↑↓  move   [/]  view   q  quit"
 check
 shot notice-40

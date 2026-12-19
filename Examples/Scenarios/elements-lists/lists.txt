@@ -35,6 +35,16 @@ list/virtual-step-1
 ▌ step 7 · upload
   step 8 · notify
 
+list/virtual-step-1-unfocused
+  step 1 · checkout
+  step 2 · install
+  step 3 · tests failed
+  step 4 · retry tests
+  step 5 · lint
+  step 6 · package
+▌ step 7 · upload
+  step 8 · notify
+
 item/tones
   neutral
   accent
@@ -46,15 +56,5 @@ item/tones
   muted
   user
   deploy staging  3 hosts                                                                        ↓5
-
-  ▶ Deploy  production                                                                       ⌘   ⏎
-
-  ⌫ Stop                                                                                     ⌘   .
-
-  Roll back                                                                     v2.2.0   ⌘   ⇧   r
-
-menu/more
-┌╌ menu ╌┐
-└╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit

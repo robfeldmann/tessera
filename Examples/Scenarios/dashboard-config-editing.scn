@@ -14,7 +14,7 @@ key e
 expect text "Done  e"
 expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   esc  cancel"
 key [
-expect text 23 " [/]  view   ↑↓  move   ⏎  open   F10  menus   q  quit"
+expect text 23 " ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit"
 shot activity-over-editor
 key Escape
 key ]

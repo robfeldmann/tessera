@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -36,7 +36,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 .............................D..................A.BBBBBB.......................A
 .............................K..................A.BBBBBB.......................A
 .............................L..................A.BBBB.........................A
-BMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A.BBBBB........................A
+DMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A.BBBBB........................A
 .............................B..................A..............................A
 .............................B..................A...K..................BBBBBB..A
 .............................B..................A...K..................BBBBBB..A
@@ -47,7 +47,7 @@ BMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A.BBBBB........................A
 CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -62,5 +62,5 @@ I  fg=#8b8b8b bg=#2d2d2d
 J  fg=#707070 bg=#2d2d2d
 K  fg=indexed(10)
 L  fg=#ff8080
-M  bg=#3b3b3b
-N  fg=#8b8b8b bg=#3b3b3b
+M  bg=#194242
+N  fg=#8b8b8b bg=#194242

@@ -6,14 +6,16 @@
     [D] docs
     [F] Cargo.toml
 ── style ──
-AAAABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..A
-..A.......AAAAAA
-..A.A.CCC
-....CCC
-....CCC
+ABCBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..E
+..E.......EEEEEE
+..E.E.AAA
+....AAA
+....AAA
 ── legend ──
 .  default
-A  dim
-B  bold dim
-C  bold
+A  bold
+B  reverse
+C  dim reverse
+D  bold reverse
+E  dim

@@ -33,17 +33,17 @@ FFFFFFFFFCKLLLLLLLLLLLLLLLMLCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 .........CCCCCCCCCCCCCCCCCCCC
 ..DDDDDDDC..F.............D.CDDDDD........DDDD..CC.EEEEEEE.CCC.FNNGGGGGGGNNNF.CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C..............................C
-DOOOOOOOOOOOOOOOOOOOOOOOOOOOOPOOOOOOOOOOOOOOOO..C.DDDDDD.......................C
-.............................Q..................C.DDDDDD.......................C
-.............................R..................C.DDDD.........................C
+FLLLLLLLLLLLLLLLLLLLLLLLLLLLLKLLLLLLLLLLLLLLLL..C.DDDDDD.......................C
+.............................O..................C.DDDDDD.......................C
+.............................P..................C.DDDD.........................C
 .............................D..................C.DDDD.........................C
 .............................D..................C..............................C
-.............................D..................C...Q..................DDDDDD..C
-.............................D..................C...Q..................DDDDDD..C
-.............................R..................C...Q..................DDDDDD..C
-.............................D..................C...S.................DDDDDDD..C
+.............................D..................C...O..................DDDDDD..C
+.............................D..................C...O..................DDDDDD..C
+.............................P..................C...O..................DDDDDD..C
+.............................D..................C...Q.................DDDDDDD..C
 .............................D..................C..............................C
-................................................C.ATTTTTTTTTTTTTTTTUUUIIIIJJJA.C
+................................................C.ARRRRRRRRRRRRRRRRSSSIIIIJJJA.C
 EEEEDDDDEEDDDDDDDD.........................C....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -64,10 +64,8 @@ K  fg=indexed(14) bg=#194242
 L  bg=#194242
 M  fg=#8b8b8b bg=#194242
 N  fg=#1e1e1e bg=indexed(14)
-O  bg=#3b3b3b
-P  fg=indexed(14) bg=#3b3b3b
-Q  fg=indexed(10)
-R  fg=#ff8080
-S  fg=#9d9dff
-T  fg=#ff8080 bg=#422e2e
-U  fg=#707070 bg=#2d2d2d
+O  fg=indexed(10)
+P  fg=#ff8080
+Q  fg=#9d9dff
+R  fg=#ff8080 bg=#422e2e
+S  fg=#707070 bg=#2d2d2d

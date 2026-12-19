@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1                                 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ←  out   F10  menus   q  quit
+ ↑↓  move   ←  out   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -34,7 +34,7 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..B.............................................................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
 ..A.B...........................................................................A.BBBBB................................A
 ..A.A...J.......................................................................A.BBBBBB....JJ.........................A
-BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBB.................................A
+DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBB.................................A
 ..A.A...J.......................................................................A.BBBB.................................A
 ..A.B...........................................................................A.BBB..................................A
 ..B.............................................................................A.BBBBBBBB.............................A
@@ -47,7 +47,7 @@ BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -60,6 +60,6 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(10)
-K  bg=#3b3b3b
-L  fg=#707070 bg=#3b3b3b
-M  fg=indexed(10) bg=#3b3b3b
+K  bg=#194242
+L  fg=#707070 bg=#194242
+M  fg=indexed(10) bg=#194242

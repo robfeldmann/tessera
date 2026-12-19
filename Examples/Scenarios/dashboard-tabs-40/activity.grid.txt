@@ -28,7 +28,7 @@ acme › checkout-api › production
 
 1–20 of 212 events                   ‹ ›
 ────────────────────────────────────────
- [/]  view   ↑↓  move   q  quit
+ ↑↓  move   [/]  view   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -39,7 +39,7 @@ AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAA
 ..D................BBBBBBBBBBBBB..BBBBB
 ..J........................BBBBB..BBBBB
 ..J.....................BBBBBBB...BBBBB
-BKLKKKKKKKKKKKKKKKKKMMMMMMMKKMMMMMKKHHHK
+DKLKKKKKKKKKKKKKKKKKMMMMMMMKKMMMMMKKHHHK
 ..N...............................BBBBB
 ..J..................BBBBBBBBBBB..BBBBB
 ..D.................BBBBBBBBBBBB..BBBBB
@@ -59,7 +59,7 @@ BKLKKKKKKKKKKKKKKKKKMMMMMMMKKMMMMMKKHHHK
 
 CCCCBBBBCCCBBBBBBB...................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -72,9 +72,9 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(10)
-K  bg=#3b3b3b
-L  fg=indexed(14) bg=#3b3b3b
-M  fg=#8b8b8b bg=#3b3b3b
+K  bg=#194242
+L  fg=indexed(14) bg=#194242
+M  fg=#8b8b8b bg=#194242
 N  fg=#9d9dff
 O  fg=#ff8080
 P  fg=indexed(11)

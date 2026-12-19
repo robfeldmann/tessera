@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 
 
 ────────────────────────────────────────────────────────────────────────────────
-[/] view · ↑↓ move · ← out · F10 menus · q quit
+↑↓ move · ← out · [/] view · F10 menus · q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -34,7 +34,7 @@ AAAAAAAAAAAABBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..A.............................................AA.BBBBBBBBBBBBBBBBBB.AAAAAAAAAA
 ..A.A...........................................A.AAAAA........................A
 ..A.A...........................................A.AAAAAA.......................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A.AAAA.........................A
+BDEDEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..A.AAAA.........................A
 ..A.A...........................................A.AAAA.........................A
 ..A.A...........................................A.AAA..........................A
 ..A.............................................A.AAAAAAAA.....................A
@@ -47,10 +47,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A.AAAA.........................A
 
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DDDAAAAAAAADDAAAAAAAADAAAAAAADDDAAAAAAAAADAAAAA
+FFAAAAAAAAFAAAAAAAFFFAAAAAAAAFFFAAAAAAAAAFAAAAA
 ── legend ──
 .  default
 A  dim
 B  bold
 C  bold reverse
-D  bold dim
+D  reverse
+E  dim reverse
+F  bold dim

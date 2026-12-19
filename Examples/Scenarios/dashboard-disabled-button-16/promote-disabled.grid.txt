@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -34,20 +34,20 @@ CCCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..AAAAAAA..AAAAAA............AAAAA........AAAA..AA.BBBBBBB.AAA.EHHHHHHHHHHHHE.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 .............................C..................A.AAAAAA.......................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAA..A.AAAAAA.......................A
-.............................J..................A.AAAA.........................A
+CIIIIIIIIIIIIIIIIIIIIIIIIIIIIJIIIIIIIIIIIIIIII..A.AAAAAA.......................A
+.............................K..................A.AAAA.........................A
 .............................A..................A.AAAAA........................A
 .............................A..................A..............................A
-.............................A..................A...K..................AAAAAA..A
-.............................A..................A...K..................AAAAAA..A
-.............................J..................A...K..................AAAAAA..A
-.............................A..................A...K..................AAAAAA..A
+.............................A..................A...L..................AAAAAA..A
+.............................A..................A...L..................AAAAAA..A
+.............................K..................A...L..................AAAAAA..A
+.............................A..................A...L..................AAAAAA..A
 .............................A..................A..............................A
-................................................A.ELLLLLLLLLLLLLLLLHHHGGGGHHHE.A
+................................................A.EMMMMMMMMMMMMMMMMHHHGGGGHHHE.A
 BBBBAAAABBAAAAAAAA.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-GGGGGAAAAA..GGGGAAAAA..GGGGGAAAAA..GGGGGAAAAAA..GGGAAAAA
+GGGGAAAAA..GGGGGAAAAA..GGGGGAAAAA..GGGGGAAAAAA..GGGAAAAA
 ── legend ──
 .  default
 A  dim
@@ -58,7 +58,8 @@ E  fg=indexed(8)
 F  fg=indexed(14) bg=indexed(8)
 G  bg=indexed(8)
 H  bg=indexed(8) dim
-I  fg=indexed(10) dim
-J  fg=indexed(9)
-K  fg=indexed(10)
-L  fg=indexed(9) bg=indexed(8)
+I  reverse
+J  fg=indexed(10) reverse
+K  fg=indexed(9)
+L  fg=indexed(10)
+M  fg=indexed(9) bg=indexed(8)
