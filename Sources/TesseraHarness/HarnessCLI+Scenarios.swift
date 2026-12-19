@@ -283,7 +283,9 @@ struct ShotCommand: HarnessCommand {
       picture to FILE, and prints the screen as usual. The text is the screen of a \
       terminal with no colour, as a scenario with no `term` header sees it; the picture is \
       the screen of a dark terminal with true colour (`term colors=true theme=dark`), so it \
-      shows the colours the application draws. For a picture in another terminal, write a \
+      shows the colours the application draws. The application starts a second time for \
+      the picture, so where it draws differently with colour, such as the keycaps of a key \
+      bar, the picture differs from the text. For a picture in another terminal, write a \
       scenario with that `term` header and a `shot`, and run it with `run --svg`.
       """)
 

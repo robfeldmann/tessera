@@ -138,7 +138,7 @@ enum ScenarioPlayer {
     }
     let box = Box()
     try await registry.entry(named: name).headless(viewport, pictureTerminal) { host in
-      box.svg = ScreenSVG.text(of: host.screen, theme: .dark)
+      box.svg = ScreenSVG.text(of: host.screen, theme: pictureTerminal.theme ?? .dark)
     }
     guard let svg = box.svg else {
       throw HostError(verb: "harness", message: "the application never started")

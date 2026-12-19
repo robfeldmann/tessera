@@ -318,6 +318,8 @@ struct PicturesTests {
     let accent = fill(of: lines.first { $0.hasPrefix("<rect x=\"0\" y=\"40\"") })
 
     #expect(output.stdout == "plain\nlive\ngo\n")
+    #expect(
+      lines.first?.contains("width=\"80\" height=\"60\" viewBox=\"0 0 80 60\"") == true)
     #expect(plain == "#d4d4d4")
     #expect(live != nil && live != plain)
     #expect(accent != nil && accent != plain && accent != page && accent != live)

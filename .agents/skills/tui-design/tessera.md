@@ -97,4 +97,4 @@ The [`tessera` skill](../tessera/SKILL.md) documents each command; contributors 
   ```
 
   `tessera run /tmp/review/counter.scn --record` (or `mise run dev:run …`) writes `/tmp/review/counter/before.txt`, `before.grid.txt`, `after-plus.txt`, and `after-plus.grid.txt`. Never record goldens inside `Examples/Scenarios` for a review.
-- A picture: `tessera launch NAME` (`mise run dev:launch NAME`) in a real terminal, and a screenshot of it, from the owner when you have no terminal. Use pictures for weight and colour, which text shots cannot show.
+- A picture: `tessera shot NAME SIZE --svg FILE` (`mise run dev:shot …`) writes the first screen as an SVG in a dark true-colour terminal's colours; for a state after input, give a scenario a `term colors=true theme=dark` header and run it with `tessera run PATH --svg DIR`, which writes each `shot` as `DIR/PATH/NAME.svg`. Convert one with `rsvg-convert -w 800 FILE -o FILE.png` to look at it. Use pictures for weight and colour, which text shots cannot show.
