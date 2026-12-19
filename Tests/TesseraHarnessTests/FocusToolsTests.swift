@@ -197,19 +197,19 @@ struct FocusStatementPlayerTests {
       """
       app form
       size 30x8
-      expect focused none
-      key Tab
       expect focused label=name
       key Tab
       expect focused label=email
-      focus role=field label=notes
+      key Tab
       expect focused label=notes
+      focus role=field label=name
+      expect focused label=name
       key Shift+Tab
-      expect focused label=email
-      expect text "[email]"
+      expect focused label=notes
+      expect text "[notes]"
       key s
       expect text "saved 1"
-      expect focused label=email
+      expect focused label=notes
       check
       """)
 
@@ -244,7 +244,7 @@ struct FocusStatementPlayerTests {
     let report = try await play(
       """
       app form
-      expect focused label=name
+      expect focused label=email
       focus label=notes
       expect focused label=name
       expect focused none
@@ -252,14 +252,14 @@ struct FocusStatementPlayerTests {
 
     assertInlineSnapshot(of: failures(report), as: .lines) {
       """
-      2 expect focused: `root/index(0)/index(0)` does not hold focus
+      2 expect focused: `root/index(0)/index(1)` does not hold focus
       4 expect focused: `root/index(0)/index(0)` does not hold focus
       5 expect focused: a view holds focus
       """
     }
     expectNoDifference(
       report.failures.map(\.actual),
-      ["none", "root/index(0)/index(2)", "root/index(0)/index(2)"])
+      ["root/index(0)/index(0)", "root/index(0)/index(2)", "root/index(0)/index(2)"])
   }
 
   @Test
@@ -323,12 +323,12 @@ struct FocusProjectionTests {
   @Test
   func `the projection holds the focus order and the focused identity`() async throws {
     let before = try await projection()
-    let after = try await projection([tab, tab])
+    let after = try await projection([tab])
 
     expectNoDifference(
       before.focus.order,
       ["root/index(0)/index(0)", "root/index(0)/index(1)", "root/index(0)/index(2)"])
-    #expect(before.focus.focused == nil)
+    #expect(before.focus.focused == "root/index(0)/index(0)")
     #expect(after.focus.focused == "root/index(0)/index(1)")
     expectNoDifference(
       after.nodes.filter(\.focused).map(\.path), ["root/index(0)/index(1)"])
@@ -338,7 +338,7 @@ struct FocusProjectionTests {
 
   @Test
   func `the locator keys focused and focusable select by those flags`() async throws {
-    let projection = try await projection([tab, tab])
+    let projection = try await projection([tab])
 
     guard
       case .node(let focused) = try Locator.parse(["focused=true"]).resolve(
@@ -694,7 +694,7 @@ struct FocusTraceTests {
             stage: "declared",
             described: "save",
             path: [
-              [0]: "root/index(0)/index(0)",
+              [0]: "root/index(0)/index(1)",
               [1]: "root/index(0)",
               [2]: "root/index(0)/index(3)"
             ]
@@ -708,7 +708,7 @@ struct FocusTraceTests {
             stage: nil,
             described: nil,
             path: [
-              [0]: "root/index(0)/index(0)",
+              [0]: "root/index(0)/index(1)",
               [1]: "root/index(0)"
             ]
           )
@@ -719,11 +719,17 @@ struct FocusTraceTests {
     assertInlineSnapshot(of: records.map(\.focus), as: .customDump) {
       """
       [
-        [0]: nil,
-        [1]: [
+        [0]: [
           [0]: TraceRecord.FocusMove(
             from: nil,
             to: "root/index(0)/index(0)",
+            cause: "default"
+          )
+        ],
+        [1]: [
+          [0]: TraceRecord.FocusMove(
+            from: "root/index(0)/index(0)",
+            to: "root/index(0)/index(1)",
             cause: "tab"
           )
         ],
@@ -748,7 +754,8 @@ struct FocusTraceTests {
       records[1].focus,
       [
         TraceRecord.FocusMove(
-          from: nil, to: "root/index(0)/index(1)", cause: "programmatic")
+          from: "root/index(0)/index(0)", to: "root/index(0)/index(1)",
+          cause: "programmatic")
       ])
     #expect(records[1].dispatch == nil)
   }
@@ -757,13 +764,15 @@ struct FocusTraceTests {
   func `a record carries dispatch and focus as JSON keys only when it has them`()
     async throws
   {
-    let records = try await records("app form\nkey Tab")
+    let records = try await records("app form\nresize 40x10\nkey Tab")
 
     #expect(!records[0].line.contains("dispatch"))
-    #expect(!records[0].line.contains(#""focus""#))
-    #expect(records[1].line.contains(#""dispatch":[{"#))
-    #expect(records[1].line.contains(#""focus":[{"cause":"tab""#))
-    expectNoDifference(try TraceFile.records(in: records[1].line + "\n"), [records[1]])
+    #expect(records[0].line.contains(#""focus":[{"cause":"default""#))
+    #expect(!records[1].line.contains("dispatch"))
+    #expect(!records[1].line.contains(#""focus""#))
+    #expect(records[2].line.contains(#""dispatch":[{"#))
+    #expect(records[2].line.contains(#""focus":[{"cause":"tab""#))
+    expectNoDifference(try TraceFile.records(in: records[2].line + "\n"), [records[2]])
   }
 
   @Test

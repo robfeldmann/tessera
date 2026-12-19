@@ -368,15 +368,12 @@ struct KeyLegendTests {
   }
 
   @Test
-  func `before anything is focused the legend lists the keys of focusable views too`()
+  func `at launch the pane has focus and the legend lists its keys before the rest`()
     async throws
   {
-    let grids = try await screens(of: pageScreen, columns: 80, keys: [.tab])
-    // Nothing is focused, so the pane's keys are listed in document order with the rest;
-    // after Tab only the focused pane, its holders and the views that take no focus are.
+    let grids = try await screens(of: pageScreen, columns: 80)
     #expect(
-      grids[0].textRows[2] == "⇥ next tab · / search · ↑↓ move · ⏎ change · esc close")
-    #expect(grids[1].textRows[2].hasPrefix("↑↓ move · ⏎ change"))
+      grids[0].textRows[2] == "↑↓ move · ⏎ change · ⇥ next tab · / search · esc close")
   }
 
   @Test
@@ -445,7 +442,7 @@ struct KeyLegendTests {
       }, columns: 40, rows: 3, keys: [.tab, .tab]
     )
     let rows = grids.map { $0.textRows[2] }
-    #expect(rows == ["a first · b second", "a first", "b second"])
+    #expect(rows == ["a first", "b second", "a first"])
   }
 }
 
@@ -845,13 +842,14 @@ struct KeyLegendSettlingTests {
     let grids = try await screens(
       of: {
         VStack(alignment: .leading, spacing: 0) {
+          Declarer(text: "other", takesFocus: true, keys: [])
           Declarer(text: "field", takesFocus: true, keys: [declare(.enter, "submit")])
           Declarer(
             text: "[ok]", takesFocus: false, keys: [declare(.enter, "ok", drawn: true)])
           KeyLegend()
         }
-      }, columns: 40, keys: [.tab]
+      }, columns: 40, rows: 4, keys: [.tab]
     )
-    #expect(grids.map { $0.textRows[2] } == ["", "⏎ submit"])
+    #expect(grids.map { $0.textRows[3] } == ["", "⏎ submit"])
   }
 }

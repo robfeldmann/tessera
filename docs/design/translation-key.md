@@ -218,7 +218,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 ### E: Focus and keys
 
-- **E1.** `focusable()` and `ring()` collect slots in document order; Tessera uses `FocusManager`'s document order. IDs are explicit, and a removed focused node clears focus instead of guessing a neighbour.
+- **E1.** `focusable()` and `ring()` collect slots in document order; Tessera uses `FocusManager`'s document order. IDs are explicit, and when a focused node is removed focus goes to the view that has it by default, the first marked `prefersDefaultFocus()` or else the first in the order, instead of a guessed neighbour.
 - **E2.** Focus at paint. Tessera draws the `isFocused` environment value with the `focus` role and the focus border. omp2 paints focus in `accent`; Tessera's focus is its own role, so it never reads as a tone.
 - **E3.** `key(ec, key) -> Flow`. The doc's Key table specifies the handler. Each consumed key is a deliberate row; unlisted keys bubble.
 - **E4.** Unhandled Tab, Enter, and arrows move focus, and Esc becomes `Cancel`. The graph never interprets an unhandled key: no implicit Tab handling ([focus model](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model)). The app, or the Phase 5 runtime as a default policy, adds `.onKey(.tab)`.

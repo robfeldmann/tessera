@@ -219,9 +219,9 @@ struct `Program key bindings` {
         .keyBinding("q", label: "quit", priority: 4) { tally.quits += 1 }
       }, tally: tally, keys: [.tab, .tab])
 
-    // Nothing has focus, then the dialog has it, then the other pane: the dialog's key is
-    // offered only while the dialog is focused or nothing is.
-    #expect(rows == ["q close", "q close", "q quit"])
+    // The dialog has focus at launch, then the other pane has it, then the dialog again: the
+    // dialog's key is offered only while the dialog is focused.
+    #expect(rows == ["q close", "q quit", "q close"])
   }
 
   @Test
@@ -246,7 +246,6 @@ struct `Program key bindings` {
       "bindings", at: .custom(TerminalSize(columns: 40, rows: 3)),
       terminal: TerminalProfile()
     ) { host in
-      try await host.send(.key(Key(code: .tab)), queued: [])
       try await host.send(.key(Key(code: .character("q"))), queued: [])
       try await host.send(.key(Key(code: .tab)), queued: [])
       try await host.send(.key(Key(code: .character("q"))), queued: [])
@@ -281,22 +280,21 @@ struct `Program key bindings` {
       terminal: TerminalProfile()
     ) { host in
       rows.append(host.screen.textRows[2])
-      try await host.send(.key(Key(code: .character("c"))), queued: [])
-      for code in [KeyCode.tab, .character("c"), .tab, .character("c")] {
+      for code in [KeyCode.character("c"), .tab, .character("c"), .tab] {
         try await host.send(.key(Key(code: code)), queued: [])
         rows.append(host.screen.textRows[2])
       }
     }
 
-    // Nothing holds focus at first, so the scoped key is not on offer and goes on to the
-    // program: only the log pane's focus puts it there.
+    // The log pane has focus at launch, so the scoped key is on offer; while the tail pane
+    // has focus it is not, and goes on to the program.
     #expect(
       rows == [
-        "j scroll · t follow", "j scroll · c clear", "j scroll · c clear", "t follow",
-        "t follow",
+        "j scroll · c clear", "j scroll · c clear", "t follow", "t follow",
+        "j scroll · c clear",
       ])
     #expect(tally.clears == 1)
-    #expect(tally.applied == ["c", "c"])
+    #expect(tally.applied == ["c"])
   }
 
   @Test
@@ -632,7 +630,6 @@ struct `Program key bindings and the views that take keys` {
       .keyBinding("x", label: "extra") { tally.quits += 1 }
     }
     _ = press(graph, .tab)
-    _ = press(graph, .tab)
 
     #expect(legendLabels(graph) == ["extra"])
     _ = press(graph, .character("x"))
@@ -668,7 +665,6 @@ struct `Program key bindings and the views that take keys` {
       }
       .keyBinding("q", label: "quit") { tally.quits += 1 }
     }
-    _ = press(graph, .tab)
 
     #expect(legendLabels(graph).isEmpty)
     _ = press(graph, .character("q"))
@@ -689,7 +685,6 @@ struct `Program key bindings and the views that take keys` {
       .keyBinding("x", label: "outer") { tally.panes.append("outer") }
     }
     _ = press(graph, .tab)
-    _ = press(graph, .tab)
 
     #expect(legendLabels(graph) == ["second"])
     _ = press(graph, .character("x"))
@@ -708,7 +703,6 @@ struct `Program key bindings and the views that take keys` {
       }
       .keyBinding("c", label: "outer-c") {}
     }
-    _ = press(graph, .tab)
     _ = press(graph, .tab)
 
     #expect(legendLabels(graph) == ["second-b", "outer-c", "first-a"])

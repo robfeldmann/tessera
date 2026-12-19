@@ -547,7 +547,8 @@ extension DataPage {
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
   ///
-  /// The previews draw unfocused, so no key reaches them; the events of `table pick` apply.
+  /// The previews are inert, so they draw unfocused and no key reaches them; the events of
+  /// `table pick` apply.
   @ViewBuilder
   private static func tableSelectablePreview() -> some View {
     Table(
@@ -592,12 +593,14 @@ extension DataPage {
     .selectable()
     .selected("billing")
     .empty("No hosts yet")
+    .inert()
   }
 
   /// The preview of `table` to pick several rows of: sorted by name descending, two picked,
   /// with the selection bar's buttons.
   ///
-  /// The previews draw unfocused, so no key reaches them; the events of `table bulk` apply.
+  /// The previews are inert, so they draw unfocused and no key reaches them; the events of
+  /// `table bulk` apply.
   @ViewBuilder
   private static func tableMultiPreview() -> some View {
     Table(
@@ -633,6 +636,7 @@ extension DataPage {
       TableButton("Delete", act: "delete").variant(.danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
+    .inert()
   }
 
   /// The preview of omp's hotkeys table: keys as styled spans, and the action in a growing
@@ -690,8 +694,8 @@ extension DataPage {
     Tree(treeItems.map(\.node))
   }
 
-  /// The preview of `tree`: an open folder, a closed one, and a leaf. It draws unfocused,
-  /// so no key reaches it; the events of `tree` apply.
+  /// The preview of `tree`: an open folder, a closed one, and a leaf. It is inert, so it
+  /// draws unfocused and no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treePreview() -> some View {
     Tree([
@@ -709,6 +713,7 @@ extension DataPage {
       .open(),
       TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
     ])
+    .inert()
   }
 }
 
@@ -841,7 +846,7 @@ extension [DataPage.TreeItem] {
 extension DataPage {
   /// The section `tree` with a tone on each row: a leaf for each tone, its icon in the
   /// tone's colour, then a leaf with a tone and no icon, whose label takes the colour. It
-  /// draws unfocused, so no key reaches it; the events of `tree` apply.
+  /// is inert, so it draws unfocused and no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treeTone() -> some View {
     Tree([
@@ -857,6 +862,7 @@ extension DataPage {
       TreeNode("user", id: "user", icon: .user, tone: .user),
       TreeNode("no icon", id: "no-icon", tone: .error),
     ])
+    .inert()
   }
 }
 

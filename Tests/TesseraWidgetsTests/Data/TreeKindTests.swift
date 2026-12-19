@@ -65,6 +65,7 @@ private final class TreeApp: @MainActor Application {
   let nodes: [TreeNode]
   let looks: KindLooks
   let owned: String?
+  let isInert: Bool
   var toggles: [String] = []
 
   var body: some View {
@@ -73,15 +74,18 @@ private final class TreeApp: @MainActor Application {
       self.toggles.append("\(id) \(collapsed)")
     }
     .environment(\.kindLooks, looks)
+    .inert(isInert)
   }
 
+  /// The program, with the tree inert when `isInert` so that it never has focus.
   init(
     _ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks(),
-    cursor: String? = nil
+    cursor: String? = nil, isInert: Bool = false
   ) {
     self.nodes = nodes
     self.looks = looks
     self.owned = cursor
+    self.isInert = isInert
   }
 
   func apply(_ event: InputEvent) {}
@@ -253,15 +257,12 @@ private func grid(
 ) async throws -> String {
   var registry = ApplicationRegistry()
   registry.register("tree", viewports: [.desktop]) {
-    TreeApp(nodes, looks: looks, cursor: cursor)
+    TreeApp(nodes, looks: looks, cursor: cursor, isInert: !focused)
   }
   let box = Box()
   try await registry.withHeadlessHost(
     "tree", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
   ) { host in
-    if focused {
-      try await host.send(tab, queued: [])
-    }
     box.text = try host.screen.styledGridText()
   }
   return box.text
@@ -811,9 +812,7 @@ struct TreeKindTests {
     let app = TwoTreesApp()
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
     graph.layoutIfNeeded()
-    for event in [tab, tab] {
-      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
-    }
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     let trees = graph.diagnostics.nodes
       .filter { $0.viewDescription?.role == "tree" }
       .sorted { $0.frame.origin.row < $1.frame.origin.row }

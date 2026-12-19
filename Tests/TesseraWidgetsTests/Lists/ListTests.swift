@@ -78,6 +78,7 @@ private final class UnreadListApp: @MainActor Application {
 private final class LogApp: @MainActor Application {
   var selection: String?
   var activated: [String] = []
+  var isInert = false
 
   var body: some View {
     List(selection: selection) {
@@ -95,10 +96,13 @@ private final class LogApp: @MainActor Application {
     .filter("fail")
     .onSelect { self.selection = $0 }
     .onActivate { self.activated.append($0) }
+    .inert(isInert)
   }
 
-  init(selection: String? = "l3") {
+  /// The program, with the list inert when `isInert` so that it never has focus.
+  init(selection: String? = "l3", isInert: Bool = false) {
     self.selection = selection
+    self.isInert = isInert
   }
 
   func apply(_ event: InputEvent) {}
@@ -295,7 +299,7 @@ struct `List kind` {
   func `the default state is the page's wireframe`(id: String, columns: Int) async throws
   {
     let difference = try await listDifference(
-      kind: "list", id: id, columns: columns, keys: [tab]
+      kind: "list", id: id, columns: columns
     ) { FilesApp(showsEmpty: true) }
 
     #expect(difference == nil, "\(difference ?? "")")
@@ -306,7 +310,7 @@ struct `List kind` {
     let wireframe = try Wireframe.fence("docs/design/kinds/list.md", "default-ascii-40")
     let screen = try await listScreen(
       of: { FilesApp(showsEmpty: true) }, columns: 40,
-      rows: wireframe.rowCount, profile: listProbeASCII, keys: [tab])
+      rows: wireframe.rowCount, profile: listProbeASCII)
     let difference = wireframe.difference(
       from: screen, column: 0, row: 0, isWholeScreen: true
     ).map { "default-ascii-40: \($0)" }
@@ -366,7 +370,7 @@ struct `List kind` {
   ) async throws {
     let difference = try await listDifference(
       kind: "list", id: id, columns: columns
-    ) { LogApp(selection: "l7") }
+    ) { LogApp(selection: "l7", isInert: true) }
 
     #expect(difference == nil, "\(difference ?? "")")
   }
@@ -380,7 +384,7 @@ struct `List kind` {
     let focused = try await listScreen(
       of: { LogApp() }, columns: 30, rows: 8, profile: listNoColour, keys: [tab])
     let unfocused = try await listScreen(
-      of: { LogApp() }, columns: 30, rows: 8, profile: listNoColour)
+      of: { LogApp(isInert: true) }, columns: 30, rows: 8, profile: listNoColour)
 
     let focusedStyle = try focused.styledGridText()
     let unfocusedStyle = try unfocused.styledGridText()
@@ -545,18 +549,15 @@ struct `List kind` {
   }
 
   @Test
-  func `a list is offered the keys only while it has focus or nothing is focused`() {
+  func `a list is offered the keys only while it has focus`() {
     let app = TwoListsApp()
     let graph = makeGraph(for: app)
     let j = listKey(.character("j"))
 
-    // Nothing is focused: the first list in document order is offered the key.
+    // The first list has focus at launch: it takes `j` and the arrows, the second does not.
     Step.run(app, graph: graph, event: j, isolation: MainActor.shared)
     #expect(app.first == "a2")
     #expect(app.second == "b1")
-
-    // Focus on the first list: it takes `j` and the arrows, the second does not.
-    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
     #expect(app.first == "a3")
     #expect(app.second == "b1")

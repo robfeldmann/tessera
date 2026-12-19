@@ -60,7 +60,7 @@ One statement per line. Blank lines are ignored.
 | Assert | `expect text [ROW] "text"` | With a ROW (counted from 0), that row, without its trailing spaces, is exactly the text. Without one, some row contains the text. |
 | Assert | `expect screen <<WORD` | The screen is the lines that follow, up to a line holding only WORD. Trailing spaces on a row and trailing empty rows are not compared. |
 | Assert | `expect node SEL frame X,Y,WxH` | The one node `SEL` selects has this frame, in screen cells. `X,Y WxH` is also accepted. |
-| Assert | `expect focused SEL\|none` | The node `SEL` selects holds focus, or with `none` no node does; see [Focus](#focus). |
+| Assert | `expect focused SEL\|none` | The node `SEL` selects holds focus, or with `none` no node does, which is so only when no view takes focus; see [Focus](#focus). |
 | Assert | `expect state SEL KEY VALUE` | The node `SEL` selects holds the state `KEY` of its view with the value `VALUE`, written as the projection writes it; see [State](#state). |
 | Assert | `expect hit X,Y SEL` | A press at the cell `X,Y` reaches the one view `SEL` selects, as the innermost described view there; see [Pointer](#pointer). |
 | Assert | `expect mouse-tracking none\|buttons\|motion` | The application has asked the terminal for no pointer input, for presses, releases, drags, and the wheel, or for those and motion; see [Pointer](#pointer). |
@@ -91,7 +91,7 @@ An app that reports it is finished (`isFinished`, which is how a demo quits) end
 
 ### Focus
 
-The graph owns focus. A view that takes focus (a field, a list, a pane) is *focusable*, and a focusable view that is visible and has room is in the *focus order*, which is the tree's document order. `key Tab` and `key Shift+Tab` move focus along it, and wrap around. A button takes no focus: it is reached by the key it declares.
+The graph owns focus. A view that takes focus (a field, a list, a pane) is *focusable*, and a focusable view that is visible and has room is in the *focus order*, which is the tree's document order. `key Tab` and `key Shift+Tab` move focus along it, and wrap around. While the order is not empty one view has focus, from launch on: the first that a `prefersDefaultFocus()` marks, or else the first of the order, and the trace records that move with the cause `default`. When the focused view goes, as a tab's content does when another tab is chosen, focus goes to that view again, with the cause `removed`. So `expect focused none` holds only on a screen where no view takes focus. A button takes no focus: it is reached by the key it declares, and a view in an `inert()` takes no focus and no key at all.
 
 `focus SEL` gives focus to the view `SEL` selects, directly, not by pressing Tab, and the trace records the move with the cause `programmatic`. Only focusable nodes are candidates, so `nth` counts focusable nodes. The step fails, naming the locator and the node, when `SEL` matches no node, matches several focusable ones, matches only nodes that take no focus, or matches a focusable node that is not in the focus order because it is hidden or has no room. `expect focused SEL` holds when `SEL` selects the node that has focus, and `expect focused none` when no node does; they fail with the same messages as `focus`, or with the identity that does hold focus. Both are checked against the last completed step, so a `key Tab` or `focus` before them is already committed.
 

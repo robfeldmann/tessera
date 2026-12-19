@@ -143,9 +143,8 @@ package protocol DescribedView: View {
   ///
   /// A view that takes no focus is offered a key it declares while it is visible, after
   /// the focused view and its ancestors have ignored it. A view that takes focus is offered
-  /// its keys only while it is focused or holds the focused view, except that while no view
-  /// has focus every visible view is offered its declared keys, in document order, so an app
-  /// whose list has not been focused yet still answers the list's keys.
+  /// its keys only while it is focused or holds the focused view; while any view on screen
+  /// takes focus, one has it, from the first layout on.
   var declaredKeys: [KeyDeclaration] { get }
 
   /// Whether the view takes every key and paste while it is visible, as an open menu does.

@@ -15,10 +15,15 @@ package struct FocusChange: Equatable, Sendable {
   package enum Cause: Equatable, Sendable {
     /// A click on a focusable view.
     case click
+    /// No view had focus and a view that takes focus is on screen, as at launch, so the
+    /// graph gave focus to the view that has it by default: the first view in the focus
+    /// order that prefers default focus, or else the first view in the focus order.
+    case defaultFocus
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
     case programmatic
     /// The focused view left the focus order: it was removed, hidden, disabled, clipped
-    /// out of sight, or given no room.
+    /// out of sight, or given no room. Focus went to the view that has it by default, as
+    /// for ``defaultFocus``, or to none when no view on screen takes focus.
     case removed
     /// Tab or Shift-Tab.
     case tab
@@ -129,8 +134,7 @@ package struct DeclaredKey: Equatable, Sendable {
   package var stage: DispatchStage
 
   /// Whether routing offers the key to the declaring view only while it is focused or
-  /// holds the focused view: the view takes focus and some view has it. While no view has
-  /// focus, a view that takes focus is offered its declared keys like any other.
+  /// holds the focused view, which is so for a view that takes focus.
   package var requiresFocus: Bool
 
   /// The key `declaration` of the view `node`, offered at `stage`.
@@ -173,8 +177,8 @@ extension DeclaredKey {
   /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
   /// that routing offers a key whatever has focus are listed, as routing offers them: the
   /// focused view first, then the views that hold it innermost first, then the rest in
-  /// document order. While no view has focus, that is every visible view. A key a visible view
-  /// draws on screen, and that routing offers the key to, is left out unless the focused view or a view that holds it declares
+  /// document order. A key a visible view draws on screen, and that routing offers the key
+  /// to, is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
   /// two declarations share is listed once, at its first. The keys a program declares come
   /// after all of these, in the order routing offers them. A key that is not listed, because

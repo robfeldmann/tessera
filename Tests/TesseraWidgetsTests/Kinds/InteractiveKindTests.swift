@@ -173,7 +173,7 @@ struct InteractiveKindTests {
     let byEvent = TallyApp()
     let eventGraph = makeGraph(for: byEvent)
 
-    let dispositions = [tab, tab, key("+"), key("+")].map {
+    let dispositions = [tab, key("+"), key("+")].map {
       Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
     }
     let second = try #require(
@@ -184,7 +184,7 @@ struct InteractiveKindTests {
         isolation: MainActor.shared)
     }
 
-    #expect(dispositions == [.handled, .handled, .handled, .handled])
+    #expect(dispositions == [.handled, .handled, .handled])
     #expect(byKey.counts == [3, 9])
     #expect(byKey.counts == byEvent.counts)
     #expect(byKey.applied.isEmpty)
@@ -197,7 +197,7 @@ struct InteractiveKindTests {
     let byClick = TallyApp()
     let clickGraph = makeGraph(for: byClick)
 
-    let keyed = [tab, tab, key("+"), key("+"), key("r"), key("+")].map {
+    let keyed = [tab, key("+"), key("+"), key("r"), key("+")].map {
       Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
     }
     let clicked = [
@@ -231,7 +231,8 @@ struct InteractiveKindTests {
     #expect(disposition == .ignored)
     #expect(app.applied == [press])
     #expect(app.counts == [3, 7])
-    #expect(graph.focusedIdentity == nil)
+    #expect(
+      graph.diagnostics.nodes.filter(\.isFocused).map(\.viewDescription?.label) == ["a"])
   }
 
   @Test
@@ -268,12 +269,13 @@ struct InteractiveKindTests {
   }
 
   @Test(arguments: ["disabled", "hidden"])
-  func `focus clears when the focused kind is disabled or hidden`(change: String) {
+  func `focus goes back to the first kind when the focused kind is disabled or hidden`(
+    change: String
+  ) {
     let app = TallyApp()
     let graph = makeGraph(for: app)
-    for event in [tab, tab] {
-      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
-    }
+    let first = graph.focusedIdentity
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     let second = graph.focusedIdentity
     graph.beginStep()
 
@@ -287,11 +289,10 @@ struct InteractiveKindTests {
     let disposition = Step.run(
       app, graph: graph, event: key("+"), isolation: MainActor.shared)
 
-    #expect(second != nil)
-    #expect(changes == [FocusChange(from: second, to: nil, cause: .removed)])
-    #expect(graph.focusOrder.count == 1)
-    #expect(graph.diagnostics.nodes.allSatisfy { !$0.isFocused })
-    // Nothing is focused, so the first tally, which takes focus, is offered its key.
+    #expect(second != first)
+    #expect(changes == [FocusChange(from: second, to: first, cause: .removed)])
+    #expect(graph.focusOrder == [first])
+    #expect(graph.focusedIdentity == first)
     #expect(disposition == .handled)
     #expect(app.counts == [4, 7])
   }

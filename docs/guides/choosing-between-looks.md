@@ -27,7 +27,7 @@ Then run the checks. `swift test --package-path Examples --only-use-versions-fro
 
 ## How the owner runs it
 
-`mise run dev:launch looks` opens the first open look. `a` and `b` pick and turn to the next page, whose bottom block says what was picked until the next key; `p` goes back, `u` clears a pick, space turns the page, `c` cycles colour, no colour and ASCII where that matters, `j` and `k` scroll a page taller than the screen, and `q` quits. The last page lists every question with its pick. With no open look the program says so.
+`mise run dev:launch looks` opens the first open look. `a` and `b` pick and turn to the next page, whose bottom block says what was picked until the next key; `p` goes back, `u` clears a pick, space turns the page, `c` cycles colour, no colour and ASCII where that matters, `j` and `k` scroll a page taller than the screen, and `q` quits. The samples are inert: they take no focus, key or click, so a sample list or tree never takes these keys. The last page lists every question with its pick. With no open look the program says so.
 
 Every pick is written at once to `~/.local/state/tessera/looks-picks.json`, or to the file `TESSERA_LOOKS_PICKS` names, so quitting loses nothing and a relaunch starts where the picks left off. A pick that cannot be saved stays in the program, the footer says why in place of the progress line, and the next save that works writes it. A file that exists but cannot be read is never written over: the footer says it is unreadable, and before the first save the program moves it aside to `<name>.unreadable` (`<name>.unreadable-2` when that is taken) and says so.
 

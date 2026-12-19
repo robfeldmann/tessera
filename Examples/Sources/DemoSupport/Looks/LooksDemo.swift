@@ -16,8 +16,9 @@ import TesseraHarness
 /// which pick until the next key; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
 /// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
-/// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. Every
-/// pick is saved at once to the file ``LooksPicks`` names.
+/// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. The
+/// samples are inert, so they take no focus, key or click and every key reaches the
+/// program. Every pick is saved at once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -349,7 +350,7 @@ extension LooksDemo {
       } else {
         Text(label, style: Self.bold)
       }
-      page.sample(side, in: mode)
+      page.sample(side, in: mode).inert()
     }
   }
 

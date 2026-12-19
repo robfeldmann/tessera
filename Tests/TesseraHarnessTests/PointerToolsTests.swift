@@ -524,14 +524,15 @@ struct PointerStatementParserTests {
 @MainActor
 struct PointerStatementPlayerTests {
   @Test
-  func `a click by selector focuses the view and activates it`() async throws {
+  func `a click by selector reaches the view and activates it`() async throws {
     let told = Told()
 
+    // The pad takes focus and is the only one that does, so it has focus at launch.
     let report = try await play(
       """
       app pads
       size 20x6
-      expect focused none
+      expect focused label=go
       click label=go
       expect focused label=go
       expect text "taken 1"
@@ -555,7 +556,7 @@ struct PointerStatementPlayerTests {
       size 20x6
       click 1,1
       click right 3,0
-      expect focused none
+      expect focused label=go
       """, told: told)
 
     expectNoDifference(failures(report), "")
@@ -1032,7 +1033,7 @@ struct PointerTraceTests {
     }
     assertInlineSnapshot(of: records.dropFirst().first?.line ?? "", as: .lines) {
       #"""
-      {"cost":{"bodies":4,"bytes":38,"measures":52,"placements":20,"renders":4},"dispatch":[{"described":"press \"2,0\"","disposition":"handled","event":"mouse press left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"hit"},{"described":"release \"2,0\"","disposition":"handled","event":"mouse release left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"captured"}],"drew":true,"event":{"button":"left","kind":"press","position":"2,0","type":"mouse"},"focus":[{"cause":"click","to":"root/index(0)/index(0)"}],"nodes":{"added":[],"changed":["root","root/index(0)","root/index(0)/index(2)"],"removed":[]},"queued":[{"button":"left","kind":"release","position":"2,0","type":"mouse"}],"reasons":["layoutEnvironmentChanged","layoutViewChanged","renderEnvironmentChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[2,3],"seq":1,"version":5}
+      {"cost":{"bodies":4,"bytes":38,"measures":52,"placements":20,"renders":4},"dispatch":[{"described":"press \"2,0\"","disposition":"handled","event":"mouse press left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"hit"},{"described":"release \"2,0\"","disposition":"handled","event":"mouse release left 2,0","handledBy":"root/index(0)/index(0)","path":["root/index(0)/index(0)"],"stage":"captured"}],"drew":true,"event":{"button":"left","kind":"press","position":"2,0","type":"mouse"},"nodes":{"added":[],"changed":["root","root/index(0)","root/index(0)/index(2)"],"removed":[]},"queued":[{"button":"left","kind":"release","position":"2,0","type":"mouse"}],"reasons":["layoutViewChanged","renderRequested","renderViewChanged","updateRequested"],"rows":[2,3],"seq":1,"version":5}
       """#
     }
     assertInlineSnapshot(

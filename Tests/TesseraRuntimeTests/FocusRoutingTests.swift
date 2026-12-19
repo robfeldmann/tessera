@@ -234,8 +234,8 @@ struct FocusRoutingTests {
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
 
-    var focused: [String] = []
-    for event in [tab, tab, tab, tab, backTab, backTab] {
+    var focused = [label(graph.focusedIdentity, in: graph)]
+    for event in [tab, tab, tab, backTab, backTab] {
       #expect(graph.dispatch(event) == .handled)
       focused.append(label(graph.focusedIdentity, in: graph))
     }
@@ -246,7 +246,7 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `a view that is not placed or has no room takes no focus`() {
+  func `a view that is not placed or has no room takes no focus`() throws {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -263,10 +263,9 @@ struct FocusRoutingTests {
     graph.layoutIfNeeded()
 
     #expect(graph.focusOrder.map { label($0, in: graph) } == ["shown", "fits"])
-    #expect(
-      graph.focus(
-        graph.diagnostics.nodes.first { $0.viewDescription?.label == "flat" }?.identity)
-        == false)
+    let flat = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.label == "flat" }?.identity)
+    #expect(graph.focus(flat) == false)
   }
 
   @Test
@@ -299,26 +298,87 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `with nothing focused a focusable view gets a declared key, a paste none`() {
+  func `at launch the first view that takes focus has it and takes its keys and a paste`()
+  {
     let told = Told()
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Field(name: "list", told: told, keys: ["j": "next"])
           Field(name: "save", told: told, takesFocus: false, keys: ["s": "press"])
+          Field(name: "list", told: told, keys: ["j": "next"])
+          Field(name: "other", told: told, keys: ["j": "next"])
         }
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
 
+    let launch = graph.focusChangesThisStep
+    let list = graph.focusedIdentity
     let table = routingTable([key("s"), key("j"), .paste("hi")], in: graph)
 
+    #expect(label(list, in: graph) == "list")
+    #expect(launch == [FocusChange(from: nil, to: list, cause: .defaultFocus)])
+    #expect(
+      table == [
+        "s handled declared save [list,col,save]",
+        "j handled focused list [list]",
+        "paste(hi) handled focused list [list]",
+      ])
+  }
+
+  @Test
+  func `a view that prefers default focus has it at launch over the first in the order`()
+  {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "first", told: told)
+          VStack(spacing: 0) {
+            Field(name: "unmarked", told: told).prefersDefaultFocus(false)
+            Field(name: "marked", told: told)
+            Field(name: "also marked", told: told)
+          }
+          .prefersDefaultFocus()
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(label(graph.focusedIdentity, in: graph) == "marked")
+    #expect(
+      graph.focusChangesThisStep == [
+        FocusChange(from: nil, to: graph.focusedIdentity, cause: .defaultFocus)
+      ])
+    _ = graph.dispatch(backTab)
+    _ = graph.dispatch(backTab)
+    #expect(label(graph.focusedIdentity, in: graph) == "first")
+  }
+
+  @Test
+  func `with no view that takes focus a key reaches the views that take none`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "save", told: told, takesFocus: false, keys: ["s": "press"])
+          Field(name: "gone", told: told, keys: ["j": "next"]).frame(height: 0)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let table = routingTable([key("s"), key("j"), tab], in: graph)
+
+    #expect(graph.focusedIdentity == nil)
+    #expect(graph.focusChangesThisStep.isEmpty)
     #expect(
       table == [
         "s handled declared save [save]",
-        "j handled declared list [list]",
-        "paste(hi) ignored - - []",
+        "j ignored - - []",
+        "tab ignored - - []",
       ])
+    #expect(told.lines == ["save: press"])
   }
 
   @Test
@@ -360,7 +420,42 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `focus clears when the focused view is removed, and keys fall through`() {
+  func `an inert view and the views in it take no focus, key, capture or click`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          VStack(spacing: 0) {
+            Field(name: "sample", told: told, keys: ["j": "next"])
+            Field(name: "menu", told: told, takesFocus: false, captures: true)
+              .inert(false)
+          }
+          .inert()
+          Field(name: "page", told: told, takesFocus: false, keys: ["j": "scroll"])
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+
+    let press = MouseEvent(
+      kind: .press(.left), position: TerminalPosition(column: 0, row: 0))
+    let table = routingTable([key("j"), tab], in: graph)
+    let clicked = graph.dispatch(.mouse(press))
+
+    #expect(graph.focusOrder.isEmpty)
+    #expect(graph.focusedIdentity == nil)
+    #expect(
+      table == [
+        "j handled declared page [page]",
+        "tab ignored - - []",
+      ])
+    #expect(clicked == .ignored)
+    #expect(graph.hitPath(at: press.position).map { label($0, in: graph) } == ["col"])
+    #expect(told.lines == ["page: scroll"])
+  }
+
+  @Test
+  func `focus goes to the first view again when the focused view is removed`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -373,7 +468,7 @@ struct FocusRoutingTests {
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
-    _ = graph.dispatch(tab)
+    let first = graph.focusedIdentity
     _ = graph.dispatch(tab)
     #expect(label(graph.focusedIdentity, in: graph) == "second")
 
@@ -385,14 +480,48 @@ struct FocusRoutingTests {
     let changes = graph.focusChangesThisStep
     let table = routingTable([key("j")], in: graph)
 
-    #expect(graph.focusedIdentity == nil)
-    #expect(changes.last == FocusChange(from: second, to: nil, cause: .removed))
-    #expect(table == ["j ignored - - []"])
+    #expect(label(graph.focusedIdentity, in: graph) == "first")
+    #expect(changes.last == FocusChange(from: second, to: first, cause: .removed))
+    #expect(table == ["j ignored - - [first,col]"])
     #expect(told.lines.isEmpty)
   }
 
   @Test
-  func `focus clears when a resize leaves the focused view unplaced`() {
+  func `content that replaces the focused view gives focus to the view it prefers`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "bar", told: told)
+          if told.showsSecond {
+            Field(name: "old", told: told)
+          } else {
+            VStack(spacing: 0) {
+              Field(name: "filter", told: told)
+              Field(name: "table", told: told).prefersDefaultFocus()
+            }
+          }
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(label(graph.focusedIdentity, in: graph) == "bar")
+    _ = graph.dispatch(tab)
+    let old = graph.focusedIdentity
+    #expect(label(old, in: graph) == "old")
+
+    told.showsSecond = false
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(label(graph.focusedIdentity, in: graph) == "table")
+    #expect(
+      graph.focusChangesThisStep.last
+        == FocusChange(from: old, to: graph.focusedIdentity, cause: .removed))
+  }
+
+  @Test
+  func `focus moves on when a resize leaves the focused view unplaced`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -403,18 +532,18 @@ struct FocusRoutingTests {
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
-    _ = graph.dispatch(tab)
     #expect(label(graph.focusedIdentity, in: graph) == "the wide one")
     let wide = graph.focusedIdentity
 
     graph.resize(to: TerminalSize(columns: 8, rows: 6))
     graph.layoutIfNeeded()
+    let narrow = graph.focusedIdentity
 
-    #expect(graph.focusedIdentity == nil)
+    #expect(label(narrow, in: graph) == "narrow")
     #expect(
       graph.focusChangesThisStep == [
-        FocusChange(from: nil, to: wide, cause: .tab),
-        FocusChange(from: wide, to: nil, cause: .removed),
+        FocusChange(from: nil, to: wide, cause: .defaultFocus),
+        FocusChange(from: wide, to: narrow, cause: .removed),
       ])
     #expect(graph.focusOrder.map { label($0, in: graph) } == ["narrow"])
   }
@@ -432,8 +561,10 @@ struct FocusRoutingTests {
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
 
-    var seen: [String] = []
-    for _ in 0..<3 {
+    var seen = [
+      "a=\(told.focusSeen["a"] ?? false) kept=\(told.focusSeen["kept"] ?? false)"
+    ]
+    for _ in 0..<2 {
       _ = graph.dispatch(tab)
       graph.update()
       graph.layoutIfNeeded()
@@ -624,7 +755,6 @@ struct FocusRoutingTests {
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
-    _ = graph.dispatch(tab)
 
     func offers(_ character: Character) -> [String] {
       graph.keyOffers(for: Key(code: .character(character))).map {
@@ -649,12 +779,12 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `with nothing focused the first focusable view that declares a key takes it`() {
+  func `a view that takes focus is never offered a key while another has focus`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Field(name: "first", told: told, keys: ["j": "next"])
+          Field(name: "first", told: told)
           Field(name: "second", told: told, keys: ["j": "next"])
           Field(name: "button", told: told, takesFocus: false, keys: ["s": "save"])
         }
@@ -667,19 +797,16 @@ struct FocusRoutingTests {
       }
     }
 
-    #expect(offers("j") == ["first declared", "second declared"])
-    #expect(graph.dispatch(key("j")) == .handled)
-    #expect(told.lines == ["first: next"])
-    #expect(graph.focusedIdentity == nil)
-
-    // Once a view has focus only it, its holders and views that take no focus are offered.
-    _ = graph.dispatch(tab)
-    _ = graph.dispatch(tab)
-    #expect(label(graph.focusedIdentity, in: graph) == "second")
-    #expect(offers("j") == ["second focused"])
+    #expect(label(graph.focusedIdentity, in: graph) == "first")
+    #expect(offers("j").isEmpty)
+    #expect(graph.dispatch(key("j")) == .ignored)
     #expect(offers("s") == ["button declared"])
+
+    _ = graph.dispatch(tab)
+    #expect(offers("j") == ["second focused"])
     _ = graph.dispatch(key("j"))
-    #expect(told.lines == ["first: next", "second: next"])
+    _ = graph.dispatch(key("s"))
+    #expect(told.lines == ["second: next", "button: save"])
   }
 
   @Test
@@ -764,8 +891,7 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `a view scrolled out of sight takes neither focus nor a key until scrolled back`()
-  {
+  func `a view scrolled out of sight loses focus to the first view and takes no key`() {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -804,14 +930,17 @@ struct FocusRoutingTests {
     #expect(declared == ["visible"])
     #expect(
       table == [
-        "d handled declared visible [visible]",
+        "d handled declared visible [top,col,visible]",
         "tab handled focusMove - []",
         "tab handled focusMove - []",
       ])
     #expect(shown == ["top", "away"])
     #expect(focusedWhenShown == "away")
     #expect(
-      graph.focusChangesThisStep == [FocusChange(from: away, to: nil, cause: .removed)])
+      graph.focusChangesThisStep == [
+        FocusChange(from: away, to: graph.focusedIdentity, cause: .removed)
+      ])
+    #expect(label(graph.focusedIdentity, in: graph) == "top")
   }
 
   @Test
@@ -821,10 +950,10 @@ struct FocusRoutingTests {
     let app = FieldsApp(told: told)
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
+    let first = graph.focusedIdentity
 
     Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     let afterFirstTab = graph.focusChangesThisStep.map(\.cause)
-    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
     let second = graph.focusedIdentity
     Step.run(app, graph: graph, event: key("q"), isolation: MainActor.shared)
     // The layout a render runs after the step finds the removed field.
@@ -833,10 +962,10 @@ struct FocusRoutingTests {
     let secondRead = graph.focusChangesThisStep
 
     #expect(afterFirstTab == [.tab])
-    #expect(second != nil)
-    #expect(firstRead == [FocusChange(from: second, to: nil, cause: .removed)])
+    #expect(second != first)
+    #expect(firstRead == [FocusChange(from: second, to: first, cause: .removed)])
     #expect(secondRead == firstRead)
-    #expect(graph.focusedIdentity == nil)
+    #expect(graph.focusedIdentity == first)
   }
 
   @Test
@@ -871,15 +1000,10 @@ struct FocusRoutingTests {
     graph.layoutIfNeeded()
 
     let order = graph.focusOrder.map { label($0, in: graph) }
-    let table = routingTable([tab, tab, key("k")], in: graph)
+    let table = routingTable([tab, key("k")], in: graph)
 
     #expect(order == ["top", "p", "q", "bottom"])
-    #expect(
-      table == [
-        "tab handled focusMove - []", "tab handled focusMove - []",
-        "k handled focused p [p]",
-      ]
-    )
+    #expect(table == ["tab handled focusMove - []", "k handled focused p [p]"])
   }
 
   @Test
@@ -890,16 +1014,14 @@ struct FocusRoutingTests {
       size: TerminalSize(columns: 20, rows: 2))
     graph.layoutIfNeeded()
 
-    let table = routingTable([key("s"), tab, key("s"), .paste("hi")], in: graph)
+    let table = routingTable([key("s"), .paste("hi")], in: graph)
 
     #expect(
       table == [
-        "s handled declared field [field]",
-        "tab handled focusMove - []",
         "s handled focused field [field]",
         "paste(hi) handled focused field [field]",
       ])
-    #expect(told.lines == ["field: submit", "field: submit", "field: change"])
+    #expect(told.lines == ["field: submit", "field: change"])
   }
 
   @Test
@@ -917,9 +1039,9 @@ struct FocusRoutingTests {
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
 
-    var walk: [String] = []
-    var focusedNodes: [Int] = []
-    for _ in 0..<4 {
+    var walk = [label(graph.focusedIdentity, in: graph)]
+    var focusedNodes = [graph.diagnostics.nodes.filter(\.isFocused).count]
+    for _ in 0..<3 {
       _ = graph.dispatch(tab)
       graph.update()
       walk.append(label(graph.focusedIdentity, in: graph))
@@ -1050,7 +1172,6 @@ struct FocusRoutingTests {
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
-    _ = graph.dispatch(tab)
     _ = graph.dispatch(tab)
     graph.beginStep()
 

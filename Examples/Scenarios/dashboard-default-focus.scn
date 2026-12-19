@@ -1,0 +1,29 @@
+# The deploy dashboard gives focus by default: at launch to the table of deploys, which the
+# program marks as the view that has focus by default, and after each tab change to the first
+# view on the new tab that takes focus, or back to the table on Deploys. Config has nothing
+# that takes focus, so nothing has it there.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused role=table
+check
+key ]
+expect focused role=tree
+check
+key ]
+expect focused role=list
+key ]
+expect focused none
+check
+key [
+expect focused role=list
+key [
+key [
+expect focused role=table
+key Tab
+expect focused role=list
+key [
+key ]
+expect focused role=table
+check

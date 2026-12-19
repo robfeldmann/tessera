@@ -80,7 +80,7 @@ mise run dev:shot kinds/rule/default 80x<rows>   # <rows>: the line count of 80.
 
 ## The elements app
 
-`mise run dev:launch elements` opens the app on the Layout page; `elements/<page>` opens it on another page. `[` and `]` switch pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the top, `Home` returns to the page's first state, and `q` quits.
+`mise run dev:launch elements` opens the app on the Layout page; `elements/<page>` opens it on another page. `[` and `]` switch pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the top, `Home` returns to the page's first state, and `q` quits. The states are drawn inert: they take no focus, key or click, so a live list or table among them never takes these keys.
 
 The page's scenario, `Examples/Scenarios/elements-<page>.scn`, opens `elements/<page>`, checks the head row names the page, steps through a few states with `j`, and takes a `shot`. Its `check` names the rules that must hold, `siblings-disjoint` among them. Record its goldens with `mise run dev:run Examples/Scenarios/elements-<page>.scn --record`, then run it again without `--record`.
 

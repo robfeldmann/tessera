@@ -287,6 +287,34 @@ struct PointerRoutingTests {
   }
 
   @Test
+  func `a press and the wheel pass an inert view by to the views that hold it`() {
+    let told = Told()
+    let graph = makeGraph {
+      Pad(
+        name: "page", told: told,
+        content: VStack(spacing: 0) {
+          Pad("sample", told: told, width: 6, takesFocus: true).inert()
+          Pad(
+            name: "frame", told: told,
+            content: Pad("inner", told: told, width: 5)
+          )
+          .inert()
+        })
+    }
+
+    let table = routingTable(
+      [pointer(.press(.left), 1, 0), pointer(.scroll(.down), 1, 1)], in: graph)
+
+    #expect(
+      table == [
+        "press(1,0) handled hit page [page] hit [page]",
+        "scroll(1,1) handled hit page [page] hit [page]",
+      ])
+    #expect(told.lines == ["page: press 1,0", "page: scroll 1,1"])
+    #expect(graph.focusedIdentity == nil)
+  }
+
+  @Test
   func `the view that took a press gets the drags and the release, even outside it`() {
     let told = Told()
     let graph = makeGraph {
@@ -493,6 +521,7 @@ struct PointerRoutingTests {
     let told = Told()
     let app = MenuApp(told: told)
     let graph = makeGraph { app.body }
+    let launchFocus = graph.focusedIdentity
     let release = pointer(.release(.left), 1, 0)
 
     let dispositions = [pointer(.press(.left), 1, 1), release].map {
@@ -503,7 +532,7 @@ struct PointerRoutingTests {
     #expect(told.menuOpen == false)
     #expect(app.applied == [release])
     #expect(told.lines == ["menu: press 1,1 outside"])
-    #expect(graph.focusedIdentity == nil)
+    #expect(graph.focusedIdentity == launchFocus)
   }
 
   @Test
@@ -667,37 +696,41 @@ struct PointerRoutingTests {
     let told = Told()
     let graph = makeGraph {
       VStack(spacing: 0) {
-        Pad("field", told: told, width: 5, interest: [], takesFocus: true)
         Pad("list", told: told, width: 5, takesFocus: true)
+        Pad("field", told: told, width: 5, interest: [], takesFocus: true)
         Pad("button", told: told, width: 5)
       }
     }
     let identities = graph.focusOrder
+    graph.beginStep()
 
-    let toField = routingTable([pointer(.press(.left), 1, 0)], in: graph)
+    let toField = routingTable([pointer(.press(.left), 1, 1)], in: graph)
     let fieldChanges = graph.focusChangesThisStep
     graph.beginStep()
-    let toList = routingTable([pointer(.press(.left), 1, 1)], in: graph)
+    let toList = routingTable([pointer(.press(.left), 1, 0)], in: graph)
     let listChanges = graph.focusChangesThisStep
-    _ = graph.dispatch(pointer(.release(.left), 1, 1))
+    _ = graph.dispatch(pointer(.release(.left), 1, 0))
     graph.beginStep()
     let kept = routingTable(
-      [pointer(.press(.right), 1, 0), pointer(.press(.left), 1, 2)], in: graph)
+      [pointer(.press(.right), 1, 1), pointer(.press(.left), 1, 2)], in: graph)
 
-    #expect(labels(identities, in: graph) == ["field", "list"])
-    #expect(toField == ["press(1,0) handled focusMove - [] hit [field]"])
-    #expect(fieldChanges == [FocusChange(from: nil, to: identities[0], cause: .click)])
-    #expect(toList == ["press(1,1) handled hit list [list] hit [list]"])
+    // The list has focus at launch.
+    #expect(labels(identities, in: graph) == ["list", "field"])
+    #expect(toField == ["press(1,1) handled focusMove - [] hit [field]"])
+    #expect(
+      fieldChanges
+        == [FocusChange(from: identities[0], to: identities[1], cause: .click)])
+    #expect(toList == ["press(1,0) handled hit list [list] hit [list]"])
     #expect(
       listChanges
-        == [FocusChange(from: identities[0], to: identities[1], cause: .click)])
+        == [FocusChange(from: identities[1], to: identities[0], cause: .click)])
     #expect(
       kept == [
-        "press(1,0) ignored - - [] hit [field]",
+        "press(1,1) ignored - - [] hit [field]",
         "press(1,2) handled hit button [button] hit [button]",
       ])
     #expect(graph.focusChangesThisStep.isEmpty)
-    #expect(graph.focusedIdentity == identities[1])
+    #expect(graph.focusedIdentity == identities[0])
   }
 
   @Test
@@ -761,6 +794,7 @@ struct PointerRoutingTests {
     let graph = makeGraph { app.body }
     #expect(graph.pointerTracking != .none)
     graph.routesInput = false
+    let launchFocus = graph.focusedIdentity
     let press = pointer(.press(.left), 1, 0)
 
     let disposition = Step.run(
@@ -769,7 +803,7 @@ struct PointerRoutingTests {
     #expect(disposition == .ignored)
     #expect(app.applied == [press])
     #expect(told.lines.isEmpty)
-    #expect(graph.focusedIdentity == nil)
+    #expect(graph.focusedIdentity == launchFocus)
     #expect(graph.pointerCaptureIdentity == nil)
     #expect(graph.pointerTracking == .none)
   }

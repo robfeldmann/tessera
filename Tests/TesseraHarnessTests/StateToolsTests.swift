@@ -306,6 +306,7 @@ private final class MenuApp: Application {
 private final class ShadowApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
+      CursorList(rows: ["alpha", "beta"])
       PickerC()
       CopyHint()
     }
@@ -684,12 +685,11 @@ struct LegendKeysHandledTests {
   func `the projection lists the keys the legend lists and where routing offers each`()
     async throws
   {
-    let unfocused = try await observe("list").projection
-    let focused = try await observe("list", [key(.tab)]).projection
+    let launched = try await observe("list").projection
 
-    // Nothing holds focus, so the focusable list's keys are listed with the button's.
-    expectNoDifference(unfocused.legend.map(\.key), ["ArrowDown", "s"])
-    assertInlineSnapshot(of: focused.legend, as: .customDump) {
+    // The list has focus at launch, so its key is offered to it as the focused view and
+    // the button's as one it declares.
+    assertInlineSnapshot(of: launched.legend, as: .customDump) {
       """
       [
         [0]: Projection.LegendKey(
@@ -776,15 +776,16 @@ struct LegendKeysHandledTests {
   }
 
   @Test
-  func `with nothing focused a lone list takes Down without taking focus`() async throws {
+  func `at launch a lone list has focus and takes Down as the focused view`() async throws
+  {
     let observed = try await observe("list", [key(.down)])
 
     let stages = observed.records.compactMap { $0.dispatch?.first?.stage }
     let handlers = observed.records.compactMap { $0.dispatch?.first?.handledBy }
 
-    #expect(stages == ["declared"])
+    #expect(stages == ["focused"])
     #expect(handlers == [listPath])
-    #expect(observed.projection.focus.focused == nil)
+    #expect(observed.projection.focus.focused == listPath)
   }
 
   @Test
@@ -815,9 +816,10 @@ struct LegendKeysHandledTests {
     let stages = observed.records.compactMap { $0.dispatch?.first?.stage }
     let handlers = observed.records.compactMap { $0.dispatch?.first?.handledBy }
 
+    // Tab is swallowed too, so focus stays on the picker, which has it from launch.
     #expect(stages == ["inputCapture", "inputCapture"])
     #expect(Set(handlers).count == 1)
-    #expect(observed.projection.focus.focused == nil)
+    #expect(observed.projection.focus.focused == "root/index(0)/index(0)")
   }
 
   @Test
@@ -833,8 +835,8 @@ struct LegendKeysHandledTests {
       check legend-keys-handled
       """)
 
-    // Unfocused, the picker is offered no key; focused, the legend lists its `c` and not the
-    // hint's, so the legend names no key the picker takes away.
+    // The list has focus at launch, so the picker is offered no key; focused, the legend
+    // lists its `c` and not the hint's, so the legend names no key the picker takes away.
     expectNoDifference(failures(report), "")
   }
 
@@ -847,14 +849,13 @@ struct LegendKeysHandledTests {
       app typing
       size 30x8
       check legend-keys-handled
-      focus role=field
-      check legend-keys-handled
       """)
 
+    // The field has focus at launch.
     assertInlineSnapshot(of: failures(report), as: .lines) {
       """
-      5 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
-      5 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
+      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
+      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
       """
     }
     #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })

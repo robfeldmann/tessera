@@ -132,6 +132,7 @@ Every action the pointer reaches, a key reaches, and the keys show.
 
 - The program owns the keys. A button never takes focus from the program, so a click leaves the keys where they were.
 - Show each key where its action is: on the button, and the page's other keys in the legend in the dock.
+- One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - Use the usual ones: Tab and Shift-Tab move focus, `[` and `]` switch views, the arrows and `j`/`k` move the selection of a list, a table and a tree, Home and End or `g` and `G` go to its first and its last row, Return opens it, `r` refreshes, `/` filters.
 - Escape backs out one layer at a time: a confirm strip, then a filter or search, then an open detail. A selection is not a layer, so Escape does not clear it. With nothing left to back out of, Escape and `q` quit a full-screen app.
 - Moving the selection by key changes the selection and the table scrolls it into view. Nothing animates what happens a hundred times a day.

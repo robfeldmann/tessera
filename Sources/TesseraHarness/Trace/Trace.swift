@@ -315,7 +315,7 @@ package struct TraceRecord: Codable, Equatable, Sendable {
     /// The identity path of the view that holds focus now; absent when none does.
     package var to: String?
 
-    /// `click`, `programmatic`, `removed`, or `tab`.
+    /// `click`, `default`, `programmatic`, `removed`, or `tab`.
     package var cause: String
   }
 
@@ -377,8 +377,9 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   /// none, so the line of a resize or a described event leaves the key out.
   package var dispatch: [Dispatch]?
 
-  /// The focus changes the step made, oldest first, including focus cleared because the
-  /// update removed, hid, or clipped the focused view; absent when there were none.
+  /// The focus changes the step made, oldest first, including focus given by default and
+  /// focus moving on because the update removed, hid, or clipped the focused view; absent
+  /// when there were none.
   package var focus: [FocusMove]?
 
   /// The changes of the state views hold for themselves that the step made, in tree order
@@ -447,6 +448,7 @@ extension TraceRecord.FocusMove {
     cause =
       switch change.cause {
       case .click: "click"
+      case .defaultFocus: "default"
       case .programmatic: "programmatic"
       case .removed: "removed"
       case .tab: "tab"

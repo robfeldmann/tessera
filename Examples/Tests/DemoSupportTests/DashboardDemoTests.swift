@@ -99,12 +99,13 @@ struct DashboardDemoTests {
   func `a confirm that is open when the page turns is closed and acts on nothing`()
     async throws
   {
-    // Tab twice focuses the card's checks, whose Page Down turns the deploys page and so
-    // selects another deploy than the one `p` asked about.
+    // Tab moves focus from the table of deploys, which has it at launch, to the card's
+    // checks, whose Page Down turns the deploys page and so selects another deploy than
+    // the one `p` asked about.
     let turned = try await screen(
       at: .desktop,
       after: [
-        .key(Key(code: .tab)), .key(Key(code: .tab)), key("p"),
+        .key(Key(code: .tab)), key("p"),
         .key(Key(code: .pageDown)),
       ])
     #expect(contains(turned, "11–20 of 48 deploys"))

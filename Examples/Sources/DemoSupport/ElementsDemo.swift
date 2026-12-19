@@ -9,7 +9,8 @@ import TesseraHarness
 /// head row names the page and its place among the nine, the strip under it names every
 /// page with the shown one in brackets, and the bottom row lists the keys: `[` and `]` switch
 /// pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the
-/// top, `Home` returns to the page's first state, and `q` quits.
+/// top, `Home` returns to the page's first state, and `q` quits. The states are inert, so they
+/// take no focus, key or click and every key reaches the program.
 final class ElementsDemo: Demo {
   static let name = "elements"
   static let minimum = TerminalSize(columns: 40, rows: 10)
@@ -47,7 +48,7 @@ final class ElementsDemo: Demo {
           ForEach(Array(states), id: \.appName) { state in
             VStack(alignment: .leading, spacing: 0) {
               Text("\(state.kind)/\(state.name)", style: Style(attributes: [.bold]))
-              state.view()
+              state.view().inert()
             }
           }
         }

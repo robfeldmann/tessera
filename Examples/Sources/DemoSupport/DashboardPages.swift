@@ -223,6 +223,7 @@ extension DashboardDemo {
     .selectable()
     .selected(selected)
     .onSelect { id in self.chooseDeploy(id) }
+    .prefersDefaultFocus()
   }
 
   private var deployPager: some View {

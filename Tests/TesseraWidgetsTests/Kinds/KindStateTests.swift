@@ -219,7 +219,7 @@ struct KindStateTests {
   func `a change of state draws its node again and evaluates no other body`() {
     let app = ListApp()
     let graph = app.graph()
-    graph.focus(graph.focusOrder.first)
+    graph.focus(graph.focusOrder[0])
     graph.update()
     _ = screen(of: graph)
     let before = (app.bodies.root, app.bodies.sibling, app.bodies.list)
@@ -238,7 +238,7 @@ struct KindStateTests {
   func `an event that leaves the state as it was draws nothing again`() {
     let app = ListApp()
     let graph = app.graph()
-    graph.focus(graph.focusOrder.first)
+    graph.focus(graph.focusOrder[0])
     graph.update()
     _ = screen(of: graph)
     let list = app.bodies.list
@@ -292,7 +292,8 @@ struct KindStateTests {
   func `the state outlives hiding and focus loss and leaves with its node`() {
     let app = ListApp()
     let graph = app.graph()
-    for event in [key(.tab), key(.down), key(.down)] {
+    let list = graph.focusedIdentity
+    for event in [key(.down), key(.down)] {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
 
@@ -309,9 +310,12 @@ struct KindStateTests {
     app.isShown = true
     graph.update()
 
+    // The list added again is the only view that takes focus, so it has focus again, and
+    // its cursor starts afresh.
+    #expect(list != nil)
     #expect(whileHidden == .integer(2))
     #expect(shownAgain == .integer(2))
-    #expect(graph.focusedIdentity == nil)
+    #expect(graph.focusedIdentity == list)
     #expect(cursor(in: graph) == .integer(0))
   }
 }
@@ -590,7 +594,7 @@ struct FoldStateTests {
     let app = FoldApp()
     app.names = ["p", "q"]
     let graph = app.graph()
-    run([key(.tab), key(.down)], app, graph)
+    run([key(.down)], app, graph)
 
     app.names = ["q", "p"]
     graph.update()
@@ -611,7 +615,6 @@ struct FoldStateTests {
     app.names = ["p", "q"]
     let graph = app.graph()
 
-    run([key(.tab)], app, graph)
     let focused = app.log("p").focus.last
     run([key(.tab)], app, graph)
 
@@ -669,7 +672,7 @@ struct FoldStateTests {
     let graph = ViewGraph(
       root: { Outer(counts: counts) }, size: TerminalSize(columns: 8, rows: 5))
     graph.layoutIfNeeded()
-    graph.focus(graph.focusOrder.first)
+    graph.focus(graph.focusOrder[0])
     graph.update()
     _ = screen(of: graph)
     let before = (counts.outer, counts.inner)

@@ -12,8 +12,7 @@ public enum KeyBindingScope: Equatable, Sendable {
 
   /// Only while the view holds the focused view, or is it.
   ///
-  /// A view with nothing focusable in it never has the key on offer, and while no view has
-  /// focus nobody holds it.
+  /// A view with nothing focusable in it never has the key on offer.
   ///
   /// ```swift
   /// LogPane()

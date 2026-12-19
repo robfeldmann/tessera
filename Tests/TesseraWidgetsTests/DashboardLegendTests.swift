@@ -167,13 +167,13 @@ private final class Rows {
   var unhandled: [String] = []
 }
 
-/// The screen `root` draws at `columns` by `rows`, after Tab once when `focus` is set and
-/// then each key of `presses`. The screen passes `tessera check`'s `legend-keys-handled`
-/// rule: every key its legend lists is one routing hands to the view that declared it.
+/// The screen `root` draws at `columns` by `rows`, after each key of `presses`. The
+/// screen passes `tessera check`'s `legend-keys-handled` rule: every key its legend lists
+/// is one routing hands to the view that declared it.
 @MainActor
 private func screen(
   of root: @escaping @MainActor () -> some View, columns: Int, rows: Int = 24,
-  focus: Bool = false, presses: [KeyCode] = [],
+  presses: [KeyCode] = [],
   profile: TerminalProfile = TerminalProfile(colors: .truecolor, theme: .probe)
 ) async throws -> ScreenGrid {
   var registry = ApplicationRegistry()
@@ -183,9 +183,6 @@ private func screen(
     "dashboard", at: .custom(TerminalSize(columns: columns, rows: rows)),
     terminal: profile
   ) { host in
-    if focus {
-      try await host.send(.key(Key(code: .tab)), queued: [])
-    }
     for code in presses {
       try await host.send(.key(Key(code: code)), queued: [])
     }
@@ -205,7 +202,7 @@ private func dockRow(
   let grid = try await screen(
     of: {
       Dashboard(tab: tab, legend: AnyView(Status { KeyLegend(look: look) }))
-    }, columns: columns, focus: tab != .config, presses: presses)
+    }, columns: columns, presses: presses)
   return grid.textRows[grid.textRows.count - 1]
 }
 
@@ -377,7 +374,7 @@ struct DashboardLegendTests {
           Spacer().grow()
           Status { KeyLegend(look: .plain) }
         }
-      }, columns: 80, focus: true)
+      }, columns: 80)
 
     let row = grid.textRows[grid.textRows.count - 1]
     #expect(row.contains("↑↓ move"), "\(row)")
@@ -399,7 +396,7 @@ struct DashboardLegendTests {
           Spacer().grow()
           Status { KeyLegend(look: .plain) }
         }
-      }, columns: 80, focus: true)
+      }, columns: 80)
 
     let row = grid.textRows[grid.textRows.count - 1]
     #expect(row.contains("→← open"), "\(row)")
