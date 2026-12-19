@@ -358,13 +358,18 @@ import TesseraTerminalInput
     let settled = settled(state)
     let window = window(settled)
     if case .scroll(let rows) = event {
-      guard let window else {
+      guard let window, window.overflows else {
         return .ignored
       }
       state = settled
       state.scroll = settled.scroll.scrolled(
         by: rows, count: self.rows.count, visible: window.count)
-      state.wheeled = true
+      // Only a turn that leaves the cursor out of view keeps a resize from showing it.
+      let first = state.scroll.offset
+      state.wheeled =
+        TableDrawing(self, state: state, isFocused: true).cursorIndex.map {
+          !(first..<(first + window.count)).contains($0)
+        } ?? false
       return .handled
     }
     let outcome = settled.applying(event, to: self)

@@ -60,9 +60,9 @@ The table keeps a row offset, the first row in view, and draws the rows from it 
 - **Keys.** A key that moves the cursor or acts on its row scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.
 - **Pages.** PgDn and PgUp move the cursor one view of rows and scroll the rows as many, so the cursor keeps its line on screen, as [ScrollView](scroll.md)'s page keys do in a collection with a selection; at the first or the last row, a page key scrolls the rows back to a cursor out of view and stops at the table, and goes on to the program only when the cursor already shows.
 - **Clicks.** A click lands on the row drawn under it, buttons and disabled rows included, and leaves the rows where they are.
-- **Resizes.** When the frame shrinks or a selection bar appears, the rows scroll the least distance that shows the cursor, unless the wheel moved them last: a resize never hides the cursor, and never brings back one the reader scrolled away.
+- **Resizes.** When the frame shrinks or a selection bar appears, the rows scroll the least distance that shows the cursor, unless the wheel moved them last and left the cursor out of view: a resize never hides the cursor, and never brings back one the reader scrolled away.
 - **The program's selection.** When the program moves `selected`, the rows scroll at the next layout to show the new cursor.
-- **Below its minimum height.** A frame that holds only the header, or the header and its rule, shows no rows and no mark; the keys still move the cursor, out of sight, and the rows show it again once the frame has room for a row.
+- **Below its minimum height.** The table's minimum is its header, its rule and one row, with the selection bar under them when it shows; offered less, it measures that much and its frame clips it. A frame that holds only the header, or the header and its rule, shows no rows and no mark; the keys still move the cursor, out of sight, and the rows show it again once the frame has room for a row.
 
 A program that loads its rows a page at a time still pages them with a [Pager](pager.md).
 

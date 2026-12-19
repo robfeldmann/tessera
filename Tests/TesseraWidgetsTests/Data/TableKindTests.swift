@@ -2226,6 +2226,66 @@ extension TableKindTests {
   }
 
   @Test
+  func `a wheel turn that leaves the selection in view lets a shrink reveal it`() throws {
+    let app = TableApp { pagedFixture() }
+    app.selected = "r08"
+    let graph = makeGraph(for: app, columns: 40, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+
+    graph.resize(to: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(try scrolled(graph) == .integer(4))
+  }
+
+  @Test
+  func `a key after the wheel lets a shrink reveal the selection it moved`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, columns: 40, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    for _ in 0..<7 {
+      _ = press(.down, on: app, in: graph)
+    }
+
+    graph.resize(to: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(try scrolled(graph) == .integer(4))
+  }
+
+  @Test
+  func `the program's selection after the wheel lets a shrink reveal it`() throws {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, columns: 40, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+
+    app.selected = "r12"
+    graph.update()
+    graph.layoutIfNeeded()
+    graph.resize(to: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(try scrolled(graph) == .integer(8))
+  }
+
+  @Test
+  func `a scroll sent to a table whose rows fit is not taken`() throws {
+    let app = TableApp { pagedFixture(count: 8) }
+    let graph = makeGraph(for: app)
+    let node = try tableNode(graph)
+
+    let disposition = try Step.deliver(
+      TableEvent.scroll(ListScroll.wheelRows).described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+
+    #expect(disposition == .ignored)
+  }
+
+  @Test
   func `a table that fits its frame leaves the wheel to what is behind it`() {
     let turn = PointerEvent(
       kind: .scroll(.down), position: TerminalPosition(column: 3, row: 3),
