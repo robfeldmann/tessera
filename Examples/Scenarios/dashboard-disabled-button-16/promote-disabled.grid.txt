@@ -1,0 +1,64 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change            State        When  ╭─ v2.13.2 ─── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Fix tax rounding             │
+  v2.14.0  Cache cart total  ● canary    14:02  │ commit  5c0e7d2              │
+▌ v2.13.2  Fix tax rounding  ● live      11:40  │ author  Grace Hopper         │
+  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    12 of 12             │
+  v2.13.0  Split the cart    ● replaced    Mon  │ since   11:40                │
+  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
+  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres dri  ● replaced    Thu  │   ✔ Soak, 30 min     passed  │
+  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
+                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB..AAAAAAAAA.....CDDDDDDDDDDDDDDC..EFGGGGGGGGHHHE
+
+.BBBBBBBAAA..AAAAAAA..AAAAAAAA..AAAAAA
+CCCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..AAAAAAA..AAAAAA............AAAAA........AAAA..AA.BBBBBBB.AAA.EHHHHHHHHHHHHE.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
+.............................C..................A.AAAAAA.......................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAA..A.AAAAAA.......................A
+.............................J..................A.AAAA.........................A
+.............................A..................A.AAAAA........................A
+.............................A..................A..............................A
+.............................A..................A...K..................AAAAAA..A
+.............................A..................A...K..................AAAAAA..A
+.............................J..................A...K..................AAAAAA..A
+.............................A..................A...K..................AAAAAA..A
+.............................A..................A..............................A
+................................................A.ELLLLLLLLLLLLLLLLHHHGGGGHHHE.A
+BBBBAAAABBAAAAAAAA.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+GGGGGAAAAA..GGGGAAAAA..GGGGGAAAAA..GGGGGAAAAAA..GGGAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  fg=indexed(14)
+D  fg=indexed(14) bold reverse
+E  fg=indexed(8)
+F  fg=indexed(14) bg=indexed(8)
+G  bg=indexed(8)
+H  bg=indexed(8) dim
+I  fg=indexed(10) dim
+J  fg=indexed(9)
+K  fg=indexed(10)
+L  fg=indexed(9) bg=indexed(8)

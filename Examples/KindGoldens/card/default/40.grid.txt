@@ -32,7 +32,7 @@
 │ No head: nothing above the body.     │
 ╰──────────────────────────────────────╯
 ── style ──
-AA...BBBBBBBB.AA.BBBBBBBBBBCCCB..BBBB.AA
+AA...BBBBBBBB.AA..B........AAA........AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

@@ -46,7 +46,7 @@ BJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJ
 ..............................B
 CCCBBBBCCBBBBBBBB....................A
 
-AA.CCCCCCC.AAAAAAAAAAA.NEEEEEEEEEEEEN.AA
+AA.CCCCCCC.AAAAAAAAAAA.DNNEEEEEEENNND.AA
 A.BBBBBB...............................A
 A.BBBBBB...............................A
 A.BBBB.................................A
@@ -75,7 +75,7 @@ J  bg=#3b3b3b
 K  fg=indexed(14) bg=#3b3b3b
 L  fg=indexed(10)
 M  fg=#ff8080
-N  fg=indexed(14) bold
+N  fg=#1e1e1e bg=indexed(14)
 O  fg=#9d9dff
 P  fg=#ff8080 bg=#422e2e
 Q  fg=#707070 bg=#2d2d2d

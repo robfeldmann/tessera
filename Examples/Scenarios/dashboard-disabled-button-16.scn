@@ -1,0 +1,15 @@
+# A disabled button on the deploy dashboard in a dark 16-colour terminal is quieter than an
+# enabled one: it keeps its chip and dims its label, never drawing brighter or bolder than
+# the Refresh beside it. On the Deploys tab the bar on a deploy that is not the canary
+# leaves Promote disabled, in the card's top edge.
+app deploy-dashboard
+size 80x24
+term colors=16 theme=dark
+
+key ArrowDown
+expect state role=table cursor "v2.13.2"
+expect text "▐⇑ Promote  p▌"
+key p
+expect state role=table cursor "v2.13.2"
+check
+shot promote-disabled

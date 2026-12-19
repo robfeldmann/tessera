@@ -1,0 +1,13 @@
+# A disabled button in a table cell, in the table's chip look and drawn as a button, in a dark
+# true-colour terminal: a disabled default button draws its caps and its label on one dim
+# fill, and a disabled quiet button stays bare, as wide as the enabled one.
+app looks/table-button
+size 80x24
+term colors=true theme=dark
+
+expect text "A · as drawn"
+expect text "B · alternative"
+expect text "▐Retry▌"
+expect text "Promote"
+check
+shot colour

@@ -30,7 +30,7 @@
 | No head: nothing above the body.                                             |
 +------------------------------------------------------------------------------+
 ── style ──
-AA.BBBBBBBB..AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBCCCB..BBBB.AA
+AA.BBBBBBBB..AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.........AAA........AA
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 

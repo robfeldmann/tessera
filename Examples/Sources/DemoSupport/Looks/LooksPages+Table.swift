@@ -38,6 +38,12 @@ extension LooksPages {
               "act": .button(
                 TableButton("Promote", act: "promote").variant(.quiet).disabled()),
             ]),
+          TableRow(
+            "queue",
+            cells: [
+              "name": "queue",
+              "act": .button(TableButton("Retry", act: "retry").disabled()),
+            ]),
         ]
       )
     }

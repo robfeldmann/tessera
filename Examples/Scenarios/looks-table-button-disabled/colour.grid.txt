@@ -1,0 +1,65 @@
+── chars ──
+table · A button in a cell
+A button in a cell as the table's own chip, or drawn with a button's palette.
+────────────────────────────────────────────────────────────────────────────────
+A · as drawn
+Service                                                                   Action
+────────────────────────────────────────────────────────────────────────────────
+api                                                                       ▐Open▌
+web                                                                     ▐Deploy▌
+db                                                                      ▐Delete▌
+cache                                                                    Promote
+queue                                                                    ▐Retry▌
+────────────────────────────────────────────────────────────────────────────────
+B · alternative
+Service                                                                   Action
+────────────────────────────────────────────────────────────────────────────────
+api                                                                       ▐Open▌
+web                                                                     ▐Deploy▌
+db                                                                      ▐Delete▌
+cache                                                                    Promote
+queue                                                                    ▐Retry▌
+────────────────────────────────────────────────────────────────────────────────
+Page 10 of 11 · 0 of 10 picked
+a b pick  u clear  c mode: colour
+space → next  p ← back  q quit
+── style ──
+AAAAAAAABBBBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBB
+CCCCCCC...................................................................CCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..........................................................................EFFFFE
+........................................................................GHHHHHHG
+........................................................................IJJJJJJI
+.........................................................................DDDDDDD
+.........................................................................KLLLLLK
+
+BBBBBBBBBBBBBBB
+CCCCCCC...................................................................CCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..........................................................................KMMMMK
+........................................................................GHHHHHHG
+........................................................................IJJJJJJI
+.........................................................................DDDDDDD
+.........................................................................KLLLLLK
+
+
+BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAA
+BBBBBBBAAAAA..BBBAAAAA..BAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=#194242
+F  fg=indexed(14) bg=#194242
+G  fg=indexed(14)
+H  fg=#1e1e1e bg=indexed(14) bold
+I  fg=#422e2e
+J  fg=#ff8080 bg=#422e2e
+K  fg=#2d2d2d
+L  fg=#707070 bg=#2d2d2d
+M  bg=#2d2d2d

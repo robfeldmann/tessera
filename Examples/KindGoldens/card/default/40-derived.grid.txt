@@ -32,7 +32,7 @@
 │ No head: nothing above the body.     │
 ╰──────────────────────────────────────╯
 ── style ──
-AA...BBBBBBBB.AA.CDEEEEEEEEFFFC..BBBB.AA
+AA...BBBBBBBB.AA.CDEEEEEEEEFFFC.......AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
@@ -68,10 +68,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  fg=#707070
 B  bold
-C  fg=#2d2d2d bold
-D  fg=indexed(14) bg=#2d2d2d bold
-E  bg=#2d2d2d bold
-F  fg=#8b8b8b bg=#2d2d2d bold
+C  fg=#2d2d2d
+D  fg=indexed(14) bg=#2d2d2d
+E  bg=#2d2d2d
+F  fg=#8b8b8b bg=#2d2d2d
 G  fg=#8b8b8b bold
 H  fg=#8b8b8b
 I  fg=indexed(14)
