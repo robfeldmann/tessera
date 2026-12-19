@@ -15,8 +15,8 @@ import TesseraHarness
 /// The keys, and the view that owns each:
 ///
 /// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
-/// - Up, Down, Home and End move the current row of the table, the tree and the lists; on
-///   Deploys the card follows. Right and Left open and close the pod tree's parents.
+/// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
+///   the tree and the lists; on Deploys the card follows. Right and Left open and close the pod tree's parents.
 /// - Page down and page up turn the page of Deploys and Activity: the table moves to its
 ///   last row first, then the program turns the page.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live

@@ -1,3 +1,6 @@
+# With nothing focused, `j` goes to the first view in the page that declares it, the deploy
+# table, as Down does: the table's bar moves from v2.14.0 to v2.13.2 and Down then moves it
+# on.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark

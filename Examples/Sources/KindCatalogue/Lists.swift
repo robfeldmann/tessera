@@ -108,8 +108,8 @@ extension ListsPage {
   /// `selection` to what the keys or events below sent. From `f2`, `tab` focuses the list,
   /// then `down`, `down` send `select` for `f4` (the disabled `f3` is skipped) and `f5`:
   /// the `default-step-1` frame. Each key sends the event a click on the row sends:
-  /// `down` and `j` (`select` next), `up` and `k` (`select` previous), `home` and `end`
-  /// (`select` first and last), `pagedown` and `pageup` (`select` a view further), and
+  /// `down` and `j` (`select` next), `up` and `k` (`select` previous), `home` and `g`,
+  /// `end` and `G` (`select` first and last), `pagedown` and `pageup` (`select` a view further), and
   /// `enter` (`activate` the selected row), with the value the row's id, as `select f4`.
   /// A double click on a row sends `activate`; a click on the disabled row sends nothing.
   @ViewBuilder
