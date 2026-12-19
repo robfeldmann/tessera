@@ -261,11 +261,24 @@ struct TableDrawing: RowsDrawing {
           cells.append(RowLine().padded(to: room))
           continue
         }
-        let art = art(of: cell, in: column, width: room, environment)
+        // A button in a disabled row draws as a disabled button, chip and all; any other
+        // cell is dimmed.
+        let art: CellArt
+        var isChip = false
+        if isDisabled, case .button(var button) = cell.content {
+          button.disabled = true
+          let line = chip(button, in: environment)
+          art = CellArt(line: line, natural: line.width)
+          isChip = true
+        } else {
+          art = self.art(of: cell, in: column, width: room, environment)
+        }
         let placed = aligned(art.line, in: room, column, charset)
         var line = placed.line
         if isDisabled {
-          line = line.recolored(roles[.disabled])
+          if !isChip {
+            line = line.recolored(roles[.disabled])
+          }
         } else if case .button(let button) = cell.content, !button.disabled {
           let start = layout.starts[position] + placed.lead
           frame.hits.append(
@@ -526,7 +539,7 @@ struct TableDrawing: RowsDrawing {
   }
 
   /// A small button: its label, icon and keys between caps in its variant's fill, or bare
-  /// when quiet, and dimmed without a fill when disabled.
+  /// when quiet, and as a ``Button`` draws a disabled one when disabled.
   private func chip(_ button: TableButton, in environment: EnvironmentValues) -> RowLine {
     let roles = environment.styleRoles
     let charset = environment.charset
@@ -537,21 +550,14 @@ struct TableDrawing: RowsDrawing {
       keys = "  " + keys
     }
     let variant = button.variant ?? .default
-    if environment.kindLooks.tableButton == .palette {
+    if button.disabled || environment.kindLooks.tableButton == .palette {
       return paletteChip(button, label: label, keys: keys, in: environment)
     }
     if variant == .quiet {
       var line = RowLine()
-      line.append(label, button.disabled ? roles[.disabled] : roles[.primary])
-      line.append(keys, button.disabled ? roles[.disabled] : roles[.secondary])
+      line.append(label, roles[.primary])
+      line.append(keys, roles[.secondary])
       return line
-    }
-    if button.disabled {
-      let caps = CapShape.squared.caps(in: charset)
-      return RowLine([
-        RowRun(
-          text: caps.leading + label + keys + caps.trailing, style: roles[.disabled])
-      ])
     }
     let fill: RoleFill
     let role: StyleRole
@@ -570,6 +576,7 @@ struct TableDrawing: RowsDrawing {
   ) -> RowLine {
     let look: ButtonLook
     switch button.variant {
+    case .quiet where button.disabled: look = .disabledQuiet
     case _ where button.disabled: look = .disabled
     case .danger: look = .danger
     case .primary: look = .primary
@@ -581,7 +588,7 @@ struct TableDrawing: RowsDrawing {
     if !keys.isEmpty {
       runs.append(ButtonRun(text: keys, style: palette.key))
     }
-    if look != .quiet {
+    if look.drawsCaps {
       let caps = CapShape.squared.caps(in: environment.charset)
       let style = caps.inFill ? palette.caps : palette.bracket
       runs =

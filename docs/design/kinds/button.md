@@ -57,12 +57,13 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | `danger`       | `▐Delete▌`, a tinted fill in `destructive` | as `default`: the verb carries it     |
 | pressed (`on`) | `▐Follow▌`, a tinted fill in `accent`      | the label is reversed, not bold       |
 | disabled       | `▐Cancel▌`, a dim label on `disabled.fill` | icon, label and key are dim           |
+| disabled quiet | `More`, the bare label, dim                | no caps, as enabled: the label is dim |
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
 - **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
-- **Disabled.** A disabled button keeps its shape and its fill and dims what is on it, so its width never changes and it still reads as a button that does not answer. The caps are the fill's own ends, in `disabled.fill`, and the icon, label and key draw in `disabled.label` on it, so the caps and the body are one chip. Where `disabled.fill` paints nothing (`NO_COLOR` and the light `slots` tier) there is no chip to end: the caps draw dim like the rest, as a `default` button's caps draw plain. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
+- **Disabled.** A disabled button keeps its shape and its fill and dims what is on it, so its width never changes and it still reads as a button that does not answer. The caps are the fill's own ends, in `disabled.fill`, and the icon, label and key draw in `disabled.label` on it, so the caps and the body are one chip. Where `disabled.fill` paints nothing (`NO_COLOR` and the light `slots` tier) there is no chip to end: the caps draw dim like the rest, as a `default` button's caps draw plain. A disabled `quiet` button has no fill to keep and no caps: its icon, label and key draw in `disabled`, and it is as wide as the enabled one. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
 - **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
 - **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
@@ -291,15 +292,16 @@ A click lands on the button whose whole box holds the pointer, wherever in the b
 
 The look is set by the variant, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its variant or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
 
-| Look      | Caps                 | Label                             | Icon and spinner       | Key                      | `NO_COLOR`                                        |
-| --------- | -------------------- | --------------------------------- | ---------------------- | ------------------------ | ------------------------------------------------- |
-| `primary` | `accent`             | `solid(accent)`: `contrast`, bold | `contrast` on `accent` | `contrast` on `accent`   | reverse and bold; caps in the default foreground  |
-| `default` | `surface`            | `primary` on `surface`            | `accent` on `surface`  | `secondary` on `surface` | no fill: caps and label plain, key dim            |
-| `quiet`   | none                 | `primary`                         | `accent`               | `secondary`              | plain label, key dim                              |
-| `danger`  | `faint(destructive)` | `faint(destructive)`              | `destructive`          | `destructive`            | as `default`                                      |
-| pressed   | `faint(accent)`      | `faint(accent)`                   | `accent`               | `accent`                 | reverse, not bold; caps in the default foreground |
-| disabled  | `disabled.fill`      | `disabled.label` on the fill      | `disabled.label`       | `disabled.label`         | dim, no fill                                      |
-| hovered   | unchanged            | underlined                        | unchanged              | unchanged                | underlined                                        |
+| Look           | Caps                 | Label                             | Icon and spinner       | Key                      | `NO_COLOR`                                        |
+| -------------- | -------------------- | --------------------------------- | ---------------------- | ------------------------ | ------------------------------------------------- |
+| `primary`      | `accent`             | `solid(accent)`: `contrast`, bold | `contrast` on `accent` | `contrast` on `accent`   | reverse and bold; caps in the default foreground  |
+| `default`      | `surface`            | `primary` on `surface`            | `accent` on `surface`  | `secondary` on `surface` | no fill: caps and label plain, key dim            |
+| `quiet`        | none                 | `primary`                         | `accent`               | `secondary`              | plain label, key dim                              |
+| `danger`       | `faint(destructive)` | `faint(destructive)`              | `destructive`          | `destructive`            | as `default`                                      |
+| pressed        | `faint(accent)`      | `faint(accent)`                   | `accent`               | `accent`                 | reverse, not bold; caps in the default foreground |
+| disabled       | `disabled.fill`      | `disabled.label` on the fill      | `disabled.label`       | `disabled.label`         | dim, no fill                                      |
+| disabled quiet | none                 | `disabled`                        | `disabled`             | `disabled`               | dim                                               |
+| hovered        | unchanged            | underlined                        | unchanged              | unchanged                | underlined                                        |
 
 The `hovered` look is specified and not yet built, as the mouse table says.
 

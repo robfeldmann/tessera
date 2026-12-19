@@ -400,8 +400,6 @@ private struct Resolver {
     switch role {
     case .disabledFill, .surface:
       style = dark ? Style(background: .ansi(.brightBlack)) : Style()
-    case .disabledLabel:
-      style = dark ? Style(foreground: .ansi(.white)) : Style(attributes: .dim)
     default:
       style = monochrome(role)
     }

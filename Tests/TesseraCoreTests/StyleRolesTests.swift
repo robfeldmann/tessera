@@ -164,7 +164,7 @@ struct StyleRolesTests {
       destructive       slots      fg=brightRed
       disabled          slots      dim
       disabledFill      slots      bg=brightBlack
-      disabledLabel     slots      fg=white
+      disabledLabel     slots      dim
       error             slots      fg=brightRed
       focus             slots      bold
       hover             slots      underline=single

@@ -804,6 +804,58 @@ struct `Button looks` {
   }
 
   @Test
+  func `a disabled button is dimmer than an enabled one in a dark 16-colour terminal`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
+      }, columns: 40, rows: 1, profile: .dark16)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ── style ──
+      ABCCCCCCCCDDDA..ADDDDDDDDDDDDDDA
+      ── legend ──
+      .  default
+      A  fg=indexed(8)
+      B  fg=indexed(14) bg=indexed(8)
+      C  bg=indexed(8)
+      D  bg=indexed(8) dim
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled quiet button is as wide as the enabled one and draws no caps`()
+    async throws
+  {
+    let enabled = try await drawnPicture(
+      Button("More").variant(.quiet), columns: 20, rows: 1, profile: .dark)
+    let disabled = try await drawnPicture(
+      Button("More").variant(.quiet).disabled(), columns: 20, rows: 1, profile: .dark)
+
+    #expect(enabled.rows == ["More"])
+    #expect(disabled.rows == ["More"])
+    assertInlineSnapshot(of: disabled.styles, as: .lines) {
+      """
+      ── chars ──
+      More
+      ── style ──
+      AAAA
+      ── legend ──
+      .  default
+      A  fg=#707070
+
+      """
+    }
+  }
+
+  @Test
   func `a quiet button draws no caps, in ASCII too, and the rest draw brackets`()
     async throws
   {

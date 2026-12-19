@@ -427,7 +427,7 @@ Callouts (40x15, 0-based):
 
 ## Colour
 
-The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. The head's title is `primary` and bold; its meta and the disclosure are `secondary`.
+The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. The head's title is `primary` and bold; its meta and the disclosure are `secondary`; the `end` slot is not bold, so a button there draws as it does anywhere else.
 
 | Tone                                             | Ring role                                                    |
 | ------------------------------------------------ | ------------------------------------------------------------ |

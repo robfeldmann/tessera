@@ -190,7 +190,7 @@ extension Button {
   /// The look the button draws in: disabled first, then pressed, then its variant.
   private var look: ButtonLook {
     if disabled != nil {
-      return .disabled
+      return variant == .quiet ? .disabledQuiet : .disabled
     }
     if isPressed {
       return .pressed
@@ -233,7 +233,7 @@ extension Button {
     if let group {
       return groupRuns(body, group: group, environment: environment, palette: palette)
     }
-    if look == .quiet {
+    if !look.drawsCaps {
       return body
     }
     if environment.kindLooks.buttonSize == .padded, controlSize != .sm {

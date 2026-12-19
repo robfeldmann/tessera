@@ -370,7 +370,7 @@ private struct _CardHead<Title: View, End: View>: View {
       _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
       _Clamped { title }
       _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
-      _Clamped { Slot("end", end) }
+      _Clamped { Slot("end", end).bold(false) }
       _Clamped { TesseraCore.Text(chip.full).lineLimit(1).bold(false) }
       _Clamped { TesseraCore.Text(chip.short).lineLimit(1).bold(false) }
       _CardFiller(border: filler, ring: ring)

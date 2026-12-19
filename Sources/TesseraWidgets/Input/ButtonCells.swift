@@ -3,15 +3,21 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// How a button looks once its state is settled: a disabled button draws disabled whatever
-/// its variant, a pressed one draws pressed, and any other draws its variant.
+/// How a button looks once its state is settled: a disabled button draws disabled, as a
+/// chip unless it is quiet, a pressed one draws pressed, and any other draws its variant.
 enum ButtonLook: Equatable {
   case danger
   case disabled
+  case disabledQuiet
   case pressed
   case primary
   case quiet
   case standard
+
+  /// Whether the look draws caps around the label: every look but the quiet ones.
+  var drawsCaps: Bool {
+    self != .quiet && self != .disabledQuiet
+  }
 }
 
 /// The styles a button's cells draw in.
@@ -76,10 +82,15 @@ struct ButtonPalette: Equatable {
       palette = Self(
         caps: faint.chipCaps ?? Style(), bracket: faint, label: faint, icon: faint,
         key: faint, gap: faint, divider: standard.divider)
-    case .disabled where group != nil:
+    case .disabled where group != nil, .disabledQuiet where group != nil:
       let dim = roles[.disabled].merging(surface)
       palette = Self(
         caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
+        divider: standard.divider)
+    case .disabledQuiet:
+      let dim = roles[.disabled]
+      palette = Self(
+        caps: Style(), bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
         divider: standard.divider)
     case .disabled:
       // The caps are the fill's own ends, so they and the body share one fill; a terminal

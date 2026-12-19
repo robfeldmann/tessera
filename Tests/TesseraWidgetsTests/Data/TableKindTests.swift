@@ -1653,9 +1653,59 @@ extension TableKindTests {
     let button = try await grid(cells, columns: 30, rows: 4, looks: palette)
     #expect(try await grid(cells, columns: 30, rows: 4, looks: KindLooks()) == chip)
     #expect(chip != button)
-    // A disabled quiet button, bare as a chip, draws between its caps as a button.
-    #expect(button.contains("▐Drop▌"))
+    // A disabled quiet button is bare in both looks, as wide as the enabled one.
+    #expect(button.contains("Drop"))
+    #expect(!button.contains("▐Drop▌"))
     #expect(!chip.contains("▐Drop▌"))
+  }
+
+  @Test
+  func `a disabled button, or an enabled one in a disabled row, draws as one chip`()
+    async throws
+  {
+    func cells() -> Table {
+      Table(
+        columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
+        rows: [
+          TableRow(
+            "a",
+            cells: [
+              "name": "a", "act": .button(TableButton("Open", act: "open").disabled()),
+            ]),
+          TableRow(
+            "b",
+            cells: ["name": "b", "act": .button(TableButton("Drop", act: "drop"))]
+          ).disabled(),
+        ])
+    }
+    var palette = KindLooks()
+    palette.tableButton = .palette
+    let chip = try await grid(cells, columns: 30, rows: 4)
+    let button = try await grid(cells, columns: 30, rows: 4, looks: palette)
+    #expect(chip == button)
+    assertInlineSnapshot(of: chip, as: .lines) {
+      """
+      ── chars ──
+      Name
+      ──────────────────────────────
+      a                       ▐Open▌
+      b                       ▐Drop▌
+      ── style ──
+      AAAA
+      BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      C.......................DEEEED
+      F.......................DEEEED
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  fg=border
+      C  fg=primary
+      D  fg=disabled.fill
+      E  fg=disabled.label bg=disabled.fill
+      F  fg=disabled
+
+      """
+    }
   }
 
   @Test

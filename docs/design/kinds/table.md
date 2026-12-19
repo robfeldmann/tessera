@@ -194,7 +194,7 @@ Callouts (80x5, 0-based):
 10. r2 c72-c79       Stacked meter -- `used` solid in its token `toolDiffAdded`, which draws as `success` (the `ins` span), then `cache` hatched `▒` in `error`, on the track
 11. r3 c72-c79       Toned meter -- the tone overrides the level, so `0.8` draws no level mark
 12. r4 c72-c79       Unknown meter -- no value: the dashed track in `border`
-13. r3               Disabled row -- every cell in `disabled`, badges without their fill; it sends nothing
+13. r3               Disabled row -- every cell in `disabled`, badges without their fill, a button as a disabled button; it sends nothing
 ```
 
 ```wireframe 40x5 id=text-40
@@ -747,7 +747,8 @@ The `right-click` and `move` rows are specified and not yet built (see Left out)
 | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | cursor row, focused                   | `selection.bar` in `accent`, then `selection.fill`                                               |
 | cursor row, not focused               | `selection.bar` in `secondary`, then `selection.inactive`                                        |
-| disabled row                          | `disabled` for every cell, badges and buttons without their fill                                 |
+| disabled row                          | `disabled` for every cell, badges without their fill; a button as a disabled button              |
+| disabled button                       | caps in `disabled.fill`, label in `disabled.label` on it; a quiet one is its label in `disabled` |
 | empty text, hint, `·`                 | `secondary`                                                                                      |
 | header labels                         | `secondary`                                                                                      |
 | keycaps                               | `primary` on `surface`                                                                           |
