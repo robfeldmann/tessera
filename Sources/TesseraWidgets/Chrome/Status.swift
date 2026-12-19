@@ -37,6 +37,10 @@ import TesseraTerminalCore
   /// Whether the strip has no fill, so it shows what is behind it.
   public var isTransparent = false
 
+  /// The fill of the segment row in place of the page's background, which its segments
+  /// draw on, as a ``Confirm`` fills its row in its tone.
+  private var fill: RoleFill?
+
   private let content: Content
 
   public var body: some View {
@@ -45,6 +49,11 @@ import TesseraTerminalCore
         Divider().style(environment.styleRoles[.border])
         if isTransparent {
           StatusRow { Slot(content) }
+        } else if let fill {
+          let style = fill.style(in: environment.styleRoles)
+          StatusRow { Slot(content) }
+            .style(style)
+            .background { StatusFill(style: style) }
         } else {
           StatusRow { Slot(content) }
             .background { StatusFill() }
@@ -61,6 +70,11 @@ import TesseraTerminalCore
   /// This strip with no fill, so it shows what is behind it.
   public func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
+  }
+
+  /// This strip with its segment row in `fill`, under segments that draw on it.
+  package func filled(_ fill: RoleFill) -> Self {
+    setting(\.fill, fill)
   }
 }
 
@@ -196,8 +210,11 @@ private struct StatusRow<Content: View>: View {
   }
 }
 
-/// A strip's fill: blank cells in the page's background, over what is behind the strip.
+/// A strip's fill: blank cells in `style`, the page's background unless the strip has a
+/// fill, over what is behind the strip.
 private struct StatusFill: Equatable, LeafView {
+  var style = Style()
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
@@ -209,7 +226,7 @@ private struct StatusFill: Equatable, LeafView {
   ) {
     let blank = String(repeating: " ", count: max(region.bounds.size.columns, 0))
     for row in 0..<region.bounds.size.rows {
-      region.write(blank, at: TerminalPosition(column: 0, row: row), style: Style())
+      region.write(blank, at: TerminalPosition(column: 0, row: row), style: style)
     }
   }
 }

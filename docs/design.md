@@ -334,6 +334,7 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Border](design/primitives/border.md)                          | primitive | ready      | —                                                               |
 | [Box](design/primitives/box.md)                                | primitive | ready      | —                                                               |
 | [Callout](design/widgets/callout.md)                           | widget    | ready      | —                                                               |
+| [Confirm](design/widgets/confirm.md)                           | widget    | specified  | owner answer: public name                                       |
 | [Design guide](design/guide.md)                                | reference | —          | —                                                               |
 | [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
 | [Flex](design/primitives/flex.md)                              | primitive | ready      | —                                                               |

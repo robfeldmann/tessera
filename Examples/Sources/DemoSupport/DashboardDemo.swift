@@ -22,15 +22,16 @@ import TesseraHarness
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
-///   ask first in a confirm strip in the dock, which `y` confirms and Esc cancels (its
-///   buttons); Enter stays with the focused table or list.
+///   ask first in a confirm in the dock, which takes every key while it shows: `y`
+///   confirms, Esc cancels, Left, Right and Tab move its highlight, Enter presses the
+///   highlighted button, and no other key reaches the page (the confirm).
 /// - F10 opens the menubar (the menubar). On Config `1` to `5` pick the section, and `2`
 ///   pressed again on Environments opens its group, whose open menu takes ↑, ↓, Enter and
 ///   Esc and holds every other key (the nav).
 /// - The program declares `q` to quit and Esc to leave editing, each with `keyBinding` on
 ///   the page, so the legend lists them and a listed key is a handled key.
-///   `q` is off while a confirm strip or the Config editor shows, so neither is lost by a
-///   stray key; Esc is on only while the editor shows.
+///   `q` is off while the Config editor shows, so its edit is not lost by a stray key; Esc
+///   is on only while the editor shows.
 ///
 /// On Pods the program owns the tree's cursor, so the card shows the row the bar is on: a
 /// pod's facts, or on a group row (a zone or a node) the group's name over a hint, with
@@ -44,7 +45,7 @@ import TesseraHarness
 final class DashboardDemo: @MainActor Demo {
   /// A change waiting for the owner's yes in the dock, with what it asked about: the
   /// version of a deploy, or the name of a pod. The yes acts on that and on nothing else.
-  enum Confirm: Equatable {
+  enum PendingChange: Equatable {
     case promote(version: String)
     case restart(pod: String)
     case rollBack(version: String)
@@ -85,7 +86,7 @@ final class DashboardDemo: @MainActor Demo {
   var selectedEvent: String?
   var configSection = "production"
   var editing = false
-  var confirm: Confirm?
+  var confirm: PendingChange?
   var openMenu: String?
   var refreshing = false
   var notice: String?
@@ -365,7 +366,7 @@ extension DashboardDemo {
     }
   }
 
-  /// A menu that opens takes every key, so a confirm strip under it could not be answered
+  /// A menu that opens takes every key, so a confirm under it could not be answered
   /// and a notice would take room from the legend that lists the menu's keys: both close,
   /// as a confirm does when the selection it asked about changes.
   func setMenu(_ id: String, isOpen: Bool) {
@@ -480,7 +481,7 @@ extension DashboardDemo {
     }
   }
 
-  /// Closes one layer: the confirm strip, then the editor.
+  /// Closes one layer: the confirm, then the editor.
   func cancel() {
     if confirm != nil {
       act { confirm = nil }

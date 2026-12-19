@@ -17,7 +17,7 @@ extension DashboardDemo {
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
     .keyBinding(
-      "q", label: "quit", priority: 4, isEnabled: confirm == nil && !editorShows
+      "q", label: "quit", priority: 4, isEnabled: !editorShows
     ) {
       self.quit()
     }
@@ -328,6 +328,7 @@ extension DashboardDemo {
         .disabled(!canRollBack(deploy.version))
       Button("Logs") { self.openLogs() }
         .keyboardShortcut("l")
+        .pressed(logs != nil)
     }
     .variant(.joined)
   }
@@ -495,31 +496,22 @@ extension DashboardDemo {
 // MARK: - The dock
 
 extension DashboardDemo {
-  /// The strip at the bottom: a confirm strip while a change waits for the owner's yes, the
-  /// last notice, and otherwise the keys in force, an open menu's included.
-  private var dock: some View {
-    Status {
-      if let confirm {
-        let isRollBack = if case .rollBack = confirm { true } else { false }
-        // The buttons outlast the question, which gives way to its icon and a few words
-        // before the strip drops it, so the strip never offers a yes that is not drawn.
-        Seg(confirmWords(confirm), icon: .warn, priority: 9)
-          .frame(minWidth: .characters(6))
-          .tone(isRollBack ? .error : .warning)
-        Seg(priority: 10) {
-          Row(alignment: .center, spacing: .sm) {
-            Button(confirmTitle(confirm)) { self.accept() }
-              .variant(isRollBack ? .danger : .primary)
-              .keyboardShortcut("y")
-            Button("Cancel") { self.cancel() }
-              .variant(.quiet)
-              .keyboardShortcut("esc")
-          }
+  /// The strip at the bottom: a confirm while a change waits for the owner's yes, which
+  /// takes the keys until it is answered; otherwise the last notice and the keys in force,
+  /// an open menu's included. Rolling back destroys the live version, so it asks as a
+  /// destructive change.
+  @ViewBuilder private var dock: some View {
+    if let confirm {
+      let isRollBack = if case .rollBack = confirm { true } else { false }
+      TesseraWidgets.Confirm(confirmWords(confirm), action: confirmTitle(confirm))
+        .destructive(isRollBack)
+        .onConfirm { self.accept() }
+        .onCancel { self.cancel() }
+    } else {
+      Status {
+        if let notice {
+          Seg(notice, icon: .info, priority: 9)
         }
-      } else if let notice {
-        Seg(notice, icon: .info, priority: 9)
-        legend
-      } else {
         legend
       }
     }
@@ -529,7 +521,7 @@ extension DashboardDemo {
     KeyLegend(look: .keycaps)
   }
 
-  private func confirmWords(_ confirm: Confirm) -> String {
+  private func confirmWords(_ confirm: PendingChange) -> String {
     switch confirm {
     case .promote(let version): "Promote \(version) to \(canaryStep == 25 ? 50 : 100)%?"
     case .rollBack(let version): "Roll back \(version)?"
@@ -537,7 +529,7 @@ extension DashboardDemo {
     }
   }
 
-  private func confirmTitle(_ confirm: Confirm) -> String {
+  private func confirmTitle(_ confirm: PendingChange) -> String {
     switch confirm {
     case .promote: "Promote"
     case .rollBack: "Roll back"
