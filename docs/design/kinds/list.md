@@ -32,7 +32,7 @@ When a row is too narrow, the detail truncates first and goes once fewer than fo
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the list focused, as it is after a key moves its selection. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog): `branch` is `⎇` and `history` is `↺`, while `file` and `folder` have none and take no cell.
+The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the list focused, as it is after a key moves its selection, except `virtual-step-1-unfocused`, the `virtual-step-1` frame with the list inert, so nothing has focus. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog): `branch` is `⎇` and `history` is `↺`, while `file` and `folder` have none and take no cell.
 
 ### default
 

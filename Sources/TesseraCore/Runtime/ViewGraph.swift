@@ -1743,13 +1743,14 @@ extension ViewGraph {
   /// offers it: to the focused view, to an ancestor of it, or to a view that only
   /// declares it.
   ///
-  /// The graph lays out first when layout is pending. A view is visible as
-  /// ``focusOrder`` says, so a view scrolled out of sight lists no key unless it holds
-  /// focus, which keeps its keys while it is out of sight. A key two views declare is
-  /// listed for both; routing gives it to the first in the order ``dispatch(_:)``
-  /// documents, so an entry at ``DispatchStage/focused`` or ``DispatchStage/ancestor``
-  /// shadows a ``DispatchStage/declared`` one, and among declared ones the first in
-  /// document order whose `receive` takes it wins.
+  /// The graph lays out first when layout is pending. A view is visible as ``focusOrder``
+  /// says, so a view scrolled out of sight lists no key unless it has focus or holds the
+  /// focused view: those keep their keys while out of sight, as the keys the program
+  /// declares on them do. A key two views declare is listed for both; routing gives it to
+  /// the first in the order ``dispatch(_:)`` documents, so an entry at
+  /// ``DispatchStage/focused`` or ``DispatchStage/ancestor`` shadows a
+  /// ``DispatchStage/declared`` one, and among declared ones the first in document order
+  /// whose `receive` takes it wins.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
@@ -1847,7 +1848,6 @@ extension ViewGraph {
     var result: [DeclaredKey] = []
     var programs: [ProgramKeyNode] = []
     forEachVisibleDescribedNode(
-      rootNode,
       program: { node, view in programs.append((node, view)) },
       { node, view in
         let declarations = view.declaredKeys
@@ -2028,7 +2028,6 @@ extension ViewGraph {
     }
     var programs: [ProgramKeyNode] = []
     let reached = forEachVisibleDescribedNode(
-      rootNode,
       program: { node, view in programs.append((node, view)) },
       { node, view in
         guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
@@ -2052,35 +2051,58 @@ extension ViewGraph {
     }
   }
 
-  /// Calls `body` with each visible node below and including `node`, in document order,
-  /// whose view is described, and with the focused node wherever it is, until `body`
-  /// answers `false`; answers whether it never did.
+  /// Calls `body` with each visible node of the graph, in document order, whose view is
+  /// described, and with each node on the focus chain wherever it is, until `body` answers
+  /// `false`; answers whether it never did. `program` is called with each such node whose
+  /// view holds program keys, after the nodes below it.
   ///
   /// The walk decides visibility the way rendering decides what to draw, by each node's
   /// own clip: a list or a per-subview wrapper places its children with the clip it was
   /// given, so a child can be drawn below a node with an empty clip. The walk skips only
   /// a hidden subtree, whose every node the layout marked hidden, and an inert one. The
-  /// focused node is visited even when scrolled out of sight, since keys still reach it.
+  /// focused view and each view that holds it are visited even when scrolled out of sight,
+  /// since keys still reach them.
   @discardableResult
   private func forEachVisibleDescribedNode(
-    _ node: RuntimeNode,
     program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
+    _ body: (RuntimeNode, any DescribedView) -> Bool
+  ) -> Bool {
+    var chain: [RuntimeNode] = []
+    var link = focusNode
+    while let current = link {
+      chain.append(current)
+      link = current.parent
+    }
+    chain.reverse()
+    return forEachVisibleDescribedNode(
+      rootNode, depth: 0, chain: chain, program: program, body)
+  }
+
+  /// The walk of ``forEachVisibleDescribedNode(program:_:)`` from `node`, `depth` levels
+  /// below the root; `chain` is the focus chain from the root down, so `node` is on it when
+  /// it is the chain's node at `depth`.
+  private func forEachVisibleDescribedNode(
+    _ node: RuntimeNode,
+    depth: Int,
+    chain: [RuntimeNode],
+    program: ((RuntimeNode, any _ProgramKeyView) -> Void)?,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
     inputWalkVisits += 1
     guard !node.isHidden, (node.view as? any _InertView)?.isInert != true else {
       return true
     }
-    if Self.isVisible(node) || node === focusNode,
-      let view = node.view as? any DescribedView, !body(node, view)
-    {
+    let reached = Self.isVisible(node) || (depth < chain.count && chain[depth] === node)
+    if reached, let view = node.view as? any DescribedView, !body(node, view) {
       return false
     }
     for child in node.children
-    where !forEachVisibleDescribedNode(child, program: program, body) {
+    where !forEachVisibleDescribedNode(
+      child, depth: depth + 1, chain: chain, program: program, body)
+    {
       return false
     }
-    if let program, Self.isVisible(node), let view = node.view as? any _ProgramKeyView {
+    if let program, reached, let view = node.view as? any _ProgramKeyView {
       program(node, view)
     }
     return true

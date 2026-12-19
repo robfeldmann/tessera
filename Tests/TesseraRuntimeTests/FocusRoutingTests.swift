@@ -955,6 +955,50 @@ struct FocusRoutingTests {
   }
 
   @Test
+  func `the keys of views holding a focused view out of sight are listed and offered`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "top", told: told)
+          ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow)))
+          {
+            VStack(spacing: 0) {
+              Field(name: "r0", told: told, takesFocus: false)
+              Field(name: "r1", told: told, takesFocus: false)
+              Field(name: "r2", told: told, takesFocus: false)
+              Pane(told: told, content: Field(name: "away", told: told))
+                .keyBinding("y", label: "yank", when: .focused) {
+                  told.lines.append("program: yank")
+                }
+            }
+          }
+          .frame(height: 2)
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 3))
+    graph.layoutIfNeeded()
+    told.scrollRow = 3
+    graph.update()
+    _ = graph.dispatch(tab)
+    told.scrollRow = 0
+    graph.update()
+
+    let focused = label(graph.focusedIdentity, in: graph)
+    let declared = graph.keyDeclarations().map { "\($0.declaration.label) \($0.stage)" }
+    let offered = ["x", "y"].map { character in
+      graph.keyOffers(for: Key(code: .character(character))).map { "\($0.stage)" }
+    }
+    _ = graph.dispatch(key("x"))
+    _ = graph.dispatch(key("y"))
+
+    #expect(focused == "away")
+    #expect(declared == ["expand ancestor", "yank program"])
+    #expect(offered == [["ancestor"], ["program"]])
+    #expect(told.lines == ["pane: expand", "program: yank"])
+  }
+
+  @Test
   func `every reader of a step sees its focus changes, the removal its layout found too`()
   {
     let told = Told()

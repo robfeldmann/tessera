@@ -171,8 +171,9 @@ package struct LaidOutGeometry: Equatable, Sendable {
 /// a graph that routes no input, under a described surface, where the terminal owns the
 /// size. A node that is hidden keeps the geometry of its last layout and is told its new
 /// one when it is shown. A node that is placed but wholly out of sight has an empty
-/// ``LaidOutGeometry/visible``; it is not visible, so it declares no keys, takes no focus
-/// and asks for no pointer input until it comes back.
+/// ``LaidOutGeometry/visible``; it is not visible, so it is not in the focus order and
+/// asks for no pointer input until it comes back, and it declares no keys unless it has
+/// focus or holds the focused view, which keeps focus and its keys out of sight.
 ///
 /// The write is not a state change and costs no body evaluation: it happens in the walk
 /// the graph already makes after a layout, only for a node whose geometry differs from the

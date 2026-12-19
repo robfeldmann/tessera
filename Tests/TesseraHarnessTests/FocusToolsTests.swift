@@ -8,6 +8,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -114,6 +115,29 @@ private final class EqApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Six fields in a two-row scroll view that the application scrolls on PageDown without
+/// declaring the key, so the focused field can scroll out of sight.
+private final class ScrollFormApp: Application {
+  var row = 0
+
+  var body: some View {
+    ScrollView(
+      offset: Binding(get: { TerminalPosition(column: 0, row: self.row) }, set: { _ in })
+    ) {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(Array(0..<6), id: \.self) { Field(name: "f\($0)") }
+      }
+    }
+    .frame(height: 2)
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .pageDown {
+      row = 4
+    }
+  }
+}
+
 private final class PlainApp: Application {
   var body: some View {
     Text("nothing takes focus")
@@ -128,11 +152,13 @@ private func registry() -> ApplicationRegistry {
   registry.register("form", viewports: [.desktop]) { FormApp() }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("eq", viewports: [.desktop]) { EqApp() }
+  registry.register("scroll", viewports: [.desktop]) { ScrollFormApp() }
   return registry
 }
 
 private func parse(_ source: String) throws -> Scenario {
-  try ScenarioParser.parse(source, file: "t.scn", knownApps: ["eq", "form", "plain"])
+  try ScenarioParser.parse(
+    source, file: "t.scn", knownApps: ["eq", "form", "plain", "scroll"])
 }
 
 @MainActor
@@ -260,6 +286,28 @@ struct FocusStatementPlayerTests {
     expectNoDifference(
       report.failures.map(\.actual),
       ["root/index(0)/index(0)", "root/index(0)/index(2)", "root/index(0)/index(2)"])
+  }
+
+  @Test
+  func `expect focused passes on the focused view out of sight, and focus refuses it`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app scroll
+      size 30x8
+      expect focused label=f0
+      key PageDown
+      expect text "f4"
+      expect focused label=f0
+      focus label=f0
+      """)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      7 focus: `root/index(0)/index(0)/index(0)/index(0)/id(0)/index(0)` asks for focus and is not visible, so it is not in the focus order
+      """
+    }
   }
 
   @Test

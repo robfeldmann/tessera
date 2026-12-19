@@ -263,7 +263,7 @@ Callouts (40x1, 0-based):
 
 ## Key table
 
-The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does; a [group](buttons.md) or a [status](status.md) strip stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key, drawn or not.
+The button binds the key it declares and sends the described event `click` (`{ev: "action", act: "click"}`) to its `receive`. The rows use the catalogue's keys: `r` on `Refresh`, Cmd-Enter on `Deploy`. The button sends the event; it changes no prop, so `on` and `busy` change only when the app sets them. A button the row clips out of sight declares no key, as no view out of sight does but the focused view and the views that hold it; a [group](buttons.md) or a [status](status.md) strip stays in sight and still declares the keys of the buttons it drops. A button clipped in part keeps its key, drawn or not.
 
 | Key       | Precondition              | Effect                                                                   | Consumed |
 | --------- | ------------------------- | ------------------------------------------------------------------------ | -------- |
