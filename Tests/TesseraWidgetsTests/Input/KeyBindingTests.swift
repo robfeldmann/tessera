@@ -77,6 +77,7 @@ private final class Tally {
   var clears = 0
   var panes: [String] = []
   var applied: [Character] = []
+  var rows: [String] = []
 }
 
 @MainActor
@@ -853,6 +854,209 @@ struct `Program key bindings and the views that take keys` {
     _ = press(graph, .character("z"))
 
     #expect(graph.inputWalkVisits - before == graph.statistics.nodesCreated)
+  }
+}
+
+/// The letters a row kind takes for ↑, ↓, Home and End, and the row of `a`, `b` and `c`
+/// the list below moves to from `b` for each.
+private let rowLetters: [(letter: Character, row: String)] = [
+  ("j", "c"), ("k", "a"), ("g", "a"), ("G", "c"),
+]
+
+/// A list of three rows with `b` selected whose selection the tally records.
+@MainActor
+private func rowList(_ tally: Tally, reads: Bool = true) -> some View {
+  let list = List(selection: "b") {
+    Item("a").id("a")
+    Item("b").id("b")
+    Item("c").id("c")
+  }
+  return reads ? list.onSelect { tally.rows.append($0) } : list
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Program keys and the letters a row kind takes` {
+  @Test(arguments: rowLetters)
+  func `a focused list takes the letter and the program's key of it does not run`(
+    letter: Character, row: String
+  ) {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        rowList(tally)
+      }
+      .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character(letter))
+
+    #expect(tally.rows == [row])
+    #expect(tally.quits == 0)
+    #expect(record.stage == .focused)
+  }
+
+  @Test(arguments: rowLetters)
+  func `with nothing focused a list takes the letter and the program's key does not run`(
+    letter: Character, row: String
+  ) {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        rowList(tally)
+      }
+      .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
+    }
+    let record = press(graph, .character(letter))
+
+    #expect(tally.rows == [row])
+    #expect(tally.quits == 0)
+    #expect(record.stage == .declared)
+  }
+
+  @Test(arguments: rowLetters)
+  func `a list beside the focused view leaves the letter to the program`(
+    letter: Character, row: String
+  ) {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "field", takesFocus: true, keys: [])
+        rowList(tally)
+      }
+      .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character(letter))
+
+    #expect(tally.rows.isEmpty)
+    #expect(tally.quits == 1)
+    #expect(record.stage == .program)
+  }
+
+  @Test(arguments: rowLetters)
+  func `a list the program does not read leaves the letter to the program`(
+    letter: Character, row: String
+  ) {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        rowList(tally, reads: false)
+      }
+      .keyBinding(String(letter), label: "mine") { tally.quits += 1 }
+    }
+    let nothing = press(graph, .character(letter))
+    _ = press(graph, .tab)
+    let focused = press(graph, .character(letter))
+
+    #expect(tally.quits == 2)
+    #expect(nothing.stage == .program)
+    #expect(focused.stage == .program)
+  }
+
+  @Test
+  func `a button's key of the letter loses to the focused list`() {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Down") { tally.panes.append("down") }.keyboardShortcut("j")
+        rowList(tally)
+      }
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character("j"))
+
+    #expect(tally.rows == ["c"])
+    #expect(tally.panes.isEmpty)
+    #expect(record.stage == .focused)
+  }
+
+  @Test
+  func
+    `with nothing focused the first of a button and a list in document order takes it`()
+  {
+    let before = Tally()
+    let buttonFirst = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Button("Down") { before.panes.append("down") }.keyboardShortcut("j")
+        rowList(before)
+      }
+    }
+    let after = Tally()
+    let listFirst = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        rowList(after)
+        Button("Down") { after.panes.append("down") }.keyboardShortcut("j")
+      }
+    }
+    let first = press(buttonFirst, .character("j"))
+    let second = press(listFirst, .character("j"))
+
+    #expect(before.panes == ["down"])
+    #expect(before.rows.isEmpty)
+    #expect(first.stage == .declared)
+    #expect(after.rows == ["c"])
+    #expect(after.panes.isEmpty)
+    #expect(second.stage == .declared)
+  }
+
+  @Test
+  func
+    `a button beside the focused view takes the letter and the list beside it does not`()
+  {
+    let tally = Tally()
+    let graph = routedGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Pane(text: "field", takesFocus: true, keys: [])
+        rowList(tally)
+        Button("Down") { tally.panes.append("down") }.keyboardShortcut("j")
+      }
+    }
+    _ = press(graph, .tab)
+    let record = press(graph, .character("j"))
+
+    #expect(tally.panes == ["down"])
+    #expect(tally.rows.isEmpty)
+    #expect(record.stage == .declared)
+  }
+
+  @Test
+  func `a table and a tree take the letters before the program's key as a list does`() {
+    let tally = Tally()
+    let graph = routedGraph(rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Table(
+          columns: [TableColumn("name", head: "Name", grow: 1)],
+          rows: ["a", "b", "c"].map { TableRow($0, cells: ["name": .text($0)]) }
+        )
+        .selectable()
+        .selected("b")
+        .onSelect { tally.rows.append($0) }
+      }
+      .keyBinding("j", label: "mine") { tally.quits += 1 }
+    }
+    let nothing = press(graph, .character("j"))
+    _ = press(graph, .tab)
+    let focused = press(graph, .character("G"))
+
+    #expect(tally.rows == ["c", "c"])
+    #expect(tally.quits == 0)
+    #expect(nothing.stage == .declared)
+    #expect(focused.stage == .focused)
+
+    let tree = routedGraph(rows: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        Tree([TreeNode("a", id: "a"), TreeNode("b", id: "b")])
+          .cursor("a")
+          .onCursor { tally.rows.append($0) }
+      }
+      .keyBinding("j", label: "mine") { tally.quits += 1 }
+    }
+    let beside = press(tree, .character("j"))
+
+    #expect(tally.rows == ["c", "c", "b"])
+    #expect(tally.quits == 0)
+    #expect(beside.stage == .declared)
   }
 }
 

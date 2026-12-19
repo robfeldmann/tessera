@@ -556,20 +556,20 @@ m  fg=accent bold -- a filter match
 
 ## Key table
 
-The keys reach the list while it has focus. The list declares a key only for an event the program reads, as a disabled button declares no key: the keys that move the selection need an `onSelect` handler, and Enter needs an `onActivate` handler. A list with neither declares no key, so its keys go on to the program and the key legend does not list them. The key legend lists ↑ and ↓ as `move`; `j`, `k`, Home and End are not listed, since `move` stands for them. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
+The keys reach the list while it has focus. The list declares a key only for an event the program reads, as a disabled button declares no key: the keys that move the selection need an `onSelect` handler, and Enter needs an `onActivate` handler. A list with neither declares no key, so its keys go on to the program and the key legend does not list them. The key legend lists ↑ and ↓ as `move`; `j`, `k`, Home, End, `g` and `G` are not listed, since `move` stands for them. The letters are the list's keys like the arrows: while the list is shown and reads `onSelect`, a program's key of the same letter does not run, with the list focused or with nothing focused; a button's key of the same letter loses to the list while the list has focus, and with nothing focused the view that comes first in the page takes it. A move skips disabled rows and sends `select` with the list's id and the row's id; the bar follows once the program sets `selected`, and the list scrolls the least distance that shows it.
 
-| Key            | Precondition                                                 | Effect                                                                                       | Consumed |
-| -------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | -------- |
-| ↓, `j`         | focused, `onSelect` set, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
-| ↑, `k`         | focused, `onSelect` set, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
-| ↓, ↑, `j`, `k` | focused, `onSelect` set, no row further that way             | nothing moves; the key stops here                                                            | yes      |
-| ↓, `j`         | focused, `onSelect` set, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
-| Home, End      | focused, `onSelect` set, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
-| PgDn, PgUp     | focused, `onSelect` set, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
-| Enter          | focused, a row selected, `onActivate` set                    | sends `activate` for the selected row                                                        | yes      |
-| Enter          | focused, nothing selected or no `onActivate`                 | none                                                                                         | no       |
-| Tab, Shift-Tab | focused                                                      | none; focus moves to the next or the previous stop                                           | no       |
-| other keys     | focused                                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
+| Key                 | Precondition                                                 | Effect                                                                                       | Consumed |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | -------- |
+| ↓, `j`              | focused, `onSelect` set, an enabled row after the selection  | sends `select` for the next enabled row                                                      | yes      |
+| ↑, `k`              | focused, `onSelect` set, an enabled row before the selection | sends `select` for the previous enabled row                                                  | yes      |
+| ↓, ↑, `j`, `k`      | focused, `onSelect` set, no row further that way             | nothing moves; the key stops here                                                            | yes      |
+| ↓, `j`              | focused, `onSelect` set, nothing selected                    | sends `select` for the first enabled row                                                     | yes      |
+| Home, End, `g`, `G` | focused, `onSelect` set, the list has an enabled row         | sends `select` for the first or the last enabled row                                         | yes      |
+| PgDn, PgUp          | focused, `onSelect` set, the list scrolls itself             | sends `select` for the enabled row one view further down or up, clamped to the first or last | yes      |
+| Enter               | focused, a row selected, `onActivate` set                    | sends `activate` for the selected row                                                        | yes      |
+| Enter               | focused, nothing selected or no `onActivate`                 | none                                                                                         | no       |
+| Tab, Shift-Tab      | focused                                                      | none; focus moves to the next or the previous stop                                           | no       |
+| other keys          | focused                                                      | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                     | no       |
 
 ## Mouse table
 

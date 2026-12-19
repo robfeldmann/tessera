@@ -868,6 +868,51 @@ struct TreeKindTests {
   }
 
   @Test
+  func `k and j move the cursor as the arrows do, and g and G go where Home and End do`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.character("j"))) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: key(.character("j"))) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, by: key(.character("G"))) == ["cursor Cargo.toml"])
+    #expect(told(app, graph, by: key(.character("k"))) == ["cursor docs"])
+    #expect(told(app, graph, by: key(.character("g"))) == ["cursor src"])
+    #expect(told(app, graph, by: key(.character("k"))).isEmpty)
+  }
+
+  @Test
+  func `the legend lists the arrows of a tree and not the letters that stand for them`()
+    throws
+  {
+    let graph = try focusedGraph(CursorApp())
+
+    let declared = graph.keyDeclarations().map(\.declaration.key)
+    let listed = KeyLegendEntry.entries(from: graph.keyDeclarations()).flatMap(\.keys)
+
+    for letter: Character in ["j", "k", "g", "G"] {
+      #expect(declared.contains(KeyPattern(.character(letter))))
+      #expect(!listed.contains(KeyPattern(.character(letter))))
+    }
+    #expect(listed.contains(KeyPattern(.up)))
+    #expect(listed.contains(KeyPattern(.down)))
+  }
+
+  @Test
+  func `a cursor the program owns and does not hear declares no move, letters included`()
+  {
+    let tree = Tree(defaultNodes).cursor("src")
+    let codes = tree.keyBindings.map(\.key.code)
+
+    #expect(codes.allSatisfy { ![.up, .down, .home, .end].contains($0) })
+    #expect(
+      codes.allSatisfy { code in
+        ["j", "k", "g", "G"].allSatisfy { code != .character(Character($0)) }
+      })
+  }
+
+  @Test
   func `a key that leaves the cursor on its row tells the program nothing`() throws {
     let app = CursorApp()
     let graph = try focusedGraph(app)
@@ -1079,7 +1124,11 @@ struct TreeKindTests {
       let graph = try focusedGraph(app)
 
       #expect(drawnCursor(graph) == nil)
-      #expect(declaredCodes(graph) == [.up, .down, .home, .end])
+      #expect(
+        declaredCodes(graph) == [
+          .up, .character("k"), .down, .character("j"), .home, .character("g"), .end,
+          .character("G"),
+        ])
       #expect(told(app, graph, by: key(.down)) == ["cursor src"])
       #expect(drawnCursor(graph) == "src")
 

@@ -419,6 +419,41 @@ struct `List kind` {
   }
 
   @Test
+  func
+    `k and j move the selection as the arrows do, and g and G go where Home and End do`()
+  {
+    let app = FilesApp(selection: "f4")
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    var trail: [String?] = []
+    for character: Character in ["j", "k", "G", "g"] {
+      Step.run(
+        app, graph: graph, event: listKey(character), isolation: MainActor.shared)
+      trail.append(app.selection)
+    }
+
+    #expect(trail == ["f5", "f4", "f5", "f1"])
+  }
+
+  @Test
+  func `the legend lists the arrows of a list and not the letters that stand for them`() {
+    let app = FilesApp(selection: "f4")
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    let declared = graph.keyDeclarations().map(\.declaration.key)
+    let listed = KeyLegendEntry.entries(from: graph.keyDeclarations()).flatMap(\.keys)
+
+    for letter: Character in ["j", "k", "g", "G"] {
+      #expect(declared.contains(KeyPattern(.character(letter))))
+      #expect(!listed.contains(KeyPattern(.character(letter))))
+    }
+    #expect(listed.contains(KeyPattern(.up)))
+    #expect(listed.contains(KeyPattern(.down)))
+  }
+
+  @Test
   func `with nothing selected down selects the first enabled row and Enter does nothing`()
   {
     let app = FilesApp(selection: nil)

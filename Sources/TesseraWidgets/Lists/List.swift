@@ -158,26 +158,21 @@ extension List {
     func key(
       _ code: KeyCode, _ label: String, _ move: RowMove, priority: Double,
       isListed: Bool = true
-    ) -> KeyDeclaration {
-      KeyDeclaration(
-        KeyPattern(code), label: label, event: select(move), priority: priority,
-        isListed: isListed)
+    ) -> [KeyDeclaration] {
+      RowKeys.declarations(
+        code, label: label, event: select(move), priority: priority, isListed: isListed)
     }
     var keys: [KeyDeclaration] = []
     if selectAction != nil {
-      keys = [
-        key(.up, "move", .previous, priority: 5),
-        key(.character("k"), "move", .previous, priority: 5, isListed: false),
-        key(.down, "move", .next, priority: 5),
-        key(.character("j"), "move", .next, priority: 5, isListed: false),
-        key(.home, "first", .first, priority: 1, isListed: false),
-        key(.end, "last", .last, priority: 1, isListed: false),
-      ]
+      keys =
+        key(.up, "move", .previous, priority: 5)
+        + key(.down, "move", .next, priority: 5)
+        + key(.home, "first", .first, priority: 1, isListed: false)
+        + key(.end, "last", .last, priority: 1, isListed: false)
       if rows.count > page {
-        keys += [
-          key(.pageUp, "page", .pageUp(page), priority: 3),
-          key(.pageDown, "page", .pageDown(page), priority: 3),
-        ]
+        keys +=
+          key(.pageUp, "page", .pageUp(page), priority: 3)
+          + key(.pageDown, "page", .pageDown(page), priority: 3)
       }
     }
     if activateAction != nil, let current {

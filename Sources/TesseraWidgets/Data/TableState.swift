@@ -364,18 +364,17 @@ struct TableKeys {
   }
 
   private var navigation: [KeyDeclaration] {
-    var keys = [
-      key(.up, "move", move(.previous), 5),
-      key(.down, "move", move(.next), 5),
-      key(.home, "first", move(.first), 1, isListed: false),
-      key(.end, "last", move(.last), 1, isListed: false),
-    ]
+    var keys =
+      key(.up, "move", move(.previous), 5)
+      + key(.down, "move", move(.next), 5)
+      + key(.home, "first", move(.first), 1, isListed: false)
+      + key(.end, "last", move(.last), 1, isListed: false)
     if let rows = viewRows {
       if let event = page(rows, down: false) {
-        keys.append(key(.pageUp, "page", event, 3))
+        keys += key(.pageUp, "page", event, 3)
       }
       if let event = page(rows, down: true) {
-        keys.append(key(.pageDown, "page", event, 3))
+        keys += key(.pageDown, "page", event, 3)
       }
     }
     return keys
@@ -387,7 +386,7 @@ struct TableKeys {
     }
     var keys: [KeyDeclaration] = []
     if reads.activation {
-      keys.append(key(.enter, "open", .activate(id), 2))
+      keys += key(.enter, "open", .activate(id), 2)
     }
     if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)
@@ -397,8 +396,8 @@ struct TableKeys {
       } else {
         next.insert(id)
       }
-      keys.append(
-        key(.character(" "), "pick", .change(table.ordered(Array(next)), row: id), 2))
+      keys += key(
+        .character(" "), "pick", .change(table.ordered(Array(next)), row: id), 2)
     }
     return keys
   }
@@ -512,12 +511,13 @@ struct TableKeys {
     return KeyPattern(code, modifiers: modifiers)
   }
 
+  /// The key `code` and, for ↑, ↓, Home and End, the letter that stands for it.
   private func key(
     _ code: KeyCode, _ label: String, _ event: TableEvent, _ priority: Double,
     isListed: Bool = true
-  ) -> KeyDeclaration {
-    KeyDeclaration(
-      KeyPattern(code), label: label, event: event.described, priority: priority,
+  ) -> [KeyDeclaration] {
+    RowKeys.declarations(
+      code, label: label, event: event.described, priority: priority,
       isListed: isListed)
   }
 

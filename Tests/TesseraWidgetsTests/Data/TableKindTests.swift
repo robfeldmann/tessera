@@ -1439,6 +1439,88 @@ private func legendLabels(_ graph: ViewGraph) -> [String] {
 
 extension TableKindTests {
   @Test
+  func `k and j move the cursor as the arrows do, and g and G go where Home and End do`()
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    var trail: [String?] = []
+    for character: Character in ["j", "j", "k", "G", "j", "g", "k"] {
+      Step.run(
+        app, graph: graph, event: key(.character(character)), isolation: MainActor.shared)
+      trail.append(lastSelected(app))
+    }
+
+    // A move past either end selects nothing new, and tells the program nothing.
+    #expect(trail == ["r02", "r03", "r02", "r30", "r30", "r01", "r01"])
+    #expect(
+      app.log == ["select r02", "select r03", "select r02", "select r30", "select r01"])
+  }
+
+  @Test
+  func `G with Shift held goes to the last row`() {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    Step.run(
+      app, graph: graph, event: key(.character("G"), .shift), isolation: MainActor.shared)
+
+    #expect(lastSelected(app) == "r30")
+  }
+
+  @Test
+  func `the legend lists the arrows of a table and not the letters that stand for them`()
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    let declared = graph.keyDeclarations().map(\.declaration.key)
+    let listed = KeyLegendEntry.entries(from: graph.keyDeclarations()).flatMap(\.keys)
+
+    for letter: Character in ["j", "k", "g", "G"] {
+      #expect(declared.contains(KeyPattern(.character(letter))))
+      #expect(!listed.contains(KeyPattern(.character(letter))))
+    }
+    #expect(listed.contains(KeyPattern(.up)))
+    #expect(listed.contains(KeyPattern(.down)))
+    #expect(!listed.contains(KeyPattern(.home)))
+    #expect(!listed.contains(KeyPattern(.end)))
+  }
+
+  @Test
+  func `a button key of j in a row goes to the table's move and the button does not run`()
+  {
+    let app = TableApp {
+      Table(
+        columns: [
+          TableColumn("name", head: "Name", priority: 9, grow: 1),
+          TableColumn("act", priority: 1),
+        ],
+        rows: ["r01", "r02", "r03"].map { id in
+          TableRow(
+            id,
+            cells: [
+              "name": .text(id),
+              "act": .button(TableButton("Go", act: "go").keyboardShortcut("j")),
+            ])
+        }
+      )
+      .selectable()
+      .selected("r01")
+    }
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    Step.run(
+      app, graph: graph, event: key(.character("j")), isolation: MainActor.shared)
+
+    #expect(app.log == ["select r02"])
+  }
+
+  @Test
   func `page keys move the cursor by the rows that show, at two heights`() {
     // A header and its rule take two lines of the screen; `r09` is disabled, so the page of
     // eight rows from `r01` lands on the enabled row after it.

@@ -81,10 +81,9 @@ import TesseraTerminalInput
       _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double,
       isListed: Bool = true
     ) {
-      keys.append(
-        KeyDeclaration(
-          KeyPattern(code), label: label, event: event.described, priority: priority,
-          isListed: isListed))
+      keys += RowKeys.declarations(
+        code, label: label, event: event.described, priority: priority,
+        isListed: isListed)
     }
     func cursor(at target: Int) -> TreeEvent {
       .cursor(rows[min(max(target, 0), rows.count - 1)].id)

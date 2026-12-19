@@ -1,0 +1,9 @@
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+expect focused none
+key j
+expect state role=table cursor "v2.13.2"
+shot j
+key ArrowDown
+expect state role=table cursor "v2.13.1"
