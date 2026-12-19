@@ -1,4 +1,3 @@
-import IssueReporting
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalInput
@@ -97,17 +96,12 @@ import TesseraTerminalInput
 
   /// This confirm confirming on the key `key`.
   ///
-  /// The keys the confirm keeps for itself, Left, Right, Tab, Shift-Tab, Enter and Esc,
-  /// are refused: the confirm reports an issue and keeps the key it had.
+  /// `key` must name one key the confirm can read, a named key such as `f5` or a single
+  /// character, and not one it keeps for itself: Left, Right, Tab, Enter or Esc.
   public func keyboardShortcut(_ key: String) -> Self {
-    if let pattern = KeyPattern(chord: [key]), Self.reservedKeys.contains(pattern) {
-      reportIssue(
-        """
-        A confirm keeps "\(key)" for itself; it confirms on \
-        "\(keys.joined(separator: "-"))" as before.
-        """)
-      return self
-    }
+    precondition(
+      !Self.refuses(key),
+      "A confirm cannot confirm on \"\(key)\": it keeps the key or cannot read it.")
     return setting(\.keys, [key])
   }
 
@@ -156,8 +150,8 @@ extension Confirm {
   /// The keys that move the highlight, press it and cancel, which no program's key may
   /// take.
   private static let reservedKeys = [
-    KeyPattern(.left), KeyPattern(.right), KeyPattern(.tab),
-    KeyPattern(.tab, modifiers: .shift), KeyPattern(.enter), KeyPattern(.escape),
+    KeyPattern(.left), KeyPattern(.right), KeyPattern(.tab), KeyPattern(.enter),
+    KeyPattern(.escape),
   ]
 
   /// Whether the confirm takes the keys: always while it shows.
@@ -206,6 +200,15 @@ extension Confirm {
 
   package var stateDescription: [String: DescriptionValue] {
     ["highlighted": .string(viewState.highlighted.rawValue)]
+  }
+
+  /// Whether the confirm refuses `key` as its confirming key: a key it cannot read, or one
+  /// it keeps for itself.
+  static func refuses(_ key: String) -> Bool {
+    guard let pattern = KeyPattern(chord: [key]) else {
+      return true
+    }
+    return reservedKeys.contains(pattern)
   }
 
   package func makeViewState() -> ConfirmState {

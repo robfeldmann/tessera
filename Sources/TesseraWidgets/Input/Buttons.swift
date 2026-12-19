@@ -156,16 +156,26 @@ struct ButtonGroupCap: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      let look: ButtonLook = context.isPrimary ? .primary : .standard
-      let palette = ButtonPalette.make(
-        look, group: context, roles: environment.styleRoles)
-      let caps = CapShape.squared.caps(in: environment.charset)
-      ButtonCells(
-        runs: [
-          ButtonRun(
-            text: isLeading ? caps.leading : caps.trailing,
-            style: caps.inFill ? palette.caps : palette.bracket)
-        ])
+      cells(in: environment)
     }
+  }
+
+  /// The cap in `environment`. On a fill that reverse video paints, a reversed group draws
+  /// without it, as its buttons do, between brackets.
+  private func cells(in environment: EnvironmentValues) -> ButtonCells {
+    let look: ButtonLook = context.isPrimary ? .primary : .standard
+    var palette = ButtonPalette.make(look, group: context, roles: environment.styleRoles)
+    let unreverses = palette.unreverses(look, in: environment)
+    if unreverses {
+      palette = palette.unreversed()
+    }
+    let caps = CapShape.squared.caps(in: unreverses ? .ascii : environment.charset)
+    return ButtonCells(
+      runs: [
+        ButtonRun(
+          text: isLeading ? caps.leading : caps.trailing,
+          style: caps.inFill ? palette.caps : palette.bracket)
+      ],
+      clearsReverse: unreverses)
   }
 }

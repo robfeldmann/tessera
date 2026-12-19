@@ -34,7 +34,7 @@ public struct Confirm: View {
 }
 ```
 
-An ordinary ask has the accent tone and a `primary` confirming button; `destructive()` gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc. A key the confirm keeps for itself, Left, Right, Tab, Shift-Tab, Enter or Esc, is refused: the confirm reports an issue and keeps the key it had.
+An ordinary ask has the accent tone and a `primary` confirming button; `destructive()` gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc. The key must be one the confirm can read, a named key such as `f5` or a single character, and not one it keeps for itself, Left, Right, Tab, Enter or Esc: any other key is a programmer error, and `keyboardShortcut(_:)` traps.
 
 A screen shows one confirm at a time. With two, the keys go to the later one, and a click on either one's button is a press outside the other, which cancels it.
 
@@ -52,7 +52,7 @@ Callouts (60x2, 0-based):
 1. r0 c0-c59   Rule -- the strip's rule, `border`
 2. r1 c0-c59   Row -- the whole row in the tone's faint fill
 3. r1 c1-c25   Question -- the tone's icon, then the question in `primary`, which sets no colour of its own in the stock themes, so the question draws in the tone's colour
-4. r1 c28      Highlight -- the cursor `❯` in bold `focus`, before the highlighted button; the cursor alone marks it
+4. r1 c28      Highlight -- the cursor `❯` in `focus`, before the highlighted button; the cursor alone marks it. `focus` is bold and sets no colour of its own, so the cursor draws in the tone's colour
 5. r1 c30-c41  Confirming button -- a solid chip, `accent` for an ordinary ask and `destructive` for a destructive one, its key drawn on it
 6. r1 c45-c55  Cancel button -- `quiet`, its label in `primary` as the question is, its key `esc` in `secondary`
 ```
@@ -168,7 +168,7 @@ The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts
 | any other | shown        | none: the key reaches nothing under the confirm                                      | yes      |
 | Ctrl-c    | shown        | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
 
-The confirming key may be any key but those the table gives the confirm: `keyboardShortcut(_:)` with Left, Right, Tab, Shift-Tab, Enter or Esc reports an issue and keeps `y`, or the key given before.
+The confirming key may be any one key the confirm can read but those the table gives it: `keyboardShortcut(_:)` traps on Left, Right, Tab, Enter or Esc, and on a key it cannot read, such as `shift-tab` or an empty string.
 
 ## Mouse table
 
@@ -205,7 +205,9 @@ The confirming key may be any key but those the table gives the confirm: `keyboa
 - `a destructive ask's button is a solid chip that stands apart from the row` (Destructive; Anatomy: Confirming button)
 - `with no colour the confirming button is unreversed on the reversed row` (Degradation)
 - `a new question places the highlight again` (state: highlighted)
-- `a key the confirm keeps for itself is refused and the default kept` (state: confirming key; key table: Left, Right, Tab, Shift-Tab, Enter, Esc)
+- `a key the confirm keeps for itself or cannot read is refused` (state: confirming key; key table: Left, Right, Tab, Enter, Esc)
+- `a key the confirm can read and does not keep is accepted` (state: confirming key)
+- `a refused key traps before the confirm draws` (state: confirming key)
 
 ### Focus
 
@@ -225,6 +227,7 @@ The confirming key may be any key but those the table gives the confirm: `keyboa
 - `a press and a release outside the confirm cancel it once` (mouse table: click anywhere)
 - `a click on each button answers once with a press and a release` (mouse table: click Confirming button, Cancel button)
 - `the wheel is taken and moves nothing under the confirm` (mouse table: wheel-up, wheel-down)
+- `the wheel over the confirm's own row is taken and applies nothing` (mouse table: wheel-up, wheel-down)
 - `the wheel reaches the page again once the confirm is answered` (state: shown)
 
 ## Degradation

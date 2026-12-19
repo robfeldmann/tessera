@@ -710,7 +710,6 @@ package.targets.append(contentsOf: [
   .target(
     name: "TesseraWidgets",
     dependencies: [
-      IssueReporting,
       TesseraCore,
       TesseraLayout,
     ]

@@ -224,16 +224,14 @@ extension Button {
 
   /// The cells the button draws in `environment`.
   ///
-  /// A button alone on a fill that reverse video paints, as every fill is with no colour,
-  /// draws a chip that reverse video paints without it, between brackets: reversed again,
-  /// the chip would draw as the fill does.
+  /// On a fill that reverse video paints, as every fill is with no colour, a chip that
+  /// reverse video paints draws without it, between brackets: reversed again, the chip
+  /// would draw as the fill does. A button in a group draws so too, and the group's caps
+  /// are the brackets.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
     let group = environment.buttonGroup
     var palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
-    let unreverses =
-      group == nil && look != .quiet
-      && environment.defaultStyle.attributes.contains(.reverse)
-      && palette.label.attributes.contains(.reverse)
+    let unreverses = palette.unreverses(look, in: environment)
     if unreverses {
       palette = palette.unreversed()
     }
@@ -241,7 +239,8 @@ extension Button {
     guard let group, group.shape == .joined, !group.isFirst else {
       return ButtonCells(runs: runs, clearsReverse: unreverses)
     }
-    return ButtonCells(runs: runs, dividerWidth: runs.first?.width ?? 0)
+    return ButtonCells(
+      runs: runs, dividerWidth: runs.first?.width ?? 0, clearsReverse: unreverses)
   }
 
   /// The runs of cells the button draws in `environment` in `palette`, caps and group

@@ -390,15 +390,24 @@ struct `Confirm kind` {
     #expect(Array(picture.rows[1])[label - 1] == "[")
   }
 
-  @Test(arguments: ["esc", "enter", "tab", "left", "right"])
-  func `a key the confirm keeps for itself is refused and the default kept`(key: String) {
-    var confirm = Confirm("Roll back?", action: "Roll back")
+  @Test(arguments: ["esc", "enter", "tab", "left", "right", "shift-tab", "shift+tab", ""])
+  func `a key the confirm keeps for itself or cannot read is refused`(key: String) {
+    #expect(Confirm.refuses(key))
+  }
 
-    withKnownIssue {
-      confirm = confirm.keyboardShortcut(key)
+  @Test(arguments: ["y", "r", "f5"])
+  func `a key the confirm can read and does not keep is accepted`(key: String) {
+    #expect(!Confirm.refuses(key))
+  }
+
+  @Test
+  func `a refused key traps before the confirm draws`() async {
+    await #expect(processExitsWith: .failure) {
+      _ = Confirm("Roll back?", action: "Roll back").keyboardShortcut("esc")
     }
-
-    #expect(confirm.keys == ["y"])
+    await #expect(processExitsWith: .failure) {
+      _ = Confirm("Roll back?", action: "Roll back").keyboardShortcut("shift-tab")
+    }
   }
 
   @Test
@@ -443,6 +452,18 @@ struct `Confirm kind` {
 
     send(wheel(column: 1, row: 2), to: app, graph: graph)
 
+    #expect(app.wheelTurns == 0)
+    #expect(app.answers.isEmpty)
+  }
+
+  @Test
+  func `the wheel over the confirm's own row is taken and applies nothing`() {
+    let app = AskingApp()
+    let graph = makeGraph(for: app)
+
+    send(wheel(column: 2, row: 4), to: app, graph: graph)
+
+    #expect(app.applied.isEmpty)
     #expect(app.wheelTurns == 0)
     #expect(app.answers.isEmpty)
   }

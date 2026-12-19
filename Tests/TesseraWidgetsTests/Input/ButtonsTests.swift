@@ -275,6 +275,46 @@ struct `Buttons looks` {
       """
     }
   }
+
+  @Test
+  func `no colour draws a primary group on a reversed fill unreversed between brackets`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Status {
+        Seg {
+          Row(spacing: .sm) {
+            Buttons {
+              Button("Deploy").variant(.primary)
+              Button("Stage").variant(.primary)
+            }
+            Buttons {
+              Button("Run")
+              Button("Stop")
+            }
+          }
+        }
+      }
+      .filled(.faint(.accent)), columns: 40, rows: 2, profile: .noColor)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ────────────────────────────────────────
+       [Deploy ┊ Stage]  ▐Run ┊ Stop▌
+      ── style ──
+      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      BCCCCCCCCCCCCCCCCBBBBBBDDDBBBBBBBBBBBBBB
+      ── legend ──
+      .  default
+      A  dim
+      B  reverse
+      C  bold
+      D  dim reverse
+
+      """
+    }
+  }
 }
 
 // MARK: - Interaction

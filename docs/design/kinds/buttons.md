@@ -159,7 +159,7 @@ The group's fill is a `default` button's: caps in `surface`, labels `primary` on
 
 ## Degradation
 
-- **`NO_COLOR`.** The group draws as a lone `default` button does: caps and dividers around plain labels. A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. A danger child is plain, its verb or its tooltip carrying it.
+- **`NO_COLOR`.** The group draws as a lone `default` button does: caps and dividers around plain labels. A primary split button is reversed and bold end to end; a pressed child is reversed; a disabled child is dim. On a fill that reverse video paints, such as a [confirm](../widgets/confirm.md)'s row, a primary group draws without reverse video, bold between brackets, and a pressed child unreversed, as a lone [Button](button.md) does there. A danger child is plain, its verb or its tooltip carrying it.
 - **ASCII.** The caps become `[` and `]`, the divider the `ascii` vertical `|`, icons their ASCII forms or none, and the spinner the `line` set's `|`. `search` has an ASCII form, `[/]`, so the toolbar draws it instead of `Find`. The preview, at 40 columns:
 
 ```wireframe 40x4 id=preview-ascii-40
