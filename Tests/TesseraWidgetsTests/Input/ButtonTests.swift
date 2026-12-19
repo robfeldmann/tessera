@@ -748,6 +748,62 @@ struct `Button looks` {
   }
 
   @Test
+  func `a disabled button's caps and body share one fill in a dark terminal`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
+      }, columns: 40, rows: 1, profile: .dark)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ── style ──
+      ABCCCCCCCCDDDA..AEEEEEEEEEEEEEEA
+      ── legend ──
+      .  default
+      A  fg=#2d2d2d
+      B  fg=indexed(14) bg=#2d2d2d
+      C  bg=#2d2d2d
+      D  fg=#8b8b8b bg=#2d2d2d
+      E  fg=#707070 bg=#2d2d2d
+
+      """
+    }
+  }
+
+  @Test
+  func `a disabled button's caps and body share one fill in a light terminal`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
+      }, columns: 40, rows: 1, profile: .light)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ── style ──
+      ABCCCCCCCCDDDA..AEEEEEEEEEEEEEEA
+      ── legend ──
+      .  default
+      A  fg=#ededed
+      B  fg=#006767 bg=#ededed
+      C  bg=#ededed
+      D  fg=#6d6d6d bg=#ededed
+      E  fg=#8f8f8f bg=#ededed
+
+      """
+    }
+  }
+
+  @Test
   func `a quiet button draws no caps, in ASCII too, and the rest draw brackets`()
     async throws
   {

@@ -76,11 +76,20 @@ struct ButtonPalette: Equatable {
       palette = Self(
         caps: faint.chipCaps ?? Style(), bracket: faint, label: faint, icon: faint,
         key: faint, gap: faint, divider: standard.divider)
-    case .disabled:
-      let dim = group != nil ? roles[.disabled].merging(surface) : roles[.disabled]
+    case .disabled where group != nil:
+      let dim = roles[.disabled].merging(surface)
       palette = Self(
         caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
         divider: standard.divider)
+    case .disabled:
+      // The caps are the fill's own ends, so they and the body share one fill; a terminal
+      // whose fill paints nothing has no cap to continue it, and the caps draw dim like
+      // the rest.
+      let fill = roles[.disabledFill]
+      let dim = roles[.disabledLabel].merging(fill)
+      palette = Self(
+        caps: fill.chipCaps ?? roles[.disabled], bracket: dim, label: dim, icon: dim,
+        key: dim, gap: dim, divider: standard.divider)
     }
     if let group {
       palette.divider = group.isPrimary ? primaryDivider(roles) : dividerStyle(roles)
