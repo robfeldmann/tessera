@@ -1,0 +1,529 @@
+import Tessera
+import TesseraCore
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+/// What the fixtures saw, in the order they saw it.
+private final class Seen {
+  var atReconcile: [LaidOutGeometry?] = []
+  var bodies = 0
+
+  /// The text of one body evaluation, which it counts.
+  func countedBody() -> String {
+    bodies += 1
+    return "steady"
+  }
+}
+
+/// A pager over `rows` lines that takes the whole viewport: it declares PgDn only while its
+/// content is taller than the part of it on screen and pages its top line by that height,
+/// so its keys and its `receive` both depend on the geometry.
+///
+/// The flags make it break the contract, to see what the graph does about it: pointer input
+/// that needs room, and a kind that captures input.
+extension Seen: Equatable {
+  fileprivate static func == (lhs: Seen, rhs: Seen) -> Bool {
+    lhs === rhs
+  }
+}
+
+private struct Pager: SizeAwareView {
+  struct Top: Equatable, Sendable {
+    var line = 0
+  }
+
+  var rows: Int
+  var seen: Seen
+  var width = 10
+  var height: Int?
+  var pointerNeedsRows: Int?
+  var focusOnlyBeforeLayout = false
+  var captures = false
+  var capturesWhenNarrow = false
+  var viewState = Top()
+  var laidOut: LaidOutGeometry?
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "pager", label: "pager")
+  }
+
+  var isFocusable: Bool {
+    focusOnlyBeforeLayout ? laidOut == nil : pointerNeedsRows == nil
+  }
+
+  var capturesInput: Bool {
+    captures || (capturesWhenNarrow && laidOutSize.map { $0.columns < 10 } ?? false)
+  }
+
+  var pointerInterest: PointerInterest {
+    guard let needed = pointerNeedsRows else {
+      return []
+    }
+    return laidOutSize.map { $0.rows >= needed } ?? true ? [.presses] : []
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    guard let height = visibleRect?.size.rows, rows > height else {
+      return []
+    }
+    return [
+      KeyDeclaration(
+        KeyPattern(.pageDown), label: "page", event: DescribedEvent(name: "page"))
+    ]
+  }
+
+  var stateDescription: [String: DescriptionValue] {
+    let visible = visibleRect
+    return [
+      "top": .integer(viewState.line),
+      "size": .string(laidOutSize.map { "\($0.columns)x\($0.rows)" } ?? "nil"),
+      "charset": .string(laidOut.map { "\($0.charset)" } ?? "nil"),
+      "visible": .string(
+        visible.map {
+          "\($0.origin.column),\($0.origin.row) \($0.size.columns)x\($0.size.rows)"
+        } ?? "nil"),
+    ]
+  }
+
+  var body: some View {
+    Spacer().frame(width: width, height: height)
+  }
+
+  func reconcile(_ state: inout Top, isFocused: Bool) {
+    seen.atReconcile.append(laidOut)
+  }
+
+  func receive(_ event: DescribedEvent, state: inout Top) -> EventDisposition {
+    guard let height = visibleRect?.size.rows, rows > height else {
+      return .ignored
+    }
+    state.line = min(state.line + height, rows - height)
+    return .handled
+  }
+}
+
+/// A size-aware kind that is `Equatable` and counts its body evaluations.
+private struct Steady: SizeAwareView, Equatable {
+  var seen: Seen
+  var viewState = 0
+  var laidOut: LaidOutGeometry?
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "steady", label: "steady")
+  }
+
+  var body: some View {
+    Text(seen.countedBody())
+  }
+}
+
+private func whole(_ columns: Int, _ rows: Int) -> LaidOutGeometry {
+  LaidOutGeometry(
+    size: TerminalSize(columns: columns, rows: rows),
+    visible: Rect(column: 0, row: 0, columns: columns, rows: rows), charset: .unicode)
+}
+
+private let pageDown = InputEvent.key(Key(code: .pageDown))
+
+@MainActor
+private func state(_ graph: ViewGraph, _ name: String) -> DescriptionValue? {
+  graph.diagnostics.nodes.first { $0.viewDescription?.label == "pager" }?.viewState[name]
+}
+
+/// The text of `row` of the graph, the last row unless one is given.
+@MainActor
+private func text(_ graph: ViewGraph, _ size: TerminalSize, row: Int? = nil) -> String {
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  let row = row ?? size.rows - 1
+  return (0..<size.columns).map { column -> String in
+    if case .grapheme(let grapheme) = buffer[row, column].content {
+      return grapheme
+    }
+    return ""
+  }.joined()
+}
+
+@MainActor
+private func legend(_ graph: ViewGraph) -> [String] {
+  graph.keyDeclarations().map(\.declaration.label)
+}
+
+@MainActor
+struct LaidOutSizeTests {
+  @Test
+  func `a view sees no size before its first layout and its frame size after`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+
+    #expect(state(graph, "size") == .string("nil"))
+    #expect(seen.atReconcile == [nil])
+
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("10x6"))
+  }
+
+  @Test
+  func `a view is told the charset its node is drawn in`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen).environment(\.charset, .ascii) },
+      size: TerminalSize(columns: 10, rows: 6))
+    #expect(state(graph, "charset") == .string("nil"))
+
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "charset") == .string("ascii"))
+  }
+
+  @Test
+  func `a key and its legend entry follow the height the view was laid out at`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(legend(graph) == ["page"])
+
+    graph.resize(to: TerminalSize(columns: 10, rows: 25))
+    #expect(legend(graph).isEmpty)
+    #expect(graph.keyOffers(for: Key(code: .pageDown)).isEmpty)
+    #expect(graph.dispatch(pageDown) == .ignored)
+
+    graph.resize(to: TerminalSize(columns: 10, rows: 8))
+    #expect(legend(graph) == ["page"])
+    #expect(graph.keyOffers(for: Key(code: .pageDown)).count == 1)
+  }
+
+  @Test
+  func `a key moves the view by the height of the layout the person saw`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+    _ = graph.dispatch(InputEvent.key(Key(code: .tab)))
+
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(6))
+
+    // A resize between two keys is laid out before the second key is routed.
+    graph.resize(to: TerminalSize(columns: 10, rows: 4))
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(10))
+    #expect(state(graph, "size") == .string("10x4"))
+
+    graph.resize(to: TerminalSize(columns: 10, rows: 30))
+    #expect(graph.dispatch(pageDown) == .ignored)
+    #expect(state(graph, "top") == .integer(10))
+  }
+
+  @Test
+  func `a value the app builds again keeps the size its node was laid out at`() {
+    let seen = Seen()
+    var rows = 20
+    let graph = ViewGraph(
+      root: { Pager(rows: rows, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+    seen.atReconcile = []
+
+    rows = 40
+    graph.update()
+
+    #expect(seen.atReconcile == [LaidOutGeometry?.some(whole(10, 6))])
+    #expect(state(graph, "size") == .string("10x6"))
+    #expect(legend(graph) == ["page"])
+  }
+
+  @Test
+  func `a reader of the declared keys follows the height of a resize`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          DeclaredKeysReader(
+            reading: { $0.map(\.declaration.label) },
+            content: { Text($0.isEmpty ? "none" : $0.joined(separator: ",")) })
+          Pager(rows: 20, seen: seen)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    var size = TerminalSize(columns: 10, rows: 6)
+    func reader() -> String {
+      text(graph, size, row: 0)
+    }
+
+    #expect(reader() == "page")
+    size = TerminalSize(columns: 10, rows: 30)
+    graph.resize(to: size)
+    #expect(reader() == "none")
+    size = TerminalSize(columns: 10, rows: 8)
+    graph.resize(to: size)
+    #expect(reader() == "page")
+  }
+
+  @Test
+  func `a graph that routes no input tells the view no size`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+    graph.routesInput = false
+
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("nil"))
+    #expect(graph.dispatch(pageDown) == .ignored)
+    #expect(graph.keyDeclarations().isEmpty)
+  }
+
+  @Test
+  func `an equal value of a size-aware kind is skipped`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: { Steady(seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(seen.bodies == 1)
+
+    graph.update()
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(seen.bodies == 1)
+  }
+
+  @Test
+  func `a kind that captures input declares the keys of the part that shows`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        ScrollView {
+          Pager(rows: 20, seen: seen, height: 20, captures: true)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+
+    #expect(graph.keyOffers(for: Key(code: .pageDown)).map(\.stage) == [.inputCapture])
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(6))
+
+    graph.resize(to: TerminalSize(columns: 10, rows: 30))
+    #expect(legend(graph).isEmpty)
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(6))
+  }
+
+  @Test
+  func `a resize alone does not make a kind capture input`() {
+    let seen = Seen()
+    var width = 12
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          Pager(rows: 2, seen: seen, width: width, height: 3, capturesWhenNarrow: true)
+          Pager(rows: 2, seen: seen, width: 12, height: 3)
+        }
+      }, size: TerminalSize(columns: 30, rows: 3))
+    graph.layoutIfNeeded()
+    #expect(graph.dispatch(InputEvent.key(Key(code: .tab))) == .handled)
+    let focused = graph.focusedIdentity
+    #expect(focused != nil)
+
+    width = 9
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("9x3"))
+
+    #expect(graph.dispatch(InputEvent.key(Key(code: .tab))) == .handled)
+    #expect(graph.focusedIdentity != focused)
+  }
+
+  @Test
+  func `a hidden kind keeps its last geometry and is told the new one when it is shown`()
+  {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        ViewThatFits(in: .horizontal) {
+          Pager(rows: 20, seen: seen, height: 6)
+          Text("narrow")
+        }
+      }, size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("10x6"))
+    #expect(legend(graph) == ["page"])
+
+    graph.resize(to: TerminalSize(columns: 8, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(legend(graph).isEmpty)
+    #expect(graph.keyOffers(for: Key(code: .pageDown)).isEmpty)
+    #expect(state(graph, "size") == .string("10x6"))
+
+    graph.resize(to: TerminalSize(columns: 20, rows: 3))
+    graph.layoutIfNeeded()
+    #expect(state(graph, "visible") == .string("0,0 10x3"))
+    #expect(legend(graph) == ["page"])
+  }
+
+  @Test
+  func `a kind in a scroll view sees its whole frame and the rows that show`() {
+    let seen = Seen()
+    var offset = TerminalPosition(column: 0, row: 0)
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          Pager(rows: 20, seen: seen, height: 20)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("10x20"))
+    #expect(state(graph, "visible") == .string("0,0 10x6"))
+    #expect(legend(graph) == ["page"])
+
+    offset = TerminalPosition(column: 0, row: 4)
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("10x20"))
+    #expect(state(graph, "visible") == .string("0,4 10x6"))
+
+    offset = TerminalPosition(column: 0, row: 14)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "visible") == .string("0,14 10x6"))
+    _ = graph.dispatch(InputEvent.key(Key(code: .tab)))
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(6))
+  }
+
+  @Test
+  func `a kind in a horizontal scroll view sees the columns that show`() {
+    let seen = Seen()
+    var offset = TerminalPosition(column: 5, row: 0)
+    let graph = ViewGraph(
+      root: {
+        ScrollView(.horizontal, offset: Binding(get: { offset }, set: { offset = $0 })) {
+          Pager(rows: 20, seen: seen, width: 20, height: 6)
+        }
+      }, size: TerminalSize(columns: 8, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("20x6"))
+    #expect(state(graph, "visible") == .string("5,0 8x6"))
+  }
+
+  @Test
+  func `a kind that overflows its parent sees the rows that are drawn`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Text("head")
+          Pager(rows: 40, seen: seen, height: 20)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("10x20"))
+    #expect(state(graph, "visible") == .string("0,0 10x5"))
+    _ = graph.dispatch(InputEvent.key(Key(code: .tab)))
+    #expect(graph.dispatch(pageDown) == .handled)
+    #expect(state(graph, "top") == .integer(5))
+  }
+
+  @Test
+  func `a kind scrolled out of sight is told an empty visible part and declares no keys`()
+  {
+    let seen = Seen()
+    var offset = TerminalPosition(column: 0, row: 0)
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          VStack(spacing: 0) {
+            Text("a")
+            Text("b")
+            Pager(rows: 20, seen: seen, height: 4)
+          }
+        }
+      }, size: TerminalSize(columns: 10, rows: 2))
+    graph.layoutIfNeeded()
+    #expect(state(graph, "visible") == .string("0,0 0x0"))
+    #expect(legend(graph).isEmpty)
+
+    offset = TerminalPosition(column: 0, row: 2)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "visible") == .string("0,0 10x2"))
+    #expect(legend(graph) == ["page"])
+
+    offset = TerminalPosition(column: 0, row: 0)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "visible") == .string("0,0 0x0"))
+    #expect(legend(graph).isEmpty)
+    #expect(graph.keyOffers(for: Key(code: .pageDown)).isEmpty)
+  }
+
+  @Test
+  func `the legend follows a scroll that changes only the part that shows`() {
+    let seen = Seen()
+    var offset = TerminalPosition(column: 0, row: 0)
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          VStack(spacing: 0) {
+            Text("a")
+            Text("b")
+            Text("c")
+            Text("d")
+            Pager(rows: 3, seen: seen, height: 4)
+          }
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("10x4"))
+    #expect(state(graph, "visible") == .string("0,0 10x2"))
+    #expect(legend(graph) == ["page"])
+
+    offset = TerminalPosition(column: 0, row: 2)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(state(graph, "size") == .string("10x4"))
+    #expect(state(graph, "visible") == .string("0,0 10x4"))
+    #expect(legend(graph).isEmpty)
+
+    offset = TerminalPosition(column: 0, row: 0)
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(legend(graph) == ["page"])
+  }
+
+  @Test
+  func `a kind whose focus reads the geometry stops the process in a debug build`() async
+  {
+    await #expect(processExitsWith: .failure) {
+      let graph = ViewGraph(
+        root: { Pager(rows: 20, seen: Seen(), focusOnlyBeforeLayout: true) },
+        size: TerminalSize(columns: 10, rows: 6))
+      graph.layoutIfNeeded()
+    }
+  }
+
+  @Test
+  func
+    `a kind whose pointer input reads the geometry stops the process in a debug build`()
+    async
+  {
+    await #expect(processExitsWith: .failure) {
+      let graph = ViewGraph(
+        root: { Pager(rows: 20, seen: Seen(), pointerNeedsRows: 8) },
+        size: TerminalSize(columns: 10, rows: 6))
+      graph.layoutIfNeeded()
+    }
+  }
+}

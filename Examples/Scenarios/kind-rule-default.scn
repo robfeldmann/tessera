@@ -1,0 +1,12 @@
+# The rule kind's `default` state is the wireframe of docs/design/kinds/rule.md at 80 and at
+# 40 columns: the line, note and pin variants, bare, labelled, toned, and with an end button.
+app kinds/rule/default
+size 80x23
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/rule.md default-80
+check
+
+resize 40x23
+expect wireframe docs/design/kinds/rule.md default-40
+check

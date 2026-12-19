@@ -1,0 +1,11 @@
+# The pager kind's `more-load-step-2` state: page 2 has come: 100 shown, 212 left.
+app kinds/pager/more-load-step-2
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md more-load-step-2-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/pager.md more-load-step-2-40
+check

@@ -1,0 +1,12 @@
+# The tree kind's `preview` state, unfocused, cell for cell the wireframes of
+# docs/design/kinds/tree.md at 80 and at 40 columns.
+app kinds/tree/preview
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/tree.md preview-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/tree.md preview-40
+check

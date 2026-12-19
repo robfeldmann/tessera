@@ -3,6 +3,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminal
 import TesseraTerminalInput
 import Testing
 
@@ -23,10 +24,28 @@ private final class VerdictApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Plain text, a toned status word, and a label on the accent's fill, as a dashboard
+/// draws them.
+private final class TonesApp: Application {
+  var body: some View {
+    EnvironmentReader { environment in
+      let roles = environment.styleRoles
+      VStack(spacing: 0) {
+        Text("plain")
+        Text("live", style: roles[.success])
+        Text("go", style: Style(background: roles[.accent].foreground))
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("verdict", viewports: [.desktop]) { VerdictApp() }
+  registry.register("tones", viewports: [.desktop]) { TonesApp() }
   return registry
 }
 
@@ -277,6 +296,33 @@ struct PicturesTests {
     #expect(
       Digest.sha256Hex(of: svg)
         == "3b34b869fda9313d1996b2054b112f22c137d8cea5c6211313874206ec8f2ecf")
+  }
+
+  @Test
+  func `shot draws a toned word and an accent fill apart from plain text`() async throws {
+    let scratch = try ScratchDirectory()
+    let file = scratch.appending("tones.svg")
+
+    let output = await HarnessCLI.run(
+      arguments: ["shot", "tones", "8x3", "--svg", file, "--pretty"],
+      registry: registry(), inputIsTerminal: false, outputIsTerminal: false,
+      configuration: .default)
+    let lines = try String(contentsOfFile: file, encoding: .utf8)
+      .split(separator: "\n").map(String.init)
+    func fill(of line: String?) -> String? {
+      line?.firstMatch(of: /fill="(#[0-9a-f]{6})"/).map { String($0.1) }
+    }
+    let plain = fill(of: lines.first { $0.contains(">plain") })
+    let live = fill(of: lines.first { $0.contains(">live") })
+    let page = fill(of: lines.first { $0.hasPrefix("<rect width=") })
+    let accent = fill(of: lines.first { $0.hasPrefix("<rect x=\"0\" y=\"40\"") })
+
+    #expect(output.stdout == "plain\nlive\ngo\n")
+    #expect(
+      lines.first?.contains("width=\"80\" height=\"60\" viewBox=\"0 0 80 60\"") == true)
+    #expect(plain == "#d4d4d4")
+    #expect(live != nil && live != plain)
+    #expect(accent != nil && accent != plain && accent != page && accent != live)
   }
 }
 

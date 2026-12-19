@@ -20,8 +20,30 @@ package final class RuntimeNode {
   /// Whether the enclosing layout did not place this node, so it and everything under it has
   /// a zero-size frame and draws nothing.
   package var isHidden = false
-  package var handlerKinds: [String] = []
+  /// Whether focus moved to or from this node or a node below it since the last update, so
+  /// the next update reconciles the node even when its view and environment are unchanged.
+  package var needsFocusUpdate = false
+  /// Whether an event changed the state of the node's ``StatefulView`` since the graph
+  /// last brought the node up to date, so the graph reconciles it even when its view is
+  /// unchanged.
+  package var needsStateUpdate = false
+  /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
+  /// view without state is never cast to find out.
+  package let holdsViewState: Bool
+  /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
+  /// after each layout.
+  package let readsLaidOutSize: Bool
+  /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
+  /// keys when its content was last built.
+  package var keyReading: (any Equatable)?
   package var terminalRequirements = TerminalRequirements()
+  /// Whether a press at a cell of the node's clip hits the node: it is visible and draws
+  /// cells, takes focus, or asks for pointer input. A layout container or a blank leaf
+  /// lets the press through to what is drawn beneath it.
+  package var isHitTarget = false
+  /// The smallest rectangle holding the clip of every hit target at or below the node, or
+  /// `nil` when there is none, so the hit test skips a subtree a position misses.
+  package var hitBounds: Rect?
 
   package init<Content: View>(
     identity: NodeIdentity,
@@ -37,6 +59,8 @@ package final class RuntimeNode {
     self.view = view
     viewType = ObjectIdentifier(Content.self)
     viewTypeName = String(reflecting: Content.self)
+    holdsViewState = Content.self is any StatefulView.Type
+    readsLaidOutSize = Content.self is any SizeAwareView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)
@@ -62,7 +86,13 @@ package final class RuntimeNode {
   }
 }
 
+/// A leaf view that draws no cells, such as a spacer, so a press on its cells passes
+/// through to what is drawn beneath it.
+package protocol _BlankLeafView: LeafView {}
+
 package protocol _LeafStorage: AnyObject {
+  /// Whether the leaf draws no cells.
+  var isBlank: Bool { get }
   func update(from view: any View)
   func sizeThatFits(_ proposal: ProposedSize, environment: EnvironmentValues)
     -> TerminalSize
@@ -72,6 +102,9 @@ package protocol _LeafStorage: AnyObject {
 private final class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
   private var leaf: Leaf
   private var state: Leaf.NodeState
+
+  /// Fixed by the leaf's type, so the walk after each layout reads it without a cast.
+  let isBlank = Leaf.self is any _BlankLeafView.Type
 
   init(_ leaf: Leaf) {
     self.leaf = leaf

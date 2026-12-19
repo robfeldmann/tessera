@@ -11,20 +11,17 @@ today
 
 ──────────────────────────────────────────── ⚠ History trimmed · 96k → 22k ─────────────────────────────────────────────
 
-────────────────────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────────────────────── ┌╌ button ╌┐
-                                                                                                            └╌╌╌╌╌╌╌╌╌╌┘
+────────────────────────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────────────────────────── Open
 
 ◯ Ben joined the session                                                                                           14:01
 
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ↺ Save point 3                                                                                   14:02  ┌╌ button ╌┐ │
-│                                                                                                         └╌╌╌╌╌╌╌╌╌╌┘ │
+│ ↺ Save point 3                                                                                        14:02  Restore │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 ├─ ↺ Save point 3 · 14:02
 
-├─ ◯ Joined · 14:05  ┌╌ button ╌┐
-                     └╌╌╌╌╌╌╌╌╌╌┘
+├─ ◯ Joined · 14:05  ↶ Restore
 ── style ──
 
 
@@ -38,19 +35,17 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...BBBBBBBBBBBB.B.DDDDD.AAAAAAAA
 
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE...BBBBBBBBBBBBBBBBBBBBBBBBBBB.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
 
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBB.B.DDDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..BBBBBBBBBBBBBBBBBBBBBB...........................................................................................DDDDD
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A...BBBBBBBBBBBB...................................................................................DDDDD...............A
-A......................................................................................................................A
+A...BBBBBBBBBBBB........................................................................................DDDDD..........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAFFFGGGGGGGGGGGGFGFHHHHHF
 
-IIJJJKKKKKKJKJLLLLLJ
+IIJJJKKKKKKJKJLLLLLJ.M
 ── legend ──
 .  default
 A  fg=#707070
@@ -65,3 +60,4 @@ I  fg=indexed(10)
 J  fg=indexed(10) bg=#194219
 K  fg=#8b8b8b bg=#194219
 L  fg=#8b8b8b bg=#194219 dim
+M  fg=indexed(14)

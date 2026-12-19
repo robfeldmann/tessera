@@ -1,0 +1,38 @@
+── chars ──
+success  ✔ passing
+warning  ⚠ 2 flaky
+error    ✘ 1 failing
+info     ℹ 3 notes
+pending  ◷ queued
+muted    ⏸ paused
+neutral  ⌗ v1.2
+accent   ϟ fast
+user     ◯ rob
+no icon  failing
+no tone  ✔ passing
+build ✔ passing · tests ✘ 1 failing
+docs stale
+── style ──
+AAAAAAA..BB
+AAAAAAA..CC
+AAAAA....DD
+AAAA.....EE
+AAAAAAA..FF
+AAAAA....AA
+AAAAAAA
+AAAAAA...GG
+AAAA
+AAAAAAA..DDDDDDD
+AAAAAAA..GG
+AAAAA.BB........H.AAAAA.DD
+AAAA.CCCCC
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=indexed(10)
+C  fg=indexed(11)
+D  fg=#ff8080
+E  fg=#9d9dff
+F  fg=#ff66ff
+G  fg=indexed(14)
+H  fg=#707070

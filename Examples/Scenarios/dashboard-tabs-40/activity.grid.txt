@@ -1,0 +1,80 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────
+  ⇑ Canary at 25%  v2.14.0, Ada…  14:20
+  ✔ Contract tests passed  v2.1…  14:12
+  ✔ Smoke tests passed  v2.14.0   14:06
+▌ ▶ Deploy started  v2.14.…  14:02   ⏎
+  ℹ Grace Hopper went on call     12:00
+  ✔ Deploy finished  v2.13.2, G…  11:52
+  ▶ Deploy started  v2.13.2, Gr…  11:40
+  ↺ Rolled back  v2.13.1, error…  09:31
+  ⚠ Error rate over SLO  2.1% a…  09:24
+  ▶ Deploy started  v2.13.1, Ad…  09:15
+  ℹ Config changed  canary step…  08:50
+  ✔ Deploy finished  v2.13.0, Kat…  Mon
+  ▶ Deploy started  v2.12.9, Grac…  Mon
+  ✔ Smoke tests passed  v2.12.9, …  Mon
+  ✔ Contract tests passed  v2.12.…  Mon
+  ✔ Deploy finished  v2.12.9, Gra…  Mon
+  ℹ Config changed  soak 30 min p…  Mon
+  ⚠ Error rate over SLO  v2.12.9,…  Mon
+  ▶ Deploy started  v2.12.8, Marg…  Fri
+  ✔ Smoke tests passed  v2.12.8, …  Fri
+
+1–20 of 212 events                   ‹ ›
+────────────────────────────────────────
+ [/]  view   ↑↓  move   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
+AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAA
+..D................BBBBBBBBBBBBB..BBBBB
+..J........................BBBBB..BBBBB
+..J.....................BBBBBBB...BBBBB
+BKLKKKKKKKKKKKKKKKKKMMMMMMMKKMMMMMKKHHHK
+..N...............................BBBBB
+..J..................BBBBBBBBBBB..BBBBB
+..D.................BBBBBBBBBBBB..BBBBB
+..O..............BBBBBBBBBBBBBBB..BBBBB
+..P......................BBBBBBB..BBBBB
+..D.................BBBBBBBBBBBB..BBBBB
+..N.................BBBBBBBBBBBB..BBBBB
+..J..................BBBBBBBBBBBBB..BBB
+..D.................BBBBBBBBBBBBBB..BBB
+..J.....................BBBBBBBBBB..BBB
+..J........................BBBBBBB..BBB
+..J..................BBBBBBBBBBBBB..BBB
+..N.................BBBBBBBBBBBBBB..BBB
+..P......................BBBBBBBBB..BBB
+..D.................BBBBBBBBBBBBBB..BBB
+..J.....................BBBBBBBBBB..BBB
+
+CCCCBBBBCCCBBBBBBB...................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHHBBBBB..HHHHBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  bg=#3b3b3b
+L  fg=indexed(14) bg=#3b3b3b
+M  fg=#8b8b8b bg=#3b3b3b
+N  fg=#9d9dff
+O  fg=#ff8080
+P  fg=indexed(11)

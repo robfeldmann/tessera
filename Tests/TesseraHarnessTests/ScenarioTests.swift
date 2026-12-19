@@ -157,7 +157,7 @@ struct ScenarioParserTests {
   func `unknown statements list the accepted vocabulary`() {
     assertInlineSnapshot(of: parseFailure(of: "app stack\njump 3"), as: .lines) {
       """
-      t.scn:2: error: unknown statement `jump`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
+      t.scn:2: error: unknown statement `jump`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       """
     }
   }
@@ -167,7 +167,7 @@ struct ScenarioParserTests {
     assertInlineSnapshot(of: parseFailure(of: "app stack\nexpect colour red"), as: .lines)
     {
       """
-      t.scn:2: error: unknown expectation `colour`; accepted: text, screen, node, cost, cell, wireframe
+      t.scn:2: error: unknown expectation `colour`; accepted: text, screen, node, focused, cost, cell, wireframe, hit, state, mouse-tracking
       """
     }
 
@@ -178,10 +178,6 @@ struct ScenarioParserTests {
     let samples: [String: String] = [
       "wait": "wait",
       "settle": "settle",
-      "focus": "focus role=button",
-      "mouse": "mouse click 3,4",
-      "hit": "hit 1,2",
-      "expect focused": "expect focused role=button",
       "expect node SEL visible": "expect node type=Text visible",
       "expect node SEL clipped": "expect node type=Text clipped",
       "expect node SEL count N": "expect node type=Text count 2",
@@ -197,18 +193,14 @@ struct ScenarioParserTests {
 
     assertInlineSnapshot(of: failures, as: .lines) {
       """
-      t.scn:2: error: `expect focused` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `expect node SEL clipped` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `expect node SEL count N` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `expect node SEL visible` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `focus` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `hit` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `mouse` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `tree SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
-      t.scn:2: error: `wait` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe
+      t.scn:2: error: `expect node SEL clipped` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `expect node SEL count N` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `expect node SEL visible` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `tree SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
+      t.scn:2: error: `wait` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       """
     }
   }
@@ -354,7 +346,7 @@ struct ScenarioParserTests {
         file: "t.scn",
         line: 3,
         source: "blink",
-        message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe"
+        message: "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking"
       )
       """
     }
@@ -614,12 +606,17 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "40x10",
               detail: nil,
@@ -628,6 +625,9 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "layoutViewChanged",
@@ -982,12 +982,17 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "40x10",
               detail: nil,
@@ -996,6 +1001,9 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "layoutViewChanged",
@@ -1112,12 +1120,17 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "80x24",
               detail: nil,
@@ -1126,6 +1139,9 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -1151,12 +1167,17 @@ struct ScenarioPlayerTests {
             )
           ),
           [1]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 1,
             event: TraceEvent(
               type: "key",
               key: "q",
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: nil,
               detail: nil,
@@ -1165,6 +1186,18 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: [
+              [0]: TraceRecord.Dispatch(
+                event: "key q",
+                disposition: "ignored",
+                handledBy: nil,
+                stage: nil,
+                described: nil,
+                path: []
+              )
+            ],
+            focus: nil,
+            state: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1234,12 +1267,17 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "80x24",
               detail: nil,
@@ -1248,6 +1286,9 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -1273,12 +1314,17 @@ struct ScenarioPlayerTests {
             )
           ),
           [1]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 1,
             event: TraceEvent(
               type: "key",
               key: "a",
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: nil,
               detail: nil,
@@ -1287,6 +1333,18 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: [
+              [0]: TraceRecord.Dispatch(
+                event: "key a",
+                disposition: "ignored",
+                handledBy: nil,
+                stage: nil,
+                described: nil,
+                path: []
+              )
+            ],
+            focus: nil,
+            state: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1306,12 +1364,17 @@ struct ScenarioPlayerTests {
             )
           ),
           [2]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 2,
             event: TraceEvent(
               type: "key",
               key: "b",
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: nil,
               detail: nil,
@@ -1320,6 +1383,18 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: [
+              [0]: TraceRecord.Dispatch(
+                event: "key b",
+                disposition: "ignored",
+                handledBy: nil,
+                stage: nil,
+                described: nil,
+                path: []
+              )
+            ],
+            focus: nil,
+            state: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1339,12 +1414,17 @@ struct ScenarioPlayerTests {
             )
           ),
           [3]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 3,
             event: TraceEvent(
               type: "key",
               key: "q",
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: nil,
               detail: nil,
@@ -1353,6 +1433,18 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: [
+              [0]: TraceRecord.Dispatch(
+                event: "key q",
+                disposition: "ignored",
+                handledBy: nil,
+                stage: nil,
+                described: nil,
+                path: []
+              )
+            ],
+            focus: nil,
+            state: nil,
             drew: false,
             reasons: [
               [0]: "updateRequested"
@@ -1410,12 +1502,17 @@ struct ScenarioPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "80x24",
               detail: nil,
@@ -1424,6 +1521,9 @@ struct ScenarioPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",

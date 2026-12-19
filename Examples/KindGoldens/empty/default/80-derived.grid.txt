@@ -4,14 +4,13 @@
                                 No releases yet
                          Push to main or run make ship.
 
-                                  ┌╌ button ╌┐
-                                  └╌╌╌╌╌╌╌╌╌╌┘
+                                ▐⇑ New release▌
 
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ Nothing matches “acme”                                          ┌╌ button ╌┐ │
+│ Nothing matches “acme”                                            Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api                                 ┌╌ button ╌┐
+⚠ Offline  Could not reach acme-api                                    ▐↻ Retry▌
 
                                        ⚠
 
@@ -23,16 +22,15 @@
 ................................BBBBBBBBBBBBBBB
 .........................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
+................................CDDEEEEEEEEEEEC
 
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F.AAAAAAAAAAAAAAAAAAAAAA.................................................AAAAA.F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
+GGBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAA....................................HIJJJJJJH
 
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C.AAAAAAAAAAAAAAAAAAAAAA.......................................................C
-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-
-DDBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAA
-
-.......................................D
+.......................................G
 
 ................................BBBBBBBBBBBBBBB
 .............................AAAAAAAAAAAAAAAAAAAAAA
@@ -40,5 +38,11 @@ DDBBBBBBB..AAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  fg=#8b8b8b
 B  bold
-C  fg=#707070
-D  fg=indexed(11)
+C  fg=indexed(14)
+D  fg=#1e1e1e bg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#707070
+G  fg=indexed(11)
+H  fg=#2d2d2d
+I  fg=indexed(14) bg=#2d2d2d
+J  bg=#2d2d2d

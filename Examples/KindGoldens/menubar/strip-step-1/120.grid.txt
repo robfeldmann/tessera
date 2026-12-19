@@ -1,6 +1,25 @@
 ── chars ──
-┌╌ menubar ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+▐File▌ Edit  View  Go  Help
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
 ── style ──
+.AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBB
+B................BB.B
+BCDDDDDDDDDDDDDDDEEDB
+BBBBBBBBBBBBBBBBBBBBB
+B................BB.B
+BBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold reverse
+B  dim
+C  bold
+D  reverse
+E  dim reverse

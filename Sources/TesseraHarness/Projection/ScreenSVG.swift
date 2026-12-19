@@ -8,9 +8,13 @@ import TesseraTerminalSnapshotSupport
 /// order. A glyph lands in its own column whatever the font's metrics: a run of single-unit
 /// glyphs that are not all ASCII lists the column of each, and a wide glyph, an astral one,
 /// or a grapheme of several scalars is a run of its own, placed by its column. Only the
-/// glyph shapes depend on the host's font. Colours are the terminal's own: the indexed colours of the xterm palette, the
-/// theme's default foreground and background, and RGB as it is. Under `theme=probe` that is
-/// the colour each role resolved to, so a person can tell the roles apart in the picture.
+/// glyph shapes depend on the host's font.
+///
+/// A cell is drawn in the colours the terminal shows it in: RGB as it is, an indexed colour
+/// through xterm's default palette (``TerminalTheme/palette`` for the 16 ANSI colours, then
+/// the 6×6×6 cube and the 24 greys), and the default colours as the theme's foreground and
+/// background. Under `theme=probe` that is the colour each role resolved to, so a person
+/// can tell the roles apart in the picture.
 enum ScreenSVG {
   /// A run of cells in one row that share a style.
   private struct Run {
@@ -109,7 +113,8 @@ enum ScreenSVG {
     return cell.reverse ? (background, foreground) : (foreground, background)
   }
 
-  private static func resolve(_ color: RenderedColor) -> TerminalTheme.RGB? {
+  /// The RGB of `color`, or `nil` for the theme's default.
+  static func resolve(_ color: RenderedColor) -> TerminalTheme.RGB? {
     switch color {
     case .default:
       return nil

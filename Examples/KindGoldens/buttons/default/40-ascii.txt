@@ -1,0 +1,5 @@
+[< Undo]    [<]    [Keep | Discard]
+
+[^ Deploy | v]    [> Run | v]
+
+[ [/]  o  ... ]    [B Bold | I Italic]

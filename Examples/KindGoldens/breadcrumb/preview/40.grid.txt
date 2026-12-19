@@ -1,10 +1,17 @@
 ── chars ──
-┌╌ breadcrumb ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ breadcrumb ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ breadcrumb ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+acme › infra › k8s › clusters › prod-eu
+
+work / src / main.ts
+
+acme ›  …  › clusters › prod-eu
 ── style ──
+AAAAAAAAAAAAAAAAAAAAABBBBBBBBAAACCCCCCC
+
+AAAAAAAAAAAAACCCCCCC
+
+AAAAAAAAAAAAAAAAAAAAAAAACCCCCCC
 ── legend ──
 .  default
+A  dim
+B  reverse
+C  bold

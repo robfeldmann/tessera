@@ -44,9 +44,6 @@ package enum EventDeliveryError: Error, Equatable, Sendable {
     /// It is part of a kind's own drawing, not of one of the kind's slots; the kind is named
     /// by its type.
     case insideKind(String)
-    /// It is drawn as part of the cells of an opaque layout, a `ZStack` or an app's own
-    /// `Layout`, named by its type.
-    case insideLayout(String)
     /// The last layout did not place it, so it draws nothing.
     case notPlaced
   }
@@ -64,9 +61,6 @@ extension EventDeliveryError: CustomStringConvertible {
       switch reason {
       case .cells:
         "`\(identity)` is drawn as cells, not as a described view, and takes no events"
-      case .insideLayout(let layout):
-        "`\(identity)` is drawn as cells inside `\(layout)`, an opaque layout, and takes "
-          + "no events"
       case .insideKind(let kind):
         "`\(identity)` is part of the cells `\(kind)` draws for itself, and takes no events"
       case .notPlaced:

@@ -12,6 +12,7 @@ extension DataPage {
   public static var states: [KindState] {
     [
       KindState("kv", "default") { kv() },
+      KindState("kv", "tone") { kvTone() },
 
       KindState("stats", "default") { stats() },
       KindState("stats", "preview") { statsPreview() },
@@ -28,6 +29,7 @@ extension DataPage {
 
       KindState("tree", "default") { tree() },
       KindState("tree", "preview") { treePreview() },
+      KindState("tree", "tone") { treeTone() },
 
       KindState("json", "default") { json() },
 
@@ -107,6 +109,39 @@ extension DataPage {
   }
 }
 
+// MARK: - Kv tone
+
+extension DataPage {
+  /// The section `kv` with a tone on each fact: a grid of one fact for each tone, its icon
+  /// in the tone's colour, then a fact with a tone and no icon, whose value takes the colour,
+  /// and a fact with an icon and no tone, whose icon stays `accent`; and an inline line of
+  /// the same two kinds of fact. It takes no keys and no pointer.
+  @ViewBuilder
+  private static func kvTone() -> some View {
+    KV([
+      KVItem("success", "passing", icon: .check, tone: .success),
+      KVItem("warning", "2 flaky", icon: .warn, tone: .warning),
+      KVItem("error", "1 failing", icon: .x, tone: .error),
+      KVItem("info", "3 notes", icon: .info, tone: .info),
+      KVItem("pending", "queued", icon: .clock, tone: .pending),
+      KVItem("muted", "paused", icon: .pause, tone: .muted),
+      KVItem("neutral", "v1.2", icon: .tag, tone: .neutral),
+      KVItem("accent", "fast", icon: .bolt, tone: .accent),
+      KVItem("user", "rob", icon: .user, tone: .user),
+      KVItem("no icon", "failing", tone: .error),
+      KVItem("no tone", "passing", icon: .check),
+    ])
+    KV(
+      [
+        KVItem("build", "passing", icon: .check, tone: .success),
+        KVItem("tests", "1 failing", icon: .x, tone: .error),
+        KVItem("docs", "stale", tone: .warning),
+      ],
+      layout: .inline
+    )
+  }
+}
+
 // MARK: - Stats
 
 extension DataPage {
@@ -149,6 +184,9 @@ extension DataPage {
   private static let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
 
   /// The section `table pods`: a sorted table with a meter per row, one row with a tooltip.
+  ///
+  /// The table takes no focus here, so only the pointer reaches it: a click on a sortable
+  /// head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tablePods() -> some View {
     Table(
@@ -192,6 +230,9 @@ extension DataPage {
   }
 
   /// The section `table text`: every kind of cell, a disabled row and a row with a menu.
+  ///
+  /// The table takes no focus; a click on a button cell is `action` with its `act` and the
+  /// row's id as `item`.
   @ViewBuilder
   private static func tableText() -> some View {
     Table(
@@ -257,6 +298,17 @@ extension DataPage {
 
   /// The section `table pick`: a selectable table with a selected row, menus, a disabled
   /// row with its reason, and an empty text.
+  ///
+  /// The state has no handlers, so the table declares no key and a key reaches the program;
+  /// a table with them sends these events for its keys and clicks:
+  /// - `Down`, `Up`, `Home`, `End` are `select` with the id of the next, previous, first,
+  ///   last enabled row, which `onSelect` reports; `PgDn` and `PgUp` are `select` with the
+  ///   id of the enabled row a view of rows further, the rows that show, clamped to the
+  ///   last or first; a click on a row is the same `select`. `Enter` and a double click are
+  ///   `activate` with the row's id, which `onActivate` reports.
+  /// - A click on a sortable head is `action` with `act` `sort`, the `column` and the
+  ///   `direction`; a click on a button cell is `action` with its `act` and the row as
+  ///   `item`, which `onAction` reports.
   @ViewBuilder
   private static func tablePick() -> some View {
     Table(
@@ -329,6 +381,8 @@ extension DataPage {
   }
 
   /// The section `table empty`: no rows, so the empty text shows.
+  ///
+  /// Nothing to press: there are no rows.
   @ViewBuilder
   private static func tableEmpty() -> some View {
     Table(
@@ -338,8 +392,19 @@ extension DataPage {
     .empty("No services match this filter")
   }
 
-  /// The section `table bulk`: rows to pick with check boxes, a sort, a selection bar and a
+  /// The section `table bulk`: rows to pick with a mark, a sort, a selection bar and a
   /// hint.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the row the cursor moves
+  ///   to; `PgDn` and `PgUp` are `cursor` with the id of the enabled row a view of rows
+  ///   further, the rows that show, clamped to the last or first. `Space` and a click on a
+  ///   row are `change` with the new picks as `value` and the row; a shift-click picks the
+  ///   range from the row picked last;
+  ///   `Enter` and a double click are `activate`.
+  /// - A button of the selection bar is `action` with its `act` and the picked ids as
+  ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a
+  ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBulk() -> some View {
     Table(
@@ -406,6 +471,17 @@ extension DataPage {
 
   /// The section `table bar`: rows to pick with the bar variant, a protected row, and a
   /// selection bar with a key and a tooltip.
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the row the cursor moves
+  ///   to; `PgDn` and `PgUp` are `cursor` with the id of the enabled row a view of rows
+  ///   further, the rows that show, clamped to the last or first. `Space` and a click on a
+  ///   row are `change` with the new picks as `value` and the row; a shift-click picks the
+  ///   range from the row picked last;
+  ///   `Enter` and a double click are `activate`.
+  /// - A button of the selection bar is `action` with its `act` and the picked ids as
+  ///   `value`, the same as its key; `Clear` is `change` with no picks. A click on a
+  ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBar() -> some View {
     Table(
@@ -470,6 +546,8 @@ extension DataPage {
   }
 
   /// The preview of `table` with a selected row: every kind of cell, and a disabled row.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the events of `table pick` apply.
   @ViewBuilder
   private static func tableSelectablePreview() -> some View {
     Table(
@@ -518,6 +596,8 @@ extension DataPage {
 
   /// The preview of `table` to pick several rows of: sorted by name descending, two picked,
   /// with the selection bar's buttons.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the events of `table bulk` apply.
   @ViewBuilder
   private static func tableMultiPreview() -> some View {
     Table(
@@ -557,6 +637,8 @@ extension DataPage {
 
   /// The preview of omp's hotkeys table: keys as styled spans, and the action in a growing
   /// column.
+  ///
+  /// The previews draw unfocused, so no key reaches them; the table takes no focus.
   @ViewBuilder
   private static func tableHotkeysPreview() -> some View {
     Table(
@@ -590,28 +672,26 @@ extension DataPage {
 extension DataPage {
   /// The section `tree`: an open folder with a styled leaf and a closed folder, an open
   /// empty folder, and a leaf.
-  @ViewBuilder
-  private static func tree() -> some View {
-    Tree([
-      TreeNode(
-        "src", id: "src", icon: .folder,
-        children: [
-          TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
-          TreeNode([span("lib.rs", .muted)], id: "src/lib.rs", icon: .fileCode),
-          TreeNode(
-            "kinds", id: "src/kinds", icon: .folder,
-            children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
-          )
-          .open(false),
-        ]
-      )
-      .open(),
-      TreeNode("docs", id: "docs", icon: .folder, children: []).open(),
-      TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
-    ])
+  ///
+  /// Keys and the described events they are the same as:
+  /// - `Down`, `Up`, `Home`, `End` are `cursor` with the id of the next, the previous, the
+  ///   first, the last row; a click on a row's label is the same `cursor`.
+  /// - `Right` on a closed parent is `toggle` with its id as `key` and `collapsed` false;
+  ///   on an open parent it is `cursor` with the id of its first child.
+  /// - `Left` on an open parent is `toggle` with `collapsed` true; on a closed parent or a
+  ///   leaf it is `cursor` with the id of its parent, and it is not declared at the top.
+  /// - `Enter` and `Space` are `toggle` on a parent and are not declared on a leaf; a click
+  ///   on a parent's chevron is the same `toggle`, which `onToggle` reports.
+  ///
+  /// This tree keeps its cursor itself and says nothing of it. `kinds/tree/driven` shows a
+  /// program that owns the cursor: it states the row with `cursor`, and a key or a click that
+  /// asks for another row is `cursor` with that row's id, which `onCursor` reports.
+  private static func tree() -> Tree {
+    Tree(treeItems.map(\.node))
   }
 
-  /// The preview of `tree`: an open folder, a closed one, and a leaf.
+  /// The preview of `tree`: an open folder, a closed one, and a leaf. It draws unfocused,
+  /// so no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treePreview() -> some View {
     Tree([
@@ -628,6 +708,154 @@ extension DataPage {
       )
       .open(),
       TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+    ])
+  }
+}
+
+extension DataPage {
+  /// The `default` tree with the program owning the cursor: the first line over the tree
+  /// names the row the program states and how many times the tree has asked for a row, the
+  /// second the last fold.
+  ///
+  /// `Tab` focuses the tree. Every key or click that asks for another row changes the first
+  /// line once, a key that leaves the cursor where it is changes nothing, and the bar is
+  /// where the first line says. A fold that hides the cursor's row asks for the parent, then
+  /// folds. `x` removes the cursor's row, and what is under it, and states the row after
+  /// it, so the next frame already names a row that is there; the program never sees the
+  /// tree move the bar itself.
+  @MainActor
+  package final class DrivenTree: Application {
+    private var items = DataPage.treeItems
+    private var cursor: String? = "src"
+    private var asked = 0
+    private var fold = "none"
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Text("cursor: \(cursor ?? "none") x\(asked)")
+        Text("fold: \(fold)")
+        Tree(items.map(\.node))
+          .cursor(cursor)
+          .onCursor {
+            self.cursor = $0
+            self.asked += 1
+          }
+          .onToggle { id, collapsed in
+            self.fold = "\(id) \(collapsed ? "closed" : "open")"
+            self.items = self.items.setting(id, open: !collapsed)
+          }
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {
+      guard case .key(let key) = event, key.code == .character("x"), let cursor else {
+        return
+      }
+      let shown = items.shown
+      guard let place = shown.firstIndex(of: cursor) else {
+        return
+      }
+      items = items.removing(cursor)
+      let left = items.shown
+      self.cursor = shown[(place + 1)...].first { left.contains($0) } ?? left.last
+    }
+  }
+
+  /// An item of the example tree that the program keeps as its own model.
+  struct TreeItem {
+    var id: String
+    var label: String
+    var icon: IconName
+    var isOpen = false
+    var children: [Self] = []
+
+    /// The node the tree is given for this item.
+    var node: TreeNode {
+      let node: TreeNode
+      if label == "lib.rs" {
+        node = TreeNode([span(label, .muted)], id: id, icon: icon)
+      } else if children.isEmpty && icon != .folder {
+        node = TreeNode(label, id: id, icon: icon)
+      } else {
+        node = TreeNode(label, id: id, icon: icon, children: children.map(\.node))
+      }
+      return icon == .folder ? node.open(isOpen) : node
+    }
+  }
+
+  /// The items of the `default` tree.
+  static var treeItems: [TreeItem] {
+    [
+      TreeItem(
+        id: "src", label: "src", icon: .folder, isOpen: true,
+        children: [
+          TreeItem(id: "src/main.rs", label: "main.rs", icon: .fileCode),
+          TreeItem(id: "src/lib.rs", label: "lib.rs", icon: .fileCode),
+          TreeItem(
+            id: "src/kinds", label: "kinds", icon: .folder, isOpen: false,
+            children: [
+              TreeItem(id: "src/kinds/data.rs", label: "data.rs", icon: .fileCode)
+            ]
+          ),
+        ]),
+      TreeItem(id: "docs", label: "docs", icon: .folder, isOpen: true),
+      TreeItem(id: "Cargo.toml", label: "Cargo.toml", icon: .file),
+    ]
+  }
+}
+
+extension [DataPage.TreeItem] {
+  /// The ids of the rows the folds show, in order.
+  var shown: [String] {
+    flatMap { item in
+      [item.id] + (item.isOpen ? item.children.shown : [])
+    }
+  }
+
+  /// These items with the item `id` and what is under it taken out.
+  func removing(_ id: String) -> Self {
+    filter { $0.id != id }.map { item in
+      var item = item
+      item.children = item.children.removing(id)
+      return item
+    }
+  }
+
+  /// These items with the item `id` opened or closed.
+  func setting(_ id: String, open: Bool) -> Self {
+    map { item in
+      var item = item
+      if item.id == id {
+        item.isOpen = open
+      }
+      item.children = item.children.setting(id, open: open)
+      return item
+    }
+  }
+}
+
+// MARK: - Tree tone
+
+extension DataPage {
+  /// The section `tree` with a tone on each row: a leaf for each tone, its icon in the
+  /// tone's colour, then a leaf with a tone and no icon, whose label takes the colour. It
+  /// draws unfocused, so no key reaches it; the events of `tree` apply.
+  @ViewBuilder
+  private static func treeTone() -> some View {
+    Tree([
+      TreeNode("untoned", id: "untoned", icon: .rocket),
+      TreeNode("success", id: "success", icon: .rocket, tone: .success),
+      TreeNode("warning", id: "warning", icon: .warn, tone: .warning),
+      TreeNode("error", id: "error", icon: .xCircle, tone: .error),
+      TreeNode("info", id: "info", icon: .info, tone: .info),
+      TreeNode("pending", id: "pending", icon: .clock, tone: .pending),
+      TreeNode("muted", id: "muted", icon: .pause, tone: .muted),
+      TreeNode("neutral", id: "neutral", icon: .tag, tone: .neutral),
+      TreeNode("accent", id: "accent", icon: .bolt, tone: .accent),
+      TreeNode("user", id: "user", icon: .user, tone: .user),
+      TreeNode("no icon", id: "no-icon", tone: .error),
     ])
   }
 }

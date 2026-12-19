@@ -1,0 +1,12 @@
+# The menubar kind's `dock` state: the dock bar with its menu open, cell for cell with the
+# wireframe of docs/design/kinds/menubar.md at 80 columns and 40 columns.
+app kinds/menubar/dock
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/menubar.md dock-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/menubar.md dock-40
+check

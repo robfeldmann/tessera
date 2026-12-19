@@ -30,7 +30,7 @@ import TesseraCore
         barRow {
           BarLeaf(shape: .bar(bar(value, in: environment))).inRow
           if let label {
-            barText(label, in: environment.styleRoles)
+            barText(label, in: environment)
           }
         }
       } else {
@@ -54,7 +54,7 @@ import TesseraCore
       TesseraCore.Text(mark).style(environment.styleRoles[.accent])
         .frame(minWidth: .characters(glyph.endsInGap ? glyph.cells - 1 : glyph.cells))
       if let label {
-        barText(label, in: environment.styleRoles)
+        barText(label, in: environment)
       }
     }
   }

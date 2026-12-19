@@ -1,0 +1,68 @@
+── chars ──
+ Service  Deploy  View  Help
+----------------------------------------
+acme > checkout-api > production
+[canary at 50%]             [Refresh  r]
+ Deploys 48  Pods 12  Activity  Config
+============----------------------------
+  Version  Change             State
+----------------------------------------
+> v2.14.0  Cache cart totals  * canary
+  v2.13.2  Fix tax rounding   * live
+  v2.13.1  Retry payment web  * reverted
+  v2.13.0  Split the cart     * replaced
+  v2.12.9  Bump TLS library   * replaced
+  v2.12.8  Add Apple Pay      * replaced
+1-6 of 48 deploys                    < >
+
++- v2.14.0 ----------- [^ Promote  p] -+
+| commit  a1b9f3e                      |
+| author  Ada Lovelace                 |
+| pods    6 of 12 at 50%               |
+| next    100% at 15:02                |
+|                                      |
+|   [ok] Smoke tests           passed  |
+|   [ok] Contract tests        passed  |
+|   [ok] Migrations            passed  |
+|   [*] Soak, 30 min          running  |
+| [Roll back  shift-r | Logs  l]       |
++--------------------------------------+
+----------------------------------------
+[/] view | up/down move | q quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
+BBBBBBBBBBBBBBB.....................AAA
+.BBBBBBBAAA..AAAAAAA..AAAAAAAA..AAAAAA
+BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..AAAAAAA..AAAAAA.............AAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAA
+
+
+..............................A
+..............................A
+..............................A
+BBBAAAABBAAAAAAAA....................A
+
+AA.BBBBBBB.AAAAAAAAAAA.BDDDDDDDDDDDDB.AA
+A.AAAAAA...............................A
+A.AAAAAA...............................A
+A.AAAA.................................A
+A.AAAA.................................A
+A......................................A
+A..............................AAAAAA..A
+A..............................AAAAAA..A
+A..............................AAAAAA..A
+A.............................AAAAAAA..A
+A...........AAAAAAAAAAAA....AAA........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CCCAAAAAAAACCCCCCCAAAAAAAACAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim
+D  bold reverse

@@ -1,0 +1,12 @@
+# The empty kind's `drop-step-1` state is the wireframe of docs/design/kinds/empty.md at 80 and at
+# 40 columns: the same target while a file is held over it.
+app kinds/empty/drop-step-1
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/empty.md drop-step-1-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/empty.md drop-step-1-40
+check

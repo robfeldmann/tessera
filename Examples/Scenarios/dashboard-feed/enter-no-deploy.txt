@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
+
+  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                  14:20
+  ✔ Contract tests passed  v2.14.0                                        14:12
+  ✔ Smoke tests passed  v2.14.0                                           14:06
+  ▶ Deploy started  v2.14.0, Ada Lovelace                                 14:02
+▌ ℹ Grace Hopper went on call  until Fri 09:00                            12:00
+  ✔ Deploy finished  v2.13.2, Grace Hopper                                11:52
+  ▶ Deploy started  v2.13.2, Grace Hopper                                 11:40
+  ↺ Rolled back  v2.13.1, error rate 2.1%                                 09:31
+  ⚠ Error rate over SLO  2.1% against 0.50%                               09:24
+  ▶ Deploy started  v2.13.1, Ada Lovelace                                 09:15
+  ℹ Config changed  canary steps 25, 50, 100                              08:50
+  ✔ Deploy finished  v2.13.0, Katherine J.                                  Mon
+
+1–12 of 212 events                                                           ‹ ›
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit

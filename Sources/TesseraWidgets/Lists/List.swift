@@ -1,11 +1,25 @@
 import TesseraCore
+import TesseraTerminalInput
 
 /// A list of `item` rows, one of them selected (`list`). Selecting a row names its id;
 /// activating it names it again.
-@_spi(Kinds) public struct List<Content: View>: KindView {
+///
+/// A list is one focus stop: rows are not focusable, and Tab moves past the whole list.
+/// The program owns the selection: a key or a click reports `select` with the row's id to
+/// the action of ``onSelect(_:)``, and the bar moves when the program sets `selection`. A
+/// `selection` that is not among the rows draws no bar, and the list never writes it back.
+/// The list marks the first match of `filter` in each label and hides nothing; the program
+/// passes the rows already filtered. With no rows it draws its `empty` line.
+///
+/// A list capped by `max` shows that many rows, scrolls to keep the selected row in view,
+/// and draws a scroll indicator in the column after its rows. A fraction is of a window of
+/// 24 rows. The wheel scrolls a capped list three rows a notch, clamped, and leaves the
+/// selection where it is; the list scrolls to show the selection again only when the
+/// program moves it.
+@_spi(Kinds) public struct List<Content: View>: InteractiveKind, StatefulView {
   package static var role: String { "list" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -17,6 +31,9 @@ import TesseraCore
     ]
   }
 
+  /// The rows of the window a fraction of the window's height is of.
+  package static var windowRows: Int { 24 }
+
   /// The id of the selected row.
   public var selection: String?
   /// The query the rows are filtered by.
@@ -25,14 +42,25 @@ import TesseraCore
   public var empty: Spans?
   /// The tallest the list grows before it scrolls.
   public var max: ListMax?
-  /// Whether only the rows in view are drawn.
+  /// Whether only the rows in view are drawn: a list capped by ``max`` builds and draws only
+  /// the rows in view whether or not this is set, so a row's own state is rebuilt when it
+  /// scrolls back into view.
   public var isVirtual = false
 
+  /// What the list holds for its node: how far it is scrolled. The graph replaces this
+  /// placeholder with the node's state before anything reads the list.
+  package var viewState = ListState()
+
   private let content: Content
+  private var selectAction: ((String) -> Void)?
+  private var activateAction: ((String) -> Void)?
 
   public var body: some View {
-    FallbackBox(Self.role) {
-      Slot(content)
+    EnvironmentReader { environment in
+      ListBox(
+        content: content, rows: viewState.rows, selection: selection, filter: filter,
+        empty: empty, emptyLook: environment.kindLooks.listEmpty, cap: cap,
+        offset: viewState.scroll.offset)
     }
   }
 
@@ -57,8 +85,200 @@ import TesseraCore
     setting(\.max, height)
   }
 
-  /// This list drawing only the rows in view, when `virtual` is true.
+  /// This list naming that it draws only the rows in view, as a capped list does.
   public func virtual(_ virtual: Bool = true) -> Self {
     setting(\.isVirtual, virtual)
   }
+
+  /// This list doing `action` with the id of the row a key or a click selects.
+  public func onSelect(_ action: @escaping (String) -> Void) -> Self {
+    var list = self
+    list.selectAction = action
+    return list
+  }
+
+  /// This list doing `action` with the id of the row that Enter or a double click
+  /// activates.
+  public func onActivate(_ action: @escaping (String) -> Void) -> Self {
+    var list = self
+    list.activateAction = action
+    return list
+  }
+}
+
+// MARK: - Scrolling
+
+extension List {
+  /// The most rows in view, or `nil` for as many as there are.
+  fileprivate var cap: Int? {
+    switch max {
+    case .lines(let lines): Swift.max(lines, 1)
+    case .fraction(let fraction): Swift.max(Int(Double(Self.windowRows) * fraction), 1)
+    case nil: nil
+    }
+  }
+
+  private func visibleRows(of count: Int) -> Int {
+    cap.map { Swift.min(count, $0) } ?? count
+  }
+
+  private func selectedIndex(in rows: [ListRowInfo]) -> Int? {
+    selection.flatMap { id in rows.firstIndex { $0.id == id } }
+  }
+}
+
+// MARK: - Keys and pointer
+
+extension List {
+  package var takesFocus: Bool {
+    true
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.presses, .wheel]
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    ["scroll": .integer(viewState.scroll.offset)]
+  }
+
+  /// The keys that move the selection while the program reads it with ``onSelect(_:)``,
+  /// and Enter while it reads an activation with ``onActivate(_:)``: a key whose event no
+  /// handler reads does nothing, so the list does not declare it.
+  package var keyBindings: [KeyDeclaration] {
+    let rows = viewState.rows
+    let current = selectedIndex(in: rows)
+    let enabled = rows.map(\.isEnabled)
+    let page = Swift.max(visibleRows(of: rows.count), 1)
+    func select(_ move: RowMove) -> DescribedEvent {
+      let target = RowCursor.target(move, from: current, enabled: enabled)
+      let id = target.map { rows[$0].id } ?? selection
+      return DescribedEvent(name: "select", value: id.map { .string($0) })
+    }
+    func key(
+      _ code: KeyCode, _ label: String, _ move: RowMove, priority: Double,
+      isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: select(move), priority: priority,
+        isListed: isListed)
+    }
+    var keys: [KeyDeclaration] = []
+    if selectAction != nil {
+      keys = [
+        key(.up, "move", .previous, priority: 5),
+        key(.character("k"), "move", .previous, priority: 5, isListed: false),
+        key(.down, "move", .next, priority: 5),
+        key(.character("j"), "move", .next, priority: 5, isListed: false),
+        key(.home, "first", .first, priority: 1, isListed: false),
+        key(.end, "last", .last, priority: 1, isListed: false),
+      ]
+      if rows.count > page {
+        keys += [
+          key(.pageUp, "page", .pageUp(page), priority: 3),
+          key(.pageDown, "page", .pageDown(page), priority: 3),
+        ]
+      }
+    }
+    if activateAction != nil, let current {
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.enter), label: "open",
+          event: DescribedEvent(name: "activate", value: .string(rows[current].id)),
+          priority: 2))
+    }
+    return keys
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let rows = viewState.rows
+    let overflows = rows.count > visibleRows(of: rows.count)
+    switch pointer.kind {
+    case .scroll(.down) where overflows:
+      return DescribedEvent(name: "scroll", value: .integer(ListScroll.wheelRows))
+    case .scroll(.up) where overflows:
+      return DescribedEvent(name: "scroll", value: .integer(-ListScroll.wheelRows))
+    case .press(.left):
+      break
+    default:
+      return nil
+    }
+    let row = viewState.scroll.offset + pointer.position.row
+    guard rows.indices.contains(row), rows[row].isEnabled, pointer.position.row >= 0,
+      pointer.position.column >= 0,
+      pointer.position.column < pointer.size.columns - (overflows ? 1 : 0)
+    else {
+      return nil
+    }
+    return DescribedEvent(
+      name: pointer.clickCount >= 2 ? "activate" : "select",
+      value: .string(rows[row].id))
+  }
+
+  package func reconcile(_ state: inout ListState, isFocused: Bool) {
+    let rows = ListScan.rows(of: content)
+    let visible = visibleRows(of: rows.count)
+    if let index = selectedIndex(in: rows) {
+      if state.shown != selection {
+        state.shown = selection
+        state.scroll = state.scroll.revealing(index, count: rows.count, visible: visible)
+      }
+    } else {
+      state.shown = nil
+    }
+    state.rows = rows
+    state.scroll = state.scroll.clamped(count: rows.count, visible: visible)
+  }
+
+  package func receive(_ event: DescribedEvent, state: inout ListState)
+    -> EventDisposition
+  {
+    guard event.name == "scroll" else {
+      return receive(event)
+    }
+    guard case .integer(let rows)? = event.value else {
+      return .ignored
+    }
+    let count = state.rows.count
+    state.scroll = state.scroll.scrolled(
+      by: rows, count: count, visible: visibleRows(of: count))
+    return .handled
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard case .string(let id)? = event.value else {
+      return .ignored
+    }
+    guard viewState.rows.contains(where: { $0.id == id && $0.isEnabled }) else {
+      return .ignored
+    }
+    switch event.name {
+    case "select":
+      if id != selection {
+        selectAction?(id)
+      }
+      return .handled
+    case "activate":
+      activateAction?(id)
+      return .handled
+    default:
+      return .ignored
+    }
+  }
+}
+
+/// What a ``List`` holds for its node: how far it is scrolled, the selection that scroll
+/// last brought into view, and the rows its content holds.
+package struct ListState: Equatable, Sendable {
+  /// How far the list is scrolled.
+  package var scroll = ListScroll()
+  /// The selection the list last scrolled to show, so the list scrolls to the selection
+  /// when the program moves it and not at every update.
+  package var shown: String?
+  /// The rows of the list's content, read once at each update so that the body, the keys
+  /// and the events all see the same rows.
+  package var rows: [ListRowInfo] = []
+
+  /// The state of a list not yet shown.
+  package init() {}
 }

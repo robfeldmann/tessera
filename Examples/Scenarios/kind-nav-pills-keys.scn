@@ -1,0 +1,13 @@
+# The nav kind's open group from the keyboard: Esc closes it, the group holding the active
+# item stays the active pill, and the ring leaves the rows below the nav empty. The state is
+# reached by input, not configured.
+app kinds/nav/pills
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/nav.md pills-80
+key Escape
+expect text 0 " ◉ Overview ▐Deploys ˅▌ Usage new  Issues 3"
+expect text 1 ""
+expect text 6 ""
+check

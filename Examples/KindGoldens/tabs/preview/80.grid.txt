@@ -1,8 +1,15 @@
 ── chars ──
-┌╌ tabs ╌┐
-└╌╌╌╌╌╌╌╌┘
-┌╌ tabs ╌┐
-└╌╌╌╌╌╌╌╌┘
+ Files  Commits 12  Checks
+━━━━━━━─────────────────────────────────────────────────────────────────────────
+
+ All ▐Failed▌ Running
 ── style ──
+.AAAAA..BBBBBBBBBB..BBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBB.CCCCCC.BBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse

@@ -1,0 +1,65 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1                                             ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────────────────────────────────────────────────────────────────────────────────────
+
+  ▾   eu-west-1a                                                                ╭─ checkout-7d9f-8mzp ─────────────────╮
+  │ ▾   node-a1                                                                 │ image     v2.14.0                    │
+  │ │   ● checkout-7d9f-2kq4                                                    │ status    ● ready                    │
+▌ │ │   ● checkout-7d9f-8mzp                                                    │ node      node-a1                    │
+  │ │   ● checkout-6c1e-r5tw                                                    │ zone      eu-west-1a                 │
+  │ ▸   node-a2                                                                 │ age       26m                        │
+  ▾   eu-west-1b                                                                │ restarts  0                          │
+  │ ▾   node-b1                                                                 │ cpu       310m of 1                  │
+  │ │   ● checkout-7d9f-q2lx                                                    │ memory    612 MiB of 1 GiB           │
+  │ │   ● checkout-6c1e-h8vd                                                    │                                      │
+  │ ▸   node-b2                                                                 │ ▐↻ Restart  ⇧ s▌                     │
+  ▸   eu-west-1c                                                                ╰──────────────────────────────────────╯
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ [/]  view   ↑↓  move   ←  out   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.............................................DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
+AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..B.............................................................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
+..A.B...........................................................................A.BBBBB................................A
+..A.A...J.......................................................................A.BBBBBB....JJ.........................A
+BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBB.................................A
+..A.A...J.......................................................................A.BBBB.................................A
+..A.B...........................................................................A.BBB..................................A
+..B.............................................................................A.BBBBBBBB.............................A
+..A.B...........................................................................A.BBB..................................A
+..A.A...J.......................................................................A.BBBBBB...............................A
+..A.A...J.......................................................................A......................................A
+..A.B...........................................................................A.FGHHHHHHHHIIIIIF.....................A
+..B.............................................................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHHBBBBB..HHHHBBBBB..HHHBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  bg=#3b3b3b
+L  fg=#707070 bg=#3b3b3b
+M  fg=indexed(10) bg=#3b3b3b

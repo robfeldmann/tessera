@@ -1,0 +1,36 @@
+# The Pods tab at 40x30, where the card stacks under the tree: the card follows the cursor
+# by key and by pointer, a group row's card is the hint with Restart disabled, and Restart
+# on a pod replaces the pod, the cursor and the card naming the new one in the same frame.
+app deploy-dashboard
+size 40x30
+term colors=true theme=dark
+
+click role=tab label="Pods 12"
+expect state role=tree cursor "checkout-7d9f-8mzp"
+expect text "╭─ checkout-7d9f-8mzp"
+shot start
+key Tab
+key ArrowDown
+expect text "╭─ checkout-6c1e-r5tw"
+key ArrowLeft
+expect state role=tree cursor "node-a1"
+expect text "╭─ node-a1"
+expect text "Move to a pod to read it."
+key S
+expect text 29 " ↑↓  move   [/]  view   q  quit"
+shot group-card
+key ArrowRight
+key ArrowRight
+key S
+expect text "Restart  y"
+key Escape
+expect text "╭─ checkout-7d9f-2kq4"
+click role=treeRow label="checkout-7d9f-8mzp"
+expect text "╭─ checkout-7d9f-8mzp"
+click role=button label=Restart
+expect text "Restart  y"
+click role=button label=Restart nth=1
+expect state role=tree cursor "checkout-7d9f-4nvx"
+expect text "╭─ checkout-7d9f-4nvx"
+check
+shot restarted

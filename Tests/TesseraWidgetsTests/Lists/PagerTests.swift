@@ -1,0 +1,477 @@
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+// MARK: - The page's stacks
+
+/// A table's foot in the states of the `range` fence.
+@MainActor
+private func rangeStack() -> some View {
+  Col(spacing: .none) {
+    Pager(page: 2, total: 312, size: 12, label: "rows")
+    Pager(page: 1, total: 312, size: 12, label: "rows")
+    Pager(page: 26, total: 312, size: 12, label: "rows")
+    Pager(page: 1, total: 3, size: 25, label: "deployments")
+    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows")
+    Pager(page: 3, pages: 26)
+    Pager(page: 4, total: 312, size: 12, label: "rows").loading()
+    Pager(total: 0, size: 25, label: "rows")
+  }
+}
+
+/// The page strips of the `pages` fence.
+@MainActor
+private func pagesStack() -> some View {
+  Col(spacing: .none) {
+    Pager(page: 1, pages: 26).variant(.pages)
+    Pager(page: 3, pages: 26).variant(.pages)
+    Pager(page: 13, pages: 26).variant(.pages)
+    Pager(page: 26, pages: 26).variant(.pages)
+    Pager(page: 2, pages: 3).variant(.pages)
+    Pager(page: 1, pages: 1).variant(.pages)
+    Pager(page: 263, total: 1_048_576, size: 2_000).variant(.pages)
+    Pager(page: 13, pages: 26).variant(.pages).loading()
+  }
+}
+
+/// The more rows of the `more` fence, a row apart.
+@MainActor
+private func moreStack() -> some View {
+  Col(spacing: .sm) {
+    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    Pager(page: 6, total: 312, size: 50, label: "commits").variant(.more)
+    Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+    Pager(page: 2, pages: 5).variant(.more)
+    Pager(size: 100, label: "events").variant(.more)
+    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").variant(.more)
+  }
+}
+
+/// The two more rows of the ASCII fence: the first page and the end.
+@MainActor
+private func moreASCIIStack() -> some View {
+  Col(spacing: .sm) {
+    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+  }
+}
+
+@MainActor
+private func loadingRow(page: Int, loading: Bool) -> some View {
+  Pager(page: page, total: 312, size: 50, label: "commits").variant(.more).loading(
+    loading)
+}
+
+@MainActor
+private func previewStack() -> some View {
+  Col(spacing: .sm) {
+    Pager(page: 2, total: 312, size: 12, label: "rows")
+    Pager(page: 3, total: 312, size: 12).variant(.pages)
+    Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+  }
+}
+
+// MARK: - A program that owns the page
+
+/// A pager the program drives: it holds `page` and `isLoading`, and records every page and
+/// every ask for more that the pager sent.
+@MainActor
+private final class PagerApp: @MainActor Application {
+  var page: Int
+  var isLoading = false
+  var asked: [Int] = []
+  var askedMore = 0
+  let variant: PagerVariant
+
+  var body: some View {
+    pager
+      .onChange {
+        self.asked.append($0)
+        self.page = $0
+      }
+      .onMore {
+        self.askedMore += 1
+      }
+  }
+
+  private var pager: Pager {
+    switch variant {
+    case .more:
+      Pager(page: page, total: 312, size: 50, label: "commits")
+        .variant(.more).loading(isLoading)
+    case .pages:
+      Pager(page: page, pages: 26).variant(.pages).loading(isLoading)
+    case .range:
+      Pager(page: page, total: 312, size: 12, label: "rows").loading(isLoading)
+    }
+  }
+
+  init(page: Int, variant: PagerVariant) {
+    self.page = page
+    self.variant = variant
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An application whose root view is `root`.
+@MainActor
+private final class PagerViewApp<Root: View>: @MainActor Application {
+  private let root: Root
+
+  var body: some View { root }
+
+  init(_ root: Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+private func pagerNode(in graph: ViewGraph) throws -> NodeDiagnostics {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "pager" })
+}
+
+/// The page the pager states in the frame the graph emitted.
+@MainActor
+private func framedPage(in graph: ViewGraph) throws -> Int? {
+  guard case .integer(let page)? = try pagerNode(in: graph).viewDescription?.props["page"]
+  else {
+    return nil
+  }
+  return page
+}
+
+@MainActor
+private func makeGraph(for app: PagerApp, columns: Int = 80, rows: Int = 2) -> ViewGraph {
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+private func change(_ page: Int) -> DescribedEvent {
+  DescribedEvent(name: "change", value: .integer(page))
+}
+
+private let more = DescribedEvent(name: "action", value: .string("more"))
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Pager kind` {
+  // MARK: The page's wireframes
+
+  @Test(arguments: [("range-80", 80), ("range-40", 40)])
+  func `the range state is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "pager", id: id, columns: columns
+    ) { rangeStack() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("pages-80", 80), ("pages-40", 40)])
+  func `the pages state is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "pager", id: id, columns: columns
+    ) { pagesStack() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("more-80", 80), ("more-40", 40)])
+  func `the more state is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "pager", id: id, columns: columns
+    ) { moreStack() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [
+    ("more-load-80", 80, 1, false), ("more-load-40", 40, 1, false),
+    ("more-load-step-1-80", 80, 2, true), ("more-load-step-1-40", 40, 2, true),
+    ("more-load-step-2-80", 80, 2, false), ("more-load-step-2-40", 40, 2, false),
+  ])
+  func `the more row asking and loading is the page's wireframe`(
+    id: String, columns: Int, page: Int, loading: Bool
+  ) async throws {
+    let difference = try await listDifference(
+      kind: "pager", id: id, columns: columns
+    ) { loadingRow(page: page, loading: loading) }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [("preview-80", 80), ("preview-40", 40)])
+  func `the preview is the page's wireframe`(id: String, columns: Int) async throws {
+    let difference = try await listDifference(
+      kind: "pager", id: id, columns: columns
+    ) { previewStack() }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  @Test(arguments: [
+    ("range-ascii-40", 0), ("pages-ascii-40", 1), ("more-ascii-40", 2),
+  ])
+  func `the states in ASCII are the page's wireframes`(id: String, which: Int)
+    async throws
+  {
+    let difference: String?
+    switch which {
+    case 0:
+      difference = try await listDifference(
+        kind: "pager", id: id, columns: 40, profile: listProbeASCII
+      ) { rangeStack() }
+    case 1:
+      difference = try await listDifference(
+        kind: "pager", id: id, columns: 40, profile: listProbeASCII
+      ) { pagesStack() }
+    default:
+      difference = try await listDifference(
+        kind: "pager", id: id, columns: 40, profile: listProbeASCII
+      ) { moreASCIIStack() }
+    }
+
+    #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  // MARK: Colour degradation
+
+  @Test
+  func `without colour the current page keeps its caps and turns reverse`() async throws {
+    let screen = try await listScreen(
+      of: { PagerViewApp(Pager(page: 13, pages: 26).variant(.pages)) }, columns: 40,
+      rows: 1, profile: listNoColour)
+    let grid = try screen.styledGridText()
+
+    #expect(screen.textRows[0].hasPrefix("‹   1   …  12 ▐13▌ 14"))
+    #expect(grid.contains("reverse"))
+  }
+
+  @Test
+  func `without colour an arrow at a bound is dim`() async throws {
+    let screen = try await listScreen(
+      of: { PagerViewApp(Pager(page: 1, total: 312, size: 12, label: "rows")) },
+      columns: 40, rows: 1, profile: listNoColour)
+    let grid = try screen.styledGridText()
+
+    #expect(grid.contains("dim"))
+  }
+
+  // MARK: The current page
+
+  @Test
+  func `the tint look draws the current page in the accent tint, not solid`() async throws
+  {
+    var looks = KindLooks()
+    looks.pagerCurrent = .tint
+    let solid = try await listScreen(
+      of: { PagerViewApp(Pager(page: 13, pages: 26).variant(.pages)) }, columns: 40,
+      rows: 1)
+    let tint = try await listScreen(
+      of: {
+        PagerViewApp(
+          Pager(page: 13, pages: 26).variant(.pages).environment(\.kindLooks, looks))
+      }, columns: 40, rows: 1)
+
+    #expect(tint.textRows == solid.textRows)
+    #expect(try tint.styledGridText() != solid.styledGridText())
+    #expect(try solid.styledGridText().contains("bg=accent"))
+    #expect(try !tint.styledGridText().contains("bg=accent"))
+  }
+
+  // MARK: The slots of a strip
+
+  @Test
+  func `a strip shows every page up to seven and seven slots beyond`() {
+    func slots(_ page: Int, of pages: Int) -> [PagerFigures.Slot] {
+      PagerFigures(
+        variant: .pages, page: page, pages: pages, total: nil, size: nil, label: nil,
+        isLoading: false
+      ).slots
+    }
+
+    #expect(slots(2, of: 3) == [.page(1), .page(2), .page(3)])
+    #expect(slots(4, of: 7).count == 7)
+    #expect(slots(1, of: 8) == [1, 2, 3, 4, 5].map { .page($0) } + [.gap, .page(8)])
+    #expect(slots(4, of: 8) == [1, 2, 3, 4, 5].map { .page($0) } + [.gap, .page(8)])
+    #expect(
+      slots(5, of: 8) == [.page(1), .gap] + [4, 5, 6, 7, 8].map { .page($0) })
+    #expect(
+      slots(13, of: 26)
+        == [.page(1), .gap, .page(12), .page(13), .page(14), .gap, .page(26)])
+    #expect(
+      slots(23, of: 26) == [.page(1), .gap] + [22, 23, 24, 25, 26].map { .page($0) })
+    #expect(slots(26, of: 26).count == 7)
+  }
+
+  @Test
+  func `counts are grouped by thousands`() {
+    #expect(PagerFigures.grouped(0) == "0")
+    #expect(PagerFigures.grouped(999) == "999")
+    #expect(PagerFigures.grouped(1_000) == "1,000")
+    #expect(PagerFigures.grouped(1_048_576) == "1,048,576")
+    #expect(PagerFigures.grouped(598_576) == "598,576")
+  }
+
+  // MARK: Pointer and described events end in equal models
+
+  @Test
+  func `clicks on a strip and the events they send end in equal models`() throws {
+    let byClick = PagerApp(page: 3, variant: .pages)
+    let clickGraph = makeGraph(for: byClick, rows: 1)
+    let byEvent = PagerApp(page: 3, variant: .pages)
+    let eventGraph = makeGraph(for: byEvent, rows: 1)
+    let pager = try pagerNode(in: eventGraph)
+
+    // Page 3 of 26: slots of four cells from column 2, then the arrow at column 31.
+    let clicks = [
+      listClick(column: 19, row: 0),  // the page 5 slot
+      listClick(column: 31, row: 0),  // the arrow after
+      listClick(column: 0, row: 0),  // the arrow before
+      listClick(column: 28, row: 0),  // page 26
+    ]
+    var clickFrames: [Int?] = []
+    for click in clicks {
+      Step.run(byClick, graph: clickGraph, event: click, isolation: MainActor.shared)
+      clickFrames.append(try framedPage(in: clickGraph))
+    }
+    var eventFrames: [Int?] = []
+    for page in [5, 6, 5, 26] {
+      try Step.deliver(
+        change(page), to: pager.identity, graph: eventGraph, isolation: MainActor.shared)
+      eventFrames.append(try framedPage(in: eventGraph))
+    }
+
+    #expect(byClick.page == 26)
+    #expect(byClick.page == byEvent.page)
+    #expect(byClick.asked == [5, 6, 5, 26])
+    #expect(byClick.asked == byEvent.asked)
+    #expect(clickFrames == [5, 6, 5, 26])
+    #expect(clickFrames == eventFrames)
+  }
+
+  @Test
+  func `clicks on the arrows of a range row send the pages before and after`() throws {
+    let app = PagerApp(page: 2, variant: .range)
+    let graph = makeGraph(for: app, rows: 1)
+
+    // The arrows are at the right edge: columns 77 and 79 of 80.
+    Step.run(
+      app, graph: graph, event: listClick(column: 79, row: 0), isolation: MainActor.shared
+    )
+    Step.run(
+      app, graph: graph, event: listClick(column: 77, row: 0), isolation: MainActor.shared
+    )
+    Step.run(
+      app, graph: graph, event: listClick(column: 77, row: 0), isolation: MainActor.shared
+    )
+    let between = Step.run(
+      app, graph: graph, event: listClick(column: 78, row: 0), isolation: MainActor.shared
+    )
+
+    #expect(app.asked == [3, 2, 1])
+    #expect(between == .ignored)
+    #expect(try framedPage(in: graph) == 1)
+  }
+
+  @Test
+  func `a click on the chip asks for more, and while it loads nothing is asked`() throws {
+    let app = PagerApp(page: 1, variant: .more)
+    let graph = makeGraph(for: app)
+
+    let first = Step.run(
+      app, graph: graph, event: listClick(column: 30, row: 1), isolation: MainActor.shared
+    )
+    app.isLoading = true
+    let graphLoading = makeGraph(for: app)
+    let whileLoading = Step.run(
+      app, graph: graphLoading, event: listClick(column: 30, row: 1),
+      isolation: MainActor.shared)
+    app.isLoading = false
+    app.page = 2
+    let done = makeGraph(for: app)
+    let again = Step.run(
+      app, graph: done, event: listClick(column: 30, row: 1), isolation: MainActor.shared)
+    let hairline = Step.run(
+      app, graph: done, event: listClick(column: 30, row: 0), isolation: MainActor.shared)
+    let aside = Step.run(
+      app, graph: done, event: listClick(column: 5, row: 1), isolation: MainActor.shared)
+
+    #expect(first == .handled)
+    #expect(whileLoading == .ignored)
+    #expect(again == .handled)
+    #expect(hairline == .ignored)
+    #expect(aside == .ignored)
+    #expect(app.askedMore == 2)
+  }
+
+  @Test
+  func `the chip's described event and a click on it are the same`() throws {
+    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").variant(.more)
+    let size = TerminalSize(columns: 80, rows: 2)
+    func press(_ column: Int, _ row: Int) -> PointerEvent {
+      PointerEvent(
+        kind: .press(.left), position: TerminalPosition(column: column, row: row),
+        size: size, charset: .unicode)
+    }
+
+    // The line is 35 cells from column 22: the chip fills columns 22 to 45.
+    #expect(pager.describedEvent(for: press(22, 1)) == more)
+    #expect(pager.describedEvent(for: press(45, 1)) == more)
+    #expect(pager.describedEvent(for: press(46, 1)) == nil)
+    #expect(pager.describedEvent(for: press(21, 1)) == nil)
+    #expect(pager.describedEvent(for: press(30, 0)) == nil)
+  }
+
+  @Test
+  func `a pager at a bound or past the last page sends nothing`() throws {
+    let first = Pager(page: 1, pages: 26).variant(.pages)
+    let last = Pager(page: 26, pages: 26).variant(.pages)
+    let done = Pager(page: 7, total: 312, size: 50, label: "commits").variant(.more)
+    let size = TerminalSize(columns: 80, rows: 2)
+    func press(_ column: Int, _ row: Int) -> PointerEvent {
+      PointerEvent(
+        kind: .press(.left), position: TerminalPosition(column: column, row: row),
+        size: size, charset: .unicode)
+    }
+
+    #expect(first.describedEvent(for: press(0, 0)) == nil)
+    #expect(first.describedEvent(for: press(31, 0)) == change(2))
+    #expect(first.describedEvent(for: press(5, 0)) == nil)
+    #expect(last.describedEvent(for: press(31, 0)) == nil)
+    #expect(last.describedEvent(for: press(0, 0)) == change(25))
+    #expect(done.describedEvent(for: press(40, 1)) == nil)
+  }
+
+  @Test
+  func `an event for a page the pager does not have is ignored`() {
+    let app = PagerApp(page: 3, variant: .pages)
+    let graph = makeGraph(for: app, rows: 1)
+
+    for page in [0, 27, -1] {
+      let result = try? Step.deliver(
+        change(page), to: pagerNode(in: graph).identity, graph: graph,
+        isolation: MainActor.shared)
+      #expect(result == .ignored)
+    }
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `a pager takes no focus and declares no key`() {
+    let pager = Pager(page: 3, pages: 26).variant(.pages)
+
+    #expect(!pager.takesFocus)
+    #expect(pager.keyBindings.isEmpty)
+  }
+}

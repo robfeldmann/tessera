@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
+
+  ℹ Config changed  Production                                            14:24
+  ↺ Rolled back  v2.14.0                                                  14:23
+  ✔ Deploy finished  v2.14.0                                              14:22
+  ⇑ Canary at 50%  v2.14.0                                                14:21
+  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                  14:20
+  ✔ Contract tests passed  v2.14.0                                        14:12
+  ✔ Smoke tests passed  v2.14.0                                           14:06
+▌ ▶ Deploy started  v2.14.0, Ada Lovelace                            14:02   ⏎
+  ℹ Grace Hopper went on call  until Fri 09:00                            12:00
+  ✔ Deploy finished  v2.13.2, Grace Hopper                                11:52
+  ▶ Deploy started  v2.13.2, Grace Hopper                                 11:40
+  ↺ Rolled back  v2.13.1, error rate 2.1%                                 09:31
+
+1–12 of 216 events                                                           ‹ ›
+
+────────────────────────────────────────────────────────────────────────────────
+ [/]  view   ↑↓  move   ⏎  open   F10  menus   q  quit

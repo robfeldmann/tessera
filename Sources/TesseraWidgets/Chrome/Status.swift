@@ -18,8 +18,14 @@ import TesseraTerminalCore
 /// survivors' natural widths still exceed the row, those with a `minWidth` give up the
 /// overflow in the order they would drop, each down to its `minWidth` of text at most, and
 /// the last segment standing truncates to the row. The gap takes what is left. A child that
-/// is not a `Seg` never drops or shrinks.
-@_spi(Kinds) public struct Status<Content: View>: KindView {
+/// is not a `Seg` never drops or shrinks, and is measured at its natural width, except a view
+/// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
+/// which is measured at the row's width and so takes no more than the row.
+///
+/// The strip stays visible whatever it drops, so it declares the key of every enabled
+/// button its segments hold: the key of a button in a segment that dropped is not drawn,
+/// the key legend lists it, and pressing it sends the button's own `click`.
+@_spi(Kinds) public struct Status<Content: View>: InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -55,6 +61,20 @@ import TesseraTerminalCore
   /// This strip with no fill, so it shows what is behind it.
   public func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
+  }
+}
+
+// MARK: - Interaction
+
+extension Status {
+  /// The key of each enabled button the segments hold, whether or not the strip still
+  /// draws it; the key legend leaves out the ones a button draws itself.
+  package var keyBindings: [KeyDeclaration] {
+    ButtonEntry.keyBindings(of: ButtonEntry.entries(in: content))
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    ButtonEntry.press(event, in: ButtonEntry.entries(in: content))
   }
 }
 
@@ -123,11 +143,16 @@ private struct StatusRowLayout: Layout, Equatable {
         items.append(PriorityFitItem(width: 0, rank: 0, growth: 1, role: .spacer))
         continue
       }
-      let width = subviews[position].sizeThatFits(ideal).columns
       guard let fit = fits[position] else {
-        items.append(PriorityFitItem(width: width, rank: 0, role: .spacer))
+        let measure = subviews[position][FitsRoomKey.self] ? proposal : ideal
+        items.append(
+          PriorityFitItem(
+            width: subviews[position].sizeThatFits(measure).columns, rank: 0,
+            role: .spacer)
+        )
         continue
       }
+      let width = subviews[position].sizeThatFits(ideal).columns
       let rank: Int
       if fit.side == .right {
         rightDistance -= 1
@@ -147,6 +172,13 @@ private struct StatusRowLayout: Layout, Equatable {
     let result = PriorityFit.resolve(items, spacing: 0, available: proposal.width)
     return Fit(order: order, widths: result.widths, total: result.total)
   }
+}
+
+/// Whether a view fits itself to the room it is given, so a strip measures it at the width of
+/// its row rather than at its natural width, which would count more cells than the row has
+/// and drop every segment beside it.
+enum FitsRoomKey: LayoutValueKey {
+  static let defaultValue = false
 }
 
 /// The row of a strip with `content` in it.

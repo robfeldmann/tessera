@@ -1,0 +1,110 @@
+import TesseraTerminalCore
+import TesseraTerminalInput
+
+/// The pointer input a described view asks for.
+///
+/// A view states its interest once, from its current value, and the graph uses it twice:
+/// routing offers a pointer event only to a view that asks for its kind, and the graph asks
+/// the terminal to report the pointer only while a visible view asks for something, so a
+/// screen with no pointer handler leaves the terminal's own text selection alone.
+package struct PointerInterest: OptionSet, Equatable, Hashable, Sendable {
+  /// Presses on the view, and the drags and the release that follow one it took.
+  package static let presses = Self(rawValue: 1 << 0)
+
+  /// The pointer moving over the view with no button held. Asking for it asks the terminal
+  /// to report every movement, which costs input on every cell the pointer crosses.
+  package static let motion = Self(rawValue: 1 << 1)
+
+  /// The wheel turned over the view.
+  package static let wheel = Self(rawValue: 1 << 2)
+
+  /// Presses anywhere outside the view, offered before the views under the pointer, as an
+  /// open menu needs to close on a press elsewhere without that press acting on what is
+  /// under it.
+  package static let outsidePresses = Self(rawValue: 1 << 3)
+
+  package var rawValue: UInt8
+
+  package init(rawValue: UInt8) {
+    self.rawValue = rawValue
+  }
+}
+
+/// How much pointer input the graph asks the terminal to report.
+package enum PointerTracking: Equatable, Sendable {
+  /// Presses, releases, drags with a button held, and the wheel.
+  case buttons
+  /// Every movement as well, with or without a button held.
+  case motion
+  /// No pointer reports: the terminal keeps its own text selection.
+  case none
+
+  /// The tracking that delivers what `interest` asks for.
+  package init(_ interest: PointerInterest) {
+    if interest.contains(.motion) {
+      self = .motion
+    } else if interest.isEmpty {
+      self = .none
+    } else {
+      self = .buttons
+    }
+  }
+}
+
+/// A pointer event as one described view meets it: what happened, and where, in the view's
+/// own cells.
+///
+/// The graph hands one to the view's `describedEvent(for:)` for each
+/// view it offers the event to, so a kind works out which of its parts was hit (a row, a
+/// title, a divider) from `position` alone.
+package struct PointerEvent: Equatable, Sendable {
+  /// What the pointer did: a press, a drag or a release with its button, a move, or a turn
+  /// of the wheel.
+  package var kind: MouseEventKind
+
+  /// Where it happened, relative to the view's top-left cell. Outside the view, as a
+  /// captured drag or an outside press can be, a coordinate is negative or at least the
+  /// view's size.
+  package var position: TerminalPosition
+
+  /// The size of the view as the last layout placed it.
+  package var size: TerminalSize
+
+  /// The modifiers held with the event.
+  package var modifiers: Modifiers
+
+  /// Which press in a row this is: 1 for a single click, 2 for the second press of a
+  /// double click, and so on; for a drag or a release, that of the press it follows; 1 for
+  /// a move or a turn of the wheel.
+  ///
+  /// The graph counts a press as the next in a row when it is of the same button, on the
+  /// same cell, and comes within ``ViewGraph/multiClickInterval`` of the previous press,
+  /// by the time the host gives with the event.
+  package var clickCount: Int
+
+  /// The charset the view was drawn in, which sets the width of glyphs and keycaps, so a
+  /// view that works out what a cell shows measures it the way it was drawn.
+  package var charset: Charset
+
+  /// Whether `position` falls on the view.
+  package var isInside: Bool {
+    (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
+  }
+
+  /// An event of `kind` at `position` in a view of `size`.
+  package init(
+    kind: MouseEventKind,
+    position: TerminalPosition,
+    size: TerminalSize,
+    modifiers: Modifiers = [],
+    clickCount: Int = 1,
+    charset: Charset
+  ) {
+    self.kind = kind
+    self.position = position
+    self.size = size
+    self.modifiers = modifiers
+    self.clickCount = clickCount
+    self.charset = charset
+  }
+}

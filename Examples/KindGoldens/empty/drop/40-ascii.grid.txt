@@ -5,8 +5,8 @@
 :                                      :
 :            No config yet             :
 :      Drop a .toml file here, or      :
-:             +- button -+             :
-:             +----------+             :
+:             [Create  n]              :
+:                                      :
 :                                      :
 +--------------------------------------+
 ── style ──
@@ -16,7 +16,7 @@ A..................A...................A
 A......................................A
 A............BBBBBBBBBBBBB.............A
 A......AAAAAAAAAAAAAAAAAAAAAAAAAA......A
-A......................................A
+A.............BCCCCCCCCCB..............A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -24,3 +24,4 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  dim
 B  bold
+C  bold reverse

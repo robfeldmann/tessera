@@ -1,0 +1,34 @@
+# A confirm strip asks about one deploy and acts on that deploy or on nothing. Turning the
+# deploys page while it is open, by the pager's arrow or by Page Down in the card's checks,
+# changes the selected deploy, so the strip closes with the page; `y` after the turn finds
+# no strip and changes neither the badge, the deploy that is now selected, nor the feed.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+click role=pagerArrow label=next
+expect text "11–20 of 48 deploys"
+expect text "╭─ v2.12.3"
+shot turned-by-pointer
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+shot after-y
+click role=pagerArrow label=previous
+expect text "1–10 of 48 deploys"
+
+key Tab
+key Tab
+expect focused role=list
+key p
+expect text "⚠ Promote v2.14.0 to 50%?"
+key PageDown
+expect text "11–20 of 48 deploys"
+shot turned-by-key
+key y
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+shot after-y-key
+click role=tab label=Activity
+expect text "1–12 of 212 events"

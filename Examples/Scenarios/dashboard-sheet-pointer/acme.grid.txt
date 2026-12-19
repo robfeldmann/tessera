@@ -1,0 +1,69 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change            State        When  ╭─ v2.14.0 ─── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Cache cart totals            │
+▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │
+  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │
+  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    3 of 12 at 25%       │
+  v2.13.0  Split the cart    ● replaced    Mon  │ next    50% at 14:32         │
+  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
+  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres dri  ● replaced    Thu  │   ◷ Soak, 30 min    running  │
+  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
+                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
+DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.JEEEEEEEEEEEEJ.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
+BKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKK..A.BBBBBB.......................A
+.............................M..................A.BBBBBB.......................A
+.............................N..................A.BBBB.........................A
+.............................B..................A.BBBB.........................A
+.............................B..................A..............................A
+.............................B..................A...M..................BBBBBB..A
+.............................B..................A...M..................BBBBBB..A
+.............................N..................A...M..................BBBBBB..A
+.............................B..................A...O.................BBBBBBB..A
+.............................B..................A..............................A
+................................................A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.A
+CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.B.BBBBBBBBBBBBBBBBBBBBB..HHHHHBBBBB..HHHHBBBBB..HHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(14) bold
+K  bg=#3b3b3b
+L  fg=indexed(14) bg=#3b3b3b
+M  fg=indexed(10)
+N  fg=#ff8080
+O  fg=#9d9dff
+P  fg=#ff8080 bg=#422e2e
+Q  fg=#707070 bg=#2d2d2d

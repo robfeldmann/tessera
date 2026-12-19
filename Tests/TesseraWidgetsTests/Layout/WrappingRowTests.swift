@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
@@ -18,6 +19,64 @@ private func cards() -> some View {
       .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
   }
   .wrap()
+}
+
+/// A view that draws a run of `glyph` as wide as the widest of its `steps` the offered
+/// width holds, as a group does that drops its last children to fit.
+private struct Stepped: LeafView {
+  let glyph: Character
+  let steps: [Int]
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    let width = steps.last { $0 <= (proposal.width ?? .max) } ?? 0
+    return TerminalSize(columns: width, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {
+    region.write(
+      String(repeating: glyph, count: region.bounds.size.columns),
+      at: TerminalPosition(column: 0, row: 0),
+      style: Style()
+    )
+  }
+}
+
+@MainActor
+@Suite
+struct `Shrinking row` {
+  @Test
+  func `a child that draws less than its share leaves no hole`() {
+    let row = Row(spacing: .sm) {
+      Text("aaaaaaaaaa").lineLimit(1)
+      Stepped(glyph: "b", steps: [3, 7, 14])
+      Text("cccccccccc").lineLimit(1)
+    }
+    // 30 columns less two gaps leave 26 for children that want 34. The middle one is given
+    // 11 and draws 7, so it keeps 7; the first and the last share the 19 left, the first
+    // taking the odd cell.
+    #expect(drawnText(row, columns: 30, rows: 1) == "aaaaaaaaaa  bbbbbbb  cccccccc…")
+  }
+
+  @Test
+  func `the row takes what its children draw`() {
+    let row = Row(spacing: .sm) {
+      Stepped(glyph: "a", steps: [3, 7, 14])
+      Stepped(glyph: "b", steps: [3, 7, 14])
+    }
+    // Each is given 9 of the 18 columns and draws 7, so the row is 16 wide, not 20.
+    #expect(drawnText(row, columns: 20, rows: 1) == "aaaaaaa  bbbbbbb")
+    #expect(
+      measuredSize(row, ProposedSize(width: 20, height: nil))
+        == TerminalSize(columns: 16, rows: 1))
+  }
 }
 
 @MainActor

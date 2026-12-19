@@ -19,14 +19,17 @@ struct TextLeaf: LeafView {
   /// The cells of a `measure: prose` line.
   private static let proseWidth = 80
 
-  /// The ids the key table names, which spell as their glyph or word in a keycap.
-  private static let namedKeys = Set(KeyGlyph.ids)
-
   var spans: [TextSpan]
   var wrap: TextWrap?
   var truncation: Truncation?
   var lineLimit: Int?
   var measure: TextMeasure?
+  /// Whether the text takes the primary role where nothing around it set a style; a caller
+  /// that styles every run it draws, blanks apart, turns it off.
+  var inheritsPrimary = true
+  /// Whether `spans` are already as a text draws them, keycaps spelled and icons resolved,
+  /// so that the leaf only lays them out; a caller that builds its own icon spans sets it.
+  var isDrawn = false
 
   /// Whether each source line keeps one row: `wrap: none`, and a text that is cut with no
   /// breaking mode or row limit of its own.
@@ -83,48 +86,6 @@ struct TextLeaf: LeafView {
       }
     }
     return result
-  }
-
-  // MARK: Glyphs
-
-  /// The keycap text of `content`: a `+`-joined chord with no spaces spelled key by key by the
-  /// key table, any other text as written. In ASCII a chord with a named key keeps its `+`.
-  private static func chord(_ content: String, in charset: Charset) -> String {
-    guard !content.contains(" ") else {
-      return content
-    }
-    let parts = content.split(separator: "+", omittingEmptySubsequences: false)
-      .map(String.init)
-    let isNamed = parts.contains { namedKeys.contains($0.lowercased()) }
-    let separator = charset == .ascii && isNamed ? "+" : ""
-    return parts.map { KeyGlyph.label($0, in: charset) }.joined(separator: separator)
-  }
-
-  /// The icon an icon span of `content` draws in `charset`, without the gap after it: the
-  /// glyph of the icon its codepoint names, and a codepoint no icon names as written under a
-  /// Nerd Font and as nothing in any other charset.
-  private static func icon(_ content: String, in charset: Charset) -> String {
-    guard let scalar = content.unicodeScalars.first else {
-      return ""
-    }
-    guard let name = IconName(nerdFont: scalar) else {
-      return charset == .nerdFont ? content : ""
-    }
-    let glyph = name.glyph(in: charset)
-    return glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
-  }
-
-  /// `text` without its private-use characters outside a Nerd Font, where they draw nothing.
-  private static func withoutPrivateUse(_ text: String, in charset: Charset) -> String {
-    guard charset != .nerdFont,
-      text.unicodeScalars.contains(where: { (0xE000...0xF8FF).contains($0.value) })
-    else {
-      return text
-    }
-    var scalars = String.UnicodeScalarView()
-    scalars.append(
-      contentsOf: text.unicodeScalars.filter { !(0xE000...0xF8FF).contains($0.value) })
-    return String(scalars)
   }
 
   /// The core text of `spans`, cut as a kind that shows words cuts: ending a clamped text
@@ -194,8 +155,10 @@ struct TextLeaf: LeafView {
   /// set, and the cut the text asks for.
   private func adjusted(_ environment: EnvironmentValues) -> EnvironmentValues {
     var environment = environment
-    environment.defaultStyle = environment.styleRoles[.primary].merging(
-      environment.defaultStyle)
+    if inheritsPrimary {
+      environment.defaultStyle = environment.styleRoles[.primary].merging(
+        environment.defaultStyle)
+    }
     if let truncation {
       environment.truncationMode =
         switch truncation {
@@ -280,47 +243,7 @@ struct TextLeaf: LeafView {
   /// The spans as they draw: keycaps padded and spelled, icons followed by their gap, paths
   /// split at their last `/`, and a private-use character that no icon draws gone.
   private func drawnSpans(_ environment: EnvironmentValues) -> [TextSpan] {
-    var drawn: [TextSpan] = []
-    for (index, span) in spans.enumerated() {
-      switch span.form {
-      case .keycap:
-        var cap = span
-        cap.content = Keycap.padded(Self.chord(span.content, in: environment.charset))
-        drawn.append(cap)
-      case .icon:
-        var icon = span
-        icon.form = nil
-        icon.content = Self.icon(span.content, in: environment.charset)
-        drawn.append(icon)
-        let next = spans.indices.contains(index + 1) ? spans[index + 1].content : ""
-        if !icon.content.isEmpty, !next.hasPrefix(" ") {
-          drawn.append(TextSpan(" ", style: span.style))
-        }
-      case .path:
-        guard let slash = span.content.lastIndex(of: "/") else {
-          var name = span
-          name.form = nil
-          drawn.append(name)
-          break
-        }
-        let end = span.content.index(after: slash)
-        var directories = span
-        directories.content = String(span.content[..<end])
-        directories.look = .role(.secondary)
-        var name = span
-        name.content = String(span.content[end...])
-        name.form = nil
-        drawn.append(directories)
-        if !name.content.isEmpty {
-          drawn.append(name)
-        }
-      case nil:
-        var plain = span
-        plain.content = Self.withoutPrivateUse(span.content, in: environment.charset)
-        drawn.append(plain)
-      }
-    }
-    return drawn
+    isDrawn ? spans : spans.drawnAsText(in: environment.charset)
   }
 
   /// `line` with whole leading directories of its first path replaced by one `…/` while the

@@ -1,38 +1,38 @@
 ── chars ──
+
                    ⌸
 
            No deployments yet
     Push to main or run tern deploy.
 
-              ┌╌ button ╌┐
-              └╌╌╌╌╌╌╌╌╌╌┘
+           ▐⇑ New deployment▌
+
 ╭──────────────────────────────────────╮
-│ Nothing matches “zzz”   ┌╌ button ╌┐ │
+│ Nothing matches “zzz”          Clear │
 ╰──────────────────────────────────────╯
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 ╎                                      ╎
 ╎                  ▯                   ╎
 ╎                                      ╎
 ╎          No environment yet          ╎
-╎      Drop a .env file here, or       ╎
-╎             ┌╌ button ╌┐             ╎
-╎             └╌╌╌╌╌╌╌╌╌╌┘             ╎
+╎  Drop a .env file here, or ▐Create▌  ╎
 ╎                                      ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
                    ✘
 
        Could not load deployments
   The API said 503 Service Unavailable
 
-              ┌╌ button ╌┐
-              └╌╌╌╌╌╌╌╌╌╌┘
+              ▐Try again▌
 ── style ──
+
 ...................A
 
 ...........BBBBBBBBBBBBBBBBBB
 ....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-
+............CCCCCCCCCCCCCCCC
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.AAAAAAAAAAAAAAAAAAAAA................A
@@ -42,11 +42,10 @@ A......................................A
 A..................A...................A
 A......................................A
 A..........BBBBBBBBBBBBBBBBBB..........A
-A......AAAAAAAAAAAAAAAAAAAAAAAAA.......A
-A......................................A
-A......................................A
+A..AAAAAAAAAAAAAAAAAAAAAAAAA...........A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
 
 
 .......BBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -55,3 +54,4 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  dim
 B  bold
+C  bold reverse

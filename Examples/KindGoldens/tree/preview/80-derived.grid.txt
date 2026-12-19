@@ -1,0 +1,16 @@
+── chars ──
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml
+── style ──
+ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D...E
+..D.A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bg=#3b3b3b
+C  fg=#8b8b8b bg=#3b3b3b
+D  fg=#707070
+E  fg=indexed(14)

@@ -1,4 +1,5 @@
 import Foundation
+import KindCatalogue
 import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
@@ -12,6 +13,7 @@ public enum Demos {
   public static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     register(Counter.self, into: &registry)
+    register(DashboardDemo.self, into: &registry)
     register(ElementsDemo.self, into: &registry)
     register(FlexDemo.self, into: &registry)
     register(ForEachDemo.self, into: &registry)
@@ -25,6 +27,21 @@ public enum Demos {
     register(Workspace.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
+    registry.register("kinds/list/driven", viewports: [.mobile]) {
+      ListsPage.DrivenFileList()
+    }
+    registry.register("kinds/tabs/driven", viewports: [.mobile]) {
+      ListsPage.DrivenTabs()
+    }
+    registry.register("kinds/pager/driven", viewports: [.mobile]) {
+      ListsPage.DrivenPager()
+    }
+    registry.register("kinds/menubar/driven", viewports: [.mobile]) {
+      ListsPage.DrivenMenubar()
+    }
+    registry.register("kinds/tree/driven", viewports: [.mobile]) {
+      DataPage.DrivenTree()
+    }
     ReplayApp.registerFromEnvironment(
       ProcessInfo.processInfo.environment, into: &registry)
     return registry

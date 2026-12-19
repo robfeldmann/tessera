@@ -1,0 +1,143 @@
+/// A move of the current row of a list of rows, some of which cannot be chosen.
+package enum RowMove: Equatable, Sendable {
+  /// To the first row that can be chosen.
+  case first
+  /// To the last row that can be chosen.
+  case last
+  /// To the next row that can be chosen.
+  case next
+  /// To the row this many rows further down, or the first one that can be chosen after it.
+  case pageDown(Int)
+  /// To the row this many rows further up, or the first one that can be chosen before it.
+  case pageUp(Int)
+  /// To the previous row that can be chosen.
+  case previous
+}
+
+/// Where the current row of a list goes when a person moves it: the rows are told apart
+/// only by whether they can be chosen, so the same rule serves a list, a menu or a table.
+package enum RowCursor {
+  /// The row `move` goes to from `current` over rows of which `enabled` says which can be
+  /// chosen, or `nil` when no row can be reached that way: a move past the first or the
+  /// last row, a list with nothing to choose, or a row that is already the one asked for.
+  /// With no current row, `next` goes to the first row that can be chosen, a page down goes
+  /// where it would from just before the first row (the row `rows - 1`, or the first one
+  /// that can be chosen after it, else the last one that can), and `previous` and the pages
+  /// up go nowhere.
+  package static func target(
+    _ move: RowMove, from current: Int?, enabled: [Bool]
+  ) -> Int? {
+    let target: Int?
+    switch move {
+    case .first:
+      target = enabled.firstIndex(of: true)
+    case .last:
+      target = enabled.lastIndex(of: true)
+    case .next:
+      target = firstEnabled(in: (current.map { $0 + 1 } ?? 0)..<enabled.count, enabled)
+    case .previous:
+      target = current.flatMap { lastEnabled(in: 0..<$0, enabled) }
+    case .pageDown(let rows):
+      let start = min((current ?? -1) + max(rows, 1), enabled.count - 1)
+      target =
+        firstEnabled(in: max(start, 0)..<enabled.count, enabled)
+        ?? enabled.lastIndex(of: true)
+    case .pageUp(let rows):
+      guard let current else {
+        return nil
+      }
+      let start = max(current - max(rows, 1), 0)
+      target =
+        lastEnabled(in: 0..<(start + 1), enabled) ?? enabled.firstIndex(of: true)
+    }
+    return target == current ? nil : target
+  }
+
+  private static func firstEnabled(in range: Range<Int>, _ enabled: [Bool]) -> Int? {
+    guard range.lowerBound < range.upperBound else {
+      return nil
+    }
+    return range.first { enabled[$0] }
+  }
+
+  private static func lastEnabled(in range: Range<Int>, _ enabled: [Bool]) -> Int? {
+    guard range.lowerBound < range.upperBound else {
+      return nil
+    }
+    return range.last { enabled[$0] }
+  }
+}
+
+/// How far a capped list has scrolled: the index of its first row in view.
+///
+/// A list holds it as its own state, and each change is a pure step from the value to the
+/// next, so the steps can be checked without a terminal. Every step clamps to the rows the
+/// list has, so a list that loses rows never shows past its last.
+package struct ListScroll: Equatable, Sendable {
+  /// How many rows a notch of the wheel scrolls.
+  package static let wheelRows = 3
+
+  /// The index of the first row in view.
+  package var offset: Int
+
+  /// A list scrolled to its first row, or to `offset`.
+  package init(offset: Int = 0) {
+    self.offset = offset
+  }
+
+  /// This scroll held to the rows of a list of `count` rows with `visible` in view.
+  package func clamped(count: Int, visible: Int) -> Self {
+    Self(offset: min(max(offset, 0), max(count - visible, 0)))
+  }
+
+  /// This scroll moved the least distance that brings row `row` into view.
+  package func revealing(_ row: Int, count: Int, visible: Int) -> Self {
+    guard visible > 0, (0..<count).contains(row) else {
+      return clamped(count: count, visible: visible)
+    }
+    var moved = self
+    if row < offset {
+      moved.offset = row
+    } else if row >= offset + visible {
+      moved.offset = row - visible + 1
+    }
+    return moved.clamped(count: count, visible: visible)
+  }
+
+  /// This scroll moved `rows` rows down, or up when `rows` is negative.
+  package func scrolled(by rows: Int, count: Int, visible: Int) -> Self {
+    Self(offset: offset + rows).clamped(count: count, visible: visible)
+  }
+}
+
+/// The thumb of a scroll indicator over a track.
+package struct ScrollThumb: Equatable, Sendable {
+  /// The cells of track before the thumb.
+  package var start: Int
+  /// The cells of the thumb.
+  package var length: Int
+
+  /// The thumb on a track of `track` cells for a viewport of `viewport` cells over
+  /// `content` cells, scrolled to `offset`: it is as long as the share of the content in
+  /// view, at least one cell, and touches each end of the track at the first and the last
+  /// offset.
+  package init(track: Int, content: Int, viewport: Int, offset: Int) {
+    let track = max(track, 0)
+    guard track > 0 else {
+      self.init(start: 0, length: 0)
+      return
+    }
+    let content = max(content, 1)
+    let viewport = min(max(viewport, 0), content)
+    let span = content - viewport
+    let offset = min(max(offset, 0), span)
+    let length = min(max(track * viewport / content, 1), track)
+    self.init(start: offset * (track - length) / max(span, 1), length: length)
+  }
+
+  /// The thumb of `length` cells after `start` cells of track.
+  package init(start: Int, length: Int) {
+    self.start = start
+    self.length = length
+  }
+}

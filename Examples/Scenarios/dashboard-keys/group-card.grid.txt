@@ -1,0 +1,66 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────────────────────────────────────────────
+
+  ▾   eu-west-1a                                ╭─ node-a1 ────────────────────╮
+▌ │ ▸   node-a1                                 │ Move to a pod to read it.    │
+  │ ▸   node-a2                                 │                              │
+  ▾   eu-west-1b                                │ ▐↻ Restart  ⇧ s▌             │
+  │ ▾   node-b1                                 ╰──────────────────────────────╯
+  │ │   ● checkout-7d9f-q2lx
+  │ │   ● checkout-6c1e-h8vd
+  │ ▸   node-b2
+  ▸   eu-west-1c
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   →  open   ←  out   [/]  view   F10  menus   q  quit
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
+
+.BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
+AAAAAAAAAAAAJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+..B.............................................AA.CCCCCCC.AAAAAAAAAAAAAAAAAAAAA
+JKLKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBBBBBBBBBBBBBBBBBBBBBBB....A
+..A.B...........................................A..............................A
+..B.............................................A.AAAAAAAAAAAAAAAA.............A
+..A.B...........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A.A...N
+..A.A...N
+..A.B
+..B
+
+
+
+
+
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=#ff8080
+E  fg=#1e1e1e bg=#ff8080 bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(14)
+K  bg=#194242
+L  fg=#707070 bg=#194242
+M  fg=#8b8b8b bg=#194242
+N  fg=indexed(10)

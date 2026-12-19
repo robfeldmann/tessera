@@ -1,0 +1,12 @@
+# The empty kind's `default` state is the wireframe of docs/design/kinds/empty.md at 80 and at
+# 40 columns: the centred, inline and warning looks, with their actions.
+app kinds/empty/default
+size 80x17
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/empty.md default-80
+check
+
+resize 40x18
+expect wireframe docs/design/kinds/empty.md default-40
+check

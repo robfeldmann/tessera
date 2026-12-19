@@ -1,0 +1,12 @@
+# The empty kind's `blank-pane` state is the wireframe of docs/design/kinds/empty.md at 80 and at
+# 40 columns: an error pane that takes the height it is offered.
+app kinds/empty/blank-pane
+size 80x12
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/empty.md blank-pane-80
+check
+
+resize 40x12
+expect wireframe docs/design/kinds/empty.md blank-pane-40
+check

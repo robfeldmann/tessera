@@ -4,7 +4,7 @@ import TesseraTerminalInput
 /// The one loop body that every host runs once per input event.
 ///
 /// A host owns an application and a ``ViewGraph`` in its own isolation and calls
-/// ``run(_:graph:event:isolation:)`` for each event it receives. The function is nonisolated
+/// ``run(_:graph:event:time:isolation:)`` for each event it receives. The function is nonisolated
 /// and takes that isolation as a parameter, so the compiler proves that the application is
 /// only ever touched from the host that owns it: a main-actor host passes `MainActor.shared`,
 /// which accepts an application with a main-actor isolated conformance, and a host on any
@@ -22,6 +22,9 @@ package enum Step {
   ///    is a resize.
   /// 4. The graph updates, so the next render reflects whatever the application changed.
   ///
+  /// A graph that routes no input, as a described surface's host sets it, answers every
+  /// event `.ignored`, so each reaches the application.
+  ///
   /// A resize always reaches the application, whatever the graph answered. It describes the
   /// terminal rather than the user, so it is never routed to a view, and a view that handled it
   /// would otherwise hide the new size from the application's model. Events other than resizes
@@ -31,6 +34,9 @@ package enum Step {
   ///   - app: The application, owned by the host.
   ///   - graph: The view graph that lowers `app.body`, owned by the host.
   ///   - event: The input event to deliver.
+  ///   - time: When the event arrived on the host's input clock, a duration from any origin
+  ///     the host keeps fixed, which the graph counts double clicks by; `nil` counts every
+  ///     press as a single click.
   ///   - isolation: The host's isolation; the host passes its own.
   /// - Returns: How the graph disposed of the event.
   @discardableResult
@@ -38,14 +44,16 @@ package enum Step {
     _ app: App,
     graph: ViewGraph,
     event: InputEvent,
+    time: Duration? = nil,
     isolation: isolated any Actor
   ) -> EventDisposition {
+    graph.beginStep()
     var isResize = false
     if case .resize(let size) = event {
       isResize = true
       graph.resize(to: size)
     }
-    let disposition = graph.dispatch(event)
+    let disposition = graph.dispatch(event, at: time)
     if disposition == .ignored || isResize {
       app.apply(event)
     }
@@ -79,6 +87,7 @@ package enum Step {
     isolation: isolated any Actor
   ) throws(EventDeliveryError) -> EventDisposition {
     let disposition = try graph.deliver(event, to: identity)
+    graph.beginStep()
     graph.update()
     return disposition
   }

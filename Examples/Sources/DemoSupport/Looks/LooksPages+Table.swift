@@ -1,0 +1,45 @@
+import Tessera
+@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+
+extension LooksPages {
+  /// The open looks of the table kind.
+  static let tablePages: [LooksPage] = [
+    LooksPage(
+      id: "tableButton", \.tableButton, kind: "table", title: "A button in a cell",
+      sentence: "A button in a cell as the table's own chip, "
+        + "or drawn with a button's palette.",
+      showsModes: true
+    ) {
+      Table(
+        columns: [
+          TableColumn("name", head: "Service", priority: 9, grow: 1),
+          TableColumn("act", head: "Action", alignment: .end, priority: 8),
+        ],
+        rows: [
+          TableRow(
+            "api",
+            cells: ["name": "api", "act": .button(TableButton("Open", act: "open"))]),
+          TableRow(
+            "web",
+            cells: [
+              "name": "web",
+              "act": .button(TableButton("Deploy", act: "deploy").variant(.primary)),
+            ]),
+          TableRow(
+            "db",
+            cells: [
+              "name": "db",
+              "act": .button(TableButton("Delete", act: "delete").variant(.danger)),
+            ]),
+          TableRow(
+            "cache",
+            cells: [
+              "name": "cache",
+              "act": .button(
+                TableButton("Promote", act: "promote").variant(.quiet).disabled()),
+            ]),
+        ]
+      )
+    }
+  ]
+}

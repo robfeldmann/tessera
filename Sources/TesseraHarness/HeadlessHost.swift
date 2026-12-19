@@ -47,19 +47,36 @@ package protocol ScenarioHost: AnyObject {
   /// The graph's diagnostics and the screen, joined as of the last completed step.
   var projection: Projection { get }
 
+  /// The keys the visible views declare, in document order, each with the stage routing
+  /// offers it at.
+  var keyDeclarations: [DeclaredKey] { get }
+
   /// The record of the last step, which is the first frame until an event has been sent.
   var lastRecord: TraceRecord? { get }
 
   /// The record of every step so far, the first frame first.
   var records: [TraceRecord] { get }
 
+  /// The pointer reporting the host last asked the terminal for.
+  var pointerTracking: PointerTracking { get }
+
   /// Every byte the session has written to the terminal so far, the frames' escape
   /// sequences included.
   func writtenBytes() async -> [UInt8]
 
+  /// The nodes a press at `position` reaches, innermost first; empty when it reaches none.
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity]
+
   /// Delivers `event`, then each event of `queued` as though it had been waiting behind
   /// it, and returns once the one frame drawn for them is committed.
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws
+  ///
+  /// With `time` and `times` the events arrive at those times on the host's input clock,
+  /// which the graph counts double clicks by; with none, every press is a single click.
+  /// `times` is empty or holds one time for each queued event.
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws
 
   /// Delivers a described event to the node `identity` names and returns once the resulting
   /// frame is committed, with whether the node's view took the event.
@@ -69,12 +86,28 @@ package protocol ScenarioHost: AnyObject {
   @discardableResult
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
+
+  /// Gives focus to the focusable view `identity` names and returns once the resulting frame
+  /// is committed, with whether the view took it. A view outside the focus order does not
+  /// take focus: nothing happens, and no step is recorded.
+  func focus(_ identity: NodeIdentity) async throws -> Bool
 }
 
 extension ScenarioHost {
+  /// Delivers `event` and then `queued` with no times, and returns once the resulting frame
+  /// is committed.
+  package func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+    try await send(event, at: nil, queued: queued, queuedAt: [])
+  }
+
   /// Delivers one event and returns once the resulting frame is committed.
   func send(_ event: InputEvent) async throws {
     try await send(event, queued: [])
+  }
+
+  /// The violations of `rules` in the host's projection.
+  func violations(of rules: [CheckRule]) -> [Violation] {
+    Checker.run(rules, on: projection)
   }
 }
 
@@ -130,7 +163,13 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   var projection: Projection {
     Projection(
       diagnostics: driver.graph.diagnostics, screen: screen,
-      pass: driver.lastRecord?.seq ?? 0)
+      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(driver.graph),
+      legend: Projection.LegendKey.listed(by: driver.graph),
+      describedParts: driver.graph.describedParts())
+  }
+
+  var keyDeclarations: [DeclaredKey] {
+    driver.graph.keyDeclarations()
   }
 
   var lastRecord: TraceRecord? {
@@ -139,6 +178,10 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   var records: [TraceRecord] {
     log.records
+  }
+
+  var pointerTracking: PointerTracking {
+    driver.requestedTracking
   }
 
   private init(
@@ -230,17 +273,28 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     await device.bytes
   }
 
-  func send(_ event: InputEvent, queued: [InputEvent]) async throws {
+  func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
+    driver.graph.hitPath(at: position)
+  }
+
+  func send(
+    _ event: InputEvent, at time: Duration?, queued: [InputEvent],
+    queuedAt times: [Duration]
+  ) async throws {
     for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
     }
-    try await driver.step(event, queued: queued)
+    try await driver.step(event, at: time, queued: queued, queuedAt: times)
   }
 
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
     try await driver.deliver(event, to: identity)
+  }
+
+  func focus(_ identity: NodeIdentity) async throws -> Bool {
+    try await driver.focus(identity)
   }
 }

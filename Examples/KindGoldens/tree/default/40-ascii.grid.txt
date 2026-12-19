@@ -1,0 +1,19 @@
+── chars ──
+> - [D] src
+  |       main.rs
+  |       lib.rs
+  | + [D] kinds
+    [D] docs
+    [F] Cargo.toml
+── style ──
+AAAABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..A
+..A.......AAAAAA
+..A.A.CCC
+....CCC
+....CCC
+── legend ──
+.  default
+A  dim
+B  bold dim
+C  bold

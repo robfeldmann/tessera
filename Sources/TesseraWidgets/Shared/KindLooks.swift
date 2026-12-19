@@ -27,6 +27,34 @@ extension KindLook {
 /// The default draws every question's first look, the one the design page draws. A subtree
 /// takes other looks through the `\.kindLooks` environment value.
 @_spi(Looks) public struct KindLooks: Equatable, Sendable {
+  /// The line a list shows while it has no rows.
+  public var listEmpty = ListEmptyLook.drawn
+
+  /// The mark of a page strip's current page.
+  public var pagerCurrent = PagerCurrentLook.drawn
+
+  /// The mark of a row of tabs' active tab.
+  public var tabsMark = TabsMarkLook.drawn
+
+  /// How a `danger` button reads without colour.
+  @_spi(Looks) public var buttonDanger = ButtonDanger.drawn
+  /// Whether an `md` button pads its label inside its caps.
+  @_spi(Looks) public var buttonSize = ButtonSize.drawn
+  /// The divider between the buttons of a `buttons` group.
+  @_spi(Looks) public var buttonsDivider = ButtonsDivider.drawn
+
+  /// How a strip menubar draws its open title.
+  public var menubarOpenTitle = MenubarOpenTitle.drawn
+
+  /// How a nav draws its active pill.
+  public var navActivePill = NavActivePill.drawn
+
+  /// How a tree tells a folder from a file where the icon has no glyph.
+  public var treeFolders = TreeFoldersLook.drawn
+
+  /// How a table draws a button in a cell.
+  public var tableButton = TableButtonLook.drawn
+
   /// Looks that draw the first look of every question.
   public init() {}
 }

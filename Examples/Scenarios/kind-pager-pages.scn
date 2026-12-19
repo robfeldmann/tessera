@@ -1,0 +1,11 @@
+# The pager kind's `pages` state: page strips at the ends and the middle, a short run, one page, a huge count, and a loading one.
+app kinds/pager/pages
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md pages-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/pager.md pages-40
+check

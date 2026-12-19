@@ -24,9 +24,9 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 
 | Cells    | Kinds |
 | -------- | ----- |
-| fallback | 57    |
+| fallback | 46    |
 | stand-in | 0     |
-| drawn    | 19    |
+| drawn    | 30    |
 
 ## Kinds
 
@@ -61,17 +61,17 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`kv`](kinds/kv.md)                   | `KV`           | Data   | data                 | 1         | drawn    | yes       | implemented |
 | [`media`](kinds/media.md)             | `Media`        | Data   | images-and-stand-ins | 5         | fallback | yes       | sketch      |
 | [`stats`](kinds/stats.md)             | `Stats`        | Data   | data                 | 1         | drawn    | yes       | implemented |
-| [`table`](kinds/table.md)             | `Table`        | Data   | data                 | 2         | fallback | yes       | wireframed  |
-| [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | fallback | yes       | wireframed  |
-| [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | fallback | yes       | sketch      |
-| [`item`](kinds/item.md)               | `Item`         | Lists  | lists                | 2         | fallback | yes       | sketch      |
-| [`list`](kinds/list.md)               | `List`         | Lists  | lists                | 2         | fallback | yes       | wireframed  |
+| [`table`](kinds/table.md)             | `Table`        | Data   | data                 | 2         | drawn    | yes       | implemented |
+| [`tree`](kinds/tree.md)               | `Tree`         | Data   | data                 | 2         | drawn    | yes       | implemented |
+| [`breadcrumb`](kinds/breadcrumb.md)   | `Breadcrumb`   | Lists  | lists                | 2         | drawn    | yes       | implemented |
+| [`item`](kinds/item.md)               | `Item`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
+| [`list`](kinds/list.md)               | `List`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`menu`](kinds/menu.md)               | `Menu`         | Lists  | choices              | 3         | fallback | yes       | sketch      |
-| [`menubar`](kinds/menubar.md)         | `Menubar`      | Lists  | lists                | 2         | fallback | yes       | sketch      |
-| [`nav`](kinds/nav.md)                 | `Nav`          | Lists  | lists                | 2         | fallback | yes       | sketch      |
-| [`pager`](kinds/pager.md)             | `Pager`        | Lists  | lists                | 2         | fallback | yes       | sketch      |
+| [`menubar`](kinds/menubar.md)         | `Menubar`      | Lists  | lists                | 2         | drawn    | yes       | implemented |
+| [`nav`](kinds/nav.md)                 | `Nav`          | Lists  | lists                | 2         | drawn    | yes       | implemented |
+| [`pager`](kinds/pager.md)             | `Pager`        | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`picker`](kinds/picker.md)           | `Picker`       | Lists  | choices              | 3         | fallback | yes       | wireframed  |
-| [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | fallback | yes       | wireframed  |
+| [`tabs`](kinds/tabs.md)               | `Tabs`         | Lists  | lists                | 2         | drawn    | yes       | implemented |
 | [`chart`](kinds/chart.md)             | `Chart`        | Motion | data                 | 4         | fallback | yes       | sketch      |
 | [`effort`](kinds/effort.md)           | `Effort`       | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`elapsed`](kinds/elapsed.md)         | `Elapsed`      | Motion | motion               | 4         | fallback | yes       | sketch      |
@@ -81,8 +81,8 @@ Every view kind of the reference, and `doc` and `shell`, which the swift-tern-sd
 | [`shimmer`](kinds/shimmer.md)         | `Shimmer`      | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`skeleton`](kinds/skeleton.md)       | `Skeleton`     | Motion | motion               | 4         | fallback | yes       | sketch      |
 | [`spinner`](kinds/spinner.md)         | `Spinner`      | Motion | motion               | 4         | fallback | yes       | sketch      |
-| [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | fallback | yes       | wireframed  |
-| [`buttons`](kinds/buttons.md)         | `Buttons`      | Input  | input                | 2         | fallback | yes       | sketch      |
+| [`button`](kinds/button.md)           | `Button`       | Input  | input                | 2         | drawn    | yes       | implemented |
+| [`buttons`](kinds/buttons.md)         | `Buttons`      | Input  | input                | 2         | drawn    | yes       | implemented |
 | [`calendar`](kinds/calendar.md)       | `CalendarView` | Input  | choices              | 3         | fallback | yes       | sketch      |
 | [`date`](kinds/date.md)               | `DateView`     | Input  | choices              | 3         | fallback | yes       | sketch      |
 | [`editor`](kinds/editor.md)           | `Editor`       | Input  | fields               | 3         | fallback | yes       | sketch      |

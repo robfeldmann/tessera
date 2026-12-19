@@ -1,2 +1,4 @@
-┌╌ tree ╌┐
-└╌╌╌╌╌╌╌╌┘
+▌ ▾   src
+  │   ▯ main.rs
+  │ ▸   kinds
+      Cargo.toml

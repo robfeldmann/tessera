@@ -1,0 +1,12 @@
+# The nav kind's `pills` state: items in a well with a group open on its sub-items, cell
+# for cell with the wireframe of docs/design/kinds/nav.md at 80 columns and 40 columns.
+app kinds/nav/pills
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/nav.md pills-80
+check
+
+resize 40x7
+expect wireframe docs/design/kinds/nav.md pills-40
+check

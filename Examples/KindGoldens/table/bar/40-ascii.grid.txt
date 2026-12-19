@@ -1,0 +1,26 @@
+── chars ──
+   Branch                      v Updated
+----------------------------------------
+   main                               2d
+   ~armup-for-large-monorepos        12m
+   fix/login-redirect                 1h
+>* chore/bump-deps                    3h
+----------------------------------------
+1 selected | enter opens the chosen row
+[Merge]  [Delete  del]  Rebase
+                              Clear  esc
+── style ──
+...AAAAAA......................B.BBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...AAAA...............................AA
+
+
+ACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+B.BBBBBBBB.A.......AAAAA.AAA.AAAAAA.AAA
+BBBBBBB.................AAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim

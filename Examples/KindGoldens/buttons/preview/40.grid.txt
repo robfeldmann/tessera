@@ -1,34 +1,16 @@
 ── chars ──
-┌╌ buttons · History ╌┐
-╎┌╌ button ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘         ╎
-╎┌╌ button ╌┐         ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘         ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ buttons ╌╌┐
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ buttons ╌╌┐
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-╎┌╌ button ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ buttons · View ╌┐
-╎┌╌ button ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-╎┌╌ button ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-╎┌╌ button ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▐↶ Undo ┊ ↷ Redo▌
+▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+▐⇑ Deploy ┊ ˅▌
+▐ Find  ◉  ⋯ ▌
 ── style ──
+.A.....BBBA
+.....BBB.......BBBBBBBBBBBBA
+.CCCCCCCCCCCC
+.......DDD.A
 ── legend ──
 .  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse

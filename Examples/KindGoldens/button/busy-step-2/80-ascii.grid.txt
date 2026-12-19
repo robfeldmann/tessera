@@ -1,0 +1,7 @@
+── chars ──
+[Save]
+── style ──
+AAAAAA
+── legend ──
+.  default
+A  dim

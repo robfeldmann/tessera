@@ -1,0 +1,12 @@
+# The empty kind's `drop` state is the wireframe of docs/design/kinds/empty.md at 80 and at
+# 40 columns: a drop target before a file is held over it.
+app kinds/empty/drop
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/empty.md drop-80
+check
+
+resize 40x9
+expect wireframe docs/design/kinds/empty.md drop-40
+check

@@ -1,0 +1,29 @@
+# The menubar kind with a program that owns the open menu: F10 opens the first menu, Down
+# and Enter choose a row and close it, and the program shows the choice. Tab and a letter
+# while the menu is open change nothing, and Escape closes it. The scenario holds no
+# focusable view, so the kind's capture of keys from a focused list is pinned in its tests.
+# The fourth line shows the last character key the app itself received: the open menu
+# covers it, but once the menu is closed it still says none, so the `q` pressed with the menu
+# open never reached the app, and a `q` pressed after the menu closes does.
+app kinds/menubar/driven
+size 80x8
+term colors=true theme=probe
+
+key F10
+expect text 0 "▐File▌ Edit  View  Go  Help"
+key ArrowDown
+key Tab
+key q
+expect focused none
+expect text 0 "▐File▌ Edit  View  Go  Help"
+key Enter
+expect text 0 " File  Edit  View  Go  Help"
+expect text 2 "chosen: open"
+key F10
+key Escape
+expect text 0 " File  Edit  View  Go  Help"
+expect text 2 "chosen: open"
+expect text 3 "app key: none"
+key q
+expect text 3 "app key: q"
+check

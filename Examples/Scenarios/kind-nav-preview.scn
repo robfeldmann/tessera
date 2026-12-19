@@ -1,0 +1,12 @@
+# The nav kind's `preview` state: a pill nav and a link nav, cell for cell with the
+# wireframe of docs/design/kinds/nav.md at 80 columns and 40 columns.
+app kinds/nav/preview
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/nav.md preview-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/nav.md preview-40
+check

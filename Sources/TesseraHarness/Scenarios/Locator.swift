@@ -16,7 +16,7 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
     case ambiguous([Projection.Node])
   }
 
-  static let accepted = "type, layout, role, label, id, text, nth"
+  static let accepted = "type, layout, role, label, id, text, focused, focusable, nth"
 
   package var type: String?
   package var layout: String?
@@ -24,6 +24,12 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
   package var label: String?
   package var id: String?
   package var text: String?
+
+  /// `focused=true` keeps the node that holds focus, `focused=false` every other node.
+  package var focused: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  /// `focusable=true` keeps the nodes whose view asks to be in the focus order.
+  package var focusable: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   package var nth: Int?
 
   package var description: String {
@@ -34,6 +40,8 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
     if let label { terms.append("label=\"\(label)\"") }
     if let id { terms.append("id=\(id)") }
     if let text { terms.append("text=\"\(text)\"") }
+    if let focused { terms.append("focused=\(focused)") }
+    if let focusable { terms.append("focusable=\(focusable)") }
     if let nth { terms.append("nth=\(nth)") }
     return terms.joined(separator: " ")
   }
@@ -60,6 +68,15 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
       case "label": locator.label = value
       case "id": locator.id = value
       case "text": locator.text = value
+      case "focused", "focusable":
+        guard let flag = Bool(value) else {
+          throw Failure(message: "\(key) must be `true` or `false`, got `\(value)`")
+        }
+        if key == "focused" {
+          locator.focused = flag
+        } else {
+          locator.focusable = flag
+        }
       case "nth":
         guard let nth = Int(value), nth >= 0 else {
           throw Failure(message: "nth must be a non-negative integer, got `\(value)`")
@@ -101,13 +118,18 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
   /// - `text` is a substring of the text the node's own cells show, so a container has none and
   ///   text that another node paints over does not match: `text="atus"` finds `status` under
   ///   `OK`, whose own cells show only `atus`, and `text="OKatus"` finds nothing.
+  /// - `focused` and `focusable` are `true` or `false`: whether the node's view holds focus,
+  ///   and whether it asks to be in the focus order.
+  ///
+  /// A part of a view, a tab or a table row, is matched by its own role and label like a
+  /// node: `role=tab label=Logs`. Its `type` is `part`, and it takes no focus.
   ///
   /// With `isCandidate`, only the nodes it accepts are matched, so `nth` counts among them.
   func resolve(
     in projection: Projection,
     where isCandidate: (Projection.Node) -> Bool = { _ in true }
   ) -> Resolution {
-    let matches = projection.nodes.filter { node in
+    let matches = projection.inTreeOrder.filter { node in
       if !isCandidate(node) {
         return false
       }
@@ -127,6 +149,12 @@ package struct Locator: CustomStringConvertible, Equatable, Sendable {
         return false
       }
       if let text, node.text?.contains(text) != true {
+        return false
+      }
+      if let focused, node.focused != focused {
+        return false
+      }
+      if let focusable, node.focusable != focusable {
         return false
       }
       return true

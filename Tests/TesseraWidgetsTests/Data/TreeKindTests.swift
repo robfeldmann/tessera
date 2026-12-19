@@ -1,0 +1,1493 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+
+/// A terminal that tells every role apart, as a styled wireframe needs.
+private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
+
+/// A terminal with no colour.
+private let mono = TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"])
+
+/// A terminal with ASCII glyphs and no colour.
+private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
+
+private func muted(_ text: String) -> TextSpan {
+  TextSpan(text, tokens: [.muted])
+}
+
+/// The default state: an open folder holding two files and a closed folder, an open folder
+/// with no children, and a file.
+private let defaultNodes = [
+  TreeNode(
+    "src", id: "src", icon: .folder,
+    children: [
+      TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
+      TreeNode([muted("lib.rs")], id: "src/lib.rs", icon: .fileCode),
+      TreeNode(
+        "kinds", id: "src/kinds", icon: .folder,
+        children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+      )
+      .open(false),
+    ]
+  )
+  .open(),
+  TreeNode("docs", id: "docs", icon: .folder, children: []).open(),
+  TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+]
+
+/// The preview: an open folder with a file and a closed folder, and a file.
+private let previewNodes = [
+  TreeNode(
+    "src", id: "src", icon: .folder,
+    children: [
+      TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
+      TreeNode(
+        "kinds", id: "src/kinds", icon: .folder,
+        children: [TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode)]
+      )
+      .open(false),
+    ]
+  )
+  .open(),
+  TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+]
+
+/// An application whose root is a tree, and the folds it was told of.
+@MainActor
+private final class TreeApp: @MainActor Application {
+  let nodes: [TreeNode]
+  let looks: KindLooks
+  let owned: String?
+  var toggles: [String] = []
+
+  var body: some View {
+    let tree = owned.map { Tree(nodes).cursor($0) } ?? Tree(nodes)
+    tree.onToggle { id, collapsed in
+      self.toggles.append("\(id) \(collapsed)")
+    }
+    .environment(\.kindLooks, looks)
+  }
+
+  init(
+    _ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks(),
+    cursor: String? = nil
+  ) {
+    self.nodes = nodes
+    self.looks = looks
+    self.owned = cursor
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An application whose root is a tree of nodes it can replace, whose cursor it owns, and
+/// everything the tree told it, in order.
+///
+/// It follows every cursor it hears of unless `follows` is false, and a `x` that no
+/// handler took removes the cursor's row and states the one after it, as a program that
+/// deletes the row it is on does. Without `reports` the tree has no cursor handler; with
+/// `owns` false the program does not state the cursor at all.
+@MainActor
+private final class CursorApp: @MainActor Application {
+  var nodes: [TreeNode]
+  var cursor: String?
+  var log: [String] = []
+  var isShown = true
+  var follows = true
+  let reports: Bool
+  let owns: Bool
+
+  var body: some View {
+    if isShown {
+      tree
+    }
+  }
+
+  private var tree: Tree {
+    var tree = Tree(nodes).onToggle { id, collapsed in
+      self.log.append("toggle \(id) \(collapsed)")
+    }
+    if owns {
+      tree = tree.cursor(cursor)
+    }
+    if reports {
+      tree = tree.onCursor { id in
+        self.log.append("cursor \(id)")
+        if self.follows {
+          self.cursor = id
+        }
+      }
+    }
+    return tree
+  }
+
+  /// The folds the tree holds, as the nodes declare them.
+  private var openFolds: [String: Bool] {
+    TreeState().reconciled(with: nodes).open
+  }
+
+  init(
+    _ nodes: [TreeNode] = defaultNodes, cursor: String? = "src", reports: Bool = true,
+    owns: Bool = true
+  ) {
+    self.nodes = nodes
+    self.cursor = cursor
+    self.reports = reports
+    self.owns = owns
+  }
+
+  func apply(_ event: InputEvent) {
+    guard case .key(let key) = event, key.code == .character("x"), let cursor else {
+      return
+    }
+    let rows = TreeRow.visible(of: nodes, open: openFolds)
+    guard let index = rows.firstIndex(where: { $0.id == cursor }) else {
+      return
+    }
+    nodes = removing(cursor, from: nodes)
+    let rest = rows.filter { $0.id != cursor && !$0.id.hasPrefix(cursor + "/") }
+    let after = rows[(index + 1)...].first { row in rest.contains(row) }
+    self.cursor = (after ?? rest.last)?.id
+  }
+
+  private func removing(_ id: String, from nodes: [TreeNode]) -> [TreeNode] {
+    nodes.filter { $0.id != id }.map { node in
+      node.children.isEmpty
+        ? node
+        : TreeNode(
+          node.label, id: node.id, icon: node.icon,
+          children: removing(id, from: node.children)
+        ).open(node.isOpen ?? false)
+    }
+  }
+}
+
+/// What the app was told by `event`, run as a step of `graph`.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, by event: InputEvent
+) -> [String] {
+  let count = app.log.count
+  Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+  return Array(app.log[count...])
+}
+
+/// What the app was told by the described `event`, delivered to the tree's node.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, byDescribed event: TreeEvent
+) throws -> [String] {
+  let count = app.log.count
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+  try Step.deliver(
+    event.described, to: node.identity, graph: graph, isolation: MainActor.shared)
+  return Array(app.log[count...])
+}
+
+/// What the app was told by the nodes it replaced with `nodes`, in the update that follows.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, byReplacing nodes: [TreeNode]
+) -> [String] {
+  let count = app.log.count
+  app.nodes = nodes
+  graph.update()
+  return Array(app.log[count...])
+}
+
+/// A focused tree of `nodes` with its cursor moved to `id`, and the app that holds it.
+@MainActor
+private func focusedGraph(
+  _ app: CursorApp, cursor id: String? = nil
+) throws -> ViewGraph {
+  let graph = makeGraph(for: app)
+  Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+  if let id {
+    let node = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+    try Step.deliver(
+      TreeEvent.cursor(id).described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+    app.log.removeAll()
+  }
+  return graph
+}
+
+/// A tree with folds above a flat one, and the folds each was told of.
+@MainActor
+private final class TwoTreesApp: @MainActor Application {
+  var toggles: [String] = []
+
+  var body: some View {
+    Col {
+      tree(named: "upper")
+      tree(named: "lower")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  private func tree(named name: String) -> Tree {
+    Tree(
+      name == "lower" ? [TreeNode("a", id: "a"), TreeNode("b", id: "b")] : defaultNodes
+    )
+    .onToggle { id, collapsed in
+      self.toggles.append("\(name) \(id) \(collapsed)")
+    }
+  }
+}
+
+/// The styled grid of a tree drawn at `columns` by `rows`, the tree focused when `focused`.
+@MainActor
+private func grid(
+  _ nodes: [TreeNode], columns: Int, rows: Int, profile: TerminalProfile, focused: Bool,
+  looks: KindLooks = KindLooks(), cursor: String? = nil
+) async throws -> String {
+  var registry = ApplicationRegistry()
+  registry.register("tree", viewports: [.desktop]) {
+    TreeApp(nodes, looks: looks, cursor: cursor)
+  }
+  let box = Box()
+  try await registry.withHeadlessHost(
+    "tree", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
+  ) { host in
+    if focused {
+      try await host.send(tab, queued: [])
+    }
+    box.text = try host.screen.styledGridText()
+  }
+  return box.text
+}
+
+private final class Box {
+  var text = ""
+}
+
+private let tab = InputEvent.key(Key(code: .tab))
+
+private func key(_ code: KeyCode) -> InputEvent {
+  .key(Key(code: code))
+}
+
+private func click(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+@MainActor
+private func makeGraph(for app: some Application, columns: Int = 40, rows: Int = 8)
+  -> ViewGraph
+{
+  let graph = ViewGraph(
+    root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+/// The outcome of the key `code` on a focused tree of `nodes` whose state is `state`, and
+/// the state it leaves; none when the tree declares no such key.
+@MainActor
+private func press(
+  _ code: KeyCode, in state: inout TreeState, nodes: [TreeNode] = defaultNodes
+) -> TreeOutcome? {
+  var tree = Tree(nodes)
+  tree.viewState = state
+  guard let declared = tree.keyBindings.first(where: { $0.key == KeyPattern(code) }),
+    let event = TreeEvent(declared.event)
+  else {
+    return nil
+  }
+  let outcome = state.applying(event, to: nodes)
+  state = outcome.state
+  return outcome
+}
+
+/// The codes of the keys a tree declares with its cursor on the row `event`
+/// moves it to.
+@MainActor
+private func declaredKeys(for event: TreeEvent) -> [KeyCode] {
+  var tree = Tree(defaultNodes)
+  tree.viewState = TreeState().applying(event, to: defaultNodes).state
+  return tree.keyBindings.map(\.key.code)
+}
+
+/// The row the tree's node last drew its bar on, none when it drew none.
+@MainActor
+private func drawnCursor(_ graph: ViewGraph) -> String? {
+  let tree = graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" }
+  guard case .string(let id)? = tree?.viewState["cursor"] else {
+    return nil
+  }
+  return id
+}
+
+/// The codes of the keys the focused tree declares, in order.
+@MainActor
+private func declaredCodes(_ graph: ViewGraph) -> [KeyCode] {
+  graph.keyDeclarations().map(\.declaration.key.code)
+}
+
+private func ids(_ rows: [TreeRow]) -> [String] {
+  rows.map(\.id)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TreeKindTests {
+  @Test
+  func
+    `the trailing-slash look ends every folder's label with a slash, an empty one too`()
+    async throws
+  {
+    var looks = KindLooks()
+    looks.treeFolders = .trailingSlash
+    let text = try await grid(
+      defaultNodes, columns: 40, rows: 6, profile: probe, focused: true, looks: looks)
+    let rows = text.split(separator: "\n").dropFirst().prefix(6).map(String.init)
+    #expect(rows[0].hasSuffix("src/"))
+    #expect(rows[1].hasSuffix("main.rs"))
+    #expect(rows[3].hasSuffix("kinds/"))
+    #expect(rows[4].hasSuffix("docs/"))
+    #expect(rows[5].hasSuffix("Cargo.toml"))
+  }
+
+  @Test
+  func `the default state draws as its wireframes at 80 columns`() async throws {
+    let text = try await grid(
+      defaultNodes, columns: 80, rows: 6, profile: probe, focused: true)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌ ▾   src
+        │   ▯ main.rs
+        │   ▯ lib.rs
+        │ ▸   kinds
+            docs
+            Cargo.toml
+      ── style ──
+      ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..E...A.FFFFFFF
+      ..E...A.GGGGGG
+      ..E.G...FFFFF
+      ......FFFF
+      ......FFFFFFFFFF
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=secondary bg=selection.fill
+      D  fg=primary bg=selection.fill
+      E  fg=border
+      F  fg=primary
+      G  fg=secondary
+
+      """
+    }
+  }
+
+  @Test
+  func `the default state draws as its wireframe at 40 columns`() async throws {
+    let text = try await grid(
+      defaultNodes, columns: 40, rows: 6, profile: probe, focused: true)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌ ▾   src
+        │   ▯ main.rs
+        │   ▯ lib.rs
+        │ ▸   kinds
+            docs
+            Cargo.toml
+      ── style ──
+      ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..E...A.FFFFFFF
+      ..E...A.GGGGGG
+      ..E.G...FFFFF
+      ......FFFF
+      ......FFFFFFFFFF
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=secondary bg=selection.fill
+      D  fg=primary bg=selection.fill
+      E  fg=border
+      F  fg=primary
+      G  fg=secondary
+
+      """
+    }
+  }
+
+  @Test
+  func `the default state in ASCII draws four-cell icon slots and plain guides`()
+    async throws
+  {
+    let text = try await grid(
+      defaultNodes, columns: 40, rows: 6, profile: ascii, focused: true)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      > - [D] src
+        |       main.rs
+        |       lib.rs
+        | + [D] kinds
+          [D] docs
+          [F] Cargo.toml
+      ── style ──
+      ABCBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..E
+      ..E.......EEEEEE
+      ..E.E.AAA
+      ....AAA
+      ....AAA
+      ── legend ──
+      .  default
+      A  bold
+      B  reverse
+      C  dim reverse
+      D  bold reverse
+      E  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `the default state without colour fills the cursor row in reverse video`()
+    async throws
+  {
+    let text = try await grid(
+      defaultNodes, columns: 40, rows: 6, profile: mono, focused: true)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌ ▾   src
+        │   ▯ main.rs
+        │   ▯ lib.rs
+        │ ▸   kinds
+            docs
+            Cargo.toml
+      ── style ──
+      ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..D...A
+      ..D...A.DDDDDD
+      ..D.D
+      ── legend ──
+      .  default
+      A  bold
+      B  reverse
+      C  dim reverse
+      D  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `the preview draws an unfocused tree at 80 and 40 columns`() async throws {
+    let wide = try await grid(
+      previewNodes, columns: 80, rows: 4, profile: probe, focused: false)
+    let narrow = try await grid(
+      previewNodes, columns: 40, rows: 4, profile: probe, focused: false)
+    assertInlineSnapshot(of: wide, as: .lines) {
+      """
+      ── chars ──
+      ▌ ▾   src
+        │   ▯ main.rs
+        │ ▸   kinds
+            Cargo.toml
+      ── style ──
+      ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..E...F.GGGGGGG
+      ..E.A...GGGGG
+      ......GGGGGGGGGG
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=secondary bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=border
+      F  fg=accent
+      G  fg=primary
+
+      """
+    }
+    assertInlineSnapshot(of: narrow, as: .lines) {
+      """
+      ── chars ──
+      ▌ ▾   src
+        │   ▯ main.rs
+        │ ▸   kinds
+            Cargo.toml
+      ── style ──
+      ABCBBBDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+      ..E...F.GGGGGGG
+      ..E.A...GGGGG
+      ......GGGGGGGGGG
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=secondary bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=border
+      F  fg=accent
+      G  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a label wider than the tree ends in the truncation mark`() async throws {
+    let nodes = [TreeNode("a-very-long-file-name.rs", id: "long", icon: .fileCode)]
+    let text = try await grid(nodes, columns: 20, rows: 1, profile: mono, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ a-very-long-f…
+      ── style ──
+      AAAABAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  dim
+      B  bold dim
+
+      """
+    }
+  }
+
+  // MARK: State
+
+  @Test
+  func `a closed parent hides its children and a declared open parent shows them`() {
+    let state = TreeState().reconciled(with: defaultNodes)
+
+    let rows = TreeRow.visible(of: defaultNodes, open: state.open)
+
+    #expect(
+      ids(rows) == [
+        "src", "src/main.rs", "src/lib.rs", "src/kinds", "docs", "Cargo.toml",
+      ])
+    #expect(state.cursor == "src")
+  }
+
+  @Test
+  func `the cursor moves one row, to the ends, and stops at them without an event`() {
+    var state = TreeState()
+
+    let down = press(.down, in: &state)
+    let end = press(.end, in: &state)
+    let past = press(.down, in: &state)
+    let home = press(.home, in: &state)
+    let above = press(.up, in: &state)
+
+    #expect(down?.state.cursor == "src/main.rs")
+    #expect(end?.state.cursor == "Cargo.toml")
+    #expect(past?.state.cursor == "Cargo.toml")
+    #expect(home?.state.cursor == "src")
+    #expect(above?.state.cursor == "src")
+    #expect(
+      [down, end, past, home, above].allSatisfy {
+        $0?.isHandled == true && $0?.toggled == nil
+      }
+    )
+  }
+
+  @Test
+  func `right opens a closed parent, then steps into it, and declares nothing on a leaf`()
+  {
+    var state = TreeState()
+    state = state.applying(.cursor("src/kinds"), to: defaultNodes).state
+
+    let open = press(.right, in: &state)
+    let step = press(.right, in: &state)
+    state = state.applying(.cursor("docs"), to: defaultNodes).state
+
+    #expect(open?.toggled == TreeToggle(key: "src/kinds", collapsed: false))
+    #expect(step?.state.cursor == "src/kinds/data.rs")
+    #expect(step?.toggled == nil)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.right) == false)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.enter) == false)
+    #expect(declaredKeys(for: .cursor("src/kinds")).contains(.right) == true)
+  }
+
+  @Test
+  func
+    `left closes an open parent, then steps out to its parent, and is not declared at the top`()
+  {
+    var state = TreeState()
+    state = state.applying(.cursor("src/lib.rs"), to: defaultNodes).state
+
+    let out = press(.left, in: &state)
+    let close = press(.left, in: &state)
+    let top = press(.left, in: &state)
+
+    #expect(out?.state.cursor == "src")
+    #expect(out?.toggled == nil)
+    #expect(close?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(top == nil)
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.left) == false)
+  }
+
+  @Test
+  func `the arrows read open together on a parent and ← alone reads out`() {
+    func arrows(at id: String) -> [String] {
+      var tree = Tree(defaultNodes)
+      tree.viewState = TreeState().applying(.cursor(id), to: defaultNodes).state
+      return tree.keyBindings.filter { [.left, .right].contains($0.key.code) }
+        .map { "\($0.key.code == .left ? "←" : "→") \($0.label)" }
+    }
+
+    #expect(arrows(at: "src") == ["→ open", "← open"])
+    #expect(arrows(at: "src/kinds") == ["→ open", "← out"])
+    #expect(arrows(at: "src/main.rs") == ["← out"])
+    #expect(arrows(at: "Cargo.toml").isEmpty)
+  }
+
+  @Test
+  func `the cursor moves to the parent that folds over it`() {
+    var state = TreeState()
+    state = state.applying(.cursor("src/lib.rs"), to: defaultNodes).state
+
+    let folded = state.applying(.fold("src", collapsed: true), to: defaultNodes)
+
+    #expect(folded.state.cursor == "src")
+    #expect(folded.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(
+      ids(TreeRow.visible(of: defaultNodes, open: folded.state.open)) == [
+        "src", "docs", "Cargo.toml",
+      ])
+  }
+
+  @Test
+  func
+    `a cursor under a parent the program closes moves to that parent, not the first row`()
+  {
+    func nodes(kindsOpen: Bool) -> [TreeNode] {
+      [
+        TreeNode(
+          "src", id: "src", icon: .folder,
+          children: [
+            TreeNode(
+              "kinds", id: "src/kinds", icon: .folder,
+              children: [TreeNode("data.rs", id: "src/kinds/data.rs")]
+            )
+            .open(kindsOpen)
+          ]
+        )
+        .open()
+      ]
+    }
+    var state = TreeState().reconciled(with: nodes(kindsOpen: true))
+    state = state.applying(.cursor("src/kinds/data.rs"), to: nodes(kindsOpen: true)).state
+    let nodes = nodes(kindsOpen: false)
+
+    let after = state.reconciled(with: nodes)
+
+    #expect(after.cursor == "src/kinds")
+  }
+
+  @Test
+  func `enter and space toggle a parent and are not declared on a leaf`() {
+    var state = TreeState()
+    let enter = press(.enter, in: &state)
+    var again = TreeState()
+    let space = press(.character(" "), in: &again)
+
+    #expect(enter?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(space?.toggled == TreeToggle(key: "src", collapsed: true))
+    #expect(declaredKeys(for: .cursor("Cargo.toml")).contains(.character(" ")) == false)
+  }
+
+  @Test
+  func `a reader's toggle holds until the declared open changes`() {
+    var state = TreeState().reconciled(with: previewNodes)
+    state = state.applying(.fold("src", collapsed: true), to: previewNodes).state
+    let same = state.reconciled(with: previewNodes)
+    var changed = previewNodes
+    changed[0] = changed[0].open(false)
+    let reopened = same.reconciled(with: changed)
+    changed[0] = changed[0].open(true)
+    let again = reopened.reconciled(with: changed)
+
+    #expect(same.open["src"] == false)
+    #expect(reopened.open["src"] == false)
+    #expect(again.open["src"] == true)
+  }
+
+  @Test
+  func `an item that left the tree takes its fold and its cursor with it`() {
+    var state = TreeState()
+    state = state.applying(.cursor("src/main.rs"), to: defaultNodes).state
+
+    let after = state.reconciled(with: [TreeNode("other", id: "other")])
+
+    #expect(after.cursor == "other")
+    #expect(after.open.isEmpty)
+  }
+
+  // MARK: Graph
+
+  @Test
+  func `a key and the described event it declares report the same fold`() throws {
+    let byKey = TreeApp()
+    let keyGraph = makeGraph(for: byKey)
+    let byEvent = TreeApp()
+    let eventGraph = makeGraph(for: byEvent)
+
+    let keyed = [tab, key(.enter)].map {
+      Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
+    }
+    let node = try #require(
+      eventGraph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+    try Step.deliver(
+      TreeEvent.fold("src", collapsed: true).described, to: node.identity,
+      graph: eventGraph,
+      isolation: MainActor.shared)
+
+    #expect(keyed == [.handled, .handled])
+    #expect(byKey.toggles == ["src true"])
+    #expect(byEvent.toggles == byKey.toggles)
+  }
+
+  @Test
+  func `a tree measured with no width is as wide as its widest row`() {
+    let drawing = TreeDrawing(
+      nodes: defaultNodes, state: TreeState(), source: .kept, isFocused: true)
+
+    // The gutter, the chevron and the icon slot before `Cargo.toml`.
+    #expect(drawing.naturalWidth(in: EnvironmentValues()) == 2 + 2 + 2 + 10)
+  }
+
+  @Test
+  func `a tree in a row takes the width of its widest row and leaves the rest`() throws {
+    let graph = ViewGraph(
+      root: {
+        Row {
+          Tree(defaultNodes)
+          Text("beside")
+        }
+      },
+      size: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    let tree = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+    #expect(tree.frame.size == TerminalSize(columns: 16, rows: 6))
+  }
+
+  @Test
+  func `a click on a chevron folds and a click on a label only moves the cursor`() {
+    let app = TreeApp()
+    let graph = makeGraph(for: app)
+
+    let label = Step.run(
+      app, graph: graph, event: click(column: 8, row: 1), isolation: MainActor.shared)
+    let chevron = Step.run(
+      app, graph: graph, event: click(column: 4, row: 3), isolation: MainActor.shared)
+    let blank = Step.run(
+      app, graph: graph, event: click(column: 4, row: 1), isolation: MainActor.shared)
+
+    #expect(label == .handled)
+    #expect(chevron == .handled)
+    #expect(blank == .handled)
+    #expect(app.toggles == ["src/kinds false"])
+    #expect(graph.focusedIdentity != nil)
+  }
+
+  @Test
+  func `a key the focused tree passes on does not reach a tree beside it`() {
+    let app = TwoTreesApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    for event in [tab, tab] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+    let trees = graph.diagnostics.nodes
+      .filter { $0.viewDescription?.role == "tree" }
+      .sorted { $0.frame.origin.row < $1.frame.origin.row }
+    #expect(trees.count == 2)
+    #expect(graph.focusedIdentity == trees.last?.identity)
+
+    Step.run(app, graph: graph, event: key(.enter), isolation: MainActor.shared)
+
+    // The lower tree has only leaves and declares no Enter; the upper one is not focused.
+    #expect(app.toggles.isEmpty)
+  }
+
+  @Test
+  func `the pointer and the keys describe the same events`() {
+    var tree = Tree(defaultNodes)
+    tree.viewState = tree.viewState.reconciled(with: defaultNodes)
+    let press = { (column: Int, row: Int) in
+      PointerEvent(
+        kind: .press(.left), position: TerminalPosition(column: column, row: row),
+        size: TerminalSize(columns: 40, rows: 6), charset: .unicode)
+    }
+
+    #expect(
+      tree.describedEvent(for: press(2, 0))
+        == TreeEvent.fold("src", collapsed: true).described)
+    #expect(
+      tree.describedEvent(for: press(9, 2)) == TreeEvent.cursor("src/lib.rs").described)
+    #expect(tree.describedEvent(for: press(2, 9)) == nil)
+
+    tree.viewState =
+      tree.viewState.applying(.cursor("src/main.rs"), to: defaultNodes).state
+    let down = tree.keyBindings.first { $0.key.code == .down }
+    #expect(down?.event == tree.describedEvent(for: press(9, 2)))
+    #expect(down?.event == TreeEvent.cursor("src/lib.rs").described)
+  }
+
+  // MARK: Cursor reports
+
+  @Test
+  func `each key that moves the cursor tells the program the row it rests on`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(app.log.isEmpty)
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, by: key(.end)) == ["cursor Cargo.toml"])
+    #expect(told(app, graph, by: key(.home)) == ["cursor src"])
+    #expect(told(app, graph, by: key(.right)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: key(.left)) == ["cursor src"])
+    #expect(told(app, graph, by: key(.up)).isEmpty == true)
+  }
+
+  @Test
+  func `a key that leaves the cursor on its row tells the program nothing`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.up)).isEmpty)
+    #expect(told(app, graph, by: key(.home)).isEmpty)
+    #expect(told(app, graph, by: key(.end)) == ["cursor Cargo.toml"])
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(told(app, graph, by: key(.end)).isEmpty)
+    #expect(told(app, graph, by: key(.right)).isEmpty)
+    #expect(told(app, graph, by: key(.left)).isEmpty)
+  }
+
+  @Test
+  func `closing and opening a parent with the cursor on it tell only the fold`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+    #expect(told(app, graph, by: key(.right)) == ["toggle src false"])
+    #expect(told(app, graph, by: key(.enter)) == ["toggle src true"])
+  }
+
+  @Test
+  func `a click on a row tells the program its row once, and on that row again, nothing`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: click(column: 9, row: 2)) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, by: click(column: 9, row: 2)).isEmpty)
+    #expect(told(app, graph, by: click(column: 9, row: 5)) == ["cursor Cargo.toml"])
+  }
+
+  @Test
+  func `a click on a chevron tells the cursor's row before the fold`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, by: click(column: 4, row: 3))
+        == ["cursor src/kinds", "toggle src/kinds false"])
+    #expect(told(app, graph, by: click(column: 4, row: 3)) == ["toggle src/kinds true"])
+  }
+
+  @Test
+  func `a fold that hides the cursor's row moves the cursor to the parent and says so`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+
+    #expect(
+      told(app, graph, by: click(column: 2, row: 0))
+        == ["cursor src", "toggle src true"])
+
+    let byEvent = CursorApp()
+    let eventGraph = try focusedGraph(byEvent, cursor: "src/lib.rs")
+    let log = try told(byEvent, eventGraph, byDescribed: .fold("src", collapsed: true))
+
+    #expect(log == ["cursor src", "toggle src true"])
+  }
+
+  @Test
+  func `the keys and the described events tell the program the same`() throws {
+    let moves: [(InputEvent, TreeEvent)] = [
+      (key(.down), .cursor("src/main.rs")),
+      (key(.end), .cursor("Cargo.toml")),
+      (key(.up), .cursor("docs")),
+      (key(.home), .cursor("src")),
+      (key(.left), .fold("src", collapsed: true)),
+      (key(.right), .fold("src", collapsed: false)),
+      (key(.right), .cursor("src/main.rs")),
+      (key(.left), .cursor("src")),
+    ]
+    let byKeys = CursorApp()
+    let keyGraph = try focusedGraph(byKeys)
+    let byEvents = CursorApp()
+    let eventGraph = try focusedGraph(byEvents)
+
+    for (input, event) in moves {
+      let keyed = told(byKeys, keyGraph, by: input)
+      let delivered = try told(byEvents, eventGraph, byDescribed: event)
+      #expect(keyed == delivered)
+    }
+
+    #expect(byKeys.log == byEvents.log)
+    #expect(byKeys.log.isEmpty == false)
+  }
+
+  @Test
+  func `the cursor event a move delivers is the one in the step's dispatch record`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    Step.run(app, graph: graph, event: key(.down), isolation: MainActor.shared)
+
+    #expect(
+      graph.lastDispatch?.describedEvent == TreeEvent.cursor("src/main.rs").described)
+    #expect(graph.lastDispatch?.describedEvent?.name == "cursor")
+    #expect(app.log == ["cursor src/main.rs"])
+  }
+
+  @Test
+  func `a move the program does not follow leaves the bar where it is`() throws {
+    let app = CursorApp()
+    app.follows = false
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(drawnCursor(graph) == "src")
+    #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    #expect(told(app, graph, by: click(column: 9, row: 2)) == ["cursor src/lib.rs"])
+    #expect(drawnCursor(graph) == "src")
+    #expect(app.cursor == "src")
+  }
+
+  @Test
+  func `the bar follows the cursor the program states`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    app.cursor = "docs"
+    graph.update()
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor Cargo.toml"])
+    #expect(drawnCursor(graph) == "Cargo.toml")
+  }
+
+  // MARK: Rows the program takes away
+
+  @Test
+  func
+    `a program that removes the cursor's row and states the next has it drawn at once`()
+    throws
+  {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+
+    Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
+
+    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs", "src/kinds"])
+    #expect(app.cursor == "src/kinds")
+    #expect(drawnCursor(graph) == "src/kinds")
+
+    Step.run(app, graph: graph, event: key(.character("x")), isolation: MainActor.shared)
+
+    // The second removal takes the row the frame showed, not `src` and what is under it.
+    #expect(app.nodes[0].children.map(\.id) == ["src/main.rs"])
+    #expect(app.nodes.map(\.id) == ["src", "docs", "Cargo.toml"])
+    #expect(app.cursor == "docs")
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `nodes emptied and filled again leave the program's cursor where it was`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "docs")
+
+    #expect(told(app, graph, byReplacing: []).isEmpty)
+    #expect(drawnCursor(graph) == nil)
+    #expect(told(app, graph, byReplacing: defaultNodes).isEmpty)
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.cursor == "docs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor Cargo.toml"])
+  }
+
+  @Test
+  func `a tree hidden and shown again draws the bar on the program's cursor`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "docs")
+
+    app.isShown = false
+    graph.update()
+    app.isShown = true
+    graph.update()
+
+    #expect(drawnCursor(graph) == "docs")
+    #expect(app.cursor == "docs")
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `nodes that take the cursor's row away draw no bar and tell nothing`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app, cursor: "src/lib.rs")
+    let fewer = [defaultNodes[1], defaultNodes[2]]
+
+    #expect(told(app, graph, byReplacing: fewer).isEmpty)
+    #expect(drawnCursor(graph) == nil)
+    #expect(app.cursor == "src/lib.rs")
+    #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
+  }
+
+  // MARK: Cursors that are not on a row
+
+  @Test
+  func `no cursor and an unknown one draw no bar and a move comes to the first row`()
+    throws
+  {
+    for cursor in [nil, "nowhere"] as [String?] {
+      let app = CursorApp(cursor: cursor)
+      let graph = try focusedGraph(app)
+
+      #expect(drawnCursor(graph) == nil)
+      #expect(declaredCodes(graph) == [.up, .down, .home, .end])
+      #expect(told(app, graph, by: key(.down)) == ["cursor src"])
+      #expect(drawnCursor(graph) == "src")
+
+      let up = CursorApp(cursor: cursor)
+      let upGraph = try focusedGraph(up)
+
+      #expect(told(up, upGraph, by: key(.up)) == ["cursor Cargo.toml"])
+      #expect(told(up, upGraph, by: key(.right)).isEmpty)
+    }
+  }
+
+  @Test
+  func `a cursor under a closed parent draws on that parent and nothing is written`()
+    throws
+  {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(drawnCursor(graph) == "src/kinds")
+    #expect(app.cursor == "src/kinds/data.rs")
+    #expect(app.log.isEmpty)
+    // A move is from the parent that shows.
+    #expect(told(app, graph, by: key(.down)) == ["cursor docs"])
+  }
+
+  @Test
+  func `opening the parent that shows a hidden cursor brings the bar to its row`() throws
+  {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.right)) == ["toggle src/kinds false"])
+    #expect(drawnCursor(graph) == "src/kinds/data.rs")
+    #expect(app.cursor == "src/kinds/data.rs")
+  }
+
+  @Test
+  func `the row that stands in for a hidden cursor can be asked for`() throws {
+    let app = CursorApp(cursor: "src/kinds/data.rs")
+    let graph = try focusedGraph(app)
+
+    #expect(drawnCursor(graph) == "src/kinds")
+    #expect(told(app, graph, by: click(column: 9, row: 3)) == ["cursor src/kinds"])
+    #expect(app.cursor == "src/kinds")
+    // The row the program states is not asked for again.
+    #expect(told(app, graph, by: click(column: 9, row: 3)).isEmpty)
+  }
+
+  @Test
+  func `a cursor the program does not own is not heard and the tree keeps its own`()
+    throws
+  {
+    let app = CursorApp(owns: false)
+    let graph = try focusedGraph(app)
+
+    #expect(declaredCodes(graph).contains(.down))
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(drawnCursor(graph) == "src/main.rs")
+    #expect(told(app, graph, by: click(column: 9, row: 2)).isEmpty)
+    #expect(drawnCursor(graph) == "src/lib.rs")
+    #expect(told(app, graph, by: key(.left)).isEmpty)
+    #expect(drawnCursor(graph) == "src")
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+  }
+
+  @Test
+  func `an owned cursor with no handler moves nothing and still folds`() throws {
+    let app = CursorApp(reports: false)
+    let graph = try focusedGraph(app)
+
+    #expect(declaredCodes(graph) == [.left, .enter, .character(" ")])
+    #expect(told(app, graph, by: key(.left)) == ["toggle src true"])
+    #expect(told(app, graph, by: key(.down)).isEmpty)
+    #expect(drawnCursor(graph) == "src")
+  }
+
+  @Test
+  func `a described cursor event for a row that is not shown is not taken`() throws {
+    let app = CursorApp()
+    let graph = try focusedGraph(app)
+
+    #expect(try told(app, graph, byDescribed: .cursor("src/kinds/data.rs")).isEmpty)
+    #expect(try told(app, graph, byDescribed: .cursor("nowhere")).isEmpty)
+    #expect(try told(app, graph, byDescribed: .cursor("docs")) == ["cursor docs"])
+  }
+
+  // MARK: The tree's own cursor
+
+  @Test
+  func `a kept cursor goes to the nearest open parent when its row folds away`() {
+    let nodes = [
+      TreeNode("a", id: "a"),
+      TreeNode(
+        "p", id: "p", children: [TreeNode("c1", id: "p/c1"), TreeNode("c2", id: "p/c2")]
+      )
+      .open(true),
+    ]
+    var closed = nodes
+    closed[1] = closed[1].open(false)
+    let state = TreeState().applying(.cursor("p/c2"), to: nodes).state
+
+    #expect(state.reconciled(with: closed).cursor == "p")
+  }
+
+  @Test
+  func `a kept cursor starts on the first row again when the tree is emptied and filled`()
+  {
+    let state = TreeState().applying(.cursor("docs"), to: defaultNodes).state
+
+    let emptied = state.reconciled(with: [])
+    let filled = emptied.reconciled(with: defaultNodes)
+
+    #expect(emptied.cursor == nil)
+    #expect(filled.cursor == "src")
+  }
+
+  @Test
+  func `a kept cursor goes to the first row when its row is gone`() {
+    let nodes = [
+      TreeNode("a", id: "a"),
+      TreeNode(
+        "p", id: "p", children: [TreeNode("c1", id: "p/c1"), TreeNode("c2", id: "p/c2")]
+      )
+      .open(true),
+    ]
+    let fewer = [
+      nodes[0], TreeNode("p", id: "p", children: [nodes[1].children[0]]).open(),
+    ]
+    let state = TreeState().applying(.cursor("p/c2"), to: nodes).state
+
+    #expect(state.reconciled(with: fewer).cursor == "a")
+  }
+}
+
+/// The nodes of a tree whose rows after the first each carry one tone on a file icon.
+private let tonedNodes = [
+  TreeNode("plain", id: "plain", icon: .fileCode),
+  TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+  TreeNode("warning", id: "warning", icon: .fileCode, tone: .warning),
+  TreeNode("error", id: "error", icon: .fileCode, tone: .error),
+  TreeNode("info", id: "info", icon: .fileCode, tone: .info),
+  TreeNode("pending", id: "pending", icon: .fileCode, tone: .pending),
+  TreeNode("muted", id: "muted", icon: .fileCode, tone: .muted),
+  TreeNode("neutral", id: "neutral", icon: .fileCode, tone: .neutral),
+  TreeNode("accent", id: "accent", icon: .fileCode, tone: .accent),
+  TreeNode("user", id: "user", icon: .fileCode, tone: .user),
+]
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TreeToneTests {
+  @Test
+  func `a tone colours the icon in the tone's role and leaves the label in primary`()
+    async throws
+  {
+    let text = try await grid(
+      tonedNodes, columns: 20, rows: 10, profile: probe, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ plain
+          ▯ success
+          ▯ warning
+          ▯ error
+          ▯ info
+          ▯ pending
+          ▯ muted
+          ▯ neutral
+          ▯ accent
+          ▯ user
+      ── style ──
+      ABBBCBDDDDDBBBBBBBBB
+      ....E.FFFFFFF
+      ....G.FFFFFFF
+      ....H.FFFFF
+      ....I.FFFF
+      ....J.FFFFFFF
+      ....A.FFFFF
+      ....F.FFFFFFF
+      ....K.FFFFFF
+      ....L.FFFF
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=accent bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=success
+      F  fg=primary
+      G  fg=warning
+      H  fg=error
+      I  fg=info
+      J  fg=pending
+      K  fg=accent
+      L  fg=user
+
+      """
+    }
+  }
+
+  @Test
+  func `a tone with no icon colours the label, and a span that names a colour keeps it`()
+    async throws
+  {
+    let nodes = [
+      TreeNode("plain", id: "plain"),
+      TreeNode("success", id: "success", tone: .success),
+      TreeNode("error", id: "error", tone: .error),
+      TreeNode([muted("muted span")], id: "span", tone: .warning),
+      TreeNode(
+        [TextSpan("bold", tokens: [.strong]), TextSpan(" part")], id: "bold", tone: .info),
+    ]
+    let text = try await grid(nodes, columns: 20, rows: 5, profile: probe, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌     plain
+            success
+            error
+            muted span
+            bold part
+      ── style ──
+      ABBBBBCCCCCBBBBBBBBB
+      ......DDDDDDD
+      ......EEEEE
+      ......AAAAAAAAAA
+      ......FFFFGGGGG
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=primary bg=selection.inactive
+      D  fg=success
+      E  fg=error
+      F  fg=primary bold
+      G  fg=info
+
+      """
+    }
+  }
+
+  @Test
+  func `an icon with no glyph in the charset colours the label, as no icon does`()
+    async throws
+  {
+    // `rocket` has an ASCII form; `fileCode` has none.
+    let nodes = [
+      TreeNode("plain", id: "plain"),
+      TreeNode("rocket", id: "rocket", icon: .rocket, tone: .success),
+      TreeNode("file", id: "file", icon: .fileCode, tone: .success),
+    ]
+    let text = try await grid(
+      nodes, columns: 20, rows: 3, profile: asciiColour, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      >       plain
+          ^   rocket
+              file
+      ── style ──
+      ABBBBBBBCCCCCBBBBBBB
+      ....D...EEEEEE
+      ........DDDD
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=primary bg=selection.inactive
+      D  fg=success
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a toned icon draws in the Nerd Font charset`() async throws {
+    let nodes = [
+      TreeNode("plain", id: "plain", icon: .fileCode),
+      TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+      TreeNode("enabled", id: "enabled", icon: .enabled, tone: .error),
+      TreeNode("bare", id: "bare", tone: .warning),
+    ]
+    let text = try await grid(
+      nodes, columns: 20, rows: 4, profile: nerdColour, focused: false)
+    assertInlineSnapshot(of: text, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ plain
+          ▯ success
+           enabled
+            bare
+      ── style ──
+      ABBBCBDDDDDBBBBBBBBB
+      ....E.FFFFFFF
+      ....GGFFFFFFF
+      ......HHHH
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=accent bg=selection.inactive
+      D  fg=primary bg=selection.inactive
+      E  fg=success
+      F  fg=primary
+      G  fg=error
+      H  fg=warning
+
+      """
+    }
+  }
+
+  @Test
+  func `the cursor row keeps its tone over the selection fill`() async throws {
+    let nodes = [
+      TreeNode("success", id: "success", icon: .fileCode, tone: .success),
+      TreeNode("error", id: "error", tone: .error),
+    ]
+    let focused = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true)
+    assertInlineSnapshot(of: focused, as: .lines) {
+      """
+      ── chars ──
+      ▌   ▯ success
+            error
+      ── style ──
+      ABBBCBDDDDDDDBBBBBBB
+      ......EEEEE
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=success bg=selection.fill
+      D  fg=primary bg=selection.fill
+      E  fg=error
+
+      """
+    }
+    let unfocused = try await grid(
+      nodes.reversed(), columns: 20, rows: 2, profile: probe, focused: false)
+    assertInlineSnapshot(of: unfocused, as: .lines) {
+      """
+      ── chars ──
+      ▌     error
+          ▯ success
+      ── style ──
+      ABBBBBCCCCCBBBBBBBBB
+      ....D.EEEEEEE
+      ── legend ──
+      .  default
+      A  fg=secondary
+      B  bg=selection.inactive
+      C  fg=error bg=selection.inactive
+      D  fg=success
+      E  fg=primary
+
+      """
+    }
+  }
+
+  @Test
+  func `a toned row keeps its tone under a cursor the program owns and on its stand-in`()
+    async throws
+  {
+    let nodes = [
+      TreeNode("ok", id: "ok", icon: .rocket, tone: .success),
+      TreeNode(
+        "pkg", id: "pkg", icon: .warn, tone: .warning,
+        children: [TreeNode("inner", id: "inner", icon: .xCircle, tone: .error)]
+      )
+      .open(false),
+    ]
+    let owned = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true, cursor: "ok")
+    let standIn = try await grid(
+      nodes, columns: 20, rows: 2, profile: probe, focused: true, cursor: "inner")
+    // The bar is on the toned parent for a cursor its closed fold hides, as on a row
+    // the program names: the icon keeps the tone's role over the selection fill.
+    #expect(owned.contains("fg=success bg=selection.fill"))
+    #expect(!owned.contains("fg=warning bg=selection.fill"))
+    #expect(standIn.contains("fg=warning bg=selection.fill"))
+    #expect(!standIn.contains("fg=success bg=selection.fill"))
+    #expect(!standIn.contains("fg=error"))
+  }
+
+  @Test
+  func `a tone is part of the node's description and no tone is not`() {
+    let toned = TreeNode("a", id: "a", icon: .file, tone: .warning)
+    let plain = TreeNode("a", id: "a", icon: .file)
+
+    #expect(
+      toned.descriptionValue
+        == .record([
+          "id": .string("a"), "label": .spans(["a"]),
+          "icon": IconName.file.descriptionValue, "tone": Tone.warning.descriptionValue,
+        ]))
+    #expect(plain.descriptionValue != toned.descriptionValue)
+    #expect(TreeNode.fields.contains("tone"))
+    #expect(
+      TreeNode("p", id: "p", tone: .error, children: [toned]).descriptionValue
+        != TreeNode("p", id: "p", children: [toned]).descriptionValue)
+  }
+}
+
+/// A terminal with ASCII glyphs and every role told apart.
+private let asciiColour = TerminalProfile(
+  colors: .truecolor, glyphs: .ascii, theme: .probe)
+
+/// A terminal with Nerd Font glyphs and every role told apart.
+private let nerdColour = TerminalProfile(
+  colors: .truecolor, glyphs: .nerdFont, theme: .probe)

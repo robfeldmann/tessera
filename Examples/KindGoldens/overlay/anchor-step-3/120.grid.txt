@@ -1,7 +1,6 @@
 ── chars ──
 Anchors place the card in turn.
-┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+Target
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
 ┌╌ overlay · Below ╌┐

@@ -1,12 +1,4 @@
-┌╌ list ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ item · session-log ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ item · fix-login ╌┐   ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘   ╎
-╎┌╌ item · catalog ╌┐     ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘     ╎
-╎┌╌ item · release-log ╌┐ ╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘ ╎
-╎┌╌ item · deploy-notes ╌┐╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+  ⎇ fix-login  origin/fix-login                                                                                     ↑2 │
+  catalog  no remote                                                                                                   █
+  ↺ release-log  tags/v2.3.1                                                                                    ⌘   ⏎  █
+▌ deploy-notes  docs/deploy.md                                                                                         █

@@ -1,0 +1,154 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+/// Each distinct listed entry of `keys`, as `label tier`, in declaration order.
+private func tiers(_ keys: [KeyDeclaration]) -> [String] {
+  var entries: [String] = []
+  for key in keys where key.isListed {
+    let entry = "\(key.label) \(Int(key.priority))"
+    if !entries.contains(entry) {
+      entries.append(entry)
+    }
+  }
+  return entries
+}
+
+private func treeKeys(cursor id: String) -> [KeyDeclaration] {
+  let nodes = [
+    TreeNode(
+      "src", id: "src",
+      children: [
+        TreeNode("main.rs", id: "main"),
+        TreeNode("kinds", id: "kinds", children: [TreeNode("data.rs", id: "data")])
+          .open(false),
+      ]
+    )
+    .open()
+  ]
+  var tree = Tree(nodes)
+  tree.viewState = TreeState().applying(.cursor(id), to: nodes).state
+  return tree.keyBindings
+}
+
+/// The tiers `key-legend.md` gives each label, one kind at a time: `move` 5, `view` 4,
+/// `page` and `menus` 3, `open`, `out` and `pick` 2, and the rest 1. An open menu or fold
+/// orders its own keys `choose` 4, `close` 3, `move` 2, `next` and `previous` 1.
+@MainActor
+@Suite
+struct KeyLegendTiersTests {
+  @Test
+  func `a list declares move 5, page 3 and open 2`() {
+    var list = List(selection: "a") {
+      Item("a").id("a")
+      Item("b").id("b")
+    }
+    .max(.lines(1))
+    .onSelect { _ in }
+    .onActivate { _ in }
+    list.reconcile(&list.viewState, isFocused: true)
+
+    #expect(tiers(list.keyBindings) == ["move 5", "page 3", "open 2"])
+  }
+
+  @Test
+  func `a table declares move 5, page 3, open 2, pick 2 and its buttons' keys 2`() {
+    var table = Table(
+      columns: [TableColumn("name"), TableColumn("act")],
+      rows: (1...20).map { number in
+        TableRow(
+          "r\(number)",
+          cells: [
+            "name": "r\(number)",
+            "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+          ])
+      }
+    )
+    .multi()
+    .onActivate { _ in }
+    .onChange { _ in }
+    .onAction { _, _ in }
+    table.laidOut = LaidOutGeometry(
+      size: TerminalSize(columns: 80, rows: 30),
+      visible: Rect(column: 0, row: 0, columns: 80, rows: 6),
+      charset: .unicode)
+    table.viewState.cursor = "r3"
+
+    #expect(
+      tiers(table.keyBindings) == ["move 5", "page 3", "open 2", "pick 2", "Go 2"])
+  }
+
+  @Test
+  func `a tree declares move 5 and, by where its cursor is, open 2 and out 2`() {
+    #expect(tiers(treeKeys(cursor: "src")) == ["move 5", "open 2"])
+    #expect(tiers(treeKeys(cursor: "kinds")) == ["move 5", "open 2", "out 2"])
+    #expect(tiers(treeKeys(cursor: "main")) == ["move 5", "out 2"])
+  }
+
+  @Test
+  func `tabs declare view 4`() {
+    let tabs = Tabs([TabsItem("A", id: "a"), TabsItem("B", id: "b")], selection: "a")
+      .onSelect { _ in }
+
+    #expect(tiers(tabs.keyBindings) == ["view 4"])
+  }
+
+  @Test
+  func `a menubar declares menus 3, and an open menu choose 4, close 3, move 2`() {
+    let menus = [
+      MenubarMenu("File", id: "file", items: [MenuItem("new", label: "New")]),
+      MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+    ]
+
+    #expect(tiers(Menubar(menus).keyBindings) == ["menus 3"])
+    #expect(
+      tiers(Menubar(menus).open("file").active("new").keyBindings) == [
+        "previous 1", "next 1", "move 2", "close 3", "choose 4",
+      ])
+  }
+
+  @Test
+  func `a nav with a group open declares close 1`() {
+    let nav = Nav(
+      [
+        NavItem("Overview", id: "overview"),
+        NavItem("Deploys", id: "deploys").items([
+          NavSubitem("Production", id: "production")
+        ]),
+      ], active: "overview"
+    )
+    .open("deploys")
+
+    #expect(tiers(nav.keyBindings) == ["close 1"])
+  }
+
+  @Test
+  func `a breadcrumb with its fold open declares choose 4, close 3, move 2`() {
+    let items = ["acme", "infra", "k8s", "clusters", "prod-eu"].map {
+      BreadcrumbItem($0, id: .string($0))
+    }
+    var open = Breadcrumb(items).max(3).open()
+    let model = BreadcrumbModel(
+      items: items, variant: nil, max: 3, isOpen: true, active: nil)
+    let size = BreadcrumbPlan(
+      model, state: BreadcrumbState(), width: 80, roles: StyleRoles(), charset: .unicode
+    ).size
+    open.laidOut = LaidOutGeometry(
+      size: size,
+      visible: Rect(column: 0, row: 0, columns: size.columns, rows: size.rows),
+      charset: .unicode)
+
+    #expect(tiers(open.keyBindings) == ["move 2", "close 3", "choose 4"])
+  }
+
+  @Test
+  func `a button declares its title at 0`() {
+    let button = Button("Refresh") {}.keyboardShortcut("r")
+
+    #expect(tiers(button.keyBindings) == ["refresh 0"])
+  }
+}

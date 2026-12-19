@@ -1,0 +1,23 @@
+── chars ──
+ o Overview [Deploys ^] Usage new
++--------------------------------------+
+|> ^ Production    Live in each region |
+|  History         Full history, undos |
+|  o Previews                       12 |
+|  ! Hooks       Smoke tests before a~ |
++--------------------------------------+
+── style ──
+.A...........BBBBBBBBB........CCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CADBDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEDC
+C..................CCCCCCCCCCCCCCCCCCC.C
+C..A................................CC.C
+C..A.............CCCCCCCCCCCCCCCCCCCCC.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim
+D  reverse
+E  dim reverse

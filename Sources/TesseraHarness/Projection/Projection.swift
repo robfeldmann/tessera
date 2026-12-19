@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// What a locator, a check, `dump`, and `tree` read: the graph's diagnostics after one
 /// completed pass, joined to the screen that pass drew.
@@ -45,6 +46,12 @@ package struct Projection: Encodable, Equatable, Sendable {
       self.columns = columns
       self.rows = rows
     }
+  }
+
+  /// One cell of the screen.
+  struct Cell: Encodable, Equatable, Sendable {
+    var column: Int
+    var row: Int
   }
 
   /// A size in cells.
@@ -96,6 +103,13 @@ package struct Projection: Encodable, Equatable, Sendable {
     var needsRender: Bool
     var environmentOverrides: [String]
     var handlerKinds: [String]
+
+    /// Whether the node's view asks to be in the focus order. A view that asks and is not
+    /// visible is not in ``Projection/Focus/order``.
+    var focusable = false
+
+    /// Whether the node's view holds focus.
+    var focused = false
     var requirements: [String]
 
     /// The screen text attributed to this node, which only a leaf has: the characters of the
@@ -119,10 +133,92 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// A described view's props, each value written as text: `cells(1)`, `name(top)`,
     /// `"a string"`. Absent for a view that is not described.
     var props: [String: String]?
+
+    /// The state the node's view holds for itself, each value written as `props` writes it:
+    /// a list's `cursor` as `2`, its `open` rows as `[a, b]`. Absent when the view holds no
+    /// state or names none of it.
+    var state: [String: String]?
     // swiftlint:enable discouraged_optional_collection
+
+    /// For a part of a view, the identity path of the node whose view draws it; absent for a
+    /// node of the graph. A part is listed in ``Projection/parts``, not in
+    /// ``Projection/nodes``.
+    var owner: String?
+
+    /// For a part of a view, the screen cell a press on it lands on, which a click on the
+    /// part presses. Absent for a node of the graph, and for a part whose cells all hold
+    /// another target, which no press lands on.
+    var press: Cell?
 
     var isLeaf: Bool {
       children.isEmpty
+    }
+  }
+
+  /// Where focus is and where Tab moves it.
+  struct Focus: Encodable, Equatable, Sendable {
+    /// The identity path of the node that holds focus; absent when none does. It is the
+    /// graph's own answer, kept apart from the nodes' `focused` flags so a rule can hold the
+    /// two to each other.
+    var focused: String?
+
+    /// The identity paths of the focusable views Tab visits, in document order.
+    var order: [String] = []
+
+    init(focused: String? = nil, order: [String] = []) {
+      self.focused = focused
+      self.order = order
+    }
+
+    init(_ graph: ViewGraph) {
+      focused = graph.focusedIdentity?.description
+      order = graph.focusOrder.map(\.description)
+    }
+  }
+
+  /// One key the key legend would list at this frame, and where routing sends it.
+  ///
+  /// A key is handled when the first view routing offers it to, ``handler``, is the view
+  /// that declares it, ``node``; ``stage`` is where in routing that is. That is what routing
+  /// decides without pressing the key; whether the view then takes the event from its
+  /// `receive` is the app's code and is not known until the key is pressed.
+  struct LegendKey: Encodable, Equatable, Sendable {
+    /// The key as a scenario's `key` statement spells it: `ArrowDown`, `Ctrl+s`.
+    var key: String
+
+    /// What the legend says the key does.
+    var label: String
+
+    /// The identity path of the view that declares the key.
+    var node: String
+
+    /// Whether the declaring view draws the key on screen itself.
+    var drawn: Bool
+
+    /// The identity path of the first view routing offers the key to; absent when the graph
+    /// answers the key itself or routing offers it to none.
+    var handler: String?
+
+    /// Where routing offers the key to ``handler``: `inputCapture`, `focused`, `ancestor`,
+    /// `declared`, or `program` for a key the program declares that no kind's key gave way
+    /// to; or `focusMove` when the graph answers the key itself by moving focus, as it does
+    /// for Tab and Shift-Tab while any view takes focus. Absent when routing offers the key
+    /// to nothing.
+    var stage: String?
+
+    /// The keys the legend lists for the graph's declared keys, each with where routing
+    /// offers it.
+    static func listed(by graph: ViewGraph) -> [Self] {
+      DeclaredKey.legendKeys(from: graph.keyDeclarations()).map { declared in
+        let pattern = declared.declaration.key
+        let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+        let offer = graph.keyOffers(for: key).first
+        return Self(
+          key: KeyName.name(of: key) ?? KeyName.describe(key),
+          label: declared.declaration.label, node: declared.node.description,
+          drawn: declared.declaration.isDrawn, handler: offer?.node?.description,
+          stage: offer?.stage.name)
+      }
     }
   }
 
@@ -174,7 +270,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 1
+  package static let currentVersion = 4
 
   var version = Self.currentVersion
 
@@ -183,6 +279,27 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// laid out and drawn, which is why a node that is still dirty is a finding.
   var pass: Int
   var nodes: [Node]
+
+  /// The parts of the nodes' views that a tool can address, such as a tab or a table row,
+  /// each a node of type `part` whose `owner` is the node that draws it. They are listed
+  /// apart from `nodes`: they are not views of the graph, so no check judges them, and a
+  /// locator reads both lists.
+  var parts: [Node] = []
+  var focus: Focus
+
+  /// The nodes and parts in the order `tree` lists them: each node followed by the parts its
+  /// view draws.
+  var inTreeOrder: [Node] {
+    guard !parts.isEmpty else {
+      return nodes
+    }
+    let partsOf = Dictionary(grouping: parts) { $0.owner ?? "" }
+    return nodes.flatMap { [$0] + (partsOf[$0.path] ?? []) }
+  }
+
+  /// The keys the key legend would list at this frame, in the order it lists them, each
+  /// with where routing offers it. Empty when no view declares a key.
+  var legend: [LegendKey]
   var requirements: Requirements
   var screen: Screen
   var statistics: Statistics
@@ -190,17 +307,26 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// Memberwise creation, for tests that craft a projection a check should judge.
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
-    statistics: Statistics
+    statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
+    parts: [Node] = []
   ) {
     self.pass = pass
     self.nodes = nodes
+    self.parts = parts
+    self.focus = focus
+    self.legend = legend
     self.requirements = requirements
     self.screen = screen
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass.
-  init(diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int) {
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus` and `legend`
+  /// as the graph answers them.
+  init(
+    diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
+    focus: Focus = Focus(), legend: [LegendKey] = [],
+    describedParts: [NodeIdentity: [DescribedPart]] = [:]
+  ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
     var nodes = diagnostics.nodes.enumerated().map { index, node in
@@ -210,6 +336,12 @@ package struct Projection: Encodable, Equatable, Sendable {
     for (index, node) in diagnostics.nodes.enumerated()
     where node.viewDescription == nil && TypeName.isText(node.viewType) {
       nodes[index].label = nodes[index].text
+    }
+    var parts: [Node] = []
+    for (index, node) in diagnostics.nodes.enumerated() {
+      if let described = describedParts[node.identity] {
+        parts += Node.parts(of: described, owner: nodes[index])
+      }
     }
     self.init(
       pass: pass,
@@ -225,7 +357,8 @@ package struct Projection: Encodable, Equatable, Sendable {
           Screen.StyleRun(
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
-      statistics: Statistics(diagnostics.statistics))
+      statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
+      parts: parts)
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {
@@ -295,6 +428,8 @@ extension Projection.Node {
     needsRender = node.needsRender
     environmentOverrides = node.environmentOverrides
     handlerKinds = node.handlerKinds
+    focusable = node.isFocusable
+    focused = node.isFocused
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
     role =
@@ -302,6 +437,61 @@ extension Projection.Node {
       ?? (node.isStructural ? nil : Self.derivedRole(type: layout ?? type))
     label = node.viewDescription?.label
     props = node.viewDescription.map { DescriptionText.props($0.props) }
+    state = node.viewState.isEmpty ? nil : DescriptionText.props(node.viewState)
+  }
+
+  private init(
+    part: DescribedPart, path: String, owner: Self, paintOrder: Int,
+    frame: Projection.Box, clip: Projection.Box
+  ) {
+    self.path = path
+    parent = owner.path
+    children = []
+    depth = owner.depth + 1
+    self.paintOrder = paintOrder
+    type = "part"
+    module = ""
+    isList = false
+    self.frame = frame
+    self.clip = clip
+    needsLayout = false
+    needsRender = false
+    environmentOverrides = []
+    handlerKinds = []
+    requirements = []
+    role = part.role
+    label = part.label
+    props = DescriptionText.props(part.props)
+    self.owner = owner.path
+    press = part.pressCell.map {
+      Projection.Cell(
+        column: owner.frame.column + $0.column, row: owner.frame.row + $0.row)
+    }
+  }
+
+  /// The nodes for `parts` of the view `owner` draws, in the order the view lists them.
+  ///
+  /// A part's path is the owner's, then `#`, its role, and its position among the owner's
+  /// parts of that role: `root/index(0)#tab(2)`. Its frame is its cells on the screen and its
+  /// clip is the part of them the owner's clip shows.
+  static func parts(of parts: [DescribedPart], owner: Self) -> [Self] {
+    var counts: [String: Int] = [:]
+    return parts.enumerated().map { order, part in
+      let index = counts[part.role, default: 0]
+      counts[part.role] = index + 1
+      let frame = Projection.Box(
+        column: owner.frame.column + part.rect.origin.column,
+        row: owner.frame.row + part.rect.origin.row,
+        columns: part.rect.size.columns, rows: part.rect.size.rows)
+      let shown = frame.rect.intersection(owner.clip.rect).map(Projection.Box.init)
+      var node = Self(
+        part: part, path: "\(owner.path)#\(part.role)(\(index))", owner: owner,
+        paintOrder: order, frame: frame,
+        clip: shown
+          ?? Projection.Box(column: frame.column, row: frame.row, columns: 0, rows: 0))
+      node.label = part.label
+      return node
+    }
   }
 
   /// The role of a view that is not described: its short type name, or for an app's own

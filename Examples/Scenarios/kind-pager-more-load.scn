@@ -1,0 +1,11 @@
+# The pager kind's `more-load` state: 50 of 312 commits shown.
+app kinds/pager/more-load
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md more-load-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/pager.md more-load-40
+check

@@ -1,11 +1,18 @@
 import TesseraCore
+import TesseraTerminalInput
 
 /// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
 /// the same, a variant and a size.
-@_spi(Kinds) public struct Button: KindView {
+///
+/// A button is one row as wide as its content, caps included, and never narrows: a row
+/// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
+/// wherever focus is, and a click on it sends the same `click`; its `action` runs when
+/// that arrives, unless the button is disabled or busy, which send nothing. A busy button
+/// shows the spinner in its icon's place, or its key's, or ahead of its label.
+@_spi(Kinds) public struct Button: InteractiveKind {
   package static var role: String { "button" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -37,19 +44,30 @@ import TesseraCore
   /// Whether the button shows a spinner and refuses clicks.
   public var isBusy = false
 
+  /// What the button does when it is clicked or its key is pressed.
+  public var action: (() -> Void)?
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      ButtonKeys(
+        button: self, help: environment.commonProps.help, charset: environment.charset
+      ) {
+        cells(in: environment)
+      }
+    }
   }
 
-  /// A button labelled `title` after `icon`.
-  public init(_ title: String, icon: IconName? = nil) {
+  /// A button labelled `title` after `icon` that runs `action`.
+  public init(_ title: String, icon: IconName? = nil, action: (() -> Void)? = nil) {
     self.title = title
     self.icon = icon
+    self.action = action
   }
 
-  /// A button that shows only `icon`.
-  public init(icon: IconName) {
+  /// A button that shows only `icon` and runs `action`.
+  public init(icon: IconName, action: (() -> Void)? = nil) {
     self.icon = icon
+    self.action = action
   }
 
   /// This button showing the key `key` as a keycap after its label.
@@ -98,5 +116,263 @@ import TesseraCore
   /// This button showing a spinner and refusing clicks when `busy` is true.
   public func busy(_ busy: Bool = true) -> Self {
     setting(\.isBusy, busy)
+  }
+}
+
+// MARK: - Interaction
+
+extension Button {
+  /// The event a click on the button and its key send.
+  static let click = DescribedEvent(name: "click")
+
+  /// The key the button binds, labelled in the key legend by its title. Routing does not
+  /// read this: the `ButtonKeys` view in the button's body declares the key, labelled by
+  /// the tooltip when the button has no title.
+  package var keyBindings: [KeyDeclaration] {
+    keyBindings(help: nil, charset: .unicode)
+  }
+
+  /// No key of its own: ``ButtonKeys``, inside its body, declares it, because the label of
+  /// an icon button is a tooltip, which the button reads from its environment.
+  package var declaredKeys: [KeyDeclaration] {
+    []
+  }
+
+  package var pointerEvents: PointerInterest {
+    .presses
+  }
+
+  /// The key the button binds, labelled in the key legend by its title, or, for an icon
+  /// button, by `help`, its tooltip. Whether the key is drawn depends on whether the icon
+  /// is, which `charset` decides. A busy button still declares its key, which it takes and
+  /// answers with nothing, and the legend does not list it, whether or not the key is drawn.
+  func keyBindings(help: String?, charset: Charset) -> [KeyDeclaration] {
+    guard disabled == nil, let pattern = KeyPattern(chord: keys) else {
+      return []
+    }
+    return [
+      KeyDeclaration(
+        pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
+        isDrawn: drawsKey(in: charset), isListed: !isBusy)
+    ]
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    if case .press(.left) = pointer.kind {
+      return Self.click
+    }
+    return nil
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    guard event == Self.click else {
+      return .ignored
+    }
+    return press()
+  }
+
+  /// A click or its key: the action runs unless the button is busy or disabled; either way
+  /// the press is taken.
+  func press() -> EventDisposition {
+    guard disabled == nil else {
+      return .ignored
+    }
+    if !isBusy {
+      action?()
+    }
+    return .handled
+  }
+}
+
+// MARK: - Drawing
+
+extension Button {
+  /// The look the button draws in: disabled first, then pressed, then its variant.
+  private var look: ButtonLook {
+    if disabled != nil {
+      return .disabled
+    }
+    if isPressed {
+      return .pressed
+    }
+    switch variant {
+    case .danger: return .danger
+    case .primary: return .primary
+    case .quiet: return .quiet
+    case .default, nil: return .standard
+    }
+  }
+
+  /// Whether the button draws an icon in `charset`: an icon with no glyph there is not
+  /// drawn, and the button is as one with no icon.
+  private func drawsIcon(in charset: Charset) -> Bool {
+    icon.map { !$0.glyph(in: charset).isNone } ?? false
+  }
+
+  /// Whether the button shows its key: it does unless the spinner takes its cells.
+  private func drawsKey(in charset: Charset) -> Bool {
+    !(isBusy && !drawsIcon(in: charset))
+  }
+
+  /// The cells the button draws in `environment`.
+  private func cells(in environment: EnvironmentValues) -> ButtonCells {
+    let runs = runs(in: environment)
+    guard let group = environment.buttonGroup, group.shape == .joined, !group.isFirst
+    else {
+      return ButtonCells(runs: runs)
+    }
+    return ButtonCells(runs: runs, dividerWidth: runs.first?.width ?? 0)
+  }
+
+  /// The runs of cells the button draws in `environment`, caps and group padding included.
+  func runs(in environment: EnvironmentValues) -> [ButtonRun] {
+    let charset = environment.charset
+    let group = environment.buttonGroup
+    let palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
+    var body = bodyRuns(in: environment, palette: palette)
+    if let group {
+      return groupRuns(body, group: group, environment: environment, palette: palette)
+    }
+    if look == .quiet {
+      return body
+    }
+    if environment.kindLooks.buttonSize == .padded, controlSize != .sm {
+      let pad = ButtonRun(text: " ", style: palette.label)
+      body = [pad] + body + [pad]
+    }
+    let caps = CapShape.squared.caps(in: charset)
+    let style = caps.inFill ? palette.caps : palette.bracket
+    return [ButtonRun(text: caps.leading, style: style)] + body
+      + [ButtonRun(text: caps.trailing, style: style)]
+  }
+
+  /// A button in a group: its divider, or its padding in a toolbar, around its content.
+  private func groupRuns(
+    _ body: [ButtonRun], group: ButtonGroupContext, environment: EnvironmentValues,
+    palette: ButtonPalette
+  ) -> [ButtonRun] {
+    switch group.shape {
+    case .joined:
+      guard !group.isFirst else {
+        return body
+      }
+      let mark = dividerGlyph(in: environment)
+      return [ButtonRun(text: " \(mark) ", style: palette.divider)] + body
+    case .toolbar:
+      let pad = ButtonRun(text: " ", style: palette.label)
+      return [pad] + body + [pad]
+    }
+  }
+
+  private func dividerGlyph(in environment: EnvironmentValues) -> String {
+    if environment.charset == .ascii {
+      return "|"
+    }
+    switch environment.kindLooks.buttonsDivider {
+    case .dotted: return "┊"
+    case .light: return "│"
+    }
+  }
+
+  /// The icon, label and key of the button.
+  private func bodyRuns(
+    in environment: EnvironmentValues, palette: ButtonPalette
+  ) -> [ButtonRun] {
+    let charset = environment.charset
+    let glyph = icon?.glyph(in: charset) ?? .none
+    var label = title
+    if label == nil, glyph.isNone {
+      label = environment.commonProps.help
+    }
+    let spinner = SpinnerFrames.braille.frame(0, in: charset)
+    // The spinner takes the icon's place; a button with no icon gives it the key's cells,
+    // or, with no key either, leads its label.
+    let leadsWithSpinner = isBusy && (drawsIcon(in: charset) || keys.isEmpty)
+    var runs: [ButtonRun] = []
+    if environment.kindLooks.buttonDanger == .warnMark, look == .danger {
+      runs += markRuns(.warn, charset: charset, palette: palette)
+    }
+    let mark = leadsWithSpinner ? spinner : glyph
+    if !mark.isNone {
+      let text = mark.endsInGap ? String(mark.text.dropLast()) : mark.text
+      runs.append(ButtonRun(text: text, style: palette.icon))
+      if label != nil {
+        runs.append(ButtonRun(text: " ", style: palette.gap))
+      }
+    }
+    if let label {
+      runs.append(ButtonRun(text: label, style: palette.label))
+    }
+    if !keys.isEmpty {
+      let key = keyText(charset)
+      let cells = ButtonRun(text: key, style: palette.key).width
+      var text = key
+      var style = palette.key
+      if isBusy, !drawsKey(in: charset) {
+        let frame = spinner.text.trimmingCharacters(in: .whitespaces)
+        text = frame + String(repeating: " ", count: max(0, cells - frame.count))
+        style = palette.icon
+      }
+      runs.append(ButtonRun(text: "  ", style: palette.key))
+      runs.append(ButtonRun(text: text, style: style))
+    }
+    return runs
+  }
+
+  /// The runs of the mark `icon` and the gap after it, none when the charset has no glyph
+  /// for it.
+  private func markRuns(
+    _ icon: IconName, charset: Charset, palette: ButtonPalette
+  ) -> [ButtonRun] {
+    let glyph = icon.glyph(in: charset)
+    guard !glyph.isNone else {
+      return []
+    }
+    let text = glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
+    return [
+      ButtonRun(text: text, style: palette.icon),
+      ButtonRun(text: " ", style: palette.gap),
+    ]
+  }
+
+  /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
+  /// hyphens in ASCII.
+  private func keyText(_ charset: Charset) -> String {
+    KeyGlyph.keycapLabels(keys, in: charset)
+      .joined(separator: charset == .ascii ? "-" : " ")
+  }
+}
+
+/// The view inside a button's body that declares its key, since only there is the tooltip
+/// the key legend labels an icon button with known.
+struct ButtonKeys<Content: View>: DescribedView {
+  var button: Button
+  var help: String?
+  var charset: Charset
+  var content: Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "buttonKeys")
+  }
+
+  var declaredKeys: [KeyDeclaration] {
+    button.keyBindings(help: help, charset: charset)
+  }
+
+  var body: some View {
+    content
+  }
+
+  init(
+    button: Button, help: String?, charset: Charset, @ViewBuilder content: () -> Content
+  ) {
+    self.button = button
+    self.help = help
+    self.charset = charset
+    self.content = content()
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    button.receive(event)
   }
 }

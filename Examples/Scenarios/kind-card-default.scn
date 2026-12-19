@@ -1,0 +1,12 @@
+# The card kind's `default` state is the wireframe of docs/design/kinds/card.md at 80 and at
+# 40 columns: the card variants and the card with buttons in its head and its foot.
+app kinds/card/default
+size 80x30
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/card.md default-80
+check
+
+resize 40x32
+expect wireframe docs/design/kinds/card.md default-40
+check

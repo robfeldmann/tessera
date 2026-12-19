@@ -1,0 +1,15 @@
+── chars ──
+ o Overview  Deploys v [Usage new]
+
+ o Overview  Deploys v  Usage new
+------------===========-----------------
+── style ──
+.A......................BBBBBBBBB
+
+.A...........AAAAAAAAC........CCC
+CCCCCCCCCCCCAAAAAAAAAAACCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim

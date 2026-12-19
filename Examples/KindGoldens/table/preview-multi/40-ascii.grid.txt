@@ -1,0 +1,23 @@
+── chars ──
+   Service v       Status        Updated
+----------------------------------------
+>* web             * degraded        18m
+ * billing         * live             4m
+   api             * live             1h
+----------------------------------------
+2 selected | space picks
+[Restart]  [Delete]           Clear  esc
+── style ──
+...AAAAAAA.A.......BBBBBB........BBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A.AAAAAAAA.B.......BBBBB
+AAAAAAAAA
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

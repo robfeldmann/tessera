@@ -27,12 +27,43 @@ package struct CostBound: CustomStringConvertible, Equatable, Sendable {
   }
 }
 
+/// Where a pointer statement acts: a cell, written `X,Y` (column, then row), or the view a
+/// selector selects.
+package enum PointerTarget: CustomStringConvertible, Equatable, Sendable {
+  case cell(column: Int, row: Int)
+  case node(Locator)
+
+  package var description: String {
+    switch self {
+    case .cell(let column, let row): "\(column),\(row)"
+    case .node(let locator): locator.description
+    }
+  }
+}
+
 /// One executable scenario statement.
 package enum Statement: Equatable, Sendable {
   case bytes([UInt8])
 
   /// `check [RULE...]`; an empty list runs every rule.
   case check(rules: [CheckRule])
+
+  /// `click [MODIFIERS+][BUTTON] TARGET [at TIME]`: a press and a release of `button` on the
+  /// target, with `modifiers` held.
+  case click(
+    button: MouseButton, modifiers: Modifiers, target: PointerTarget, time: Duration?)
+
+  /// `double-click [MODIFIERS+][BUTTON] TARGET [at TIME]`: two clicks 100 ms apart on the
+  /// target, the second press within the click interval of the first, so it carries click
+  /// count 2.
+  case clickTwice(
+    button: MouseButton, modifiers: Modifiers, target: PointerTarget, time: Duration?)
+
+  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]`: a press on the first target, a
+  /// drag to the second, and a release there.
+  case drag(
+    button: MouseButton, modifiers: Modifiers, from: PointerTarget, to: PointerTarget,
+    time: Duration?)
   case dump
 
   /// `event SEL NAME [VALUE]`: a described event for the one node the locator selects.
@@ -42,13 +73,32 @@ package enum Statement: Equatable, Sendable {
   /// each `fg=ROLE`, `bg=ROLE`, or an attribute.
   case expectCell(row: Int, column: Int, style: [String])
   case expectCost([CostBound])
+  /// `expect focused SEL` or `expect focused none`: the node the locator selects holds
+  /// focus, or (with `nil`) no node does.
+  case expectFocused(Locator?)
+
+  /// `expect hit X,Y SEL`: a press at the cell reaches the view the locator selects, the
+  /// innermost described view under the cell.
+  case expectHit(column: Int, row: Int, Locator)
+
+  /// `expect mouse-tracking none|buttons|motion`: the pointer reporting the application has
+  /// asked the terminal for.
+  case expectMouseTracking(PointerTracking)
   case expectNode(Locator, FrameExpectation)
   case expectScreen(rows: [String])
+
+  /// `expect state SEL KEY VALUE`: the state `key` of the node the locator selects, which
+  /// holds state its view owns, reads `value`, the rest of the line as the projection
+  /// writes it (`2`, `[1, 2]`, `["a", "b"]`, `true`, `"a string"`), compared as printed.
+  case expectState(Locator, key: String, value: String)
   case expectText(row: Int?, text: String)
 
   /// `expect wireframe PATH REF [at SEL]`: the screen, or the node's region, is the wireframe
   /// fence `ref` (an id or a 0-based position) of the design page at `path`.
   case expectWireframe(path: String, ref: String, locator: Locator?)
+
+  /// `focus SEL`: move focus to the focusable view the locator selects.
+  case focus(Locator)
   case key(Key)
   case paste(String)
   case resize(columns: Int, rows: Int)
@@ -56,25 +106,40 @@ package enum Statement: Equatable, Sendable {
   case tree
   case type(String)
 
+  /// `wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]`: `count` turns of the wheel
+  /// over the target.
+  case wheel(
+    MouseScrollDirection, modifiers: Modifiers, count: Int, target: PointerTarget,
+    time: Duration?)
+
   /// The verb as it appears in reports.
   package var verb: String {
     switch self {
     case .bytes: "bytes"
     case .check: "check"
+    case .click: "click"
+    case .clickTwice: "double-click"
+    case .drag: "drag"
     case .dump: "dump"
     case .event: "event"
     case .expectCell: "expect cell"
     case .expectCost: "expect cost"
+    case .expectFocused: "expect focused"
+    case .expectHit: "expect hit"
+    case .expectMouseTracking: "expect mouse-tracking"
     case .expectNode: "expect node"
     case .expectScreen: "expect screen"
+    case .expectState: "expect state"
     case .expectText: "expect text"
     case .expectWireframe: "expect wireframe"
+    case .focus: "focus"
     case .key: "key"
     case .paste: "paste"
     case .resize: "resize"
     case .shot: "shot"
     case .tree: "tree"
     case .type: "type"
+    case .wheel: "wheel"
     }
   }
 }

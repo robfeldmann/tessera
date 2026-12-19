@@ -1,9 +1,9 @@
 
 
+
                                                           [!]
 
                                                 Could not load releases
                                           The API said 503 Service Unavailable
 
-                                               +- button -+  +- button -+
-                                               +----------+  +----------+
+                                                 [Try again]  Open logs

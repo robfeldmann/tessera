@@ -1,0 +1,24 @@
+── chars ──
+< [ 1]  2   3   4   5   ~  26  >
+<   1   2 [ 3]  4   5   ~  26  >
+<   1   ~  12 [13] 14   ~  26  >
+<   1   ~  22  23  24  25 [26] >
+<  1 [2] 3  >
+< [1] >
+<    1    ~  262 [263] 264    ~  525  >
+<   1   ~  12 [ -] 14   ~  26  >
+── style ──
+A.BCCB..A...A...A...A...A..AA
+....A...A.BCCB..A...A...A..AA
+....A...A..AA.BCCB.AA...A..AA
+....A...A..AA..AA..AA..AA.BCCB.A
+...A.BCB.A
+A.BCB.A
+.....A....A..AAA.BCCCB.AAA....A..AAA
+....A...A..AA.BCDB.AA...A..AA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse
+D  reverse

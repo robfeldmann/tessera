@@ -1,0 +1,727 @@
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+
+/// What a press on a drawn table lands on.
+enum TableTarget: Equatable, Sendable {
+  /// The button at this index of the selection bar.
+  case bar(Int)
+  /// The button cell of a column in a row.
+  case button(row: String, column: String)
+  /// `Clear` in the selection bar.
+  case clear
+  /// The head of a sortable column.
+  case head(String)
+  /// A row that takes presses.
+  case row(String)
+}
+
+/// A press target and the cells it covers.
+struct TableHit: Equatable, Sendable {
+  var row: Int
+  var columns: Range<Int>
+  var target: TableTarget
+}
+
+/// The rows a table draws at a width, and what each part of them answers to.
+struct TableFrame: Equatable, Sendable {
+  var lines: [RowLine]
+  /// The targets, a button or a head ahead of the row it sits on.
+  var hits: [TableHit]
+  /// The head of every column, sortable or not, as `.head` targets; empty without a header.
+  var heads: [TableHit] = []
+  /// Every row of the table, disabled or not, with the line it is drawn on.
+  var rowLines: [TableRowLine] = []
+}
+
+/// A row of the table and the line it is drawn on.
+struct TableRowLine: Equatable, Sendable {
+  var row: Int
+  var id: String
+  var isDisabled: Bool
+}
+
+/// A table's rows drawn in a state: the header, the rules, a row for each item, and the
+/// selection bar.
+struct TableDrawing: RowsDrawing {
+  /// The columns that show, with their widths and where each starts.
+  private struct Layout {
+    var indices: [Int] = []
+    var widths: [Int] = []
+    var starts: [Int] = []
+    var total = 0
+  }
+
+  /// A cell drawn, and the cells its column keeps for it.
+  private struct CellArt {
+    var line: RowLine
+    var natural: Int
+  }
+
+  /// The cells between two columns.
+  static let gap = 2
+  /// The cells a meter or a sparkline takes by itself.
+  static let figureCells = 8
+
+  let columns: [TableColumn]
+  let rows: [TableRow]
+  let isSelectable: Bool
+  let selected: String?
+  let empty: Spans?
+  let sort: TableSort?
+  let isMulti: Bool
+  let picked: [String]
+  let bar: [TableButton]
+  let hint: Spans?
+  let cursor: String?
+  let isFocused: Bool
+
+  /// The cells on the left that carry the bar and the pick mark: two for a table whose
+  /// rows are selected, three when rows are picked, none otherwise.
+  var gutter: Int {
+    isMulti ? 3 : (isSelectable || selected != nil ? 2 : 0)
+  }
+
+  private var hasHead: Bool {
+    columns.contains { $0.head != nil }
+  }
+
+  /// The ids of the picked rows that show, in row order.
+  var pickedRows: [String] {
+    isMulti ? rows.map(\.id).filter(picked.contains) : []
+  }
+
+  /// How a key draws in a button: a character as written, a name by the key table, a chord
+  /// of those joined.
+  private static func keyLabel(_ key: String, in charset: Charset) -> String {
+    if key.count == 1 {
+      return key
+    }
+    return key.split(separator: "+", omittingEmptySubsequences: false)
+      .map { KeyGlyph.label(String($0), in: charset) }
+      .joined(separator: charset == .ascii ? "-" : "")
+  }
+
+  /// The rows, a row a line, of a table of `rowCount` rows that fall in `visible`, the
+  /// part of its frame on screen.
+  static func visibleRows(in visible: Rect, columns: [TableColumn], rowCount: Int) -> Int
+  {
+    let head = headLines(of: columns)
+    let first = max(visible.origin.row, head)
+    let last = min(visible.origin.row + visible.size.rows, head + rowCount)
+    return max(last - first, 0)
+  }
+
+  /// The lines above the first row: the header and its rule, when some column has a head.
+  private static func headLines(of columns: [TableColumn]) -> Int {
+    columns.contains { $0.head != nil } ? 2 : 0
+  }
+
+  func naturalWidth(in environment: EnvironmentValues) -> Int {
+    let layout = layout(width: nil, in: environment)
+    return gutter + layout.total
+  }
+
+  /// The ids of the columns drawn at `width` cells that overlap `visible`, the columns on
+  /// screen, at least in part: the same fit the drawing keeps.
+  func shownColumns(
+    width: Int, visible: Range<Int>, in environment: EnvironmentValues
+  ) -> Set<String> {
+    let layout = layout(width: width, in: environment)
+    var shown: Set<String> = []
+    for (position, index) in layout.indices.enumerated() {
+      let span =
+        layout.starts[position]..<(layout.starts[position] + layout.widths[position])
+      if span.overlaps(visible) {
+        shown.insert(columns[index].id)
+      }
+    }
+    return shown
+  }
+
+  func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
+    frame(width: width, in: environment).lines
+  }
+
+  // MARK: Layout
+
+  private func layout(width: Int?, in environment: EnvironmentValues) -> Layout {
+    let natural = columns.map { naturalWidth(of: $0, in: environment) }
+    let fit = ColumnFit.resolve(
+      columns.indices.map { index in
+        ColumnFitColumn(
+          width: natural[index], priority: columns[index].priority ?? 0,
+          grow: columns[index].grow ?? 0)
+      },
+      gap: Self.gap, available: width.map { max($0 - gutter, 0) })
+    var layout = Layout(total: fit.total)
+    var start = gutter
+    for (index, kept) in fit.widths.enumerated() {
+      guard let kept else {
+        continue
+      }
+      layout.indices.append(index)
+      layout.widths.append(kept)
+      layout.starts.append(start)
+      start += kept + Self.gap
+    }
+    return layout
+  }
+
+  private func naturalWidth(of column: TableColumn, in environment: EnvironmentValues)
+    -> Int
+  {
+    var width = head(of: column, in: environment).width
+    for row in rows {
+      if let cell = row.cells[column.id] {
+        width = max(width, art(of: cell, in: column, width: nil, environment).natural)
+      }
+    }
+    return width
+  }
+
+  // MARK: Drawing
+
+  /// The rows at `width` cells with the targets they answer to.
+  func frame(width: Int, in environment: EnvironmentValues) -> TableFrame {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let layout = layout(width: width, in: environment)
+    let border = roles[.border]
+    let rule = RowLine([
+      RowRun(
+        text: String(
+          repeating: GlyphMark.hairline.glyph(in: charset).text, count: width),
+        style: border)
+    ])
+    var frame = TableFrame(lines: [], hits: [])
+
+    if hasHead {
+      var cells: [RowLine] = []
+      for (position, index) in layout.indices.enumerated() {
+        let column = columns[index]
+        let start = layout.starts[position]
+        let room = layout.widths[position]
+        cells.append(
+          aligned(head(of: column, in: environment), in: room, column, charset).line)
+        frame.heads.append(
+          TableHit(
+            row: frame.lines.count, columns: start..<start + room,
+            target: .head(column.id)))
+        if column.sortable {
+          frame.hits.append(
+            TableHit(
+              row: frame.lines.count, columns: start..<start + room,
+              target: .head(column.id)))
+        }
+      }
+      frame.lines.append(
+        RowLine([RowRun(text: String(repeating: " ", count: gutter), style: Style())])
+          + joined(cells))
+      frame.lines.append(rule)
+    }
+
+    appendRows(to: &frame, layout: layout, width: width, in: environment)
+
+    if rows.isEmpty, let empty {
+      let line = empty.rowLine(base: roles[.secondary], in: environment)
+        .truncated(to: width, mark: charset.truncationMark)
+      let lead = max((width - line.width) / 2, 0)
+      var centred = RowLine()
+      centred.append(String(repeating: " ", count: lead))
+      centred.append(line)
+      frame.lines.append(centred)
+    }
+
+    if !pickedRows.isEmpty {
+      frame.lines.append(rule)
+      appendBar(to: &frame, width: width, in: environment)
+    }
+    frame.lines = frame.lines.map { $0.width > width ? $0.cropped(to: width) : $0 }
+    return frame
+  }
+
+  private func appendRows(
+    to frame: inout TableFrame, layout: Layout, width: Int,
+    in environment: EnvironmentValues
+  ) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let fill = roles.currentRowFill(isFocused: isFocused)
+    let accent = roles[.accent]
+    let picks = Set(pickedRows)
+    for row in rows {
+      let isDisabled = row.disabled != nil
+      var cells: [RowLine] = []
+      for (position, index) in layout.indices.enumerated() {
+        let column = columns[index]
+        let room = layout.widths[position]
+        guard let cell = row.cells[column.id] else {
+          cells.append(RowLine().padded(to: room))
+          continue
+        }
+        let art = art(of: cell, in: column, width: room, environment)
+        let placed = aligned(art.line, in: room, column, charset)
+        var line = placed.line
+        if isDisabled {
+          line = line.recolored(roles[.disabled])
+        } else if case .button(let button) = cell.content, !button.disabled {
+          let start = layout.starts[position] + placed.lead
+          frame.hits.append(
+            TableHit(
+              row: frame.lines.count,
+              columns: start..<start + min(art.line.width, room),
+              target: .button(row: row.id, column: column.id)))
+        }
+        cells.append(line)
+      }
+      let isCursor = row.id == cursor
+      let isPicked = picks.contains(row.id)
+      var line = RowLine()
+      if gutter > 0 {
+        line.append(
+          isCursor ? GlyphMark.selectionBar.glyph(in: charset).text : " ",
+          isCursor ? roles.currentRowBar(isFocused: isFocused) : Style())
+        if isMulti {
+          line.append(
+            isPicked ? GlyphMark.selectionMember.glyph(in: charset).text : " ",
+            isPicked ? accent : Style())
+        }
+        line.append(" ")
+      }
+      line.append(joined(cells))
+      if isCursor || isPicked {
+        line = line.filled(fill, from: 1, to: width)
+      }
+      if !isDisabled {
+        frame.hits.append(
+          TableHit(row: frame.lines.count, columns: 0..<width, target: .row(row.id)))
+      }
+      frame.rowLines.append(
+        TableRowLine(row: frame.lines.count, id: row.id, isDisabled: isDisabled))
+      frame.lines.append(line)
+    }
+  }
+
+  private func appendBar(
+    to frame: inout TableFrame, width: Int, in environment: EnvironmentValues
+  ) {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    let secondary = roles[.secondary]
+    var countStyle = roles[.primary]
+    countStyle.attributes.insert(.bold)
+
+    var first = RowLine()
+    first.append("\(pickedRows.count)", countStyle)
+    first.append(" ")
+    first.append("selected", countStyle)
+    first.append(" ")
+    first.append(GlyphMark.separator.glyph(in: charset).text, secondary)
+    first.append(" ")
+    if let hint {
+      first.append(
+        hint.rowLine(base: secondary, in: environment).blanksUnstyled())
+    }
+    first = first.truncated(to: width, mark: charset.truncationMark)
+
+    var clear = RowLine()
+    clear.append("Clear", roles[.primary])
+    clear.append(charset == .ascii ? "  " : " ")
+    clear.append(
+      Spans([TextSpan("esc", tokens: [.key])])
+        .rowLine(base: roles[.primary], in: environment))
+
+    let buttons = bar.map { chip($0, in: environment) }
+    let buttonsWidth =
+      buttons.reduce(0) { $0 + $1.width } + Self.gap * max(buttons.count - 1, 0)
+
+    /// A row of `pieces` at their columns.
+    func row(_ pieces: [(column: Int, line: RowLine, target: TableTarget?)]) {
+      var line = RowLine()
+      var used = 0
+      for piece in pieces {
+        line.append(String(repeating: " ", count: max(piece.column - used, 0)))
+        line.append(piece.line)
+        used = max(piece.column, used) + piece.line.width
+        if let target = piece.target {
+          frame.hits.append(
+            TableHit(
+              row: frame.lines.count,
+              columns: piece.column..<piece.column + piece.line.width, target: target))
+        }
+      }
+      frame.lines.append(line)
+    }
+    func buttonPieces(from start: Int) -> [(
+      column: Int, line: RowLine, target: TableTarget?
+    )] {
+      var column = start
+      var pieces: [(column: Int, line: RowLine, target: TableTarget?)] = []
+      for (index, line) in buttons.enumerated() {
+        pieces.append((column, line, bar[index].disabled ? nil : .bar(index)))
+        column += line.width + Self.gap
+      }
+      return pieces
+    }
+    let clearPiece: (column: Int, line: RowLine, target: TableTarget?) = (
+      width - clear.width, clear, .clear
+    )
+
+    let fitsOneRow =
+      first.width + Self.gap + buttonsWidth + (buttons.isEmpty ? 0 : Self.gap)
+      + clear.width <= width
+    if fitsOneRow {
+      row([(0, first, nil)] + buttonPieces(from: first.width + Self.gap) + [clearPiece])
+      return
+    }
+    row([(0, first, nil)])
+    if buttons.isEmpty {
+      row([clearPiece])
+    } else if buttonsWidth + Self.gap + clear.width <= width {
+      row(buttonPieces(from: 0) + [clearPiece])
+    } else {
+      row(buttonPieces(from: 0))
+      row([clearPiece])
+    }
+  }
+
+  // MARK: Parts
+
+  private func joined(_ cells: [RowLine]) -> RowLine {
+    var line = RowLine()
+    for (index, cell) in cells.enumerated() {
+      if index > 0 {
+        line.append(String(repeating: " ", count: Self.gap))
+      }
+      line.append(cell)
+    }
+    return line
+  }
+
+  /// `line` in `width` cells, cut where its column cuts it or set at its alignment.
+  private func aligned(
+    _ line: RowLine, in width: Int, _ column: TableColumn, _ charset: Charset
+  ) -> (line: RowLine, lead: Int) {
+    guard line.width <= width else {
+      let cut: RowCut =
+        switch column.truncation ?? .end {
+        case .end: .end
+        case .middle: .middle
+        case .start: .start
+        }
+      return (line.truncated(to: width, mark: charset.truncationMark, cut: cut), 0)
+    }
+    let spare = width - line.width
+    let lead =
+      switch column.alignment {
+      case .end: spare
+      case .center: spare / 2
+      default: 0
+      }
+    var placed = RowLine()
+    placed.append(String(repeating: " ", count: lead))
+    placed.append(line)
+    placed.append(String(repeating: " ", count: spare - lead))
+    return (placed, lead)
+  }
+
+  /// A column's head: its label, and where the sort arrow goes or would go.
+  private func head(of column: TableColumn, in environment: EnvironmentValues) -> RowLine
+  {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    var label =
+      column.head?.rowLine(base: roles[.secondary], in: environment) ?? RowLine()
+    let sorted = sort.flatMap { $0.column == column.id ? $0 : nil }
+    let accent = roles[.accent]
+    if sorted != nil {
+      var bold = accent
+      bold.attributes.insert(.bold)
+      label = label.recolored(bold)
+    }
+    guard column.sortable || sorted != nil else {
+      return label
+    }
+    var arrow = RowLine()
+    if let sorted {
+      let mark: GlyphMark =
+        sorted.direction == .ascending ? .sortAscending : .sortDescending
+      arrow.append(mark.glyph(in: charset).text, accent)
+    } else {
+      arrow.append(" ")
+    }
+    var line = RowLine()
+    if column.alignment == .end {
+      line.append(arrow)
+      line.append(" ")
+      line.append(label)
+    } else {
+      line.append(label)
+      line.append(" ")
+      line.append(arrow)
+    }
+    return line
+  }
+
+  // MARK: Cells
+
+  /// `cell` drawn for a column `width` cells wide, or at its natural width without one.
+  private func art(
+    of cell: TableCell, in column: TableColumn, width: Int?,
+    _ environment: EnvironmentValues
+  ) -> CellArt {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    switch cell.content {
+    case .plain(let spans):
+      let line = spans.rowLine(base: roles[.primary], in: environment)
+      return CellArt(line: line, natural: line.width)
+    case .text(let spans, let dot, let icon, let tone, _):
+      var line = RowLine()
+      if let dot {
+        line.append(GlyphMark.selectionMember.glyph(in: charset).text, roles[dot.role])
+        line.append(" ")
+      }
+      if let icon {
+        let glyph = icon.glyph(in: charset)
+        line.append(glyph.text, roles[tone?.role ?? .accent])
+        line.append(String(glyph.beforeLabel.dropFirst(glyph.text.count)))
+      }
+      line.append(spans.rowLine(base: roles[tone?.role ?? .primary], in: environment))
+      return CellArt(line: line, natural: line.width)
+    case .badge(let text, let tone, _):
+      let line = capped(
+        text, fill: .solid(tone?.role ?? .primary), role: tone?.role ?? .primary,
+        in: environment)
+      return CellArt(line: line, natural: line.width)
+    case .button(let button):
+      let line = chip(button, in: environment)
+      return CellArt(line: line, natural: line.width)
+    case .spark(let values, let tone, let low, let high, _):
+      let line = spark(values, tone: tone, min: low, max: high, in: environment)
+      return CellArt(line: line, natural: max(line.width, Self.figureCells))
+    case .meter(let value, let parts, let tone, let thresholds, _):
+      return meter(
+        value, parts: parts, tone: tone, thresholds: thresholds,
+        width: width, grows: (column.grow ?? 0) > 0, in: environment)
+    }
+  }
+
+  /// `text` between the squared caps, filled by `fill`; brackets in `role` in ASCII.
+  private func capped(
+    _ text: String, fill: RoleFill, role: StyleRole, in environment: EnvironmentValues
+  ) -> RowLine {
+    let roles = environment.styleRoles
+    let caps = CapShape.squared.caps(in: environment.charset)
+    let fillStyle = fill.style(in: roles)
+    let labelStyle = caps.inFill ? fillStyle : roles[role]
+    let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
+    var line = RowLine()
+    line.append(capText(caps.leading, style: capStyle).content, capStyle ?? Style())
+    line.append(text, labelStyle)
+    line.append(capText(caps.trailing, style: capStyle).content, capStyle ?? Style())
+    return line
+  }
+
+  /// A small button: its label, icon and keys between caps in its variant's fill, or bare
+  /// when quiet, and dimmed without a fill when disabled.
+  private func chip(_ button: TableButton, in environment: EnvironmentValues) -> RowLine {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    var label = button.icon?.glyph(in: charset).beforeLabel ?? ""
+    label += button.text ?? ""
+    var keys = button.keys.map { Self.keyLabel($0, in: charset) }.joined(separator: " ")
+    if !keys.isEmpty {
+      keys = "  " + keys
+    }
+    let variant = button.variant ?? .default
+    if environment.kindLooks.tableButton == .palette {
+      return paletteChip(button, label: label, keys: keys, in: environment)
+    }
+    if variant == .quiet {
+      var line = RowLine()
+      line.append(label, button.disabled ? roles[.disabled] : roles[.primary])
+      line.append(keys, button.disabled ? roles[.disabled] : roles[.secondary])
+      return line
+    }
+    if button.disabled {
+      let caps = CapShape.squared.caps(in: charset)
+      return RowLine([
+        RowRun(
+          text: caps.leading + label + keys + caps.trailing, style: roles[.disabled])
+      ])
+    }
+    let fill: RoleFill
+    let role: StyleRole
+    switch variant {
+    case .primary: (fill, role) = (.solid(.accent), .accent)
+    case .danger: (fill, role) = (.faint(.destructive), .destructive)
+    case .default, .quiet: (fill, role) = (.faint(.accent), .accent)
+    }
+    return capped(label + keys, fill: fill, role: role, in: environment)
+  }
+
+  /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the
+  /// squared shape, none when quiet.
+  private func paletteChip(
+    _ button: TableButton, label: String, keys: String, in environment: EnvironmentValues
+  ) -> RowLine {
+    let look: ButtonLook
+    switch button.variant {
+    case _ where button.disabled: look = .disabled
+    case .danger: look = .danger
+    case .primary: look = .primary
+    case .quiet: look = .quiet
+    case .default, nil: look = .standard
+    }
+    let palette = ButtonPalette.make(look, group: nil, roles: environment.styleRoles)
+    var runs = [ButtonRun(text: label, style: palette.label)]
+    if !keys.isEmpty {
+      runs.append(ButtonRun(text: keys, style: palette.key))
+    }
+    if look != .quiet {
+      let caps = CapShape.squared.caps(in: environment.charset)
+      let style = caps.inFill ? palette.caps : palette.bracket
+      runs =
+        [ButtonRun(text: caps.leading, style: style)] + runs
+        + [ButtonRun(text: caps.trailing, style: style)]
+    }
+    return RowLine(runs.map { RowRun(text: $0.text, style: $0.style) })
+  }
+
+  /// One bar for each value, as high as the value stands between `min` and `max`.
+  private func spark(
+    _ values: [Double], tone: Tone?, min low: Double?, max high: Double?,
+    in environment: EnvironmentValues
+  ) -> RowLine {
+    let levels =
+      environment.charset == .ascii
+      ? Array("_.-=+*#@") : Array("▁▂▃▄▅▆▇█")
+    let floor = low ?? values.min() ?? 0
+    let ceiling = high ?? values.max() ?? 0
+    let text = String(
+      values.map { value in
+        let fraction = ceiling > floor ? (value - floor) / (ceiling - floor) : 0
+        let level = Int((min(max(fraction, 0), 1) * Double(levels.count - 1)).rounded())
+        return levels[level]
+      })
+    return RowLine([
+      RowRun(text: text, style: environment.styleRoles[tone?.role ?? .accent])
+    ])
+  }
+
+  /// A thin meter: a bar, and the mark of the level past a threshold.
+  private func meter(
+    _ value: Double?, parts: [MeterPart], tone: Tone?, thresholds: Thresholds?,
+    width: Int?, grows: Bool, in environment: EnvironmentValues
+  ) -> CellArt {
+    let roles = environment.styleRoles
+    let charset = environment.charset
+    func isTrack(_ part: MeterPart) -> Bool {
+      part.token?.name == "track"
+    }
+    let total =
+      parts.isEmpty ? nil : parts.reduce(0) { $0 + (isTrack($1) ? 0 : $1.value) }
+    var level: Tone?
+    if tone == nil, let thresholds, let current = value ?? total {
+      if let bad = thresholds.bad, current >= bad {
+        level = .error
+      } else if let warn = thresholds.warn, current >= warn {
+        level = .warning
+      }
+    }
+    var mark = ""
+    if let level {
+      let glyph = level.mark(in: charset)
+      if !glyph.isNone {
+        mark = " " + (glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+      }
+    }
+    let markWidth = cellWidth(of: mark)
+    let natural = Self.figureCells + markWidth
+    guard let width else {
+      return CellArt(line: RowLine(), natural: natural)
+    }
+    let room = max(
+      grows ? width - markWidth : min(Self.figureCells, width - markWidth), 0)
+
+    let fill = tone?.role ?? level?.role ?? .accent
+    let content: BarContent
+    if value == nil && parts.isEmpty {
+      content = .unknown
+    } else if parts.isEmpty {
+      content = .parts([BarPart(fraction: value ?? 0, role: fill)])
+    } else {
+      content = .parts(
+        parts.map { part in
+          var drawn = BarPart(fraction: part.value, role: fill, hatched: part.hatch)
+          if isTrack(part) {
+            drawn.gap = true
+          } else if let role = part.token?.role {
+            drawn.role = role
+          }
+          return drawn
+        })
+    }
+    let cells = Bar(minimum: Self.figureCells, slim: true, content: content)
+      .cells(columns: room, in: charset)
+    var line = RowLine()
+    for cell in cells.first ?? [] {
+      line.append(cell.text, cell.role.map { roles[$0] } ?? Style())
+    }
+    if let level, !mark.isEmpty {
+      line.append(" ", Style())
+      line.append(String(mark.dropFirst()), roles[level.role])
+    }
+    return CellArt(line: line, natural: natural)
+  }
+}
+
+extension TableDrawing {
+  /// The drawing of `table` in `state`, focused or not.
+  init(_ table: Table, state: TableState, isFocused: Bool) {
+    let state = state.reconciled(with: table)
+    self.init(
+      columns: table.columns, rows: table.rows, isSelectable: table.isSelectable,
+      selected: table.selected, empty: table.empty, sort: state.sort,
+      isMulti: table.isMulti, picked: table.picked, bar: table.bar, hint: table.hint,
+      cursor: state.cursor, isFocused: isFocused)
+  }
+}
+
+extension RowLine {
+  /// A row with `left` followed by `right`.
+  static func + (left: Self, right: Self) -> Self {
+    var line = left
+    line.append(right)
+    return line
+  }
+
+  /// This row with every cell that is not a blank drawn in `style`.
+  func recolored(_ style: Style) -> Self {
+    Self(
+      cells: cells.map { cell in
+        RowCell(character: cell.character, style: cell.character == " " ? Style() : style)
+      })
+  }
+}
+
+extension RowLine {
+  /// This line with the blanks between its words in the default style, where a run has no
+  /// background: a blank draws nothing the style could change, and the pages draw it so.
+  fileprivate func blanksUnstyled() -> Self {
+    var line = Self()
+    for run in runs {
+      guard run.style.background == .default else {
+        line.append(run.text, run.style)
+        continue
+      }
+      for character in run.text {
+        line.append(String(character), character == " " ? Style() : run.style)
+      }
+    }
+    return line
+  }
+}

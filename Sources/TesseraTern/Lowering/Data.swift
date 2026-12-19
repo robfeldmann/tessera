@@ -99,7 +99,9 @@ extension KindLowering {
     "kv": Self(
       kind: "kv",
       props: [
-        "items": .prop("items", fields: ["key": "k", "value": "v"]),
+        "items": .prop(
+          "items", names: KindLowering.iconNames,
+          fields: .merged(KindLowering.iconFields, ["key": "k", "value": "v"])),
         "layout": .prop("layout"),
       ]
     ),

@@ -81,6 +81,14 @@ public struct Text: Equatable, LeafView {
   /// it are dropped. A word wider than `available` starts a row of its own and breaks between
   /// graphemes; a grapheme wider than `available` takes a row of its own. Spaces that end the
   /// line stay on its last row when they fit there. Every line yields at least one row.
+  ///
+  /// An icon keeps with the word after it, softly: when the icon, the space after it and
+  /// that word fit one row together, they are one word, so the row breaks before the icon
+  /// rather than between it and the word; a run of icons followed by a word chains the same
+  /// way, pair by pair, while the whole run fits. When they fit no row together, the space
+  /// after the icon is an ordinary break: the icon ends its row and the word starts the
+  /// next, whole if it fits. An icon is a word, so it breaks by character only in a column
+  /// narrower than itself.
   private static func wrap(
     _ glyphs: [Glyph],
     width: Int,
@@ -111,6 +119,28 @@ public struct Text: Equatable, LeafView {
       {
         cells += glyphs[next].width
         next += 1
+      }
+      if glyphs[index].isIcon {
+        // The icon and the words after it that fit one row with it are one word.
+        var last = (start: index, end: next, cells: cells)
+        while let reach = Self.wordAfterGap(
+          in: glyphs, from: next, widthLimit: available - cells)
+        {
+          last = (reach.start, next, cells)
+          cells += reach.gap + reach.cells
+          next = reach.end
+          guard glyphs[reach.start].isIcon else {
+            break
+          }
+        }
+        // A run that ends on an icon whose own word does not fit with it leaves that icon
+        // to start the next unit, so it can keep with its word instead.
+        if glyphs[last.start].isIcon, last.start > index,
+          Self.wordAfterGap(in: glyphs, from: next, widthLimit: .max) != nil
+        {
+          next = last.end
+          cells = last.cells
+        }
       }
       defer { index = next }
       if used + gap + cells <= available {
@@ -162,6 +192,35 @@ public struct Text: Equatable, LeafView {
     if end > start || rows.isEmpty {
       rows.append(WrappedRow(range: start..<end, width: used))
     }
+  }
+
+  /// The word that follows the spaces at `index` in `glyphs`, when the spaces and the word
+  /// together take at most `widthLimit` cells: where it starts and ends, the cells of the
+  /// spaces before it, and its own. `nil` when no word follows the spaces or they do not fit.
+  private static func wordAfterGap(
+    in glyphs: [Glyph], from index: Int, widthLimit: Int
+  ) -> (start: Int, end: Int, gap: Int, cells: Int)? {
+    var start = index
+    var gap = 0
+    while start < glyphs.count, glyphs[start].isSpace {
+      gap += glyphs[start].width
+      start += 1
+    }
+    guard start > index, start < glyphs.count else {
+      return nil
+    }
+    var end = start
+    var cells = 0
+    while end < glyphs.count, !glyphs[end].isSpace,
+      end == start || !glyphs[end].breaksBefore
+    {
+      cells += glyphs[end].width
+      end += 1
+    }
+    guard gap + cells <= widthLimit else {
+      return nil
+    }
+    return (start, end, gap, cells)
   }
 
   /// Whether a row may break at `character`: a space other than the no-break spaces.
@@ -414,6 +473,7 @@ public struct Text: Equatable, LeafView {
         Glyph(
           range: index..<next, width: glyphWidth, span: span,
           isSpace: Self.isBreakingSpace(character) && !keepsTogether,
+          isIcon: spans[span].form == .icon && !Self.isBreakingSpace(character),
           breaksBefore: breaksBefore))
       breaksBefore = false
       width += glyphWidth
@@ -438,13 +498,15 @@ public struct Text: Equatable, LeafView {
 }
 
 /// One drawable grapheme of a source line: where it is in the content, its width in cells,
-/// the span that holds its first scalar, whether a row may break at it, and whether a row
-/// may break before it, where a space the buffer cannot store was skipped.
+/// the span that holds its first scalar, whether a row may break at it, whether it is a cell
+/// of an icon, and whether a row may break before it, where a space the buffer cannot store
+/// was skipped.
 private struct Glyph {
   var range: Range<String.Index>
   var width: Int
   var span: Int
   var isSpace: Bool
+  var isIcon = false
   var breaksBefore = false
 }
 
@@ -620,6 +682,8 @@ private struct TruncatedRow {
     return (count, cells)
   }
 
+  /// The number of leading glyphs that fit in `cells`, and the cells they take; a cut never
+  /// ends inside an icon, so an icon the cells would split is left out whole.
   private static func prefix(
     of glyphs: ArraySlice<Glyph>,
     fitting cells: Int
@@ -633,10 +697,18 @@ private struct TruncatedRow {
       used += glyph.width
       count += 1
     }
+    let base = glyphs.startIndex
+    while count > 0, count < glyphs.count, glyphs[base + count - 1].isIcon,
+      glyphs[base + count].isIcon
+    {
+      count -= 1
+      used -= glyphs[base + count].width
+    }
     return (count, used)
   }
 
-  /// The number of trailing glyphs that fit in `cells`, and the cells they take.
+  /// The number of trailing glyphs that fit in `cells`, and the cells they take; a cut never
+  /// begins inside an icon, so an icon the cells would split is left out whole.
   private static func trailing(
     of glyphs: ArraySlice<Glyph>,
     fitting cells: Int,
@@ -650,6 +722,12 @@ private struct TruncatedRow {
       }
       used += glyph.width
       count += 1
+    }
+    while count > 0, count < glyphs.count, glyphs[glyphs.endIndex - count].isIcon,
+      glyphs[glyphs.endIndex - count - 1].isIcon
+    {
+      used -= glyphs[glyphs.endIndex - count].width
+      count -= 1
     }
     return (count, used)
   }

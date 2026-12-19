@@ -1,11 +1,18 @@
 import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// A row of navigation items, one of them active, whose groups open menus (`nav`).
-/// Choosing an item names it.
-@_spi(Kinds) public struct Nav: KindView {
+/// Choosing an item or a group's entry names it.
+///
+/// The program's `open` opens a group; a person can always close it, with Esc, a press
+/// outside or a choice, and the close holds until the program gives `open` another value.
+/// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
+/// it, and in a `VStack` it would push the content down instead.
+@_spi(Kinds) public struct Nav: InteractiveKind, StatefulView {
   package static var role: String { "nav" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -25,8 +32,50 @@ import TesseraCore
   /// The nav's look.
   public var variant: NavVariant?
 
+  private var selected: ((String) -> Void)?
+
   public var body: some View {
-    FallbackBox(Self.role) {}
+    NavCells(model: model, state: viewState)
+  }
+
+  /// Esc while a group is open, and no other key: the program binds the keys it wants.
+  package var keyBindings: [KeyDeclaration] {
+    guard let open = menu.openGroup(viewState) else {
+      return []
+    }
+    return [
+      KeyDeclaration(
+        KeyPattern(.escape), label: "close",
+        event: OwnedMenuEvent.toggle(open.id, open: false).described, priority: 1)
+    ]
+  }
+
+  /// Presses and, while a group is open, the pointer's moves and the presses outside.
+  package var pointerEvents: PointerInterest {
+    menu.openGroup(viewState) == nil ? .presses : [.presses, .motion, .outsidePresses]
+  }
+
+  /// What the nav keeps for itself, the open group a person chose and its cursor; the graph
+  /// holds it per node.
+  package var viewState = OwnedMenuState()
+
+  package var stateDescription: [String: DescriptionValue] {
+    guard let group = menu.openGroup(viewState) else {
+      return [:]
+    }
+    var described: [String: DescriptionValue] = ["open": .string(group.id)]
+    if let row = menu.cursorIndex(in: group, state: viewState) {
+      described["cursor"] = .string(group.rows[row])
+    }
+    return described
+  }
+
+  private var model: NavModel {
+    NavModel(items: items, active: active, open: open, variant: variant)
+  }
+
+  private var menu: OwnedMenuModel {
+    model.menu
   }
 
   /// A nav of `items`, the one whose id is `active` active.
@@ -44,5 +93,125 @@ import TesseraCore
   /// the pointer did until it changes.
   public func open(_ open: String?) -> Self {
     setting(\.open, open)
+  }
+
+  /// This nav calling `perform` with an item's id, or a group entry's, when a person
+  /// selects it.
+  public func onSelect(_ perform: @escaping (String) -> Void) -> Self {
+    var copy = self
+    copy.selected = perform
+    return copy
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    let plan = hitPlan(width: size.columns, state: viewState, charset: charset)
+    var parts = plan.entries.map { entry in
+      let item = model.items[entry.index]
+      return DescribedPart(
+        role: "navPill", label: item.label ?? item.id,
+        rect: Rect(
+          column: entry.columns.lowerBound, row: 0, columns: entry.columns.count, rows: 1),
+        props: [
+          "id": .string(item.id), "active": .bool(entry.isActive),
+          "open": .bool(entry.isGroupOpen),
+        ])
+    }
+    if let popover = plan.popover, let open = plan.openEntry {
+      for (line, sub) in model.items[open.index].items.enumerated()
+      where popover.rows.indices.contains(line) {
+        parts.append(
+          DescribedPart(
+            role: "navItem", label: sub.label ?? sub.id,
+            rect: Rect(
+              column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
+              columns: popover.innerWidth, rows: 1),
+            props: ["id": .string(sub.id), "active": .bool(sub.id == model.active)]))
+      }
+    }
+    return parts
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let state = viewState
+    let plan = hitPlan(
+      width: pointer.size.columns, state: state, charset: pointer.charset)
+    let hit =
+      pointer.isInside
+      ? plan.hit(
+        column: pointer.position.column, row: pointer.position.row, nav: model)
+      : .none
+    let openID = menu.openGroup(state)?.id
+    let event: OwnedMenuEvent?
+    switch (pointer.kind, hit) {
+    case (.press(.left), .group(let id)):
+      event = .toggle(id, open: openID != id)
+    case (.press(.left), .item(let id)), (.press(.left), .row(let id)):
+      event = .select(id)
+    case (.move, .row(let id)):
+      event = .point(id)
+    case (.press(.left), .menu):
+      event = .consume
+    case (.press(.left), .none) where openID != nil:
+      event = openID.map { .toggle($0, open: false) }
+    default:
+      event = nil
+    }
+    return event?.described
+  }
+
+  package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
+    state = menu.reconciled(state)
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout OwnedMenuState
+  ) -> EventDisposition {
+    guard let event = OwnedMenuEvent(event) else {
+      return .ignored
+    }
+    let outcome = menu.applying(event, to: state)
+    guard outcome.isHandled else {
+      return .ignored
+    }
+    state = outcome.state
+    if let id = outcome.selected {
+      selected?(id)
+    }
+    return .handled
+  }
+
+  private func hitPlan(width: Int, state: OwnedMenuState, charset: Charset) -> NavPlan {
+    NavPlan(model, state: state, width: width, roles: StyleRoles(), charset: charset)
+  }
+}
+
+/// The cells of a nav: its items, its hairline, and its open menu.
+private struct NavCells: Equatable, LeafView {
+  typealias Body = Never
+
+  let model: NavModel
+  let state: OwnedMenuState
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    plan(proposal.width, environment).size
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let plan = plan(region.bounds.size.columns, environment)
+    plan.canvas(
+      roles: environment.styleRoles, charset: environment.charset,
+      looks: environment.kindLooks
+    ).render(in: &region, base: environment.defaultStyle)
+  }
+
+  private func plan(_ width: Int?, _ environment: EnvironmentValues) -> NavPlan {
+    NavPlan(
+      model, state: state, width: width, roles: environment.styleRoles,
+      charset: environment.charset)
   }
 }

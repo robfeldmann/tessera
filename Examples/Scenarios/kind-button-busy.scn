@@ -1,0 +1,12 @@
+# The button kind's `busy` state is the wireframe of docs/design/kinds/button.md at 80 and at
+# 40 columns: a compact primary Save before it works.
+app kinds/button/busy
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/button.md busy-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/button.md busy-40
+check

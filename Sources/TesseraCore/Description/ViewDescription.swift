@@ -1,3 +1,6 @@
+import TesseraTerminalCore
+import TesseraTerminalInput
+
 /// What a described view is, for a surface that draws its kinds itself.
 ///
 /// A description is neutral: its role and prop names are the view's own vocabulary, and its
@@ -24,6 +27,73 @@ package struct ViewDescription: Equatable, Sendable {
     self.role = role
     self.label = label
     self.props = props
+  }
+}
+
+/// A part of a described view that a tool can address on its own: a tab of a strip, a row of
+/// a table, a title of a menu bar.
+///
+/// A kind draws its parts as one run of cells and has no node for each, so a tool that
+/// addresses nodes by role and label reads the parts from the kind: each has a role of its
+/// own, which is never the role of a kind, a label, and the cells it covers.
+package struct DescribedPart: Equatable, Sendable {
+  /// Where a press on a part lands.
+  package enum Press: Equatable, Sendable {
+    /// The middle of the part's rect.
+    case middle
+    /// This cell, in the same coordinates as the part's rect.
+    case cell(TerminalPosition)
+    /// Nowhere: the part's cells all hold another target, so a press on them is not a
+    /// press on the part.
+    case nowhere
+  }
+
+  /// The kind of part, such as `tab` or `menuRow`.
+  package var role: String
+
+  /// The name a person reads for the part: a tab's title, a table row's key.
+  package var label: String
+
+  /// The cells the part covers, in the described view's own coordinates, whose origin is
+  /// the view's top-left cell.
+  package var rect: Rect
+
+  /// The part's state and place, under the names the kind gives them: whether a tab is
+  /// active, the index of a row.
+  package var props: [String: DescriptionValue]
+
+  /// Where a press on the part lands: the middle of ``rect`` unless the part says otherwise.
+  ///
+  /// A part names a cell when the cells it covers hold a target of another meaning: the
+  /// label of a tree row, not the chevron at its start; a cell of a table row that is not a
+  /// button. It names none when other targets cover all of its cells.
+  package var press: Press
+
+  /// The cell a press on the part lands on, or `nil` when ``press`` is ``Press/nowhere``.
+  package var pressCell: TerminalPosition? {
+    switch press {
+    case .middle:
+      TerminalPosition(
+        column: rect.origin.column + rect.size.columns / 2,
+        row: rect.origin.row + rect.size.rows / 2)
+    case .cell(let cell): cell
+    case .nowhere: nil
+    }
+  }
+
+  /// A part of the given `role` and `label` that covers `rect` of its view.
+  package init(
+    role: String,
+    label: String,
+    rect: Rect,
+    props: [String: DescriptionValue] = [:],
+    press: Press = .middle
+  ) {
+    self.role = role
+    self.label = label
+    self.rect = rect
+    self.props = props
+    self.press = press
   }
 }
 
@@ -61,20 +131,117 @@ package protocol DescribedView: View {
   /// What this view is.
   var viewDescription: ViewDescription { get }
 
+  /// Whether the view takes focus: a field, a list or a pane does; a button does not, and
+  /// is reached by the key it declares.
+  ///
+  /// The graph leaves a focusable view out of the focus order while it is hidden or has no
+  /// room, and reads this from the view's current value after each update.
+  var isFocusable: Bool { get }
+
+  /// The keys the view handles, each with its key legend label and the described event it
+  /// sends to ``receive(_:)``.
+  ///
+  /// A view that takes no focus is offered a key it declares while it is visible, after
+  /// the focused view and its ancestors have ignored it. A view that takes focus is offered
+  /// its keys only while it is focused or holds the focused view, except that while no view
+  /// has focus every visible view is offered its declared keys, in document order, so an app
+  /// whose list has not been focused yet still answers the list's keys.
+  var declaredKeys: [KeyDeclaration] { get }
+
+  /// Whether the view takes every key and paste while it is visible, as an open menu does.
+  ///
+  /// The graph reads this from the view's current value after each update. Of the visible
+  /// views that capture input, the last in document order is offered each key and paste
+  /// first, as the focused view is, and answers it: the event it has is received, and the
+  /// input goes no further, whether the view had an event for it or not. No other view is
+  /// offered it, the app's `apply(_:)` does not see it, and Tab does not move focus. Ctrl-C
+  /// is not captured, so an app that quits on it stays leavable. While it captures, the keys
+  /// the graph reports as declared, which the key legend reads, are this view's alone. A view
+  /// that does not capture is unaffected. Pointer input is not captured.
+  var capturesInput: Bool { get }
+
+  /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.
+  ///
+  /// The graph offers a pointer event only to a view that asks for its kind, and asks the
+  /// terminal to report the pointer only while a visible view asks for something. It reads
+  /// this from the view's current value after each update.
+  var pointerInterest: PointerInterest { get }
+
   /// Takes a described event the view's node was sent, and says whether it did.
   ///
   /// This is the one place a kind changes the app's state: it writes through the app's
   /// ``Binding`` or calls the app's closure, as the kind's controlled contract says, and
-  /// answers ``EventDisposition/handled``. A kind's key and pointer handlers in cells only
-  /// translate input into described events and pass them here, so a surface that sends
-  /// events itself reaches the same code. An event the kind does not take, by name or by
-  /// value, is answered ``EventDisposition/ignored`` and changes nothing.
+  /// answers ``EventDisposition/handled``. In cells the graph routes a key or a paste to
+  /// the view, which only turns it into a described event that arrives here, so a surface
+  /// that sends events itself reaches the same code. An event the kind does not take, by
+  /// name or by value, is answered ``EventDisposition/ignored`` and changes nothing.
   func receive(_ event: DescribedEvent) -> EventDisposition
+
+  /// The described event `input` sends to this view while it is focused or holds the
+  /// focused view, or `nil` when it sends none.
+  ///
+  /// This covers input a declaration cannot spell, such as a paste or a typed character.
+  /// The graph hands the event to ``receive(_:)``. For a key this gives no event for, the
+  /// graph sends the event of the first of ``declaredKeys`` that matches it, so a view
+  /// that adds paste here keeps its declared keys. By default the view gives no event.
+  func describedEvent(for input: InputEvent) -> DescribedEvent?
+
+  /// The described event `pointer` sends to this view, or `nil` when it sends none.
+  ///
+  /// The graph hands the event to ``receive(_:)``, so a click and the key that does the
+  /// same end in the same model. `pointer` carries its position relative to the view's
+  /// top-left cell, from which the view works out which of its parts was hit. By default
+  /// the view gives no event.
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
+
+  /// The parts of this view a tool can address, each with the cells it covers, when the
+  /// view fills `size` cells and draws with `charset`.
+  ///
+  /// A part is for tools only: it takes no focus and no event of its own, and a press on
+  /// its cells reaches this view, which works out the part from the position as it does for
+  /// any press. By default the view has none.
+  func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
 }
 
 extension DescribedView {
+  /// A view that takes no focus.
+  package var isFocusable: Bool {
+    false
+  }
+
+  /// A view that captures no input.
+  package var capturesInput: Bool {
+    false
+  }
+
+  /// A view that declares no key.
+  package var declaredKeys: [KeyDeclaration] {
+    []
+  }
+
+  /// A view that asks for no pointer input.
+  package var pointerInterest: PointerInterest {
+    []
+  }
+
   /// A view that takes no event, such as a stack.
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     .ignored
+  }
+
+  /// A view whose only keys are the ones it declares.
+  package func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    nil
+  }
+
+  /// A view that takes no pointer event.
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    nil
+  }
+
+  /// A view with no parts a tool addresses.
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    []
   }
 }

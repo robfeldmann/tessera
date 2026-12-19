@@ -53,7 +53,7 @@ struct NewStatementParserTests {
     ) {
       """
       [
-        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate",
+        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids",
         [1]: "check rule `siblings-disjoint` is named twice"
       ]
       """
@@ -115,7 +115,7 @@ struct NewStatementParserTests {
   func `the unknown statement error lists the new statements`() {
     assertInlineSnapshot(of: message("blink"), as: .customDump) {
       """
-      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, shot, tree, dump, check, expect text, expect screen, expect node, expect cost, expect cell, expect wireframe"
+      "unknown statement `blink`; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking"
       """
     }
   }
@@ -132,7 +132,7 @@ struct NewStatementParserTests {
       of: message("expect node colour=red frame 0,0,1x1"), as: .customDump
     ) {
       """
-      "unknown locator key `colour`; accepted: type, layout, role, label, id, text, nth"
+      "unknown locator key `colour`; accepted: type, layout, role, label, id, text, focused, focusable, nth"
       """
     }
   }
@@ -185,7 +185,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids"
           ],
           projection: nil
         )
@@ -227,7 +227,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids"
           ],
           projection: nil
         )
@@ -374,7 +374,7 @@ struct NewStatementPlayerTests {
             verb: "check",
             name: nil,
             lines: [
-              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate",
+              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids",
               [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil
@@ -384,12 +384,17 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "80x24",
               detail: nil,
@@ -398,6 +403,9 @@ struct NewStatementPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -466,12 +474,17 @@ struct NewStatementPlayerTests {
         seconds: [],
         trace: [
           [0]: TraceRecord(
-            version: 2,
+            version: 5,
             seq: 0,
             event: TraceEvent(
               type: "resize",
               key: nil,
               kind: nil,
+              button: nil,
+              direction: nil,
+              position: nil,
+              modifiers: nil,
+              at: nil,
               text: nil,
               size: "80x24",
               detail: nil,
@@ -480,6 +493,9 @@ struct NewStatementPlayerTests {
               value: nil
             ),
             queued: nil,
+            dispatch: nil,
+            focus: nil,
+            state: nil,
             drew: true,
             reasons: [
               [0]: "renderRequested",
@@ -542,11 +558,15 @@ struct NewStatementPlayerTests {
       JSONSerialization.jsonObject(with: Data(report.json.utf8)) as? [String: Any])
     let observations = try #require(json["observations"] as? [[String: Any]])
     let dumped = try #require(observations.first?["projection"] as? [String: Any])
-    #expect(dumped["version"] as? Int == 1)
+    #expect(dumped["version"] as? Int == 4)
     #expect((dumped["nodes"] as? [Any])?.count == projection.nodes.count)
     expectNoDifference(
       dumped.keys.sorted(),
-      ["nodes", "pass", "requirements", "screen", "statistics", "version"])
+      [
+        "focus", "legend", "nodes", "parts", "pass", "requirements", "screen",
+        "statistics",
+        "version",
+      ])
   }
 
   @Test

@@ -1,0 +1,19 @@
+── chars ──
+13-24 of 312 rows                                                            < >
+
+<   1   2 [ 3]  4   5   ~  26  >
+
+--------------------------------------------------------------------------------
+                      [Show 50 more commits v] | 262 left
+── style ──
+AAAAABBBBAAABBBBB
+
+....B...B.ACCA..B...B...B..BB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse

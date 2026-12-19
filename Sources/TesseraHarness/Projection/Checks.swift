@@ -2,14 +2,34 @@ import TesseraTerminalCore
 
 /// A named invariant over a ``Projection``.
 ///
-/// Every rule is a pure function of the projection: it reads no graph and no screen beyond what
-/// the projection holds, so it runs on a crafted value as well as on a live run. The rule ids
-/// are stable kebab-case names that a scenario's `check` statement writes. A rule added in a
-/// minor release runs only when it is named and joins bare `check` at the next major, so a
-/// release cannot fail an app's CI with a rule the app never asked for.
+/// Every rule is a pure function of the projection: it reads no graph and no screen beyond
+/// what the projection holds, so it runs on a crafted value as well as on a live run and
+/// presses no key. The rule ids are stable kebab-case
+/// names that a scenario's `check` statement writes. From 1.0, a rule added in a minor
+/// release runs only when it is named and joins bare `check` at the next major, so a release
+/// cannot fail an app's CI with a rule the app never asked for.
 package enum CheckRule: String, CaseIterable, Sendable {
+  /// More than one node is focused, or the node that is focused is not the graph's focused
+  /// identity.
+  case exactlyOneFocus = "exactly-one-focus"
+
+  /// The focused node shows no cell: its frame cut by its clip is empty.
+  case focusedVisible = "focused-visible"
+
+  /// The graph's focused identity, or an entry of its focus order, is not a node.
+  case focusResolves = "focus-resolves"
+
   /// A leaf's content is placed outside its clip.
   case frameInsideClip = "frame-inside-clip"
+
+  /// A key the key legend lists is not handled by the view it names: the graph takes it itself
+  /// by moving focus, or routing offers it first to another view.
+  ///
+  /// The key is handled when, at this frame, the first view routing offers it to is the view
+  /// the legend names, which is what the projection's `legend` records for each key. Whether
+  /// that view then takes the event from its `receive`, or an earlier one declines it, is the
+  /// app's own code and is known only by pressing the key.
+  case legendKeysHandled = "legend-keys-handled"
 
   /// A view measured more than the size it was offered on a constrained axis.
   case measuredWithinProposal = "measured-within-proposal"
@@ -23,6 +43,17 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// Two children of one container show a cell in common.
   case siblingsDisjoint = "siblings-disjoint"
 
+  /// The focus order Tab cycles through is not a cycle of distinct focusable views that show
+  /// a cell, or the focused view is not one of them.
+  case tabCycleTerminates = "tab-cycle-terminates"
+
+  /// Two children of one collection carry the same id.
+  ///
+  /// A `ForEach` keys each child by its id, so a repeated id gives two nodes with one
+  /// identity path, and nothing can tell them apart: an event, focus, or state kept for one
+  /// reaches the other. The collection is the node whose `children` list a path twice.
+  case uniqueCollectionIds = "unique-collection-ids"
+
   /// How a violation of a rule counts.
   package enum Severity: String, Sendable {
     case error
@@ -33,7 +64,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// order, so this list is what `allCases` is.
   package static let allCases: [Self] = [
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
-    .requirementsAggregate,
+    .requirementsAggregate, .exactlyOneFocus, .focusResolves, .focusedVisible,
+    .tabCycleTerminates, .legendKeysHandled, .uniqueCollectionIds,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -50,8 +82,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package var severity: Severity {
     switch self {
     case .frameInsideClip: .warning
-    case .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
-      .siblingsDisjoint:
+    case .exactlyOneFocus, .focusResolves, .focusedVisible, .legendKeysHandled,
+      .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
+      .siblingsDisjoint, .tabCycleTerminates, .uniqueCollectionIds:
       .error
     }
   }
@@ -151,6 +184,170 @@ private struct CheckContext {
       return violation(
         .noDirtyAfterPass, node,
         "still dirty after pass \(projection.pass): \(flags.joined(separator: ", "))")
+    }
+  }
+
+  /// More than one node flagged focused, a flagged node that is not the graph's focused
+  /// identity, or a focused identity whose node is not flagged. A focused identity that is no
+  /// node is `focus-resolves`' to report.
+  func exactlyOneFocus() -> [Violation] {
+    let flagged = projection.nodes.filter(\.focused)
+    var violations: [Violation] = []
+    for node in flagged.dropFirst() {
+      violations.append(
+        violation(
+          .exactlyOneFocus, node,
+          "is focused as well as \(flagged[0].path); one view at most holds focus"))
+    }
+    if let first = flagged.first, projection.focus.focused != first.path {
+      violations.append(
+        violation(
+          .exactlyOneFocus, first,
+          "is focused, but the graph's focused view is "
+            + "\(projection.focus.focused ?? "none")"))
+    }
+    if flagged.isEmpty, let path = projection.focus.focused, let node = byPath[path] {
+      violations.append(
+        violation(
+          .exactlyOneFocus, node,
+          "is the graph's focused view and is not drawn as focused"
+        ))
+    }
+    return violations
+  }
+
+  /// A focused identity, or a focus order entry, that is not a node of the projection.
+  func focusResolves() -> [Violation] {
+    var violations: [Violation] = []
+    if let path = projection.focus.focused, byPath[path] == nil {
+      violations.append(
+        Violation(
+          rule: CheckRule.focusResolves.rawValue,
+          severity: CheckRule.focusResolves.severity.rawValue, node: path,
+          detail: "is the graph's focused view and is not a node"))
+    }
+    for path in projection.focus.order where byPath[path] == nil {
+      violations.append(
+        Violation(
+          rule: CheckRule.focusResolves.rawValue,
+          severity: CheckRule.focusResolves.severity.rawValue, node: path,
+          detail: "is in the focus order and is not a node"))
+    }
+    return violations
+  }
+
+  /// A focused node whose frame, cut by its clip, shows no cell.
+  func focusedVisible() -> [Violation] {
+    guard
+      let node = projection.nodes.first(where: \.focused)
+        ?? projection.focus.focused.flatMap({ byPath[$0] }),
+      visible(node)?.isEmpty ?? true
+    else {
+      return []
+    }
+    return [
+      violation(
+        .focusedVisible, node,
+        "is focused and shows no cell: frame \(node.frame.text), clip \(node.clip.text)")
+    ]
+  }
+
+  /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
+  /// focusable node, an entry that shows no cell, or a focused view outside the order. Tab
+  /// moves to the next entry of the order and wraps from the last to the first, so an order of
+  /// distinct, visible, focusable views that holds the focused view is a cycle that returns to
+  /// where it started after one press for each view.
+  func tabCycleTerminates() -> [Violation] {
+    let order = projection.focus.order
+    var violations: [Violation] = []
+    var seen: Set<String> = []
+    for path in order {
+      let copies = projection.nodes.filter { $0.path == path }
+      guard let node = copies.first else {
+        continue  // not a node: `focus-resolves` reports it
+      }
+      if !seen.insert(path).inserted {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order more than once, so Tab reaches it twice in one cycle"))
+      } else if !copies.contains(where: \.focusable) {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order and its view does not ask for focus"))
+      } else if !copies.contains(where: {
+        $0.focusable && !(visible($0)?.isEmpty ?? true)
+      }) {
+        violations.append(
+          violation(
+            .tabCycleTerminates, node,
+            "is in the focus order and shows no cell: Tab would stop on a view nobody sees"
+          ))
+      }
+    }
+    if let path = projection.focus.focused, let node = byPath[path], !order.contains(path)
+    {
+      violations.append(
+        violation(
+          .tabCycleTerminates, node,
+          "is the graph's focused view and is not in the focus order, so Tab cannot return to it"
+        ))
+    }
+    return violations
+  }
+
+  /// A key the legend lists that the view it names never sees: the graph answers it itself
+  /// by moving focus (Tab and Shift-Tab while any view takes focus), or routing offers it
+  /// first to another view, as an earlier focusable view that declares the same key does, or
+  /// a focused view that takes typed characters without declaring them.
+  func legendKeysHandled() -> [Violation] {
+    projection.legend.compactMap { entry in
+      let reason: String
+      if entry.stage == "focusMove" {
+        reason = "the graph answers it by moving focus, so no view is offered it"
+      } else if entry.handler != entry.node {
+        let first =
+          entry.handler.map { "\($0) (\(entry.stage ?? "unrouted"))" } ?? "no view"
+        reason = "routing offers it first to \(first), so \(entry.node) is not reached"
+      } else {
+        return nil
+      }
+      return Violation(
+        rule: CheckRule.legendKeysHandled.rawValue,
+        severity: CheckRule.legendKeysHandled.severity.rawValue, node: entry.node,
+        detail:
+          "the legend lists \(entry.key) (\(entry.label)) and it is not handled: \(reason)"
+      )
+    }
+  }
+
+  /// A node whose children list one identity twice: two children of one collection carry the
+  /// same id. The violation is on the collection and names the id, which is the step of
+  /// the repeated path below the collection (`id(a)` for a `ForEach` item keyed `a`), whole
+  /// when the id itself holds `/`.
+  func uniqueCollectionIds() -> [Violation] {
+    projection.nodes.flatMap { collection -> [Violation] in
+      var seen: Set<String> = []
+      var repeated: [String] = []
+      for child in collection.children where !seen.insert(child).inserted {
+        if !repeated.contains(child) {
+          repeated.append(child)
+        }
+      }
+      return repeated.map { path in
+        let count = collection.children.filter { $0 == path }.count
+        // The step after the collection's own path, which can itself hold `/` in an id.
+        let prefix = collection.path + "/"
+        let step = path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : path
+        let id =
+          step.hasPrefix("id(") && step.hasSuffix(")")
+          ? String(step.dropFirst(3).dropLast()) : step
+        return violation(
+          .uniqueCollectionIds, collection,
+          "\(count) children of \(collection.type) carry the id \(id) (\(path)), so no "
+            + "event, focus, or state can tell them apart")
+      }
     }
   }
 
@@ -292,11 +489,17 @@ package enum Checker {
     let context = CheckContext(projection)
     return rules.flatMap { rule -> [Violation] in
       switch rule {
+      case .exactlyOneFocus: context.exactlyOneFocus()
+      case .focusResolves: context.focusResolves()
+      case .focusedVisible: context.focusedVisible()
+      case .tabCycleTerminates: context.tabCycleTerminates()
       case .noDirtyAfterPass: context.noDirtyAfterPass()
       case .frameInsideClip: context.frameInsideClip()
+      case .legendKeysHandled: context.legendKeysHandled()
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()
       case .requirementsAggregate: context.requirementsAggregate()
+      case .uniqueCollectionIds: context.uniqueCollectionIds()
       }
     }
   }

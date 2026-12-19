@@ -1,0 +1,11 @@
+>   ^   untoned
+    ^   success
+    [!] warning
+    x   error
+    (i) info
+    [*] pending
+    =   muted
+    #   neutral
+    !   accent
+    @   user
+        no icon

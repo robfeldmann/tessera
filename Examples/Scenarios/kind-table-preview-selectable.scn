@@ -1,0 +1,12 @@
+# The table kind's `preview-selectable` state: a selectable table of every kind of cell: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/preview-selectable
+size 80x5
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/table.md preview-selectable-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/table.md preview-selectable-40
+check

@@ -52,6 +52,7 @@ enum LiveHost {
     if let trace {
       onRecord = { trace.append($0) }
     }
+    let origin = ContinuousClock.now
     let driver = Driver(
       app: app, size: try await session.size, session: session,
       colorInputs: await Driver<App>.colorInputs(of: session, colorFGBG: colorFGBG),
@@ -61,8 +62,13 @@ enum LiveHost {
     guard !driver.isFinished else {
       return
     }
-    for await event in session.events {
-      try await driver.step(event, queued: await session.takeQueuedEvents())
+    // Each event carries the time the session read it, so clicks that waited behind a slow
+    // step keep the interval between them.
+    while let timed = await session.nextTimedEvent() {
+      let queued = await session.takeQueuedEvents()
+      try await driver.step(
+        timed.event, at: origin.duration(to: timed.arrival), queued: queued.map(\.event),
+        queuedAt: queued.map { origin.duration(to: $0.arrival) })
       if driver.isFinished {
         return
       }

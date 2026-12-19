@@ -52,7 +52,11 @@ extension KindView {
       }
       switch prop.value(self) {
       case .string(let text): return text
-      case .spans(let spans): return spans.map(\.content).joined()
+      case .spans(let spans):
+        if let label = spans.labelText {
+          return label
+        }
+        continue
       default: continue
       }
     }

@@ -1,0 +1,23 @@
+── chars ──
+   Service v                                                                                       Status        Updated
+------------------------------------------------------------------------------------------------------------------------
+>* billing                                                                                         * live         4m 12s
+ * web                                                                                             * degraded        18m
+   api                                                                                             * live          1h 2m
+   worker                                                                                          * down             3d
+------------------------------------------------------------------------------------------------------------------------
+2 selected | space picks, cmd-a all  [Restart]  [Delete]  Hold                                                Clear  esc
+── style ──
+...AAAAAAA.A.......................................................................................BBBBBB........BBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+...BBBBBB..........................................................................................B.BBBB.............BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A.AAAAAAAA.B.......BBBBBB.......BBB..AAAAAAAAA............BBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

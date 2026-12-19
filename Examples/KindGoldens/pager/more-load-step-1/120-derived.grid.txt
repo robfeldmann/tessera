@@ -1,0 +1,13 @@
+── chars ──
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                ▐Loading… ⠋▌ · 212 left
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+................................................BCCCCCCCCCDBEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=indexed(14) bg=#2d2d2d
+E  fg=#8b8b8b

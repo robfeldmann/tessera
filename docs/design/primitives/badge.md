@@ -274,7 +274,7 @@ List(mailboxes, selection: selection) { mailbox in
 Badge("new", tone: .info)
 ```
 
-A row badge trails the row content at the trailing edge, as on [List](../kinds/list.md#row-badges). Tab items accept `.badge(_:)` the same way; tab placement is in [TabView](../kinds/tabs.md).
+A row badge trails the row content at the trailing edge. Tab items accept `.badge(_:)` the same way; tab placement is in [TabView](../kinds/tabs.md).
 
 A badge's shape is a look, so it is a style modifier read from the environment (key B12), as Button's `.buttonBorderShape(_:)` is. `.squared` is the default; `.capsule` takes effect only with a Nerd Font ([Nerd Font](#nerd-font)).
 

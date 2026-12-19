@@ -1,0 +1,15 @@
+── chars ──
+────────────────────────────────────────
+   Show 50 more commits ˅  · 262 left
+
+────────────────────────────────────────
+         All 312 commits shown
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........................AAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.........AAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

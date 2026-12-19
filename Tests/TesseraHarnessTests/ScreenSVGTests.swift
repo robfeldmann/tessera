@@ -55,6 +55,18 @@ struct ScreenSVGTests {
   }
 
   @Test
+  func `an indexed colour is drawn through xterm's default palette`() {
+    #expect(ScreenSVG.resolve(.indexed(1)) == TerminalTheme.RGB(0xCD, 0x00, 0x00))
+    #expect(ScreenSVG.resolve(.indexed(12)) == TerminalTheme.RGB(0x5C, 0x5C, 0xFF))
+    #expect(ScreenSVG.resolve(.indexed(16)) == TerminalTheme.RGB(0, 0, 0))
+    #expect(ScreenSVG.resolve(.indexed(110)) == TerminalTheme.RGB(135, 175, 215))
+    #expect(ScreenSVG.resolve(.indexed(231)) == TerminalTheme.RGB(255, 255, 255))
+    #expect(ScreenSVG.resolve(.indexed(232)) == TerminalTheme.RGB(8, 8, 8))
+    #expect(ScreenSVG.resolve(.indexed(255)) == TerminalTheme.RGB(238, 238, 238))
+    #expect(ScreenSVG.resolve(.default) == nil)
+  }
+
+  @Test
   func `bold underline and strikethrough are drawn and a plain cell is not`() {
     let styled = svg([
       [

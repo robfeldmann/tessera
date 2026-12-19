@@ -1,0 +1,18 @@
+── chars ──
+[< Undo | > Redo]    [< | Today | >]    [Keep | Discard | Commit | | Saving]
+
+[^ Deploy | v]    [> Run | v]
+
+[ [/]  o  ...  Delete ]    [B Bold | I Italic | <> Mono]
+── style ──
+.A.....BBBA...........ABBB.....BBBA..........BBB.......BBBBBBBBBBBBA
+
+ACCCCCCCCCCCCA.....A....BBBA
+
+..AAA.DDDBBBBB..............DDDDDDBBBA.......BBBAA
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse

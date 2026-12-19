@@ -1,0 +1,19 @@
+── chars ──
+  Service              p95
+----------------------------------------
+  * api-gateway     182 ms
+> * billing          96 ms  [Promote  p]
+  * legacy          340 ms     [Promote]
+  * worker               -
+── style ──
+..AAAAAAA..............AAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBB
+..A............................CCCCCCCCC
+..A.AAAAAA...............A
+── legend ──
+.  default
+A  dim
+B  bold dim
+C  bold

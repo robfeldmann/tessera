@@ -1,0 +1,17 @@
+# The deploy dashboard's pointer rows that no other scenario takes, at 80x24: the `acme`
+# crumb, and a tree chevron that opens a closed zone and closes it again.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+click role=crumb label=acme
+expect text 23 " ℹ The services list is…   [/]  view   ↑↓  move   ⇟  page   F10  menus   q  quit"
+shot acme
+
+click role=tab label="Pods 12"
+expect text "▸   eu-west-1c"
+click role=treeFold label=eu-west-1c
+expect state role=tree open ["node-a1", "node-b1", "zone-a", "zone-b", "zone-c"]
+shot chevron-open
+click role=treeFold label=eu-west-1c
+expect text "▸   eu-west-1c"

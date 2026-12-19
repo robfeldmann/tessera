@@ -1,0 +1,11 @@
+# The pager kind's `more-load-step-1` state: after a click on the chip, the program has set loading and asked for page 2.
+app kinds/pager/more-load-step-1
+size 80x2
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md more-load-step-1-80
+check
+
+resize 40x2
+expect wireframe docs/design/kinds/pager.md more-load-step-1-40
+check

@@ -1,0 +1,6 @@
+> - [D] src
+  |       main.rs
+  |       lib.rs
+  | + [D] kinds
+    [D] docs
+    [F] Cargo.toml

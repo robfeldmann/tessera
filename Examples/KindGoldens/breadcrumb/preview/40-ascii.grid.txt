@@ -1,0 +1,17 @@
+── chars ──
+[D] acme > [...] > clusters > prod-eu
+
+work / src / main.ts
+
+[D] acme > [...] > clusters > prod-eu
+── style ──
+AAAAAAAAAAAAAAAAAAABBBBBBBBAAACCCCCCC
+
+AAAAAAAAAAAAACCCCCCC
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCC
+── legend ──
+.  default
+A  dim
+B  reverse
+C  bold

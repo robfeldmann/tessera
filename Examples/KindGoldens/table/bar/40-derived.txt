@@ -1,0 +1,10 @@
+   Branch                      ↓ Updated
+────────────────────────────────────────
+   main                               2d
+   …armup-for-large-monorepos        12m
+   fix/login-redirect                 1h
+▌● chore/bump-deps                    3h
+────────────────────────────────────────
+1 selected ·  ⏎  opens the chosen row
+▐⑂ Merge▌  ▐Delete  ⌦▌  Rebase
+                             Clear  esc

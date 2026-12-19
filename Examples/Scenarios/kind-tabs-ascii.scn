@@ -1,0 +1,7 @@
+# The tabs kind's preview in ASCII at 40 columns: `-` and `=` for the line, `[` `]` for the caps.
+app kinds/tabs/preview
+size 40x4
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/tabs.md ascii-40
+check

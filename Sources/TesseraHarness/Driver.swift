@@ -20,15 +20,21 @@ import TesseraTerminalInput
 /// behind its input (a held key on a slow link) catches up in one frame instead of drawing
 /// every event it has missed.
 ///
-/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, why
-/// the frame was drawn, which nodes and rows changed, and what the step cost. It hands the
-/// record to `onRecord` and keeps the latest, so a host decides whether to keep every record
-/// (a scenario run) or write each to a file (a traced live session). A driver with no
-/// `onRecord` records nothing, so a live session that keeps no trace does not pay for it.
+/// After every step a driver given `onRecord` records one ``TraceRecord``: the events, who
+/// each key was offered to, how focus moved, why the frame was drawn, which nodes and rows
+/// changed, and what the step cost. It hands the record to `onRecord` and keeps the latest,
+/// so a host decides whether to keep every record (a scenario run) or write each to a file
+/// (a traced live session). A driver with no `onRecord` records nothing, so a live session
+/// that keeps no trace does not pay for it.
 ///
 /// Before every step the driver reads the session's colour depth and colour report, and when
 /// either changed it resolves the style roles again and hands them to the graph, so a view
 /// draws in the roles of the terminal at hand from the step the report arrives in.
+///
+/// After every step the driver asks the session for the mouse tracking the graph's visible
+/// views need, and never less than the session was configured with: an application whose
+/// views ask for no pointer input leaves the terminal's own text selection alone, and one
+/// whose list asks for the wheel gets wheel events while the list is on screen.
 ///
 /// The driver has no quit key and no focus policy. It stops being useful when the application
 /// reports ``isFinished``, and the host decides what to do about that.
@@ -57,6 +63,20 @@ final class Driver<App: Application> {
   private var nodesBefore: [NodeDiagnostics] = []
   private var rowsBefore: [String] = []
   private var bytesBefore = 0
+  /// The tracking the session was configured with, which the driver never goes below.
+  private var trackingFloor: MouseTrackingMode = .disabled
+  /// The tracking the driver last asked the session for.
+  private var tracking: MouseTrackingMode = .disabled
+
+  /// The pointer reporting the driver last asked the session for, which is what the terminal
+  /// is told, the configured floor included, and not what the graph asks for.
+  var requestedTracking: PointerTracking {
+    switch tracking {
+    case .disabled: .none
+    case .buttonEvents: .buttons
+    case .anyEvent: .motion
+    }
+  }
 
   /// Whether the application has asked its host to stop.
   var isFinished: Bool {
@@ -110,16 +130,41 @@ final class Driver<App: Application> {
     )
   }
 
+  /// The terminal mode that reports `request`, or `floor` when that reports more.
+  private static func mouseTracking(
+    for request: PointerTracking, floor: MouseTrackingMode
+  ) -> MouseTrackingMode {
+    let requested: MouseTrackingMode =
+      switch request {
+      case .none: .disabled
+      case .buttons: .buttonEvents
+      case .motion: .anyEvent
+      }
+    let rank: (MouseTrackingMode) -> Int = { mode in
+      switch mode {
+      case .disabled: 0
+      case .buttonEvents: 1
+      case .anyEvent: 2
+      }
+    }
+    return rank(requested) >= rank(floor) ? requested : floor
+  }
+
   /// Tells the application its starting size and draws the first frame.
   ///
   /// The size reaches the application as a resize event, through the same step as every
   /// later event, because an application has no other way to learn the size it starts at.
   func start() async throws {
     let event = InputEvent.resize(size)
+    trackingFloor = await session.mouseTracking
+    tracking = trackingFloor
     await refreshColors()
     Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     try await present()
-    await record(TraceEvent(event), statistics: graph.statistics, drew: true)
+    try await syncMouseTracking()
+    await record(
+      TraceEvent(event), statistics: graph.statistics, drew: true,
+      focus: focusChanges())
   }
 
   /// Delivers `event` and then each event in `queued`, in order, then draws one frame if
@@ -136,39 +181,103 @@ final class Driver<App: Application> {
   /// The step's record counts the work of every event's update and layout and of the one
   /// render, and holds the reasons of all of them.
   ///
+  /// - Parameters:
+  ///   - time: When `event` arrived on the host's input clock, a duration from any origin
+  ///     the host keeps fixed, which the graph counts double clicks by; `nil` makes every
+  ///     press a single click.
+  ///   - times: When each event in `queued` arrived, in order, on the same clock; empty when
+  ///     they carry no time.
   /// - Returns: How the graph disposed of `event`.
   @discardableResult
-  func step(_ event: InputEvent, queued: [InputEvent] = []) async throws
-    -> EventDisposition
-  {
+  func step(
+    _ event: InputEvent, at time: Duration? = nil, queued: [InputEvent] = [],
+    queuedAt times: [Duration] = []
+  ) async throws -> EventDisposition {
+    precondition(
+      times.isEmpty || times.count == queued.count, "Every queued event needs its time.")
     await refreshColors()
-    let disposition = apply(event)
+    var dispatches: [DispatchRecord] = []
+    var moves: [FocusChange] = []
+    let disposition = apply(event, at: time, noting: &dispatches)
     // The graph resets its statistics at every update, so the batch keeps its own sum.
     var statistics = GraphStatistics()
     var delivered = 0
-    for event in queued where !isFinished {
+    for (index, event) in queued.enumerated() where !isFinished {
       graph.layoutIfNeeded()
       statistics.add(graph.statistics)
-      apply(event)
+      // The next event's step forgets the focus changes of this one, so they are read first,
+      // after the layout that can make some of them.
+      moves += focusChanges()
+      apply(event, at: times.isEmpty ? nil : times[index], noting: &dispatches)
       delivered += 1
     }
     let drew = graph.needsRender
     if drew {
       try await present()
     }
+    try await syncMouseTracking()
     statistics.add(graph.statistics)
+    moves += focusChanges()
     await record(
-      TraceEvent(event), queued: queued.prefix(delivered), statistics: statistics,
-      drew: drew)
+      TraceEvent(event, at: time),
+      queued: queued.prefix(delivered).enumerated().map { index, event in
+        TraceEvent(event, at: times.isEmpty ? nil : times[index])
+      },
+      statistics: statistics, drew: drew, dispatch: dispatches, focus: moves)
     return disposition
   }
 
+  /// Applies `event` and, when it is a key, a paste, or a mouse event, which the graph
+  /// routes to its views, notes how the graph routed it.
   @discardableResult
-  private func apply(_ event: InputEvent) -> EventDisposition {
+  private func apply(
+    _ event: InputEvent, at time: Duration?, noting dispatches: inout [DispatchRecord]
+  ) -> EventDisposition {
+    let disposition = apply(event, at: time)
+    if onRecord != nil, let routed = graph.lastDispatch {
+      switch event {
+      case .key, .mouse, .paste: dispatches.append(routed)
+      default: break
+      }
+    }
+    return disposition
+  }
+
+  /// The focus changes of the step that just ran, or none when no one records them.
+  private func focusChanges() -> [FocusChange] {
+    onRecord == nil ? [] : graph.focusChangesThisStep
+  }
+
+  /// Gives focus to the focusable view at `identity`, then draws a frame if anything
+  /// changed, and answers whether the view took it.
+  ///
+  /// The step is recorded as a `focus` naming the node, with the focus change it made. A view
+  /// that is not in the focus order does not take focus: nothing happens, no step is taken
+  /// or recorded, and the answer is `false`.
+  func focus(_ identity: NodeIdentity) async throws -> Bool {
+    await refreshColors()
+    graph.beginStep()
+    guard graph.focus(identity) else {
+      return false
+    }
+    graph.update()
+    let drew = graph.needsRender
+    if drew {
+      try await present()
+    }
+    await record(
+      TraceEvent(focus: identity), statistics: graph.statistics, drew: drew,
+      focus: focusChanges())
+    return true
+  }
+
+  @discardableResult
+  private func apply(_ event: InputEvent, at time: Duration?) -> EventDisposition {
     if case .resize(let newSize) = event {
       size = newSize
     }
-    return Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    return Step.run(
+      app, graph: graph, event: event, time: time, isolation: MainActor.shared)
   }
 
   /// Delivers one described event to the node at `identity`, then draws a frame if anything
@@ -189,9 +298,22 @@ final class Driver<App: Application> {
     if drew {
       try await present()
     }
+    try await syncMouseTracking()
     await record(
-      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew)
+      TraceEvent(event, node: identity), statistics: graph.statistics, drew: drew,
+      focus: focusChanges())
     return disposition
+  }
+
+  /// Asks the session for the mouse tracking the graph needs, at least the configured
+  /// floor, when that differs from what it last asked for.
+  private func syncMouseTracking() async throws {
+    let wanted = Self.mouseTracking(for: graph.pointerTracking, floor: trackingFloor)
+    guard wanted != tracking else {
+      return
+    }
+    tracking = wanted
+    try await session.setMouseTracking(wanted)
   }
 
   private func present() async throws {
@@ -215,8 +337,8 @@ final class Driver<App: Application> {
 
   /// Records the step that has just finished, whose work is `statistics`.
   private func record(
-    _ event: TraceEvent, queued: ArraySlice<InputEvent> = [], statistics: GraphStatistics,
-    drew: Bool
+    _ event: TraceEvent, queued: [TraceEvent] = [], statistics: GraphStatistics,
+    drew: Bool, dispatch: [DispatchRecord] = [], focus: [FocusChange] = []
   ) async {
     guard let onRecord else {
       return
@@ -235,8 +357,11 @@ final class Driver<App: Application> {
       bytes: bytesDrawn - bytesBefore,
       nodes: TraceRecord.NodeChanges(from: nodesBefore, to: nodes),
       rowsBefore: rowsBefore,
-      rowsAfter: rows)
-    record.queued = queued.isEmpty ? nil : queued.map(TraceEvent.init)
+      rowsAfter: rows,
+      dispatch: dispatch.map(TraceRecord.Dispatch.init),
+      focus: focus.map(TraceRecord.FocusMove.init),
+      state: TraceRecord.StateChange.changes(from: nodesBefore, to: nodes))
+    record.queued = queued.isEmpty ? nil : queued
     nodesBefore = nodes
     rowsBefore = rows
     bytesBefore = bytesDrawn

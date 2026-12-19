@@ -1,0 +1,12 @@
+# The menubar kind's `pill` state: the pill bar with no menu open, cell for cell with the
+# wireframe of docs/design/kinds/menubar.md at 80 columns and 40 columns.
+app kinds/menubar/pill
+size 80x3
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/menubar.md pill-80
+check
+
+resize 40x3
+expect wireframe docs/design/kinds/menubar.md pill-40
+check

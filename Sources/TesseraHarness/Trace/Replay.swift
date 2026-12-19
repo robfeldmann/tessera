@@ -7,13 +7,17 @@ import TesseraTerminalCore
 /// application at the size the recording started at, step for step: the events a recorded
 /// step took from the queue behind its event are delivered again in one step. After every
 /// step the replay compares its own record with the recorded one on what the recording
-/// promises to hold on any terminal: which queued events the step delivered, why the frame
-/// was drawn, which nodes and rows changed, and what the step cost. The bytes a frame wrote
-/// are left out, because they depend on the terminal the recording ran on. A step that
-/// differs is a `replay` failure, and the run goes on to report the rest.
+/// promises to hold on any terminal: which queued events the step delivered, who each key
+/// went to, how focus moved, why the frame was drawn, which nodes and rows changed, which
+/// state the kinds that own it changed, and what the step cost. The bytes a frame wrote are
+/// left out, because they depend on the terminal the recording ran on. A step that differs
+/// is a `replay` failure, and the run goes on to report the rest.
 ///
-/// A trace that holds an event the grammar cannot say (a mouse event before pointer input
-/// exists) cannot be replayed: it is refused before anything runs, naming the step.
+/// A mouse event replays at the cell, button, modifiers, and time the recording kept, so a
+/// press that continued a click in the recording continues it in the replay. A trace that
+/// holds an event the grammar cannot say (a mouse event recorded before trace version 4, or
+/// one held with a modifier that has no name) cannot be replayed: it is refused before
+/// anything runs, naming the step.
 @MainActor
 enum Replayer {
   /// What a replay collected.
@@ -110,8 +114,12 @@ enum Replayer {
         return
       }
       let queued = (expected.queued ?? []).compactMap(\.inputEvent)
+      let queuedTimes = Self.times(of: expected)
       do {
-        try await host.send(event, queued: queued)
+        try await host.send(
+          event, at: expected.event.at.map(PointerName.time(nanoseconds:)),
+          queued: queued,
+          queuedAt: queuedTimes)
       } catch {
         outcome.failures.append(
           ScenarioFailure(
@@ -125,6 +133,20 @@ enum Replayer {
       ScenarioObservation(
         line: 0, verb: "replay", name: nil,
         lines: host.screenRows.dropTrailingEmptyRows()))
+  }
+
+  /// The time of each queued event of `record`: the recorded time of the event, or the time
+  /// of the event before it when it has none, and none at all when no queued event has one.
+  private static func times(of record: TraceRecord) -> [Duration] {
+    let queued = record.queued ?? []
+    guard queued.contains(where: { $0.at != nil }) else {
+      return []
+    }
+    var last = record.event.at ?? 0
+    return queued.map { event in
+      last = event.at ?? last
+      return PointerName.time(nanoseconds: last)
+    }
   }
 
   /// The failure for a trace that cannot be replayed, or `nil` when every step can.
@@ -147,11 +169,16 @@ enum Replayer {
           message: "the steps are numbered 0, 1, 2, …; this one is \(record.seq)")
       }
       for event in [record.event] + (record.queued ?? []) where event.inputEvent == nil {
+        let predatesMouse = record.version < 4 && event.detail?.hasPrefix("mouse") == true
         return ScenarioFailure(
           line: offset + 1, statement: "step \(record.seq)", verb: "usage",
           message:
             "step \(record.seq) holds an event replay cannot deliver: "
-            + "\(event.summary); replay delivers keys, pastes, resizes, and focus changes"
+            + "\(event.summary); "
+            + (predatesMouse
+              ? "a mouse event recorded before trace version 4 keeps no cell or time, so "
+                + "record the scenario again"
+              : "replay delivers keys, pastes, resizes, focus changes, and mouse events")
         )
       }
     }
@@ -169,6 +196,31 @@ enum Replayer {
       return (
         "the queued events the step delivered differ from the recording",
         summary(expected.queued ?? []), summary(replayed.queued ?? [])
+      )
+    }
+    // A version 2 recording predates the routing record, so it promises none. The views
+    // offered an event are there to read, not to compare: what the event came to is.
+    if expected.version >= 3,
+      expected.dispatch?.map(\.outcome) != replayed.dispatch?.map(\.outcome)
+    {
+      return (
+        "the way the step routed its events differs from the recording",
+        JSONText.string(for: expected.dispatch?.map(\.outcome) ?? []),
+        JSONText.string(for: replayed.dispatch?.map(\.outcome) ?? [])
+      )
+    }
+    if expected.version >= 3, expected.focus != replayed.focus {
+      return (
+        "the focus changes of the step differ from the recording",
+        JSONText.string(for: expected.focus ?? []),
+        JSONText.string(for: replayed.focus ?? [])
+      )
+    }
+    if expected.version >= 5, expected.state != replayed.state {
+      return (
+        "the state changes of the step differ from the recording",
+        JSONText.string(for: expected.state ?? []),
+        JSONText.string(for: replayed.state ?? [])
       )
     }
     if expected.drew != replayed.drew {
@@ -207,5 +259,14 @@ enum Replayer {
       )
     }
     return nil
+  }
+}
+
+extension TraceRecord.Dispatch {
+  /// What the event came to, without the list of views offered it.
+  fileprivate var outcome: Self {
+    var outcome = self
+    outcome.path = []
+    return outcome
   }
 }

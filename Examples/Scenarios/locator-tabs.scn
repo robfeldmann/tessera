@@ -1,0 +1,14 @@
+# A tab of a strip is a node of its own: the strip draws its tabs as one run of cells, and the
+# projection lists each as a `part` with the role `tab`, its title as the label, and the cells it
+# covers. A click on the tab reaches the strip, which reports `select`; the program moves the
+# active tab, and the heavy line under it moves with it.
+app kinds/tabs/driven
+size 80x2
+term colors=true theme=probe
+
+expect node role=tab label=Files frame 0,0,7x1
+expect node role=tab label=Checks frame 19,0,8x1
+expect hit 20,0 role=tabs
+click role=tab label=Checks
+expect text 1 "───────────────────━━━━━━━━─────────────────────────────────────────────────────"
+check

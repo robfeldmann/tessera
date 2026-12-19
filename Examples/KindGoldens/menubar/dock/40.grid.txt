@@ -1,6 +1,25 @@
 ── chars ──
-┌╌ menubar ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+╭───────────────────╮
+│  New terminal  ⌘n │
+│▌ Open…         ⌘o │
+├───────────────────┤
+│  Close         ⌘w │
+╰───────────────────╯
+────────────────────────────────────────
+▐File▌ Help
 ── style ──
+AAAAAAAAAAAAAAAAAAAAA
+A................AA.A
+ABCCCCCCCCCCCCCCCDDCA
+AAAAAAAAAAAAAAAAAAAAA
+A................AA.A
+AAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.EEEE
 ── legend ──
 .  default
+A  dim
+B  bold
+C  reverse
+D  dim reverse
+E  bold reverse

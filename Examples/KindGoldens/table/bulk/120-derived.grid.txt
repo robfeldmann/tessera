@@ -1,0 +1,35 @@
+── chars ──
+   Service ↓                                                                                       Status        Updated
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▌● billing                                                                                         ● live         4m 12s
+ ● web                                                                                             ● degraded        18m
+   api                                                                                             ● live          1h 2m
+   worker                                                                                          ● down             3d
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+2 selected ·  space  picks,  ⌘A  all  ▐↻ Restart▌  ▐Delete▌  Hold                                            Clear  esc
+── style ──
+...AAAAAAA.B.......................................................................................CCCCCC........CCCCCCC
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+CEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGFFFFFFFFFFFFFFFFFFFF
+.EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFHFFFFFFFFFFFFFFFFFFFF
+...................................................................................................I
+...DDDDDD..........................................................................................D.DDDD.............DD
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+J.JJJJJJJJ.C.KKKKKKK.CCCCCC.KKKK.CCC..LMMMMMMMMML..NOOOOOON..DDDD..................................................KKKKK
+── legend ──
+.  default
+A  fg=indexed(14) bold
+B  fg=indexed(14)
+C  fg=#8b8b8b
+D  fg=#707070
+E  fg=indexed(14) bg=#3b3b3b
+F  bg=#3b3b3b
+G  fg=indexed(10) bg=#3b3b3b
+H  fg=indexed(11) bg=#3b3b3b
+I  fg=indexed(10)
+J  bold
+K  bg=#2d2d2d
+L  fg=#194242
+M  fg=indexed(14) bg=#194242
+N  fg=#422e2e
+O  fg=#ff8080 bg=#422e2e

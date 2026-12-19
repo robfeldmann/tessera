@@ -1,19 +1,22 @@
 ── chars ──
 Anchors place the card in turn.
-┌╌ button ╌┐
-└╌╌╌╌╌╌╌╌╌╌┘
+Target
 ┌╌ editor ╌┐
 └╌╌╌╌╌╌╌╌╌╌┘
-┌╌ overlay ╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎┌╌ list ╌╌╌╌╌╌╌╌╌╌╌╌╌┐╎
-╎╎┌╌ item · /review ╌┐╎╎
-╎╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎╎
-╎╎┌╌ item · /revert ╌┐╎╎
-╎╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎╎
-╎╎┌╌ item · /rename ╌┐╎╎
-╎╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎╎
-╎└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+┌╌ overlay ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎▌ /review  check the working tree     ╎
+╎  /revert  discard the last change    ╎
+╎  /rename  retitle the session        ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
+
+
+
+
+
+.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAAAAAAAAAA
+............AAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim

@@ -16,6 +16,7 @@ import TesseraTerminal
 /// terminal), `run PATH...` (run scenario files, with `--record`, `--repeat N`, `--timing`,
 /// and `--trace DIR`), `shot NAME [SIZE]`, `tree NAME [SIZE]`, and `check NAME [SIZE]` (print
 /// one application's screen or node tree, or check it against the invariant rules),
+/// `coverage NAME [SIZE]` (find the key route to each focusable view),
 /// `replay FILE --app NAME` (run a recorded trace again), and `help [COMMAND]`.
 ///
 /// Exit codes are 0 for success, 1 when an expectation failed, 2 for a usage or parse error,
@@ -91,7 +92,9 @@ extension HarnessCLI {
 
   static let commands: [any HarnessCommand.Type] = [
     AppsCommand.self, LaunchCommand.self, RunCommand.self, ShotCommand.self,
-    TreeCommand.self, CheckCommand.self, ReplayCommand.self, ConformCommand.self,
+    TreeCommand.self, HitCommand.self, CheckCommand.self, CoverageCommand.self,
+    ReplayCommand.self,
+    ConformCommand.self,
   ]
 
   /// The words that name a command: the commands, then ArgumentParser's `help`.

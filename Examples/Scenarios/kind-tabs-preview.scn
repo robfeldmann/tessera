@@ -1,0 +1,11 @@
+# The tabs kind's `preview` state: the underlined strip and the segmented filter, one row apart.
+app kinds/tabs/preview
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/tabs.md preview-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/tabs.md preview-40
+check

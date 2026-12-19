@@ -28,6 +28,10 @@ private struct _SubviewWrapper {
 
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
+  /// How many layout passes one ``layoutIfNeeded()`` takes at most while the readers of
+  /// the declared keys settle.
+  private static let maximumSettlingPasses = 3
+
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
   private var baseEnvironment: EnvironmentValues
@@ -52,6 +56,58 @@ public final class ViewGraph {
   private var viewportChangedSinceRender = false
   /// Work recorded by the most recently completed graph passes.
   public private(set) var statistics = GraphStatistics()
+  /// The identity of the view that holds focus, or `nil` when none does.
+  private var focusIdentity: NodeIdentity?
+  /// The node that holds focus, or `nil` when none does or the update just destroyed it,
+  /// until the next layout finds the node that now has the focused identity.
+  private var focusNode: RuntimeNode?
+  /// The focusable nodes in document order, as of the last layout pass, the first of each
+  /// identity only.
+  private var focusableNodes: [RuntimeNode] = []
+  /// Whether an update changed whether a view is focusable, or the pointer input it asks
+  /// for, since the focus order, the pointer interest, and the hit targets were collected.
+  private var inputTargetsAreStale = false
+
+  /// The last visible view, in document order, that captures input, as of the last walk
+  /// over the input targets; `nil` when none does.
+  private var inputCapturer: RuntimeNode?
+  /// The pointer input the visible views ask for together, as of the last collection.
+  private var visiblePointerInterest: PointerInterest = []
+  /// The visible views that ask for presses outside them, in document order, as of the
+  /// last collection.
+  private var outsidePressNodes: [RuntimeNode] = []
+  /// The focus changes made since ``beginStep()``, oldest first.
+  private var stepFocusChanges: [FocusChange] = []
+  /// What the latest ``dispatch(_:)`` did with its event, or `nil` before the first.
+  package private(set) var lastDispatch: DispatchRecord?
+  /// Focus changes made outside a pass, which the next update counts in its statistics.
+  private var focusChangesSinceUpdate = 0
+  /// The press being held and the view that took it, or `nil` when no press is held.
+  private var pointerCapture: PointerCapture?
+  /// The last press, which the next one continues as a double or triple click.
+  private var lastPress: PressRecord?
+  /// The nodes the walks for routing input have entered since the graph was made: the hit
+  /// test, the collection of the focus order and the pointer targets, and the walks over
+  /// the visible described views. A test reads it to keep the cost of a pointer event, and
+  /// of reading the pointer tracking, bounded by the depth of the tree, not its size.
+  package private(set) var inputWalkVisits = 0
+  /// The declared keys the readers of them last read.
+  private var declaredKeySnapshot: [DeclaredKey] = []
+  /// The nodes that hold a ``DeclaredKeysReader``, oldest first. Without one, settling
+  /// costs nothing.
+  private var keyReaders: [RuntimeNode] = []
+  /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
+  /// them up to date, oldest first.
+  private var stateChangedNodes: [RuntimeNode] = []
+
+  /// Whether the graph routes input to its views. A host whose views draw on a described
+  /// surface, where the terminal owns focus and sends a view its events itself, sets it to
+  /// `false`: ``dispatch(_:)`` then answers every event `.ignored`, so the graph takes no
+  /// Tab, hits no view with a pointer event, moves no focus, holds no press and offers no
+  /// key to a view. No view then declares a key, so ``keyDeclarations()`` and the readers
+  /// of the declared keys, such as the key legend, list none, and ``pointerInterest`` and
+  /// ``pointerTracking`` ask the terminal for no pointer input.
+  package var routesInput = true
 
   /// Terminal features declaratively requested by the current graph.
   public var terminalRequirements: TerminalRequirements {
@@ -113,6 +169,8 @@ extension ViewGraph {
   /// Re-evaluates the root and reconciles it with the persistent runtime tree.
   public func update() {
     statistics = GraphStatistics()
+    statistics.focusChanges = focusChangesSinceUpdate
+    focusChangesSinceUpdate = 0
     statistics.record(.updateRequested)
     if viewportChangedSinceRender {
       statistics.record(.layoutViewportChanged)
@@ -125,25 +183,86 @@ extension ViewGraph {
       environment: baseEnvironment,
       environmentOverrides: []
     )
+    reconcileChangedViewStates()
+    settleWithoutLayout()
     statistics.updateDuration = start.duration(to: now())
   }
 
+  /// Settles the input targets and the readers of the declared keys after the tree
+  /// changed, when no layout is pending to settle them.
+  private func settleWithoutLayout() {
+    // A layout to come collects the order again; without one, only a view that became
+    // focusable or stopped being so, or changed the pointer input it asks for, changes it.
+    if inputTargetsAreStale, !rootNode.needsLayout {
+      refreshInputTargets()
+    }
+    if !rootNode.needsLayout {
+      _ = settleKeyReaders()
+    }
+  }
+
+  /// Brings up to date, in place, each node whose state an event changed and no update
+  /// has reconciled since: its body is evaluated again with the new state and nothing
+  /// above it, so no other view's body runs.
+  ///
+  /// Ancestors come first, so a node whose ancestor also changed is brought up to date
+  /// once, by the ancestor's body, and then passed over.
+  private func reconcileChangedViewStates() {
+    guard !stateChangedNodes.isEmpty else {
+      return
+    }
+    var nodes = stateChangedNodes
+    stateChangedNodes.removeAll(keepingCapacity: true)
+    if nodes.count > 1 {
+      nodes = nodes.map { (depth(of: $0), $0) }.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+    for node in nodes where node.needsStateUpdate {
+      _ = reconcile(
+        node: node, view: node.view, environment: node.environment,
+        environmentOverrides: node.environmentOverrides)
+    }
+  }
+
+  /// How many ancestors `node` has.
+  private func depth(of node: RuntimeNode) -> Int {
+    var depth = 0
+    var ancestor = node.parent
+    while let next = ancestor {
+      depth += 1
+      ancestor = next.parent
+    }
+    return depth
+  }
+
   /// Measures and places dirty nodes using the graph's vertical composition rule.
+  ///
+  /// When a view reads the keys the visible views declare, as the key legend does, and
+  /// what it reads changes with this layout, the graph builds that view's content again
+  /// and lays out again, up to three passes in all. No other view is evaluated again.
   public func layoutIfNeeded() {
+    if !stateChangedNodes.isEmpty {
+      reconcileChangedViewStates()
+      settleWithoutLayout()
+    }
     guard rootNode.needsLayout else {
       return
     }
 
     statistics.beginLayoutPass()
     let start = now()
-    layoutMeasurements.removeAll(keepingCapacity: true)
-    subviewSpreads.removeAll(keepingCapacity: true)
-    subviewSpreadVisits = 0
-    let proposal = ProposedSize(width: size.columns, height: size.rows)
-    _ = measure(rootNode, proposal: proposal)
-    let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-    place(rootNode, in: rootFrame, clip: rootFrame)
-    clearLayoutFlags(rootNode)
+    var settlingPasses = 0
+    repeat {
+      layoutMeasurements.removeAll(keepingCapacity: true)
+      subviewSpreads.removeAll(keepingCapacity: true)
+      subviewSpreadVisits = 0
+      let proposal = ProposedSize(width: size.columns, height: size.rows)
+      _ = measure(rootNode, proposal: proposal)
+      let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+      place(rootNode, in: rootFrame, clip: rootFrame)
+      clearLayoutFlags(rootNode)
+      refreshInputTargets()
+      settlingPasses += 1
+    } while settlingPasses < Self.maximumSettlingPasses && settleKeyReaders()
     statistics.layoutDuration = start.duration(to: now())
   }
 
@@ -176,9 +295,65 @@ extension ViewGraph {
     markSubtreeNeedsLayout(rootNode)
   }
 
-  /// Does not route input events and returns `.ignored`.
+  /// Routes a key, a paste, or a mouse event to the views, and answers whether one of them
+  /// took it.
+  ///
+  /// The graph lays out first when layout is pending, so the event meets the views as they
+  /// are drawn. Then, in order:
+  ///
+  /// 1. A visible view that captures input, such as an open menu, takes every key and paste
+  ///    but Ctrl-C, which is never captured and routes on through the steps below, so the
+  ///    application can quit on it. It is given the described event the input sends it, as
+  ///    the focused view is, when it has one, and no other view is offered the input.
+  /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
+  ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
+  /// 3. The focused view, then each described view that holds it, innermost first, is
+  ///    asked for the described event the input sends it (its `describedEvent(for:)`, or
+  ///    for a key it gives no event for, the event of the first declared key the key
+  ///    matches) and, when there is one, takes it in its `receive(_:)`.
+  /// 4. For a key, each visible view that declares a matching key and was not asked yet,
+  ///    in document order, takes the declared event in its `receive`. A view that takes
+  ///    focus is offered a key here only while no view has focus. A view is visible when it
+  ///    is not hidden and its own clip is not empty, as for the focus order.
+  /// 5. For a key, each visible view that declares a matching key of the program's own (a
+  ///    `keyBinding`) takes it in its `receive`: the views that hold the focused view
+  ///    first, then the others, each group innermost first and then side by side in document
+  ///    order, leaving out a view whose key is scoped to focus and does not hold it. No
+  ///    kind's key gives way to a program's.
+  /// 6. Otherwise the event is `.ignored`, and the host hands it to the application.
+  ///
+  /// A press, a move, or a turn of the wheel goes to the views under the pointer: the
+  /// deepest view that draws, takes focus, or asks for pointer input where the pointer is,
+  /// a later sibling over an earlier one, then each view that holds it, innermost first,
+  /// each asked only for the kinds of pointer input it says it wants. A layout container
+  /// that draws nothing lets the pointer through to what is drawn beneath it. A view that
+  /// asks for presses outside it is offered a press elsewhere before the views under the
+  /// pointer. A primary-button press that a focusable view, or a view inside it, takes
+  /// focuses that view, as does one on a focusable view that asks for no presses. The view
+  /// that takes a press receives the drags, the release, and other buttons' presses that
+  /// follow it, even outside its frame, until that button's release; with no press held,
+  /// drags and releases are `.ignored`.
+  ///
+  /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
+  ///
+  /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
+  /// A resize and every other event are never routed and answer `.ignored`. The graph
+  /// changes no state of its own beyond focus and the held press; a view that takes an
+  /// event changes the app's state, which the next ``update()`` brings into the graph.
+  ///
+  /// The event carries no time, so every press counts as a single click.
   public func dispatch(_ event: InputEvent) -> EventDisposition {
-    .ignored
+    dispatch(event, at: nil)
+  }
+
+  /// Routes `event` as ``dispatch(_:)`` does, at `time` on the host's input clock, a
+  /// duration from any origin the host keeps fixed; presses of one button on one cell
+  /// within ``multiClickInterval`` of each other count as a double or a triple click. With
+  /// no time every press is a single click.
+  package func dispatch(_ event: InputEvent, at time: Duration?) -> EventDisposition {
+    let record = route(event, at: time)
+    lastDispatch = record
+    return record.disposition
   }
 
   /// Returns a deterministic, value-free textual projection of the runtime tree.
@@ -194,6 +369,11 @@ extension ViewGraph {
         + "renders=\(statistics.renderedNodes)"
     )
     lines.append("requirements requested=\(requirements) effective=unavailable")
+    if !focusableNodes.isEmpty {
+      lines.append(
+        "focus order=\(focusOrder.map(\.description)) "
+          + "focused=\(focusedIdentity?.description ?? "none")")
+    }
     return lines.joined(separator: "\n")
   }
 
@@ -261,8 +441,8 @@ extension ViewGraph {
       throw .notDescribed(identity, reason)
     case 1:
       switch reach.found[0] {
-      case .view(let view):
-        return view.receive(event)
+      case .view(let node, let view):
+        return receive(event, at: node, view: view)
       case .cells:
         throw .notDescribed(identity, .cells)
       case .hidden:
@@ -284,6 +464,7 @@ extension ViewGraph {
     environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
+    var view = view
     let node = RuntimeNode(
       identity: identity,
       slot: slot,
@@ -292,12 +473,20 @@ extension ViewGraph {
       environment: environment,
       environmentOverrides: environmentOverrides
     )
+    if node.holdsViewState {
+      view = startingViewState(view, identity: identity)
+      node.view = view
+    }
     statistics.nodesCreated += 1
+    if view is any _DeclaredKeysReading {
+      keyReaders.append(node)
+    }
 
     if node.leafStorage != nil {
       return node
     }
 
+    let environment = childEnvironment(of: view, at: node, environment)
     if let structural = view as? any _StructuralView {
       var children: [_ViewChild] = []
       structural._visitChildren(
@@ -346,16 +535,21 @@ extension ViewGraph {
     environmentOverrides: [EnvironmentOverride]
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
+    var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
       new: view
     )
 
-    if sameType, sameEnvironment, viewsAreEqual(node.view, view) {
+    if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
+      viewsAreEqual(node.view, view)
+    {
       statistics.equatableSkips += 1
       return node
     }
+    node.needsFocusUpdate = false
+    node.needsStateUpdate = false
 
     guard sameType else {
       let parent = node.parent
@@ -373,11 +567,21 @@ extension ViewGraph {
       )
     }
 
+    if node.holdsViewState {
+      view = reconcilingViewState(view, at: node)
+    }
     let oldView = node.view
     let oldEnvironmentOverrides = node.environmentOverrides
     node.view = view
     node.environment = environment
     node.environmentOverrides = environmentOverrides
+    if let old = oldView as? any DescribedView,
+      old.isFocusable != (view as? any DescribedView)?.isFocusable
+        || old.pointerInterest != (view as? any DescribedView)?.pointerInterest
+        || old.capturesInput != (view as? any DescribedView)?.capturesInput
+    {
+      inputTargetsAreStale = true
+    }
     statistics.nodesUpdated += 1
 
     if let leafStorage = node.leafStorage {
@@ -387,12 +591,13 @@ extension ViewGraph {
       return node
     }
 
+    let innerEnvironment = childEnvironment(of: view, at: node, environment)
     guard let structural = view as? any _StructuralView else {
       statistics.bodyEvaluations += 1
       let child = _ViewChild(
         slot: .body,
         view: view.body,
-        environment: environment,
+        environment: innerEnvironment,
         environmentOverrides: environmentOverrides
       )
       let childrenChanged = reconcileChildren(
@@ -419,7 +624,7 @@ extension ViewGraph {
       ) { children.append($0) }
     } else {
       structural._visitChildren(
-        in: environment,
+        in: innerEnvironment,
         environmentOverrides: environmentOverrides
       ) { children.append($0) }
     }
@@ -435,6 +640,91 @@ extension ViewGraph {
       viewChanged: childrenChanged || !hasSameOwnLayout(oldView, view)
     )
     return node
+  }
+
+  /// `view`, a ``StatefulView`` for a new node with `identity`, holding its new state
+  /// reconciled with it.
+  private func startingViewState<Content: View>(
+    _ view: Content, identity: NodeIdentity
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      preconditionFailure("A node that holds state holds a stateful view.")
+    }
+    let isFocused = identity == focusIdentity && focusNode == nil
+    return unerased(
+      stateful._adoptingViewState(from: nil)._reconciled(isFocused: isFocused), as: view)
+  }
+
+  /// `view`, a value of the ``StatefulView`` `node` holds, holding `node`'s state as it
+  /// is, so the view compares with the node's view on equal terms.
+  private func adoptingViewState<Content: View>(
+    _ view: Content, of node: RuntimeNode
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      preconditionFailure("A node that holds state holds a stateful view.")
+    }
+    let adopted = stateful._adoptingViewState(from: node.view)
+    guard node.readsLaidOutSize, let sized = adopted as? any SizeAwareView else {
+      return unerased(adopted, as: view)
+    }
+    return unerased(sized._adoptingLaidOut(from: node.view), as: view)
+  }
+
+  /// `view`, holding `node`'s state, with that state reconciled with it and with whether
+  /// `node` has focus.
+  private func reconcilingViewState<Content: View>(
+    _ view: Content, at node: RuntimeNode
+  ) -> Content {
+    guard let stateful = view as? any StatefulView else {
+      preconditionFailure("A node that holds state holds a stateful view.")
+    }
+    let isFocused =
+      node.identity == focusIdentity && (focusNode == nil || focusNode === node)
+    return unerased(stateful._reconciled(isFocused: isFocused), as: view)
+  }
+
+  /// `stateful` as the type of `view`, which it is a value of.
+  private func unerased<Content: View>(
+    _ stateful: any StatefulView, as view: Content
+  ) -> Content {
+    guard let typed = stateful as? Content else {
+      preconditionFailure("A stateful view keeps its type when it takes its state.")
+    }
+    return typed
+  }
+
+  /// Hands `event` to `view`, the view of `node`, and answers whether it took it.
+  ///
+  /// When the view is a ``StatefulView`` whose state the event changed, the node holds
+  /// the new state at once, so what is read of the view next sees it, and the node is
+  /// brought up to date before the graph next updates or lays out.
+  private func receive(
+    _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
+  ) -> EventDisposition {
+    guard node.holdsViewState, let stateful = view as? any StatefulView else {
+      return view.receive(event)
+    }
+    var disposition = EventDisposition.ignored
+    guard let changed = stateful._receiving(event, disposition: &disposition) else {
+      return disposition
+    }
+    if changed.isFocusable != view.isFocusable
+      || changed.pointerInterest != view.pointerInterest
+      || changed.capturesInput != view.capturesInput
+    {
+      inputTargetsAreStale = true
+    }
+    node.view = changed
+    if node === focusNode, !changed.isFocusable {
+      // Focus leaves at once, so the node reconciles and draws unfocused in this step.
+      changeFocus(to: nil, cause: .removed, inPass: false)
+    }
+    if !node.needsStateUpdate {
+      node.needsStateUpdate = true
+      stateChangedNodes.append(node)
+    }
+    node.markNeedsRender()
+    return disposition
   }
 
   /// Records why `node` changed and marks it and its ancestors for layout, unless nothing
@@ -593,6 +883,16 @@ extension ViewGraph {
   }
 
   private func destroy(_ node: RuntimeNode) {
+    if node === focusNode {
+      focusNode = nil
+    }
+    node.needsStateUpdate = false
+    if node === pointerCapture?.node {
+      pointerCapture = nil
+    }
+    if node.view is any _DeclaredKeysReading {
+      keyReaders.removeAll { $0 === node }
+    }
     for child in node.children {
       destroy(child)
     }
@@ -1077,6 +1377,34 @@ extension ViewGraph {
     }
   }
 
+  /// The parts each visible described view draws that a tool can address, by the identity
+  /// of the view, for the views that have any.
+  ///
+  /// This is apart from ``diagnostics``: a view draws its parts again to name them, so only
+  /// a tool that addresses parts pays for it, and a frame never does.
+  package func describedParts() -> [NodeIdentity: [DescribedPart]] {
+    var result: [NodeIdentity: [DescribedPart]] = [:]
+    collectParts(rootNode, into: &result)
+    return result
+  }
+
+  private func collectParts(
+    _ node: RuntimeNode, into result: inout [NodeIdentity: [DescribedPart]]
+  ) {
+    if let view = node.view as? any DescribedView, !node.frame.isEmpty,
+      Self.isVisible(node)
+    {
+      let parts = view.describedParts(
+        in: node.frame.size, charset: node.environment.charset)
+      if !parts.isEmpty {
+        result[node.identity] = parts
+      }
+    }
+    for child in node.children {
+      collectParts(child, into: &result)
+    }
+  }
+
   private func diagnosticNodes(_ root: RuntimeNode) -> [NodeDiagnostics] {
     var result: [NodeDiagnostics] = []
     appendDiagnostics(root, to: &result)
@@ -1095,13 +1423,19 @@ extension ViewGraph {
       frame: node.frame,
       clip: node.clip,
       environmentOverrides: node.environmentOverrides.map(name),
-      handlerKinds: node.handlerKinds,
+      handlerKinds: Self.handlerKinds(of: node.view),
       requestedTerminalRequirements: node.terminalRequirements,
       needsLayout: node.needsLayout,
       needsRender: node.needsRender
     )
     diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
     diagnostics.isStructural = isStructural(node.view)
+    diagnostics.isFocusable = (node.view as? any DescribedView)?.isFocusable == true
+    diagnostics.isFocused = node === focusNode
+    diagnostics.pointerInterest = (node.view as? any DescribedView)?.pointerInterest ?? []
+    if node.holdsViewState {
+      diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
+    }
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result)
@@ -1147,7 +1481,7 @@ extension ViewGraph {
         + "measured=\(measured) frame=\(Self.describe(node.frame)) "
         + "clip=\(Self.describe(node.clip)) dirty=[layout:\(node.needsLayout),render:\(node.needsRender)] "
         + "environment=\(node.environmentOverrides.map(name)) "
-        + "handlers=\(node.handlerKinds) "
+        + "handlers=\(Self.handlerKinds(of: node.view)) "
         + "requirements=\(node.terminalRequirements)"
     )
     for child in node.children {
@@ -1208,6 +1542,1054 @@ extension ViewGraph {
 
   private static func describe(_ rect: Rect) -> String {
     "(\(rect.origin.column),\(rect.origin.row),\(rect.size.columns)x\(rect.size.rows))"
+  }
+}
+
+// MARK: - Focus and key routing
+
+/// A node of a view that holds the program's keys.
+private typealias ProgramKeyNode = (node: RuntimeNode, view: any _ProgramKeyView)
+
+extension ViewGraph {
+  /// The identity of the view that holds focus, or `nil` when none does.
+  ///
+  /// Focus moves with Tab and Shift-Tab, with ``focus(_:)`` and ``advanceFocus(_:)``, and
+  /// clears when the focused view leaves the focus order. Reading it lays the graph out
+  /// first when layout is pending, so it answers for the views as they will be drawn. The
+  /// focused view draws its focused form from the next ``update()``.
+  package var focusedIdentity: NodeIdentity? {
+    layoutIfNeeded()
+    return focusIdentity
+  }
+
+  /// The identities of the focusable views in document order: the order Tab moves focus
+  /// through.
+  ///
+  /// A view is in the order when it is a described view that says it is focusable and it
+  /// is visible: its last layout placed it and its clip keeps room, so the graph draws it.
+  /// A view the layout did not place, such as a hidden kind or a
+  /// candidate a `ViewThatFits` did not choose, is left out, as is one inside a zero-height
+  /// or zero-width frame and one clipped out of sight, such as a row a scroll view has
+  /// scrolled away. Views that share an identity, as duplicate `ForEach` ids give, appear
+  /// once, as the first of them. Reading the order lays the graph out first when layout is
+  /// pending.
+  package var focusOrder: [NodeIdentity] {
+    layoutIfNeeded()
+    return focusableNodes.map(\.identity)
+  }
+
+  /// The focus changes made since the current step began, oldest first.
+  ///
+  /// A host's step calls ``beginStep()`` before it delivers its event, so the list holds
+  /// the changes the step's event made and those its update and layout made, including
+  /// focus clearing because the update removed, hid, or clipped the focused view. The
+  /// graph lays out first when layout is pending. Reading does not consume the list, so
+  /// every reader of a step sees the same changes.
+  package var focusChangesThisStep: [FocusChange] {
+    layoutIfNeeded()
+    return stepFocusChanges
+  }
+
+  /// Whether the last layout placed `node` and its clip keeps room: whether the graph
+  /// draws it.
+  private static func isVisible(_ node: RuntimeNode) -> Bool {
+    !node.isHidden && node.clip.size.columns > 0 && node.clip.size.rows > 0
+  }
+
+  /// The node the described tree has in place of `node`, the node of a view that holds the
+  /// program's keys, since the tree looks through the view and a record of routing names
+  /// only nodes the tree has.
+  ///
+  /// That is the first node below it that is a described view or draws cells of its own,
+  /// found through a chain of single children. Where the chain ends at a view the tree has
+  /// no node for, such as a collection of several children, the nearest described view
+  /// around it stands in, and the graph's root where there is none.
+  private static func standIn(for node: RuntimeNode) -> RuntimeNode {
+    func isInTree(_ node: RuntimeNode) -> Bool {
+      node.view is any DescribedView || node.leafStorage != nil
+    }
+    var below = node
+    while !isInTree(below), below.children.count == 1 {
+      below = below.children[0]
+    }
+    if isInTree(below) {
+      return below
+    }
+    var above = node
+    while let parent = above.parent {
+      above = parent
+      if above.view is any DescribedView {
+        return above
+      }
+    }
+    return above
+  }
+
+  /// The kinds of input `view` handles, for diagnostics: `focus` when it takes focus and
+  /// `key` when it declares keys.
+  private static func handlerKinds(of view: any View) -> [String] {
+    if let program = view as? any _ProgramKeyView {
+      return program.programKeys.isEmpty ? [] : ["key"]
+    }
+    guard let described = view as? any DescribedView else {
+      return []
+    }
+    var kinds: [String] = []
+    if described.isFocusable {
+      kinds.append("focus")
+    }
+    if !described.declaredKeys.isEmpty {
+      kinds.append("key")
+    }
+    if !described.pointerInterest.isEmpty {
+      kinds.append("pointer")
+    }
+    return kinds
+  }
+
+  /// The event of the first key `view` declares that `key` matches.
+  private static func declaredEvent(
+    of view: any DescribedView, for key: Key
+  ) -> DescribedEvent? {
+    view.declaredKeys.first { $0.key.matches(key) }?.event
+  }
+
+  /// The focus move a key asks for: Tab forward, Shift-Tab backward, nothing for any other.
+  private static func focusDirection(of key: Key) -> FocusDirection? {
+    if KeyPattern(.tab).matches(key) {
+      .forward
+    } else if KeyPattern(.tab, modifiers: .shift).matches(key) {
+      .backward
+    } else {
+      nil
+    }
+  }
+
+  /// Whether `key` is never captured: Ctrl-C, which a terminal host that reports it as a
+  /// key leaves to the application to quit on. The legacy byte `0x03` decodes as `C` with
+  /// Control, the kitty encoding as `c`.
+  private static func isReservedFromCapture(_ key: Key) -> Bool {
+    (key.code == .character("c") || key.code == .character("C"))
+      && key.modifiers.contains(.control)
+  }
+
+  /// Marks `node` and its ancestors so the next update reconciles them.
+  private static func markNeedsFocusUpdate(_ node: RuntimeNode?) {
+    var marked = node
+    while let current = marked, !current.needsFocusUpdate {
+      current.needsFocusUpdate = true
+      marked = current.parent
+    }
+  }
+
+  /// Gives focus to the focusable view `identity` names, or clears focus when it is `nil`,
+  /// and answers whether focus now is where it was asked to be.
+  ///
+  /// The graph lays out first when layout is pending. A view that is not in
+  /// ``focusOrder`` does not take focus, and focus stays where it was. The change is
+  /// recorded with the cause ``FocusChange/Cause/programmatic``, and the views draw it
+  /// from the next ``update()``.
+  @discardableResult
+  package func focus(_ identity: NodeIdentity?) -> Bool {
+    layoutIfNeeded()
+    guard let identity else {
+      changeFocus(to: nil, cause: .programmatic, inPass: false)
+      return true
+    }
+    guard let node = focusableNodes.first(where: { $0.identity == identity }) else {
+      return false
+    }
+    changeFocus(to: node, cause: .programmatic, inPass: false)
+    return true
+  }
+
+  /// Moves focus to the next or the previous view of ``focusOrder``, wrapping at its
+  /// ends; with nothing focused, forward focuses the first view and backward the last.
+  ///
+  /// The graph lays out first when layout is pending. The change is recorded with the
+  /// cause ``FocusChange/Cause/programmatic``.
+  package func advanceFocus(_ direction: FocusDirection) {
+    layoutIfNeeded()
+    advanceFocus(direction, cause: .programmatic)
+  }
+
+  /// Starts a step: forgets the focus changes the previous step made.
+  package func beginStep() {
+    stepFocusChanges.removeAll(keepingCapacity: true)
+  }
+
+  /// The keys the visible views declare, in document order, each with where routing
+  /// offers it: to the focused view, to an ancestor of it, or to a view that only
+  /// declares it.
+  ///
+  /// The graph lays out first when layout is pending. A view is visible as
+  /// ``focusOrder`` says, so a view scrolled out of sight lists no key. A key two views
+  /// declare is listed for both; routing gives it to the first in the order
+  /// ``dispatch(_:)`` documents, so an entry at ``DispatchStage/focused`` or
+  /// ``DispatchStage/ancestor`` shadows a ``DispatchStage/declared`` one, and among
+  /// declared ones the first in document order whose `receive` takes it wins.
+  package func keyDeclarations() -> [DeclaredKey] {
+    layoutIfNeeded()
+    return collectKeyDeclarations()
+  }
+
+  /// Where routing would offer `key`, in the order it offers it, without offering it.
+  ///
+  /// This is the order ``dispatch(_:)`` follows for a key: when a visible view captures
+  /// input and the key is not Ctrl-C, only that view, at ``DispatchStage/inputCapture``;
+  /// otherwise, when the graph has focusable views, Tab and Shift-Tab are answered by
+  /// moving focus and no view is offered them; otherwise each view on the focus chain that
+  /// has an event for the key, the focused view first, then each visible view off the chain
+  /// that declares it, in document order, where a view that takes focus counts only while no
+  /// view has focus, then each view that holds a key the program declares, at
+  /// ``DispatchStage/program``. A view that is offered a key may still decline it from its
+  /// `receive`, which this cannot know: the list names who is asked, never who answers.
+  /// Empty when no view is offered the key, or when the graph routes no input. The graph
+  /// lays out first when layout is pending.
+  package func keyOffers(for key: Key) -> [KeyOffer] {
+    guard routesInput else {
+      return []
+    }
+    layoutIfNeeded()
+    if !Self.isReservedFromCapture(key), let capturer = inputCapturer {
+      return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
+    }
+    if !focusableNodes.isEmpty, Self.focusDirection(of: key) != nil {
+      return [KeyOffer(node: nil, stage: .focusMove)]
+    }
+    var offers: [KeyOffer] = []
+    let chain = focusChain()
+    forEachRouteCandidate(of: .key(key), key: key, chain: chain) { node, _, sent, stage in
+      if sent != nil {
+        offers.append(KeyOffer(node: node.identity, stage: stage))
+      }
+      return true
+    }
+    return offers
+  }
+
+  /// Gives each reader of the declared keys the keys declared now, when what it reads of
+  /// them changed, and answers whether that left layout pending.
+  ///
+  /// The keys depend on what the last layout placed and on where focus is, so a reader's
+  /// content, built while the tree updated, can be one step behind them. The graph
+  /// reconciles each reader whose reading differs from the one its content was built from,
+  /// in place: its content is evaluated again and nothing above it, so no other view's
+  /// body runs, and layout is invalidated only when that content changed.
+  private func settleKeyReaders() -> Bool {
+    guard !keyReaders.isEmpty else {
+      return false
+    }
+    let keys = collectKeyDeclarations()
+    guard keys != declaredKeySnapshot else {
+      return false
+    }
+    declaredKeySnapshot = keys
+    for reader in keyReaders {
+      guard keyReaders.contains(where: { $0 === reader }),
+        let view = reader.view as? any _DeclaredKeysReading
+      else {
+        continue
+      }
+      if let last = reader.keyReading, _isEqual(view._reading(of: keys), last) {
+        continue
+      }
+      reader.needsFocusUpdate = true
+      _ = reconcile(
+        node: reader, view: reader.view, environment: reader.environment,
+        environmentOverrides: reader.environmentOverrides)
+    }
+    return rootNode.needsLayout
+  }
+
+  private func collectKeyDeclarations() -> [DeclaredKey] {
+    guard routesInput else {
+      return []
+    }
+    if let capturer = inputCapturer, let view = capturer.view as? any DescribedView {
+      return view.declaredKeys.map {
+        DeclaredKey(
+          node: capturer.identity, declaration: $0, stage: .inputCapture,
+          requiresFocus: false)
+      }
+    }
+    let chain = focusChain()
+    let someViewHasFocus = focusNode != nil
+    var result: [DeclaredKey] = []
+    var programs: [ProgramKeyNode] = []
+    forEachVisibleDescribedNode(
+      rootNode,
+      program: { node, view in programs.append((node, view)) },
+      { node, view in
+        let declarations = view.declaredKeys
+        guard !declarations.isEmpty else {
+          return true
+        }
+        let stage: DispatchStage
+        if node === chain.first?.node {
+          stage = .focused
+        } else if chain.contains(where: { $0.node === node }) {
+          stage = .ancestor
+        } else {
+          stage = .declared
+        }
+        for declaration in declarations {
+          result.append(
+            DeclaredKey(
+              node: node.identity, declaration: declaration, stage: stage,
+              requiresFocus: someViewHasFocus && view.isFocusable))
+        }
+        return true
+      })
+    for (node, view) in offered(programs) {
+      for declaration in view.programKeys
+      where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
+        result.append(
+          DeclaredKey(
+            node: Self.standIn(for: node).identity, declaration: declaration,
+            stage: .program,
+            requiresFocus: false))
+      }
+    }
+    return result
+  }
+
+  /// The views of `found`, which are in the order the walk finished them, that routing
+  /// offers a program's key: the views whose keys are scoped to focus only when they hold
+  /// the focused view, those that hold it first, then the rest, each group innermost first
+  /// and then side by side in document order.
+  private func offered(_ found: [ProgramKeyNode]) -> [ProgramKeyNode] {
+    guard !found.isEmpty else {
+      return found
+    }
+    var path: [RuntimeNode] = []
+    var node = focusNode
+    while let current = node {
+      path.append(current)
+      node = current.parent
+    }
+    func holdsFocus(_ node: RuntimeNode) -> Bool {
+      path.contains { $0 === node }
+    }
+    let held = found.filter { holdsFocus($0.node) }
+    let rest = found.filter { !holdsFocus($0.node) && !$0.view.isFocusScoped }
+    return held + rest
+  }
+
+  /// Whether the graph answers `key` before any program's key is offered: Tab and Shift-Tab
+  /// move focus while a view takes it, and a view on the focus chain that takes `key` as
+  /// typed text has an event for it. Such a key is never a program's, and the legend does
+  /// not list it.
+  private func isAnsweredBeforeProgram(
+    _ key: KeyPattern, chain: [(node: RuntimeNode, view: any DescribedView)]
+  ) -> Bool {
+    if !focusableNodes.isEmpty,
+      key == KeyPattern(.tab) || key == KeyPattern(.tab, modifiers: .shift)
+    {
+      return true
+    }
+    let pressed = InputEvent.key(Key(code: key.code, modifiers: key.modifiers))
+    return chain.contains { $0.view.describedEvent(for: pressed) != nil }
+  }
+
+  /// The focused node and each ancestor whose view is described, innermost first.
+  private func focusChain() -> [(node: RuntimeNode, view: any DescribedView)] {
+    var chain: [(node: RuntimeNode, view: any DescribedView)] = []
+    var node = focusNode
+    while let current = node {
+      if let view = current.view as? any DescribedView {
+        chain.append((current, view))
+      }
+      node = current.parent
+    }
+    return chain
+  }
+
+  private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
+    guard routesInput else {
+      return DispatchRecord(event: event, disposition: .ignored)
+    }
+    let key: Key?
+    switch event {
+    case .key(let pressed):
+      key = pressed
+    case .paste:
+      key = nil
+    case .mouse(let mouse):
+      return routePointer(event, mouse, at: time)
+    default:
+      return DispatchRecord(event: event, disposition: .ignored)
+    }
+    layoutIfNeeded()
+
+    if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer = inputCapturer,
+      let view = capturer.view as? any DescribedView
+    {
+      let sent =
+        view.describedEvent(for: event)
+        ?? key.flatMap { Self.declaredEvent(of: view, for: $0) }
+      if let sent {
+        _ = receive(sent, at: capturer, view: view)
+      }
+      return DispatchRecord(
+        event: event, disposition: .handled, handler: capturer.identity,
+        stage: .inputCapture, describedEvent: sent, path: [capturer.identity])
+    }
+
+    if let key, !focusableNodes.isEmpty, let direction = Self.focusDirection(of: key) {
+      advanceFocus(direction, cause: .tab)
+      return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
+    }
+
+    var path: [NodeIdentity] = []
+    var taken: DispatchRecord?
+    let chain = focusChain()
+    forEachRouteCandidate(of: event, key: key, chain: chain) { node, view, sent, stage in
+      path.append(node.identity)
+      guard let sent else {
+        return true
+      }
+      let disposition: EventDisposition
+      if stage == .program, let program = view as? any _ProgramKeyView {
+        disposition = program.receive(sent)
+      } else if let described = view as? any DescribedView {
+        disposition = receive(sent, at: node, view: described)
+      } else {
+        disposition = .ignored
+      }
+      guard disposition == .handled else {
+        return true
+      }
+      taken = DispatchRecord(
+        event: event, disposition: .handled, handler: node.identity, stage: stage,
+        describedEvent: sent, path: path)
+      return false
+    }
+    return taken ?? DispatchRecord(event: event, disposition: .ignored, path: path)
+  }
+
+  /// Calls `body` with each view routing offers `event` to, in the order it offers them,
+  /// until `body` answers `false`.
+  ///
+  /// This is the one order ``dispatch(_:)`` and ``keyOffers(for:)`` both follow: each view
+  /// on the focus chain, the focused view first, with the event it has for `event` or for
+  /// the `key` it declares, then each visible view off the chain that declares `key`, in
+  /// document order. A view that takes focus is offered a key there only while no view has
+  /// focus, so once any view has focus, only the focused view, the views that hold it, and
+  /// the views that take no focus are offered one. A chain view with no event for it is
+  /// still visited, with `nil`, so a dispatch record's path lists it; a declared view is
+  /// visited only with its event. Last come the views that hold the program's keys, which
+  /// no kind's key gives way to.
+  private func forEachRouteCandidate(
+    of event: InputEvent,
+    key: Key?,
+    chain: [(node: RuntimeNode, view: any DescribedView)],
+    _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
+  ) {
+    for (index, link) in chain.enumerated() {
+      let described =
+        link.view.describedEvent(for: event)
+        ?? key.flatMap { Self.declaredEvent(of: link.view, for: $0) }
+      guard body(link.node, link.view, described, index == 0 ? .focused : .ancestor)
+      else {
+        return
+      }
+    }
+    guard let key else {
+      return
+    }
+    let someViewHasFocus = focusNode != nil
+    var programs: [ProgramKeyNode] = []
+    let reached = forEachVisibleDescribedNode(
+      rootNode,
+      program: { node, view in programs.append((node, view)) },
+      { node, view in
+        guard !chain.contains(where: { $0.node === node }),
+          !(view.isFocusable && someViewHasFocus),
+          let declared = Self.declaredEvent(of: view, for: key)
+        else {
+          return true
+        }
+        return body(node, view, declared, .declared)
+      })
+    guard reached else {
+      return
+    }
+    for (node, view) in offered(programs) {
+      guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
+      else {
+        continue
+      }
+      guard body(Self.standIn(for: node), view, declared, .program) else {
+        return
+      }
+    }
+  }
+
+  /// Calls `body` with each visible node below and including `node`, in document order,
+  /// whose view is described, until `body` answers `false`; answers whether it never did.
+  ///
+  /// The walk decides visibility the way rendering decides what to draw, by each node's
+  /// own clip: a list or a per-subview wrapper places its children with the clip it was
+  /// given, so a child can be drawn below a node with an empty clip. The walk skips only
+  /// a hidden subtree, whose every node the layout marked hidden.
+  @discardableResult
+  private func forEachVisibleDescribedNode(
+    _ node: RuntimeNode,
+    program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
+    _ body: (RuntimeNode, any DescribedView) -> Bool
+  ) -> Bool {
+    inputWalkVisits += 1
+    guard !node.isHidden else {
+      return true
+    }
+    if Self.isVisible(node), let view = node.view as? any DescribedView, !body(node, view)
+    {
+      return false
+    }
+    for child in node.children
+    where !forEachVisibleDescribedNode(child, program: program, body) {
+      return false
+    }
+    if let program, Self.isVisible(node), let view = node.view as? any _ProgramKeyView {
+      program(node, view)
+    }
+    return true
+  }
+
+  private func advanceFocus(_ direction: FocusDirection, cause: FocusChange.Cause) {
+    let order = focusableNodes
+    guard !order.isEmpty else {
+      return
+    }
+    let current = focusNode.flatMap { node in order.firstIndex { $0 === node } }
+    let next =
+      switch (direction, current) {
+      case (.forward, let index?): (index + 1) % order.count
+      case (.forward, nil): 0
+      case (.backward, let index?): (index + order.count - 1) % order.count
+      case (.backward, nil): order.count - 1
+      }
+    changeFocus(to: order[next], cause: cause, inPass: false)
+  }
+
+  /// Collects, in one walk over the current frames, the focus order, the view that captures
+  /// input, the pointer input the visible views ask for, the views that ask for presses
+  /// outside them, and each node's hit target and hit bounds; then clears focus when the
+  /// focused view has left the focus order. The same walk tells each ``SizeAwareView`` where
+  /// it was laid out, before anything is read of it.
+  private func refreshInputTargets() {
+    var targets = InputTargets()
+    collectInputTargets(rootNode, into: &targets)
+    let nodes = targets.focusable
+    focusableNodes = nodes
+    inputCapturer = targets.capturer
+    visiblePointerInterest = targets.interest
+    outsidePressNodes = targets.outside
+    inputTargetsAreStale = false
+    if targets.interest.isEmpty {
+      // The host stops the terminal reporting the pointer, so the release never comes.
+      pointerCapture = nil
+    }
+    guard let focusIdentity else {
+      return
+    }
+    if let node = nodes.first(where: { $0.identity == focusIdentity }) {
+      focusNode = node
+    } else {
+      changeFocus(to: nil, cause: .removed, inPass: true)
+    }
+  }
+
+  /// Moves focus to `node` and records the change, unless focus is already there.
+  ///
+  /// The nodes that lose and gain focus, and their ancestors, are marked so the next
+  /// update reconciles them and their bodies read the new ``EnvironmentValues/isFocused``.
+  /// A change made during a pass counts in that pass's statistics; any other counts in the
+  /// next update's.
+  private func changeFocus(
+    to node: RuntimeNode?, cause: FocusChange.Cause, inPass: Bool
+  ) {
+    guard node?.identity != focusIdentity else {
+      return
+    }
+    Self.markNeedsFocusUpdate(focusNode)
+    Self.markNeedsFocusUpdate(node)
+    stepFocusChanges.append(
+      FocusChange(from: focusIdentity, to: node?.identity, cause: cause))
+    focusIdentity = node?.identity
+    focusNode = node
+    if inPass {
+      statistics.focusChanges += 1
+    } else {
+      focusChangesSinceUpdate += 1
+    }
+  }
+
+  /// The environment `view`'s `node` gives what it holds: for a focusable view,
+  /// `environment` saying whether the view has focus.
+  ///
+  /// The focused node has focus. After the update destroyed it and before the next layout
+  /// finds its successor, a node with the focused identity has it.
+  private func childEnvironment(
+    of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
+  ) -> EnvironmentValues {
+    if let reader = view as? any _DeclaredKeysReading {
+      node.keyReading = reader._reading(of: declaredKeySnapshot)
+      var inner = environment
+      inner.declaredKeys = declaredKeySnapshot
+      return inner
+    }
+    guard let described = view as? any DescribedView, described.isFocusable else {
+      return environment
+    }
+    let isFocused =
+      node.identity == focusIdentity && (focusNode == nil || focusNode === node)
+    guard environment.isFocused != isFocused else {
+      return environment
+    }
+    var inner = environment
+    inner.isFocused = isFocused
+    return inner
+  }
+}
+
+// MARK: - Pointer routing and hit testing
+
+/// A press being held: the view that took it, which receives what follows until the
+/// release of its button.
+private struct PointerCapture {
+  /// The node of the view that took the press.
+  let node: RuntimeNode
+  /// The button whose release ends the capture.
+  let button: MouseButton
+  /// The click count of the press, which the drags and the release that follow carry.
+  let clickCount: Int
+}
+
+/// The last press a view took, which a press of the same button on the same cell soon
+/// after continues for that view.
+private struct PressRecord {
+  let button: MouseButton
+  let position: TerminalPosition
+  let time: Duration
+  /// The node of the view that took the press; held weakly, so a view that leaves the
+  /// graph is not kept for a click that can no longer continue.
+  weak var taker: RuntimeNode?
+  /// The click count the taker received.
+  let clickCount: Int
+}
+
+/// The click count a press gives each view offered it: one more than the press it
+/// continues to the view that took that press, and 1 to every other view.
+private struct ClickCount {
+  /// A press that continues no earlier one.
+  static var single: Self { Self(taker: nil, previous: 0) }
+
+  /// The node of the view that took the press this one continues.
+  let taker: RuntimeNode?
+  /// The click count that view received for it.
+  let previous: Int
+
+  func count(for node: RuntimeNode) -> Int {
+    node === taker ? previous + 1 : 1
+  }
+}
+
+/// What one walk over the current frames collects for routing input.
+private struct InputTargets {
+  var focusable: [RuntimeNode] = []
+  var focusableIdentities: Set<NodeIdentity> = []
+  var interest: PointerInterest = []
+  var outside: [RuntimeNode] = []
+  var capturer: RuntimeNode?
+}
+
+extension ViewGraph {
+  /// The longest time between two presses of one button on one cell that makes the
+  /// second continue the first as a double click.
+  package static let multiClickInterval: Duration = .milliseconds(500)
+
+  /// The pointer input the visible views ask for, together.
+  ///
+  /// The graph lays out first when layout is pending. A view is visible as for
+  /// ``focusOrder``, so a view scrolled out of sight asks for nothing. The value is
+  /// collected with the focus order, so reading it walks no tree. A graph that routes no
+  /// input asks for none.
+  package var pointerInterest: PointerInterest {
+    guard routesInput else {
+      return []
+    }
+    layoutIfNeeded()
+    return visiblePointerInterest
+  }
+
+  /// The pointer reporting the graph asks the terminal for: none while no visible view
+  /// asks for pointer input, every movement while one asks for motion, and otherwise
+  /// presses, releases, drags, and the wheel.
+  ///
+  /// A host reads it after each step and changes the terminal's mouse tracking when it
+  /// changed. The graph lays out first when layout is pending.
+  package var pointerTracking: PointerTracking {
+    PointerTracking(pointerInterest)
+  }
+
+  /// The view that took the press being held, which receives what follows until the
+  /// release, or `nil` when no press is held. The capture stays until the release even
+  /// when the view has left the graph.
+  package var pointerCaptureIdentity: NodeIdentity? {
+    pointerCapture?.node.identity
+  }
+
+  /// `mouse` as the view at `node` meets it: its position relative to the node's frame.
+  private static func pointerEvent(
+    _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1
+  ) -> PointerEvent {
+    PointerEvent(
+      kind: mouse.kind,
+      position: TerminalPosition(
+        column: mouse.position.column - node.frame.origin.column,
+        row: mouse.position.row - node.frame.origin.row),
+      size: node.frame.size,
+      modifiers: mouse.modifiers,
+      clickCount: clickCount,
+      charset: node.environment.charset)
+  }
+
+  /// Collects the input targets at and below `node` into `targets`, in document order,
+  /// marks the node's hit target and hit bounds, and answers the hit bounds.
+  ///
+  /// Visibility is decided as in `forEachVisibleDescribedNode`: a hidden subtree is
+  /// skipped, and a child is visited even when `node`'s own clip is empty. A node that is
+  /// not hidden and reads its geometry is told it first; a hidden one keeps the last it
+  /// was told.
+  @discardableResult
+  private func collectInputTargets(
+    _ node: RuntimeNode, into targets: inout InputTargets
+  ) -> Rect? {
+    inputWalkVisits += 1
+    guard !node.isHidden else {
+      node.isHitTarget = false
+      node.hitBounds = nil
+      return nil
+    }
+    var isTarget = false
+    if node.readsLaidOutSize {
+      tellLaidOut(node)
+    }
+    if Self.isVisible(node) {
+      if let view = node.view as? any DescribedView {
+        let interest = view.pointerInterest
+        let isFocusable = view.isFocusable
+        if isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
+          targets.focusable.append(node)
+        }
+        targets.interest.formUnion(interest)
+        // Capture never depends on where the view was laid out: a resize alone must not
+        // make a view take every key. This walk is the only place that decides who
+        // captures, so it asks the view as it is before its first layout.
+        let captures =
+          node.readsLaidOutSize
+          ? (view as? any SizeAwareView)?._withoutLaidOut().capturesInput
+            ?? view.capturesInput
+          : view.capturesInput
+        if captures {
+          targets.capturer = node
+        }
+        if interest.contains(.outsidePresses) {
+          targets.outside.append(node)
+        }
+        isTarget = isFocusable || !interest.isEmpty
+      }
+      if let leafStorage = node.leafStorage, !leafStorage.isBlank {
+        isTarget = true
+      }
+    }
+    node.isHitTarget = isTarget
+    var bounds = isTarget ? node.clip : nil
+    for child in node.children {
+      if let childBounds = collectInputTargets(child, into: &targets) {
+        bounds = bounds.map { $0.union(childBounds) } ?? childBounds
+      }
+    }
+    node.hitBounds = bounds
+    return bounds
+  }
+
+  /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it
+  /// holds them already or the graph routes no input.
+  ///
+  /// The node's view changes in place and nothing is invalidated: the geometry is read
+  /// where the view declares keys and takes events, which the graph reads from the node's
+  /// view afterwards. A node that is placed but clipped away entirely is told too, with an
+  /// empty visible part.
+  private func tellLaidOut(_ node: RuntimeNode) {
+    guard routesInput, let sized = node.view as? any SizeAwareView,
+      let told = sized._laidOut(
+        at:
+          LaidOutGeometry(
+            frame: node.frame, clip: node.clip, charset: node.environment.charset))
+    else {
+      return
+    }
+    assert(
+      told._ignoresLaidOutForFocusAndPointer(),
+      "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
+    )
+    node.view = told
+  }
+
+  /// The deepest hit target below and including `node` at `position`, the last child
+  /// first, since rendering draws a later sibling over an earlier one and a child over its
+  /// parent.
+  ///
+  /// The search enters only a subtree whose hit bounds hold the position, so its cost
+  /// follows the depth of the tree rather than its size.
+  private func deepestTarget(at position: TerminalPosition, in node: RuntimeNode)
+    -> RuntimeNode?
+  {
+    inputWalkVisits += 1
+    for child in node.children.reversed()
+    where !child.isHidden && child.hitBounds?.contains(position) == true {
+      if let hit = deepestTarget(at: position, in: child) {
+        return hit
+      }
+    }
+    return node.isHitTarget && node.clip.contains(position) ? node : nil
+  }
+
+  /// The node under `position` and every node that holds it, innermost first; empty when
+  /// the position is on no node.
+  ///
+  /// The node under a position is the deepest hit target there: a node that draws cells,
+  /// takes focus, or asks for pointer input, where its clip, the part of its frame its
+  /// ancestors leave on screen, covers the position. A layout container or a blank leaf
+  /// such as a spacer is never the node under a position, so a press passes through it to
+  /// what is drawn beneath. A hidden node is never hit, and where siblings overlap the
+  /// later one, drawn over the earlier, is hit. A position in a part a scroll view or a
+  /// frame clips away hits what is drawn there instead. The graph lays out first when
+  /// layout is pending.
+  package func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
+    layoutIfNeeded()
+    return hitChain(at: position).map(\.identity)
+  }
+
+  /// The node under `position` and every node that holds it, innermost first.
+  private func hitChain(at position: TerminalPosition) -> [RuntimeNode] {
+    var chain: [RuntimeNode] = []
+    var node =
+      rootNode.hitBounds?.contains(position) == true
+      ? deepestTarget(at: position, in: rootNode) : nil
+    while let current = node {
+      chain.append(current)
+      node = current.parent
+    }
+    return chain
+  }
+
+  private func routePointer(
+    _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
+  ) -> DispatchRecord {
+    layoutIfNeeded()
+    let chain = hitChain(at: mouse.position)
+    var record = DispatchRecord(
+      event: event, disposition: .ignored, hitPath: chain.map(\.identity))
+    switch mouse.kind {
+    case .press(let button):
+      let clicks = continuedClick(of: button, at: mouse.position, time: time)
+      let taker: RuntimeNode?
+      if let capture = pointerCapture, capture.button != button {
+        taker = offerCaptured(
+          mouse, clickCount: clicks.count(for: capture.node), to: &record)
+      } else {
+        // A press of the button that holds the capture means its release was lost.
+        pointerCapture = nil
+        taker = routePress(
+          mouse, button: button, clicks: clicks, along: chain, to: &record)
+      }
+      if let time, let taker {
+        lastPress = PressRecord(
+          button: button, position: mouse.position, time: time, taker: taker,
+          clickCount: clicks.count(for: taker))
+      } else {
+        lastPress = nil
+      }
+    case .drag, .release:
+      guard let capture = pointerCapture else {
+        return record
+      }
+      offerCaptured(mouse, clickCount: capture.clickCount, to: &record)
+      if case .release(let button) = mouse.kind, button == nil || button == capture.button
+      {
+        pointerCapture = nil
+      }
+    case .move:
+      offer(mouse, along: chain, asking: .motion, to: &record)
+    case .scroll:
+      offer(mouse, along: chain, asking: .wheel, to: &record)
+    }
+    return record
+  }
+
+  /// Routes a press with no press held: to the views that ask for presses outside them,
+  /// then along `chain`; the view that takes it captures what follows, and a primary press
+  /// focuses the view it is meant for. Answers the node of the view that took the press.
+  private func routePress(
+    _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
+    along chain: [RuntimeNode], to record: inout DispatchRecord
+  ) -> RuntimeNode? {
+    if let taker = offerOutside(mouse, clicks: clicks, skipping: chain, to: &record) {
+      pointerCapture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker))
+      return taker
+    }
+    let taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
+    if let taker {
+      pointerCapture = PointerCapture(
+        node: taker, button: button, clickCount: clicks.count(for: taker))
+    }
+    focusOnPress(button: button, taker: taker, along: chain, to: &record)
+    return taker
+  }
+
+  /// Focuses the innermost focusable view on `chain` with the cause `click` after a
+  /// primary press, when it or a view inside it took the press or it asks for no presses.
+  private func focusOnPress(
+    button: MouseButton, taker: RuntimeNode?, along chain: [RuntimeNode],
+    to record: inout DispatchRecord
+  ) {
+    guard button == .left,
+      let index = chain.firstIndex(where: isInFocusOrder),
+      let target = (chain[index].view as? any DescribedView)
+    else {
+      return
+    }
+    let targetTook =
+      taker.flatMap { taker in chain.firstIndex { $0 === taker } }
+      .map { $0 <= index } ?? false
+    let asksNoPresses = !target.pointerInterest.contains(.presses)
+    guard targetTook || asksNoPresses else {
+      return
+    }
+    guard chain[index].identity != focusIdentity else {
+      return
+    }
+    changeFocus(to: chain[index], cause: .click, inPass: false)
+    if taker == nil {
+      record.disposition = .handled
+      record.stage = .focusMove
+    }
+  }
+
+  /// The click a press of `button` at `position` at `time` continues: the last press a view
+  /// took, when it was of the same button, on the same cell, and no longer than
+  /// ``multiClickInterval`` before; otherwise none, as always with no time.
+  private func continuedClick(
+    of button: MouseButton, at position: TerminalPosition, time: Duration?
+  ) -> ClickCount {
+    guard let time, let last = lastPress, let taker = last.taker, last.button == button,
+      last.position == position, last.time <= time,
+      time - last.time <= Self.multiClickInterval
+    else {
+      return .single
+    }
+    return ClickCount(taker: taker, previous: last.clickCount)
+  }
+
+  /// Whether `node` is in the focus order.
+  private func isInFocusOrder(_ node: RuntimeNode) -> Bool {
+    guard (node.view as? any DescribedView)?.isFocusable == true else {
+      return false
+    }
+    return focusableNodes.contains { $0 === node }
+  }
+
+  /// Offers `mouse` to each described view on `chain` that asks for `interest`, innermost
+  /// first, until one takes it; answers the node of the one that did.
+  @discardableResult
+  private func offer(
+    _ mouse: MouseEvent, clicks: ClickCount = .single, along chain: [RuntimeNode],
+    asking interest: PointerInterest, to record: inout DispatchRecord
+  ) -> RuntimeNode? {
+    var offered = 0
+    for node in chain {
+      guard let view = node.view as? any DescribedView,
+        view.pointerInterest.contains(interest)
+      else {
+        continue
+      }
+      record.path.append(node.identity)
+      offered += 1
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
+      guard let described = view.describedEvent(for: pointer),
+        receive(described, at: node, view: view) == .handled
+      else {
+        continue
+      }
+      record.disposition = .handled
+      record.handler = node.identity
+      record.stage = offered == 1 ? .hit : .ancestor
+      record.describedEvent = described
+      return node
+    }
+    return nil
+  }
+
+  /// Offers a press to each visible view that asks for presses outside it and is not on
+  /// `chain`, the last in document order, drawn on top, first; answers the node of the one
+  /// that took it.
+  private func offerOutside(
+    _ mouse: MouseEvent, clicks: ClickCount, skipping chain: [RuntimeNode],
+    to record: inout DispatchRecord
+  ) -> RuntimeNode? {
+    for node in outsidePressNodes.reversed() where !chain.contains(where: { $0 === node })
+    {
+      guard let view = node.view as? any DescribedView else {
+        continue
+      }
+      record.path.append(node.identity)
+      let pointer = Self.pointerEvent(
+        mouse, at: node, clickCount: clicks.count(for: node))
+      guard let described = view.describedEvent(for: pointer),
+        receive(described, at: node, view: view) == .handled
+      else {
+        continue
+      }
+      record.disposition = .handled
+      record.handler = node.identity
+      record.stage = .outside
+      record.describedEvent = described
+      return node
+    }
+    return nil
+  }
+
+  /// Offers `mouse` to the view that holds the pointer capture, whatever it asks for,
+  /// while it is not hidden; otherwise the event reaches no view. Answers the node of the
+  /// view when it took the event.
+  @discardableResult
+  private func offerCaptured(
+    _ mouse: MouseEvent, clickCount: Int, to record: inout DispatchRecord
+  ) -> RuntimeNode? {
+    guard let capture = pointerCapture, !capture.node.isHidden,
+      let view = capture.node.view as? any DescribedView
+    else {
+      return nil
+    }
+    let node = capture.node
+    record.path = [node.identity]
+    let pointer = Self.pointerEvent(mouse, at: node, clickCount: clickCount)
+    guard let described = view.describedEvent(for: pointer),
+      receive(described, at: node, view: view) == .handled
+    else {
+      return nil
+    }
+    record.disposition = .handled
+    record.handler = node.identity
+    record.stage = .captured
+    record.describedEvent = described
+    return node
   }
 }
 

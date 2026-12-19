@@ -407,6 +407,11 @@ package enum KeyGlyph {
   /// The ids the key table names, each alias and each key's own glyph included.
   package static var ids: [String] { keys.keys.sorted() }
 
+  /// Whether the key table names `id`, as an id or as a key's own glyph.
+  package static func isNamed(_ id: String) -> Bool {
+    keys[id] != nil
+  }
+
   /// What a keycap for the key `id` shows in `charset`: the table's glyph for a named key,
   /// or its word in ASCII; one character, or `f` and digits, upper-cased; anything else as
   /// written.

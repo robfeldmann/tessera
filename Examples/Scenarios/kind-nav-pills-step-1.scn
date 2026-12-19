@@ -1,0 +1,12 @@
+# The nav kind's `pills-step-1` state: a different item active with the menu closed, cell
+# for cell with the wireframe of docs/design/kinds/nav.md at 80 columns and 40 columns.
+app kinds/nav/pills-step-1
+size 80x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/nav.md pills-step-1-80
+check
+
+resize 40x1
+expect wireframe docs/design/kinds/nav.md pills-step-1-40
+check

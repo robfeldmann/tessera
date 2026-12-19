@@ -176,6 +176,9 @@ private struct Parse {
       try parseHeader(verb, arguments, source: source, fail: fail)
     case "expect" where arguments.first == "screen":
       return try parseExpectScreen(arguments, at: offset, fail: fail)
+    case "expect" where arguments.first == "state":
+      let statement = try parseExpectState(raw, fail: fail)
+      body.append(ScenarioLine(number: number, source: text, statement: statement))
     case "event":
       let statement = try parseEvent(Array(words.dropFirst()), fail: fail)
       body.append(ScenarioLine(number: number, source: text, statement: statement))
@@ -339,6 +342,15 @@ private struct Parse {
         throw fail(error.message)
       }
 
+    case "focus":
+      guard !arguments.isEmpty else {
+        throw fail("usage: focus SEL (e.g. focus role=field label=Name)")
+      }
+      return .focus(try parseLocator(arguments, fail: fail))
+
+    case "click", "double-click", "wheel", "drag":
+      return try parsePointer(verb, arguments, fail: fail)
+
     case "type":
       guard arguments.count == 1 else { throw fail("usage: type \"text\"") }
       return .type(arguments[0])
@@ -403,8 +415,9 @@ private struct Parse {
     guard let kind = arguments.first else {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
-          + "expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
-          + "expect wireframe PATH REF [at SEL]")
+          + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
+          + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
+          + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion")
     }
     let rest = Array(arguments.dropFirst())
     switch kind {
@@ -424,6 +437,15 @@ private struct Parse {
     case "node":
       return try parseExpectNode(rest, fail: fail)
 
+    case "focused":
+      guard !rest.isEmpty else {
+        throw fail("usage: expect focused SEL | expect focused none")
+      }
+      if rest == ["none"] {
+        return .expectFocused(nil)
+      }
+      return .expectFocused(try parseLocator(rest, fail: fail))
+
     case "cost":
       return .expectCost(try parseCostBounds(rest, fail: fail))
 
@@ -433,15 +455,195 @@ private struct Parse {
     case "wireframe":
       return try parseExpectWireframe(rest, fail: fail)
 
+    case "hit":
+      return try parseExpectHit(rest, fail: fail)
+
+    case "mouse-tracking":
+      guard rest.count == 1,
+        let tracking = PointerName.tracking[rest[0]]
+      else {
+        throw fail("usage: expect mouse-tracking none|buttons|motion")
+      }
+      return .expectMouseTracking(tracking)
+
     default:
       if ScenarioGrammar.notYetExpressible.contains(where: { $0.form == "expect \(kind)" }
       ) {
         throw fail(ScenarioGrammar.refusal("expect \(kind)"))
       }
       throw fail(
-        "unknown expectation `\(kind)`; accepted: text, screen, node, cost, cell, wireframe"
+        "unknown expectation `\(kind)`; accepted: text, screen, node, focused, cost, cell, "
+          + "wireframe, hit, state, mouse-tracking"
       )
     }
+  }
+
+  /// The click, double click, wheel turn, or drag `arguments` spell:
+  /// `click [MODIFIERS+][BUTTON] TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`,
+  /// `wheel [MODIFIERS+]DIRECTION [N] TARGET`, or
+  /// `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, each with an optional trailing `at TIME`.
+  private func parsePointer(
+    _ verb: String,
+    _ arguments: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      switch verb {
+      case "wheel": "usage: wheel [MODIFIERS+]up|down|left|right [N] TARGET [at TIME]"
+      case "drag": "usage: drag [MODIFIERS+][BUTTON] TARGET to TARGET [at TIME]"
+      default: "usage: \(verb) [MODIFIERS+][BUTTON] TARGET [at TIME]"
+      }
+    let guide =
+      usage + "; TARGET is X,Y (column, row) or a selector; "
+      + (verb == "wheel" ? "" : "BUTTON is \(PointerName.buttonWords); ")
+      + "MODIFIERS are Ctrl, Alt, Meta, Shift, or Super joined with +; "
+      + "TIME is 250ms or 2s, at most a day"
+
+    var words = arguments
+    var time: Duration?
+    if let index = words.lastIndex(of: "at") {
+      guard index == words.count - 2 else {
+        throw fail(guide)
+      }
+      if PointerName.isTooLong(words[index + 1]) {
+        throw fail("a time is at most 86400s (a day), got `\(words[index + 1])`")
+      }
+      guard let parsed = PointerName.duration(words[index + 1]) else {
+        throw fail(guide)
+      }
+      time = parsed
+      words.removeLast(2)
+    }
+
+    var button = MouseButton.left
+    var modifiers: Modifiers = []
+    if verb != "wheel", let first = words.first,
+      let lead = PointerName.lead(first, names: PointerName.buttons)
+    {
+      button = lead.name ?? .left
+      modifiers = lead.modifiers
+      words.removeFirst()
+    }
+
+    switch verb {
+    case "click":
+      return .click(
+        button: button, modifiers: modifiers,
+        target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    case "double-click":
+      return .clickTwice(
+        button: button, modifiers: modifiers,
+        target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    case "drag":
+      guard let split = words.firstIndex(of: "to"), words.lastIndex(of: "to") == split
+      else {
+        throw fail(guide)
+      }
+      return .drag(
+        button: button, modifiers: modifiers,
+        from: try parseTarget(Array(words[..<split]), guide: guide, fail: fail),
+        to: try parseTarget(Array(words[(split + 1)...]), guide: guide, fail: fail),
+        time: time)
+    default:
+      guard let first = words.first,
+        let lead = PointerName.lead(first, names: PointerName.directions),
+        let direction = lead.name
+      else {
+        throw fail(guide)
+      }
+      modifiers = lead.modifiers
+      words.removeFirst()
+      var count = 1
+      if let first = words.first, !first.isEmpty,
+        first.allSatisfy({ $0.isASCII && $0.isNumber })
+      {
+        guard let turns = Int(first), turns >= 1 else {
+          throw fail("a wheel count is a whole number of at least 1, got `\(first)`")
+        }
+        count = turns
+        words.removeFirst()
+      }
+      return .wheel(
+        direction, modifiers: modifiers, count: count,
+        target: try parseTarget(words, guide: guide, fail: fail),
+        time: time)
+    }
+  }
+
+  /// A pointer target: the cell `X,Y`, or the locator `words` spell.
+  private func parseTarget(
+    _ words: [String], guide: String, fail: (String) -> ScenarioParseError
+  ) throws -> PointerTarget {
+    guard !words.isEmpty else {
+      throw fail(guide)
+    }
+    if words.count == 1, let cell = PointerName.cell(words[0]) {
+      return .cell(column: cell.column, row: cell.row)
+    }
+    return .node(try parseLocator(words, fail: fail))
+  }
+
+  /// `expect hit X,Y SEL`.
+  private func parseExpectHit(
+    _ words: [String], fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    guard words.count >= 2, let cell = PointerName.cell(words[0]) else {
+      throw fail("usage: expect hit X,Y SEL (the cell is column, then row)")
+    }
+    return .expectHit(
+      column: cell.column, row: cell.row,
+      try parseLocator(Array(words.dropFirst()), fail: fail))
+  }
+
+  /// The locator `words` spell.
+  private func parseLocator(
+    _ words: [String],
+    fail: (String) -> ScenarioParseError
+  ) throws -> Locator {
+    do {
+      return try Locator.parse(words)
+    } catch let error as Locator.Failure {
+      throw fail(error.message)
+    }
+  }
+
+  /// `expect state SEL KEY VALUE`: the selector is the leading `key=value` words, `KEY` the
+  /// next word, and `VALUE` the rest of the line exactly as written, so `[a, b]`, `"a string"`
+  /// and a value with spaces are written as `tree` and `dump` print them. A comment ends
+  /// the value where it starts, as in every statement: a `#` that begins a word. A `#`
+  /// inside a word, quotes, or a `[…]` is part of the value.
+  private func parseExpectState(
+    _ raw: String,
+    fail: (String) -> ScenarioParseError
+  ) throws -> Statement {
+    let usage =
+      "usage: expect state SEL KEY VALUE (VALUE is the rest of the line as `tree` prints "
+      + "it: 2, true, [a, b], \"a string\")"
+    let words: [(word: Tokenizer.Word, end: Int)]
+    do {
+      words = try Tokenizer.wordsWithEnds(in: raw, groupsBrackets: true)
+    } catch let error as Tokenizer.Failure {
+      throw fail(error.message)
+    }
+    let selector = words.dropFirst(2).prefix { $0.word.text.contains("=") }
+    guard !selector.isEmpty else {
+      throw fail("expect state needs a locator (\(Locator.accepted)); \(usage)")
+    }
+    guard words.count > 2 + selector.count else {
+      throw fail("expect state needs the name of the state and its value; \(usage)")
+    }
+    let key = words[2 + selector.count]
+    let last = words[words.count - 1].end
+    let value = raw.dropFirst(key.end).prefix(last - key.end)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else {
+      throw fail("expect state needs a value after `\(key.word.text)`; \(usage)")
+    }
+    return .expectState(
+      try parseLocator(selector.map(\.word.text), fail: fail), key: key.word.text,
+      value: value)
   }
 
   private func parseExpectNode(

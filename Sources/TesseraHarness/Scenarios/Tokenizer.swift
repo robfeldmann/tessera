@@ -19,16 +19,35 @@ enum Tokenizer {
   static let escapes = #"\n \t \" \\ \xHH"#
 
   static func words(in line: String) throws -> [Word] {
-    var tokens: [Word] = []
+    try wordsWithEnds(in: line).map(\.word)
+  }
+
+  /// The words of `line`, each with `end`: the number of characters of `line` up to where
+  /// the word ends, so the rest of the line, as written, is `line.dropFirst(end)`. With
+  /// `groupsBrackets`, a `#` inside an unquoted `[…]` is text, so a list value that holds
+  /// one is not cut short as a comment.
+  static func wordsWithEnds(in line: String, groupsBrackets: Bool = false) throws
+    -> [(word: Word, end: Int)]
+  {
+    var tokens: [(word: Word, end: Int)] = []
     var current = ""
     var inToken = false
     var isQuoted = false
     var iterator = line.makeIterator()
-    var pending = iterator.next()
+    var pulled = 0
+    var depth = 0
+    func advance() -> Character? {
+      let next = iterator.next()
+      if next != nil {
+        pulled += 1
+      }
+      return next
+    }
+    var pending = advance()
 
-    func flush() {
+    func flush(end: Int) {
       if inToken {
-        tokens.append(Word(text: current, isQuoted: isQuoted))
+        tokens.append((Word(text: current, isQuoted: isQuoted), end))
         current = ""
         inToken = false
         isQuoted = false
@@ -36,18 +55,18 @@ enum Tokenizer {
     }
 
     while let character = pending {
-      pending = iterator.next()
+      pending = advance()
       switch character {
       case " ", "\t", "\r":
-        flush()
-      case "#" where !inToken:
+        flush(end: pulled - (pending == nil ? 1 : 2))
+      case "#" where !inToken && depth == 0:
         pending = nil
       case "\"":
         inToken = true
         isQuoted = true
         var closed = false
         while let next = pending {
-          pending = iterator.next()
+          pending = advance()
           if next == "\"" {
             closed = true
             break
@@ -56,7 +75,7 @@ enum Tokenizer {
             guard let escaped = pending else {
               throw Failure(message: "dangling backslash in quoted string")
             }
-            pending = iterator.next()
+            pending = advance()
             switch escaped {
             case "n": current.append("\n")
             case "t": current.append("\t")
@@ -65,11 +84,11 @@ enum Tokenizer {
               guard let high = pending?.hexDigitValue else {
                 throw Failure(message: "`\\x` needs two hex digits, as in `\\x1b`")
               }
-              pending = iterator.next()
+              pending = advance()
               guard let low = pending?.hexDigitValue else {
                 throw Failure(message: "`\\x` needs two hex digits, as in `\\x1b`")
               }
-              pending = iterator.next()
+              pending = advance()
               let value = high * 16 + low
               guard value < 0x80 else {
                 throw Failure(
@@ -92,7 +111,7 @@ enum Tokenizer {
         isQuoted = true
         var closed = false
         while let next = pending {
-          pending = iterator.next()
+          pending = advance()
           if next == "'" {
             closed = true
             break
@@ -103,9 +122,16 @@ enum Tokenizer {
       default:
         inToken = true
         current.append(character)
+        if groupsBrackets {
+          if character == "[" {
+            depth += 1
+          } else if character == "]" {
+            depth = max(0, depth - 1)
+          }
+        }
       }
     }
-    flush()
+    flush(end: pulled)
     return tokens
   }
 }

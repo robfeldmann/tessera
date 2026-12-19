@@ -1,0 +1,13 @@
+# The list kind's `default-step-1` state, focused: the selection moved to a row past the cap,
+# so the list scrolled to show it and the scroll indicator moved.
+app kinds/list/default-step-1
+size 80x4
+term colors=true theme=probe
+key Tab
+
+expect wireframe docs/design/kinds/list.md default-step-1-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/list.md default-step-1-40
+check

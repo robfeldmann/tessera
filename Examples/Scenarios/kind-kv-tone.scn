@@ -1,0 +1,12 @@
+# The `kv` kind's `tone` state, cell for cell with the wireframes of docs/design/kinds/kv.md at
+# 80 and 40 columns; kind-kv-tone-ascii.scn checks the ASCII form at 40.
+app kinds/kv/tone
+size 80x12
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/kv.md tone-80
+check
+
+resize 40x13
+expect wireframe docs/design/kinds/kv.md tone-40
+check

@@ -1,0 +1,80 @@
+# The deploy dashboard's Deploys tab at 80x24 in a dark terminal, the behaviours the
+# dashboard's try-it script claims that no other scenario pins. With nothing focused the
+# arrow keys move the table's bar and focus nothing; the legend then lists the table's page
+# keys. Promote and Roll back are drawn disabled on a deploy that is not the canary: `p` and
+# `R` do nothing there and the legend has no entry for them. Enter in the focused table and a
+# click on a column head do nothing: the table binds neither. A confirm strip closes when a
+# deploy row is clicked, and the click also moves the bar; `q` under a strip does nothing, and
+# Esc with nothing open does nothing. A click outside an open menu closes it and leaves the
+# row under the click alone.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused none
+expect state role=table cursor "v2.14.0"
+key ArrowDown
+expect focused none
+expect state role=table cursor "v2.13.2"
+expect text "╭─ v2.13.2"
+expect text 23 " [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit"
+check
+shot nothing-focused-down
+
+key p
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit"
+expect state role=table cursor "v2.13.2"
+check
+shot promote-disabled
+key ArrowDown
+key ArrowDown
+expect state role=table cursor "v2.13.0"
+key R
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " [/]  view   ↑↓  move   ⇞/⇟  page   F10  menus   q  quit"
+check
+shot roll-back-disabled
+
+key Home
+key Tab
+expect focused role=table
+expect state role=table cursor "v2.14.0"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+key Enter
+expect focused role=table
+expect state role=table cursor "v2.14.0"
+expect text "1–10 of 48 deploys"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
+click role=headerCell label=Change
+expect state role=table cursor "v2.14.0"
+expect text 9 "▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │"
+expect text 10 "  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │"
+check
+shot head-and-enter
+
+key p
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ▐Promote  y▌  Cancel  esc"
+key q
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ▐Promote  y▌  Cancel  esc"
+check
+shot q-under-strip
+click role=tableRow label=v2.12.9
+expect state role=table cursor "v2.12.9"
+expect text "╭─ v2.12.9"
+expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
+expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
+check
+shot click-closes-strip
+key Escape
+expect state role=table cursor "v2.12.9"
+expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
+expect text "╭─ v2.12.9"
+
+click role=menuTitle label=Deploy
+expect text 23 " ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose"
+click role=tableRow label=v2.12.5
+expect state role=table cursor "v2.12.9"
+expect text 23 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit"
+check
+shot click-outside-menu

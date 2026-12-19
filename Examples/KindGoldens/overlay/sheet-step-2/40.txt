@@ -2,8 +2,7 @@ Deployments: api-gateway, billing,
 search
 ┌╌ overlay · Logs ╌┐
 ╎end:              ╎
-╎┌╌ button ╌┐      ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘      ╎
+╎✘                 ╎
 ╎GET /health 200   ╎
 ╎GET /search 503   ╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

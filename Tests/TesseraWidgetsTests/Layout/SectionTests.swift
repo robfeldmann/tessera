@@ -202,4 +202,69 @@ struct `Section drawing` {
       """
     }
   }
+
+  private func mailboxes(collapsed: Bool = false, single: Bool = false) -> some View {
+    Section("Mailboxes") {
+      if single {
+        Text("Drafts and old mail")
+      } else {
+        Text("Inbox")
+        Text("Drafts")
+        Text("Sent")
+      }
+    }
+    .collapsible()
+    .collapsed(collapsed)
+  }
+
+  @Test
+  func `the sizes follow the page's sizing table`() {
+    func size(
+      _ width: Int?, _ height: Int?, collapsed: Bool = false, single: Bool = false
+    )
+      -> String
+    {
+      let size = measuredSize(
+        mailboxes(collapsed: collapsed, single: single),
+        ProposedSize(width: width, height: height))
+      return "\(size.columns)x\(size.rows)"
+    }
+
+    #expect(size(nil, nil) == "11x4")
+    #expect(size(24, 4) == "24x4")
+    #expect(size(nil, nil, collapsed: true) == "11x1")
+    #expect(size(12, nil, single: true) == "12x3")
+    #expect(size(8, 2) == "8x2")
+    #expect(size(6, nil) == "6x6")
+    #expect(size(200, 4) == "200x4")
+  }
+
+  @Test
+  func `a tight width cuts the head with the mark and breaks the rows`() {
+    #expect(
+      drawnText(mailboxes(), columns: 8, rows: 4)
+        == """
+        ▾ Mailb…
+        │ Inbox
+        │ Drafts
+        │ Sent
+        """)
+    #expect(
+      drawnText(mailboxes(), columns: 6, rows: 6)
+        == """
+        ▾ Mai…
+        │ Inbo
+        │ x
+        │ Draf
+        │ ts
+        │ Sent
+        """)
+  }
+
+  @Test
+  func `an empty section is its head alone`() {
+    #expect(
+      measuredSize(Section("Empty") {}, ProposedSize(width: nil, height: nil)).rows == 1)
+    #expect(drawnText(Section("Empty") {}, columns: 12, rows: 1) == "▾ Empty")
+  }
 }

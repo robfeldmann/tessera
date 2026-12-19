@@ -1,0 +1,12 @@
+# The real first page of `looks`, whose samples are strips with a menu drawn open: they take no
+# key, so a pick turns the page, and q still quits.
+app looks/menubar-open-title
+size 80x24
+term colors=256 theme=dark
+
+expect text 0 "menubar · The open title"
+key a
+expect text 0 "nav · The active pill"
+key p
+expect text 0 "menubar · The open title"
+check

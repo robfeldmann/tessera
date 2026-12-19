@@ -1,6 +1,25 @@
 ── chars ──
-┌╌ nav ╌┐
-└╌╌╌╌╌╌╌┘
+ ◉ Overview  Deploys ˄  Usage
+────────────━━━━━━━━━━━─────────────────
+╭──────────────────────────────────────╮
+│▌ ⇑ Production    Live in each region │
+│  ↺ History       Full history, undos │
+│  ◉ Previews                       12 │
+│  ϟ Hooks       Smoke tests before a… │
+╰──────────────────────────────────────╯
 ── style ──
+.A...........AAAAAAAAB
+BBBBBBBBBBBBAAAAAAAAAAABBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BACDCCCCCCCCCCCCCCCEEEEEEEEEEEEEEEEEEECB
+B..A...............BBBBBBBBBBBBBBBBBBB.B
+B..A................................BB.B
+B..A.............BBBBBBBBBBBBBBBBBBBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse

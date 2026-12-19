@@ -13,6 +13,13 @@ func continuousClockSleep(_ duration: Duration) async throws {
   try await ContinuousClock().sleep(for: duration)
 }
 
+/// A parsed input event and when the session read it from the terminal.
+package struct TimedInputEvent: Sendable {
+  package let event: InputEvent
+  /// When the session's input pump read the event, before it waited in the queue.
+  package let arrival: ContinuousClock.Instant
+}
+
 func shouldCoalesceInputEvents(
   _ buffered: InputEvent,
   _ incoming: InputEvent
@@ -131,7 +138,7 @@ public actor TerminalSession {
   private let drawGate = ModeLifecycleTransitionGate()
   /// The single queue behind ``events`` and ``nextEvent()``. It is unbounded, so input is
   /// never dropped while it waits for a reader.
-  private let inputEvents: AsyncEventBuffer<InputEvent>
+  private let inputEvents: AsyncEventBuffer<TimedInputEvent>
   private var inputPump: Task<Void, Never>?
   private let io: PlatformIO
   private var isClosed = false
@@ -341,7 +348,9 @@ public actor TerminalSession {
     probeSleep: @escaping ActiveCapabilityProbeCoordinator.Sleep = continuousClockSleep,
     modeLifecycle: ModeLifecycle? = nil
   ) {
-    let inputEvents = AsyncEventBuffer<InputEvent>(coalescing: shouldCoalesceInputEvents)
+    let inputEvents = AsyncEventBuffer<TimedInputEvent> { buffered, incoming in
+      shouldCoalesceInputEvents(buffered.event, incoming.event)
+    }
     self.activeProbeTimeout = activeProbeTimeout
     self.capabilities = capabilities
     self.clipboardWriting = clipboardWriting
@@ -354,7 +363,7 @@ public actor TerminalSession {
     )
     self.enabledProtocolModes = enabledProtocolModes
     self.events = AsyncStream { [inputEvents] in
-      try? await inputEvents.next()
+      try? await inputEvents.next()?.event
     }
     self.hasDumbTerminal = hasDumbTerminal
     self.hasNoColorEnvironment = hasNoColorEnvironment
@@ -552,8 +561,9 @@ public actor TerminalSession {
         guard let self else {
           break
         }
+        let arrival = ContinuousClock.now
         await self.observeInput(event)
-        await inputEvents.yield(event)
+        await inputEvents.yield(TimedInputEvent(event: event, arrival: arrival))
       }
       await probeCoordinator.finishInput()
       await inputEvents.finish()
@@ -1150,18 +1160,24 @@ public actor TerminalSession {
   }
 
   /// Removes and returns the parsed input events already waiting in the queue shared with
-  /// ``events``, oldest first, without waiting for more.
+  /// ``events``, each with when it arrived, oldest first, without waiting for more.
   ///
   /// A host that reads one event and then takes these applies everything the user has
   /// already typed before it draws, so input that arrives faster than frames are drawn
   /// never builds a backlog of frames.
-  package func takeQueuedEvents() async -> [InputEvent] {
+  package func takeQueuedEvents() async -> [TimedInputEvent] {
     await inputEvents.takeBuffered()
+  }
+
+  /// Reads the next parsed input event and when it arrived from the queue shared with
+  /// ``events``; `nil` once the input ends or the read is cancelled.
+  package func nextTimedEvent() async -> TimedInputEvent? {
+    try? await inputEvents.next()
   }
 
   /// Reads the next parsed input event from the queue shared with ``events``.
   public func nextEvent() async throws -> InputEvent {
-    guard let event = try await inputEvents.next() else {
+    guard let event = try await inputEvents.next()?.event else {
       throw PlatformIOError.inputClosed
     }
 

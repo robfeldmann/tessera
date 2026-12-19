@@ -26,10 +26,13 @@ import TesseraLayout
       case .grid:
         KeyValueGridLayout(gap: 2, minimumValue: 8) {
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(Self.keyRuns(items[index], in: roles))
+            TesseraCore.Text(
+              Self.keyRuns(items[index], in: roles)
+                .drawnAsText(in: environment.charset))
           }
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(items[index].value.runs).style(roles[.primary])
+            Self.leaf(Self.valueRuns(items[index], in: environment)).style(
+              roles[.primary])
           }
         }
       case .inline:
@@ -39,7 +42,8 @@ import TesseraLayout
             if index > 0 {
               TesseraCore.Text(separator).style(roles[.border])
             }
-            TesseraCore.Text(Self.pairRuns(items[index], in: roles))
+            Self.leaf(
+              Self.pairRuns(items[index], in: environment), inheritsPrimary: false)
           }
         }
       }
@@ -54,6 +58,14 @@ import TesseraLayout
 }
 
 extension KV {
+  /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
+  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> TextLeaf
+  {
+    TextLeaf(
+      spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil,
+      inheritsPrimary: inheritsPrimary, isDrawn: true)
+  }
+
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
   /// tokens (`muted`, `dim`, `strong`, `title`, `num`) given up and their attributes kept.
   private static func keyRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
@@ -72,11 +84,43 @@ extension KV {
     }
   }
 
-  /// One pair as the runs of a single paragraph: the key, a space, the value.
-  private static func pairRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
-    var runs = keyRuns(item, in: roles)
+  /// The runs of a value as a text draws them: the icon in the tone's role, or in `accent`
+  /// with none, and a blank after it unless the value is empty, then the value, which takes
+  /// the tone's role instead when the icon draws nothing, except a run that names a colour
+  /// of its own. The icon and its blank keep the form `icon`, so a value that wraps keeps
+  /// them with its first word when the two fit a row.
+  private static func valueRuns(
+    _ item: KVItem, in environment: EnvironmentValues
+  ) -> [TextSpan] {
+    let roles = environment.styleRoles
+    let glyph = item.icon?.glyph(in: environment.charset) ?? .none
+    var runs = item.value.runs.drawnAsText(in: environment.charset)
+    if glyph.isNone {
+      if let tone = item.tone {
+        for index in runs.indices where runs[index].look == nil {
+          runs[index].style = roles[tone.role].merging(runs[index].style)
+        }
+      }
+      return runs
+    }
+    let style = roles[item.tone?.role ?? .accent]
+    var icon = TextSpan(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+    icon.style = style
+    icon.form = .icon
+    var gap = TextSpan(" ", style: style)
+    gap.form = .icon
+    return runs.allSatisfy(\.content.isEmpty) ? [icon] + runs : [icon, gap] + runs
+  }
+
+  /// One pair as the runs of a single paragraph: the key, a space, the value. The space is
+  /// the gap after a key that ends in an icon.
+  private static func pairRuns(
+    _ item: KVItem, in environment: EnvironmentValues
+  ) -> [TextSpan] {
+    let roles = environment.styleRoles
+    var runs = keyRuns(item, in: roles).drawnAsText(in: environment.charset)
     runs.append(TextSpan(" "))
-    for var run in item.value.runs {
+    for var run in valueRuns(item, in: environment) {
       if run.look == nil {
         run.style = roles[.primary].merging(run.style)
       }

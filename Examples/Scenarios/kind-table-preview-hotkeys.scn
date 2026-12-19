@@ -1,0 +1,12 @@
+# The table kind's `preview-hotkeys` state: omp's hotkeys table: cell for cell the wireframes of docs/design/kinds/table.md
+# at 80 and at 40 columns.
+app kinds/table/preview-hotkeys
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/table.md preview-hotkeys-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/table.md preview-hotkeys-40
+check

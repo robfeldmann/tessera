@@ -1,0 +1,11 @@
+# The pager kind's `range` state: a table's foot at its first, middle and last page, and the shorter and longer cases.
+app kinds/pager/range
+size 80x8
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/pager.md range-80
+check
+
+resize 40x8
+expect wireframe docs/design/kinds/pager.md range-40
+check

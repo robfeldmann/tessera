@@ -1,9 +1,7 @@
 ┌╌ overlay · Remove 3 notes? ╌╌╌╌╌╌╌╌╌╌┐
 ╎end:                                  ╎
-╎┌╌ button ╌┐                          ╎
-╎└╌╌╌╌╌╌╌╌╌╌┘                          ╎
+╎✘                                     ╎
 ╎This can't be undone.                 ╎
 ╎foot:                                 ╎
-╎            ┌╌ button ╌┐  ┌╌ button ╌┐╎
-╎            └╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌┘╎
+╎              Cancel  esc  ▐Delete  ⏎▌╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

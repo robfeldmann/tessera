@@ -1,6 +1,8 @@
 ── chars ──
-┌╌ breadcrumb ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+obs…rm ›  …  › observabilit…line-eu-west
 ── style ──
+AAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  dim
+B  bold

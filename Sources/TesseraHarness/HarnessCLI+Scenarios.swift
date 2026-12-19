@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import TesseraTerminalCore
 
 extension HarnessCLI {
   /// What a one-off command found: the application's picture, or the output that says why
@@ -35,22 +36,42 @@ extension HarnessCLI {
   static func loadPicture(
     _ command: String, _ target: PictureArguments, in context: Context
   ) async -> Loaded {
+    await loadPicture(
+      command, name: target.name, viewport: target.viewport, hitting: nil, in: context)
+  }
+
+  /// Shows the application `name` at `viewport`, with the views a press at `position`
+  /// reaches read into the picture when `position` is given.
+  @MainActor
+  static func loadPicture(
+    _ command: String, name: String, viewport: Viewport,
+    hitting position: TerminalPosition?,
+    in context: Context
+  ) async -> Loaded {
     do {
       return .picture(
         try await ScenarioPlayer.picture(
-          of: target.name, at: target.viewport, registry: context.registry))
-    } catch let error as RegistryError {
-      return .refused(
-        registryFailure(error, command: command, json: context.asJSON))
-    } catch let error as HostError {
-      // A size the app cannot take is a mistake in the command, not a failed expectation.
-      return .refused(
-        failure(
-          error.message, exitCode: error.verb == "size" ? 2 : 3, command: command,
-          json: context.asJSON))
+          of: name, at: viewport, hitting: position, registry: context.registry))
     } catch {
-      return .refused(
-        failure("\(error)", exitCode: 3, command: command, json: context.asJSON))
+      return .refused(refusal(for: error, command: command, json: context.asJSON))
+    }
+  }
+
+  /// The output for an error a one-off command met while it ran an application: an unknown
+  /// name and a size the application cannot take are usage errors, anything else a harness
+  /// error.
+  static func refusal(for error: any Error, command: String, json: Bool) -> CommandOutput
+  {
+    switch error {
+    case let error as RegistryError:
+      return registryFailure(error, command: command, json: json)
+    case let error as HostError:
+      // A size the app cannot take is a mistake in the command, not a failed expectation.
+      return failure(
+        error.message, exitCode: error.verb == "size" ? 2 : 3, command: command,
+        json: json)
+    default:
+      return failure("\(error)", exitCode: 3, command: command, json: json)
     }
   }
 }
@@ -101,12 +122,27 @@ struct RunCommand: HarnessCommand {
       A scenario is a text file with one statement per line. The header statements are \
       `app NAME`, `size SIZE`, and `term colors=... theme=...` (a theme is `light`, `dark`, or `probe`). The input statements are \
       `resize WxH`, `key NAME`, `type "text"`, `paste "text"`, `bytes "..."`, and `event SEL NAME [VALUE]`, which hands a described \
-      event to the described node SEL selects. \
+      event to the described node SEL selects, and `focus SEL`, which gives focus to the \
+      focusable node SEL selects. The pointer statements are `click [MODIFIERS+][BUTTON] \
+      TARGET`, `double-click [MODIFIERS+][BUTTON] TARGET`, `wheel [MODIFIERS+]up|down|left|\
+      right [N] TARGET`, and `drag [MODIFIERS+][BUTTON] TARGET to TARGET`, where TARGET is a \
+      cell `X,Y` (column, then row) or a selector, which means a cell of the view where a \
+      press hits it, BUTTON is `left`, `middle`, or `right`, and MODIFIERS are `Ctrl`, \
+      `Alt`, `Meta`, `Shift`, or `Super` joined with `+`. Each takes a trailing `at TIME` \
+      (`250ms`, `2s`), the time its events arrive on the input clock; a `click`, `wheel`, or \
+      `drag` with none passes no time, so every press is a single click. A `double-click` \
+      passes its two clicks 100 ms apart, from `TIME` when it has one and from a time of its \
+      own when it has none, so its second press is a double click either way. A selector \
+      whose view no press reaches fails the step and names what covers it. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
-      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect cost \
-      NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
-      and `check [RULE...]`. A statement outside this list is a parse error.
+      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect focused \
+      SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
+      `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
+      selects), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
+      its view with VALUE, written as `tree` prints it), \
+      `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
+      views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
 
       Exit codes: 0 every scenario passed, 1 an expectation failed, 2 a scenario did not \
       parse or a path is not a scenario, 3 a harness error. When several apply, the \
@@ -169,8 +205,9 @@ struct RunCommand: HarnessCommand {
     help: ArgumentHelp(
       """
       Write the picture of each `shot` under DIR, as DIR/PATH/NAME.svg: the screen drawn \
-      as SVG, byte for byte the same for the same screen, with its colours as the run's \
-      terminal reports them (`term colors=true theme=probe` colours each role apart).
+      as SVG, byte for byte the same for the same screen, in the colours of the terminal \
+      the scenario's `term` header names: none without `colors=`, a dark terminal's under \
+      `term colors=true theme=dark`, each role apart under `term colors=true theme=probe`.
       """,
       valueName: "dir"))
   var svg: String?
@@ -243,7 +280,13 @@ struct ShotCommand: HarnessCommand {
       usage error that lists the registered names, and so is a size the application \
       cannot take, such as `mobile` for an application whose content fills any height: \
       the error says which size to use. With `--svg FILE` it writes the screen as an SVG \
-      picture to FILE, and prints the screen as usual.
+      picture to FILE, and prints the screen as usual. The text is the screen of a \
+      terminal with no colour, as a scenario with no `term` header sees it; the picture is \
+      the screen of a dark terminal with true colour (`term colors=true theme=dark`), so it \
+      shows the colours the application draws. The application starts a second time for \
+      the picture, so where it draws differently with colour, such as the keycaps of a key \
+      bar, the picture differs from the text. For a picture in another terminal, write a \
+      scenario with that `term` header and a `shot`, and run it with `run --svg`.
       """)
 
   static let singleValueOptions = ["--svg"]
@@ -254,7 +297,8 @@ struct ShotCommand: HarnessCommand {
   @Option(
     name: .customLong("svg"),
     help: ArgumentHelp(
-      "Also write the screen as an SVG picture to this file.", valueName: "file"))
+      "Also write the screen as an SVG picture, in a dark terminal's colours, to this file.",
+      valueName: "file"))
   var svg: String?
 
   func validate() throws {
@@ -270,8 +314,15 @@ struct ShotCommand: HarnessCommand {
       return refusal
     case .picture(let picture):
       if let svg {
+        let drawing: String
         do {
-          try SVGFiles.write(picture.svg, toFile: svg)
+          drawing = try await ScenarioPlayer.svg(
+            of: target.name, at: target.viewport, registry: context.registry)
+        } catch {
+          return HarnessCLI.refusal(for: error, command: "shot", json: context.asJSON)
+        }
+        do {
+          try SVGFiles.write(drawing, toFile: svg)
         } catch {
           return HarnessCLI.failure(
             "cannot write `\(svg)`: \(error)", exitCode: 3, command: "shot",
@@ -305,7 +356,9 @@ struct TreeCommand: HarnessCommand {
     discussion: """
       Prints the node tree of the registered application, one line per node with its \
       identity, type, frame, and clip; a container with a layout algorithm shows it in \
-      parentheses, as `_LayoutContainer(_FrameLayout)`. The JSON form is {"app", \
+      parentheses, as `_LayoutContainer(_FrameLayout)`. A node that asks for focus is marked \
+      `focusable`, the one that holds it `focused`, and a last line gives the focus order. \
+      The JSON form is {"app", \
       "command": "tree", "exitCode", "lines", "size"}. The tree's text is for reading and \
       is not promised to stay as it is. Errors are those of `shot`.
       """)
@@ -327,6 +380,112 @@ struct TreeCommand: HarnessCommand {
             + "\n"
           : picture.tree.map { $0 + "\n" }.joined())
     }
+  }
+}
+
+struct HitCommand: HarnessCommand {
+  /// `hit`'s JSON object.
+  private struct Result: Encodable {
+    var app: String
+    var command = "hit"
+    var exitCode: Int32 = 0
+    var size: String
+    var position: String
+    var reaches: HitReading.Entry?
+    var chain: [HitReading.Entry]
+    var offered: [HitReading.Entry]
+  }
+
+  static let configuration = CommandConfiguration(
+    commandName: "hit",
+    abstract: "Print the view a press at one cell reaches.",
+    discussion: """
+      Shows the registered application at the size, with no input, and reads what a press \
+      at the cell X,Y (column, then row) would reach: the innermost described view under \
+      the cell, the chain of views that hold it, innermost first, and the views the press \
+      is offered to, in order: first the visible views that ask for presses outside themselves, the last in \
+      document order first, then the views on the chain that ask for presses. Each view \
+      shows its identity path, type, role, label, and the pointer input it asks for \
+      (presses, motion, wheel, outside-presses). A cell on no view reaches nothing. The \
+      JSON form is {"app", "command": "hit", "exitCode", "size", "position", "reaches", \
+      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}. \
+      A cell outside the screen is a usage error (exit 2); other errors are those of \
+      `shot`. A scenario's `expect hit` statement checks the same reading after its input.
+      """)
+
+  @OptionGroup var output: OutputOptions
+
+  @Argument(
+    help: "The application to read, as `apps` lists it.",
+    completion: HarnessCLI.appNameCompletion)
+  var name: String
+
+  @Argument(help: ArgumentHelp("The cell, column then row.", valueName: "X,Y"))
+  var cell: String
+
+  @Argument(
+    help: ArgumentHelp(
+      "The terminal size: desktop, mobile, mobileScreen, or WxH.", valueName: "size"),
+    completion: .list(["desktop", "mobile", "mobileScreen"]))
+  var size = "desktop"
+
+  func validate() throws {
+    guard !name.isEmpty else {
+      throw ValidationError(emptyArgumentMessage)
+    }
+    guard PointerName.cell(cell) != nil else {
+      throw ValidationError("bad cell `\(cell)`; expected X,Y (column, then row)")
+    }
+    guard ScenarioParser.viewport(spelled: size) != nil else {
+      throw ValidationError(
+        "bad size `\(size)`; expected WxH, desktop, mobile, or mobileScreen")
+    }
+  }
+
+  @MainActor
+  func execute(in context: HarnessCLI.Context) async -> CommandOutput {
+    guard let position = PointerName.cell(cell),
+      let viewport = ScenarioParser.viewport(spelled: size)
+    else {
+      return HarnessCLI.failure(
+        "bad cell or size", exitCode: 2, command: "hit", json: context.asJSON)
+    }
+    let picture: ScenarioPlayer.Picture
+    switch await HarnessCLI.loadPicture(
+      "hit", name: name, viewport: viewport, hitting: position, in: context)
+    {
+    case .refused(let refusal):
+      return refusal
+    case .picture(let loaded):
+      picture = loaded
+    }
+    let extent = "\(picture.size.columns)x\(picture.size.rows)"
+    guard position.column < picture.size.columns, position.row < picture.size.rows,
+      let reading = picture.hit
+    else {
+      return HarnessCLI.failure(
+        "cell \(cell) is outside the \(extent) screen", exitCode: 2, command: "hit",
+        json: context.asJSON)
+    }
+    if context.asJSON {
+      return CommandOutput(
+        exitCode: 0,
+        stdout: HarnessCLI.encode(
+          Result(
+            app: name, size: extent, position: cell, reaches: reading.reaches,
+            chain: reading.chain, offered: reading.offered)) + "\n")
+    }
+    var lines = ["hit \(name) at \(cell) on \(extent)"]
+    lines.append("reaches: \(reading.reaches?.line ?? "nothing")")
+    if !reading.chain.isEmpty {
+      lines.append("chain, innermost first:")
+      lines += reading.chain.map { "  \($0.line)" }
+    }
+    if !reading.offered.isEmpty {
+      lines.append("offered a press, in order:")
+      lines += reading.offered.map { "  \($0.line)" }
+    }
+    return CommandOutput(exitCode: 0, stdout: lines.joined(separator: "\n") + "\n")
   }
 }
 
@@ -409,11 +568,13 @@ struct ReplayCommand: HarnessCommand {
       again against the registered application: the same events, in order, at the size \
       the recording started at. After every step the replay is compared with the \
       recording on why the frame was drawn, the nodes and rows that changed, and the \
-      cost, which are the same on any terminal; the bytes a frame wrote are not \
+      cost, which are the same on any terminal, and, from the trace version that first \
+      recorded each, how the step's events were routed, the focus moves, and the state \
+      changes of views that own state; the bytes a frame wrote are not \
       compared. A step that differs is a `replay` failure (exit 1) that shows both. Keys, \
-      pastes, resizes, and the terminal's focus changes replay; a trace that holds any \
-      other event (a mouse event, a described event, a terminal reply), or that is not a trace, is a usage \
-      error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
+      pastes, resizes, mouse events, and the terminal's focus changes replay; a trace that \
+      holds any other event (a described event, a terminal reply, a mouse event recorded \
+      before trace version 4), or that is not a trace, is a usage error (exit 2). The output is a run report, {"command": "replay", "exitCode", \
       "scenarios": [REPORT]}, whose observation holds the final screen.
       """)
 

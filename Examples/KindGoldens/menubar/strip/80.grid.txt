@@ -1,6 +1,29 @@
 ── chars ──
-┌╌ menubar ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌┘
+ File  Edit ▐View▌ Go  Help
+────────────────────────────────────────────────────────────────────────────────
+            ╭───────────────────╮
+            │    Zoom in     ⌘+ │
+            │▌   Zoom out    ⌘- │
+            │    Reset zoom  ⌘0 │
+            ├───────────────────┤
+            │  ✔ Sidebar        │
+            │  ✔ Footer         │
+            ╰───────────────────╯
 ── style ──
+.............AAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBBBBBBBBBBBBBBBB
+............B................BB.B
+............BCDDDDDDDDDDDDDDDEEDB
+............B................BB.B
+............BBBBBBBBBBBBBBBBBBBBB
+............B..C................B
+............B..C................B
+............BBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
+A  bold reverse
+B  dim
+C  bold
+D  reverse
+E  dim reverse
