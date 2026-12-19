@@ -41,7 +41,7 @@ DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 EEE.......................................................................IIIIII
 EEE.....................................................................FJJJJJJF
 EE......................................................................KKKKKKKK
-EEEEE..................................................................HHHHHHHHH
+EEEEE..................................................................LLLLLLLLL
 
 
 
@@ -61,3 +61,4 @@ H  fg=disabled
 I  fg=primary bg=surface
 J  fg=contrast bg=accent bold
 K  fg=destructive bg=faint(destructive)
+L  fg=disabled.label bg=disabled.fill

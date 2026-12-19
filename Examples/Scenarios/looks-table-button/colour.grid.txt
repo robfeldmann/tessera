@@ -41,7 +41,7 @@ DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 EEE.......................................................................MNNNNM
 EEE.....................................................................HIIIIIIH
 EE......................................................................JKKKKKKJ
-EEEEE..................................................................LLLLLLLLL
+EEEEE..................................................................OPPPPPPPO
 
 
 
@@ -64,3 +64,5 @@ K  fg=destructive bg=faint(destructive)
 L  fg=disabled
 M  fg=surface
 N  fg=primary bg=surface
+O  fg=disabled.fill
+P  fg=disabled.label bg=disabled.fill

@@ -31,19 +31,19 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.JJJJJJJJJJJJJJ.AA
+..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.JKKKKKKKKKKKKJ.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 .............................D..................A.BBBBBB.......................A
-.............................K..................A.BBBBBB.......................A
-.............................L..................A.BBBB.........................A
+.............................L..................A.BBBBBB.......................A
+.............................M..................A.BBBB.........................A
 .............................B..................A.BBBBB........................A
-DMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A..............................A
-.............................B..................A...K..................BBBBBB..A
-.............................B..................A...K..................BBBBBB..A
-.............................L..................A...K..................BBBBBB..A
-.............................B..................A...K..................BBBBBB..A
+DNNNNNNNNNNNNNNNNNNNNNNNNNNNNONNNNNNNNNNNNNNNN..A..............................A
+.............................B..................A...L..................BBBBBB..A
+.............................B..................A...L..................BBBBBB..A
+.............................M..................A...L..................BBBBBB..A
+.............................B..................A...L..................BBBBBB..A
 .............................B..................A..............................A
-................................................A.FOOOOOOOOOOOOOOOOOOOHHHHIIIF.A
+................................................A.FPPPPPPPPPPPPPPPPPPPHHHHIIIF.A
 CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,9 +59,10 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  fg=#707070 bold
-K  fg=indexed(10)
-L  fg=#ff8080
-M  bg=#194242
-N  fg=#8b8b8b bg=#194242
-O  fg=#707070 bg=#2d2d2d
+J  fg=#2d2d2d bold
+K  fg=#707070 bg=#2d2d2d bold
+L  fg=indexed(10)
+M  fg=#ff8080
+N  bg=#194242
+O  fg=#8b8b8b bg=#194242
+P  fg=#707070 bg=#2d2d2d
