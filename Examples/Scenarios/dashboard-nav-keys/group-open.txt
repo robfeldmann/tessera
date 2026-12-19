@@ -1,4 +1,3 @@
-── chars ──
  Service  Deploy  View  Help
 ────────────────────────────────────────────────────────────────────────────────
 acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
@@ -22,42 +21,4 @@ Production │▌ Production │
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   esc  close   F10  menus   q  quit   1/2/3/4/5  section
-── style ──
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
-
-.BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
-HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHHHHHHHHHHHIHHHHHHHHH
-...........AAAAAAAAAAAAAAA
-CCCCCCCCCC.AJKKKKKKKKKKKKA
-...........A.............A
-..BBBBBB...A.............A
-..BBBBBBBB.AAAAAAAAAAAAAAA
-..BBBBBB
-..BBBB
-..BBBBBBBBB
-..BBBBBBBB
-
-..FGHHHHHIIIF
-
-
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHHBBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHHHHHHHBBBBBBBB
-── legend ──
-.  default
-A  fg=#707070
-B  fg=#8b8b8b
-C  bold
-D  fg=indexed(14)
-E  fg=#1e1e1e bg=indexed(14) bold
-F  fg=#2d2d2d
-G  fg=indexed(14) bg=#2d2d2d
-H  bg=#2d2d2d
-I  fg=#8b8b8b bg=#2d2d2d
-J  fg=indexed(14) bg=#194242
-K  bg=#194242
+ ↑↓  move   esc  close   ⏎  choose

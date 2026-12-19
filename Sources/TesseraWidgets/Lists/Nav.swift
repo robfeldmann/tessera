@@ -5,6 +5,12 @@ import TesseraTerminalInput
 /// A row of navigation items, one of them active, whose groups open menus (`nav`).
 /// Choosing an item or a group's entry names it.
 ///
+/// The digits `1` to `9` reach the first nine items, in order, whether or not the nav has
+/// room to draw them: an item's digit selects it, and the digit of the active item, when it
+/// is a group, opens the group's menu and closes it again. An open group takes every key,
+/// as an open menubar menu does: ↑ and ↓ move its cursor, which starts on the active
+/// sub-item and stops at the ends, Enter chooses the row, and Esc closes it.
+///
 /// The program's `open` opens a group; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
@@ -38,16 +44,60 @@ import TesseraTerminalInput
     NavCells(model: model, state: viewState)
   }
 
-  /// Esc while a group is open, and no other key: the program binds the keys it wants.
+  /// Whether a group is open, which takes every key until it closes.
+  package var capturesKeys: Bool {
+    menu.openGroup(viewState) != nil
+  }
+
+  /// The digits of the first nine items while no group is open; while one is, the keys
+  /// that move in its menu, choose a row and close it, its own digit among them.
   package var keyBindings: [KeyDeclaration] {
     guard let open = menu.openGroup(viewState) else {
-      return []
+      return digitKeys
     }
-    return [
+    var declarations = [
+      KeyDeclaration(
+        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
+        priority: 2),
+      KeyDeclaration(
+        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
+        priority: 2),
       KeyDeclaration(
         KeyPattern(.escape), label: "close",
-        event: OwnedMenuEvent.toggle(open.id, open: false).described, priority: 1)
+        event: OwnedMenuEvent.toggle(open.id, open: false).described, priority: 3),
     ]
+    if let row = menu.cursorIndex(in: open, state: viewState) {
+      declarations.append(
+        KeyDeclaration(
+          KeyPattern(.enter), label: "choose",
+          event: OwnedMenuEvent.select(open.rows[row]).described, priority: 4))
+    }
+    // The group's digit closes it as Esc does; the legend leaves it out, since Esc's entry
+    // stands for it.
+    if let position = items.prefix(9).firstIndex(where: { $0.id == open.id }) {
+      declarations.append(
+        KeyDeclaration(
+          Self.digit(position), label: "close",
+          event: OwnedMenuEvent.toggle(open.id, open: false).described,
+          isListed: false))
+    }
+    return declarations
+  }
+
+  /// A digit for each of the first nine items: an item's selects it, and the active item's
+  /// opens its group, or, when it is no group, is taken and does nothing, so the legend's
+  /// one entry for the digits stays true whichever item is active.
+  private var digitKeys: [KeyDeclaration] {
+    items.prefix(9).enumerated().map { position, item in
+      let event: OwnedMenuEvent
+      switch (model.isActive(item), item.items.isEmpty) {
+      case (false, _): event = .select(item.id)
+      case (true, false): event = .toggle(item.id, open: true)
+      case (true, true): event = .consume
+      }
+      return KeyDeclaration(
+        Self.digit(position), label: "section", event: event.described)
+    }
   }
 
   /// Presses and, while a group is open, the pointer's moves and the presses outside.
@@ -84,6 +134,11 @@ import TesseraTerminalInput
     self.active = active
   }
 
+  /// The digit of the item at `position`: `1` for the first.
+  private static func digit(_ position: Int) -> KeyPattern {
+    KeyPattern(.character(Character(String(position + 1))))
+  }
+
   /// This nav's look.
   public func variant(_ variant: NavVariant) -> Self {
     setting(\.variant, variant)
@@ -96,7 +151,8 @@ import TesseraTerminalInput
   }
 
   /// This nav calling `perform` with an item's id, or a group entry's, when a person
-  /// selects it.
+  /// selects it. A group's own id comes from its digit, which selects the group while it
+  /// is not active; the program decides what that shows, such as the group's first entry.
   public func onSelect(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.selected = perform

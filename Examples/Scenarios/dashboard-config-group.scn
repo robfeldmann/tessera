@@ -12,14 +12,14 @@ key ]
 key ]
 click role=navPill label=Environments
 expect text 22 "────────────────────────────────────────────────────────────────────────────────"
-expect text 23 " [/]  view   esc  close   F10  menus   q  quit   1/2/3/4/5  section"
+expect text 23 " ↑↓  move   esc  close   ⏎  choose"
 expect text "│  Preview    │"
 shot group-open-80
 check
 click role=navItem label=Staging
 expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
 expect text "Staging"
-expect text 23 " [/]  view   F10  menus   q  quit   1/2/3/4/5  section"
+expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
 shot staging-80
 
 resize 120x24

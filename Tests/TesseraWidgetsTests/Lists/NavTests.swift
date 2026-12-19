@@ -130,6 +130,11 @@ private func press(_ code: KeyCode) -> InputEvent {
   .key(Key(code: code))
 }
 
+/// The digit key `number`.
+private func digit(_ number: Int) -> InputEvent {
+  press(.character(Character(String(number))))
+}
+
 private func click(column: Int, row: Int) -> InputEvent {
   .mouse(
     MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
@@ -238,15 +243,149 @@ struct `Nav kind` {
   // MARK: Keys
 
   @Test
-  func `a nav declares Esc while a group is open and no other key`() {
+  func `a closed nav lists its digits and an open group the menu's keys`() {
     let items = NavFixtures.pillItems
     let closed = Nav(items, active: "usage").declaredKeys
     let open = Nav(items, active: "usage").open("deploys").declaredKeys
 
-    #expect(closed.isEmpty)
-    #expect(open.map(\.key) == [KeyPattern(.escape)])
+    #expect(closed.map(\.key) == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
+    #expect(closed.allSatisfy { $0.label == "section" && $0.isListed })
     #expect(
-      open.map(\.event) == [OwnedMenuEvent.toggle("deploys", open: false).described])
+      open.filter(\.isListed).map(\.key) == [
+        KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
+      ])
+    #expect(Nav(items, active: "usage").capturesKeys == false)
+    #expect(Nav(items, active: "usage").open("deploys").capturesKeys)
+  }
+
+  @Test
+  func `an item's digit selects it, a hidden item's too`() {
+    let app = NavApp()
+    app.open = nil
+    app.active = "overview"
+    // At 24 columns the nav draws only Overview and Deploys.
+    let graph = makeGraph(for: app, columns: 24)
+
+    Step.run(app, graph: graph, event: digit(3), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: digit(4), isolation: MainActor.shared)
+
+    #expect(app.selected == ["usage", "issues"])
+  }
+
+  @Test
+  func `the digit of a group that is not active selects the group`() {
+    let app = NavApp()
+    app.open = nil
+    app.active = "overview"
+    let graph = makeGraph(for: app)
+
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+
+    #expect(app.selected == ["deploys"])
+  }
+
+  @Test
+  func `the active group's digit opens its menu and closes it again`() throws {
+    let app = NavApp()
+    app.open = nil
+    let graph = makeGraph(for: app)
+
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+    #expect(try heldState(in: graph)["open"] == .string("deploys"))
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+
+    #expect(try heldState(in: graph)["open"] == nil)
+    #expect(app.selected.isEmpty)
+  }
+
+  @Test
+  func `the active item's digit is taken and does nothing when it is no group`() throws {
+    let app = NavApp()
+    app.open = nil
+    app.active = "usage"
+    let graph = makeGraph(for: app)
+
+    let result = Step.run(app, graph: graph, event: digit(3), isolation: MainActor.shared)
+
+    #expect(result == .handled)
+    #expect(app.selected.isEmpty)
+    #expect(try heldState(in: graph).isEmpty)
+  }
+
+  @Test
+  func `an open group's cursor starts on the active sub-item and stops at the ends`()
+    throws
+  {
+    let app = NavApp()
+    app.open = nil
+    app.active = "history"
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+    #expect(try heldState(in: graph)["cursor"] == .string("history"))
+
+    var cursors: [DescriptionValue?] = []
+    for code in [KeyCode.up, .up, .down, .down, .down, .down] {
+      Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
+      cursors.append(try heldState(in: graph)["cursor"])
+    }
+
+    #expect(
+      cursors
+        == [
+          "production", "production", "history", "previews", "hooks", "hooks",
+        ].map { .string($0) })
+  }
+
+  @Test
+  func `Enter on an open group chooses the row and closes the group`() throws {
+    let app = NavApp()
+    app.open = nil
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+
+    Step.run(app, graph: graph, event: press(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: press(.enter), isolation: MainActor.shared)
+
+    #expect(app.selected == ["history"])
+    #expect(try heldState(in: graph)["open"] == nil)
+  }
+
+  @Test
+  func `Esc and a click outside close an open group and choose nothing`() throws {
+    let app = NavApp()
+    app.open = nil
+    let graph = makeGraph(for: app)
+
+    var open: [DescriptionValue?] = []
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+    open.append(try heldState(in: graph)["open"])
+    Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
+    open.append(try heldState(in: graph)["open"])
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+    open.append(try heldState(in: graph)["open"])
+    Step.run(
+      app, graph: graph, event: click(column: 70, row: 8), isolation: MainActor.shared)
+    open.append(try heldState(in: graph)["open"])
+
+    #expect(open == [.string("deploys"), nil, .string("deploys"), nil])
+    #expect(app.selected.isEmpty)
+  }
+
+  @Test
+  func `an open group takes every other key, a letter or another digit`() throws {
+    let app = NavApp()
+    app.open = nil
+    let graph = makeGraph(for: app)
+    Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
+
+    let letter = Step.run(
+      app, graph: graph, event: press(.character("q")), isolation: MainActor.shared)
+    let other = Step.run(app, graph: graph, event: digit(3), isolation: MainActor.shared)
+
+    #expect(letter == .handled)
+    #expect(other == .handled)
+    #expect(app.selected.isEmpty)
+    #expect(try heldState(in: graph)["open"] == .string("deploys"))
   }
 
   @Test

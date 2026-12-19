@@ -24,9 +24,11 @@ import TesseraHarness
 ///   the pod, `e` edits the config section (the buttons). Promote, Roll back and Restart
 ///   ask first in a confirm strip in the dock, which `y` confirms and Esc cancels (its
 ///   buttons); Enter stays with the focused table or list.
-/// - F10 opens the menubar (the menubar). The program declares `q` to quit, `1` to `5` to
-///   pick the config section while Config shows, and Esc to leave editing, each with
-///   `keyBinding` on the page, so the legend lists them and a listed key is a handled key.
+/// - F10 opens the menubar (the menubar). On Config `1` to `5` pick the section, and the
+///   section's digit again opens the Environments group, whose open menu takes ↑, ↓, Enter
+///   and Esc and holds every other key (the nav).
+/// - The program declares `q` to quit and Esc to leave editing, each with `keyBinding` on
+///   the page, so the legend lists them and a listed key is a handled key.
 ///   `q` is off while a confirm strip or the Config editor shows, so neither is lost by a
 ///   stray key; Esc is on only while the editor shows.
 ///
@@ -344,10 +346,6 @@ extension DashboardDemo {
       logs = nil
       confirm = nil
     }
-  }
-
-  func pickSection(_ position: Int) {
-    chooseSection(ConfigSection.section(atPosition: position).id)
   }
 
   func chooseSection(_ id: String) {

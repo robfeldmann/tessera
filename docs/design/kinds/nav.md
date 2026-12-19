@@ -28,11 +28,11 @@ Each item is its icon and one blank cell, its label, then `˅` when it is a grou
 - `links`: the items on one row, then a hairline in `border` across the full width; under the active item, padding included, it turns to `━` in `accent`, the [Tabs](tabs.md) underline. The active label is bold; counts are `secondary`.
 - `pills` (the default): the items on the `surface` well. The active item is `solid(accent)` between [caps](../tokens.md#caps); counts are `secondary`, `contrast` on the solid.
 
-An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. A nav too narrow for its items drops whole items from the end, never the active one.
+An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) menu: a rounded ring, then the icon, the label, and the detail at the right edge in `secondary`. The menu's current row is a cursor the nav keeps by itself: it starts on the active sub-item, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. A nav too narrow for its items drops whole items from the end, never the active one.
 
 The nav's size includes its open menu, so the menu takes rows of its own: in a `VStack` an open group pushes what is below it down. Put the nav in a `ZStack` over the content, as the [Menubar](menubar.md) is, and the menu is drawn over what is below and moves none of it; the program leaves the nav's closed rows free in the content, one row for `pills` and two for `links`, its hairline included. A view cannot draw outside its own frame, so the nav draws no menu over siblings of a stack.
 
-A nav does not take focus. It declares Esc while a group is open and no other key; the program binds the keys it wants, such as digits for sections, and sets `active` itself. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md). A focused view that declares Esc is offered it before an open group, so such a view keeps the group open until it lets Esc through.
+A nav does not take focus. While no group is open it declares the digits `1` to `9` for its first nine items, which the key legend lists as one entry, `section`: an item's digit sends `select` with its id, a group's included, and the program decides what a group shows, such as its first sub-item. The digit of the active item opens its group, and is taken and does nothing when the active item is no group. A digit counts the items in order, so the digit of an item dropped for want of room still selects it. While a group is open the nav takes every key, as an open [Menubar](menubar.md) menu does: ↑ and ↓ move the cursor, Enter chooses the sub-item under it and closes the group, Esc and the group's digit close it and choose nothing, and every other key does nothing, so a program's `q` or another digit waits until the group closes. The program sets `active` itself. The digits are the nav's own, as the arrows are a list's, and a kind's key beats a program's key of the same name, so a program binds no digit of its own beside a nav. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md).
 
 ## States
 
@@ -493,11 +493,19 @@ U  fg=accent -- the active link's underline
 
 ## Key table
 
-A nav is no focus stop. It declares Esc while a group is open, and no other key.
+A nav is no focus stop. It declares the digits of its first nine items while no group is open, listed by the key legend as `section`, and while a group is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
 
-| Key | Precondition | Effect                                          | Consumed |
-| --- | ------------ | ----------------------------------------------- | -------- |
-| Esc | a group open | closes the group, which the nav keeps; no event | yes      |
+| Key               | Precondition                             | Effect                                                                | Consumed |
+| ----------------- | ---------------------------------------- | --------------------------------------------------------------------- | -------- |
+| an item's digit   | no group open, the item not active       | sends `select` with the item's id, a group's too                      | yes      |
+| an item's digit   | no group open, the item an active group  | opens its group, which the nav keeps; no event                        | yes      |
+| an item's digit   | no group open, the item active, no group | none                                                                  | yes      |
+| ↓                 | a group open                             | moves the nav's own cursor to the next sub-item, stopping at the last | yes      |
+| ↑                 | a group open                             | moves the nav's own cursor to the previous one, stopping at the first | yes      |
+| Enter             | a group open                             | sends `select` with the sub-item under the cursor; closes the group   | yes      |
+| Esc               | a group open                             | closes the group, which the nav keeps; no event                       | yes      |
+| the group's digit | a group open                             | closes the group, as Esc does; not listed                             | yes      |
+| any other key     | a group open                             | none; the group stays open                                            | yes      |
 
 ## Mouse table
 
@@ -535,6 +543,5 @@ The `move` row on an item is specified and not yet built: a nav never draws item
 ## Open questions
 
 - **Active pill.** `solid(accent)`, the look of a selected segment. The alternative is a neutral raised pill, which keeps `accent` for the one primary action of a screen.
-- **Keys.** A nav declares only Esc, and only while a group is open, so a screen with Tabs and a Nav never has two kinds claiming one key. The alternative declares digits for the first nine sections.
-- **Sub-item menu cursor.** The current row starts on the active sub-item and follows only the pointer, since the nav takes no arrow keys. The alternatives mark the active sub-item with a `✔`, or give an open group ↑, ↓ and Enter, as a Menubar menu has.
-- **Keys beyond the reference.** The reference's nav is driven by the pointer; a nav in cells is reachable by keyboard only through the program's keys, and an open group closes on Esc.
+- **Digits of dropped items.** A digit counts the items in order, so an item dropped for want of room keeps its digit and the digit selects it, which then draws it in the last place. The alternative gives digits only to the items drawn, so a digit's item changes with the width.
+- **Digits off.** The digits are the nav's own and a program cannot turn them off or rename them, as it cannot a list's arrows or the [Tabs](tabs.md)' `[` and `]`. The alternative is a modifier on the nav that names its keys or drops them, for a screen whose digits mean something else.

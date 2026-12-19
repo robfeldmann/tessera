@@ -13,12 +13,13 @@ struct NavModel: Equatable, Sendable {
 }
 
 extension NavModel {
-  /// The menu the nav opens by itself: each group's sub-items, and the items a click selects.
+  /// The menu the nav opens by itself: each group's sub-items, and every item, which a
+  /// click on an item or a digit on a group selects.
   var menu: OwnedMenuModel {
     OwnedMenuModel(
       groups: items.filter { !$0.items.isEmpty }
         .map { OwnedMenuModel.Group(id: $0.id, rows: $0.items.map(\.id)) },
-      selectable: items.filter(\.items.isEmpty).map(\.id),
+      selectable: items.map(\.id),
       open: open, active: active)
   }
 

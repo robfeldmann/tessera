@@ -341,9 +341,6 @@ struct ConfigSection {
     "environments": ["production", "staging", "preview"]
   ]
 
-  /// The ids of the nav's items by position, as the number keys pick them.
-  static let positions = ["general", "environments", "hooks", "secrets", "access"]
-
   var id: String
   var title: String
   var facts: [(key: String, value: String)]
@@ -405,9 +402,9 @@ struct ConfigSection {
     all.first { $0.id == id } ?? all[0]
   }
 
-  /// The section the number key `position` (1 to 5) shows.
-  static func section(atPosition position: Int) -> Self {
-    let id = positions[position - 1]
-    return section(groups[id]?.first ?? id)
+  /// The section the nav's item or sub-item `id` shows: its own, or for a group, which its
+  /// digit selects, the group's first.
+  static func section(forItem id: String) -> Self {
+    section(groups[id]?.first ?? id)
   }
 }

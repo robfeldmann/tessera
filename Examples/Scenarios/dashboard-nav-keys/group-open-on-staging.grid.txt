@@ -6,23 +6,23 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─────────────────────────────────────────
 
- ◉ General  Environments ˄ ▐Hooks▌ Secrets 2  Access
+ ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access
            ╭─────────────╮
-Hooks      │▌ Production │
-           │  Staging    │
-  pre-deplo│  Preview    │heck
-  post-depl╰─────────────╯
-  on failure   page the on-call
+Staging    │  Production │
+           │▌ Staging    │
+  region   │  Preview    │
+  replicas ╰─────────────╯
+  canary     off
+  soak       none
+  approvers  none
+  rollback   never
 
   ▐✎ Edit  e▌
 
 
 
-
-
-
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   esc  close   F10  menus   q  quit   1/2/3/4/5  section
+ ↑↓  move   esc  close   ⏎  choose
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-HGHHHHHHHHHHHHHHHHHHHHHHHHHDEEEEEDHHHHHHHHHIHHHHHHHHH
+HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHHHHHHHHHHHIHHHHHHHHH
 ...........AAAAAAAAAAAAAAA
-CCCCC......AJKKKKKKKKKKKKA
-...........A.............A
-..BBBBBBBBBA.............A
-..BBBBBBBBBAAAAAAAAAAAAAAA
-..BBBBBBBBBB
+CCCCCCC....A.............A
+...........AJKKKKKKKKKKKKA
+..BBBBBB...A.............A
+..BBBBBBBB.AAAAAAAAAAAAAAA
+..BBBBBB
+..BBBB
+..BBBBBBBBB
+..BBBBBBBB
 
 ..FGHHHHHIIIF
 
 
 
-
-
-
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHHBBBBB..HHHHHBBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHHHHHHHBBBBBBBB
+HHHHBBBBB..HHHHHBBBBBB..HHHBBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

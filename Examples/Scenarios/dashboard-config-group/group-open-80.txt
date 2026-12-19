@@ -21,4 +21,4 @@ Production │▌ Production │
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [/]  view   esc  close   F10  menus   q  quit   1/2/3/4/5  section
+ ↑↓  move   esc  close   ⏎  choose

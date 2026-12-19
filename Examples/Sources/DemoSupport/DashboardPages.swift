@@ -24,11 +24,6 @@ extension DashboardDemo {
     .keyBinding(
       "esc", label: "cancel", priority: 3, isEnabled: editorShows
     ) { self.cancel() }
-    .keyBinding("1", label: "section", isEnabled: tab == "config") { self.pickSection(1) }
-    .keyBinding("2", label: "section", isEnabled: tab == "config") { self.pickSection(2) }
-    .keyBinding("3", label: "section", isEnabled: tab == "config") { self.pickSection(3) }
-    .keyBinding("4", label: "section", isEnabled: tab == "config") { self.pickSection(4) }
-    .keyBinding("5", label: "section", isEnabled: tab == "config") { self.pickSection(5) }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
@@ -488,10 +483,10 @@ extension DashboardDemo {
           NavItem("Hooks", id: "hooks"),
           NavItem("Secrets", id: "secrets").count(2),
           NavItem("Access", id: "access"),
-        ], active: section.group ?? section.id
+        ], active: section.id
       )
       .variant(.pills)
-      .onSelect { id in self.chooseSection(id) }
+      .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
     }
   }
 }

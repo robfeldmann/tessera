@@ -7,8 +7,8 @@ acme › checkout-api › production  eu-west-1                                 
 
  ◉ General ▐Environments ˄▌ Hooks  Secrets 2  Access
            ╭─────────────╮
-Staging    │▌ Production │
-           │  Staging    │
+Staging    │  Production │
+           │▌ Staging    │
   region   │  Preview    │
   replicas ╰─────────────╯
   canary     off
@@ -21,4 +21,4 @@ Staging    │▌ Production │
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- [/]  view   esc  close   F10  menus   q  quit   1/2/3/4/5  section
+ ↑↓  move   esc  close   ⏎  choose

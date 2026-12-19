@@ -239,7 +239,7 @@ struct DashboardLegendTests {
       activity 80
        ↑↓  move   ⏎  open   F10  menus   [/]  view   q  quit
       config 80
-       F10  menus   [/]  view   q  quit
+       F10  menus   [/]  view   1/2  section   q  quit
       deploys 120
        ↑↓  move   ⇟  page   ⏎  open   F10  menus   [/]  view   q  quit
       pods 120
@@ -247,7 +247,7 @@ struct DashboardLegendTests {
       activity 120
        ↑↓  move   ⏎  open   F10  menus   [/]  view   q  quit
       config 120
-       F10  menus   [/]  view   q  quit
+       F10  menus   [/]  view   1/2  section   q  quit
       deploys 40
        ↑↓  move   [/]  view   q  quit
       """

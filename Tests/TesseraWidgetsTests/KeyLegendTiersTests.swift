@@ -112,7 +112,7 @@ struct KeyLegendTiersTests {
   }
 
   @Test
-  func `a nav with a group open declares close 1`() {
+  func `a nav declares section 0, and an open group move 2, close 3, choose 4`() {
     let nav = Nav(
       [
         NavItem("Overview", id: "overview"),
@@ -121,9 +121,9 @@ struct KeyLegendTiersTests {
         ]),
       ], active: "overview"
     )
-    .open("deploys")
 
-    #expect(tiers(nav.keyBindings) == ["close 1"])
+    #expect(tiers(nav.keyBindings) == ["section 0"])
+    #expect(tiers(nav.open("deploys").keyBindings) == ["move 2", "close 3", "choose 4"])
   }
 
   @Test

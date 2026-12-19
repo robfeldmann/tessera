@@ -650,11 +650,15 @@ extension ListsPage {
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
   /// different item active with the menu closed.
   ///
-  /// The nav takes no focus and declares one key, `Esc`, while a group is open. The
-  /// described events are `toggle {key: "deploys", open: true}` for a click on a group and
-  /// `toggle {key: "deploys", open: false}` for a second click, a click outside and `Esc`;
-  /// `point "<row>"` for a pointer over a row; `select "<id>"` for a click on an item or on
-  /// a row of the open menu.
+  /// The nav takes no focus. While no group is open it declares the digits of its first
+  /// nine items: an item's digit sends `select "<id>"`, the active group's digit
+  /// `toggle {key: "deploys", open: true}`, and the active item's, when it is no group,
+  /// `consume`. While a group is open it takes every key: ↑ and ↓ send `move previous` and
+  /// `move next`, Enter `select "<row>"`, and Esc and the group's digit
+  /// `toggle {key: "deploys", open: false}`. A click on a group sends
+  /// `toggle {key: "deploys", open: true}` and a second click or a click outside
+  /// `toggle {key: "deploys", open: false}`; `point "<row>"` for a pointer over a row;
+  /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
     Nav(

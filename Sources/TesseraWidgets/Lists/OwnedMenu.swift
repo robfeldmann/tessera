@@ -3,8 +3,8 @@ import TesseraCore
 /// What a person asks of a menu that a kind opens, moves in and closes by itself, by key or
 /// by pointer: the same events both ways.
 enum OwnedMenuEvent: Equatable, Sendable {
-  /// A press that lands on the menu but on nothing it can act on: taken, and nothing
-  /// changes.
+  /// A press that lands on the menu but on nothing it can act on, or a key that does
+  /// nothing where it is pressed: taken, and nothing changes.
   case consume
   /// The cursor steps.
   case move(MenuCursor.Step)
@@ -108,8 +108,8 @@ struct OwnedMenuOutcome: Equatable, Sendable {
   var isHandled = true
 }
 
-/// The menu a kind opens by itself: its groups with the ids of their rows, the ids a click
-/// on an item selects without a menu, the group the program has open and the row it points at.
+/// The menu a kind opens by itself: its groups with the ids of their rows, the ids it
+/// selects without a menu, the group the program has open and the row it points at.
 struct OwnedMenuModel: Equatable, Sendable {
   /// A group with the ids of the rows of its menu, in order.
   struct Group: Equatable, Sendable {
@@ -118,7 +118,7 @@ struct OwnedMenuModel: Equatable, Sendable {
   }
 
   var groups: [Group]
-  /// The ids of the items a click selects without a menu.
+  /// The ids of the items selected without a menu, by a click or a key.
   var selectable: [String]
   /// The id of the group the program has open.
   var open: String?
