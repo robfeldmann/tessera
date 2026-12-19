@@ -161,11 +161,14 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var projection: Projection {
-    Projection(
-      diagnostics: driver.graph.diagnostics, screen: screen,
-      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(driver.graph),
-      legend: Projection.LegendKey.listed(by: driver.graph),
-      describedParts: driver.graph.describedParts())
+    let graph = driver.graph
+    return Projection(
+      diagnostics: graph.diagnostics, screen: screen,
+      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(graph),
+      legend: Projection.LegendKey.listed(by: graph),
+      declarations: Projection.Declaration.declared(by: graph),
+      describedParts: graph.describedParts()
+    ) { graph.pressEvent(at: $0, to: $1) }
   }
 
   var keyDeclarations: [DeclaredKey] {

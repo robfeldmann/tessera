@@ -2374,6 +2374,28 @@ extension ViewGraph {
     return hitChain(at: position).map(\.identity)
   }
 
+  /// The described event a primary press at `position` would send to the view `identity`
+  /// names, without sending it; `nil` when no press there reaches that view, the view does
+  /// not ask for presses, or it has no event for one there.
+  ///
+  /// A press there reaches the view when the view is the node under `position` or holds
+  /// it. Which view routing hands the press to first, and whether that view's `receive`
+  /// takes it, this cannot know: it answers what the view would make of the press. The
+  /// graph lays out first when layout is pending.
+  package func pressEvent(
+    at position: TerminalPosition, to identity: NodeIdentity
+  ) -> DescribedEvent? {
+    layoutIfNeeded()
+    guard let node = hitChain(at: position).first(where: { $0.identity == identity }),
+      let view = node.view as? any DescribedView,
+      view.pointerInterest.contains(.presses)
+    else {
+      return nil
+    }
+    let press = MouseEvent(kind: .press(.left), position: position)
+    return view.describedEvent(for: Self.pointerEvent(press, at: node))
+  }
+
   /// The node under `position` and every node that holds it, innermost first.
   private func hitChain(at position: TerminalPosition) -> [RuntimeNode] {
     var chain: [RuntimeNode] = []

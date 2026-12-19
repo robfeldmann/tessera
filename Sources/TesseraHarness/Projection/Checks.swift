@@ -37,6 +37,20 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A node is still dirty after a completed pass.
   case noDirtyAfterPass = "no-dirty-after-pass"
 
+  /// A part, or a view with no parts, that a press acts on and no key reaches: the view
+  /// that takes the press is not in the focus order, and neither it, a view inside it, nor
+  /// a view that holds it declares a key that sends an event of the same name.
+  ///
+  /// The event name is the action: `[` and `]` reach every tab, as each sends `select` as a
+  /// press on a tab does, and a button's key, which the view inside the button or the
+  /// button group around it declares, sends `click` as a press on the button does. A view
+  /// in the focus order counts as reached, since Tab brings its keys; whether those keys
+  /// move to every part it draws is not known without pressing them. A press that sends
+  /// `consume` is taken and changes nothing, so there is nothing for a key to reach. A key
+  /// the program declares sends its event to the program's own code, so what it does is not
+  /// known, and it reaches nothing here.
+  case pressesHaveKeys = "presses-have-keys"
+
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
   case requirementsAggregate = "requirements-aggregate"
 
@@ -65,7 +79,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
   package static let allCases: [Self] = [
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
     .requirementsAggregate, .exactlyOneFocus, .focusResolves, .focusedVisible,
-    .tabCycleTerminates, .legendKeysHandled, .uniqueCollectionIds,
+    .tabCycleTerminates, .legendKeysHandled, .uniqueCollectionIds, .pressesHaveKeys,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -77,11 +91,12 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// How a violation of the rule counts.
   ///
   /// An error fails the `check` statement. A warning is reported and does not fail a bare
-  /// `check`, because the content it flags can be clipped on purpose; naming the rule asks for
-  /// it to hold, so a named rule fails on a warning too.
+  /// `check`, because what it flags can be meant: content clipped on purpose, a control
+  /// a kind offers only to the pointer. Naming the rule asks for it to hold, so a named rule
+  /// fails on a warning too.
   package var severity: Severity {
     switch self {
-    case .frameInsideClip: .warning
+    case .frameInsideClip, .pressesHaveKeys: .warning
     case .exactlyOneFocus, .focusResolves, .focusedVisible, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
       .siblingsDisjoint, .tabCycleTerminates, .uniqueCollectionIds:
@@ -322,6 +337,56 @@ private struct CheckContext {
     }
   }
 
+  /// A part, or a view that draws no parts, that a press acts on and no key reaches: the
+  /// view the press is sent to is not in the focus order, and no key declared on it, inside
+  /// it, or on a view that holds it sends an event of the press's name. A key the program
+  /// declares does not count, as its event goes to the program's code.
+  func pressesHaveKeys() -> [Violation] {
+    let focusStops = Set(projection.focus.order)
+    let kindKeys = projection.declarations.filter { $0.stage != "program" }
+    let programKeys = projection.declarations.filter { $0.stage == "program" }
+    let owners = Set(projection.parts.compactMap(\.owner))
+    return projection.inTreeOrder.compactMap { target in
+      guard target.owner != nil || !owners.contains(target.path) else {
+        return nil
+      }
+      let view = target.owner ?? target.path
+      guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
+        !kindKeys.contains(where: {
+          $0.event == event && isRelated($0.node, view)
+        })
+      else {
+        return nil
+      }
+      let name = target.label.map { "\(target.role ?? target.type) \"\($0)\"" }
+      var programHere: [(label: String, keys: [String])] = []
+      for key in programKeys where isRelated(key.node, view) {
+        if let index = programHere.firstIndex(where: { $0.label == key.label }) {
+          programHere[index].keys.append(key.key)
+        } else {
+          programHere.append((key.label, [key.key]))
+        }
+      }
+      let programNote =
+        programHere.isEmpty
+        ? ""
+        : "; the program declares "
+          + programHere.map { "\($0.keys.joined(separator: "/")) (\($0.label))" }
+          .joined(separator: ", ")
+          + " on or around it, whose code the rule cannot see into"
+      return violation(
+        .pressesHaveKeys, target,
+        "\(name.map { "\($0): " } ?? "")a press sends `\(event)` to \(view), "
+          + "which takes no focus and declares no key that sends `\(event)`"
+          + programNote)
+    }
+  }
+
+  /// Whether the views at identity paths `a` and `b` are one view or one holds the other.
+  private func isRelated(_ a: String, _ b: String) -> Bool {
+    a == b || a.hasPrefix(b + "/") || b.hasPrefix(a + "/")
+  }
+
   /// A node whose children list one identity twice: two children of one collection carry the
   /// same id. The violation is on the collection and names the id, which is the step of
   /// the repeated path below the collection (`id(a)` for a `ForEach` item keyed `a`), whole
@@ -500,6 +565,7 @@ package enum Checker {
       case .siblingsDisjoint: context.siblingsDisjoint()
       case .requirementsAggregate: context.requirementsAggregate()
       case .uniqueCollectionIds: context.uniqueCollectionIds()
+      case .pressesHaveKeys: context.pressesHaveKeys()
       }
     }
   }

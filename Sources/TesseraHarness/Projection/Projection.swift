@@ -150,6 +150,12 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// another target, which no press lands on.
     var press: Cell?
 
+    /// The name of the described event a primary press sends to the view that answers it:
+    /// for a part, a press on its ``press`` cell, sent to its owner; for a node whose view
+    /// asks for presses, a press on the middle of its clip. Absent when no press there
+    /// reaches the view or the view has no event for it.
+    var pressEvent: String?
+
     var isLeaf: Bool {
       children.isEmpty
     }
@@ -222,6 +228,42 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
   }
 
+  /// One key a visible view declares, with the described event it sends.
+  ///
+  /// Unlike ``LegendKey``, every declaration is listed: a key the declaring view draws
+  /// itself, one the legend leaves out because another entry stands for it, and one a
+  /// focusable view declares while it does not hold focus.
+  struct Declaration: Encodable, Equatable, Sendable {
+    /// The key as a scenario's `key` statement spells it: `ArrowDown`, `Ctrl+s`.
+    var key: String
+
+    /// What the key does, as the key legend shows it.
+    var label: String
+
+    /// The identity path of the view that declares the key.
+    var node: String
+
+    /// The name of the described event the key sends to ``node``.
+    var event: String
+
+    /// Where the declaring view stands in routing: `inputCapture`, `focused`, `ancestor`,
+    /// `declared`, or `program` for a key the program declares, whose event goes to the
+    /// program's own code rather than to a kind.
+    var stage: String
+
+    /// The keys the graph's visible views declare, in document order.
+    static func declared(by graph: ViewGraph) -> [Self] {
+      graph.keyDeclarations().map { declared in
+        let pattern = declared.declaration.key
+        let key = Key(code: pattern.code, modifiers: pattern.modifiers)
+        return Self(
+          key: KeyName.name(of: key) ?? KeyName.describe(key),
+          label: declared.declaration.label, node: declared.node.description,
+          event: declared.declaration.event.name, stage: declared.stage.name)
+      }
+    }
+  }
+
   /// The terminal features the graph asks for.
   struct Requirements: Encodable, Equatable, Sendable {
     var effective: [String]?  // swiftlint:disable:this discouraged_optional_collection
@@ -270,7 +312,7 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// The schema version the JSON carries.
-  package static let currentVersion = 4
+  package static let currentVersion = 5
 
   var version = Self.currentVersion
 
@@ -300,6 +342,9 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// The keys the key legend would list at this frame, in the order it lists them, each
   /// with where routing offers it. Empty when no view declares a key.
   var legend: [LegendKey]
+
+  /// Every key the visible views declare, in document order, each with the event it sends.
+  var declarations: [Declaration] = []
   var requirements: Requirements
   var screen: Screen
   var statistics: Statistics
@@ -308,29 +353,39 @@ package struct Projection: Encodable, Equatable, Sendable {
   init(
     pass: Int, nodes: [Node], requirements: Requirements, screen: Screen,
     statistics: Statistics, focus: Focus = Focus(), legend: [LegendKey] = [],
-    parts: [Node] = []
+    declarations: [Declaration] = [], parts: [Node] = []
   ) {
     self.pass = pass
     self.nodes = nodes
     self.parts = parts
     self.focus = focus
     self.legend = legend
+    self.declarations = declarations
     self.requirements = requirements
     self.screen = screen
     self.statistics = statistics
   }
 
-  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus` and `legend`
-  /// as the graph answers them.
+  /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`
+  /// and `declarations` as the graph answers them, and each press's event as `pressEvent`
+  /// answers it for a cell and the view it is sent to.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
-    focus: Focus = Focus(), legend: [LegendKey] = [],
-    describedParts: [NodeIdentity: [DescribedPart]] = [:]
+    focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
+    describedParts: [NodeIdentity: [DescribedPart]] = [:],
+    pressEvent: (TerminalPosition, NodeIdentity) -> DescribedEvent? = { _, _ in nil }
   ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
     var nodes = diagnostics.nodes.enumerated().map { index, node in
       Node(node, depth: depths[index], paintOrder: orders[index])
+    }
+    for (index, node) in diagnostics.nodes.enumerated()
+    where node.pointerInterest.contains(.presses) && !nodes[index].clip.isEmpty {
+      let clip = nodes[index].clip
+      let middle = TerminalPosition(
+        column: clip.column + clip.columns / 2, row: clip.row + clip.rows / 2)
+      nodes[index].pressEvent = pressEvent(middle, node.identity)?.name
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
@@ -340,7 +395,16 @@ package struct Projection: Encodable, Equatable, Sendable {
     var parts: [Node] = []
     for (index, node) in diagnostics.nodes.enumerated() {
       if let described = describedParts[node.identity] {
-        parts += Node.parts(of: described, owner: nodes[index])
+        var owned = Node.parts(of: described, owner: nodes[index])
+        for part in owned.indices {
+          if let press = owned[part].press {
+            owned[part].pressEvent =
+              pressEvent(
+                TerminalPosition(column: press.column, row: press.row), node.identity
+              )?.name
+          }
+        }
+        parts += owned
       }
     }
     self.init(
@@ -358,7 +422,7 @@ package struct Projection: Encodable, Equatable, Sendable {
             row: $0.row, column: $0.column, columns: $0.columns, style: $0.style)
         }),
       statistics: Statistics(diagnostics.statistics), focus: focus, legend: legend,
-      parts: parts)
+      declarations: declarations, parts: parts)
   }
 
   private static func depths(of nodes: [NodeDiagnostics]) -> [Int] {

@@ -747,15 +747,17 @@ struct ProjectionTests {
 
     #expect(try encoder.encode(first) == encoder.encode(second))
     #expect(first.version == Projection.currentVersion)
-    #expect(json.contains(#""version":4"#))
-    // Sorted at every level: the top-level keys follow the focus, the legend, and the node list, in order.
-    #expect(json.hasPrefix(#"{"focus":{"order":[]},"legend":[],"nodes":[{"#))
+    #expect(json.contains(#""version":5"#))
+    // Sorted at every level: the top-level keys follow the declarations, the focus, the
+    // legend, and the node list, in order.
+    #expect(
+      json.hasPrefix(#"{"declarations":[],"focus":{"order":[]},"legend":[],"nodes":[{"#))
     let tail = try #require(json.range(of: #"],"pass":0,"requirements":{"#))
     let rest = json[tail.upperBound...]
     let screen = try #require(rest.range(of: #""screen":{"#))
     let statistics = try #require(rest.range(of: #""statistics":{"#))
     #expect(screen.lowerBound < statistics.lowerBound)
-    #expect(json.hasSuffix(#""version":4}"#))
+    #expect(json.hasSuffix(#""version":5}"#))
     #expect(!json.contains("TesseraCore."))
     #expect(!json.contains("unknown context"))
   }
