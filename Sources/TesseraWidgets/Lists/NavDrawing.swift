@@ -95,16 +95,20 @@ struct NavPlan {
   ) {
     variant = nav.variant ?? .pills
     let open = nav.openItem(state)
-    var placed: [(index: Int, parts: [Part], isActive: Bool)] = []
+    var placed: [(index: Int, parts: [Part], isActive: Bool, isKept: Bool)] = []
     for (index, item) in nav.items.enumerated() {
-      let parts = Self.parts(of: item, isOpen: item.id == open?.id, charset: charset)
-      placed.append((index, parts, nav.isActive(item)))
+      let isOpen = item.id == open?.id
+      let parts = Self.parts(of: item, isOpen: isOpen, charset: charset)
+      let isActive = nav.isActive(item)
+      placed.append((index, parts, isActive, isActive || isOpen))
     }
     func total() -> Int {
       placed.reduce(0) { $0 + Self.width(of: $1.parts) }
     }
+    // The active item and the open group stay: an open group dropped would hold the keys
+    // with no menu drawn.
     while let proposed, total() > proposed,
-      let drop = placed.lastIndex(where: { !$0.isActive })
+      let drop = placed.lastIndex(where: { !$0.isKept })
     {
       placed.remove(at: drop)
     }
