@@ -355,7 +355,8 @@ package struct Projection: Encodable, Equatable, Sendable {
   var legend: [LegendKey]
 
   /// Every key the visible views declare, in document order, each with the event it sends,
-  /// or the capturing view's keys alone while a view captures input.
+  /// or the capturing view's keys alone while a view captures input. A host reads them
+  /// only for a projection with press events; otherwise empty.
   var declarations: [Declaration] = []
   var requirements: Requirements
   var screen: Screen
