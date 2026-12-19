@@ -507,11 +507,11 @@ struct CheckCommand: HarnessCommand {
       Runs every invariant rule over the registered application at the size, with no \
       input: the layout rules, the focus and key rules, unique-collection-ids, and \
       presses-have-keys. An error fails the command (exit 1); a warning \
-      (frame-inside-clip, presses-have-keys) is listed and does not. The output names \
-      the rules that ran. The JSON form is {"app", "command": "check", "exitCode", \
-      "rules", "size", "violations": [{"detail", "node", "rule", "severity"}]}. Errors \
-      are those of `shot`. A scenario's `check` statement runs the same rules after its \
-      input.
+      (frame-inside-clip, focused-visible, presses-have-keys) is listed and does not. \
+      The output names the rules that ran. The JSON form is {"app", "command": \
+      "check", "exitCode", "rules", "size", "violations": [{"detail", "node", "rule", \
+      "severity"}]}. Errors are those of `shot`. A scenario's `check` statement runs the \
+      same rules after its input.
       """)
 
   @OptionGroup var output: OutputOptions

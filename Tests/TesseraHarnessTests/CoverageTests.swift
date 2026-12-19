@@ -97,6 +97,22 @@ private final class ClippedFieldApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Two fields around a focusable sample shown inert, as a catalogue shows one.
+private final class InertSampleApp: Application {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      CoverageField(name: "name")
+      VStack(spacing: 0) {
+        CoverageField(name: "sample")
+      }
+      .inert()
+      CoverageField(name: "email")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private final class Tabs {
   var selected = 0
 }
@@ -401,6 +417,7 @@ private func registry() -> ApplicationRegistry {
   registry.register("noisy", viewports: [.desktop]) { NoisyApp() }
   registry.register("scroll", viewports: [.desktop]) { ScrollFieldsApp() }
   registry.register("hidden", viewports: [.desktop]) { HiddenModeApp() }
+  registry.register("inert", viewports: [.desktop]) { InertSampleApp() }
   return registry
 }
 
@@ -512,6 +529,39 @@ struct CoverageTests {
     #expect(ghost.status == "unreachable")
     #expect(ghost.route == nil)
     #expect(result.json["exitCode"] as? Int == 1)
+  }
+
+  @Test func `a focusable view inside an inert view is not counted, and focus says why`()
+    async throws
+  {
+    let output = await run("coverage", "inert", "30x8")
+    assertInlineSnapshot(of: output.stdout, as: .lines) {
+      """
+      coverage inert at 30x8: 2 focusable views, 2 reached, 0 unreachable (2 states searched, 2 launches)
+        role=field label=name   (focused at launch)
+        role=field label=email  key Tab
+      PASS inert
+
+      """
+    }
+    #expect(output.exitCode == 0)
+
+    var projection: Projection?
+    let size = TerminalSize(columns: 30, rows: 8)
+    try await registry().withHeadlessHost("inert", at: .custom(size)) {
+      projection = $0.projection
+    }
+    let nodes = try #require(projection).nodes
+    let sample = try #require(nodes.first { $0.label == "sample" })
+    #expect(nodes.filter(\.focusable).map(\.label) == ["name", "email"])
+    #expect(sample.inert == true && sample.handlerKinds.isEmpty)
+
+    let report = try await play("app inert\nsize 30x8\nfocus label=sample\n")
+    #expect(
+      report.failures.map(\.message) == [
+        "`\(sample.path)` (CoverageField) is inert: it takes no focus and Tab does not "
+          + "reach it"
+      ])
   }
 
   @Test func `the depth bound is reported and views past it are unsearched`()

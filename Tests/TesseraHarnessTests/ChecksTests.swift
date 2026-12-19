@@ -878,6 +878,6 @@ struct ChecksTests {
         + "unique-collection-ids, presses-have-keys")
     expectNoDifference(
       CheckRule.allCases.filter { $0.severity == .warning },
-      [.frameInsideClip, .pressesHaveKeys])
+      [.frameInsideClip, .focusedVisible, .pressesHaveKeys])
   }
 }

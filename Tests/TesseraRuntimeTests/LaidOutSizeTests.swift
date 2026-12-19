@@ -437,8 +437,7 @@ struct LaidOutSizeTests {
   }
 
   @Test
-  func `a kind scrolled out of sight is told an empty visible part and declares no keys`()
-  {
+  func `a focused kind scrolled out of sight is told it shows nothing, keeps its keys`() {
     let seen = Seen()
     var offset = TerminalPosition(column: 0, row: 0)
     let graph = ViewGraph(
@@ -465,8 +464,9 @@ struct LaidOutSizeTests {
     graph.update()
     graph.layoutIfNeeded()
     #expect(state(graph, "visible") == .string("0,0 0x0"))
-    #expect(legend(graph).isEmpty)
-    #expect(graph.keyOffers(for: Key(code: .pageDown)).isEmpty)
+    let offers = graph.keyOffers(for: Key(code: .pageDown))
+    #expect(offers.map(\.node) == [graph.focusedIdentity])
+    #expect(legend(graph) == ["page"])
   }
 
   @Test

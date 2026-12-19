@@ -21,9 +21,10 @@ package struct FocusChange: Equatable, Sendable {
     case defaultFocus
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
     case programmatic
-    /// The focused view left the focus order: it was removed, hidden, disabled, clipped
-    /// out of sight, or given no room. Focus went to the view that has it by default, as
-    /// for ``defaultFocus``, or to none when no view on screen takes focus.
+    /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
+    /// or given no room. Focus went to the view that has it by default, as for
+    /// ``defaultFocus``, or to none when no view on screen takes focus. A focused view
+    /// scrolled out of sight keeps focus.
     case removed
     /// Tab or Shift-Tab.
     case tab

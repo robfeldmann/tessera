@@ -18,6 +18,9 @@ extension ListsPage {
       KindState("list", "virtual-step-1", contentCharacters: "·") {
         buildLog(selection: "l7")
       },
+      KindState("list", "virtual-step-1-unfocused", contentCharacters: "·") {
+        buildLog(selection: "l7").inert()
+      },
 
       KindState("item", "tones", contentCharacters: "↓") { itemTones() },
 
@@ -168,9 +171,10 @@ extension ListsPage {
   /// The section `list virtual`: a log drawn only for the rows in view, capped at half the
   /// window.
   ///
-  /// From `l3`, `tab` focuses the list and four `down` keys send `select` for `l4`, `l5`,
-  /// `l6` and `l7`, the `virtual-step-1` frame; the same `select l7` events reach the same
-  /// frame. All eight rows are in view, so nothing scrolls.
+  /// From `l3`, with the list focused, four `down` keys send `select` for `l4`, `l5`, `l6`
+  /// and `l7`, the `virtual-step-1` frame; the same `select l7` events reach the same
+  /// frame. All eight rows are in view, so nothing scrolls. `virtual-step-1-unfocused` is
+  /// that frame inert, so the list never has focus.
   @ViewBuilder
   private static func buildLog(selection: String) -> some View {
     List(selection: selection) {
@@ -459,10 +463,10 @@ extension ListsPage {
   @ViewBuilder
   private static func stripMenubar(open: String, active: String) -> some View {
     Menubar(stripMenus)
-      .inert()
       .variant(.strip)
       .open(open)
       .active(active)
+      .inert()
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -499,11 +503,11 @@ extension ListsPage {
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
-    .inert()
     .variant(.pill)
     .icon(.bolt)
     .open(open)
     .active(active)
+    .inert()
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
@@ -523,10 +527,10 @@ extension ListsPage {
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
-    .inert()
     .docked()
     .open("file")
     .active("open")
+    .inert()
   }
 
   /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
@@ -536,9 +540,9 @@ extension ListsPage {
       Menubar(previewMenus)
         .inert()
       Menubar(previewMenus)
-        .inert()
         .variant(.pill)
         .icon(.bolt)
+        .inert()
     }
   }
 }

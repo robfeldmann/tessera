@@ -203,6 +203,7 @@ private final class ButtonApp: Application {
   var logs = 0
   var isRefreshDisabled = false
   var isRefreshBusy = false
+  var isRefreshInert = false
   private(set) var applied: [InputEvent] = []
 
   var counts: [Int] { [deploys, refreshes, logs] }
@@ -212,7 +213,7 @@ private final class ButtonApp: Application {
       Button("Deploy") { self.deploys += 1 }.variant(.primary)
         .keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat) { self.refreshes += 1 }.keyboardShortcut("r")
-        .disabled(isRefreshDisabled).busy(isRefreshBusy)
+        .disabled(isRefreshDisabled).busy(isRefreshBusy).inert(isRefreshInert)
       Button("Logs") { self.logs += 1 }
     }
   }
@@ -326,6 +327,21 @@ struct `Button interaction` {
   {
     let app = ButtonApp()
     app.isRefreshDisabled = true
+    let graph = makeGraph(for: app)
+
+    let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)
+    let declared = graph.keyDeclarations().map(\.declaration.label)
+
+    #expect(sent == [.ignored, .ignored])
+    #expect(app.refreshes == 0)
+    #expect(app.applied == [refreshKey, click(column: 1, row: 1)])
+    #expect(declared == ["deploy"])
+  }
+
+  @Test
+  func `an inert button declares no key, takes no click, and its key reaches the app`() {
+    let app = ButtonApp()
+    app.isRefreshInert = true
     let graph = makeGraph(for: app)
 
     let sent = run([refreshKey, click(column: 1, row: 1)], on: app, in: graph)

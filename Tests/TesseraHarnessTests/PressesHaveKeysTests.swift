@@ -21,6 +21,26 @@ final class KeyedGroupApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An inert tab strip, whose tabs draw and take no press, above a button group with no
+/// keys made inert, whose buttons take none either.
+private final class InertControlsApp: Application {
+  var body: some View {
+    VStack {
+      Tabs(
+        [TabsItem("Pods", id: "pods"), TabsItem("Logs", id: "logs")], selection: "pods"
+      )
+      .inert()
+      Buttons {
+        Button("Deploy")
+        Button("Cancel")
+      }
+      .inert()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Two buttons with the same key, which routing gives to the first.
 private final class TwinKeysApp: Application {
   var body: some View {
@@ -106,6 +126,13 @@ struct PressesHaveKeysTests {
 
     #expect(found.count == 1)
     #expect(found.first?.contains(#"button "Beta""#) == true)
+  }
+
+  @Test
+  func `a view inside an inert view takes no press, so none is judged`() async throws {
+    let found = try await violations { InertControlsApp() }
+
+    #expect(found.isEmpty)
   }
 
   @Test

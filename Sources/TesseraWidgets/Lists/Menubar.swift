@@ -37,7 +37,6 @@ import TesseraTerminalInput
   public var active: String?
 
   private var isDocked = false
-  private var isInert = false
   private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
@@ -47,15 +46,12 @@ import TesseraTerminalInput
 
   /// Whether a menu is open, which takes every key until it closes.
   package var capturesKeys: Bool {
-    !isInert && model.openMenu(viewState) != nil
+    model.openMenu(viewState) != nil
   }
 
   /// The F10 key while no menu is open; while one is, the keys that move among the menus
   /// and rows, choose a row and close the menu, and the keys its enabled rows show.
   package var keyBindings: [KeyDeclaration] {
-    guard !isInert else {
-      return []
-    }
     guard let menu = model.openMenu(viewState) else {
       guard let first = menus.first else {
         return []
@@ -111,11 +107,7 @@ import TesseraTerminalInput
 
   /// Presses and, while a menu is open, the pointer's moves and the presses outside.
   package var pointerEvents: PointerInterest {
-    if isInert {
-      return []
-    }
-    return model.openMenu(viewState) == nil
-      ? .presses : [.presses, .motion, .outsidePresses]
+    model.openMenu(viewState) == nil ? .presses : [.presses, .motion, .outsidePresses]
   }
 
   /// The cursor the menubar keeps for itself; the graph holds it per node.
@@ -150,15 +142,6 @@ import TesseraTerminalInput
   @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
     var copy = self
     copy.isDocked = docked
-    return copy
-  }
-
-  /// This menubar as a picture when `inert` is true: it draws as it would, open menu
-  /// included, but declares no key, captures none and takes no pointer input, so a menu
-  /// drawn open does not hold the keys of the app it is shown in.
-  @_spi(Kinds) public func inert(_ inert: Bool = true) -> Self {
-    var copy = self
-    copy.isInert = inert
     return copy
   }
 

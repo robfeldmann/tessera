@@ -427,8 +427,11 @@ struct FocusRoutingTests {
         VStack(spacing: 0) {
           VStack(spacing: 0) {
             Field(name: "sample", told: told, keys: ["j": "next"])
-            Field(name: "menu", told: told, takesFocus: false, captures: true)
-              .inert(false)
+            Field(
+              name: "menu", told: told, takesFocus: false, keys: ["j": "x"],
+              captures: true
+            )
+            .inert(false)
           }
           .inert()
           Field(name: "page", told: told, takesFocus: false, keys: ["j": "scroll"])
@@ -891,7 +894,8 @@ struct FocusRoutingTests {
   }
 
   @Test
-  func `a view scrolled out of sight loses focus to the first view and takes no key`() {
+  func `a view scrolled out of sight keeps focus and its keys, and Tab moves on from it`()
+  {
     let told = Told()
     let graph = ViewGraph(
       root: {
@@ -907,40 +911,47 @@ struct FocusRoutingTests {
             }
           }
           .frame(height: 2)
+          Field(name: "below", told: told)
           Field(name: "visible", told: told, takesFocus: false, keys: ["d": "delete"])
         }
       },
       size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
-
-    let hidden = graph.focusOrder.map { label($0, in: graph) }
-    let declared = graph.keyDeclarations().map { label($0.node, in: graph) }
-    let table = routingTable([key("d"), tab, tab], in: graph)
+    let shiftTab = InputEvent.key(Key(code: .tab, modifiers: .shift))
     told.scrollRow = 3
     graph.update()
-    let shown = graph.focusOrder.map { label($0, in: graph) }
     _ = graph.dispatch(tab)
-    let focusedWhenShown = label(graph.focusedIdentity, in: graph)
     let away = graph.focusedIdentity
+    let focusedWhenShown = label(away, in: graph)
     graph.beginStep()
     told.scrollRow = 0
     graph.update()
 
-    #expect(hidden == ["top"])
-    #expect(declared == ["visible"])
-    #expect(
-      table == [
-        "d handled declared visible [top,col,visible]",
-        "tab handled focusMove - []",
-        "tab handled focusMove - []",
-      ])
-    #expect(shown == ["top", "away"])
+    let order = graph.focusOrder.map { label($0, in: graph) }
+    let changes = graph.focusChangesThisStep
+    let kept = label(graph.focusedIdentity, in: graph)
+    let declared = graph.keyDeclarations().map { label($0.node, in: graph) }
+    let table = routingTable([key("d")], in: graph)
+    _ = graph.dispatch(tab)
+    let forward = label(graph.focusedIdentity, in: graph)
+    _ = away.map { graph.focus($0) }
+    told.scrollRow = 3
+    graph.update()
+    _ = away.map { graph.focus($0) }
+    told.scrollRow = 0
+    graph.update()
+    _ = graph.dispatch(shiftTab)
+    let backward = label(graph.focusedIdentity, in: graph)
+
     #expect(focusedWhenShown == "away")
-    #expect(
-      graph.focusChangesThisStep == [
-        FocusChange(from: away, to: graph.focusedIdentity, cause: .removed)
-      ])
-    #expect(label(graph.focusedIdentity, in: graph) == "top")
+    #expect(order == ["top", "below"])
+    #expect(changes.isEmpty)
+    #expect(kept == "away")
+    #expect(declared == ["away", "visible"])
+    #expect(table == ["d handled focused away [away]"])
+    #expect(told.lines == ["away: delete"])
+    #expect(forward == "below")
+    #expect(backward == "top")
   }
 
   @Test

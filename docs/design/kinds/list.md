@@ -468,7 +468,7 @@ m  fg=accent bold -- a filter match
 
 #### Unfocused
 
-The same frame after focus moves on: the bar and the fill keep their place and turn quiet.
+The same frame on a list that does not have focus: the bar and the fill keep their place and turn quiet.
 
 ```wireframe 80x8 id=virtual-step-1-unfocused-80
   step 1 · checkout

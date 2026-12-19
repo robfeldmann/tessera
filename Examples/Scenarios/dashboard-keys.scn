@@ -1,7 +1,8 @@
-# The deploy dashboard at 80x24 in a dark terminal, driven by keys alone. Nothing has focus
-# at launch; Tab focuses the table, whose current row fills the card. Page down moves to the
-# table's last row and then turns the page; Tab again reaches the card's checks, Enter opens
-# a check's log and `l` swaps the checks and the deploy's logs. `p`, `R`, `S` and `r` work
+# The deploy dashboard at 80x24 in a dark terminal, driven by keys alone. The table has
+# focus at launch and its current row fills the card; Shift+Tab goes round to the card's
+# checks and back. Page down moves to the table's last row and then turns the page; Tab
+# reaches the card's checks, Enter opens a check's log in their place, which gives focus back
+# to the table, and `l` swaps the checks and the deploy's logs. `p`, `R`, `S` and `r` work
 # from anywhere: Promote and Roll back ask in the dock first (`y` confirms, Esc cancels) and
 # change the badge, the row and the feed; Refresh runs until the next thing that happens.
 # `[` and `]` switch tabs: the pod tree opens and closes with the arrows and restarts a pod,
@@ -11,7 +12,7 @@ app deploy-dashboard
 size desktop
 term colors=true theme=dark
 
-expect focused none
+expect focused role=table
 expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text "1–10 of 48 deploys"
 check
@@ -47,6 +48,7 @@ expect focused role=list
 key ArrowDown
 key Enter
 expect text "Smoke tests: started 14:02"
+expect focused role=table
 key l
 expect text "◷ Soak, 30 min"
 key l
@@ -61,7 +63,7 @@ expect text "⚠ Promote v2.14.0 to 50%?"
 check
 shot promote-ask
 key Escape
-expect text "⏎  open"
+expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key p
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"

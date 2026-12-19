@@ -25,6 +25,9 @@ public struct NodeDiagnostics: Equatable, Sendable {
   package var isFocusable = false
   /// Whether the node holds the graph's focus.
   package var isFocused = false
+  /// Whether the node's view is inert or inside an inert view, so it takes no part in
+  /// input: such a node is not focusable and asks for no pointer input or key.
+  package var isInert = false
   /// The pointer input the node's view asks for, whether or not it is visible.
   package var pointerInterest: PointerInterest = []
   /// The named values of the state the node's view holds for itself, such as a list's

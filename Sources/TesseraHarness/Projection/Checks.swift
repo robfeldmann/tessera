@@ -13,7 +13,8 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// identity.
   case exactlyOneFocus = "exactly-one-focus"
 
-  /// The focused node shows no cell: its frame cut by its clip is empty.
+  /// The focused node shows no cell: its frame cut by its clip is empty. A focused view
+  /// scrolled out of sight keeps focus, so this is a warning.
   case focusedVisible = "focused-visible"
 
   /// The graph's focused identity, or an entry of its focus order, is not a node.
@@ -99,13 +100,13 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// How a violation of the rule counts.
   ///
   /// An error fails the `check` statement. A warning is reported and does not fail a bare
-  /// `check`, because what it flags can be meant: content clipped on purpose, a control
-  /// a kind offers only to the pointer. Naming the rule asks for it to hold, so a named rule
-  /// fails on a warning too.
+  /// `check`, because what it flags can be meant: content clipped on purpose, a focused
+  /// view scrolled out of sight, a control a kind offers only to the pointer. Naming the
+  /// rule asks for it to hold, so a named rule fails on a warning too.
   package var severity: Severity {
     switch self {
-    case .frameInsideClip, .pressesHaveKeys: .warning
-    case .exactlyOneFocus, .focusResolves, .focusedVisible, .legendKeysHandled,
+    case .focusedVisible, .frameInsideClip, .pressesHaveKeys: .warning
+    case .exactlyOneFocus, .focusResolves, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
       .siblingsDisjoint, .tabCycleTerminates, .uniqueCollectionIds:
       .error
@@ -276,10 +277,11 @@ private struct CheckContext {
   }
 
   /// A focus order Tab cannot cycle through: an entry listed twice, an entry that is not a
-  /// focusable node, an entry that shows no cell, or a focused view outside the order. Tab
-  /// moves to the next entry of the order and wraps from the last to the first, so an order of
-  /// distinct, visible, focusable views that holds the focused view is a cycle that returns to
-  /// where it started after one press for each view.
+  /// focusable node, an entry that shows no cell, or a focused view that shows a cell and is
+  /// outside the order. Tab moves to the next entry of the order and wraps from the last to
+  /// the first, so an order of distinct, visible, focusable views that holds the focused view
+  /// is a cycle that returns to where it started after one press for each view. A focused
+  /// view scrolled out of sight is left out of the order and Tab moves on from it.
   func tabCycleTerminates() -> [Violation] {
     let order = projection.focus.order
     var violations: [Violation] = []
@@ -309,7 +311,9 @@ private struct CheckContext {
           ))
       }
     }
-    if let path = projection.focus.focused, let node = byPath[path], !order.contains(path)
+    if let path = projection.focus.focused, let node = byPath[path],
+      !order.contains(path),
+      !(visible(node)?.isEmpty ?? true)
     {
       violations.append(
         violation(

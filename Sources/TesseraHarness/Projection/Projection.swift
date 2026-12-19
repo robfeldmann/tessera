@@ -110,6 +110,10 @@ package struct Projection: Encodable, Equatable, Sendable {
 
     /// Whether the node's view holds focus.
     var focused = false
+
+    /// Whether the node's view is inert or inside an inert view, so it takes no part in
+    /// input; absent otherwise. An inert node is never `focusable`.
+    var inert: Bool?  // swiftlint:disable:this discouraged_optional_boolean
     var requirements: [String]
 
     /// The screen text attributed to this node, which only a leaf has: the characters of the
@@ -509,6 +513,7 @@ extension Projection.Node {
     handlerKinds = node.handlerKinds
     focusable = node.isFocusable
     focused = node.isFocused
+    inert = node.isInert ? true : nil
     requirements = Projection.names(node.requestedTerminalRequirements)
     text = nil
     role =

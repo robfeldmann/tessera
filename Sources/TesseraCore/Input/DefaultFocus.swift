@@ -31,10 +31,11 @@ extension View {
   /// This view preferred as the one that has focus when the graph gives focus by default.
   ///
   /// While any view on screen takes focus, one has it. The graph gives it by default when
-  /// no view has it, as at launch, and when the focused view leaves the screen: it is
+  /// no view has it, as at launch, and when the focused view stops taking focus: it is
   /// removed, as the content of a tab is when another tab is chosen, hidden, disabled, or
-  /// scrolled out of sight. Focus then goes to the first view in the focus order that
-  /// prefers default focus, or, when none does, to the first view in the focus order.
+  /// made inert. Focus then goes to the first view in the focus order that prefers default
+  /// focus, or, when none does, to the first view in the focus order. A focused view
+  /// scrolled out of sight keeps focus.
   ///
   /// The view it is written on is preferred when it takes focus, and otherwise the views
   /// in it that take focus are, the first of them in the focus order winning. A preference

@@ -653,8 +653,7 @@ struct FoldStateTests {
   }
 
   @Test
-  func `a change that makes the focused fold unfocusable clears focus in the same step`()
-  {
+  func `a change that makes the focused fold unfocusable moves focus off it at once`() {
     let app = FoldApp()
     let graph = app.graph()
     run([key(.tab)], app, graph)

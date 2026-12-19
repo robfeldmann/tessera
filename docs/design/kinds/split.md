@@ -529,7 +529,7 @@ A live divider receives an explicit focus ID derived from its ordered pair of st
 
 Divider identities are the narrow stable-runtime-identity exception: SplitView derives each live divider's manager-only `FocusID` from its stable adjacent pane pair and axis. They are not public `id:` or `focused:` initializer arguments, and callers do not receive automatic IDs. Ordinary controls still require explicit caller composition with `.focusable(id).focused(binding, equals: id)`.
 
-When the application collapses a pane containing the graph's focused descendant, SplitView records that descendant as the pane's `focus return candidate`, then requests the nearest focusable descendant in the next visible pane; if none exists, it requests the previous visible pane; if neither exists, it clears focus. This is restoration from an invalidated target, not navigation. On a later application expansion, SplitView restores the candidate only when the FocusManager focus is still `nil` and the candidate is live; it never steals a user's newer focus. If the candidate was removed while hidden, it is discarded and focus remains unchanged.
+When the application collapses a pane containing the graph's focused descendant, SplitView records that descendant as the pane's `focus return candidate`, then requests the nearest focusable descendant in the next visible pane; if none exists, it requests the previous visible pane; if neither exists, it clears focus. This is restoration from an invalidated target, not navigation. On a later application expansion, SplitView restores the candidate only when the FocusManager focus is still `nil` and the candidate is live; it never steals a user's newer focus. If the candidate was removed while hidden, it is discarded and focus remains unchanged. Restoration is designed and not built. As built, the graph gives focus to the view that has it by default when the focused view is removed, hidden, disabled, or made inert, and keeps it on a view scrolled out of sight, so focus is `nil` only while no view on screen takes focus; the test for a newer focus has to be restated against that before restoration is built.
 
 ### Key table
 
@@ -676,7 +676,7 @@ SplitView depends on neither Form nor Outline. Source browsing, directory mappin
 - `each live divider is focusable with a focus id derived from its adjacent pane pair and axis` (Interaction: focus; state model)
 - `divider is focusable only while keyboard resizing is enabled and the pair has an adjustable cell` (Interaction: focus; state model)
 - `focused divider handle clears when its pair disappears, becomes non-resizable or the axis changes` (state model)
-- `removing the focused node still clears focus` (Interaction: collapse restoration)
+- `removing the focused node still moves focus to the default view` (Interaction: collapse restoration)
 
 ### Pointer
 

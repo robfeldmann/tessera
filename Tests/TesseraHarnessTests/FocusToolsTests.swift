@@ -585,6 +585,22 @@ struct FocusRuleTests {
         "b: is the graph's focused view and is not in the focus order, so Tab cannot return to it"
       ])
   }
+
+  @Test
+  func `a focused view scrolled out of sight is a warning, and Tab moves on from it`() {
+    let away = projection(
+      [
+        node("a"),
+        node(
+          "b", focused: true,
+          frame: Projection.Box(column: 0, row: 4, columns: 4, rows: 1),
+          clip: Projection.Box(column: 0, row: 0, columns: 0, rows: 0)),
+      ], focused: "b", order: ["a"])
+
+    let focusedVisible = Checker.run([.focusedVisible], on: away)
+    #expect(focusedVisible.map(\.severity) == ["warning"])
+    #expect(run(.tabCycleTerminates, away).isEmpty)
+  }
 }
 
 // MARK: Rules over live apps

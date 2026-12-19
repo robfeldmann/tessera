@@ -1,6 +1,7 @@
 # The deploy dashboard's tab strip and Config page, the behaviours the try-it script claims
 # that no other scenario pins. `[` on the first tab goes round to the last and `]` on the last
-# goes round to the first. On Config `1`, `4` and `5` pick General, Secrets and Access at
+# goes round to the first, while the table holds focus on Deploys and while nothing does on
+# Config, whose views take none. On Config `1`, `4` and `5` pick General, Secrets and Access at
 # 80x24. At 40x30 the nav has room for three pills and `4` and `5` still act: the active
 # pill takes the place of Hooks, so `Secrets` and `Access` are cut when they are not
 # active, and the legend leaves out the section keys.
@@ -8,16 +9,19 @@ app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
+expect focused role=table
 expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
 key [
 expect text 5 "───────────────────────────────━━━━━━━━─────────────────────────────────────────"
 expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
 expect text 9 "Production"
+expect focused none
 check
 shot wrap-to-config
 key ]
 expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
 expect text "1–10 of 48 deploys"
+expect focused role=table
 key [
 key 4
 expect text 7 " ◉ General  Environments ˅  Hooks ▐Secrets 2▌ Access"

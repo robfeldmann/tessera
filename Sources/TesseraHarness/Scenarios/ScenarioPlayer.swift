@@ -602,10 +602,11 @@ enum ScenarioPlayer {
     case .none:
       switch locator.resolve(in: projection) {
       case .node(let node):
+        let reason = node.inert == true ? "is inert" : "is not focusable"
         return .failure(
           message:
-            "`\(node.path)` (\(node.type)) is not focusable: it takes no focus and Tab "
-            + "does not reach it",
+            "`\(node.path)` (\(node.type)) \(reason): it takes no focus and Tab does not "
+            + "reach it",
           actual: node.path)
       case .ambiguous(let matches):
         return .failure(

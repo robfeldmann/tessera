@@ -1,8 +1,7 @@
 # The elements app opens on the Lists page and shows the page's states under their names;
 # the page holds lists no program reads, and the tall terminal shows the states instead of
-# scrolling to them. Tab focuses the first list, which declares no key for a selection nobody
-# reads, so ArrowDown goes on to the page and steps its states again; the list's selection
-# stays. The page keys `]` and `[` still turn the page.
+# scrolling to them. The states are inert, so Tab focuses none of them and ArrowDown steps the
+# page's states again. The page keys `]` and `[` still turn the page.
 app elements/lists
 size 100x60
 
@@ -14,13 +13,14 @@ expect text 17 "list/virtual"
 check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
 shot lists
 
-# With nothing focused, the keys that step the page's states are the page's own.
+# The keys that step the page's states are the page's own.
 key j
 expect text 3 "list/default-step-1"
 
 key Tab
-expect focused role=list nth=0
+expect focused none
 key ArrowDown
+expect text 3 "list/virtual"
 shot lists-second-state
 
 key ]

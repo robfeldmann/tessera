@@ -64,6 +64,10 @@ public final class ViewGraph {
   /// The focusable nodes in document order, as of the last layout pass, the first of each
   /// identity only.
   private var focusableNodes: [RuntimeNode] = []
+  /// Where in ``focusableNodes`` the focused view would stand while it is out of sight,
+  /// so Tab and Shift-Tab move on from it to its neighbours: the number of focusable nodes
+  /// before it. `nil` when the focused view is in the order or none is focused.
+  private var focusSlot: Int?
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var focusSettlingNodes: [RuntimeNode] = []
@@ -319,7 +323,8 @@ extension ViewGraph {
   ///    in document order, takes the declared event in its `receive`. A view that takes
   ///    focus is never offered a key here, only while it is focused or holds the focused
   ///    view. A view is visible when it is not hidden and its own clip is not empty, as for
-  ///    the focus order.
+  ///    the focus order. The focused view is offered keys even while it is scrolled out of
+  ///    sight, since it keeps focus there.
   /// 5. For a key, each visible view that declares a matching key of the program's own (a
   ///    `keyBinding`) takes it in its `receive`: the views that hold the focused view
   ///    first, then the others, each group innermost first and then side by side in document
@@ -1415,8 +1420,14 @@ extension ViewGraph {
     return result
   }
 
-  private func appendDiagnostics(_ node: RuntimeNode, to result: inout [NodeDiagnostics])
-  {
+  /// Appends the diagnostics of `node` and the nodes below it, in document order. `inert`
+  /// says whether a view above `node` is inert, which leaves it no input, as routing reads
+  /// it.
+  private func appendDiagnostics(
+    _ node: RuntimeNode, to result: inout [NodeDiagnostics], inert: Bool = false
+  ) {
+    let inert = inert || (node.view as? any _InertView)?.isInert == true
+    let described = inert ? nil : node.view as? any DescribedView
     var diagnostics = NodeDiagnostics(
       identity: node.identity,
       viewType: node.viewTypeName,
@@ -1427,22 +1438,23 @@ extension ViewGraph {
       frame: node.frame,
       clip: node.clip,
       environmentOverrides: node.environmentOverrides.map(name),
-      handlerKinds: Self.handlerKinds(of: node.view),
+      handlerKinds: inert ? [] : Self.handlerKinds(of: node.view),
       requestedTerminalRequirements: node.terminalRequirements,
       needsLayout: node.needsLayout,
       needsRender: node.needsRender
     )
     diagnostics.viewDescription = (node.view as? any DescribedView)?.viewDescription
     diagnostics.isStructural = isStructural(node.view)
-    diagnostics.isFocusable = (node.view as? any DescribedView)?.isFocusable == true
+    diagnostics.isFocusable = described?.isFocusable == true
     diagnostics.isFocused = node === focusNode
-    diagnostics.pointerInterest = (node.view as? any DescribedView)?.pointerInterest ?? []
+    diagnostics.isInert = inert
+    diagnostics.pointerInterest = described?.pointerInterest ?? []
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
     result.append(diagnostics)
     for child in node.children {
-      appendDiagnostics(child, to: &result)
+      appendDiagnostics(child, to: &result, inert: inert)
     }
   }
 
@@ -1582,6 +1594,9 @@ extension ViewGraph {
   /// scrolled away. Views that share an identity, as duplicate `ForEach` ids give, appear
   /// once, as the first of them. Reading the order lays the graph out first when layout is
   /// pending.
+  ///
+  /// A focused view clipped out of sight keeps focus though it is not in the order: Tab
+  /// and Shift-Tab move on from where it stands in document order.
   package var focusOrder: [NodeIdentity] {
     layoutIfNeeded()
     return focusableNodes.map(\.identity)
@@ -1591,9 +1606,10 @@ extension ViewGraph {
   ///
   /// A host's step calls ``beginStep()`` before it delivers its event, so the list holds
   /// the changes the step's event made and those its update and layout made, including
-  /// focus moving on because the update removed, hid, or clipped the focused view. The
-  /// graph lays out first when layout is pending. Reading does not consume the list, so
-  /// every reader of a step sees the same changes.
+  /// focus moving on because the update removed, hid, disabled, or made inert the focused
+  /// view; a focused view clipped out of sight keeps focus. The graph lays out first when
+  /// layout is pending. Reading does not consume the list, so every reader of a step sees
+  /// the same changes.
   package var focusChangesThisStep: [FocusChange] {
     layoutIfNeeded()
     return stepFocusChanges
@@ -1728,11 +1744,12 @@ extension ViewGraph {
   /// declares it.
   ///
   /// The graph lays out first when layout is pending. A view is visible as
-  /// ``focusOrder`` says, so a view scrolled out of sight lists no key. A key two views
-  /// declare is listed for both; routing gives it to the first in the order
-  /// ``dispatch(_:)`` documents, so an entry at ``DispatchStage/focused`` or
-  /// ``DispatchStage/ancestor`` shadows a ``DispatchStage/declared`` one, and among
-  /// declared ones the first in document order whose `receive` takes it wins.
+  /// ``focusOrder`` says, so a view scrolled out of sight lists no key unless it holds
+  /// focus, which keeps its keys while it is out of sight. A key two views declare is
+  /// listed for both; routing gives it to the first in the order ``dispatch(_:)``
+  /// documents, so an entry at ``DispatchStage/focused`` or ``DispatchStage/ancestor``
+  /// shadows a ``DispatchStage/declared`` one, and among declared ones the first in
+  /// document order whose `receive` takes it wins.
   package func keyDeclarations() -> [DeclaredKey] {
     layoutIfNeeded()
     return collectKeyDeclarations()
@@ -2036,12 +2053,14 @@ extension ViewGraph {
   }
 
   /// Calls `body` with each visible node below and including `node`, in document order,
-  /// whose view is described, until `body` answers `false`; answers whether it never did.
+  /// whose view is described, and with the focused node wherever it is, until `body`
+  /// answers `false`; answers whether it never did.
   ///
   /// The walk decides visibility the way rendering decides what to draw, by each node's
   /// own clip: a list or a per-subview wrapper places its children with the clip it was
   /// given, so a child can be drawn below a node with an empty clip. The walk skips only
-  /// a hidden subtree, whose every node the layout marked hidden.
+  /// a hidden subtree, whose every node the layout marked hidden, and an inert one. The
+  /// focused node is visited even when scrolled out of sight, since keys still reach it.
   @discardableResult
   private func forEachVisibleDescribedNode(
     _ node: RuntimeNode,
@@ -2052,7 +2071,8 @@ extension ViewGraph {
     guard !node.isHidden, (node.view as? any _InertView)?.isInert != true else {
       return true
     }
-    if Self.isVisible(node), let view = node.view as? any DescribedView, !body(node, view)
+    if Self.isVisible(node) || node === focusNode,
+      let view = node.view as? any DescribedView, !body(node, view)
     {
       return false
     }
@@ -2071,13 +2091,18 @@ extension ViewGraph {
     guard !order.isEmpty else {
       return
     }
-    let current = focusNode.flatMap { node in order.firstIndex { $0 === node } }
+    // The views before and after the focused one. A focused view out of sight stands
+    // between the views around its slot, and with nothing focused the order wraps.
+    let (before, after) =
+      if let index = focusNode.flatMap({ node in order.firstIndex { $0 === node } }) {
+        (index - 1, index + 1)
+      } else {
+        ((focusSlot ?? 0) - 1, focusSlot ?? 0)
+      }
     let next =
-      switch (direction, current) {
-      case (.forward, let index?): (index + 1) % order.count
-      case (.forward, nil): 0
-      case (.backward, let index?): (index + order.count - 1) % order.count
-      case (.backward, nil): order.count - 1
+      switch direction {
+      case .forward: after % order.count
+      case .backward: (before + order.count) % order.count
       }
     changeFocus(to: order[next], cause: cause, inPass: false)
   }
@@ -2101,9 +2126,15 @@ extension ViewGraph {
       // The host stops the terminal reporting the pointer, so the release never comes.
       pointerCapture = nil
     }
+    focusSlot = nil
     if let focusIdentity, let node = nodes.first(where: { $0.identity == focusIdentity })
     {
       focusNode = node
+      return
+    }
+    if let kept = targets.keptFocus {
+      focusNode = kept.node
+      focusSlot = kept.slot
       return
     }
     // A graph that routes no input moves no focus: the terminal owns it.
@@ -2158,6 +2189,7 @@ extension ViewGraph {
       FocusChange(from: focusIdentity, to: node?.identity, cause: cause))
     focusIdentity = node?.identity
     focusNode = node
+    focusSlot = nil
     if inPass {
       statistics.focusChanges += 1
     } else {
@@ -2240,6 +2272,9 @@ private struct InputTargets {
   var focusable: [RuntimeNode] = []
   /// The first focusable node, in document order, that prefers default focus.
   var preferredFocus: RuntimeNode?
+  /// The focused node when it is out of sight but still focusable, with the number of
+  /// focusable nodes before it.
+  var keptFocus: (node: RuntimeNode, slot: Int)?
   var focusableIdentities: Set<NodeIdentity> = []
   var interest: PointerInterest = []
   var outside: [RuntimeNode] = []
@@ -2354,6 +2389,10 @@ extension ViewGraph {
       if let leafStorage = node.leafStorage, !leafStorage.isBlank {
         isTarget = true
       }
+    } else if !inert, targets.keptFocus == nil, node.identity == focusIdentity,
+      (node.view as? any DescribedView)?.isFocusable == true
+    {
+      targets.keptFocus = (node, targets.focusable.count)
     }
     node.isHitTarget = isTarget
     var bounds = isTarget ? node.clip : nil

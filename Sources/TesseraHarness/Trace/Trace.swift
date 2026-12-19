@@ -378,8 +378,8 @@ package struct TraceRecord: Codable, Equatable, Sendable {
   package var dispatch: [Dispatch]?
 
   /// The focus changes the step made, oldest first, including focus given by default and
-  /// focus moving on because the update removed, hid, or clipped the focused view; absent
-  /// when there were none.
+  /// focus moving on because the update removed, hid, disabled, or made inert the focused
+  /// view; absent when there were none.
   package var focus: [FocusMove]?
 
   /// The changes of the state views hold for themselves that the step made, in tree order
