@@ -67,6 +67,10 @@ package struct TableState: Equatable, Sendable {
   /// The cursor the rows last scrolled to show, so the rows scroll to the cursor when it
   /// moves and not at every update.
   var shown: String?
+  /// Whether the wheel moved the rows last, so a frame that shrinks or a bar that appears
+  /// leaves the cursor where the reader scrolled it from; anything else that moves the rows
+  /// shows the cursor.
+  var wheeled = false
 
   package init() {}
 
@@ -497,6 +501,22 @@ struct TableKeys {
         size: geometry.size, visible: geometry.visible.columnRange, in: environment)
   }
 
+  /// Whether the cursor row is out of the rows in view at the last layout.
+  private var cursorIsHidden: Bool {
+    guard let geometry else {
+      return false
+    }
+    var environment = EnvironmentValues()
+    environment.charset = geometry.charset
+    let drawing = TableDrawing(table, state: state, isFocused: true)
+    let window = drawing.window(
+      width: geometry.size.columns, height: geometry.size.rows, in: environment)
+    guard let index = drawing.cursorIndex else {
+      return false
+    }
+    return !(window.first..<(window.first + window.count)).contains(index)
+  }
+
   /// The rows of the table in view and on screen, its view; `nil` before the first layout.
   private var viewRows: Int? {
     geometry.map {
@@ -571,15 +591,16 @@ struct TableKeys {
     return table.isSelectable ? .select(id) : .cursor(id)
   }
 
-  /// A page's move of `rows` rows, declared only where it goes somewhere: the cursor moves
-  /// that many rows, and the rows scroll as many, so the cursor keeps its line.
+  /// A page's move of `rows` rows: the cursor moves that many rows, and the rows scroll as
+  /// many, so the cursor keeps its line. At the last or the first row it only scrolls the
+  /// rows back to a cursor out of view, and is not declared when the cursor shows.
   private func page(_ rows: Int, down: Bool) -> TableEvent? {
     let place = state.cursor.flatMap { id in table.rows.firstIndex { $0.id == id } }
     let target = RowCursor.target(
       down ? .pageDown(rows) : .pageUp(rows), from: place,
       enabled: table.rows.map { $0.disabled == nil })
     guard let target else {
-      return nil
+      return cursorIsHidden ? .stay : nil
     }
     return .page(table.rows[target].id, rows: down ? rows : -rows)
   }

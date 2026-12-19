@@ -81,8 +81,8 @@ import TesseraTerminalInput
   public var hint: Spans?
 
   /// What the table keeps for itself between events: its cursor, the row picked last, the
-  /// sort a reader asked for and how far its rows are scrolled. The graph holds it for the node and writes it before
-  /// anything reads the table.
+  /// sort a reader asked for and how far its rows are scrolled. The graph holds it for the
+  /// node and writes it before anything reads the table.
   package var viewState = TableState()
 
   /// Where the graph last laid the table out: its size and the part of it on screen.
@@ -115,7 +115,9 @@ import TesseraTerminalInput
     if let sort = viewState.sort {
       description["sort"] = .string("\(sort.column) \(sort.direction)")
     }
-    description["scroll"] = .integer(viewState.scroll.offset)
+    // The offset the rows show at in the last layout, which can differ from the one kept
+    // when the layout scrolled them to the cursor: a view writes no state after layout.
+    description["scroll"] = .integer(window(viewState)?.first ?? viewState.scroll.offset)
     return description
   }
 
@@ -337,6 +339,9 @@ import TesseraTerminalInput
   /// rows show at, the cursor shown.
   private func settled(_ state: TableState) -> TableState {
     var state = state.reconciled(with: self)
+    if state.cursor != state.shown {
+      state.wheeled = false
+    }
     if let window = window(state) {
       state.scroll = ListScroll(offset: window.first)
       state.shown = state.cursor
@@ -353,12 +358,13 @@ import TesseraTerminalInput
     let settled = settled(state)
     let window = window(settled)
     if case .scroll(let rows) = event {
-      guard let window, window.overflows else {
+      guard let window else {
         return .ignored
       }
       state = settled
       state.scroll = settled.scroll.scrolled(
         by: rows, count: self.rows.count, visible: window.count)
+      state.wheeled = true
       return .handled
     }
     let outcome = settled.applying(event, to: self)
@@ -370,6 +376,9 @@ import TesseraTerminalInput
       state.scroll = scrolled(
         settled.scroll, by: event, from: settled.cursor, to: state.cursor, in: window)
       state.shown = state.cursor
+    }
+    if event.row != nil || event == .stay {
+      state.wheeled = false
     }
     for report in outcome.reports {
       switch report {

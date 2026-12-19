@@ -195,10 +195,11 @@ extension DashboardDemo {
     let when = max(4, rows.map(\.when.count).max() ?? 0)
     let others = isCompact ? [version, state] : [version, state, when]
     let table = isCompact ? size.columns : size.columns - cardWidth - 2
-    // The gutter's two cells, the gap of two cells before each other column, and the
-    // scroll mark's two, a blank and the mark, which the table takes while its rows
-    // overflow.
-    return max(table - 2 - others.reduce(0, +) - 2 * others.count - 2, 10)
+    // The gutter's two cells, the gap of two cells before each other column, and, while
+    // the rows overflow the table's lines under its heads, the scroll mark's column and
+    // the blank before it.
+    let mark = rows.count > deployLines - 2 ? 2 : 0
+    return max(table - 2 - others.reduce(0, +) - 2 * others.count - mark, 10)
   }
 
   private var deployTable: some View {

@@ -17,7 +17,8 @@ import TesseraHarness
 ///
 /// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
-///   the tree and the lists; on Deploys the card follows. Right and Left open and close the pod tree's parents.
+///   the tree and the lists; on Deploys the card follows. Right and Left open and close the
+///   pod tree's parents.
 /// - Page down and page up move the table's selection a view of rows, the rows scrolling as
 ///   far (Deploys), and turn the feed's page on Activity: the list moves to its last row
 ///   first, then the program turns the page. The wheel scrolls the table's rows and leaves

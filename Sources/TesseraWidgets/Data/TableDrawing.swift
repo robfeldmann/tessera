@@ -78,8 +78,8 @@ struct TableDrawing: Equatable, Sendable {
   /// The cells a meter or a sparkline takes by itself.
   static let figureCells = 8
 
-  /// The columns the scroll mark takes from the rows while they overflow: a blank, so the
-  /// last column's text never touches the mark, then the mark.
+  /// The cells the columns give up while the rows overflow: the scroll mark's column, and
+  /// the row's own last cell before it, which the row fills as it fills its gutter.
   static let markCells = 2
 
   let columns: [TableColumn]
@@ -99,6 +99,9 @@ struct TableDrawing: Equatable, Sendable {
   /// Whether the rows scroll to bring the cursor into view: the cursor moved since the
   /// table last showed it.
   let revealsCursor: Bool
+  /// Whether the wheel moved the rows last, which may leave the cursor out of view; any
+  /// other change of the frame scrolls the rows to show it.
+  let wheeled: Bool
 
   /// The cells on the left that carry the bar and the pick mark: two for a table whose
   /// rows are selected, three when rows are picked, none otherwise.
@@ -155,11 +158,12 @@ struct TableDrawing: Equatable, Sendable {
     return TableWindow(first: scroll(room: room).offset, count: room, overflows: true)
   }
 
-  /// The scroll of the rows with `room` rows in view: the offset held to the rows, or moved
-  /// the least distance that shows the cursor when it moved.
+  /// The scroll of the rows with `room` rows in view: the offset held to the rows, moved
+  /// the least distance that shows the cursor unless the wheel moved the rows last and the
+  /// cursor has not moved since.
   func scroll(room: Int) -> ListScroll {
     let scroll = ListScroll(offset: offset)
-    if revealsCursor, let index = cursorIndex {
+    if revealsCursor || !wheeled, let index = cursorIndex {
       return scroll.revealing(index, count: rows.count, visible: room)
     }
     return scroll.clamped(count: rows.count, visible: room)
@@ -196,7 +200,8 @@ struct TableDrawing: Equatable, Sendable {
   ) -> Set<String> {
     let window = window(width: size.columns, height: size.rows, in: environment)
     let layout = layout(
-      width: size.columns - (window.overflows ? Self.markCells : 0), in: environment)
+      width: columnsWidth(size.columns, marked: marks(window, width: size.columns)),
+      in: environment)
     var shown: Set<String> = []
     for (position, index) in layout.indices.enumerated() {
       let span =
@@ -247,9 +252,21 @@ struct TableDrawing: Equatable, Sendable {
 
   // MARK: Drawing
 
+  /// Whether the scroll mark shows beside the rows in `window` at `width` cells: the rows
+  /// overflow, and the width leaves a cell beside them.
+  private func marks(_ window: TableWindow, width: Int) -> Bool {
+    window.overflows && width >= Self.markCells
+  }
+
+  /// The width the columns are laid out at in `width` cells, less what the scroll mark
+  /// takes when `marked`.
+  private func columnsWidth(_ width: Int, marked: Bool) -> Int {
+    marked ? width - Self.markCells : width
+  }
+
   /// The rows at `width` cells and `height` lines with the targets they answer to: every
-  /// row when `height` is `nil` or they fit, else the rows in view and the scroll mark,
-  /// which takes the last two columns from the header and the rows.
+  /// row when `height` is `nil` or they fit, else the rows in view and the scroll mark in
+  /// the last column beside them, when the width leaves a cell for it.
   func frame(width: Int, height: Int? = nil, in environment: EnvironmentValues)
     -> TableFrame
   {
@@ -257,8 +274,9 @@ struct TableDrawing: Equatable, Sendable {
     let charset = environment.charset
     let bar = barFrame(width: width, in: environment)
     let window = window(height: height, barLines: bar?.lines.count)
-    let rowsWidth = width - (window.overflows ? Self.markCells : 0)
-    let layout = layout(width: rowsWidth, in: environment)
+    let marked = marks(window, width: width)
+    let rowsWidth = marked ? width - 1 : width
+    let layout = layout(width: columnsWidth(width, marked: marked), in: environment)
     let border = roles[.border]
     let rule = RowLine([
       RowRun(
@@ -296,7 +314,7 @@ struct TableDrawing: Equatable, Sendable {
     appendRows(
       window.first..<(window.first + window.count), to: &frame, layout: layout,
       width: rowsWidth, in: environment)
-    if window.overflows {
+    if marked {
       let thumb = ScrollThumb(
         track: window.count, content: rows.count, viewport: window.count,
         offset: window.first)
@@ -306,7 +324,7 @@ struct TableDrawing: Equatable, Sendable {
         var line = frame.lines[index]
         line = line.width > rowsWidth ? line.cropped(to: rowsWidth) : line
         frame.lines[index] =
-          line.padded(to: width - 1)
+          line.padded(to: rowsWidth)
           + RowLine([
             RowRun(text: mark.text, style: mark.style)
           ])
@@ -801,7 +819,7 @@ extension TableDrawing {
       selected: table.selected, empty: table.empty, sort: state.sort,
       isMulti: table.isMulti, picked: table.picked, bar: table.bar, hint: table.hint,
       cursor: state.cursor, isFocused: isFocused, offset: state.scroll.offset,
-      revealsCursor: state.cursor != state.shown)
+      revealsCursor: state.cursor != state.shown, wheeled: state.wheeled)
   }
 }
 
