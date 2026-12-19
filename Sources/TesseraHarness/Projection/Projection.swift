@@ -153,7 +153,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// The name of the described event a primary press sends to the view that answers it:
     /// for a part, a press on its ``press`` cell, sent to its owner; for a node whose view
     /// asks for presses, a press on the middle of its clip. Absent when no press there
-    /// reaches the view or the view has no event for it.
+    /// reaches the view or the view has no event for it, and in a projection taken without
+    /// press events, as ``ScenarioHost/projection`` is: a host reads them only for the
+    /// `presses-have-keys` check, a `dump`, and a one-off command's picture.
     var pressEvent: String?
 
     var isLeaf: Bool {
@@ -228,11 +230,13 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
   }
 
-  /// One key a visible view declares, with the described event it sends.
+  /// One key a view declares, with the described event it sends and the view routing
+  /// hands the key to.
   ///
   /// Unlike ``LegendKey``, every declaration is listed: a key the declaring view draws
   /// itself, one the legend leaves out because another entry stands for it, and one a
-  /// focusable view declares while it does not hold focus.
+  /// focusable view declares while it does not hold focus. While a view captures input,
+  /// only that view's keys are listed, as only it is offered keys.
   struct Declaration: Encodable, Equatable, Sendable {
     /// The key as a scenario's `key` statement spells it: `ArrowDown`, `Ctrl+s`.
     var key: String
@@ -251,7 +255,13 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// program's own code rather than to a kind.
     var stage: String
 
-    /// The keys the graph's visible views declare, in document order.
+    /// The identity path of the first view routing offers the key to, which is ``node``
+    /// unless another view's declaration of the same key comes first; absent when the graph
+    /// answers the key itself or routing offers it to none.
+    var handler: String?
+
+    /// The keys the graph's visible views declare, in document order, or the capturing
+    /// view's alone while a view captures input.
     static func declared(by graph: ViewGraph) -> [Self] {
       graph.keyDeclarations().map { declared in
         let pattern = declared.declaration.key
@@ -259,7 +269,8 @@ package struct Projection: Encodable, Equatable, Sendable {
         return Self(
           key: KeyName.name(of: key) ?? KeyName.describe(key),
           label: declared.declaration.label, node: declared.node.description,
-          event: declared.declaration.event.name, stage: declared.stage.name)
+          event: declared.declaration.event.name, stage: declared.stage.name,
+          handler: graph.keyOffers(for: key).first?.node?.description)
       }
     }
   }
@@ -343,7 +354,8 @@ package struct Projection: Encodable, Equatable, Sendable {
   /// with where routing offers it. Empty when no view declares a key.
   var legend: [LegendKey]
 
-  /// Every key the visible views declare, in document order, each with the event it sends.
+  /// Every key the visible views declare, in document order, each with the event it sends,
+  /// or the capturing view's keys alone while a view captures input.
   var declarations: [Declaration] = []
   var requirements: Requirements
   var screen: Screen
@@ -367,13 +379,13 @@ package struct Projection: Encodable, Equatable, Sendable {
   }
 
   /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`
-  /// and `declarations` as the graph answers them, and each press's event as `pressEvent`
-  /// answers it for a cell and the view it is sent to.
+  /// and `declarations` as the graph answers them, and, when `pressEvent` is given, each
+  /// press's event as it answers it for a cell and the view it is sent to.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
     focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
     describedParts: [NodeIdentity: [DescribedPart]] = [:],
-    pressEvent: (TerminalPosition, NodeIdentity) -> DescribedEvent? = { _, _ in nil }
+    pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil
   ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
@@ -381,11 +393,13 @@ package struct Projection: Encodable, Equatable, Sendable {
       Node(node, depth: depths[index], paintOrder: orders[index])
     }
     for (index, node) in diagnostics.nodes.enumerated()
-    where node.pointerInterest.contains(.presses) && !nodes[index].clip.isEmpty {
+    where pressEvent != nil && node.pointerInterest.contains(.presses)
+      && !nodes[index].clip.isEmpty
+    {
       let clip = nodes[index].clip
       let middle = TerminalPosition(
         column: clip.column + clip.columns / 2, row: clip.row + clip.rows / 2)
-      nodes[index].pressEvent = pressEvent(middle, node.identity)?.name
+      nodes[index].pressEvent = pressEvent?(middle, node.identity)?.name
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
@@ -397,7 +411,7 @@ package struct Projection: Encodable, Equatable, Sendable {
       if let described = describedParts[node.identity] {
         var owned = Node.parts(of: described, owner: nodes[index])
         for part in owned.indices {
-          if let press = owned[part].press {
+          if let pressEvent, let press = owned[part].press {
             owned[part].pressEvent =
               pressEvent(
                 TerminalPosition(column: press.column, row: press.row), node.identity

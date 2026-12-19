@@ -728,7 +728,7 @@ struct ChecksTests {
 
   // MARK: presses-have-keys
 
-  /// A tab strip at `root/tabs` whose first tab a press selects and whose second tab takes
+  /// A tab strip at `root/tabs` whose first two tabs a press selects and whose third takes
   /// a press and changes nothing, a button at `root/button` a press clicks, and the keys
   /// `declared` declares, with `focusOrder` as the focus order.
   private func pressable(
@@ -736,11 +736,11 @@ struct ChecksTests {
   ) -> Projection {
     var tabs = node(
       "root/tabs", parent: "root", type: "Tabs", module: "TesseraWidgets",
-      frame: (0, 0, 10, 1))
+      frame: (0, 0, 15, 1))
     tabs.role = "tabs"
     var button = node(
       "root/button", parent: "root", type: "Button", module: "TesseraWidgets",
-      frame: (0, 1, 10, 1))
+      frame: (0, 1, 15, 1))
     button.role = "button"
     button.label = "Deploy"
     button.pressEvent = "click"
@@ -755,24 +755,32 @@ struct ChecksTests {
     let nodes = [
       node(
         "root", children: ["root/tabs", "root/button"], type: "VStack",
-        frame: (0, 0, 10, 2)),
+        frame: (0, 0, 15, 2)),
       tabs, button,
     ]
     var crafted = projection(nodes)
-    crafted.parts = [tab(0, "Pods", event: "select"), tab(1, "Logs", event: "consume")]
+    crafted.parts = [
+      tab(0, "Pods", event: "select"), tab(1, "Events", event: "select"),
+      tab(2, "Logs", event: "consume"),
+    ]
     crafted.focus = Projection.Focus(order: focusOrder)
     crafted.declarations = declared
     return crafted
   }
 
+  /// A declaration of `key` on `node` sending `event`, which routing hands to `handler`,
+  /// the declaring view unless given.
   private func declaration(
-    _ key: String, on node: String, sends event: String, stage: String = "declared"
+    _ key: String, on node: String, sends event: String, stage: String = "declared",
+    handler: String? = nil
   ) -> Projection.Declaration {
-    Projection.Declaration(key: key, label: event, node: node, event: event, stage: stage)
+    Projection.Declaration(
+      key: key, label: event, node: node, event: event, stage: stage,
+      handler: handler ?? node)
   }
 
   @Test
-  func `a press no key reaches is a warning, and a program key does not reach it`() {
+  func `a press no key reaches is a warning that names the keys the program declares`() {
     let found = run(
       .pressesHaveKeys,
       pressable(declared: [
@@ -787,14 +795,14 @@ struct ChecksTests {
         [0]: Violation(
           rule: "presses-have-keys",
           severity: "warning",
-          node: "root/tabs#tab(0)",
-          detail: #"tab "Pods": a press sends `select` to root/tabs, which takes no focus and declares no key that sends `select`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+          node: "root/tabs",
+          detail: #"2 tab parts, such as "Pods": a press sends `select`; the view takes no focus, and no key routing hands to it or a view inside it sends `select`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
         ),
         [1]: Violation(
           rule: "presses-have-keys",
           severity: "warning",
           node: "root/button",
-          detail: #"button "Deploy": a press sends `click` to root/button, which takes no focus and declares no key that sends `click`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
+          detail: #"button "Deploy": a press sends `click`; the view takes no focus, and no key routing hands to it or a view inside it sends `click`; the program declares 1/2 (keyBinding) on or around it, whose code the rule cannot see into"#
         )
       ]
       """
@@ -802,7 +810,8 @@ struct ChecksTests {
   }
 
   @Test
-  func `a key the view, a view inside it, or one around it declares reaches a press`() {
+  func `a key the view or a view inside it declares reaches a press, one around it not`()
+  {
     let onTheView = declaration("]", on: "root/tabs", sends: "select")
     let inside = declaration("d", on: "root/button/keys", sends: "click")
     let around = declaration("d", on: "root", sends: "click")
@@ -810,7 +819,34 @@ struct ChecksTests {
     #expect(run(.pressesHaveKeys, pressable(declared: [onTheView, inside])).isEmpty)
     #expect(
       run(.pressesHaveKeys, pressable(declared: [around])).map(\.node)
-        == ["root/tabs#tab(0)"])
+        == ["root/tabs", "root/button"])
+  }
+
+  @Test
+  func `a key routing hands to another view does not reach a press`() {
+    let shadowed = declaration(
+      "d", on: "root/button/keys", sends: "click", handler: "root/tabs")
+    let answeredAround = [
+      declaration("d", on: "root/button/keys", sends: "click", handler: "root"),
+      declaration("d", on: "root", sends: "click"),
+    ]
+
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: [shadowed])).map(\.node)
+        == ["root/tabs", "root/button"])
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: answeredAround)).map(\.node)
+        == ["root/tabs"])
+  }
+
+  @Test
+  func `while a view captures input, only presses on or inside it are judged`() {
+    let capturing = declaration(
+      "Escape", on: "root/tabs", sends: "close", stage: "inputCapture")
+
+    #expect(
+      run(.pressesHaveKeys, pressable(declared: [capturing])).map(\.node) == ["root/tabs"]
+    )
   }
 
   @Test

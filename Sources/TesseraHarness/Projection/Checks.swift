@@ -38,17 +38,21 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case noDirtyAfterPass = "no-dirty-after-pass"
 
   /// A part, or a view with no parts, that a press acts on and no key reaches: the view
-  /// that takes the press is not in the focus order, and neither it, a view inside it, nor
-  /// a view that holds it declares a key that sends an event of the same name.
+  /// that takes the press is not in the focus order, and no key that it or a view inside it
+  /// declares, and that routing hands to the declaring view, sends an event of the press's
+  /// name.
   ///
-  /// The event name is the action: `[` and `]` reach every tab, as each sends `select` as a
-  /// press on a tab does, and a button's key, which the view inside the button or the
-  /// button group around it declares, sends `click` as a press on the button does. A view
-  /// in the focus order counts as reached, since Tab brings its keys; whether those keys
-  /// move to every part it draws is not known without pressing them. A press that sends
-  /// `consume` is taken and changes nothing, so there is nothing for a key to reach. A key
-  /// the program declares sends its event to the program's own code, so what it does is not
-  /// known, and it reaches nothing here.
+  /// The rule matches events by name only, which does not say which part a key acts on:
+  /// each of `[` and `]` counts for every tab, as each sends `select` as a press on a tab
+  /// does, and a key that reaches a part by another event does not count, as a table's
+  /// Page Down that turns the page a pager's next arrow also turns. A key declared around
+  /// the view, such as a button group's, does not count, as it may be another button's. A
+  /// view in the focus order counts as reached, since Tab brings its keys; whether those
+  /// keys move to every part it draws is not known without pressing them. A press that
+  /// sends `consume` is taken and changes nothing, so there is nothing for a key to reach.
+  /// While a view captures input, only the parts and views on or inside it are judged, as
+  /// only its keys are offered until it lets go. Parts of one view of one role whose press
+  /// sends one event are reported once, on the view.
   case pressesHaveKeys = "presses-have-keys"
 
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
@@ -337,54 +341,98 @@ private struct CheckContext {
     }
   }
 
-  /// A part, or a view that draws no parts, that a press acts on and no key reaches: the
-  /// view the press is sent to is not in the focus order, and no key declared on it, inside
-  /// it, or on a view that holds it sends an event of the press's name. A key the program
-  /// declares does not count, as its event goes to the program's code.
+  /// A part, or a view that draws no parts, that a press acts on and no key reaches; see
+  /// ``CheckRule/pressesHaveKeys``. The keys the program declares on or around the view
+  /// are named in the detail, as the rule cannot see what their code does.
   func pressesHaveKeys() -> [Violation] {
     let focusStops = Set(projection.focus.order)
-    let kindKeys = projection.declarations.filter { $0.stage != "program" }
-    let programKeys = projection.declarations.filter { $0.stage == "program" }
+    let capturer = projection.declarations.first { $0.stage == "inputCapture" }?.node
     let owners = Set(projection.parts.compactMap(\.owner))
-    return projection.inTreeOrder.compactMap { target in
+    var groups:
+      [(view: String, kind: String, event: String, targets: [Projection.Node])] =
+        []
+    for target in projection.inTreeOrder {
       guard target.owner != nil || !owners.contains(target.path) else {
-        return nil
+        continue
       }
       let view = target.owner ?? target.path
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
-        !kindKeys.contains(where: {
-          $0.event == event && isRelated($0.node, view)
-        })
+        capturer.map({ isWithin(view, $0) }) ?? true,
+        !projection.declarations.contains(where: { reaches($0, event, view) })
       else {
-        return nil
+        continue
       }
-      let name = target.label.map { "\(target.role ?? target.type) \"\($0)\"" }
-      var programHere: [(label: String, keys: [String])] = []
-      for key in programKeys where isRelated(key.node, view) {
-        if let index = programHere.firstIndex(where: { $0.label == key.label }) {
-          programHere[index].keys.append(key.key)
-        } else {
-          programHere.append((key.label, [key.key]))
-        }
+      let kind = target.role ?? target.type
+      if let index = groups.firstIndex(where: {
+        $0.view == view && $0.kind == kind && $0.event == event
+      }) {
+        groups[index].targets.append(target)
+      } else {
+        groups.append((view, kind, event, [target]))
       }
-      let programNote =
-        programHere.isEmpty
-        ? ""
-        : "; the program declares "
-          + programHere.map { "\($0.keys.joined(separator: "/")) (\($0.label))" }
-          .joined(separator: ", ")
-          + " on or around it, whose code the rule cannot see into"
-      return violation(
-        .pressesHaveKeys, target,
-        "\(name.map { "\($0): " } ?? "")a press sends `\(event)` to \(view), "
-          + "which takes no focus and declares no key that sends `\(event)`"
-          + programNote)
+    }
+    return groups.map { group in
+      let first = group.targets[0]
+      let quoted = first.label.map { "\"\($0)\"" }
+      let subject =
+        group.targets.count == 1
+        ? quoted.map { "\(group.kind) \($0): " } ?? ""
+        : "\(group.targets.count) \(group.kind) parts"
+          + (quoted.map { ", such as \($0)" } ?? "") + ": "
+      return Violation(
+        rule: CheckRule.pressesHaveKeys.rawValue,
+        severity: CheckRule.pressesHaveKeys.severity.rawValue,
+        node: group.targets.count == 1 ? first.path : group.view,
+        detail: subject
+          + "a press sends `\(group.event)`; the view takes no focus, and no "
+          + "key routing hands to it or a view inside it sends `\(group.event)`"
+          + programNote(around: group.view))
     }
   }
 
-  /// Whether the views at identity paths `a` and `b` are one view or one holds the other.
-  private func isRelated(_ a: String, _ b: String) -> Bool {
-    a == b || a.hasPrefix(b + "/") || b.hasPrefix(a + "/")
+  /// Whether `declaration` reaches a press that sends `event` to `view`: it is declared on
+  /// `view` or inside it and sends `event`, and routing hands the key to the declaring
+  /// view, or to a view around it that declares the same key with an event of that name,
+  /// as a button group answers its button's key.
+  private func reaches(
+    _ declaration: Projection.Declaration, _ event: String, _ view: String
+  ) -> Bool {
+    guard declaration.event == event, isWithin(declaration.node, view),
+      let handler = declaration.handler
+    else {
+      return false
+    }
+    return handler == declaration.node
+      || isWithin(declaration.node, handler)
+        && projection.declarations.contains {
+          $0.node == handler && $0.key == declaration.key && $0.event == event
+        }
+  }
+
+  /// The keys the program declares on `view` or around it, named for a detail.
+  private func programNote(around view: String) -> String {
+    var keys: [(label: String, keys: [String])] = []
+    for key in projection.declarations
+    where key.stage == "program" && (isWithin(view, key.node) || isWithin(key.node, view))
+    {
+      if let index = keys.firstIndex(where: { $0.label == key.label }) {
+        keys[index].keys.append(key.key)
+      } else {
+        keys.append((key.label, [key.key]))
+      }
+    }
+    guard !keys.isEmpty else {
+      return ""
+    }
+    return "; the program declares "
+      + keys.map { "\($0.keys.joined(separator: "/")) (\($0.label))" }
+      .joined(separator: ", ")
+      + " on or around it, whose code the rule cannot see into"
+  }
+
+  /// Whether the view at identity path `inner` is the view at `outer` or inside it.
+  private func isWithin(_ inner: String, _ outer: String) -> Bool {
+    inner == outer || inner.hasPrefix(outer + "/")
   }
 
   /// A node whose children list one identity twice: two children of one collection carry the

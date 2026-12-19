@@ -44,8 +44,15 @@ package protocol ScenarioHost: AnyObject {
   /// The view graph's current diagnostics.
   var diagnostics: GraphDiagnostics { get }
 
-  /// The graph's diagnostics and the screen, joined as of the last completed step.
+  /// The graph's diagnostics and the screen, joined as of the last completed step, without
+  /// press events.
   var projection: Projection { get }
+
+  /// The projection with each press's event as well, read by asking the view of every part
+  /// and of every node that takes presses what a press would send, which can draw a view
+  /// again per part; the `presses-have-keys` check, a `dump`, and a one-off command's
+  /// picture read it.
+  var projectionWithPressEvents: Projection { get }
 
   /// The keys the visible views declare, in document order, each with the stage routing
   /// offers it at.
@@ -105,9 +112,12 @@ extension ScenarioHost {
     try await send(event, queued: [])
   }
 
-  /// The violations of `rules` in the host's projection.
+  /// The violations of `rules` in the host's projection, which carries press events when
+  /// the rules include `presses-have-keys`.
   func violations(of rules: [CheckRule]) -> [Violation] {
-    Checker.run(rules, on: projection)
+    Checker.run(
+      rules,
+      on: rules.contains(.pressesHaveKeys) ? projectionWithPressEvents : projection)
   }
 }
 
@@ -161,14 +171,11 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   }
 
   var projection: Projection {
-    let graph = driver.graph
-    return Projection(
-      diagnostics: graph.diagnostics, screen: screen,
-      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(graph),
-      legend: Projection.LegendKey.listed(by: graph),
-      declarations: Projection.Declaration.declared(by: graph),
-      describedParts: graph.describedParts()
-    ) { graph.pressEvent(at: $0, to: $1) }
+    projection(pressesParts: false)
+  }
+
+  var projectionWithPressEvents: Projection {
+    projection(pressesParts: true)
   }
 
   var keyDeclarations: [DeclaredKey] {
@@ -299,5 +306,17 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   func focus(_ identity: NodeIdentity) async throws -> Bool {
     try await driver.focus(identity)
+  }
+
+  /// The projection, with each press's event when `pressesParts`.
+  private func projection(pressesParts: Bool) -> Projection {
+    let graph = driver.graph
+    return Projection(
+      diagnostics: graph.diagnostics, screen: screen,
+      pass: driver.lastRecord?.seq ?? 0, focus: Projection.Focus(graph),
+      legend: Projection.LegendKey.listed(by: graph),
+      declarations: Projection.Declaration.declared(by: graph),
+      describedParts: graph.describedParts(),
+      pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil)
   }
 }

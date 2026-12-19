@@ -644,6 +644,67 @@ struct ProjectionTests {
     #expect(projection.screen.rows.first == "東京 map")
   }
 
+  // MARK: Presses and keys
+
+  @Test
+  func
+    `a press's event and each key with the view routing hands it to are projected on request`()
+    async throws
+  {
+    final class Box {
+      var plain: Projection?
+      var pressed: Projection?
+    }
+    let box = Box()
+    var registry = ApplicationRegistry()
+    registry.register("group", viewports: [.desktop]) { KeyedGroupApp() }
+    try await registry.withHeadlessHost(
+      "group", at: .custom(TerminalSize(columns: 40, rows: 12))
+    ) { host in
+      box.plain = host.projection
+      box.pressed = host.projectionWithPressEvents
+    }
+    let plain = try #require(box.plain)
+    let pressed = try #require(box.pressed)
+
+    assertInlineSnapshot(
+      of: (pressed.nodes + pressed.parts).compactMap { node in
+        node.pressEvent.map { "\(node.path) \(node.label ?? "-"): \($0)" }
+      },
+      as: .customDump
+    ) {
+      """
+      [
+        [0]: "root/index(0)/body/index(0)/index(1)/index(0) Deploy: click",
+        [1]: "root/index(0)/body/index(0)/index(1)/index(1) Cancel: click"
+      ]
+      """
+    }
+    assertInlineSnapshot(of: pressed.declarations, as: .customDump) {
+      """
+      [
+        [0]: Projection.Declaration(
+          key: "d",
+          label: "deploy",
+          node: "root/index(0)",
+          event: "click",
+          stage: "declared",
+          handler: "root/index(0)"
+        ),
+        [1]: Projection.Declaration(
+          key: "d",
+          label: "deploy",
+          node: "root/index(0)/body/index(0)/index(1)/index(0)/body/index(0)/index(0)/index(0)",
+          event: "click",
+          stage: "declared",
+          handler: "root/index(0)"
+        )
+      ]
+      """
+    }
+    #expect((plain.nodes + plain.parts).allSatisfy { $0.pressEvent == nil })
+  }
+
   // MARK: Screen and statistics
 
   @Test

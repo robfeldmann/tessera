@@ -110,7 +110,7 @@ enum ScenarioPlayer {
     }
     let box = Box()
     try await registry.entry(named: name).headless(viewport, TerminalProfile()) { host in
-      let projection = host.projection
+      let projection = host.projectionWithPressEvents
       box.picture = Picture(
         size: host.size,
         rows: host.screenRows.dropTrailingEmptyRows(),
@@ -360,7 +360,7 @@ enum ScenarioPlayer {
         outcome.observations.append(
           ScenarioObservation(
             line: line.number, verb: "dump", name: nil, lines: [],
-            projection: host.projection))
+            projection: host.projectionWithPressEvents))
 
       case .check(let rules):
         let ran = rules.isEmpty ? CheckRule.allCases : rules
