@@ -40,16 +40,20 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A part, or a view with no parts, that a press acts on and no key reaches: the view
   /// that takes the press is not in the focus order, and no key that it or a view inside it
   /// declares, and that routing hands to the declaring view, sends an event of the press's
-  /// name.
+  /// name. A view around the declaring view that routing hands the key to and that declares
+  /// the same key, as a button group does, counts when the declaring view is the first
+  /// inside it to declare the key, as the group presses that one.
   ///
   /// The rule matches events by name only, which does not say which part a key acts on:
   /// each of `[` and `]` counts for every tab, as each sends `select` as a press on a tab
   /// does, and a key that reaches a part by another event does not count, as a table's
   /// Page Down that turns the page a pager's next arrow also turns. A key declared around
-  /// the view, such as a button group's, does not count, as it may be another button's. A
-  /// view in the focus order counts as reached, since Tab brings its keys; whether those
-  /// keys move to every part it draws is not known without pressing them. A press that
-  /// sends `consume` is taken and changes nothing, so there is nothing for a key to reach.
+  /// the view and not inside it does not count. A key that sends the event from a view
+  /// counts for every part of that view whose press sends that event, so one tab with a
+  /// key counts for every tab. A view in the focus order counts as reached, since Tab
+  /// brings its keys; whether those keys move to every part it draws is not known without
+  /// pressing them. A press that sends `consume` is taken and changes nothing, so there is
+  /// nothing for a key to reach.
   /// While a view captures input, only the parts and views on or inside it are judged, as
   /// only its keys are offered until it lets go. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
@@ -392,8 +396,11 @@ private struct CheckContext {
 
   /// Whether `declaration` reaches a press that sends `event` to `view`: it is declared on
   /// `view` or inside it and sends `event`, and routing hands the key to the declaring
-  /// view, or to a view around it that declares the same key with an event of that name,
-  /// as a button group answers its button's key.
+  /// view, or to a view around it that declares the same key with an event of that name
+  /// and whose first declaration of the key inside it, in document order, is this one, as
+  /// a button group answers the key of the first of its buttons that declares it. A group
+  /// that drops a button still lists the button's key, so for it the order can name a
+  /// button the group does not press.
   private func reaches(
     _ declaration: Projection.Declaration, _ event: String, _ view: String
   ) -> Bool {
@@ -407,6 +414,9 @@ private struct CheckContext {
         && projection.declarations.contains {
           $0.node == handler && $0.key == declaration.key && $0.event == event
         }
+        && projection.declarations.first {
+          $0.key == declaration.key && $0.node != handler && isWithin($0.node, handler)
+        }?.node == declaration.node
   }
 
   /// The keys the program declares on `view` or around it, named for a detail.

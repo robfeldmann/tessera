@@ -33,6 +33,18 @@ private final class TwinKeysApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A button group whose two buttons have the same key, which the group gives to the first.
+private final class TwinKeysGroupApp: Application {
+  var body: some View {
+    Buttons {
+      Button("Alpha").keyboardShortcut("d")
+      Button("Beta").keyboardShortcut("d")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// A menubar with its menu open, which captures every key, above a button with a key.
 private final class OpenMenuApp: Application {
   var body: some View {
@@ -85,6 +97,15 @@ struct PressesHaveKeysTests {
 
     #expect(found.count == 1)
     #expect(found.first?.contains(#"button "Second""#) == true)
+  }
+
+  @Test
+  func `a key a group gives to its first button does not reach a later one`() async throws
+  {
+    let found = try await violations { TwinKeysGroupApp() }
+
+    #expect(found.count == 1)
+    #expect(found.first?.contains(#"button "Beta""#) == true)
   }
 
   @Test
