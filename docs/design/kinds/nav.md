@@ -32,7 +32,7 @@ An open group hangs its sub-items under it as a menu, the [Menubar](menubar.md) 
 
 The nav's size includes its open menu, so the menu takes rows of its own: in a `VStack` an open group pushes what is below it down. Put the nav in a `ZStack` over the content, as the [Menubar](menubar.md) is, and the menu is drawn over what is below and moves none of it; the program leaves the nav's closed rows free in the content, one row for `pills` and two for `links`, its hairline included. A view cannot draw outside its own frame, so the nav draws no menu over siblings of a stack.
 
-A nav does not take focus. While no group is open it declares the digits `1` to `9` for its first nine items, which the key legend lists as one entry, `section`, and takes the digits past its items, which do nothing and are not listed, so on a screen of two navs every digit belongs to the first in document order and none reaches the second. A nav of one item that is no group lists no digit, since none changes anything: an item's digit sends `select` with its id, a group's included, and the program decides what a group shows, such as its first sub-item. The digit of the active item opens its group, and is taken and does nothing when the active item is no group. A digit counts the items in order, so the digit of an item dropped for want of room still selects it. While a group is open the nav takes every key, as an open [Menubar](menubar.md) menu does: ↑ and ↓ move the cursor, Enter chooses the sub-item under it and closes the group, Esc and the group's digit close it and choose nothing, and every other key does nothing, so a program's `q` or another digit waits until the group closes. The program sets `active` itself. The digits are the nav's own, as the arrows are a list's, and a kind's key beats a program's key of the same name, so a program binds no digit of its own beside a nav. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md).
+A nav does not take focus. While no group is open it declares the digits `1` to `9` for its first nine items, which the key legend lists as one entry, `section`. A nav of one item that is no group declares no digit, since none changes anything. An item's digit sends `select` with its id, a group's included, and the program decides what a group shows, such as its first sub-item. The digit of the active item opens its group, and is taken and does nothing when the active item is no group. A digit counts the items in order, so the digit of an item dropped for want of room still selects it. While a group is open the nav takes every key, as an open [Menubar](menubar.md) menu does: ↑ and ↓ move the cursor, Enter chooses the sub-item under it and closes the group, Esc and the group's digit close it and choose nothing, and every other key does nothing, so a program's `q` or another digit waits until the group closes. The program sets `active` itself. The digits are the nav's own, as the arrows are a list's, and a kind's key beats a program's key of the same name, so a program binds no digit of its own beside a nav. A click on an item or a sub-item sends `select` with its id; a click on a group opens or closes it, which the nav keeps by itself, since the reference sends no event for it. A group the program names in `open` is open. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the nav tells it. The same rule holds for the [Menubar](menubar.md) and the [Breadcrumb](breadcrumb.md).
 
 ## States
 
@@ -493,20 +493,19 @@ U  fg=accent -- the active link's underline
 
 ## Key table
 
-A nav is no focus stop. It declares the nine digits while no group is open, those of its items listed by the key legend as `section`, and while a group is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
+A nav is no focus stop. It declares the digits of its first nine items while no group is open, listed by the key legend as `section`, and while a group is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
 
-| Key                    | Precondition                             | Effect                                                                | Consumed |
-| ---------------------- | ---------------------------------------- | --------------------------------------------------------------------- | -------- |
-| an item's digit        | no group open, the item not active       | sends `select` with the item's id, a group's too                      | yes      |
-| an item's digit        | no group open, the item an active group  | opens its group, which the nav keeps; no event                        | yes      |
-| an item's digit        | no group open, the item active, no group | none                                                                  | yes      |
-| a digit past the items | no group open                            | none; not listed                                                      | yes      |
-| ↓                      | a group open                             | moves the nav's own cursor to the next sub-item, stopping at the last | yes      |
-| ↑                      | a group open                             | moves the nav's own cursor to the previous one, stopping at the first | yes      |
-| Enter                  | a group open                             | sends `select` with the sub-item under the cursor; closes the group   | yes      |
-| Esc                    | a group open                             | closes the group, which the nav keeps; no event                       | yes      |
-| the group's digit      | a group open                             | closes the group, as Esc does; not listed                             | yes      |
-| any other key          | a group open                             | none; the group stays open                                            | yes      |
+| Key               | Precondition                             | Effect                                                                | Consumed |
+| ----------------- | ---------------------------------------- | --------------------------------------------------------------------- | -------- |
+| an item's digit   | no group open, the item not active       | sends `select` with the item's id, a group's too                      | yes      |
+| an item's digit   | no group open, the item an active group  | opens its group, which the nav keeps; no event                        | yes      |
+| an item's digit   | no group open, the item active, no group | none                                                                  | yes      |
+| ↓                 | a group open                             | moves the nav's own cursor to the next sub-item, stopping at the last | yes      |
+| ↑                 | a group open                             | moves the nav's own cursor to the previous one, stopping at the first | yes      |
+| Enter             | a group open                             | sends `select` with the sub-item under the cursor; closes the group   | yes      |
+| Esc               | a group open                             | closes the group, which the nav keeps; no event                       | yes      |
+| the group's digit | a group open                             | closes the group, as Esc does; not listed                             | yes      |
+| any other key     | a group open                             | none; the group stays open                                            | yes      |
 
 ## Mouse table
 
@@ -545,5 +544,5 @@ The `move` row on an item is specified and not yet built: a nav never draws item
 
 - **Active pill.** `solid(accent)`, the look of a selected segment. The alternative is a neutral raised pill, which keeps `accent` for the one primary action of a screen.
 - **Digits of dropped items.** A digit counts the items in order, so an item dropped for want of room keeps its digit and the digit selects it, which then draws it in the last place. The alternative gives digits only to the items drawn, so a digit's item changes with the width.
-- **Two navs.** The first nav in document order takes all nine digits, so a second nav on the screen has none, even a digit the first has no item for. The alternative splits the digits, the second nav's items taking those past the first's, which a person cannot tell from the legend.
+- **Two navs.** A nav declares only its own items' digits, so on a screen of two navs the second's items past the first's count take the later digits, and the legend lists the two runs apart: a screen should hold one live nav. The alternative has a nav take all nine digits, so the first nav owns them, which takes the digits past its items from the program.
 - **Digits off.** The digits are the nav's own and a program cannot turn them off or rename them, as it cannot a list's arrows or the [Tabs](tabs.md)' `[` and `]`. The alternative is a modifier on the nav that names its keys or drops them, for a screen whose digits mean something else.

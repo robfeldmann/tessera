@@ -243,17 +243,13 @@ struct `Nav kind` {
   // MARK: Keys
 
   @Test
-  func `a closed nav takes all nine digits and lists those of its items`() {
+  func `a closed nav lists its digits and an open group the menu's keys`() {
     let items = NavFixtures.pillItems
     let closed = Nav(items, active: "usage").declaredKeys
     let open = Nav(items, active: "usage").open("deploys").declaredKeys
 
-    let digits = (1...9).map { KeyPattern(.character(Character("\($0)"))) }
-    #expect(closed.map(\.key) == digits)
-    #expect(closed.allSatisfy { $0.label == "section" })
-    #expect(
-      closed.filter(\.isListed).map(\.key)
-        == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
+    #expect(closed.map(\.key) == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
+    #expect(closed.allSatisfy { $0.label == "section" && $0.isListed })
     #expect(
       open.filter(\.isListed).map(\.key) == [
         KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
@@ -263,11 +259,11 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a nav of one item that is no group lists no digit`() {
+  func `a nav of one item that is no group declares no digit`() {
     let lone = Nav([NavItem("Overview", id: "overview")], active: "overview")
     let group = Nav([NavFixtures.deploys], active: "production")
 
-    #expect(lone.declaredKeys.allSatisfy { !$0.isListed })
+    #expect(lone.declaredKeys.isEmpty)
     #expect(
       group.declaredKeys.filter(\.isListed).map(\.key) == [KeyPattern(.character("1"))])
   }
@@ -282,7 +278,28 @@ struct `Nav kind` {
   }
 
   @Test
-  func `on a screen of two navs the digits belong to the first`() {
+  func `a digit past the nav's items stays the program's, which the legend lists`() {
+    var sevens = 0
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          Nav(Array(NavFixtures.pillItems.prefix(2)), active: "overview")
+        }
+        .keyBinding("7", label: "seven") { sevens += 1 }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
+    #expect(entries.map(\.label) == ["section", "seven"])
+    _ = graph.dispatch(digit(7))
+
+    #expect(sevens == 1)
+  }
+
+  @Test
+  func
+    `on a screen of two navs the second's items past the first's count take later digits`()
+  {
     var chosen: [String] = []
     let graph = ViewGraph(
       root: {
@@ -297,12 +314,16 @@ struct `Nav kind` {
     graph.layoutIfNeeded()
 
     let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
-    #expect(entries.map(\.keys) == [["1", "2"].map { KeyPattern(.character($0)) }])
+    #expect(
+      entries.map(\.keys) == [
+        ["1", "2"].map { KeyPattern(.character($0)) },
+        ["3", "4", "5"].map { KeyPattern(.character($0)) },
+      ])
     for number in [2, 3, 5] {
       _ = graph.dispatch(digit(number))
     }
 
-    #expect(chosen == ["first deploys"])
+    #expect(chosen == ["first deploys", "second usage", "second settings"])
   }
 
   @Test

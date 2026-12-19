@@ -7,9 +7,10 @@ import TesseraTerminalInput
 ///
 /// The digits `1` to `9` reach the first nine items, in order, whether or not the nav has
 /// room to draw them: an item's digit selects it, and the digit of the active item, when it
-/// is a group, opens the group's menu and closes it again. The nav takes all nine digits,
-/// those past its items doing nothing, so on a screen with two navs the digits belong to
-/// the first in document order and never reach the second. An open group takes every key,
+/// is a group, opens the group's menu and closes it again. A digit past the items is left
+/// to the program, so a screen should hold one live nav: a second one's items past the
+/// first's count take the later digits. A nav of one item that is no group declares no
+/// digit, since none changes anything. An open group takes every key,
 /// as an open menubar menu does: ↑ and ↓ move its cursor, which starts on the active
 /// sub-item and stops at the ends, Enter chooses the row, and Esc closes it.
 ///
@@ -52,8 +53,8 @@ import TesseraTerminalInput
     !isInert && menu.openGroup(viewState) != nil
   }
 
-  /// The nine digits while no group is open; while one is, the keys that move in its menu,
-  /// choose a row and close it, its own digit among them.
+  /// The digits of the first nine items while no group is open; while one is, the keys
+  /// that move in its menu, choose a row and close it, its own digit among them.
   package var keyBindings: [KeyDeclaration] {
     guard !isInert else {
       return []
@@ -90,20 +91,15 @@ import TesseraTerminalInput
     return declarations
   }
 
-  /// The nine digits: an item's selects it, and the active item's opens its group, or,
-  /// when it is no group, is taken and does nothing, so the legend's one entry for the
-  /// digits stays true whichever item is active. A digit past the items is taken and does
-  /// nothing, and the legend leaves it out; so are all of them when the nav has one item
-  /// and it is no group, which no digit changes.
+  /// A digit for each of the first nine items: an item's selects it, and the active item's
+  /// opens its group, or, when it is no group, is taken and does nothing, so the legend's
+  /// one entry for the digits stays true whichever item is active. None when the nav has
+  /// one item and it is no group, which no digit changes.
   private var digitKeys: [KeyDeclaration] {
-    let isListed = items.count > 1 || items.contains { !$0.items.isEmpty }
-    return (0..<9).map { position in
-      guard items.indices.contains(position) else {
-        return KeyDeclaration(
-          Self.digit(position), label: "section", event: OwnedMenuEvent.consume.described,
-          isListed: false)
-      }
-      let item = items[position]
+    guard items.count > 1 || items.contains(where: { !$0.items.isEmpty }) else {
+      return []
+    }
+    return items.prefix(9).enumerated().map { position, item in
       let event: OwnedMenuEvent
       switch (model.isActive(item), item.items.isEmpty) {
       case (false, _): event = .select(item.id)
@@ -111,8 +107,7 @@ import TesseraTerminalInput
       case (true, true): event = .consume
       }
       return KeyDeclaration(
-        Self.digit(position), label: "section", event: event.described,
-        isListed: isListed)
+        Self.digit(position), label: "section", event: event.described)
     }
   }
 

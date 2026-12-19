@@ -661,9 +661,9 @@ extension ListsPage {
   /// different item active with the menu closed.
   ///
   /// The nav is a picture and takes no input, so a group drawn open does not hold the keys
-  /// of the catalogue; `kinds/nav/driven` takes them. The nav takes no focus. While no
-  /// group is open it declares the nine digits, those past its items doing nothing: an
-  /// item's digit sends `select "<id>"`, the active group's digit
+  /// of the catalogue. The live nav, `kinds/nav/driven`, takes no focus. While no group is
+  /// open it declares the digits of its first nine items: an item's digit sends
+  /// `select "<id>"`, the active group's digit
   /// `toggle {key: "deploys", open: true}`, and the active item's, when it is no group,
   /// `consume`. While a group is open it takes every key: ↑ and ↓ send `move previous` and
   /// `move next`, Enter `select "<row>"`, and Esc and the group's digit
