@@ -205,8 +205,9 @@ struct RunCommand: HarnessCommand {
     help: ArgumentHelp(
       """
       Write the picture of each `shot` under DIR, as DIR/PATH/NAME.svg: the screen drawn \
-      as SVG, byte for byte the same for the same screen, with its colours as the run's \
-      terminal reports them (`term colors=true theme=probe` colours each role apart).
+      as SVG, byte for byte the same for the same screen, in the colours of the terminal \
+      the scenario's `term` header names: none without `colors=`, a dark terminal's under \
+      `term colors=true theme=dark`, each role apart under `term colors=true theme=probe`.
       """,
       valueName: "dir"))
   var svg: String?
@@ -279,7 +280,11 @@ struct ShotCommand: HarnessCommand {
       usage error that lists the registered names, and so is a size the application \
       cannot take, such as `mobile` for an application whose content fills any height: \
       the error says which size to use. With `--svg FILE` it writes the screen as an SVG \
-      picture to FILE, and prints the screen as usual.
+      picture to FILE, and prints the screen as usual. The text is the screen of a \
+      terminal with no colour, as a scenario with no `term` header sees it; the picture is \
+      the screen of a dark terminal with true colour (`term colors=true theme=dark`), so it \
+      shows the colours the application draws. For a picture in another terminal, write a \
+      scenario with that `term` header and a `shot`, and run it with `run --svg`.
       """)
 
   static let singleValueOptions = ["--svg"]
@@ -290,7 +295,8 @@ struct ShotCommand: HarnessCommand {
   @Option(
     name: .customLong("svg"),
     help: ArgumentHelp(
-      "Also write the screen as an SVG picture to this file.", valueName: "file"))
+      "Also write the screen as an SVG picture, in a dark terminal's colours, to this file.",
+      valueName: "file"))
   var svg: String?
 
   func validate() throws {
@@ -306,8 +312,15 @@ struct ShotCommand: HarnessCommand {
       return refusal
     case .picture(let picture):
       if let svg {
+        let drawing: String
         do {
-          try SVGFiles.write(picture.svg, toFile: svg)
+          drawing = try await ScenarioPlayer.svg(
+            of: target.name, at: target.viewport, registry: context.registry)
+        } catch {
+          return HarnessCLI.refusal(for: error, command: "shot", json: context.asJSON)
+        }
+        do {
+          try SVGFiles.write(drawing, toFile: svg)
         } catch {
           return HarnessCLI.failure(
             "cannot write `\(svg)`: \(error)", exitCode: 3, command: "shot",

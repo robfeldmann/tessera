@@ -36,12 +36,16 @@ enum ScenarioPlayer {
     var rows: [String]
     var tree: [String]
     var projection: Projection
-    var svg: String
 
     /// What a press at the cell `picture(of:at:hitting:registry:)` was asked about
     /// reaches; `nil` when it was asked about none.
     var hit: HitReading?
   }
+
+  /// The terminal `shot --svg` draws its picture in: true colour, reporting the dark
+  /// theme's colours, so the picture shows the colours an application draws in a dark
+  /// terminal.
+  static let pictureTerminal = TerminalProfile(colors: .truecolor, theme: .dark)
 
   /// Plays `scenario` and reports it under `name`.
   ///
@@ -112,13 +116,34 @@ enum ScenarioPlayer {
         rows: host.screenRows.dropTrailingEmptyRows(),
         tree: treeLines(projection),
         projection: projection,
-        svg: ScreenSVG.text(of: host.screen, theme: .dark),
         hit: position.map { HitReading.read(at: $0, in: host) })
     }
     guard let picture = box.picture else {
       throw HostError(verb: "harness", message: "the application never started")
     }
     return picture
+  }
+
+  /// The screen of the app registered as `name`, at `viewport`, with no input, drawn as SVG
+  /// in ``pictureTerminal``.
+  ///
+  /// The application runs afresh in that terminal, so the picture can differ from the
+  /// text ``picture(of:at:hitting:registry:)`` reads, which comes from a terminal with no
+  /// colour: an application may draw other glyphs when it has no colour to draw with.
+  static func svg(
+    of name: String, at viewport: Viewport, registry: ApplicationRegistry
+  ) async throws -> String {
+    final class Box {
+      var svg: String?
+    }
+    let box = Box()
+    try await registry.entry(named: name).headless(viewport, pictureTerminal) { host in
+      box.svg = ScreenSVG.text(of: host.screen, theme: .dark)
+    }
+    guard let svg = box.svg else {
+      throw HostError(verb: "harness", message: "the application never started")
+    }
+    return svg
   }
 
   /// Plays every statement against `host`, stopping early when the host fails or the app

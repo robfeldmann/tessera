@@ -105,7 +105,7 @@ The factory closure runs on the main actor once per run, so every run starts fro
 | `tessera apps` | List the registered apps: name, minimum size, viewports. |
 | `tessera launch NAME` | Run one app in this terminal until the app quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
 | `tessera run PATH...` | Run scenario files (`.scn`) or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
-| `tessera shot NAME [SIZE]` | Print one app's screen as text; `--svg FILE` also writes it as an SVG picture. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
+| `tessera shot NAME [SIZE]` | Print one app's screen as text; `--svg FILE` also writes it as an SVG picture in a dark true-colour terminal's colours. SIZE is `desktop` (the default), `mobile`, `mobileScreen`, or `WxH`. |
 | `tessera tree NAME [SIZE]` | Print one app's node tree, one line per node: identity, type, layout, frame, clip, whether it is focusable or focused, and `state={name=value}` for a node whose kind owns state (a list's cursor). |
 | `tessera hit NAME X,Y [SIZE]` | Print the view a press at one cell (column, then row) reaches, the chain of views that hold the cell, and the views a press is offered to, in order; `--pretty` for text. |
 | `tessera check NAME [SIZE]` | Run every invariant rule over one app at a size, with no input. |
