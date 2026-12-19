@@ -31,7 +31,7 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.JJJJJJJJJJJJJJ.AA
+..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.FJJJJJJJJJJJJF.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 .............................D..................A.BBBBBB.......................A
 .............................K..................A.BBBBBB.......................A
@@ -43,7 +43,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 .............................L..................A...K..................BBBBBB..A
 .............................B..................A...K..................BBBBBB..A
 DMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A..............................A
-................................................A.FOOOOOOOOOOOOOOOOOOOHHHHIIIF.A
+................................................A.FJJJJJJJJJJJJJJJJJJJHHHHIIIF.A
 CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,9 +59,8 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  fg=#707070 bold
+J  fg=#707070 bg=#2d2d2d
 K  fg=indexed(10)
 L  fg=#ff8080
 M  bg=#194242
 N  fg=#8b8b8b bg=#194242
-O  fg=#707070 bg=#2d2d2d
