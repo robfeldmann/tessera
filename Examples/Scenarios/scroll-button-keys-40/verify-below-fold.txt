@@ -1,0 +1,14 @@
+Key rotation       running · 1 of 4 done
+[ ] 1 Announce the window              █
+    Tell on-call before keys move.     █
+    ▐Notify  n▌                        █
+                                       │
+[ ] 2 Freeze deploys                   │
+    Nothing ships while keys move.     │
+    ▐Freeze  f▌                        │
+                                       │
+[ ] 3 Rotate the keys                  │
+    Issue signing-2027-q1.             │
+    ▐Rotate  r▌                        │
+────────────────────────────────────────
+q quit

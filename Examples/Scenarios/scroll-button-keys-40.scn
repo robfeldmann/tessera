@@ -1,0 +1,34 @@
+# The scroll demo at 40x14: a button keeps its key while it is scrolled out of sight, below the
+# page's fold or past the edge of the action bar that scrolls columns. The legend names those
+# keys beside the page's.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+# Verify is the fourth step's button, below the fold at the page's top, and `v` presses it
+# without scrolling the page to it.
+expect state id=page scroll 0
+expect node label=Verify clipped
+key v
+expect text 0 "Key rotation       running · 1 of 4 done"
+expect state id=page scroll 0
+shot verify-below-fold
+
+# A screen wide enough for every legend entry names the keys of the buttons out of sight.
+resize 130x14
+expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · q quit · ⇟ scroll"
+resize 40x14
+
+# At the page's end the bar shows Pause in part; scrolled 12 columns in, Pause shows no cell,
+# and `p` still pauses and `u` resumes.
+key End
+expect state id=page scroll 21
+wheel right 12 id=actions
+expect state id=actions scrollColumns 12
+expect node label=Pause clipped
+key p
+expect text 0 "Key rotation        paused · 1 of 4 done"
+key u
+expect text 0 "Key rotation       running · 1 of 4 done"
+check
+shot pause-by-key
