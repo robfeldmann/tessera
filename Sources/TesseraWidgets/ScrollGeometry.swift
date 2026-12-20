@@ -23,7 +23,7 @@ public struct ScrollGeometry: Equatable, Sendable {
     port.contentSize
   }
 
-  /// The size of the part of the view that shows the content, which is the view's frame.
+  /// The size of the part of the view that shows the content.
   public var viewportSize: TerminalSize {
     port.viewportSize
   }

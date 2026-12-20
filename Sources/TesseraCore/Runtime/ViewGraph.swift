@@ -178,6 +178,7 @@ extension ViewGraph {
     statistics = GraphStatistics()
     statistics.focusChanges = focusChangesSinceUpdate
     focusChangesSinceUpdate = 0
+    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
     statistics.record(.updateRequested)
     if viewportChangedSinceRender {
       statistics.record(.layoutViewportChanged)
@@ -249,8 +250,9 @@ extension ViewGraph {
   /// and lays out again. When a scroll view that reports its port laid out a port other
   /// than the one it last reported, the graph reports it and evaluates the root again, so
   /// what the program changed shows in the frame this layout is for, and lays out again.
-  /// It takes up to three passes in all, and reports nothing after the last, so a port the
-  /// last pass laid out is reported after the next layout.
+  /// It takes up to three passes in all and reports nothing after the last: a port the
+  /// last pass laid out is reported when something next lays the view out, and until then
+  /// ``GraphStatistics/unreportedScrollGeometries`` counts it.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
@@ -275,6 +277,7 @@ extension ViewGraph {
       refreshInputTargets()
       settlingPasses += 1
     } while settlingPasses < Self.maximumSettlingPasses && settleAfterLayout()
+    statistics.unreportedScrollGeometries = unreportedScrollPorts.count
     statistics.layoutDuration = start.duration(to: now())
   }
 
@@ -1940,9 +1943,12 @@ extension ViewGraph {
 
   /// Records `node`, which holds a scroll port, to be reported after this walk when its
   /// view asks to report its port and the port differs from the one last reported, and
-  /// forgets the reported port of a view that stopped asking.
+  /// forgets the reported port of a view that stopped asking. A graph that routes no input
+  /// reports no port: the surface it draws on owns the offset there.
   private func noteUnreportedScrollPort(_ node: RuntimeNode) {
-    guard let scroller = node.view as? any _ScrollPortView, scroller.reportsPort else {
+    guard routesInput, let scroller = node.view as? any _ScrollPortView,
+      scroller.reportsPort
+    else {
       node.reportedScrollPort = nil
       return
     }

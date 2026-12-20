@@ -326,6 +326,8 @@ package struct Projection: Encodable, Equatable, Sendable {
     var placements: Int
     var renderedNodes: Int
     var terminalRequirementChanges: Int
+    /// Left out of the JSON while no scroll view waits to tell its program its geometry.
+    var unreportedScrollGeometries: Int?
   }
 
   /// The schema version the JSON carries.
@@ -613,6 +615,8 @@ extension Projection.Statistics {
     placements = statistics.placements
     renderedNodes = statistics.renderedNodes
     terminalRequirementChanges = statistics.terminalRequirementChanges
+    let unreported = statistics.unreportedScrollGeometries
+    unreportedScrollGeometries = unreported > 0 ? unreported : nil
   }
 }
 

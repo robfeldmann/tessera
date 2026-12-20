@@ -54,6 +54,10 @@ public struct GraphStatistics: Equatable, Sendable {
   public package(set) var renderedNodes = 0
   public package(set) var focusChanges = 0
   public package(set) var terminalRequirementChanges = 0
+  /// How many scroll views that report their geometry the latest layout left with a
+  /// geometry their program has not been told, because the graph stopped settling at its
+  /// last pass. Each is told when something next lays it out; until then it stays counted.
+  public package(set) var unreportedScrollGeometries = 0
   /// Value-free causes for the work reported by this snapshot.
   public private(set) var invalidationReasons = GraphInvalidationReasons()
 
@@ -79,7 +83,8 @@ public struct GraphStatistics: Equatable, Sendable {
   }
 
   /// Adds the work in `other` to this snapshot: every count and duration, and its reasons,
-  /// so one snapshot can describe several passes taken together.
+  /// so one snapshot can describe several passes taken together. The unreported scroll
+  /// geometries are a state rather than work, so `other`, the later, gives them.
   package mutating func add(_ other: Self) {
     nodesCreated += other.nodesCreated
     nodesDestroyed += other.nodesDestroyed
@@ -92,6 +97,7 @@ public struct GraphStatistics: Equatable, Sendable {
     renderedNodes += other.renderedNodes
     focusChanges += other.focusChanges
     terminalRequirementChanges += other.terminalRequirementChanges
+    unreportedScrollGeometries = other.unreportedScrollGeometries
     invalidationReasons.formUnion(other.invalidationReasons)
     updateDuration += other.updateDuration
     layoutDuration += other.layoutDuration

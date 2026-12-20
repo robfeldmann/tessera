@@ -235,3 +235,61 @@ func `a program that answers every change with another is told twice in one fram
     """
   }
 }
+
+@Test
+func
+  `a geometry the last pass leaves untold is counted until something lays the view out`()
+{
+  let model = GeometryModel(lines: 5)
+  model.answer = { model, _ in model.lines += 1 }
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(root: { GeometryRoot(model: model) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  let stopped = graph.statistics.unreportedScrollGeometries
+
+  model.answer = { _, _ in }
+  graph.update()
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  let idle = graph.statistics.unreportedScrollGeometries
+  let toldWhileIdle = model.toldDescriptions
+
+  let wider = TerminalSize(columns: 9, rows: 2)
+  graph.resize(to: wider)
+  graph.update()
+  _ = withTestFrame(size: wider) { graph.render(into: $0) }
+
+  #expect(stopped == 1)
+  #expect(idle == 1)
+  #expect(toldWhileIdle == ["6x5 8x2 0,0 0,3", "6x6 8x2 0,0 0,4"])
+  #expect(graph.statistics.unreportedScrollGeometries == 0)
+  #expect(model.toldDescriptions.last == "6x7 9x2 0,0 0,5")
+}
+
+@Test
+func `a scroll view that stops reporting forgets the geometry it last reported`() {
+  let model = GeometryModel(lines: 5)
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(root: { GeometryRoot(model: model) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  model.reportsGeometry = false
+  graph.update()
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  model.reportsGeometry = true
+  graph.update()
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x5 8x2 0,0 0,3"])
+}
+
+@Test
+func `a graph that routes no input reports no geometry`() {
+  let model = GeometryModel(lines: 5)
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(root: { GeometryRoot(model: model) }, size: size)
+  graph.routesInput = false
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.told.isEmpty)
+}

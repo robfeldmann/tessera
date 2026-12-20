@@ -68,7 +68,10 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   /// program's body again and lays out once more before it draws. A program that answers
   /// each change with one that changes the geometry again is stopped there: the graph lays
   /// out at most three times before it draws, so the action runs at most twice, and the
-  /// geometry of the third layout is given at the next layout.
+  /// geometry of the third layout is given when something next lays the view out.
+  ///
+  /// A scroll view drawn on a described surface, whose terminal owns the offset, reports
+  /// no geometry.
   ///
   /// Calling the modifier again keeps both actions, and runs them in the order they were
   /// added.

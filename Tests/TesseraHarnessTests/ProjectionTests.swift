@@ -775,7 +775,8 @@ struct ProjectionTests {
         nodesUpdated: 8,
         placements: 13,
         renderedNodes: 5,
-        terminalRequirementChanges: 0
+        terminalRequirementChanges: 0,
+        unreportedScrollGeometries: nil
       )
       """
     }
