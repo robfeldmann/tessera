@@ -1,16 +1,27 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 80x24, on the page and
-# on the audit trail inside it. The notch is measured at 1,034 bodies, 9,902 measures, 4,240
-# placements, 25 renders, and 1,047 bytes at most; each bound below is a quarter above the
-# measure.
+# on the audit trail inside it. A notch is one layout of 1,034 bodies, 15,779 measures, and
+# 4,249 placements, because a scroll view that overflows measures its content twice, once for
+# its size and once for its mark. The notch that scrolls a button out of sight lays the page
+# out a second time, and costs twice the measures and placements. The notches are measured at
+#
+#   page to 3, Notify out of sight   1,035 bodies  31,558 measures  8,498 placements  26 renders  1,313 bytes
+#   page to 4                        1,034 bodies  15,779 measures  4,249 placements  27 renders  1,219 bytes
+#   trail to 1                       1,034 bodies  15,779 measures  4,249 placements  27 renders     68 bytes
+#
+# and each bound below is a quarter above the measure.
 app scroll/1000-rows
 size 80x24
 term colors=true theme=dark
 
-wheel down 6 38,5
+wheel down 2 38,5
 wheel down 1 38,5
-expect state id=page scroll 7
-expect cost bodies<=1300 bytes<=1310 measures<=12400 placements<=5300 renders<=31
+expect state id=page scroll 3
+expect node label=Notify clipped
+expect cost bodies<=1300 bytes<=1650 measures<=39500 placements<=10650 renders<=33
+wheel down 1 38,5
+expect state id=page scroll 4
+expect cost bodies<=1300 bytes<=1530 measures<=19800 placements<=5350 renders<=34
 wheel down 1 id=trail
 expect state id=trail scroll 1
-expect cost bodies<=1300 bytes<=1310 measures<=12400 placements<=5300 renders<=31
+expect cost bodies<=1300 bytes<=90 measures<=19800 placements<=5350 renders<=34
 check

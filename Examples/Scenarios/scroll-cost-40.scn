@@ -1,27 +1,33 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 40x14, on the page and
-# on the audit trail inside it. A plain notch is measured at 1,034 bodies, 9,902 measures,
-# 4,240 placements, 17 renders, and 644 bytes at most, as at 80x24 with fewer renders; each
-# bound is a quarter above the measure.
+# on the audit trail inside it. A plain notch is one layout of 1,034 bodies, 15,779 measures,
+# and 4,249 placements, because a scroll view that overflows measures its content twice, once
+# for its size and once for its mark. The notches are measured at
+#
+#   page to 7, list into sight   1,040 bodies  31,558 measures  8,488 placements  16 renders  839 bytes
+#   page to 8                    1,034 bodies  15,779 measures  4,249 placements  17 renders  751 bytes
+#   trail to 1                   1,034 bodies  15,779 measures  4,249 placements  19 renders   68 bytes
+#
+# and each bound below is a quarter above the measure.
 app scroll/1000-rows
 size 40x14
 term colors=true theme=dark
 
 # The notch that brings the list into sight costs twice the measures and placements: at this
 # size the list starts out of sight and takes no focus, and when it shows it takes default
-# focus, which changes the environment and lays the whole page out a second time. Measured at
-# 1,040 bodies, 19,804 measures, 8,470 placements, 15 renders, and 839 bytes.
+# focus, which changes the environment and lays the whole page out a second time. Freeze's
+# button leaves sight in the same notch.
 wheel down 6 38,5
 expect state id=page scroll 6
 wheel down 1 38,5
 expect state id=page scroll 7
-expect cost bodies<=1300 bytes<=1050 measures<=24800 placements<=10600 renders<=19
+expect cost bodies<=1300 bytes<=1050 measures<=39500 placements<=10650 renders<=20
 
 wheel down 1 38,5
 expect state id=page scroll 8
-expect cost bodies<=1300 bytes<=810 measures<=12400 placements<=5300 renders<=21
+expect cost bodies<=1300 bytes<=940 measures<=19800 placements<=5350 renders<=22
 wheel down 6 38,5
 expect state id=page scroll 14
 wheel down 1 id=trail
 expect state id=trail scroll 1
-expect cost bodies<=1300 bytes<=810 measures<=12400 placements<=5300 renders<=21
+expect cost bodies<=1300 bytes<=90 measures<=19800 placements<=5350 renders<=24
 check
