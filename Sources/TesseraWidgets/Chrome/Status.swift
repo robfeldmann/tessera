@@ -68,6 +68,7 @@ import TesseraTerminalCore
             .background { StatusFill() }
         }
       }
+      .environment(\._stackAxis, .vertical)
     }
   }
 
@@ -253,14 +254,14 @@ private struct StatusLayout: Layout, Equatable {
   var stacks: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let row = subviews[1].sizeThatFits(proposal)
+    let row = subviews[1].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
     return TerminalSize(
       columns: row.columns, rows: stacks && row.rows > 1 ? row.rows : row.rows + 1)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let row = subviews[1].sizeThatFits(
-      ProposedSize(width: bounds.size.columns, height: proposal.height))
+      ProposedSize(width: bounds.size.columns, height: nil))
     if stacks && row.rows > 1 {
       subviews[0].place(
         at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 0))
@@ -273,7 +274,7 @@ private struct StatusLayout: Layout, Equatable {
       subviews[1].place(
         at: TerminalPosition(
           column: bounds.origin.column, row: bounds.origin.row + 1),
-        proposal: ProposedSize(width: bounds.size.columns, height: proposal.height))
+        proposal: ProposedSize(width: bounds.size.columns, height: nil))
     }
   }
 }

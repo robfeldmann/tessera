@@ -645,6 +645,43 @@ struct `Status kind` {
       """
     }
   }
+
+  @Test(arguments: [2, 4])
+  func `a strip measures its segment row at its natural height whatever it is offered`(
+    height: Int
+  ) {
+    let strip = Status {
+      Seg("left")
+      Seg {
+        HStack(spacing: 1) {
+          TesseraCore.Text("a")
+          Divider()
+          TesseraCore.Text("b")
+        }
+      }
+    }
+
+    let size = measuredSize(strip, ProposedSize(width: 40, height: height))
+
+    #expect(size == TerminalSize(columns: 40, rows: 2))
+  }
+
+  @Test
+  func `a strip in a horizontal stack draws as it does alone`() async throws {
+    let strip = Status {
+      Seg("left")
+      Divider()
+      Seg("right", side: .right)
+    }
+
+    let alone = try await drawnPicture(strip, columns: 40, rows: 4)
+    let inRow = try await drawnPicture(HStack(spacing: 0) { strip }, columns: 40, rows: 4)
+
+    #expect(inRow.rows == alone.rows)
+    #expect(
+      measuredSize(HStack(spacing: 0) { strip }, ProposedSize(width: 40, height: 4)).rows
+        == 2)
+  }
 }
 
 /// The strip of the status page's over-text drawing, in a `ZStack` over three lines of text:
