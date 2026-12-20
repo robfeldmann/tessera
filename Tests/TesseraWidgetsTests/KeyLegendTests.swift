@@ -572,6 +572,7 @@ private func scrolledKeyScreen() -> some View {
           text: "far", takesFocus: false, keys: [declare(.character("x"), "extra")])
       }
     }
+    .scrollIndicators(.hidden)
     KeyLegend()
   }
 }
@@ -589,6 +590,7 @@ private final class ScrollFieldApp: Application {
           )
         }
       }
+      .scrollIndicators(.hidden)
       KeyLegend()
     }
   }

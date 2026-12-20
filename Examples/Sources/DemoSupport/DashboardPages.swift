@@ -658,6 +658,7 @@ extension View {
     return ScrollView(offset: Binding(get: { position }, set: { _ in })) {
       self
     }
+    .scrollIndicators(.hidden)
     .frame(minHeight: fixed ? rows : nil, maxHeight: rows)
   }
 }

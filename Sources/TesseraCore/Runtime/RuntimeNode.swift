@@ -57,6 +57,11 @@ package final class RuntimeNode {
       markNeedsLayout()
     }
   )
+  /// Reads the port the node's scroll view drew at its last layout, which the graph lends
+  /// the view for what it draws below itself after layout.
+  package private(set) lazy var scrollPortReader: () -> ScrollPort? = { [weak self] in
+    (self?.view as? any _ScrollPortView)?.port
+  }
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?

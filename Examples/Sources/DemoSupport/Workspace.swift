@@ -65,6 +65,7 @@ final class Workspace: Demo {
         ) {
           Text(Self.catalogText)
         }
+        .scrollIndicators(.hidden)
         VStack(spacing: 0) {
           Text("Typed: \(typed)")
           Text("Key: \(lastKey)")

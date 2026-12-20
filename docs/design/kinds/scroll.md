@@ -25,7 +25,7 @@ props:
 
 A vertical viewport hands its child a finite width, so content wraps to fit and scrolls by rows; the [cross-axis proposal](#cross-axis-proposal) and [rows and variable-height content](#rows-and-variable-height-content) are the contract List, Picker menus, and Form build on.
 
-The initializer:
+The initializer and the indicator modifier:
 
 ```swift
 public init(
@@ -33,7 +33,18 @@ public init(
     offset: Binding<TerminalPosition>? = nil,
     @ViewBuilder content: () -> Content
 )
+
+extension View {
+    func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
+}
+
+struct ScrollIndicatorVisibility: Equatable, Hashable, Sendable {
+    static let automatic: ScrollIndicatorVisibility
+    static let hidden: ScrollIndicatorVisibility
+}
 ```
+
+`automatic` is the default: the nearest scroll view draws an indicator on each axis its content overflows. `hidden` draws none and gives the content the whole frame.
 
 A `ScrollView` takes no focus: Tab passes it by and it has no focus appearance of its own. Its keys are the [key table](#key-table) below, offered while it holds the focused view and while no view on screen takes focus, so there is nothing to register or compose to make it scroll.
 

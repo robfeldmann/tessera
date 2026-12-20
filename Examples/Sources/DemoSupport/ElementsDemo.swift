@@ -58,6 +58,7 @@ final class ElementsDemo: Demo {
           }
         }
       }
+      .scrollIndicators(.hidden)
       Divider()
       Text("[ ] page  ↑↓ jk state  Home top  q quit", style: Style(attributes: [.dim]))
     }

@@ -696,6 +696,7 @@ extension ViewGraph {
       preconditionFailure("A node that holds a scroll port holds a scroll port view.")
     }
     scroller.nodeOffset = node.scrollOffsetBinding
+    scroller.nodePort = node.scrollPortReader
     scroller.port = (node.view as? any _ScrollPortView)?.port
     guard let typed = scroller as? Content else {
       preconditionFailure("A scroll port view keeps its type when it takes its port.")

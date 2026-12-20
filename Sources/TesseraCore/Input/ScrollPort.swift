@@ -71,6 +71,12 @@ package protocol _ScrollPortView: _LayoutView {
   /// What the view drew at its last layout; `nil` before its first.
   var port: ScrollPort? { get set }
 
+  /// Reads the port of the view's node as it is now, which the graph lends the view before
+  /// it reads it; `nil` while no graph holds the view. A view's child that draws after
+  /// layout reads the port through it, where the view's own copy is as old as the last
+  /// time the graph brought the view up to date.
+  var nodePort: (() -> ScrollPort?)? { get set }
+
   /// The port of the view as it lays out at `bounds`, measuring its content through
   /// `subviews` as ``_LayoutView/_placeSubviews(in:proposal:subviews:)`` does.
   func _port(

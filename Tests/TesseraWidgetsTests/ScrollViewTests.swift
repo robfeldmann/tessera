@@ -23,6 +23,14 @@ private func withTestFrame(
   return buffer
 }
 
+/// The environment that stops a scroll view drawing its indicators, so a test of how the
+/// content moves reads the frame as the content alone fills it.
+private var hiddenIndicators: EnvironmentValues {
+  var environment = EnvironmentValues()
+  environment.scrollIndicatorVisibility = .hidden
+  return environment
+}
+
 private final class MeasurementRecorder {
   var proposals: [ProposedSize] = []
 }
@@ -118,7 +126,8 @@ func
         SizedLeaf(size: TerminalSize(columns: 7, rows: 5), recorder: recorder)
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   graph.layoutIfNeeded()
@@ -143,7 +152,8 @@ func `a vertical scroll view without input remains at the origin and clips conte
         Text("ABCD\nEFGH\nIJKL")
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }
@@ -177,7 +187,8 @@ func `horizontal scrolling translates only the enabled axis without binding writ
         Text(model.content)
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }
@@ -213,7 +224,8 @@ func `two axis scrolling translates and clips both axes`() {
         Text(model.content)
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }
@@ -246,7 +258,8 @@ func `an unspecified viewport adopts the content ideal size`() {
         }
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   graph.layoutIfNeeded()
@@ -275,7 +288,8 @@ func `offsets clamp after binding content and viewport changes without writeback
         Text(model.content)
       }
     },
-    size: TerminalSize(columns: 4, rows: 2)
+    size: TerminalSize(columns: 4, rows: 2),
+    environment: hiddenIndicators
   )
 
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
@@ -318,7 +332,8 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
         Text("x")
       }
     },
-    size: TerminalSize(columns: 6, rows: 2)
+    size: TerminalSize(columns: 6, rows: 2),
+    environment: hiddenIndicators
   )
   func contentFrame() -> Rect? {
     let nodes = graph.diagnostics.nodes
@@ -367,6 +382,7 @@ private struct CountingRoot: View {
     return ScrollView(axes) {
       Text(counter.content)
     }
+    .scrollIndicators(.hidden)
   }
 }
 
@@ -391,7 +407,9 @@ func
   let counter = BodyCounter()
   let size = TerminalSize(columns: 4, rows: 2)
   let graph = ViewGraph(
-    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   let disposition = try scrollPortView(in: graph).scroll(
@@ -413,7 +431,9 @@ func `an unbound scroll view keeps its offset when its body is evaluated again`(
   let counter = BodyCounter()
   let size = TerminalSize(columns: 4, rows: 2)
   let graph = ViewGraph(
-    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
 
@@ -438,7 +458,9 @@ func
   counter.content = "A\nB\nC\nD\nE\nF"
   let size = TerminalSize(columns: 4, rows: 2)
   let graph = ViewGraph(
-    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 4))
 
@@ -481,7 +503,8 @@ func
         Text(model.content)
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
 
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }
@@ -515,7 +538,8 @@ func
         Text(model.content)
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   let scroller = try scrollPortView(in: graph)
@@ -547,8 +571,13 @@ func `a scroll view's node shows its offset content and viewport to tools`() thr
   wide.content = "ABCDEF\nB\nC\nD"
   let size = TerminalSize(columns: 4, rows: 2)
   let vertical = ViewGraph(
-    root: { CountingRoot(counter: tall, axes: .vertical) }, size: size)
-  let both = ViewGraph(root: { CountingRoot(counter: wide, axes: .all) }, size: size)
+    root: { CountingRoot(counter: tall, axes: .vertical) }, size: size,
+    environment: hiddenIndicators
+  )
+  let both = ViewGraph(
+    root: { CountingRoot(counter: wide, axes: .all) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { vertical.render(into: $0) }
   _ = withTestFrame(size: size) { both.render(into: $0) }
   _ = try scrollPortView(in: both).scroll(to: TerminalPosition(column: 1, row: 1))
@@ -580,7 +609,8 @@ func
         Text("A\nB\nC\nD")
       }
     },
-    size: size
+    size: size,
+    environment: hiddenIndicators
   )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
@@ -605,7 +635,9 @@ func `a scroll view brought up to date and not yet drawn again still takes a mov
   let counter = BodyCounter()
   let size = TerminalSize(columns: 4, rows: 2)
   let graph = ViewGraph(
-    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   graph.update()
@@ -644,7 +676,10 @@ private struct BranchRoot: View {
 func `a scroll view that takes the place of another starts at the origin`() throws {
   let model = BranchModel()
   let size = TerminalSize(columns: 4, rows: 2)
-  let graph = ViewGraph(root: { BranchRoot(model: model) }, size: size)
+  let graph = ViewGraph(
+    root: { BranchRoot(model: model) }, size: size,
+    environment: hiddenIndicators
+  )
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
   _ = withTestFrame(size: size) { graph.render(into: $0) }
@@ -699,10 +734,12 @@ private struct NestedRoot: View {
         ScrollView(offset: inner) {
           Text("A\nB\nC\nD")
         }
+        .scrollIndicators(.hidden)
         .frame(height: 2)
         Text("x\ny\nz")
       }
     }
+    .scrollIndicators(.hidden)
   }
 }
 
@@ -835,4 +872,455 @@ func `a turn a scroll view's program refuses passes to the scroll view that hold
 
   #expect(disposition == .handled)
   #expect(scrolls(in: graph) == [1, 0])
+}
+
+// MARK: - The mark
+
+private final class MarkModel {
+  var content: String
+
+  init(content: String) {
+    self.content = content
+  }
+}
+
+private func markGraph(
+  _ model: MarkModel,
+  axes: Axis.Set = .vertical,
+  size: TerminalSize,
+  visibility: ScrollIndicatorVisibility = .automatic
+) -> ViewGraph {
+  ViewGraph(
+    root: {
+      ScrollView(axes) {
+        Text(model.content)
+      }
+      .scrollIndicators(visibility)
+    },
+    size: size
+  )
+}
+
+@Test
+func `a scroll view whose content overflows rows draws its mark in the last column`()
+  throws
+{
+  let size = TerminalSize(columns: 6, rows: 3)
+  let graph = markGraph(MarkModel(content: "AAAA\nBBBB\nCCCC\nDDDD\nEEEE"), size: size)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try #require(try scrollPortView(in: graph).port)
+  #expect(port.viewportSize == TerminalSize(columns: 5, rows: 3))
+  #expect(port.contentSize == TerminalSize(columns: 4, rows: 5))
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A A A A · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    B B B B · │{dim}
+    C C C C · │{dim}
+    """
+  }
+}
+
+@Test
+func `the mark comes and goes as the content crosses the height of the viewport`() throws
+{
+  let size = TerminalSize(columns: 8, rows: 2)
+  let model = MarkModel(content: "AA\nBB")
+  let graph = markGraph(model, size: size)
+
+  let fits = withTestFrame(size: size) { graph.render(into: $0) }
+  let fitting = try #require(try scrollPortView(in: graph).port)
+
+  model.content = "AA\nBB\nCC"
+  graph.update()
+  let overflows = withTestFrame(size: size) { graph.render(into: $0) }
+  let overflowing = try #require(try scrollPortView(in: graph).port)
+
+  model.content = "AA\nBB"
+  graph.update()
+  let fitsAgain = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(fitting.viewportSize == size)
+  #expect(overflowing.viewportSize == TerminalSize(columns: 7, rows: 2))
+  #expect(fitsAgain == fits)
+  assertInlineSnapshot(of: fits, as: .bufferState) {
+    """
+    A A · · · · · ·
+    B B · · · · · ·
+    """
+  }
+  assertInlineSnapshot(of: overflows, as: .bufferState) {
+    """
+    A A · · · · · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    B B · · · · · │{dim}
+    """
+  }
+}
+
+@Test
+func `content that fits at the whole width keeps it though one column less would wrap`()
+  throws
+{
+  let size = TerminalSize(columns: 8, rows: 1)
+  let graph = markGraph(MarkModel(content: "ab cd ef"), size: size)
+
+  let first = withTestFrame(size: size) { graph.render(into: $0) }
+  graph.update()
+  let second = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try #require(try scrollPortView(in: graph).port)
+  #expect(port.viewportSize == size)
+  #expect(port.contentSize == TerminalSize(columns: 8, rows: 1))
+  #expect(second == first)
+  assertInlineSnapshot(of: first, as: .bufferState) {
+    """
+    a b   c d   e f
+    """
+  }
+}
+
+@Test
+func `a mark that narrows the content wraps one more line and the view settles`() throws {
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = markGraph(MarkModel(content: "ab cd ef\ngh\nij"), size: size)
+
+  let first = withTestFrame(size: size) { graph.render(into: $0) }
+  graph.layoutIfNeeded()
+  graph.update()
+  let second = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try #require(try scrollPortView(in: graph).port)
+  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 2))
+  #expect(port.contentSize == TerminalSize(columns: 5, rows: 4))
+  #expect(second == first)
+  assertInlineSnapshot(of: first, as: .bufferState) {
+    """
+    a b   c d · · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    e f · · · · · │{dim}
+    """
+  }
+}
+
+@Test
+func `a scroll view whose content overflows columns draws its mark in the last row`()
+  throws
+{
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = markGraph(
+    MarkModel(content: "ABCDEFGH\nIJKLMNOP"), axes: .horizontal, size: size)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try #require(try scrollPortView(in: graph).port)
+  #expect(port.viewportSize == TerminalSize(columns: 4, rows: 2))
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A B C D
+    I J K L
+    ━{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)} ━{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)} ─{dim} ─{dim}
+    """
+  }
+}
+
+@Test
+func `a scroll view that overflows both axes leaves the corner to the content's clip`()
+  throws
+{
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = markGraph(
+    MarkModel(content: "ABCDEFGH\nIJKLMNOP\nQRSTUVWX\nYZ012345"), axes: .all, size: size)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let port = try #require(try scrollPortView(in: graph).port)
+  #expect(port.viewportSize == TerminalSize(columns: 3, rows: 2))
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A B C █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    I J K │{dim}
+    ━{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)} ─{dim} ─{dim} ·
+    """
+  }
+}
+
+@Test
+func `a scroll view told to hide its marks keeps its whole frame`() throws {
+  let size = TerminalSize(columns: 6, rows: 3)
+  let graph = markGraph(
+    MarkModel(content: "AAAA\nBBBB\nCCCC\nDDDD\nEEEE"), size: size, visibility: .hidden)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(try scrollPortView(in: graph).port?.viewportSize == size)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A A A A · ·
+    B B B B · ·
+    C C C C · ·
+    """
+  }
+}
+
+@Test
+func `the nearest scroll view's visibility is the one a scroll view reads`() throws {
+  let size = TerminalSize(columns: 6, rows: 3)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ScrollView {
+            Text("AAAA\nBBBB\nCCCC\nDDDD")
+          }
+          .scrollIndicators(.automatic)
+          .frame(width: 5, height: 2)
+          Text("1\n2\n3\n4")
+        }
+      }
+      .scrollIndicators(.hidden)
+    },
+    size: size
+  )
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A A A A █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)} ·
+    B B B B │{dim} ·
+    1 · · · · ·
+    """
+  }
+}
+
+@Test
+func `a scroll view in a frame of one column draws no mark and keeps its content`() throws
+{
+  let size = TerminalSize(columns: 1, rows: 2)
+  let graph = markGraph(MarkModel(content: "A\nB\nC"), size: size)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(try scrollPortView(in: graph).port?.viewportSize == size)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A
+    B
+    """
+  }
+}
+
+@Test
+func `a scroll view's node reads the viewport the marks leave`() {
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = markGraph(
+    MarkModel(content: "ABCDEFGH\nIJKLMNOP\nQRSTUVWX\nYZ012345"), axes: .all, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let state = scrollState(in: graph)
+
+  #expect(state["viewport"] == .integer(2))
+  #expect(state["viewportColumns"] == .integer(3))
+  #expect(state["content"] == .integer(4))
+  #expect(state["contentColumns"] == .integer(8))
+}
+
+private struct WidthDependentLeaf: LeafView {
+  let rowsAt: @Sendable (Int) -> Int
+
+  init(rowsAt: @escaping @Sendable (Int) -> Int) {
+    self.rowsAt = rowsAt
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    let columns = proposal.width ?? 8
+    return TerminalSize(columns: columns, rows: rowsAt(columns))
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {}
+}
+
+private struct ProposingHost<Content: View>: View, _LayoutView {
+  typealias Body = Never
+
+  let proposal: ProposedSize
+  let content: Content
+
+  init(proposal: ProposedSize, @ViewBuilder content: () -> Content) {
+    self.proposal = proposal
+    self.content = content()
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    _visitLayoutChildren(
+      content,
+      in: environment,
+      environmentOverrides: environmentOverrides,
+      visit
+    )
+  }
+
+  func _sizeThatFits(
+    _ proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) -> TerminalSize {
+    subviews[0].measure(self.proposal)
+  }
+
+  func _placeSubviews(
+    in bounds: Rect,
+    proposal: ProposedSize,
+    subviews: _LayoutSubviewsProxy
+  ) {
+    subviews[0].place(bounds.origin, self.proposal)
+  }
+}
+
+private func viewport(of view: some View, size: TerminalSize) throws -> TerminalSize {
+  let graph = ViewGraph(root: { view }, size: size)
+  graph.layoutIfNeeded()
+  return try #require(try scrollPortView(in: graph).port).viewportSize
+}
+
+@Test
+func `a frame with no rows or no columns reserves no mark edge`() throws {
+  let content = SizedLeaf(
+    size: TerminalSize(columns: 5, rows: 5), recorder: MeasurementRecorder())
+
+  #expect(
+    try viewport(of: ScrollView { content }, size: TerminalSize(columns: 3, rows: 0))
+      == TerminalSize(columns: 3, rows: 0))
+  #expect(
+    try viewport(
+      of: ScrollView(.horizontal) { content }, size: TerminalSize(columns: 0, rows: 3))
+      == TerminalSize(columns: 0, rows: 3))
+}
+
+@Test
+func
+  `a mark on one axis that makes the other overflow settles on both after a third pass`()
+  throws
+{
+  let content = SizedLeaf(
+    size: TerminalSize(columns: 9, rows: 3), recorder: MeasurementRecorder())
+
+  #expect(
+    try viewport(
+      of: ScrollView(.all) { content }, size: TerminalSize(columns: 8, rows: 3))
+      == TerminalSize(columns: 7, rows: 2))
+}
+
+@Test
+func `a mark stays once taken though the content then fits without it`() throws {
+  let leaf = WidthDependentLeaf { $0 >= 8 ? 5 : 2 }
+  let graph = ViewGraph(
+    root: { ScrollView { leaf } }, size: TerminalSize(columns: 8, rows: 3))
+  graph.layoutIfNeeded()
+
+  let port = try #require(try scrollPortView(in: graph).port)
+
+  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 3))
+  #expect(port.contentSize == TerminalSize(columns: 7, rows: 2))
+}
+
+@Test
+func `a scroll view measured without a width is as wide as its content and its mark`()
+  throws
+{
+  let content = SizedLeaf(
+    size: TerminalSize(columns: 7, rows: 5), recorder: MeasurementRecorder())
+  let graph = ViewGraph(
+    root: {
+      ProposingHost(proposal: ProposedSize(width: nil, height: 3)) {
+        ScrollView { content }
+      }
+    },
+    size: TerminalSize(columns: 20, rows: 10))
+  graph.layoutIfNeeded()
+
+  #expect(
+    try #require(try scrollPortView(in: graph).port).viewportSize
+      == TerminalSize(columns: 7, rows: 3))
+}
+
+@Test
+func `a one row frame draws no mark under a horizontal scroll view`() throws {
+  let size = TerminalSize(columns: 4, rows: 1)
+  let graph = markGraph(MarkModel(content: "ABCDEFGH"), axes: .horizontal, size: size)
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(try scrollPortView(in: graph).port?.viewportSize == size)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A B C D
+    """
+  }
+}
+
+@Test
+func `a column that wraps one more line comes and goes as the text changes`() throws {
+  let size = TerminalSize(columns: 8, rows: 1)
+  let model = MarkModel(content: "ab cd ef")
+  let graph = markGraph(model, size: size)
+  func port() throws -> ScrollPort {
+    try #require(try scrollPortView(in: graph).port)
+  }
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  let fits = try port().viewportSize
+
+  model.content = "ab cd ef gh"
+  graph.update()
+  let marked = withTestFrame(size: size) { graph.render(into: $0) }
+  let overflowing = try port()
+
+  model.content = "ab cd ef"
+  graph.update()
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  let fitsAgain = try port().viewportSize
+
+  #expect(fits == size)
+  #expect(overflowing.viewportSize == TerminalSize(columns: 7, rows: 1))
+  #expect(overflowing.contentSize == TerminalSize(columns: 5, rows: 2))
+  #expect(fitsAgain == size)
+  assertInlineSnapshot(of: marked, as: .bufferState) {
+    """
+    a b   c d · · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    """
+  }
+}
+
+@Test
+func `a move of one row measures a thousand rows at most twice`() throws {
+  let size = TerminalSize(columns: 80, rows: 24)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<1_000, id: \.self) { Text("row \($0)") }
+        }
+      }
+    },
+    size: size)
+  graph.layoutIfNeeded()
+  let scroller = try scrollPortView(in: graph)
+  let before = graph.statistics.measurements
+
+  _ = scroller.scroll(to: TerminalPosition(column: 0, row: 1))
+  graph.layoutIfNeeded()
+
+  #expect(graph.statistics.measurements - before <= 5_004)
 }

@@ -25,6 +25,11 @@ import TesseraTerminalCore
 /// `Application.apply` is invisible to the view's routing, so declare those keys with
 /// `keyBinding`. A binding that refuses every write leaves the keys declared and
 /// unanswered.
+///
+/// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,
+/// which it takes from the content's width, and one whose content overflows columns draws
+/// one in its last row. Content that fits draws none and keeps the whole frame.
+/// `scrollIndicators(_:)` chooses whether the view draws them.
 public struct ScrollView<Content: View>: View, _ScrollPortView {
   public typealias Body = Never
 
@@ -37,6 +42,7 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   let content: Content
 
   package var nodeOffset: Binding<TerminalPosition>?
+  package var nodePort: (() -> ScrollPort?)?
   package var port: ScrollPort?
 
   public init(

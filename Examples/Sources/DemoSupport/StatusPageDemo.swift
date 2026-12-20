@@ -52,6 +52,7 @@ final class StatusPageDemo: @MainActor Demo {
           StatusPageContent()
         }
       }
+      .scrollIndicators(.hidden)
       StatusPageDock(scroll: .none, drawing: drawing)
       StatusPageDock(scroll: .moreBelow, drawing: drawing)
       StatusPageDock(scroll: .atEnd, drawing: drawing)

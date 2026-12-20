@@ -305,6 +305,7 @@ struct LaidOutSizeTests {
         ScrollView {
           Pager(rows: 20, seen: seen, height: 20, captures: true)
         }
+        .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
 
     #expect(graph.keyOffers(for: Key(code: .pageDown)).map(\.stage) == [.inputCapture])
@@ -378,6 +379,7 @@ struct LaidOutSizeTests {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
           Pager(rows: 20, seen: seen, height: 20)
         }
+        .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
     graph.layoutIfNeeded()
 
@@ -410,6 +412,7 @@ struct LaidOutSizeTests {
         ScrollView(.horizontal, offset: Binding(get: { offset }, set: { offset = $0 })) {
           Pager(rows: 20, seen: seen, width: 20, height: 6)
         }
+        .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 8, rows: 6))
     graph.layoutIfNeeded()
 
@@ -437,6 +440,36 @@ struct LaidOutSizeTests {
   }
 
   @Test
+  func `a kind in a scroll view that draws its mark sees the frame less the mark`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        ScrollView {
+          Pager(rows: 20, seen: seen, height: 20)
+        }
+      }, size: TerminalSize(columns: 10, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("10x20"))
+    #expect(state(graph, "visible") == .string("0,0 9x6"))
+  }
+
+  @Test
+  func `a kind in a horizontal scroll view that draws its mark sees the rows above it`() {
+    let seen = Seen()
+    let graph = ViewGraph(
+      root: {
+        ScrollView(.horizontal) {
+          Pager(rows: 20, seen: seen, width: 20, height: 6)
+        }
+      }, size: TerminalSize(columns: 8, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(state(graph, "size") == .string("20x6"))
+    #expect(state(graph, "visible") == .string("0,0 8x5"))
+  }
+
+  @Test
   func `a focused kind scrolled out of sight is told it shows nothing, keeps its keys`() {
     let seen = Seen()
     var offset = TerminalPosition(column: 0, row: 0)
@@ -449,6 +482,7 @@ struct LaidOutSizeTests {
             Pager(rows: 20, seen: seen, height: 4)
           }
         }
+        .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 2))
     graph.layoutIfNeeded()
     #expect(state(graph, "visible") == .string("0,0 0x0"))
@@ -486,6 +520,7 @@ struct LaidOutSizeTests {
             Pager(rows: 3, seen: seen, height: 4)
           }
         }
+        .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
     graph.layoutIfNeeded()
     #expect(state(graph, "size") == .string("10x4"))

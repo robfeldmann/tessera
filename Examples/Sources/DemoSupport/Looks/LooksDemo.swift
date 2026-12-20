@@ -118,6 +118,7 @@ final class LooksDemo: @MainActor Demo {
             }
           }
         }
+        .scrollIndicators(.hidden)
         scrollKeys
         moreBelow
       }
