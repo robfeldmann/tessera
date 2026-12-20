@@ -24,17 +24,6 @@ struct TableHit: Equatable, Sendable {
   var target: TableTarget
 }
 
-/// The rows of a table that show at a height: the first and how many, and whether the
-/// rows overflow the height, so that the table scrolls them and draws its scroll mark.
-struct TableWindow: Equatable, Sendable {
-  /// The index of the first row in view.
-  var first: Int
-  /// How many rows are in view.
-  var count: Int
-  /// Whether some row is out of view.
-  var overflows: Bool
-}
-
 /// The rows a table draws at a width, and what each part of them answers to.
 struct TableFrame: Equatable, Sendable {
   var lines: [RowLine]
@@ -141,32 +130,16 @@ struct TableDrawing: Equatable, Sendable {
 
   /// The rows in view at `width` cells and `height` lines; every row when `height` is
   /// `nil` or the rows fit.
-  func window(width: Int, height: Int?, in environment: EnvironmentValues) -> TableWindow
-  {
+  func window(width: Int, height: Int?, in environment: EnvironmentValues) -> RowWindow {
     window(height: height, barLines: barFrame(width: width, in: environment)?.lines.count)
   }
 
-  private func window(height: Int?, barLines: Int?) -> TableWindow {
-    let all = TableWindow(first: 0, count: rows.count, overflows: false)
-    guard let height else {
-      return all
-    }
-    let room = max(height - headLines - (barLines.map { $0 + 1 } ?? 0), 0)
-    guard rows.count > room else {
-      return all
-    }
-    return TableWindow(first: scroll(room: room).offset, count: room, overflows: true)
-  }
-
-  /// The scroll of the rows with `room` rows in view: the offset held to the rows, moved
-  /// the least distance that shows the cursor unless the wheel moved the rows last and the
-  /// cursor has not moved since.
-  func scroll(room: Int) -> ListScroll {
-    let scroll = ListScroll(offset: offset)
-    if revealsCursor || !wheeled, let index = cursorIndex {
-      return scroll.revealing(index, count: rows.count, visible: room)
-    }
-    return scroll.clamped(count: rows.count, visible: room)
+  private func window(height: Int?, barLines: Int?) -> RowWindow {
+    RowWindow(
+      count: rows.count,
+      room: height.map { max($0 - headLines - (barLines.map { $0 + 1 } ?? 0), 0) },
+      scroll: ListScroll(offset: offset), cursor: cursorIndex,
+      revealsCursor: revealsCursor || !wheeled)
   }
 
   /// The fewest lines the table takes at `width` cells: its header, a row, the selection bar
@@ -254,7 +227,7 @@ struct TableDrawing: Equatable, Sendable {
 
   /// Whether the scroll mark shows beside the rows in `window` at `width` cells: the rows
   /// overflow, and the width leaves a cell beside them.
-  private func marks(_ window: TableWindow, width: Int) -> Bool {
+  private func marks(_ window: RowWindow, width: Int) -> Bool {
     window.overflows && width >= Self.markCells
   }
 

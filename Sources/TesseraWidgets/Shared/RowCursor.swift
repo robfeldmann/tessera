@@ -110,6 +110,46 @@ package struct ListScroll: Equatable, Sendable {
   }
 }
 
+/// The rows of a table or a tree that show at a height: the first and how many, and whether
+/// the rows overflow the height, so that the view scrolls them and draws its scroll mark.
+struct RowWindow: Equatable, Sendable {
+  /// The index of the first row in view.
+  var first: Int
+  /// How many rows are in view.
+  var count: Int
+  /// Whether some row is out of view.
+  var overflows: Bool
+
+  /// Every one of `count` rows in view.
+  init(all count: Int) {
+    self.init(first: 0, count: count, overflows: false)
+  }
+
+  init(first: Int, count: Int, overflows: Bool) {
+    self.first = first
+    self.count = count
+    self.overflows = overflows
+  }
+
+  /// The window over `count` rows with `room` rows of height: every row when `room` is `nil`
+  /// or the rows fit, else the rows from `scroll`, moved the least distance that shows the
+  /// row at `cursor` when `revealsCursor` and held to the rows otherwise.
+  init(count: Int, room: Int?, scroll: ListScroll, cursor: Int?, revealsCursor: Bool) {
+    guard let room, count > max(room, 0) else {
+      self.init(all: count)
+      return
+    }
+    let visible = max(room, 0)
+    let held =
+      if revealsCursor, let cursor {
+        scroll.revealing(cursor, count: count, visible: visible)
+      } else {
+        scroll.clamped(count: count, visible: visible)
+      }
+    self.init(first: held.offset, count: visible, overflows: true)
+  }
+}
+
 /// The thumb of a scroll indicator over a track.
 package struct ScrollThumb: Equatable, Sendable {
   /// The cells of track before the thumb.

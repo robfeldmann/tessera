@@ -314,7 +314,7 @@ import TesseraTerminalInput
   }
 
   /// The rows in view in `state` at the last layout; `nil` before the first.
-  private func window(_ state: TreeState) -> TreeWindow? {
+  private func window(_ state: TreeState) -> RowWindow? {
     laidOut.map { geometry in
       TreeDrawing(nodes: nodes, state: state, source: source, isFocused: true)
         .window(height: geometry.size.rows)
@@ -407,7 +407,7 @@ import TesseraTerminalInput
   /// view: a page scrolls as many rows as it moves the cursor when the cursor was in view,
   /// then the least distance that shows the cursor.
   private func scrolled(
-    _ settled: TreeState, by event: TreeEvent, to state: TreeState, in window: TreeWindow
+    _ settled: TreeState, by event: TreeEvent, to state: TreeState, in window: RowWindow
   ) -> ListScroll {
     var scroll = settled.scroll
     let before = TreeRow.visible(of: nodes, open: settled.open)
@@ -709,17 +709,6 @@ enum TreeEvent: Equatable, Sendable {
 
 // MARK: - Drawing
 
-/// The rows of a tree that show at a height: the first and how many, and whether the rows
-/// overflow the height, so that the tree draws its scroll mark.
-struct TreeWindow: Equatable, Sendable {
-  /// The index of the first row in view.
-  var first: Int
-  /// How many rows are in view.
-  var count: Int
-  /// Whether some row is out of view.
-  var overflows: Bool
-}
-
 /// A tree's rows drawn in a state.
 ///
 /// Given a height its rows do not fit, the tree draws the rows from its offset, moved the
@@ -764,26 +753,16 @@ struct TreeDrawing: Equatable, Sendable {
   }
 
   /// The rows in view at `height` lines; every row when `height` is `nil` or the rows fit.
-  func window(height: Int?) -> TreeWindow {
+  func window(height: Int?) -> RowWindow {
     let shape = shape
-    let count = shape.rows.count
-    guard let height, count > max(height, 0) else {
-      return TreeWindow(first: 0, count: count, overflows: false)
-    }
-    let room = max(height, 0)
-    let scroll = shape.state.scroll
-    let revealsCursor = shape.cursor != shape.state.shown || !shape.state.wheeled
-    let first =
-      if revealsCursor, let index = cursorIndex {
-        scroll.revealing(index, count: count, visible: room).offset
-      } else {
-        scroll.clamped(count: count, visible: room).offset
-      }
-    return TreeWindow(first: first, count: room, overflows: true)
+    return RowWindow(
+      count: shape.rows.count, room: height, scroll: shape.state.scroll,
+      cursor: cursorIndex,
+      revealsCursor: shape.cursor != shape.state.shown || !shape.state.wheeled)
   }
 
   /// The cells the rows of `window` take of `width`: the scroll mark takes the last.
-  func rowsWidth(_ width: Int, in window: TreeWindow) -> Int {
+  func rowsWidth(_ width: Int, in window: RowWindow) -> Int {
     window.overflows && width >= Self.markCells ? width - 1 : width
   }
 
@@ -798,11 +777,12 @@ struct TreeDrawing: Equatable, Sendable {
     guard rowsWidth < width else {
       return lines
     }
-    let thumb = ScrollThumb(
-      track: window.count, content: rowCount, viewport: window.count, offset: window.first
-    )
+    let indicator = ScrollIndicator(
+      axis: .vertical, contentExtent: rowCount, viewportExtent: window.count,
+      effectiveOffset: window.first)
+    let thumb = indicator.thumb(track: window.count)
     for row in lines.indices {
-      let mark = ScrollMark.cell(row, of: thumb, in: environment)
+      let mark = indicator.cell(row, of: thumb, in: environment)
       lines[row] =
         lines[row].padded(to: rowsWidth)
         + RowLine([RowRun(text: mark.text, style: mark.style)])

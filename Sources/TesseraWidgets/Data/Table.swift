@@ -340,7 +340,7 @@ import TesseraTerminalInput
   }
 
   /// The rows in view in `state` at the last layout; `nil` before the first.
-  private func window(_ state: TableState) -> TableWindow? {
+  private func window(_ state: TableState) -> RowWindow? {
     laidOut.map { geometry in
       var environment = EnvironmentValues()
       environment.charset = geometry.charset
@@ -420,7 +420,7 @@ extension Table {
   fileprivate func scrolled(
     _ scroll: ListScroll, by event: TableEvent, from previous: String?,
     to cursor: String?,
-    in window: TableWindow
+    in window: RowWindow
   ) -> ListScroll {
     var scroll = scroll
     func index(_ id: String?) -> Int? {
