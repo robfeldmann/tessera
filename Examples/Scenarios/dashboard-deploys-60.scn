@@ -6,7 +6,7 @@ size 80x60
 term colors=true theme=dark
 
 expect focused role=table
-expect text 9 "▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │"
+expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02  │ commit  a1b9f3e                │"
 wheel down role=table
 expect state role=table scroll 0
 key End

@@ -1,0 +1,45 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+─────────────────────━━━━━━━━━━─────────
+  ▶ Deploy started  v2.13.2, G…  11:40 █
+  ↺ Rolled back  v2.13.1, erro…  09:31 │
+  ⚠ Error rate over SLO  2.1% …  09:24 │
+  ▶ Deploy started  v2.13.1, A…  09:15 │
+  ℹ Config changed  canary ste…  08:50 │
+  ✔ Deploy finished  v2.13.0, Ka…  Mon │
+  ▶ Deploy started  v2.12.9, Gra…  Mon │
+  ✔ Smoke tests passed  v2.12.9,…  Mon │
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
+AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAA
+..D.................BBBBBBBBBBB..BBBBB.D
+..J..............BBBBBBBBBBBBBB..BBBBB.A
+..K......................BBBBBB..BBBBB.A
+..D.................BBBBBBBBBBB..BBBBB.A
+..L.................BBBBBBBBBBB..BBBBB.A
+..M..................BBBBBBBBBBBB..BBB.A
+..D.................BBBBBBBBBBBBB..BBB.A
+..M.....................BBBBBBBBB..BBB.A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=#ff8080
+K  fg=indexed(11)
+L  fg=#9d9dff
+M  fg=indexed(10)

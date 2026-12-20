@@ -5,28 +5,28 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────
-  ⇑ Canary at 25%  v2.14.0, Ada…  14:20
-  ✔ Contract tests passed  v2.1…  14:12
-  ✔ Smoke tests passed  v2.14.0   14:06
-▌ ▶ Deploy started  v2.14.…  14:02   ⏎
-  ℹ Grace Hopper went on call     12:00
-  ✔ Deploy finished  v2.13.2, G…  11:52
-  ▶ Deploy started  v2.13.2, Gr…  11:40
-  ↺ Rolled back  v2.13.1, error…  09:31
-  ⚠ Error rate over SLO  2.1% a…  09:24
-  ▶ Deploy started  v2.13.1, Ad…  09:15
-  ℹ Config changed  canary step…  08:50
-  ✔ Deploy finished  v2.13.0, Kat…  Mon
-  ▶ Deploy started  v2.12.9, Grac…  Mon
-  ✔ Smoke tests passed  v2.12.9, …  Mon
-  ✔ Contract tests passed  v2.12.…  Mon
-  ✔ Deploy finished  v2.12.9, Gra…  Mon
-  ℹ Config changed  soak 30 min p…  Mon
-  ⚠ Error rate over SLO  v2.12.9,…  Mon
-  ▶ Deploy started  v2.12.8, Marg…  Fri
-  ✔ Smoke tests passed  v2.12.8, …  Fri
-
-1–20 of 212 events                   ‹ ›
+  ⇑ Canary at 25%  v2.14.0, Ad…  14:20 █
+  ✔ Contract tests passed  v2.…  14:12 █
+  ✔ Smoke tests passed  v2.14.0  14:06 │
+▌ ▶ Deploy started  v2.14…  14:02   ⏎  │
+  ℹ Grace Hopper went on call    12:00 │
+  ✔ Deploy finished  v2.13.2, …  11:52 │
+  ▶ Deploy started  v2.13.2, G…  11:40 │
+  ↺ Rolled back  v2.13.1, erro…  09:31 │
+  ⚠ Error rate over SLO  2.1% …  09:24 │
+  ▶ Deploy started  v2.13.1, A…  09:15 │
+  ℹ Config changed  canary ste…  08:50 │
+  ✔ Deploy finished  v2.13.0, Ka…  Mon │
+  ▶ Deploy started  v2.12.9, Gra…  Mon │
+  ✔ Smoke tests passed  v2.12.9,…  Mon │
+  ✔ Contract tests passed  v2.12…  Mon │
+  ✔ Deploy finished  v2.12.9, Gr…  Mon │
+  ℹ Config changed  soak 30 min …  Mon │
+  ⚠ Error rate over SLO  v2.12.9…  Mon │
+  ▶ Deploy started  v2.12.8, Mar…  Fri │
+  ✔ Smoke tests passed  v2.12.8,…  Fri │
+  ✔ Contract tests passed  v2.12…  Fri │
+  ✔ Deploy finished  v2.12.8, Ma…  Fri │
 ────────────────────────────────────────
  ↑↓  move   [/]  view   q  quit
 ── style ──
@@ -36,28 +36,28 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
 AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAA
-..D................BBBBBBBBBBBBB..BBBBB
-..J........................BBBBB..BBBBB
-..J.....................BBBBBBB...BBBBB
-DKLKKKKKKKKKKKKKKKKKMMMMMMMKKMMMMMKKHHHK
-..N...............................BBBBB
-..J..................BBBBBBBBBBB..BBBBB
-..D.................BBBBBBBBBBBB..BBBBB
-..O..............BBBBBBBBBBBBBBB..BBBBB
-..P......................BBBBBBB..BBBBB
-..D.................BBBBBBBBBBBB..BBBBB
-..N.................BBBBBBBBBBBB..BBBBB
-..J..................BBBBBBBBBBBBB..BBB
-..D.................BBBBBBBBBBBBBB..BBB
-..J.....................BBBBBBBBBB..BBB
-..J........................BBBBBBB..BBB
-..J..................BBBBBBBBBBBBB..BBB
-..N.................BBBBBBBBBBBBBB..BBB
-..P......................BBBBBBBBB..BBB
-..D.................BBBBBBBBBBBBBB..BBB
-..J.....................BBBBBBBBBB..BBB
-
-CCCCBBBBCCCBBBBBBB...................A
+..D................BBBBBBBBBBBB..BBBBB.D
+..J........................BBBB..BBBBB.D
+..J.....................BBBBBBB..BBBBB.A
+DKLKKKKKKKKKKKKKKKKKMMMMMMKKMMMMMKKHHHKA
+..N..............................BBBBB.A
+..J..................BBBBBBBBBB..BBBBB.A
+..D.................BBBBBBBBBBB..BBBBB.A
+..O..............BBBBBBBBBBBBBB..BBBBB.A
+..P......................BBBBBB..BBBBB.A
+..D.................BBBBBBBBBBB..BBBBB.A
+..N.................BBBBBBBBBBB..BBBBB.A
+..J..................BBBBBBBBBBBB..BBB.A
+..D.................BBBBBBBBBBBBB..BBB.A
+..J.....................BBBBBBBBB..BBB.A
+..J........................BBBBBB..BBB.A
+..J..................BBBBBBBBBBBB..BBB.A
+..N.................BBBBBBBBBBBBB..BBB.A
+..P......................BBBBBBBB..BBB.A
+..D.................BBBBBBBBBBBBB..BBB.A
+..J.....................BBBBBBBBB..BBB.A
+..J........................BBBBBB..BBB.A
+..J..................BBBBBBBBBBBB..BBB.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──

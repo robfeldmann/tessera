@@ -6,18 +6,18 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
 
-  ▾   eu-west-1a                                ╭─ checkout-7d9f-4nvx ─────────╮
-  │ ▾   node-a1                                 │ image     v2.14.0            │
-▌ │ │   ● checkout-7d9f-4nvx                    │ status    ● ready            │
-  │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │
-  │ │   ● checkout-6c1e-r5tw                    │ zone      eu-west-1a         │
-  │ ▸   node-a2                                 │ age       just now           │
-  ▾   eu-west-1b                                │ restarts  0                  │
-  │ ▾   node-b1                                 │ cpu       310m of 1          │
-  │ │   ● checkout-7d9f-q2lx                    │ memory    612 MiB of 1 GiB   │
-  │ │   ● checkout-6c1e-h8vd                    │                              │
-  │ ▸   node-b2                                 │ ▐↻ Restart  ⇧ s▌             │
-  ▸   eu-west-1c                                ╰──────────────────────────────╯
+  ▾   eu-west-1a                              ╭─ checkout-7d9f-4nvx ───────────╮
+  │ ▾   node-a1                               │ image     v2.14.0              │
+▌ │ │   ● checkout-7d9f-4nvx                  │ status    ● ready              │
+  │ │   ● checkout-7d9f-8mzp                  │ node      node-a1              │
+  │ │   ● checkout-6c1e-r5tw                  │ zone      eu-west-1a           │
+  │ ▸   node-a2                               │ age       just now             │
+  ▾   eu-west-1b                              │ restarts  0                    │
+  │ ▾   node-b1                               │ cpu       310m of 1            │
+  │ │   ● checkout-7d9f-q2lx                  │ memory    612 MiB of 1 GiB     │
+  │ │   ● checkout-6c1e-h8vd                  │                                │
+  │ ▸   node-b2                               │ ▐↻ Restart  ⇧ s▌               │
+  ▸   eu-west-1c                              ╰────────────────────────────────╯
 
 
 
@@ -31,18 +31,18 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAAJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..B.............................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAA
-..A.B...........................................A.BBBBB........................A
-JKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBBBB....NN.................A
-..A.A...N.......................................A.BBBB.........................A
-..A.A...N.......................................A.BBBB.........................A
-..A.B...........................................A.BBB..........................A
-..B.............................................A.BBBBBBBB.....................A
-..A.B...........................................A.BBB..........................A
-..A.A...N.......................................A.BBBBBB.......................A
-..A.A...N.......................................A..............................A
-..A.B...........................................A.FGHHHHHHHHIIIIIF.............A
-..B.............................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..B...........................................AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAA
+..A.B.........................................A.BBBBB..........................A
+JKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..A.BBBBBB....NN...................A
+..A.A...N.....................................A.BBBB...........................A
+..A.A...N.....................................A.BBBB...........................A
+..A.B.........................................A.BBB............................A
+..B...........................................A.BBBBBBBB.......................A
+..A.B.........................................A.BBB............................A
+..A.A...N.....................................A.BBBBBB.........................A
+..A.A...N.....................................A................................A
+..A.B.........................................A.FGHHHHHHHHIIIIIF...............A
+..B...........................................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 

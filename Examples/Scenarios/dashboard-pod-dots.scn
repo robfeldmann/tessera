@@ -25,8 +25,8 @@ resize 80x24
 expect cell 9,8 fg=success
 expect cell 10,8 fg=success bg=selection.fill
 expect cell 16,8 fg=success
-expect cell 9,60 fg=success
-expect cell 9,62 fg=primary
+expect cell 9,59 fg=success
+expect cell 9,61 fg=primary
 check
 shot dots-80
 

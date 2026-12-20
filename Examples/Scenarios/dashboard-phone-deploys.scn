@@ -1,0 +1,90 @@
+# The deploy dashboard's Deploys tab on a phone with its keyboard up, 40x14. The key legend
+# gives way first, so the table keeps four rows and the card under it peeks: its head and
+# first fact. The card is a scroll view: `J` scrolls it down a view less one row and `K`
+# back, and the wheel over the card scrolls it a row a turn, held to what the card holds;
+# the wheel over the table moves the table, not the card. The card's checks are out of
+# sight, so they are inert and Tab finds nothing to move to; scrolled into sight they take
+# focus by Tab. A confirm still fits the dock, at the cost of the card's peek and a table
+# row, and `y` answers it. At 40x20 the card shows seven rows and the legend is still away;
+# at 80x16 the card sits beside the table and the legend is back.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+expect text 11 "  v2.13.0  Split the cart   ● replaced │"
+expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+expect text 13 "│ commit  a1b9f3e                      │"
+check
+shot launch
+
+key Tab
+expect focused role=table
+
+key J
+expect text 12 "│ commit  a1b9f3e                      │"
+expect text 13 "│ author  Ada Lovelace                 │"
+key K
+expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+
+wheel down 3 13,12
+expect text 12 "│ pods    3 of 12 at 25%               │"
+expect state role=table cursor "v2.14.0"
+wheel down 20 13,12
+expect text 12 "│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │"
+expect text 13 "╰──────────────────────────────────────╯"
+check
+shot card-end
+wheel up 20 13,12
+expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+
+wheel down role=table
+expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+wheel up role=table
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+
+key J
+key J
+key J
+key J
+key J
+key J
+expect text 12 "│   ✔ Smoke tests              passed  │"
+key Tab
+expect focused role=list
+key ArrowDown
+expect text 12 "│ ▌ ✔ Smoke tests              passed  │"
+key Shift+Tab
+expect focused role=table
+
+key K
+key K
+key K
+key K
+key K
+key K
+key p
+expect text "⚠ Promo"
+expect text 13 " ⚠ Promo…  ❯ ▐Promote  y▌   Cancel  esc"
+check
+shot confirm
+key y
+expect text "▐canary at 50%▌"
+expect text 13 "│ commit  a1b9f3e                      │"
+
+resize 40x20
+expect text 12 "  v2.12.9  Bump TLS librar  ● replaced │"
+expect text 13 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
+check
+shot deploys-20
+key J
+expect text 13 "│                                      │"
+key K
+expect text 13 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+
+resize 80x16
+expect text 14 "────────────────────────────────────────────────────────────────────────────────"
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J  scroll"
+check
+shot wide-16

@@ -5,20 +5,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.8.6 ──── [⇑ Promote  p] ─╮
-──────────────────────────────────────────────  │ Drop the old coupon API      │
-  v2.9.7   Fix a currency  ● replaced    Fri │  │ commit  2770d5e              │
-  v2.9.6   Batch inventor  ● replaced    Fri │  │ author  Grace Hopper         │
-  v2.9.5   Upgrade the HT  ● replaced    Wed │  │ pods    0 of 12              │
-  v2.9.4   Mask card numb  ● replaced    Wed │  │ ended   Sun                  │
-  v2.9.3   Move sessions   ● replaced    Tue │  │                              │
-  v2.9.2   Speed up the s  ● replaced    Tue │  │   ✔ Smoke tests      passed  │
-  v2.9.1   Fix the empty   ● reverted    Tue │  │   ✔ Contract tests   passed  │
-  v2.9.0   Add order note  ● replaced    Tue │  │   ✔ Migrations       passed  │
-  v2.8.9   Retire the v1   ● replaced    Mon │  │   ✔ Soak, 30 min     passed  │
-  v2.8.8   Tune the conne  ● replaced    Mon █  │                              │
-  v2.8.7   Index the orde  ● replaced    Sun █  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-▌ v2.8.6   Drop the old c  ● replaced    Sun █  ╰──────────────────────────────╯
+  Version  Change        State        When    ╭─ v2.8.6 ────── ▐⇑ Promote  p▌ ─╮
+────────────────────────────────────────────  │ Drop the old coupon API        │
+  v2.9.7   Fix a curren  ● replaced    Fri │  │ commit  2770d5e                │
+  v2.9.6   Batch invent  ● replaced    Fri │  │ author  Grace Hopper           │
+  v2.9.5   Upgrade the   ● replaced    Wed │  │ pods    0 of 12                │
+  v2.9.4   Mask card nu  ● replaced    Wed │  │ ended   Sun                    │
+  v2.9.3   Move session  ● replaced    Tue │  │                                │
+  v2.9.2   Speed up the  ● replaced    Tue │  │   ✔ Smoke tests        passed  │
+  v2.9.1   Fix the empt  ● reverted    Tue │  │   ✔ Contract tests     passed  │
+  v2.9.0   Add order no  ● replaced    Tue │  │   ✔ Migrations         passed  │
+  v2.8.9   Retire the v  ● replaced    Mon │  │   ✔ Soak, 30 min       passed  │
+  v2.8.8   Tune the con  ● replaced    Mon █  │                                │
+  v2.8.7   Index the or  ● replaced    Sun █  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+▌ v2.8.6   Drop the old  ● replaced    Sun █  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move   ⇞  page   [/]  view   F10  menus   q  quit

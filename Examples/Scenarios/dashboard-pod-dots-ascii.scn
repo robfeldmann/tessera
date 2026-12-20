@@ -6,11 +6,12 @@ size 80x24
 term colors=true theme=probe glyphs=ascii
 
 key ]
-expect text 10 "> | |   [x] checkout-7d9f-8mzp                  | node      node-a1            |"
+expect text 10 "> | |   [x] checkout-7d9f-8mzp                | node      node-a1              |"
 expect cell 9,8 fg=success
 expect cell 9,10 fg=success
 expect cell 10,9 fg=success bg=selection.fill
+expect cell 9,59 fg=success
 expect cell 9,60 fg=success
-expect cell 9,62 fg=success
+expect cell 9,61 fg=success
 check
 shot dots-ascii

@@ -6,23 +6,23 @@ acme > checkout-api > production  eu-west-1        [canary at 50%]  [Refresh  |]
  Deploys 48  Pods 12  Activity  Config
 ============--------------------------------------------------------------------
 
-  Version  Change          State        When    +- v2.14.0 --- [^ Promote  p] -+
-----------------------------------------------  | Cache cart totals            |
-> v2.14.0  Cache cart tot  * canary    14:02 #  | commit  a1b9f3e              |
-  v2.13.2  Fix tax roundi  * live      11:40 #  | author  Ada Lovelace         |
-  v2.13.1  Retry payment   * reverted  09:15 #  | pods    6 of 12 at 50%       |
-  v2.13.0  Split the cart  * replaced    Mon |  | next    100% at 15:02        |
-  v2.12.9  Bump TLS libra  * replaced    Mon |  |                              |
-  v2.12.8  Add Apple Pay   * replaced    Fri |  |   [ok] Smoke tests   passed  |
-  v2.12.7  Log slow queri  * replaced    Fri |  |   [ok] Contract te~  passed  |
-  v2.12.6  Trim cart payl  * reverted    Thu |  |   [ok] Migrations    passed  |
-  v2.12.5  New Postgres d  * replaced    Thu |  |   [*] Soak, 30 min  running  |
-  v2.12.4  Rename tax ser  * replaced    Wed |  |                              |
-  v2.12.3  Index the orde  * replaced    Wed |  | [Roll back  shift-r]         |
-  v2.12.2  Drop the old c  * replaced    Wed |  +------------------------------+
+  Version  Change        State        When    +- v2.14.0 ----- [^ Promote  p] -+
+--------------------------------------------  | Cache cart totals              |
+> v2.14.0  Cache cart t  * canary    14:02 #  | commit  a1b9f3e                |
+  v2.13.2  Fix tax roun  * live      11:40 #  | author  Ada Lovelace           |
+  v2.13.1  Retry paymen  * reverted  09:15 #  | pods    6 of 12 at 50%         |
+  v2.13.0  Split the ca  * replaced    Mon |  | next    100% at 15:02          |
+  v2.12.9  Bump TLS lib  * replaced    Mon |  |                                |
+  v2.12.8  Add Apple Pa  * replaced    Fri |  |   [ok] Smoke tests     passed  |
+  v2.12.7  Log slow que  * replaced    Fri |  |   [ok] Contract tests  passed  |
+  v2.12.6  Trim cart pa  * reverted    Thu |  |   [ok] Migrations      passed  |
+  v2.12.5  New Postgres  * replaced    Thu |  |   [*] Soak, 30 min    running  |
+  v2.12.4  Rename tax s  * replaced    Wed |  |                                |
+  v2.12.3  Index the or  * replaced    Wed |  | [Roll back  shift-r | Logs  l] |
+  v2.12.2  Drop the old  * replaced    Wed |  +--------------------------------+
 
 --------------------------------------------------------------------------------
-up/down move | pgdn page | [/] view | l logs | F10 menus | q quit
+up/down move | pgdn page | [/] view | F10 menus | q quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB..AAAAAAAAA........BBBBBBBBBBBBBBB..........AAB
 .BBBBBBBAAA..AAAAAAA..AAAAAAAA..AAAAAA
 BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..AAAAAAA..AAAAAA..........AAAAA........AAAA....AA.BBBBBBB.AAA.BCCCCCCCCCCCCB.AA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-BDDDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDDDB..A.AAAAAA.......................A
-.............................................B..A.AAAAAA.......................A
-.............................................B..A.AAAA.........................A
-...........................A.................A..A.AAAA.........................A
-...........................A.................A..A..............................A
-...........................A.................A..A......................AAAAAA..A
-...........................A.................A..A......................AAAAAA..A
-.............................................A..A......................AAAAAA..A
-...........................A.................A..A.....................AAAAAAA..A
-...........................A.................A..A..............................A
-...........................A.................A..A...........AAAAAAAAA..........A
-...........................A.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..AAAAAAA..AAAAAA........AAAAA........AAAA....AA.BBBBBBB.AAAAA.BCCCCCCCCCCCCB.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
+BDDDDDDDDDDDDDDDDDDDDDDDDCDDDDDDDDDDDDDDDDDB..A.AAAAAA.........................A
+...........................................B..A.AAAAAA.........................A
+...........................................B..A.AAAA...........................A
+.........................A.................A..A.AAAA...........................A
+.........................A.................A..A................................A
+.........................A.................A..A........................AAAAAA..A
+.........................A.................A..A........................AAAAAA..A
+...........................................A..A........................AAAAAA..A
+.........................A.................A..A.......................AAAAAAA..A
+.........................A.................A..A................................A
+.........................A.................A..A...........AAAAAAAAAAAA....AAA..A
+.........................A.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEAAAAAAAAEEEAAAAAAAAAEAAAAA
+EEEEEEEAAAAAAAAEEEEAAAAAAAAEEEAAAAAAAAEEEAAAAAAAAAEAAAAA
 ── legend ──
 .  default
 A  dim

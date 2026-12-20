@@ -1,0 +1,40 @@
+# The deploy dashboard's Config tab on a phone with its keyboard up, 40x14, and at 40x20.
+# The nav and the section's title keep their rows and the blank rows go, so the facts keep
+# six rows; Edit moves up to the title's row, so it stays in sight while the facts scroll
+# under it. The last fact wraps to a seventh row, which the wheel over the facts or `J`
+# brings into sight. At 40x20 every fact fits, so Edit goes back under them.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key [
+expect text 6 " ◉ General ▐Environments ˅▌ Hooks"
+expect text 7 "Production                   ▐✎ Edit  e▌"
+expect text 8 "  region     eu-west-1"
+expect text 13 "  rollback   error rate over 0.50% for 5"
+check
+shot launch
+
+wheel down 3 role=kv
+expect text 8 "  replicas   12, 3 per zone"
+expect text 13 "             min"
+wheel up role=kv
+expect text 8 "  region     eu-west-1"
+key J
+expect text 13 "             min"
+key K
+expect text 8 "  region     eu-west-1"
+
+key e
+expect text 7 "Production  ▐editing▌        ▐✎ Done  e▌"
+check
+shot editing
+key e
+expect text 7 "Production                   ▐✎ Edit  e▌"
+
+resize 40x20
+expect text 10 "  region     eu-west-1"
+expect text 16 "             min"
+expect text 18 "  ▐✎ Edit  e▌"
+check
+shot config-20

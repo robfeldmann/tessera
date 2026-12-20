@@ -6,23 +6,23 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ▶ Deploy started  v2.12.3, Ada Lovelace                              Wed   ⏎
-  ✔ Smoke tests passed  v2.12.3, Ada Lovelace                               Wed
-  ✔ Contract tests passed  v2.12.3, Ada Lovelace                            Wed
-  ✔ Deploy finished  v2.12.3, Ada Lovelace                                  Wed
-  ℹ Config changed  soak 30 min per step                                    Wed
-  ⚠ Error rate over SLO  v2.12.3, Ada Lovelace                              Wed
-  ▶ Deploy started  v2.12.2, Grace Hopper                                   Wed
-  ✔ Smoke tests passed  v2.12.2, Grace Hopper                               Wed
-  ✔ Contract tests passed  v2.12.2, Grace Hopper                            Wed
-  ✔ Deploy finished  v2.12.2, Grace Hopper                                  Wed
-  ℹ Config changed  soak 30 min per step                                    Wed
-  ⚠ Error rate over SLO  v2.12.2, Grace Hopper                              Wed
-
-49–60 of 212 events                                                          ‹ ›
+  ✔ Smoke tests passed  v2.12.4, Margaret Hamilton                         Wed │
+  ✔ Contract tests passed  v2.12.4, Margaret Hamilton                      Wed │
+  ✔ Deploy finished  v2.12.4, Margaret Hamilton                            Wed █
+  ℹ Config changed  soak 30 min per step                                   Wed │
+  ⚠ Error rate over SLO  v2.12.4, Margaret Hamilton                        Wed │
+  ▶ Deploy started  v2.12.3, Ada Lovelace                                  Wed │
+  ✔ Smoke tests passed  v2.12.3, Ada Lovelace                              Wed │
+  ✔ Contract tests passed  v2.12.3, Ada Lovelace                           Wed │
+  ✔ Deploy finished  v2.12.3, Ada Lovelace                                 Wed │
+  ℹ Config changed  soak 30 min per step                                   Wed │
+  ⚠ Error rate over SLO  v2.12.3, Ada Lovelace                             Wed │
+  ▶ Deploy started  v2.12.2, Grace Hopper                                  Wed │
+  ✔ Smoke tests passed  v2.12.2, Grace Hopper                              Wed │
+▌ ✔ Contract tests passed  v2.12.2, Grace Hopper                      Wed   ⏎  │
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
 AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-DJKJJJJJJJJJJJJJJJJJLLLLLLLLLLLLLLLLLLLLLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLLLJJHHHJ
-..M.....................BBBBBBBBBBBBBBBBBBBBB...............................BBB
-..M........................BBBBBBBBBBBBBBBBBBBBB............................BBB
-..M..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
-..N.................BBBBBBBBBBBBBBBBBBBB....................................BBB
-..O......................BBBBBBBBBBBBBBBBBBBBB..............................BBB
-..D.................BBBBBBBBBBBBBBBBBBBBB...................................BBB
-..M.....................BBBBBBBBBBBBBBBBBBBBB...............................BBB
-..M........................BBBBBBBBBBBBBBBBBBBBB............................BBB
-..M..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
-..N.................BBBBBBBBBBBBBBBBBBBB....................................BBB
-..O......................BBBBBBBBBBBBBBBBBBBBB..............................BBB
-
-CCCCCBBBBCCCBBBBBBB
+..J.....................BBBBBBBBBBBBBBBBBBBBBBBBBB.........................BBB.A
+..J........................BBBBBBBBBBBBBBBBBBBBBBBBBB......................BBB.A
+..J..................BBBBBBBBBBBBBBBBBBBBBBBBBB............................BBB.D
+..K.................BBBBBBBBBBBBBBBBBBBB...................................BBB.A
+..L......................BBBBBBBBBBBBBBBBBBBBBBBBBB........................BBB.A
+..D.................BBBBBBBBBBBBBBBBBBBBB..................................BBB.A
+..J.....................BBBBBBBBBBBBBBBBBBBBB..............................BBB.A
+..J........................BBBBBBBBBBBBBBBBBBBBB...........................BBB.A
+..J..................BBBBBBBBBBBBBBBBBBBBB.................................BBB.A
+..K.................BBBBBBBBBBBBBBBBBBBB...................................BBB.A
+..L......................BBBBBBBBBBBBBBBBBBBBB.............................BBB.A
+..D.................BBBBBBBBBBBBBBBBBBBBB..................................BBB.A
+..J.....................BBBBBBBBBBBBBBBBBBBBB..............................BBB.A
+DMNMMMMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMMMMMMMOOOMMHHHMA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -59,9 +59,9 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#194242
-K  fg=indexed(14) bg=#194242
-L  fg=#8b8b8b bg=#194242
-M  fg=indexed(10)
-N  fg=#9d9dff
-O  fg=indexed(11)
+J  fg=indexed(10)
+K  fg=#9d9dff
+L  fg=indexed(11)
+M  bg=#194242
+N  fg=indexed(10) bg=#194242
+O  fg=#8b8b8b bg=#194242

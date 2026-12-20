@@ -1,0 +1,45 @@
+── chars ──
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+────────────━━━━━━━━━───────────────────
+  ▾   eu-west-1a
+  │ ▾   node-a1
+  │ │   ● checkout-7d9f-2kq4
+▌ │ │   ● checkout-7d9f-8mzp
+  │ │   ● checkout-6c1e-r5tw
+╭─ checkout-7d9f-8mzp ─────────────────╮
+│ image     v2.14.0                    │
+│ status    ● ready                    │
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
+DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
+.BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
+AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
+..B
+..A.B
+..A.A...J
+DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+..A.A...J
+AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
+A.BBBBB................................A
+A.BBBBBB....JJ.........................A
+── legend ──
+.  default
+A  fg=#707070
+B  fg=#8b8b8b
+C  bold
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  fg=#2d2d2d
+G  fg=indexed(14) bg=#2d2d2d
+H  bg=#2d2d2d
+I  fg=#8b8b8b bg=#2d2d2d
+J  fg=indexed(10)
+K  bg=#194242
+L  fg=#707070 bg=#194242
+M  fg=indexed(10) bg=#194242

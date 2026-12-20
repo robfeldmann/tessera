@@ -74,7 +74,7 @@ struct DashboardDemoTests {
     let rows = try await screen(
       at: .desktop, after: presses.map { key($0) })
     let marks: [String: String] = [
-      "Pods": "eu-west-1a", "Activity": "events", "Config": "approvers",
+      "Pods": "eu-west-1a", "Activity": "Canary at 25%", "Config": "approvers",
     ]
     let mark = try #require(marks[tab])
     #expect(contains(rows, mark), "\(tab) draws its own page")

@@ -5,20 +5,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ▶ Deploy started  v2.12.3, Ada Lovelace                              Wed   ⏎
-  ✔ Smoke tests passed  v2.12.3, Ada Lovelace                               Wed
-  ✔ Contract tests passed  v2.12.3, Ada Lovelace                            Wed
-  ✔ Deploy finished  v2.12.3, Ada Lovelace                                  Wed
-  ℹ Config changed  soak 30 min per step                                    Wed
-  ⚠ Error rate over SLO  v2.12.3, Ada Lovelace                              Wed
-  ▶ Deploy started  v2.12.2, Grace Hopper                                   Wed
-  ✔ Smoke tests passed  v2.12.2, Grace Hopper                               Wed
-  ✔ Contract tests passed  v2.12.2, Grace Hopper                            Wed
-  ✔ Deploy finished  v2.12.2, Grace Hopper                                  Wed
-  ℹ Config changed  soak 30 min per step                                    Wed
-  ⚠ Error rate over SLO  v2.12.2, Grace Hopper                              Wed
-
-49–60 of 212 events                                                          ‹ ›
+  ✔ Smoke tests passed  v2.12.4, Margaret Hamilton                         Wed │
+  ✔ Contract tests passed  v2.12.4, Margaret Hamilton                      Wed │
+  ✔ Deploy finished  v2.12.4, Margaret Hamilton                            Wed █
+  ℹ Config changed  soak 30 min per step                                   Wed │
+  ⚠ Error rate over SLO  v2.12.4, Margaret Hamilton                        Wed │
+  ▶ Deploy started  v2.12.3, Ada Lovelace                                  Wed │
+  ✔ Smoke tests passed  v2.12.3, Ada Lovelace                              Wed │
+  ✔ Contract tests passed  v2.12.3, Ada Lovelace                           Wed │
+  ✔ Deploy finished  v2.12.3, Ada Lovelace                                 Wed │
+  ℹ Config changed  soak 30 min per step                                   Wed │
+  ⚠ Error rate over SLO  v2.12.3, Ada Lovelace                             Wed │
+  ▶ Deploy started  v2.12.2, Grace Hopper                                  Wed │
+  ✔ Smoke tests passed  v2.12.2, Grace Hopper                              Wed │
+▌ ✔ Contract tests passed  v2.12.2, Grace Hopper                      Wed   ⏎  │
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit

@@ -78,7 +78,7 @@ key R
 expect text "⚠ Roll back v2.14.0?"
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻ Refresh  r▌"
-expect text "v2.13.2  Fix tax roundi  ● live"
+expect text "v2.13.2  Fix tax roun  ● live"
 check
 shot rolled-back
 
@@ -129,16 +129,16 @@ check
 shot pods
 
 key ]
-expect text "1–12 of 217 events"
 expect focused role=list
+expect text "▌ ▶ Deploy started  v2.14.0"
 key PageDown
-expect text "13–24 of 217 events"
+expect text "▌ ⚠ Error rate over SLO  v2.12.9"
 key PageUp
-expect text "1–12 of 217 events"
+expect text 7 "▌ ▶ Deploy started  v2.14.0, Ada Lovelace                           14:02   ⏎  █"
 check
 shot activity
 key End
-expect text "▌ ▶ Deploy started  v2.13.2"
+expect text "▌ ✔ Smoke tests passed  v2.9.6, Margaret Hamilton"
 key Home
 expect text "▌ ↻ Pod restarted"
 key ArrowDown

@@ -14,12 +14,12 @@ expect state role=table scroll 9
 wheel up 3 role=table
 expect state role=table scroll 0
 expect state role=table cursor "v2.14.0"
-expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  a1b9f3e              │"
-expect text 20 "  v2.12.2  Drop the old c  ● replaced    Wed │  ╰──────────────────────────────╯"
+expect text 9 "▌ v2.14.0  Cache cart t  ● canary    14:02 █  │ commit  a1b9f3e                │"
+expect text 20 "  v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯"
 wheel down 3 role=list
 wheel up 3 role=list
-expect text 14 "  v2.12.8  Add Apple Pay   ● replaced    Fri │  │   ✔ Smoke tests      passed  │"
-expect text 17 "  v2.12.5  New Postgres d  ● replaced    Thu │  │   ◷ Soak, 30 min    running  │"
+expect text 14 "  v2.12.8  Add Apple Pa  ● replaced    Fri │  │   ✔ Smoke tests        passed  │"
+expect text 17 "  v2.12.5  New Postgres  ● replaced    Thu │  │   ◷ Soak, 30 min      running  │"
 expect state role=table scroll 0
 check
 shot deploys
@@ -28,16 +28,15 @@ key ]
 wheel down 5 role=treeRow label=checkout-7d9f-2kq4
 wheel up 5 role=treeRow label=checkout-7d9f-2kq4
 expect state role=tree cursor "checkout-7d9f-8mzp"
-expect text 10 "▌ │ │   ● checkout-7d9f-8mzp                    │ node      node-a1            │"
-expect text 18 "  ▸   eu-west-1c                                ╰──────────────────────────────╯"
+expect text 10 "▌ │ │   ● checkout-7d9f-8mzp                  │ node      node-a1              │"
+expect text 18 "  ▸   eu-west-1c                              ╰────────────────────────────────╯"
 check
 shot pods
 
 key ]
 wheel down 5 role=list
 wheel up 5 role=list
-expect text 7 "  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                  14:20"
-expect text 18 "  ✔ Deploy finished  v2.13.0, Katherine J.                                  Mon"
-expect text "1–12 of 212 events"
+expect text 7 "  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                 14:20 █"
+expect text 18 "  ✔ Deploy finished  v2.13.0, Katherine J.                                 Mon │"
 check
 shot activity

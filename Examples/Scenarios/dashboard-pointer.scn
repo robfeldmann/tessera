@@ -1,8 +1,9 @@
 # The deploy dashboard at 80x24, driven by the pointer alone, every target found by its role
-# and label: a table row, a crumb, a pager arrow on the feed, a tab, a tree row, a nav pill,
-# a menu title and a menu row are parts of their kinds, and the buttons are found by their
-# labels, a confirm strip's by their order. A click on a row picks the deploy under it and
-# fills the card; the wheel scrolls the rows and a click picks a row it brought into view,
+# and label: a table row, a crumb, a tab, a tree row, a nav pill, a menu title and a menu
+# row are parts of their kinds, and the buttons are found by their labels, a confirm
+# strip's by their order. A click on a row picks the deploy under it and fills the card;
+# the card's Logs button reads Checks while the logs show, and back. The wheel scrolls the
+# rows and a click picks a row it brought into view; over the feed it scrolls the events;
 # the tabs switch, the tree takes the cursor, the nav picks a section, Edit toggles, and the
 # menubar opens a menu by its title and chooses a row.
 app deploy-dashboard
@@ -15,7 +16,8 @@ expect state role=table cursor "v2.12.9"
 expect text "╭─ v2.12.9"
 click role=button label=Logs
 expect text "Mon rollout of v2.12.9"
-click role=button label=Logs
+click role=button label=Checks
+expect text "Smoke tests"
 click role=tableRow label=v2.14.0
 expect state role=table cursor "v2.14.0"
 click role=button label=Promote
@@ -57,9 +59,9 @@ shot pods
 
 click role=tab label=Activity
 click role=list
-expect text "1–12 of 216 events"
-click role=pagerArrow label=next
-expect text "13–24 of 216 events"
+expect text 7 "  ↻ Pod restarted  checkout-7d9f-8mzp                                    14:24 █"
+wheel down 3 role=list
+expect text 7 "  ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 █"
 check
 shot activity
 

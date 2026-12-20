@@ -6,20 +6,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.11.9 ─── [⇑ Promote  p] ─╮
-──────────────────────────────────────────────  │ Upgrade the HTTP client      │
-  v2.12.7  Log slow queri  ● replaced    Fri │  │ commit  2e35b64              │
-  v2.12.6  Trim cart payl  ● reverted    Thu █  │ author  Ada Lovelace         │
-  v2.12.5  New Postgres d  ● replaced    Thu █  │ pods    0 of 12              │
-  v2.12.4  Rename tax ser  ● replaced    Wed █  │ reason  error rate over SLO  │
-  v2.12.3  Index the orde  ● replaced    Wed │  │                              │
-  v2.12.2  Drop the old c  ● replaced    Wed │  │   ✔ Smoke tests      passed  │
-  v2.12.1  Fix a currency  ● replaced    Tue │  │   ⊗ Contract tests   failed  │
-  v2.12.0  Batch inventor  ● replaced    Tue │  │   − Migrations      skipped  │
-▌ v2.11.9  Upgrade the HT  ● reverted    Tue │  │   − Soak, 30 min    skipped  │
-  v2.11.8  Mask card numb  ● replaced    Tue │  │                              │
-  v2.11.7  Move sessions   ● replaced    Mon │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-  v2.11.6  Speed up the s  ● replaced    Mon │  ╰──────────────────────────────╯
+  Version  Change        State        When    ╭─ v2.11.9 ───── ▐⇑ Promote  p▌ ─╮
+────────────────────────────────────────────  │ Upgrade the HTTP client        │
+  v2.12.7  Log slow que  ● replaced    Fri │  │ commit  2e35b64                │
+  v2.12.6  Trim cart pa  ● reverted    Thu █  │ author  Ada Lovelace           │
+  v2.12.5  New Postgres  ● replaced    Thu █  │ pods    0 of 12                │
+  v2.12.4  Rename tax s  ● replaced    Wed █  │ reason  error rate over SLO    │
+  v2.12.3  Index the or  ● replaced    Wed │  │                                │
+  v2.12.2  Drop the old  ● replaced    Wed │  │   ✔ Smoke tests        passed  │
+  v2.12.1  Fix a curren  ● replaced    Tue │  │   ⊗ Contract tests     failed  │
+  v2.12.0  Batch invent  ● replaced    Tue │  │   − Migrations        skipped  │
+▌ v2.11.9  Upgrade the   ● reverted    Tue │  │   − Soak, 30 min      skipped  │
+  v2.11.8  Mask card nu  ● replaced    Tue │  │                                │
+  v2.11.7  Move session  ● replaced    Mon │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.11.6  Speed up the  ● replaced    Mon │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit
@@ -31,20 +31,20 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.AAAAAAAAAAAAAA.AA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-...........................B.................A..A.BBBBBB.......................A
-...........................J.................D..A.BBBBBB.......................A
-...........................B.................D..A.BBBB.........................A
-...........................B.................D..A.BBBBBB.......................A
-...........................B.................A..A..............................A
-...........................B.................A..A...K..................BBBBBB..A
-...........................B.................A..A...J..................BBBBBB..A
-...........................B.................A..A...B.................BBBBBBB..A
-DLLLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLLLA..A...B.................BBBBBBB..A
-...........................B.................A..A..............................A
-...........................B.................A..A.FNNNNNNNNNNNNNNNNNNNHHHHIIIF.A
-...........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCCC.AAAAA.FJJJJJJJJJJJJF.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
+.........................B.................A..A.BBBBBB.........................A
+.........................K.................D..A.BBBBBB.........................A
+.........................B.................D..A.BBBB...........................A
+.........................B.................D..A.BBBBBB.........................A
+.........................B.................A..A................................A
+.........................B.................A..A...L....................BBBBBB..A
+.........................B.................A..A...K....................BBBBBB..A
+.........................B.................A..A...B...................BBBBBBB..A
+DMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMMMA..A...B...................BBBBBBB..A
+.........................B.................A..A................................A
+.........................B.................A..A.FJJJJJJJJJJJJJJJJJJJHHHHIIIF...A
+.........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
@@ -59,8 +59,8 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  fg=#ff8080
-K  fg=indexed(10)
-L  bg=#194242
-M  fg=#ff8080 bg=#194242
-N  fg=#707070 bg=#2d2d2d
+J  fg=#707070 bg=#2d2d2d
+K  fg=#ff8080
+L  fg=indexed(10)
+M  bg=#194242
+N  fg=#ff8080 bg=#194242

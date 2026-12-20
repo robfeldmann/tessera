@@ -6,23 +6,23 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ⚠ Error rate over SLO  2.1% against 0.50%                          09:24   ⏎
-  ▶ Deploy started  v2.13.1, Ada Lovelace                                 09:15
-  ℹ Config changed  canary steps 25, 50, 100                              08:50
-  ✔ Deploy finished  v2.13.0, Katherine J.                                  Mon
-  ▶ Deploy started  v2.12.9, Grace Hopper                                   Mon
-  ✔ Smoke tests passed  v2.12.9, Grace Hopper                               Mon
-  ✔ Contract tests passed  v2.12.9, Grace Hopper                            Mon
-  ✔ Deploy finished  v2.12.9, Grace Hopper                                  Mon
-  ℹ Config changed  soak 30 min per step                                    Mon
-  ⚠ Error rate over SLO  v2.12.9, Grace Hopper                              Mon
-  ▶ Deploy started  v2.12.8, Margaret Hamilton                              Fri
-  ✔ Smoke tests passed  v2.12.8, Margaret Hamilton                          Fri
-
-13–24 of 216 events                                                          ‹ ›
+  ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 █
+  ▶ Deploy started  v2.13.2, Grace Hopper                                11:40 │
+  ↺ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
+  ⚠ Error rate over SLO  2.1% against 0.50%                              09:24 │
+  ▶ Deploy started  v2.13.1, Ada Lovelace                                09:15 │
+  ℹ Config changed  canary steps 25, 50, 100                             08:50 │
+  ✔ Deploy finished  v2.13.0, Katherine J.                                 Mon │
+  ▶ Deploy started  v2.12.9, Grace Hopper                                  Mon │
+  ✔ Smoke tests passed  v2.12.9, Grace Hopper                              Mon │
+  ✔ Contract tests passed  v2.12.9, Grace Hopper                           Mon │
+  ✔ Deploy finished  v2.12.9, Grace Hopper                                 Mon │
+  ℹ Config changed  soak 30 min per step                                   Mon │
+  ⚠ Error rate over SLO  v2.12.9, Grace Hopper                             Mon │
+  ▶ Deploy started  v2.12.8, Margaret Hamilton                             Fri │
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,23 +31,23 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..CCCCCCCC..BBBBBB
 AAAAAAAAAAAAAAAAAAAAAJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-JKLKKKKKKKKKKKKKKKKKKKKKKMMMMMMMMMMMMMMMMMMKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMKKHHHK
-..J.................BBBBBBBBBBBBBBBBBBBBB.................................BBBBB
-..N.................BBBBBBBBBBBBBBBBBBBBBBBB..............................BBBBB
-..O..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
-..J.................BBBBBBBBBBBBBBBBBBBBB...................................BBB
-..O.....................BBBBBBBBBBBBBBBBBBBBB...............................BBB
-..O........................BBBBBBBBBBBBBBBBBBBBB............................BBB
-..O..................BBBBBBBBBBBBBBBBBBBBB..................................BBB
-..N.................BBBBBBBBBBBBBBBBBBBB....................................BBB
-..P......................BBBBBBBBBBBBBBBBBBBBB..............................BBB
-..J.................BBBBBBBBBBBBBBBBBBBBBBBBBB..............................BBB
-..O.....................BBBBBBBBBBBBBBBBBBBBBBBBBB..........................BBB
-
-CCCCCBBBBCCCBBBBBBB
+..K..................BBBBBBBBBBBBBBBBBBBBB...............................BBBBB.J
+..J.................BBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..D..............BBBBBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..L......................BBBBBBBBBBBBBBBBBB..............................BBBBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBB................................BBBBB.A
+..M.................BBBBBBBBBBBBBBBBBBBBBBBB.............................BBBBB.A
+..K..................BBBBBBBBBBBBBBBBBBBBB.................................BBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBB..................................BBB.A
+..K.....................BBBBBBBBBBBBBBBBBBBBB..............................BBB.A
+..K........................BBBBBBBBBBBBBBBBBBBBB...........................BBB.A
+..K..................BBBBBBBBBBBBBBBBBBBBB.................................BBB.A
+..M.................BBBBBBBBBBBBBBBBBBBB...................................BBB.A
+..L......................BBBBBBBBBBBBBBBBBBBBB.............................BBB.A
+..J.................BBBBBBBBBBBBBBBBBBBBBBBBBB.............................BBB.A
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -60,9 +60,6 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(14)
-K  bg=#194242
-L  fg=indexed(11) bg=#194242
-M  fg=#8b8b8b bg=#194242
-N  fg=#9d9dff
-O  fg=indexed(10)
-P  fg=indexed(11)
+K  fg=indexed(10)
+L  fg=indexed(11)
+M  fg=#9d9dff

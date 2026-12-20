@@ -5,20 +5,20 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ─────────────────────━━━━━━━━━━─────────────────────────────────────────────────
 
-▌ ↻ Pod restarted  checkout-7d9f-2kq4                                     14:25
-  ✔ Refreshed  checkout-api in production                                 14:24
-  ↺ Rolled back  v2.14.0                                                  14:23
-  ✔ Deploy finished  v2.14.0                                              14:22
-  ⇑ Canary at 50%  v2.14.0                                                14:21
-  ⇑ Canary at 25%  v2.14.0, Ada Lovelace                                  14:20
-  ✔ Contract tests passed  v2.14.0                                        14:12
-  ✔ Smoke tests passed  v2.14.0                                           14:06
-  ▶ Deploy started  v2.14.0, Ada Lovelace                                 14:02
-  ℹ Grace Hopper went on call  until Fri 09:00                            12:00
-  ✔ Deploy finished  v2.13.2, Grace Hopper                                11:52
-  ▶ Deploy started  v2.13.2, Grace Hopper                                 11:40
-
-1–12 of 217 events                                                           ‹ ›
+▌ ▶ Deploy started  v2.14.0, Ada Lovelace                           14:02   ⏎  █
+  ℹ Grace Hopper went on call  until Fri 09:00                           12:00 │
+  ✔ Deploy finished  v2.13.2, Grace Hopper                               11:52 │
+  ▶ Deploy started  v2.13.2, Grace Hopper                                11:40 │
+  ↺ Rolled back  v2.13.1, error rate 2.1%                                09:31 │
+  ⚠ Error rate over SLO  2.1% against 0.50%                              09:24 │
+  ▶ Deploy started  v2.13.1, Ada Lovelace                                09:15 │
+  ℹ Config changed  canary steps 25, 50, 100                             08:50 │
+  ✔ Deploy finished  v2.13.0, Katherine J.                                 Mon │
+  ▶ Deploy started  v2.12.9, Grace Hopper                                  Mon │
+  ✔ Smoke tests passed  v2.12.9, Grace Hopper                              Mon │
+  ✔ Contract tests passed  v2.12.9, Grace Hopper                           Mon │
+  ✔ Deploy finished  v2.12.9, Grace Hopper                                 Mon │
+  ℹ Config changed  soak 30 min per step                                   Mon │
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   ⏎  open   [/]  view   F10  menus   q  quit

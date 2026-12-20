@@ -24,16 +24,39 @@ extension DashboardDemo {
     .keyBinding(
       "esc", label: "cancel", priority: 3, isEnabled: editorShows
     ) { self.cancel() }
+    .keyBinding("J", label: "scroll", priority: 2, isEnabled: isCut) {
+      self.page(down: true)
+    }
+    .keyBinding("K", label: "scroll up", priority: 1, isEnabled: isCut) {
+      self.page(down: false)
+    }
+    // A card's button the card has scrolled away is inert; its key stays the program's.
+    .keyBinding(
+      "p", label: "promote", priority: 0, isEnabled: shortcutHidden(0, "deploys")
+    ) { self.askPromote() }
+    .keyBinding(
+      "R", label: "roll back", priority: 0,
+      isEnabled: shortcutHidden(deployCardRows - 2, "deploys")
+    ) { self.askRollBack() }
+    .keyBinding(
+      "l", label: "logs", priority: 0,
+      isEnabled: shortcutHidden(deployCardRows - 2, "deploys")
+    ) { self.openLogs() }
+    .keyBinding(
+      "S", label: "restart", priority: 0,
+      isEnabled: shortcutHidden(podCardRows - 2, "pods")
+    ) { self.askRestart() }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
   private var content: some View {
     Col(alignment: .stretch, spacing: .none) {
       head
-      tabs.padding(EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0))
+      tabs.padding(
+        EdgeInsets(top: fit.isAiry ? 1 : 0, leading: 0, bottom: 0, trailing: 0))
       tabView.padding(
         EdgeInsets(
-          top: isCompact ? 0 : 1, leading: 0, bottom: isCompact ? 0 : 1, trailing: 0)
+          top: fit.isAiry ? 1 : 0, leading: 0, bottom: fit.isAiry ? 1 : 0, trailing: 0)
       )
       .grow()
     }
@@ -83,6 +106,12 @@ extension DashboardDemo {
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
+  }
+
+  /// Whether the button on `row` of the tab `id`'s card is out of sight, so the program
+  /// takes its key.
+  private func shortcutHidden(_ row: Int, _ id: String) -> Bool {
+    tab == id && confirm == nil && !inSight(row, of: id)
   }
 }
 
@@ -177,9 +206,13 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var deploysView: some View {
-    DashboardAside(compact: isCompact, asideWidth: cardWidth, stretchAside: true) {
+    DashboardAside(
+      compact: isCompact, asideWidth: cardWidth, stretchAside: true, gap: fit.hasGap
+    ) {
       deployTable
-      deployCard
+      scrolled("deploys") {
+        deployCard.frame(minHeight: deployCardViewport)
+      }
     }
   }
 
@@ -239,17 +272,29 @@ extension DashboardDemo {
         checksView(of: current).padding(
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
         actions(of: current).padding(
-          EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0))
+          EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0)
+        )
+        .inert(!inSight(deployCardRows - 2, of: "deploys"))
       }
     } end: {
       Button("Promote", icon: .rocket) { self.askPromote() }
         .variant(.primary)
         .keyboardShortcut("p")
         .disabled(!canPromote(current.version))
+        .inert(!inSight(0, of: "deploys"))
     }
   }
 
-  private func facts(of deploy: DashboardDeploy) -> [KVItem] {
+  /// The tab's scroll view, `viewport(of:)` rows tall, at the rows the program scrolled
+  /// it to.
+  private func scrolled(_ id: String, @ViewBuilder _ content: () -> some View)
+    -> some View
+  {
+    content().scrolledBy(scroll(of: id), rows: viewport(of: id), fixed: true)
+  }
+
+  /// The facts the deploy card lists; ``deployCardRows`` counts them.
+  func facts(of deploy: DashboardDeploy) -> [KVItem] {
     var items = [
       KVItem("commit", [span(deploy.commit, .mono)]),
       KVItem("author", deploy.author),
@@ -297,6 +342,7 @@ extension DashboardDemo {
           self.openLogs(of: deploy.checks[index].name)
         }
       }
+      .inert(!checksInSight)
     }
   }
 
@@ -322,9 +368,8 @@ extension DashboardDemo {
         .variant(.danger)
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
-      Button("Logs") { self.openLogs() }
+      Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
         .keyboardShortcut("l")
-        .pressed(logs != nil)
     }
     .variant(.joined)
   }
@@ -336,10 +381,12 @@ extension DashboardDemo {
   @ViewBuilder
   private var podsView: some View {
     DashboardAside(
-      compact: isCompact, asideWidth: cardWidth, stretchAside: false
+      compact: isCompact, asideWidth: cardWidth, stretchAside: false, gap: fit.hasGap
     ) {
       podTree
-      podCard
+      scrolled("pods") {
+        podCard
+      }
     }
   }
 
@@ -364,6 +411,7 @@ extension DashboardDemo {
     .cursor(podCursor)
     .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
+    .scrolledBy(treeScroll, rows: min(treeViewport, treeRows.count))
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
@@ -386,32 +434,14 @@ extension DashboardDemo {
     Button("Restart", icon: .repeat) { self.askRestart() }
       .keyboardShortcut("S")
       .disabled(cursorPod == nil)
+      .inert(!inSight(podCardRows - 2, of: "pods"))
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
   }
 
   private func podFacts(of pod: String) -> some View {
-    let home = home(of: pod)
-    var facts = [
-      KVItem("image", Pods.image(of: pod)),
-      KVItem("status", "ready", icon: .enabled, tone: .success),
-      KVItem("node", home?.node ?? ""),
-    ]
-    if !isCompact {
-      facts.append(KVItem("zone", home?.zone ?? ""))
-    }
-    facts += [
-      KVItem("age", replaced.contains(pod) ? "just now" : "26m"),
-      KVItem("restarts", "\(Pods.restarted[pod, default: 0])"),
-    ]
-    if !isCompact {
-      facts += [
-        KVItem("cpu", "310m of 1"),
-        KVItem("memory", "612 MiB of 1 GiB"),
-      ]
-    }
-    return Card(pod) {
+    Card(pod) {
       Col(alignment: .stretch, spacing: .none) {
-        KV(facts)
+        KV(podFactItems(of: pod))
         restartButton
       }
     }
@@ -421,28 +451,24 @@ extension DashboardDemo {
 // MARK: - Activity
 
 extension DashboardDemo {
+  /// Every event in one list, as tall as the tab: the list scrolls its rows under the
+  /// wheel and its selection under the arrows and the page keys.
   private var activityView: some View {
     let selected = selectedEvent
-    return Col(alignment: .stretch, spacing: .none) {
-      List(selection: selected) {
-        ForEach(pageEvents, id: \.id) { entry in
-          Item(entry.event.title)
-            .icon(entry.event.icon)
-            .detail(entry.event.detail)
-            .value(entry.event.time)
-            .hint(entry.id == selected && entry.event.deploy != nil ? ["⏎"] : [])
-            .tone(entry.event.tone)
-            .id(entry.id)
-        }
+    return List(selection: selected) {
+      ForEach(feedEvents, id: \.id) { entry in
+        Item(entry.event.title)
+          .icon(entry.event.icon)
+          .detail(entry.event.detail)
+          .value(entry.event.time)
+          .hint(entry.id == selected && entry.event.deploy != nil ? ["⏎"] : [])
+          .tone(entry.event.tone)
+          .id(entry.id)
       }
-      .onSelect { id in self.selectEvent(id) }
-      .onActivate { id in self.openDeploy(of: id) }
-      Spacer().grow()
-      Pager(page: feedPage, total: feedTotal, size: feedRows, label: "events")
-        .variant(.range)
-        .onChange { page in self.turnFeed(page) }
     }
-    .frame(minHeight: .lines(feedRows + 2))
+    .onSelect { id in self.selectEvent(id) }
+    .onActivate { id in self.openDeploy(of: id) }
+    .max(.lines(fit.tabRows))
   }
 }
 
@@ -451,23 +477,36 @@ extension DashboardDemo {
 extension DashboardDemo {
   /// The nav over the page, as the menubar is over the content: an open group's menu is
   /// drawn over the rows under it and pushes nothing down, and the page leaves the nav's
-  /// one closed row free.
+  /// one closed row free. Edit sits under the facts while the tab holds them all; on a
+  /// shorter tab it sits on the section's title row, so it stays in sight while the facts
+  /// under it scroll.
   private var configView: some View {
     let section = ConfigSection.section(configSection)
+    let gap = configPadded ? 1 : 0
+    let edit = Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
+      .keyboardShortcut("e")
     return ZStack(alignment: .topLeading) {
       Col(alignment: .stretch, spacing: .none) {
         Row(alignment: .center, spacing: .sm) {
-          TesseraWidgets.Text([span(section.title, .title)])
-          if editing {
-            Badge("editing").tone(.warning)
+          Row(alignment: .center, spacing: .sm) {
+            TesseraWidgets.Text([span(section.title, .title)])
+            if editing {
+              Badge("editing").tone(.warning)
+            }
+          }
+          if !configEditBelow {
+            edit
           }
         }
-        .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
-        KV(section.facts.map { KVItem($0.key, $0.value) })
-          .padding(EdgeInsets(top: 0, leading: 2, bottom: 1, trailing: 0))
-        Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
-          .keyboardShortcut("e")
-          .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
+        .justify(.between)
+        .padding(EdgeInsets(top: gap, leading: 0, bottom: gap, trailing: 0))
+        scrolled("config") {
+          KV(section.facts.map { KVItem($0.key, $0.value) })
+            .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
+        }
+        if configEditBelow {
+          edit.padding(EdgeInsets(top: 1, leading: 2, bottom: 0, trailing: 0))
+        }
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       Nav(
@@ -503,7 +542,7 @@ extension DashboardDemo {
         .destructive(isRollBack)
         .onConfirm { self.accept() }
         .onCancel { self.cancel() }
-    } else {
+    } else if notice != nil || fit.showsLegend {
       Status {
         if let notice {
           Seg(notice, icon: .info, priority: 9)
@@ -543,6 +582,8 @@ private struct DashboardAside: Layout {
   var asideWidth: Int
   /// Wide: whether the aside is as tall as the page, not as tall as its content.
   var stretchAside: Bool
+  /// Narrow: whether a blank row parts the aside from the main view.
+  var gap: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let width = proposal.width ?? 80
@@ -552,7 +593,7 @@ private struct DashboardAside: Layout {
     let aside = subviews.count - 1
     let natural: Int
     if compact {
-      natural = (0..<subviews.count).reduce(1) { $0 + rows($1, width) }
+      natural = (0..<subviews.count).reduce(gap ? 1 : 0) { $0 + rows($1, width) }
     } else {
       let mainWidth = max(width - asideWidth - 2, 0)
       natural = max(
@@ -570,12 +611,12 @@ private struct DashboardAside: Layout {
       let natural = (0..<subviews.count).map {
         subviews[$0].sizeThatFits(ProposedSize(width: width, height: nil)).rows
       }
-      let others = natural.dropFirst().reduce(0, +) + 1
+      let others = natural.dropFirst().reduce(0, +) + (gap ? 1 : 0)
       let first = max(min(natural[0], height - others), 0)
       var row = origin.row
       for index in 0..<subviews.count {
         let rows = index == 0 ? first : natural[index]
-        if index == aside {
+        if index == aside, gap {
           row += 1
         }
         subviews[index].place(
@@ -597,6 +638,19 @@ private struct DashboardAside: Layout {
     subviews[aside].place(
       at: TerminalPosition(column: origin.column + mainWidth + 2, row: origin.row),
       proposal: ProposedSize(width: asideWidth, height: asideRows))
+  }
+}
+
+extension View {
+  /// This view in a scroll view scrolled `offset` rows, `rows` tall when `fixed`, and
+  /// otherwise at most `rows` tall: the program scrolls it, as `ScrollView` takes no input.
+  fileprivate func scrolledBy(_ offset: Int, rows: Int, fixed: Bool = false) -> some View
+  {
+    let position = TerminalPosition(column: 0, row: offset)
+    return ScrollView(offset: Binding(get: { position }, set: { _ in })) {
+      self
+    }
+    .frame(minHeight: fixed ? rows : nil, maxHeight: rows)
   }
 }
 

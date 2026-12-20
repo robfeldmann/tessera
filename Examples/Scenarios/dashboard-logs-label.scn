@@ -1,0 +1,18 @@
+# The deploy dashboard's card at 80x24: its Logs button says what a press switches to. It
+# reads `Logs` while the checks show and `Checks` while a log shows, and carries no pressed
+# look, as Config's Edit and Done do; `l` and a click both switch.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect text "┊ Logs  l▌"
+key l
+expect text "14:02 rollout of v2.14.0"
+expect text "┊ Checks  l▌"
+check
+shot checks-label
+click role=button label=Checks
+expect text "✔ Smoke tests"
+expect text "┊ Logs  l▌"
+click role=button label=Logs
+expect text "┊ Checks  l▌"

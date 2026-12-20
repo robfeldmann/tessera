@@ -6,20 +6,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.13.2 ─── [⇑ Promote  p] ─╮
-──────────────────────────────────────────────  │ Fix tax rounding             │
-▌ v2.13.2  Fix tax roundi  ● live      11:40 █  │ commit  5c0e7d2              │
-  v2.13.1  Retry payment   ● reverted  09:15 █  │ author  Grace Hopper         │
-  v2.13.0  Split the cart  ● replaced    Mon █  │ pods    12 of 12             │
-  v2.12.9  Bump TLS libra  ● replaced    Mon │  │ since   11:40                │
-  v2.12.8  Add Apple Pay   ● replaced    Fri │  │                              │
-  v2.12.7  Log slow queri  ● replaced    Fri │  │   ✔ Smoke tests      passed  │
-  v2.12.6  Trim cart payl  ● reverted    Thu │  │   ✔ Contract tests   passed  │
-  v2.12.5  New Postgres d  ● replaced    Thu │  │   ✔ Migrations       passed  │
-  v2.12.4  Rename tax ser  ● replaced    Wed │  │   ✔ Soak, 30 min     passed  │
-  v2.12.3  Index the orde  ● replaced    Wed │  │                              │
-  v2.12.2  Drop the old c  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-  v2.12.1  Fix a currency  ● replaced    Tue │  ╰──────────────────────────────╯
+  Version  Change        State        When    ╭─ v2.13.2 ───── ▐⇑ Promote  p▌ ─╮
+────────────────────────────────────────────  │ Fix tax rounding               │
+▌ v2.13.2  Fix tax roun  ● live      11:40 █  │ commit  5c0e7d2                │
+  v2.13.1  Retry paymen  ● reverted  09:15 █  │ author  Grace Hopper           │
+  v2.13.0  Split the ca  ● replaced    Mon █  │ pods    12 of 12               │
+  v2.12.9  Bump TLS lib  ● replaced    Mon │  │ since   11:40                  │
+  v2.12.8  Add Apple Pa  ● replaced    Fri │  │                                │
+  v2.12.7  Log slow que  ● replaced    Fri │  │   ✔ Smoke tests        passed  │
+  v2.12.6  Trim cart pa  ● reverted    Thu │  │   ✔ Contract tests     passed  │
+  v2.12.5  New Postgres  ● replaced    Thu │  │   ✔ Migrations         passed  │
+  v2.12.4  Rename tax s  ● replaced    Wed │  │   ✔ Soak, 30 min       passed  │
+  v2.12.3  Index the or  ● replaced    Wed │  │                                │
+  v2.12.2  Drop the old  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌   │
+  v2.12.1  Fix a curren  ● replaced    Tue │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit
@@ -31,20 +31,20 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.AAAAAAAAAAAAAA.AA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-DJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJJJJJJJJD..A.BBBBBB.......................A
-...........................L.................D..A.BBBBBB.......................A
-...........................B.................D..A.BBBB.........................A
-...........................B.................A..A.BBBBB........................A
-...........................B.................A..A..............................A
-...........................B.................A..A...M..................BBBBBB..A
-...........................L.................A..A...M..................BBBBBB..A
-...........................B.................A..A...M..................BBBBBB..A
-...........................B.................A..A...M..................BBBBBB..A
-...........................B.................A..A..............................A
-...........................B.................A..A.FNNNNNNNNNNNNNNNNOOOHHHHIIIF.A
-...........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBB..BBBBBB........BBBBB........BBBB....AA.CCCCCCC.AAAAA.FJJJJJJJJJJJJF.AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A................................A
+DKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................A
+.........................M.................D..A.BBBBBB.........................A
+.........................B.................D..A.BBBB...........................A
+.........................B.................A..A.BBBBB..........................A
+.........................B.................A..A................................A
+.........................B.................A..A...N....................BBBBBB..A
+.........................M.................A..A...N....................BBBBBB..A
+.........................B.................A..A...N....................BBBBBB..A
+.........................B.................A..A...N....................BBBBBB..A
+.........................B.................A..A................................A
+.........................B.................A..A.FOOOOOOOOOOOOOOOOJJJHHHHIIIF...A
+.........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
@@ -59,9 +59,9 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#194242
-K  fg=indexed(10) bg=#194242
-L  fg=#ff8080
-M  fg=indexed(10)
-N  fg=#ff8080 bg=#422e2e
-O  fg=#707070 bg=#2d2d2d
+J  fg=#707070 bg=#2d2d2d
+K  bg=#194242
+L  fg=indexed(10) bg=#194242
+M  fg=#ff8080
+N  fg=indexed(10)
+O  fg=#ff8080 bg=#422e2e

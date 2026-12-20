@@ -8,7 +8,7 @@ size 80x24
 term colors=none theme=dark glyphs=unicode
 
 expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
-expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  a1b9f3e              │"
+expect text 9 "▌ v2.14.0  Cache cart t  ● canary    14:02 █  │ commit  a1b9f3e                │"
 check
 shot deploys
 key p
@@ -18,6 +18,6 @@ shot confirm
 key Escape
 key ]
 expect text "╭─ checkout-7d9f-8mzp"
-expect text 9 "  │ │   ● checkout-7d9f-2kq4                    │ status    ● ready            │"
+expect text 9 "  │ │   ● checkout-7d9f-2kq4                  │ status    ● ready              │"
 check
 shot pods
