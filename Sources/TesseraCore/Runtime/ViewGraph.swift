@@ -266,7 +266,7 @@ extension ViewGraph {
       let proposal = ProposedSize(width: size.columns, height: size.rows)
       _ = measure(rootNode, proposal: proposal)
       let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
-      place(rootNode, in: rootFrame, clip: rootFrame)
+      place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
       clearLayoutFlags(rootNode)
       refreshInputTargets()
       settlingPasses += 1
@@ -324,7 +324,8 @@ extension ViewGraph {
   ///    focus is never offered a key here, only while it is focused or holds the focused
   ///    view. A view is visible when it is not hidden and its own clip is not empty, as for
   ///    the focus order. The focused view is offered keys even while it is scrolled out of
-  ///    sight, since it keeps focus there.
+  ///    sight, since it keeps focus there. After every visible view, each button a scroll
+  ///    view has scrolled wholly out of sight is offered the key in document order.
   /// 5. For a key, each visible view that declares a matching key of the program's own (a
   ///    `keyBinding`) takes it in its `receive`: the views that hold the focused view
   ///    first, then the others, each group innermost first and then side by side in document
@@ -997,9 +998,14 @@ extension ViewGraph {
     return leadsToLayout(child)
   }
 
-  private func place(_ node: RuntimeNode, in frame: Rect, clip: Rect) {
+  /// Places `node` in `frame`, drawn within `clip`; `requestedClip` is the clip the layout
+  /// that placed it asked for, if any.
+  private func place(
+    _ node: RuntimeNode, in frame: Rect, clip: Rect, requestedClip: Rect?
+  ) {
     node.frame = frame
     node.isHidden = false
+    node.requestedClip = requestedClip
     node.clip =
       frame.intersection(clip)
       ?? Rect(column: frame.origin.column, row: frame.origin.row, columns: 0, rows: 0)
@@ -1021,7 +1027,7 @@ extension ViewGraph {
           child.view is any _LayoutView
           ? frame
           : Rect(origin: frame.origin, size: childSize)
-        place(child, in: childFrame, clip: node.clip)
+        place(child, in: childFrame, clip: node.clip, requestedClip: nil)
       }
       return
     }
@@ -1131,7 +1137,7 @@ extension ViewGraph {
     } else {
       childClip = clip
     }
-    place(child, in: childFrame, clip: childClip)
+    place(child, in: childFrame, clip: childClip, requestedClip: placement.clip)
     return childFrame
   }
 
@@ -1161,9 +1167,12 @@ extension ViewGraph {
     }
   }
 
+  /// Gives `list` `frame`, drawn within `clip`. A list is placed by no layout of its own,
+  /// so it asks for no clip, whatever a layout asked for when it last placed the node.
   private func setListFrame(_ list: RuntimeNode, _ frame: Rect, clip: Rect) {
     list.frame = frame
     list.isHidden = false
+    list.requestedClip = nil
     list.clip =
       frame.intersection(clip)
       ?? Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
@@ -1798,8 +1807,10 @@ extension ViewGraph {
   /// The graph lays out first when layout is pending. A view is visible as ``focusOrder``
   /// says, so a view scrolled out of sight lists no key unless it has focus or holds the
   /// focused view: those keep their keys while out of sight, as the keys the program
-  /// declares on them do. A key two views declare is listed for both; routing gives it to
-  /// the first in the order ``dispatch(_:)`` documents, so an entry at
+  /// declares on them do. A button a scroll view has scrolled wholly out of sight keeps
+  /// its keys too, after those of every visible view, each marked not drawn. A key two
+  /// views declare is listed for both; routing gives it to the first in the order
+  /// ``dispatch(_:)`` documents, so an entry at
   /// ``DispatchStage/focused`` or ``DispatchStage/ancestor`` shadows a
   /// ``DispatchStage/declared`` one, and among declared ones the first in document order
   /// whose `receive` takes it wins.
@@ -1815,10 +1826,11 @@ extension ViewGraph {
   /// otherwise, when the graph has focusable views, Tab and Shift-Tab are answered by
   /// moving focus and no view is offered them; otherwise each view on the focus chain that
   /// has an event for the key, the focused view first, then each visible view off the chain
-  /// that takes no focus and declares it, in document order, then each view that holds a
-  /// key the program declares, at
-  /// ``DispatchStage/program``. A view that is offered a key may still decline it from its
-  /// `receive`, which this cannot know: the list names who is asked, never who answers.
+  /// that takes no focus and declares it, in document order, then each button a scroll
+  /// view has scrolled out of sight, in document order, then each view that holds a key
+  /// the program declares, at ``DispatchStage/program``. A view that is offered a key may
+  /// still decline it from its `receive`, which this cannot know: the list names who is
+  /// asked, never who answers.
   /// Empty when no view is offered the key, or when the graph routes no input. The graph
   /// lays out first when layout is pending.
   package func keyOffers(for key: Key) -> [KeyOffer] {
@@ -1899,8 +1911,19 @@ extension ViewGraph {
     let chain = focusChain()
     var result: [DeclaredKey] = []
     var programs: [ProgramKeyNode] = []
+    var scrolledAway: [DeclaredKey] = []
     forEachVisibleDescribedNode(
       program: { node, view in programs.append((node, view)) },
+      scrolledAway: { node, view in
+        // The view draws its keys out of sight, so the legend lists them.
+        for var declaration in view.declaredKeys {
+          declaration.isDrawn = false
+          scrolledAway.append(
+            DeclaredKey(
+              node: node.identity, declaration: declaration, stage: .declared,
+              requiresFocus: false))
+        }
+      },
       { node, view in
         let declarations = view.declaredKeys
         guard !declarations.isEmpty else {
@@ -1922,6 +1945,7 @@ extension ViewGraph {
         }
         return true
       })
+    result += scrolledAway
     for (node, view) in offered(programs) {
       for declaration in view.programKeys
       where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
@@ -2079,11 +2103,11 @@ extension ViewGraph {
   /// This is the one order ``dispatch(_:)`` and ``keyOffers(for:)`` both follow: each view
   /// on the focus chain, the focused view first, with the event it has for `event` or for
   /// the `key` it declares, then each visible view off the chain that takes no focus and
-  /// declares `key`, in document order: a view that takes focus is offered a key only while
-  /// it is on the chain. A chain view with no event for it is
-  /// still visited, with `nil`, so a dispatch record's path lists it; a declared view is
-  /// visited only with its event. Last come the views that hold the program's keys, which
-  /// no kind's key gives way to.
+  /// declares `key`, in document order, then each button a scroll port has scrolled out of
+  /// sight: a view that takes focus is offered a key only while it is on the chain. A
+  /// chain view with no event for it is still visited, with `nil`, so a dispatch record's
+  /// path lists it; a declared view is visited only with its event. Last come the views
+  /// that hold the program's keys, which no kind's key gives way to.
   private func forEachRouteCandidate(
     of event: InputEvent,
     key: Key?,
@@ -2103,8 +2127,10 @@ extension ViewGraph {
       return
     }
     var programs: [ProgramKeyNode] = []
+    var scrolledAway: [(node: RuntimeNode, view: any DescribedView)] = []
     let reached = forEachVisibleDescribedNode(
       program: { node, view in programs.append((node, view)) },
+      scrolledAway: { node, view in scrolledAway.append((node, view)) },
       { node, view in
         guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
           let declared = Self.declaredEvent(of: view, for: key)
@@ -2115,6 +2141,14 @@ extension ViewGraph {
       })
     guard reached else {
       return
+    }
+    for (node, view) in scrolledAway {
+      guard let declared = Self.declaredEvent(of: view, for: key) else {
+        continue
+      }
+      guard body(node, view, declared, .declared) else {
+        return
+      }
     }
     for (node, view) in offered(programs) {
       guard let declared = view.programKeys.first(where: { $0.key.matches(key) })?.event
@@ -2138,9 +2172,15 @@ extension ViewGraph {
   /// a hidden subtree, whose every node the layout marked hidden, and an inert one. The
   /// focused view and each view that holds it are visited even when scrolled out of sight,
   /// since keys still reach them.
+  ///
+  /// `scrolledAway` is called, in document order, with each button that is out of sight
+  /// only because a scroll port shows another part of its content: with the clip of every
+  /// scroll port above it undone, it would show a cell. A button scrolled away keeps its
+  /// key, and is offered it after every visible view.
   @discardableResult
   private func forEachVisibleDescribedNode(
     program: ((RuntimeNode, any _ProgramKeyView) -> Void)? = nil,
+    scrolledAway: ((RuntimeNode, any DescribedView) -> Void)? = nil,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
     var chain: [RuntimeNode] = []
@@ -2151,30 +2191,40 @@ extension ViewGraph {
     }
     chain.reverse()
     return forEachVisibleDescribedNode(
-      rootNode, depth: 0, chain: chain, program: program, body)
+      rootNode, depth: 0, chain: chain, portRoom: nil, program: program,
+      scrolledAway: scrolledAway, body)
   }
 
-  /// The walk of ``forEachVisibleDescribedNode(program:_:)`` from `node`, `depth` levels
-  /// below the root; `chain` is the focus chain from the root down, so `node` is on it when
-  /// it is the chain's node at `depth`.
+  /// The walk of ``forEachVisibleDescribedNode(program:scrolledAway:_:)`` from `node`,
+  /// `depth` levels below the root; `chain` is the focus chain from the root down, so
+  /// `node` is on it when it is the chain's node at `depth`. `portRoom` is the room the
+  /// parent of `node` has with the clips of the scroll ports above it undone, or `nil`
+  /// when no scroll port holds it.
   private func forEachVisibleDescribedNode(
     _ node: RuntimeNode,
     depth: Int,
     chain: [RuntimeNode],
+    portRoom: Rect?,
     program: ((RuntimeNode, any _ProgramKeyView) -> Void)?,
+    scrolledAway: ((RuntimeNode, any DescribedView) -> Void)?,
     _ body: (RuntimeNode, any DescribedView) -> Bool
   ) -> Bool {
     inputWalkVisits += 1
     guard !node.isHidden, (node.view as? any _InertView)?.isInert != true else {
       return true
     }
-    let reached = Self.isVisible(node) || (depth < chain.count && chain[depth] === node)
+    let isOnChain = depth < chain.count && chain[depth] === node
+    let reached = Self.isVisible(node) || isOnChain
     if reached, let view = node.view as? any DescribedView, !body(node, view) {
       return false
     }
+    let childRoom = scrolledAway.flatMap {
+      node.offerIfScrolledAway(reached: reached, portRoom: portRoom, $0)
+    }
     for child in node.children
     where !forEachVisibleDescribedNode(
-      child, depth: depth + 1, chain: chain, program: program, body)
+      child, depth: depth + 1, chain: chain, portRoom: childRoom, program: program,
+      scrolledAway: scrolledAway, body)
     {
       return false
     }
@@ -2917,6 +2967,74 @@ extension Rect {
       row: row,
       columns: max(maxColumn, other.maxColumn) - column,
       rows: max(maxRow, other.maxRow) - row
+    )
+  }
+}
+
+extension RuntimeNode {
+  /// The room this node has with the clips of the scroll ports above it undone: its own
+  /// clip when no scroll port holds it, and otherwise its frame within `portRoom`, the room
+  /// of its parent, and within the clip the layout that placed it asked for, which is
+  /// empty when they share no cell.
+  fileprivate func room(in portRoom: Rect?) -> Rect {
+    guard let portRoom else {
+      return clip
+    }
+    let empty = Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
+    guard let room = frame.intersection(portRoom) else {
+      return empty
+    }
+    guard let requestedClip else {
+      return room
+    }
+    return room.intersection(requestedClip) ?? empty
+  }
+
+  /// Offers this node to `scrolledAway` when it is a button a scroll port has scrolled
+  /// wholly out of sight, and returns the room its children have with the clips of the
+  /// scroll ports above them undone, or `nil` when no scroll port holds them. `portRoom` is
+  /// the room of its parent; `reached` says whether the walk reached it as a visible view
+  /// or one on the focus chain.
+  ///
+  /// A view that keeps its keys while scrolled away is offered when it was not reached and
+  /// its room is not empty. Its children get an empty room, as do those of a view that
+  /// declares keys or captures input, which answers for what it holds: a button group's
+  /// buttons are offered once, through the group, and those inside a confirmation, a menu
+  /// bar, or a status bar are not offered at all.
+  fileprivate func offerIfScrolledAway(
+    reached: Bool,
+    portRoom: Rect?,
+    _ scrolledAway: (RuntimeNode, any DescribedView) -> Void
+  ) -> Rect? {
+    let room = room(in: portRoom)
+    if isDescribed, let view = view as? any DescribedView,
+      view.keepsKeysWhileScrolledAway || view.capturesInput || !view.declaredKeys.isEmpty
+    {
+      if !reached, !room.isEmpty, view.keepsKeysWhileScrolledAway {
+        scrolledAway(self, view)
+      }
+      return Rect(origin: frame.origin, size: TerminalSize(columns: 0, rows: 0))
+    }
+    return childRoom(room: room, portRoom: portRoom)
+  }
+
+  /// The room this node's children have with the clips of the scroll ports above them
+  /// undone, given `room`, the room of this node, and `portRoom`, that of its parent; `nil`
+  /// when no scroll port holds them.
+  ///
+  /// A scroll port that has room gives its children the whole of its content on each axis
+  /// it scrolls, drawn at its offset, and its own room on the other, where its clip holds.
+  fileprivate func childRoom(room: Rect, portRoom: Rect?) -> Rect? {
+    guard holdsScrollPort, !room.isEmpty, let port = (view as? any _ScrollPortView)?.port
+    else {
+      return portRoom == nil ? nil : room
+    }
+    return Rect(
+      column: port.scrollsColumns
+        ? frame.origin.column - port.offset.column : room.origin.column,
+      row: port.scrollsRows ? frame.origin.row - port.offset.row : room.origin.row,
+      columns: port.scrollsColumns ? port.contentSize.columns : room.size.columns,
+      rows: port.scrollsRows ? port.contentSize.rows : room.size.rows
     )
   }
 }

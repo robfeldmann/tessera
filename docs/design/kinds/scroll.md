@@ -418,6 +418,8 @@ These keys are the program's keys of a ScrollView whose content overflows an axi
 
 `Tab` remains unclaimed so the app's explicit focus policy can advance focus. A ScrollView whose content fits declares no key. There is no key for zoom, inertial motion, or animation.
 
+A button in the content keeps its `keyboardShortcut` while the viewport has scrolled it wholly out of sight: the key presses it, and the key legend lists the key, since the button's own keycap is not on screen. The graph offers it such a key after every visible view, so a visible view that declares the same key takes it first, and before every key the program declares with `keyBinding` and the scroll view's own fallback keys, so a button scrolled away whose key is Page Down or an arrow takes it from the scroll view. The button takes no focus and no click while out of sight, as the clip gives, and a hidden, inert, or disabled button declares no key, in sight or not. A button group scrolled away keeps the keys of its buttons, each once, and a card's head and body buttons keep theirs, as the card's own buttons. Only buttons keep keys: a confirmation, a menu bar, a nav, or tabs scrolled away take none of theirs, nor do the buttons inside a confirmation or a status bar. A button the content clips by any other means than a viewport keeps no key, such as one under a zero-height frame, past a box's border, or past a folded card's preview; a button in a nested scroll view keeps its key once.
+
 Reveal on focus change (key D4; plan 032 step 12.2): when focus moves to a view inside the content whose frame is not wholly visible, ScrollView applies the [reveal rule](#rows-and-variable-height-content) to that frame on each enabled axis and writes the result through the controlled offset. It scrolls the fewest cells that show the whole frame, and a frame larger than the viewport aligns its leading edge. Without a controlled offset nothing moves. This is omp2's `chase` of a focused descendant.
 
 ## Focus appearance
@@ -567,6 +569,21 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `focus reveal moves nothing without a controlled offset` (Key table: reveal on focus change)
 - `scroll view ignores shift-wheel and signed wheel deltas` (Mouse table)
 - `the next user movement writes from the effective value of an out-of-range controlled offset` (state model: controlled offset)
+- `a button scrolled out of sight fires on its key once and is listed` (key table: buttons scrolled out of sight)
+- `a button scrolled out of sight to the side fires on its key once` (key table: buttons scrolled out of sight)
+- `a button a scroll view shows in part fires on its key once` (key table: buttons scrolled out of sight)
+- `a button in sight that declares the same key wins over one scrolled away` (key table: buttons scrolled out of sight)
+- `a button scrolled out of sight is not focused by Tab or pressed by a click` (key table: buttons scrolled out of sight)
+- `a button scrolled out of sight that cannot be pressed stays silent` (key table: buttons scrolled out of sight)
+- `a button scrolled out of sight keeps the legend's keys handled` (key table: buttons scrolled out of sight)
+- `a button group scrolled out of sight fires each key once and lists each once` (key table: buttons scrolled out of sight)
+- `a card scrolled out of sight keeps its head and body buttons' keys` (key table: buttons scrolled out of sight)
+- `a button in a folded card scrolled out of sight stays silent` (key table: buttons scrolled out of sight)
+- `a button a box clips away and that is scrolled out of sight stays silent` (key table: buttons scrolled out of sight)
+- `a button in a nested scroll view scrolled out of sight fires on its key once` (key table: buttons scrolled out of sight)
+- `a confirmation scrolled out of sight takes none of its keys` (key table: buttons scrolled out of sight)
+- `a menu bar, a nav, and tabs scrolled out of sight take none of their keys` (key table: buttons scrolled out of sight)
+- `buttons placed alone and then as a list keep keys as the content moves` (key table: buttons scrolled out of sight)
 
 ### Clock
 

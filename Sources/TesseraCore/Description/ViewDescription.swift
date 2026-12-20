@@ -141,10 +141,12 @@ package protocol DescribedView: View {
   /// The keys the view handles, each with its key legend label and the described event it
   /// sends to ``receive(_:)``.
   ///
-  /// A view that takes no focus is offered a key it declares while it is visible, after
-  /// the focused view and its ancestors have ignored it. A view that takes focus is offered
-  /// its keys only while it is focused or holds the focused view; while any view on screen
-  /// takes focus, one has it, from the first layout on.
+  /// A view that takes no focus is offered a key it declares while it is visible, or while
+  /// it is a button a scroll view alone has scrolled out of sight, after the focused view
+  /// and its ancestors have ignored it; the buttons scrolled away come after every visible
+  /// view. A view that takes focus is offered its keys only while it is focused or holds
+  /// the focused view; while any view on screen takes focus, one has it, from the first
+  /// layout on.
   var declaredKeys: [KeyDeclaration] { get }
 
   /// Whether the view takes every key and paste while it is visible, as an open menu does.
@@ -160,6 +162,16 @@ package protocol DescribedView: View {
   /// `isFocused` reading `false`.
   /// A view that does not capture is unaffected. Pointer input is not captured.
   var capturesInput: Bool { get }
+
+  /// Whether the view keeps its declared keys while a scroll view has scrolled it wholly
+  /// out of sight, as a button does.
+  ///
+  /// Such a view is offered its keys after every visible view and listed among the
+  /// declared keys as not drawn. The views below it are not offered keys while it is
+  /// scrolled away, nor are those below a view that declares keys or captures input, which
+  /// answers for what it holds whether or not it is in sight, so a scroll view inside such
+  /// a view keeps no button's keys. By default the view does not keep them.
+  var keepsKeysWhileScrolledAway: Bool { get }
 
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.
   ///
@@ -212,6 +224,11 @@ extension DescribedView {
 
   /// A view that captures no input.
   package var capturesInput: Bool {
+    false
+  }
+
+  /// A view that lists no key while it is scrolled out of sight.
+  package var keepsKeysWhileScrolledAway: Bool {
     false
   }
 

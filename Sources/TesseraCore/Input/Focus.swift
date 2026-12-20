@@ -54,7 +54,8 @@ package enum DispatchStage: Equatable, Sendable {
   case ancestor
   /// The view that took the press a drag or a release follows.
   case captured
-  /// A visible view that declares the key and is not on the focus chain.
+  /// A view off the focus chain that declares the key: a visible view, or a button a scroll
+  /// view alone has scrolled out of sight, which comes after every visible view.
   case declared
   /// The focused view.
   case focused
@@ -121,7 +122,8 @@ package struct DispatchRecord: Equatable, Sendable {
   }
 }
 
-/// A key a visible view declares, with where routing would offer it to that view.
+/// A key a visible view, or a button a scroll view alone has scrolled out of sight,
+/// declares, with where routing would offer it to that view.
 package struct DeclaredKey: Equatable, Sendable {
   /// The view that declares the key.
   package var node: NodeIdentity
@@ -200,7 +202,8 @@ extension DeclaredKey {
   /// Otherwise only the keys of the focused view, of the views that hold it, and of the views
   /// that routing offers a key whatever has focus are listed, as routing offers them: the
   /// focused view first, then the views that hold it innermost first, then the rest in
-  /// document order. A key a visible view draws on screen, and that routing offers the key
+  /// document order, the buttons a scroll view alone has scrolled out of sight after every
+  /// visible view. A key a visible view draws on screen, and that routing offers the key
   /// to, is left out unless the focused view or a view that holds it declares
   /// the same key, which routing reaches first and which the drawn one does not do. A key
   /// two declarations share is listed once, at its first. The keys a program declares come
@@ -273,8 +276,9 @@ package enum _DeclaredKeysKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// The keys the visible views declare, as ``ViewGraph/keyDeclarations()`` lists them,
-  /// for a ``DeclaredKeysReader``.
+  /// The keys the visible views declare, and the buttons a scroll view alone has scrolled
+  /// out of sight after them, as ``ViewGraph/keyDeclarations()`` lists them, for a
+  /// ``DeclaredKeysReader``.
   ///
   /// The graph sets it for the content of a reader only, from the layout and focus it
   /// last settled; it reads `[]` anywhere else.

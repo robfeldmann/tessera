@@ -383,6 +383,12 @@ struct ButtonKeys<Content: View>: DescribedView {
     button.keyBindings(help: help, charset: charset)
   }
 
+  /// A button scrolled out of sight keeps its key, so a list of actions longer than its
+  /// window still answers each one's key.
+  var keepsKeysWhileScrolledAway: Bool {
+    true
+  }
+
   var body: some View {
     content
   }

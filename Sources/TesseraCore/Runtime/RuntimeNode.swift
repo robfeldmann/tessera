@@ -15,6 +15,8 @@ package final class RuntimeNode {
   package var measuredSize: TerminalSize?
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
+  /// The clip the layout that placed the node asked for, or `nil` when it asked for none.
+  package var requestedClip: Rect?
   package var needsLayout = true
   package var needsRender = true
   /// Whether the enclosing layout did not place this node, so it and everything under it has
@@ -36,6 +38,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
+  /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
+  /// a view that is not one is never cast to find out.
+  package let isDescribed: Bool
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
   package var scrollOffset = TerminalPosition(column: 0, row: 0)
@@ -91,6 +96,7 @@ package final class RuntimeNode {
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
+    isDescribed = Content.self is any DescribedView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)
