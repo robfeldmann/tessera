@@ -2046,10 +2046,11 @@ extension TableKindTests {
 
   @Test
   func `a press on a scrolled table lands on the row drawn under it`() {
-    var table = pagedFixture()
-    table.viewState.scroll = ListScroll(offset: 6)
-    table.viewState.shown = "r01"
-    table.viewState.wheeled = true
+    var fixture = pagedFixture()
+    fixture.viewState.scroll = ListScroll(offset: 6)
+    fixture.viewState.shown = "r01"
+    fixture.viewState.wheeled = true
+    let table = fixture
     let size = TerminalSize(columns: 80, rows: 10)
     func events(onLine line: Int) -> [DescribedEvent] {
       (0..<80).compactMap { table.describedEvent(for: press($0, line, in: size)) }
