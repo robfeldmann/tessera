@@ -14,8 +14,9 @@ import TesseraTerminalInput
 /// A list capped by `max` shows that many rows, scrolls to keep the selected row in view,
 /// and draws a scroll indicator in the column after its rows. A fraction is of a window of
 /// 24 rows. The wheel scrolls a capped list three rows a notch, clamped, and leaves the
-/// selection where it is; the list scrolls to show the selection again only when the
-/// program moves it.
+/// selection where it is. The list scrolls to show the selection when the program moves
+/// it, and again when its cap shrinks or its rows change, unless the wheel scrolled the
+/// selection out of view and nothing has moved it since.
 @_spi(Kinds) public struct List<Content: View>: InteractiveKind, StatefulView {
   package static var role: String { "list" }
 
@@ -145,6 +146,7 @@ extension List {
       "content": .integer(rows.count),
       "viewport": .integer(visibleRows(of: rows.count)),
       "viewportLine": .integer(0),
+      "wheeled": .bool(viewState.wheeled),
     ]
     if let selected = selectedIndex(in: rows) {
       description["selectedRow"] = .integer(selected)
@@ -226,10 +228,14 @@ extension List {
     if let index = selectedIndex(in: rows) {
       if state.shown != selection {
         state.shown = selection
+        state.wheeled = false
+      }
+      if !state.wheeled {
         state.scroll = state.scroll.revealing(index, count: rows.count, visible: visible)
       }
     } else {
       state.shown = nil
+      state.wheeled = false
     }
     state.rows = rows
     state.scroll = state.scroll.clamped(count: rows.count, visible: visible)
@@ -245,8 +251,16 @@ extension List {
       return .ignored
     }
     let count = state.rows.count
-    state.scroll = state.scroll.scrolled(
-      by: rows, count: count, visible: visibleRows(of: count))
+    let visible = visibleRows(of: count)
+    state.scroll = state.scroll.scrolled(by: rows, count: count, visible: visible)
+    // Only a turn that leaves the selection out of view keeps a change of height or of
+    // rows from showing it again.
+    if let index = selectedIndex(in: state.rows) {
+      let first = state.scroll.offset
+      state.wheeled = index < first || index >= first + visible
+    } else {
+      state.wheeled = false
+    }
     return .handled
   }
 
@@ -273,10 +287,13 @@ extension List {
 }
 
 /// What a ``List`` holds for its node: how far it is scrolled, the selection that scroll
-/// last brought into view, and the rows its content holds.
+/// last brought into view, whether the wheel moved it last, and the rows its content holds.
 package struct ListState: Equatable, Sendable {
   /// How far the list is scrolled.
   package var scroll = ListScroll()
+  /// Whether a turn of the wheel scrolled the selection out of view and nothing has moved
+  /// it since, so that a change of height or of rows leaves the rows where they are.
+  package var wheeled = false
   /// The selection the list last scrolled to show, so the list scrolls to the selection
   /// when the program moves it and not at every update.
   package var shown: String?

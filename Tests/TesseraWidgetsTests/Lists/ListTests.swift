@@ -219,6 +219,40 @@ private final class LateRowsApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Ten rows named `r1` to `r10` under `extra` rows that arrive above them, capped at `lines`,
+/// the program holding the selection.
+@MainActor
+private final class CappedApp: @MainActor Application {
+  var selection: String?
+  var lines: Int
+  var extra = 0
+
+  var body: some View {
+    List(selection: selection) {
+      ForEach(
+        ((0..<extra).map { "x\($0)" }) + ((1...10).map { "r\($0)" }), id: \.self
+      ) { id in
+        Item("row \(id)").id(id)
+      }
+    }
+    .max(.lines(lines))
+    .onSelect { self.selection = $0 }
+  }
+
+  init(selection: String?, lines: Int) {
+    self.selection = selection
+    self.lines = lines
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Whether the list of `graph` last scrolled by the wheel, as the graph describes its state.
+@MainActor
+private func wheeled(in graph: ViewGraph) throws -> DescriptionValue? {
+  try listNode(in: graph).viewState["wheeled"]
+}
+
 /// Three rows, the program holding the selection and the rows it activated.
 @MainActor
 private final class ThreeRowsApp: @MainActor Application {
@@ -901,6 +935,77 @@ struct `List kind` {
     Step.run(app, graph: graph, event: listKey("x"), isolation: MainActor.shared)
 
     #expect(try scrolled(in: graph) == .integer(1))
+  }
+
+  @Test
+  func
+    `a list whose cap shrinks scrolls the selection into view unless the wheel moved it`()
+    throws
+  {
+    let app = CappedApp(selection: "r4", lines: 5)
+    let graph = makeGraph(for: app, rows: 8)
+    #expect(try scrolled(in: graph) == .integer(0))
+
+    app.lines = 3
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try scrolled(in: graph) == .integer(1))
+
+    let wheeledApp = CappedApp(selection: "r1", lines: 5)
+    let wheeledGraph = makeGraph(for: wheeledApp, rows: 8)
+    Step.run(
+      wheeledApp, graph: wheeledGraph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(try wheeled(in: wheeledGraph) == .bool(true))
+    wheeledApp.lines = 3
+    wheeledGraph.update()
+    wheeledGraph.layoutIfNeeded()
+
+    #expect(try scrolled(in: wheeledGraph) == .integer(3))
+    #expect(wheeledApp.selection == "r1")
+  }
+
+  @Test
+  func
+    `rows that arrive above the selection scroll it into view unless the wheel moved it`()
+    throws
+  {
+    let app = CappedApp(selection: "r8", lines: 3)
+    let graph = makeGraph(for: app, rows: 8)
+    #expect(try scrolled(in: graph) == .integer(5))
+
+    app.extra = 3
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try scrolled(in: graph) == .integer(8))
+
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    app.extra = 6
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try scrolled(in: graph) == .integer(5))
+    #expect(try wheeled(in: graph) == .bool(true))
+  }
+
+  @Test
+  func `a turn of the wheel that leaves the selection in view or a key clears wheeled`()
+    throws
+  {
+    let app = CappedApp(selection: "r5", lines: 3)
+    let graph = makeGraph(for: app, rows: 8)
+    #expect(try scrolled(in: graph) == .integer(2))
+    #expect(try wheeled(in: graph) == .bool(false))
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(try wheeled(in: graph) == .bool(true))
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    #expect(try scrolled(in: graph) == .integer(2))
+    #expect(try wheeled(in: graph) == .bool(false))
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    #expect(app.selection == "r6")
+    #expect(try wheeled(in: graph) == .bool(false))
   }
 
   @Test

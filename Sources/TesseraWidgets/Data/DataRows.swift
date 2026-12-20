@@ -175,51 +175,6 @@ struct RowLine: Equatable, Sendable {
   }
 }
 
-/// What a leaf of rows draws: the rows it makes at a width, from the kind's props and the
-/// state it is drawn in.
-protocol RowsDrawing: Equatable, Sendable {
-  /// The width the rows take when no width is offered.
-  func naturalWidth(in environment: EnvironmentValues) -> Int
-
-  /// The rows at `width` cells.
-  func lines(width: Int, in environment: EnvironmentValues) -> [RowLine]
-}
-
-/// Rows of styled text drawn in the cells a data kind is given; it takes the width it is
-/// offered and as many rows as its drawing makes.
-struct RowsLeaf<Drawing: RowsDrawing>: Equatable, LeafView {
-  typealias Body = Never
-
-  let drawing: Drawing
-
-  func sizeThatFits(
-    _ proposal: ProposedSize,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) -> TerminalSize {
-    let width = proposal.width ?? drawing.naturalWidth(in: environment)
-    return TerminalSize(
-      columns: width, rows: drawing.lines(width: width, in: environment).count)
-  }
-
-  func render(
-    in region: inout RenderRegion,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) {
-    let size = region.bounds.size
-    let lines = drawing.lines(width: size.columns, in: environment)
-    for (row, line) in lines.enumerated() where row < size.rows {
-      var column = 0
-      for run in line.runs {
-        region.write(
-          run.text, at: TerminalPosition(column: column, row: row), style: run.style)
-        column += cellWidth(of: run.text)
-      }
-    }
-  }
-}
-
 // MARK: - Spans
 
 extension TextSpan {

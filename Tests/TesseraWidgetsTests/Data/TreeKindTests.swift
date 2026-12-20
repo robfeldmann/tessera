@@ -1539,3 +1539,359 @@ private let asciiColour = TerminalProfile(
 /// A terminal with Nerd Font glyphs and every role told apart.
 private let nerdColour = TerminalProfile(
   colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+
+// MARK: - Scrolling
+
+/// A flat tree of `count` rows named `n01`, `n02` and on.
+private func flatNodes(_ count: Int = 30) -> [TreeNode] {
+  (1...count).map { index in
+    let id = "n" + String(repeating: "0", count: index < 10 ? 1 : 0) + String(index)
+    return TreeNode(id, id: id)
+  }
+}
+
+/// An open folder `dir` of twelve files above the flat rows `n01` to `n19`.
+private func foldedNodes() -> [TreeNode] {
+  [
+    TreeNode(
+      "dir", id: "dir",
+      children: (1...12).map { TreeNode("f\($0)", id: "f\($0)") }
+    ).open()
+  ] + flatNodes(19)
+}
+
+/// A turn of the wheel over the tree's rows.
+private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .scroll(direction), position: TerminalPosition(column: 3, row: 2)))
+}
+
+/// The tree's node of `graph`.
+@MainActor
+private func treeNode(_ graph: ViewGraph) throws -> NodeDiagnostics {
+  try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
+}
+
+/// The state the tree of `graph` reports for `key`.
+@MainActor
+private func reported(_ key: String, _ graph: ViewGraph) throws -> DescriptionValue? {
+  try treeNode(graph).viewState[key]
+}
+
+/// The characters of a styled grid, without its styles.
+private func treeChars(_ grid: String) -> String {
+  grid.components(separatedBy: "── style ──")[0]
+    .replacingOccurrences(of: "── chars ──\n", with: "")
+}
+
+/// The styled grid of a focused tree of `nodes` after `keys`, drawn at `columns` by `rows`.
+@MainActor
+private func scrolledGrid(
+  _ nodes: [TreeNode], keys: [InputEvent] = [], columns: Int, rows: Int
+) async throws -> String {
+  var registry = ApplicationRegistry()
+  registry.register("tree", viewports: [.desktop]) {
+    CursorApp(nodes, cursor: nil, reports: false, owns: false)
+  }
+  let box = Box()
+  try await registry.withHeadlessHost(
+    "tree", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: probe
+  ) { host in
+    try await host.send(tab, queued: [])
+    for event in keys {
+      try await host.send(event, queued: [])
+    }
+    box.text = try host.screen.styledGridText()
+  }
+  return box.text
+}
+
+/// A focused tree of `nodes` laid out at 40 columns by `rows`, with its app.
+@MainActor
+private func scrollingGraph(
+  _ nodes: [TreeNode] = flatNodes(), rows: Int = 6, cursor: String? = "n01"
+) -> (CursorApp, ViewGraph) {
+  let app = CursorApp(nodes, cursor: cursor)
+  let graph = makeGraph(for: app, columns: 40, rows: rows)
+  Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+  return (app, graph)
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TreeScrollTests {
+  @Test
+  func `rows that overflow the height scroll beside a scroll mark`() async throws {
+    let top = try await scrolledGrid(flatNodes(), columns: 40, rows: 6)
+    let wheeled = try await scrolledGrid(
+      flatNodes(), keys: [wheel(.down)], columns: 40, rows: 6)
+    let end = try await scrolledGrid(
+      flatNodes(), keys: [key(.end)], columns: 40, rows: 6)
+
+    assertInlineSnapshot(
+      of: treeChars(top) + treeChars(wheeled) + treeChars(end), as: .lines
+    ) {
+      """
+      ▌     n01                              █
+            n02                              │
+            n03                              │
+            n04                              │
+            n05                              │
+            n06                              │
+            n04                              █
+            n05                              │
+            n06                              │
+            n07                              │
+            n08                              │
+            n09                              │
+            n25                              │
+            n26                              │
+            n27                              │
+            n28                              │
+            n29                              │
+      ▌     n30                              █
+
+      """
+    }
+  }
+
+  @Test
+  func `the wheel scrolls the rows three at a notch and leaves the cursor where it is`()
+    throws
+  {
+    let (app, graph) = scrollingGraph()
+
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+        == .handled)
+    #expect(try reported("scroll", graph) == .integer(3))
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(try reported("scroll", graph) == .integer(6))
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+
+    #expect(try reported("scroll", graph) == .integer(3))
+    #expect(try reported("cursor", graph) == .string("n01"))
+    #expect(try reported("selectedRow", graph) == .integer(0))
+    #expect(try reported("content", graph) == .integer(30))
+    #expect(try reported("viewport", graph) == .integer(6))
+    #expect(try reported("wheeled", graph) == .bool(true))
+    #expect(app.log.isEmpty)
+  }
+
+  @Test
+  func `the wheel at either end is left to what is behind the tree`() throws {
+    let (app, graph) = scrollingGraph()
+
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+        == .ignored)
+    for _ in 0..<8 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+    #expect(try reported("scroll", graph) == .integer(24))
+    #expect(
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+        == .ignored)
+  }
+
+  @Test
+  func `a tree whose rows fit leaves the wheel to what is behind it`() {
+    func turn(rows: Int) -> PointerEvent {
+      PointerEvent(
+        kind: .scroll(.down), position: TerminalPosition(column: 3, row: 1),
+        size: TerminalSize(columns: 40, rows: rows), charset: .unicode)
+    }
+
+    #expect(Tree(flatNodes(6)).describedEvent(for: turn(rows: 6)) == nil)
+    #expect(Tree(flatNodes(7)).describedEvent(for: turn(rows: 6)) != nil)
+  }
+
+  @Test
+  func `the cursor at each end shows its row and the rows scroll to the end`() throws {
+    let (app, graph) = scrollingGraph()
+
+    Step.run(app, graph: graph, event: key(.end), isolation: MainActor.shared)
+    #expect(try reported("cursor", graph) == .string("n30"))
+    #expect(try reported("selectedRow", graph) == .integer(29))
+    #expect(try reported("scroll", graph) == .integer(24))
+    #expect(try reported("wheeled", graph) == .bool(false))
+
+    Step.run(app, graph: graph, event: key(.home), isolation: MainActor.shared)
+    #expect(try reported("cursor", graph) == .string("n01"))
+    #expect(try reported("scroll", graph) == .integer(0))
+  }
+
+  @Test
+  func `a page key moves the cursor a page less one and scrolls as far`() throws {
+    let (app, graph) = scrollingGraph()
+
+    #expect(
+      Step.run(app, graph: graph, event: key(.pageDown), isolation: MainActor.shared)
+        == .handled)
+    #expect(try reported("cursor", graph) == .string("n06"))
+    #expect(try reported("scroll", graph) == .integer(5))
+    Step.run(app, graph: graph, event: key(.pageUp), isolation: MainActor.shared)
+    #expect(try reported("cursor", graph) == .string("n01"))
+    #expect(try reported("scroll", graph) == .integer(0))
+  }
+
+  @Test
+  func `a page key at the last or first row shows a cursor the wheel scrolled away`()
+    throws
+  {
+    let (app, graph) = scrollingGraph()
+    Step.run(app, graph: graph, event: key(.end), isolation: MainActor.shared)
+
+    #expect(
+      Step.run(app, graph: graph, event: key(.pageDown), isolation: MainActor.shared)
+        == .ignored)
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    #expect(try reported("scroll", graph) == .integer(21))
+    #expect(
+      Step.run(app, graph: graph, event: key(.pageDown), isolation: MainActor.shared)
+        == .handled)
+    #expect(try reported("scroll", graph) == .integer(24))
+    #expect(try reported("cursor", graph) == .string("n30"))
+
+    Step.run(app, graph: graph, event: key(.home), isolation: MainActor.shared)
+    #expect(
+      Step.run(app, graph: graph, event: key(.pageUp), isolation: MainActor.shared)
+        == .ignored)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    #expect(
+      Step.run(app, graph: graph, event: key(.pageUp), isolation: MainActor.shared)
+        == .handled)
+    #expect(try reported("scroll", graph) == .integer(0))
+  }
+
+  @Test
+  func `a tree whose rows fit declares no page keys`() {
+    var tree = Tree(flatNodes(5))
+    tree.viewState = TreeState()
+
+    #expect(!tree.keyBindings.contains { $0.key.code == .pageDown })
+  }
+
+  @Test
+  func `a fold brings the row it folds into view`() throws {
+    let (app, graph) = scrollingGraph(foldedNodes(), cursor: "n19")
+    #expect(try reported("scroll", graph) == .integer(26))
+    let node = try treeNode(graph)
+
+    try Step.deliver(
+      TreeEvent.fold("dir", collapsed: true).described, to: node.identity, graph: graph,
+      isolation: MainActor.shared)
+
+    #expect(try reported("content", graph) == .integer(20))
+    #expect(try reported("cursor", graph) == .string("dir"))
+    #expect(try reported("selectedRow", graph) == .integer(0))
+    #expect(try reported("scroll", graph) == .integer(0))
+    #expect(app.log == ["cursor dir", "toggle dir true"])
+  }
+
+  @Test
+  func `rows added above the cursor scroll it into view`() throws {
+    let (app, graph) = scrollingGraph(cursor: "n30")
+    #expect(try reported("scroll", graph) == .integer(24))
+
+    app.nodes = (1...4).map { TreeNode("x\($0)", id: "x\($0)") } + flatNodes()
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(try reported("selectedRow", graph) == .integer(33))
+    #expect(try reported("scroll", graph) == .integer(28))
+  }
+
+  @Test
+  func `a height that shrinks scrolls the cursor into view unless the wheel moved it`()
+    throws
+  {
+    let (_, graph) = scrollingGraph(rows: 12, cursor: "n11")
+    #expect(try reported("scroll", graph) == .integer(0))
+    graph.resize(to: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+    #expect(try reported("scroll", graph) == .integer(5))
+
+    let (app, wheeled) = scrollingGraph(rows: 12, cursor: "n01")
+    Step.run(app, graph: wheeled, event: wheel(.down), isolation: MainActor.shared)
+    wheeled.resize(to: TerminalSize(columns: 40, rows: 6))
+    wheeled.layoutIfNeeded()
+    #expect(try reported("scroll", wheeled) == .integer(3))
+    #expect(try reported("cursor", wheeled) == .string("n01"))
+  }
+
+  @Test
+  func `a key after the wheel lets a shrink show the cursor it moved`() throws {
+    let (app, graph) = scrollingGraph(rows: 12)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    for _ in 0..<10 {
+      Step.run(app, graph: graph, event: key(.down), isolation: MainActor.shared)
+    }
+    #expect(try reported("wheeled", graph) == .bool(false))
+
+    graph.resize(to: TerminalSize(columns: 40, rows: 6))
+    graph.layoutIfNeeded()
+
+    #expect(try reported("cursor", graph) == .string("n11"))
+    #expect(try reported("scroll", graph) == .integer(5))
+  }
+
+  @Test
+  func `rows that shrink while wheeled to the end keep the last rows in view`() throws {
+    let (app, graph) = scrollingGraph()
+    for _ in 0..<8 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+    #expect(try reported("scroll", graph) == .integer(24))
+
+    app.nodes = flatNodes(12)
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(try reported("scroll", graph) == .integer(6))
+    #expect(try reported("content", graph) == .integer(12))
+  }
+
+  @Test
+  func `a press lands on the row drawn under it and the scroll mark takes none`() {
+    var tree = Tree(flatNodes())
+    tree.viewState.scroll = ListScroll(offset: 10)
+    tree.viewState.shown = "n01"
+    tree.viewState.wheeled = true
+    func press(column: Int, row: Int) -> DescribedEvent? {
+      tree.describedEvent(
+        for: PointerEvent(
+          kind: .press(.left), position: TerminalPosition(column: column, row: row),
+          size: TerminalSize(columns: 40, rows: 6), charset: .unicode))
+    }
+
+    #expect(press(column: 10, row: 2) == TreeEvent.cursor("n13").described)
+    #expect(press(column: 39, row: 2) == nil)
+  }
+
+  @Test
+  func `scrolling by keys and by the events they describe reach the same state`()
+    async throws
+  {
+    let (keyed, byKeys) = scrollingGraph()
+    let keys: [KeyCode] = [.pageDown, .pageDown, .end, .pageUp, .up]
+    for code in keys {
+      Step.run(keyed, graph: byKeys, event: key(code), isolation: MainActor.shared)
+    }
+
+    let (described, byEvents) = scrollingGraph()
+    let node = try treeNode(byEvents)
+    let events: [TreeEvent] = [
+      .page("n06", rows: 5), .page("n11", rows: 5), .cursor("n30"),
+      .page("n25", rows: -5), .cursor("n24"),
+    ]
+    for event in events {
+      try Step.deliver(
+        event.described, to: node.identity, graph: byEvents, isolation: MainActor.shared)
+    }
+
+    #expect(try treeNode(byKeys).viewState == treeNode(byEvents).viewState)
+    #expect(try reported("cursor", byKeys) == .string("n24"))
+    #expect(keyed.log == described.log)
+  }
+}

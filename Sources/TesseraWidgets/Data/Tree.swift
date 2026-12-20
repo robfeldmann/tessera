@@ -18,8 +18,14 @@ import TesseraTerminalInput
 /// children. The tree has no selection, only a cursor that the keys act on: `↓` and `↑`
 /// move it, `→` opens a closed parent or steps into an open one, `←` closes an open parent
 /// or steps out to its parent, and `Enter` and `Space` toggle it. Opening or closing a
-/// parent calls ``onToggle(_:)``, and a click on a row's chevron does the same. The tree
-/// is as tall as its visible rows and never scrolls itself.
+/// parent calls ``onToggle(_:)``, and a click on a row's chevron does the same.
+///
+/// The tree is as tall as its visible rows unless it is offered less height. Then it draws
+/// the rows around its cursor, which it keeps in view as the cursor moves, as a parent
+/// folds or unfolds and as the height changes, beside a scroll mark in its last column. A
+/// turn of the wheel scrolls three rows and leaves the cursor where it is, `PageUp` and
+/// `PageDown` move the cursor by the rows in view less one, and a press lands on the row
+/// drawn under it.
 ///
 /// The tree keeps the cursor itself, starting on the first row, and says nothing of it. A
 /// program that wants to know where it is states it with ``cursor(_:)`` and hears every
@@ -28,7 +34,7 @@ import TesseraTerminalInput
 /// that removes or folds away the cursor's row states the next one in the same update. A
 /// program that draws anything from the cursor owns it. A fold that lands the cursor on
 /// its row, such as a click on a chevron, sends the cursor first and the toggle after.
-@_spi(Kinds) public struct Tree: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Tree: InteractiveKind, SizeAwareView {
   package static var role: String { "tree" }
 
   package static var cells: KindCells { .drawn }
@@ -42,9 +48,13 @@ import TesseraTerminalInput
   /// The top-level items.
   public var nodes: [TreeNode]
 
-  /// What the tree keeps for itself between events: its cursor and its folds. The graph
-  /// holds it for the node and writes it before anything reads the tree.
+  /// What the tree keeps for itself between events: its cursor, its folds and how far its
+  /// rows are scrolled. The graph holds it for the node and writes it before anything
+  /// reads the tree.
   package var viewState = TreeState()
+
+  /// Where the graph last laid the tree out: its size and the part of it on screen.
+  package var laidOut: LaidOutGeometry?
 
   private var toggle: ((String, Bool) -> Void)?
 
@@ -88,6 +98,24 @@ import TesseraTerminalInput
     func cursor(at target: Int) -> TreeEvent {
       .cursor(rows[min(max(target, 0), rows.count - 1)].id)
     }
+    // A page moves the cursor by the rows in view less one, when some row is out of view;
+    // at the last or the first row it only shows a cursor the wheel scrolled away.
+    func pages() {
+      guard let view = viewRows(of: state, count: rows.count), view < rows.count else {
+        return
+      }
+      let step = max(view - 1, 1)
+      for (code, down) in [(KeyCode.pageUp, false), (.pageDown, true)] {
+        let target = RowCursor.target(
+          down ? .pageDown(step) : .pageUp(step), from: index,
+          enabled: Array(repeating: true, count: rows.count))
+        if let target {
+          key(code, "page", .page(rows[target].id, rows: down ? step : -step), 3)
+        } else if let index, cursorIsHidden(index, in: state, count: rows.count) {
+          key(code, "page", .cursor(rows[index].id), 3)
+        }
+      }
+    }
     guard let index else {
       // No row carries the cursor: a move comes to the first row, or to the last one
       // from `↑`.
@@ -96,6 +124,7 @@ import TesseraTerminalInput
         key(.down, "move", cursor(at: 0), 5)
         key(.home, "first", cursor(at: 0), 1, isListed: false)
         key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+        pages()
       }
       return keys
     }
@@ -105,6 +134,7 @@ import TesseraTerminalInput
       key(.down, "move", cursor(at: index + 1), 5)
       key(.home, "first", cursor(at: 0), 1, isListed: false)
       key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+      pages()
     }
     if row.isParent {
       if row.isOpen {
@@ -127,23 +157,35 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    .presses
+    [.presses, .wheel]
   }
 
   package var stateDescription: [String: DescriptionValue] {
+    let state = settled(viewState)
+    let rows = TreeRow.visible(of: nodes, open: state.open)
     var description: [String: DescriptionValue] = [
       "open": .list(
-        viewState.open.filter(\.value).keys.sorted().map(DescriptionValue.string))
+        state.open.filter(\.value).keys.sorted().map(DescriptionValue.string)),
+      "content": .integer(rows.count),
+      "wheeled": .bool(state.wheeled),
     ]
-    if let cursor = viewState.shownCursor(for: source, in: nodes) {
+    // The rows in view in the last layout, which can differ from the offset kept when the
+    // layout scrolled them to the cursor: a view writes no state after layout.
+    let window = window(state)
+    description["scroll"] = .integer(window?.first ?? state.scroll.offset)
+    description["viewport"] = .integer(window?.count ?? rows.count)
+    if let cursor = state.shownCursor(for: source, in: nodes) {
       description["cursor"] = .string(cursor)
+      if let index = rows.firstIndex(where: { $0.id == cursor }) {
+        description["selectedRow"] = .integer(index)
+      }
     }
     return description
   }
 
   public var body: some View {
     EnvironmentReader { environment in
-      RowsLeaf(
+      TreeLeaf(
         drawing: TreeDrawing(
           nodes: nodes, state: viewState, source: source,
           isFocused: environment.isFocused))
@@ -195,7 +237,14 @@ import TesseraTerminalInput
   {
     var parts: [DescribedPart] = []
     let rows = TreeRow.visible(of: nodes, open: viewState.open)
-    for (line, row) in rows.enumerated().prefix(size.rows) {
+    var environment = EnvironmentValues()
+    environment.charset = charset
+    let drawing = TreeDrawing(
+      nodes: nodes, state: viewState, source: source, isFocused: true)
+    let window = drawing.window(height: size.rows)
+    let width = drawing.rowsWidth(size.columns, in: window)
+    for (index, row) in rows.enumerated().dropFirst(window.first).prefix(window.count) {
+      let line = index - window.first
       let label = row.label.labelText ?? row.id
       // A press on the chevron folds the row, so the row part names the cell of its label,
       // or the gutter when the width leaves no room for the label.
@@ -204,14 +253,14 @@ import TesseraTerminalInput
       parts.append(
         DescribedPart(
           role: "treeRow", label: label,
-          rect: Rect(column: 0, row: line, columns: size.columns, rows: 1),
+          rect: Rect(column: 0, row: line, columns: width, rows: 1),
           props: [
             "id": .string(row.id), "depth": .integer(row.depth),
             "open": .bool(row.isOpen),
           ],
           press: .cell(
             TerminalPosition(
-              column: labelColumn < size.columns ? labelColumn : 0, row: line))))
+              column: labelColumn < width ? labelColumn : 0, row: line))))
       if row.isParent {
         parts.append(
           DescribedPart(
@@ -225,14 +274,32 @@ import TesseraTerminalInput
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    guard case .press(.left) = pointer.kind else {
+    let drawing = TreeDrawing(
+      nodes: nodes, state: viewState, source: source, isFocused: true)
+    let window = drawing.window(height: pointer.size.rows)
+    switch pointer.kind {
+    case .press(.left):
+      break
+    case .scroll(let direction):
+      guard window.overflows else {
+        return nil
+      }
+      switch direction {
+      case .down: return TreeEvent.scroll(ListScroll.wheelRows).described
+      case .up: return TreeEvent.scroll(-ListScroll.wheelRows).described
+      default: return nil
+      }
+    default:
       return nil
     }
     let rows = TreeRow.visible(of: nodes, open: viewState.open)
-    guard rows.indices.contains(pointer.position.row) else {
+    let line = pointer.position.row
+    guard (0..<window.count).contains(line),
+      pointer.position.column < drawing.rowsWidth(pointer.size.columns, in: window)
+    else {
       return nil
     }
-    let row = rows[pointer.position.row]
+    let row = rows[window.first + line]
     let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth
     if row.isParent,
       (chevron..<chevron + TreeDrawing.indent).contains(pointer.position.column)
@@ -243,7 +310,49 @@ import TesseraTerminalInput
   }
 
   package func reconcile(_ state: inout TreeState, isFocused: Bool) {
-    state = state.reconciled(with: nodes)
+    state = settled(state)
+  }
+
+  /// The rows in view in `state` at the last layout; `nil` before the first.
+  private func window(_ state: TreeState) -> TreeWindow? {
+    laidOut.map { geometry in
+      TreeDrawing(nodes: nodes, state: state, source: source, isFocused: true)
+        .window(height: geometry.size.rows)
+    }
+  }
+
+  /// The rows of the tree in view and on screen, its view; `nil` before the first layout.
+  private func viewRows(of state: TreeState, count: Int) -> Int? {
+    guard let geometry = laidOut, let window = window(state) else {
+      return nil
+    }
+    let visible = geometry.visible
+    return max(
+      min(visible.origin.row + visible.size.rows, window.count)
+        - max(visible.origin.row, 0), 0)
+  }
+
+  /// Whether the row `index` is out of the rows in view at the last layout.
+  private func cursorIsHidden(_ index: Int, in state: TreeState, count: Int) -> Bool {
+    guard let window = window(state) else {
+      return false
+    }
+    return !(window.first..<(window.first + window.count)).contains(index)
+  }
+
+  /// `state` reconciled with the tree and, once it is laid out, holding the offset its
+  /// rows show at, the cursor shown.
+  private func settled(_ state: TreeState) -> TreeState {
+    var state = state.reconciled(with: nodes)
+    let place = state.shownCursor(for: source, in: nodes)
+    if place != state.shown {
+      state.wheeled = false
+    }
+    if let window = window(state) {
+      state.scroll = ListScroll(offset: window.first)
+      state.shown = place
+    }
+    return state
   }
 
   package func receive(_ event: DescribedEvent, state: inout TreeState)
@@ -252,11 +361,39 @@ import TesseraTerminalInput
     guard let event = TreeEvent(event) else {
       return .ignored
     }
-    let outcome = state.applying(event, to: nodes, source: source)
+    let settled = settled(state)
+    let window = window(settled)
+    if case .scroll(let rows) = event {
+      guard let window, window.overflows else {
+        return .ignored
+      }
+      let scroll = settled.scroll.scrolled(
+        by: rows, count: TreeRow.visible(of: nodes, open: settled.open).count,
+        visible: window.count)
+      guard scroll != settled.scroll else {
+        return .ignored
+      }
+      state = settled
+      state.scroll = scroll
+      // Only a turn that leaves the cursor out of view keeps a resize from showing it.
+      state.wheeled =
+        TreeDrawing(nodes: nodes, state: state, source: source, isFocused: true)
+        .cursorIndex.map {
+          !(scroll.offset..<(scroll.offset + window.count)).contains($0)
+        }
+        ?? false
+      return .handled
+    }
+    let outcome = settled.applying(event, to: nodes, source: source)
     guard outcome.isHandled else {
       return .ignored
     }
     state = outcome.state
+    state.wheeled = false
+    if let window, window.overflows {
+      state.scroll = scrolled(settled, by: event, to: state, in: window)
+    }
+    state.shown = state.shownCursor(for: source, in: nodes)
     if let moved = outcome.moved {
       cursorMoved?(moved)
     }
@@ -264,6 +401,35 @@ import TesseraTerminalInput
       toggle?(toggled.key, toggled.collapsed)
     }
     return .handled
+  }
+
+  /// The scroll of `settled` after `event` leaves the tree in `state`, with `window` in
+  /// view: a page scrolls as many rows as it moves the cursor when the cursor was in view,
+  /// then the least distance that shows the cursor.
+  private func scrolled(
+    _ settled: TreeState, by event: TreeEvent, to state: TreeState, in window: TreeWindow
+  ) -> ListScroll {
+    var scroll = settled.scroll
+    let before = TreeRow.visible(of: nodes, open: settled.open)
+    let after = TreeRow.visible(of: nodes, open: state.open)
+    if case .page(_, let rows) = event,
+      let place = settled.shownCursor(for: source, in: nodes).flatMap({ id in
+        before.firstIndex { $0.id == id }
+      }),
+      (window.first..<(window.first + window.count)).contains(place)
+    {
+      scroll = scroll.scrolled(by: rows, count: before.count, visible: window.count)
+    }
+    // A cursor the program owns is still where it was until the program states the page's
+    // row, so the page reveals the row it names.
+    var target = state.shownCursor(for: source, in: nodes)
+    if case .page(let id, _) = event {
+      target = id
+    }
+    if let id = target, let row = after.firstIndex(where: { $0.id == id }) {
+      return scroll.revealing(row, count: after.count, visible: window.count)
+    }
+    return scroll.clamped(count: after.count, visible: window.count)
   }
 }
 
@@ -336,6 +502,14 @@ package struct TreeState: Equatable, Sendable {
   var open: [String: Bool] = [:]
   /// What each item last declared, so a changed declaration is noticed.
   var declared: [String: Bool] = [:]
+  /// How far the rows are scrolled: the index of the first row in view.
+  var scroll = ListScroll()
+  /// The row the cursor was on when the rows last scrolled to show it, so a cursor that
+  /// has moved since is shown again.
+  var shown: String?
+  /// Whether the wheel moved the rows last, so that a change of height leaves a cursor it
+  /// scrolled out of view where it is.
+  var wheeled = false
 
   package init() {}
 
@@ -408,12 +582,14 @@ package struct TreeState: Equatable, Sendable {
     }
 
     switch event {
-    case .cursor(let id):
+    case .cursor(let id), .page(let id, _):
       guard rows.contains(where: { $0.id == id }) else {
         return TreeOutcome(state: state, isHandled: false)
       }
       rest(on: id, isMove: true)
       return handled()
+    case .scroll:
+      return TreeOutcome(state: state, isHandled: false)
     case .fold(let id, let collapsed):
       guard TreeRow.isParent(id, in: nodes) else {
         return TreeOutcome(state: state, isHandled: false)
@@ -479,11 +655,24 @@ enum TreeEvent: Equatable, Sendable {
   /// A parent opened or closed, its cursor row included when it shows.
   case fold(String, collapsed: Bool)
 
+  /// A page key: the cursor to a row, and the rows scrolled the same number of rows down,
+  /// or up when negative.
+  case page(String, rows: Int)
+
+  /// A turn of the wheel: the rows scrolled that many rows down, or up when negative,
+  /// leaving the cursor.
+  case scroll(Int)
+
   /// The event as it describes: a cursor move names its row, a fold is the reference's
-  /// `toggle` with the item's id as `key` and `collapsed`.
+  /// `toggle` with the item's id as `key` and `collapsed`, a page names its row and how
+  /// far the rows scroll, and a scroll how many rows.
   var described: DescribedEvent {
     switch self {
     case .cursor(let id): DescribedEvent(name: "cursor", value: .string(id))
+    case .page(let id, let rows):
+      DescribedEvent(
+        name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
+    case .scroll(let rows): DescribedEvent(name: "scroll", value: .integer(rows))
     case .fold(let id, let collapsed):
       DescribedEvent(
         name: "toggle",
@@ -495,6 +684,14 @@ enum TreeEvent: Equatable, Sendable {
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
     case ("cursor", .string(let id)?): self = .cursor(id)
+    case ("scroll", .integer(let rows)?): self = .scroll(rows)
+    case ("page", .record(let fields)?):
+      guard case .string(let id)? = fields["row"],
+        case .integer(let rows)? = fields["rows"]
+      else {
+        return nil
+      }
+      self = .page(id, rows: rows)
     case ("toggle", .record(let fields)?):
       guard case .string(let id)? = fields["key"],
         case .bool(let collapsed)? = fields["collapsed"]
@@ -509,33 +706,116 @@ enum TreeEvent: Equatable, Sendable {
 
 // MARK: - Drawing
 
+/// The rows of a tree that show at a height: the first and how many, and whether the rows
+/// overflow the height, so that the tree draws its scroll mark.
+struct TreeWindow: Equatable, Sendable {
+  /// The index of the first row in view.
+  var first: Int
+  /// How many rows are in view.
+  var count: Int
+  /// Whether some row is out of view.
+  var overflows: Bool
+}
+
 /// A tree's rows drawn in a state.
-struct TreeDrawing: RowsDrawing {
+///
+/// Given a height its rows do not fit, the tree draws the rows from its offset, moved the
+/// least distance that shows the cursor unless the wheel moved the rows last, with a scroll
+/// mark in its last column beside them.
+struct TreeDrawing: Equatable, Sendable {
   /// The cells before the first level: the bar and a blank.
   static let gutter = 2
   /// The cells one level of depth takes, and the chevron and its blank.
   static let indent = 2
+  /// The fewest cells a tree draws its scroll mark in: a cell of row and the mark's.
+  static let markCells = 2
 
   let nodes: [TreeNode]
   let state: TreeState
   let source: TreeCursorSource
   let isFocused: Bool
 
+  /// The state reconciled with the nodes, the rows the folds show, and the id of the row
+  /// that carries the cursor.
+  private var shape: (state: TreeState, rows: [TreeRow], cursor: String?) {
+    let state = state.reconciled(with: nodes)
+    return (
+      state, TreeRow.visible(of: nodes, open: state.open),
+      state.shownCursor(for: source, in: nodes)
+    )
+  }
+
+  /// The index of the row that carries the cursor.
+  var cursorIndex: Int? {
+    let shape = shape
+    return shape.cursor.flatMap { id in shape.rows.firstIndex { $0.id == id } }
+  }
+
+  /// How many rows the folds show.
+  var rowCount: Int {
+    shape.rows.count
+  }
+
   func naturalWidth(in environment: EnvironmentValues) -> Int {
     rows(width: nil, in: environment).map(\.width).max() ?? 0
   }
 
-  func lines(width: Int, in environment: EnvironmentValues) -> [RowLine] {
-    rows(width: width, in: environment)
+  /// The rows in view at `height` lines; every row when `height` is `nil` or the rows fit.
+  func window(height: Int?) -> TreeWindow {
+    let shape = shape
+    let count = shape.rows.count
+    guard let height, count > max(height, 0) else {
+      return TreeWindow(first: 0, count: count, overflows: false)
+    }
+    let room = max(height, 0)
+    let scroll = shape.state.scroll
+    let revealsCursor = shape.cursor != shape.state.shown || !shape.state.wheeled
+    let first =
+      if revealsCursor, let index = cursorIndex {
+        scroll.revealing(index, count: count, visible: room).offset
+      } else {
+        scroll.clamped(count: count, visible: room).offset
+      }
+    return TreeWindow(first: first, count: room, overflows: true)
+  }
+
+  /// The cells the rows of `window` take of `width`: the scroll mark takes the last.
+  func rowsWidth(_ width: Int, in window: TreeWindow) -> Int {
+    window.overflows && width >= Self.markCells ? width - 1 : width
+  }
+
+  /// The rows at `width` cells and `height` lines: the rows in view, and the scroll mark
+  /// beside them when the rows overflow.
+  func frame(width: Int, height: Int?, in environment: EnvironmentValues) -> [RowLine] {
+    let window = window(height: height)
+    let rowsWidth = rowsWidth(width, in: window)
+    var lines = rows(
+      width: rowsWidth, in: environment,
+      range: window.first..<(window.first + window.count))
+    guard rowsWidth < width else {
+      return lines
+    }
+    let thumb = ScrollThumb(
+      track: window.count, content: rowCount, viewport: window.count, offset: window.first
+    )
+    for row in lines.indices {
+      let mark = ScrollMark.cell(row, of: thumb, in: environment)
+      lines[row] =
+        lines[row].padded(to: rowsWidth)
+        + RowLine([RowRun(text: mark.text, style: mark.style)])
+    }
+    return lines
   }
 
   /// The rows at `width` cells, or as long as their labels when `width` is `nil`, in which
-  /// case the cursor row's fill is not drawn.
-  private func rows(width: Int?, in environment: EnvironmentValues) -> [RowLine] {
+  /// case the cursor row's fill is not drawn; only those at `range`, or every row when it
+  /// is `nil`.
+  private func rows(
+    width: Int?, in environment: EnvironmentValues, range: Range<Int>? = nil
+  ) -> [RowLine] {
     let roles = environment.styleRoles
     let charset = environment.charset
-    let state = state.reconciled(with: nodes)
-    let cursor = state.shownCursor(for: source, in: nodes)
+    let (_, allRows, cursor) = shape
     let slot = charset == .ascii ? 4 : 2
     let secondary = roles[.secondary]
     let accent = roles[.accent]
@@ -543,7 +823,7 @@ struct TreeDrawing: RowsDrawing {
     let primary = roles[.primary]
     let bar = GlyphMark.selectionBar.glyph(in: charset).text
     let rail = GlyphMark.rail.glyph(in: charset).text
-    return TreeRow.visible(of: nodes, open: state.open).map { row in
+    return allRows[range ?? allRows.indices].map { row in
       let isCursor = row.id == cursor
       var line = RowLine()
       line.append(
@@ -585,6 +865,41 @@ struct TreeDrawing: RowsDrawing {
         return line
       }
       return line.filled(roles.currentRowFill(isFocused: isFocused), from: 1, to: width)
+    }
+  }
+}
+
+/// A tree drawn in the cells it is given: the width it is offered, and the height it is
+/// offered down to one row, scrolling the rows that do not fit.
+struct TreeLeaf: Equatable, LeafView {
+  typealias Body = Never
+
+  let drawing: TreeDrawing
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    let natural = drawing.rowCount
+    let height = proposal.height.map { max(min(natural, $0), min(natural, 1)) } ?? natural
+    let window = drawing.window(height: height)
+    // The scroll mark takes a column of its own, so a tree of no set width is that wider.
+    let width =
+      proposal.width ?? drawing.naturalWidth(in: environment) + (window.overflows ? 1 : 0)
+    return TerminalSize(columns: width, rows: height)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let size = region.bounds.size
+    let lines = drawing.frame(width: size.columns, height: size.rows, in: environment)
+    for (row, line) in lines.enumerated() where row < size.rows {
+      var column = 0
+      for run in line.runs {
+        region.write(
+          run.text, at: TerminalPosition(column: column, row: row), style: run.style)
+        column += cellWidth(of: run.text)
+      }
     }
   }
 }
