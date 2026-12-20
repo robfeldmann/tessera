@@ -1,5 +1,5 @@
 ── chars ──
-▐Save▌
+[Save]
 ── style ──
 AAAAAA
 ── legend ──

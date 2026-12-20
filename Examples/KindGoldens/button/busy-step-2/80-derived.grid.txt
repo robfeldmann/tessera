@@ -1,8 +1,7 @@
 ── chars ──
-▐Save▌
+[Save]
 ── style ──
-ABBBBA
+AAAAAA
 ── legend ──
 .  default
-A  fg=#2d2d2d
-B  fg=#707070 bg=#2d2d2d
+A  fg=#707070

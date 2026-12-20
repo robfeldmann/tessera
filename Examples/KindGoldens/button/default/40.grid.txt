@@ -1,7 +1,7 @@
 ── chars ──
 ▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publi
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publi
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ── style ──

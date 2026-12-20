@@ -1,13 +1,13 @@
 ── chars ──
-▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  [Cancel]
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publish▌  ▐⋯▌  ▐Filter▌
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publish]  ▐⋯▌  ▐Filter▌
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ── style ──
-ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..DLLLLLLD
+ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..LLLLLLLL
 
-DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..DLLLLLLLD..DED..HIIIIIIH
+DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..LLLLLLLLL..DED..HIIIIIIH
 
 ACCBBBBBBBBBA..DEFFFFFFD
 ── legend ──
@@ -23,4 +23,4 @@ H  fg=#194242
 I  fg=indexed(14) bg=#194242
 J  fg=#422e2e
 K  fg=#ff8080 bg=#422e2e
-L  fg=#707070 bg=#2d2d2d
+L  fg=#707070
