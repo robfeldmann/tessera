@@ -28,6 +28,8 @@ A list is a focus stop. Each row is one line: the gutter, a blank cell, the icon
 
 The program owns the selection. A key or a click sends `select` and the bar moves when the program sets `selected`, as the reference has it; a `selected` id that is not among the rows draws no selection, and the list never writes it back. The row under the pointer is read from the pointer at render and never stored. The list marks the matches of `filter` in each label and hides nothing: the program passes the rows already filtered. With no items it draws its `empty` spans, and with no `empty` it draws nothing.
 
+A capped list keeps a row offset and scrolls itself. A key that moves the selection, and a `selected` the program moves, scroll the rows the least distance that shows the selected row; when the cap shrinks or the rows change, the rows scroll the same way, so a resize never hides the selected row. The wheel scrolls three rows a notch and leaves the selection where it is, so the selected row can scroll out of view and nothing marks where it went; while the wheel has left it out of view, a resize or a change of rows keeps the rows where they are and does not bring it back, and the next key that moves the selection does. A list whose rows fit takes no wheel.
+
 When a row is too narrow, the detail truncates first and goes once fewer than four cells are left for it; the label truncates last, with `…`.
 
 ## States

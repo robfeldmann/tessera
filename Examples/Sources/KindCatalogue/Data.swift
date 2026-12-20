@@ -30,6 +30,7 @@ extension DataPage {
       KindState("tree", "default") { tree() },
       KindState("tree", "preview") { treePreview() },
       KindState("tree", "tone") { treeTone() },
+      KindState("tree", "bounded", rows: 6) { treeBounded() },
 
       KindState("json", "default") { json() },
 
@@ -714,6 +715,47 @@ extension DataPage {
       TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
     ])
     .inert()
+  }
+
+  /// The tree of thirteen rows in a frame of six: an open folder with two files and an open
+  /// folder, a closed folder, another open folder, and two files. The cursor is on the first
+  /// row; the tree draws the rows from the top, with the scroll mark in the last column, and a
+  /// turn of the wheel moves the rows and leaves the cursor where it was.
+  private static func treeBounded() -> Tree {
+    Tree([
+      TreeNode(
+        "src", id: "src", icon: .folder,
+        children: [
+          TreeNode("main.rs", id: "src/main.rs", icon: .fileCode),
+          TreeNode("lib.rs", id: "src/lib.rs", icon: .fileCode),
+          TreeNode(
+            "kinds", id: "src/kinds", icon: .folder,
+            children: [
+              TreeNode("data.rs", id: "src/kinds/data.rs", icon: .fileCode),
+              TreeNode("table.rs", id: "src/kinds/table.rs", icon: .fileCode),
+              TreeNode("tree.rs", id: "src/kinds/tree.rs", icon: .fileCode),
+            ]
+          )
+          .open(),
+        ]
+      )
+      .open(),
+      TreeNode(
+        "tests", id: "tests", icon: .folder,
+        children: [TreeNode("unit.rs", id: "tests/unit.rs", icon: .fileCode)]
+      )
+      .open(false),
+      TreeNode(
+        "docs", id: "docs", icon: .folder,
+        children: [
+          TreeNode("guide.md", id: "docs/guide.md", icon: .file),
+          TreeNode("api.md", id: "docs/api.md", icon: .file),
+        ]
+      )
+      .open(),
+      TreeNode("Cargo.toml", id: "Cargo.toml", icon: .file),
+      TreeNode("README.md", id: "README.md", icon: .file),
+    ])
   }
 }
 

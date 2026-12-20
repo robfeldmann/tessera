@@ -1,0 +1,23 @@
+# The tree kind's `bounded` state: thirteen rows in a frame six lines high, the rows from
+# the top beside a scroll mark, then after a turn of the wheel, the cursor scrolled out of
+# view: cell for cell the wireframes of docs/design/kinds/tree.md at 80 and at 40 columns.
+app kinds/tree/bounded
+size 80x6
+term colors=true theme=probe
+
+key Tab
+expect wireframe docs/design/kinds/tree.md bounded-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/tree.md bounded-40
+check
+
+resize 80x6
+wheel down role=treeRow label=main.rs
+expect wireframe docs/design/kinds/tree.md bounded-wheeled-80
+check
+
+resize 40x6
+expect wireframe docs/design/kinds/tree.md bounded-wheeled-40
+check

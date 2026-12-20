@@ -32,7 +32,21 @@ Each row, left to right: the gutter, two cells per level of depth, the chevron a
 - **Icon slot.** The node's icon in `accent`, or in the role of its `tone`, then blanks to fill the slot. The slot is two cells in the Unicode charset and four in ASCII, whose icon forms such as `[D]` are three cells wide, so labels at one depth line up in either. An icon with no glyph in the active charset, or a name the catalogue does not know, leaves the slot blank.
 - **Label.** The node's text or spans, in `primary` unless a span says otherwise, or in the role of the node's `tone` when the node has a tone and its slot draws no icon, except a span that names a role of its own. A label wider than the room left truncates at its end with `…`; rows never wrap.
 
-Items start closed unless `open`. The tree keeps open state itself: `open` sets where an item starts, a reader's toggles hold from then on, and a changed `open` overrides them, as the reference says. The tree is as tall as its visible rows.
+Items start closed unless `open`. The tree keeps open state itself: `open` sets where an item starts, a reader's toggles hold from then on, and a changed `open` overrides them, as the reference says. ### Sizing
+
+The tree is as tall as its visible rows, and takes the height it is offered when that is less: in a frame, or in a stack that offers less than all its rows, it shows the rows that fit. A `Col` gives each view at least its content's height, so a tree in a `Col` is capped with `max`, as a list is. A tree whose rows fit its frame draws every row and no mark, as it would with no offset.
+
+### Scrolling
+
+The tree keeps a row offset, the first row in view, and draws the rows from it.
+
+- **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is the scroll mark a capped list draws, `█` in `accent` for the thumb and `│` in `border` for the track; the rows and the cursor's fill end one cell before it.
+- **Wheel.** The wheel scrolls the rows three a notch, as the list and the table do, and leaves the cursor where it is: the cursor can scroll out of view, and nothing marks where it went. A turn at the first or the last row, or at a tree whose rows fit, goes on to the view behind it.
+- **Keys.** A key that moves the cursor, or folds or unfolds a row, scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.
+- **Pages.** PgDn and PgUp move the cursor one view of rows less one and scroll the rows as many, so the cursor keeps its line on screen and one row of the last view stays in sight; at the last or the first row, a page key scrolls the rows back to a cursor the wheel left out of view and stops at the tree, and goes on to the program only when the cursor already shows. A tree whose rows fit declares no page keys.
+- **Clicks.** A click lands on the row drawn under it and leaves the rows where they are.
+- **Resizes.** When the frame shrinks, or rows fold or unfold above the window, the rows scroll the least distance that shows the cursor, unless the wheel moved them last and left the cursor out of view: a resize never hides the cursor, and never brings back one the reader scrolled away.
+- **The program's cursor.** When the program moves `cursor`, the rows scroll at the next layout to show the new cursor.
 
 ### Left out
 
@@ -40,7 +54,7 @@ Items start closed unless `open`. The tree keeps open state itself: `open` sets 
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview and the tone state unfocused ones.
+The catalogue's states, drawn at 80 and at 40 columns at their natural height, the `bounded` state in a frame six lines high. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). The default state draws a focused tree, the preview and the tone state unfocused ones.
 
 ### default
 
@@ -367,34 +381,101 @@ K  fg=accent -- the `accent` icon
 L  fg=user -- the `user` icon
 ```
 
+### bounded
+
+A tree of thirteen rows in a frame six lines high: the rows from the top draw beside the scroll mark, which stands in the last column, then after a turn of the wheel, the cursor scrolled out of view. The wheel moves the rows and leaves the cursor on `src`; the next key that moves it brings the rows back to it.
+
+```wireframe 80x6 id=bounded-80
+▌ ▾   src                                                                      █
+  │   ▯ main.rs                                                                █
+  │   ▯ lib.rs                                                                 │
+  │ ▾   kinds                                                                  │
+  │ │   ▯ data.rs                                                              │
+  │ │   ▯ table.rs                                                             │
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r0-r5 c79        Scroll mark -- a 2-row `█` thumb in `accent` at the top of a 6-row `│` track in `border`: six of thirteen rows in view, from the first
+2. r0 c0            Cursor -- on the first row, its fill running through to the cell before the mark
+```
+
+```wireframe 40x6 id=bounded-40
+▌ ▾   src                              █
+  │   ▯ main.rs                        █
+  │   ▯ lib.rs                         │
+  │ ▾   kinds                          │
+  │ │   ▯ data.rs                      │
+  │ │   ▯ table.rs                     │
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r0-r5 c39        Scroll mark -- the same thumb and track at 40 columns
+```
+
+```wireframe 80x6 id=bounded-wheeled-80
+  │ ▾   kinds                                                                  │
+  │ │   ▯ data.rs                                                              █
+  │ │   ▯ table.rs                                                             █
+  │ │   ▯ tree.rs                                                              │
+  ▸   tests                                                                    │
+  ▾   docs                                                                     │
+```
+
+```text
+Callouts (80x6, 0-based):
+1. r0-r5            Rows -- `kinds` to `docs`, the rows from the fourth: one turn of the wheel moved them three rows
+2. r1-r2 c79        Scroll mark -- the thumb moved down the track to the second and third rows, six of thirteen rows in view from the fourth; the cursor on `src` is above them, out of view, and nothing marks it
+```
+
+```wireframe 40x6 id=bounded-wheeled-40
+  │ ▾   kinds                          │
+  │ │   ▯ data.rs                      █
+  │ │   ▯ table.rs                     █
+  │ │   ▯ tree.rs                      │
+  ▸   tests                            │
+  ▾   docs                             │
+```
+
+```text
+Callouts (40x6, 0-based):
+1. r0-r5 c39        Scroll mark -- the same rows, thumb and track at 40 columns
+```
+
 ## Key table
 
 The keys reach the tree while it has focus; it takes focus as a single stop. One view has focus whenever any view on screen takes it, so a tree that is the first view to take focus, or that `prefersDefaultFocus()` marks, has focus from launch ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). The key legend lists ↑ and ↓ as `move`, and → and ← as one `open` entry on a parent, where → shows its children or steps into them and ← folds it; ← alone, which moves the cursor to the parent from a leaf or from a closed parent below the top level, is its own `out` entry; Home, End, `j`, `k`, `g`, `G`, Enter and Space are not listed, since `move` and `open` stand for them. The letters move as the arrows and Home and End do, and a program's key of the same letter does not run while the tree has focus and its moves are declared. A move comes to a row: on a tree that keeps its cursor the cursor goes there and nothing is sent; on a tree whose cursor the program owns, `cursor` is sent with the row's id when the program does not already state that row, and nothing else changes. Opening or closing a parent sends the reference's `toggle` with the item's id as `key` and `collapsed`. The keys that open and close a parent are declared whether or not the program reads `cursor`; the moves are declared on a tree that keeps its cursor, and on an owned one only while `onCursor` is set, as a table's moves need `onSelect`; a move with no handler goes on to the program. The keys below act on the row that carries the bar, except where no row does.
 
-| Key                 | Precondition                                                 | Effect                                                              | Consumed |
-| ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`      | a row after or before the cursor                             | comes to the next or the previous row                               | yes      |
-| ↓, ↑, `j`, `k`      | no row further that way                                      | nothing moves; the key stops here                                   | yes      |
-| ↓, ↑, `j`, `k`      | no row carries the bar                                       | comes to the first row (↓) or the last (↑)                          | yes      |
-| Home, End, `g`, `G` | a row                                                        | comes to the first or the last row                                  | yes      |
-| →                   | the cursor on a closed parent                                | sends `toggle` with `collapsed = false`; the parent opens           | yes      |
-| →                   | the cursor on an open parent                                 | comes to its first child                                            | yes      |
-| →                   | the cursor on a leaf                                         | none                                                                | no       |
-| ←                   | the cursor on an open parent                                 | sends `toggle` with `collapsed = true`; the parent closes           | yes      |
-| ←                   | the cursor on a closed parent or a leaf, below the top level | comes to the item's parent                                          | yes      |
-| ←                   | the cursor on a closed parent or a leaf at the top level     | none                                                                | no       |
-| Enter, Space        | the cursor on a parent                                       | sends `toggle` with the new `collapsed`; the parent opens or closes | yes      |
-| Enter, Space        | the cursor on a leaf                                         | none                                                                | no       |
-| PgDn, PgUp          | always                                                       | none; the tree does not scroll itself                               | no       |
-| Tab, Shift-Tab      | always                                                       | none; focus moves to the next or the previous stop                  | no       |
+| Key                 | Precondition                                                                         | Effect                                                                         | Consumed |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | -------- |
+| ↓, ↑, `j`, `k`      | a row after or before the cursor                                                     | comes to the next or the previous row                                          | yes      |
+| ↓, ↑, `j`, `k`      | no row further that way                                                              | nothing moves; the key stops here                                              | yes      |
+| ↓, ↑, `j`, `k`      | no row carries the bar                                                               | comes to the first row (↓) or the last (↑)                                     | yes      |
+| Home, End, `g`, `G` | a row                                                                                | comes to the first or the last row                                             | yes      |
+| →                   | the cursor on a closed parent                                                        | sends `toggle` with `collapsed = false`; the parent opens                      | yes      |
+| →                   | the cursor on an open parent                                                         | comes to its first child                                                       | yes      |
+| →                   | the cursor on a leaf                                                                 | none                                                                           | no       |
+| ←                   | the cursor on an open parent                                                         | sends `toggle` with `collapsed = true`; the parent closes                      | yes      |
+| ←                   | the cursor on a closed parent or a leaf, below the top level                         | comes to the item's parent                                                     | yes      |
+| ←                   | the cursor on a closed parent or a leaf at the top level                             | none                                                                           | no       |
+| Enter, Space        | the cursor on a parent                                                               | sends `toggle` with the new `collapsed`; the parent opens or closes            | yes      |
+| Enter, Space        | the cursor on a leaf                                                                 | none                                                                           | no       |
+| PgDn, PgUp          | the rows overflow the frame, a row a page further that way                           | the cursor comes to the row one view less one further; the rows scroll as many | yes      |
+| PgDn, PgUp          | the rows overflow the frame, fewer rows than a page that way                         | the cursor comes to the last or the first row; the rows scroll to show it      | yes      |
+| PgDn, PgUp          | the rows overflow the frame, the cursor at the last or the first row and out of view | the rows scroll back to the cursor                                             | yes      |
+| PgDn, PgUp          | the rows fit the frame, or the cursor at the last or the first row and in view       | none; the key goes on to the program                                           | no       |
+| Tab, Shift-Tab      | always                                                                               | none; focus moves to the next or the previous stop                             | no       |
 
 ## Mouse table
 
-| Event | Region  | Precondition | Effect                                                                                                                                                         | Consumed |
-| ----- | ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click | Chevron | a parent     | focuses the tree, comes to the row, then sends `toggle` with the new `collapsed`; on an owned cursor, `cursor` goes first, when the row does not carry the bar | yes      |
-| click | Label   | always       | focuses the tree and comes to the row                                                                                                                          | yes      |
-| move  | Row     | always       | the `hover` fill behind the row; sends nothing                                                                                                                 | no       |
+| Event                | Region  | Precondition                                            | Effect                                                                                                                                                         | Consumed |
+| -------------------- | ------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click                | Chevron | a parent                                                | focuses the tree, comes to the row, then sends `toggle` with the new `collapsed`; on an owned cursor, `cursor` goes first, when the row does not carry the bar | yes      |
+| click                | Label   | always                                                  | focuses the tree and comes to the row                                                                                                                          | yes      |
+| move                 | Row     | always                                                  | the `hover` fill behind the row; sends nothing                                                                                                                 | no       |
+| wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                 | yes      |
+| wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                            | no       |
 
 ## Colour
 
@@ -405,12 +486,13 @@ The keys reach the tree while it has focus; it takes focus as a single stop. One
 | cursor row, not focused | `selection.bar` in `secondary`, then `selection.inactive`                                 |
 | guides                  | `border`                                                                                  |
 | hover                   | `hover` fill behind the row                                                               |
+| scroll thumb, track     | `accent`, `border`                                                                        |
 | icon                    | `accent`, or the role of its `tone`                                                       |
 | label                   | `primary`, or its spans' roles; the role of the node's `tone` when its slot draws no icon |
 
 ## Degradation
 
-- ASCII: the chevrons are `-` (open) and `+` (closed), the guide `|`, the bar `>`, the truncation mark `~`; icons take their ASCII forms from the [icon catalog](../tokens.md#icon-catalog) in a four-cell slot, so `folder` draws `[D]` and `file` `[F]`, and `file-code`, which has none, leaves its slot blank.
+- ASCII: the chevrons are `-` (open) and `+` (closed), the guide `|`, the bar `>`, the truncation mark `~`, the scroll thumb `#` on a `|` track; icons take their ASCII forms from the [icon catalog](../tokens.md#icon-catalog) in a four-cell slot, so `folder` draws `[D]` and `file` `[F]`, and `file-code`, which has none, leaves its slot blank.
 - `NO_COLOR`: guides, chevrons and icons lose their hue and keep their shapes; the cursor row's fill is reverse video, the bar cell excepted.
 
 ## Open questions
