@@ -1,6 +1,7 @@
 # The scroll demo at 80x24: the list is focused at launch, so the keys the list declares go
 # to it first (its rows move, it pages, it jumps to its ends) and the page does not scroll
-# under them. The legend names the list's keys and the quit key.
+# under them. A key the list cannot use, because its row is already the one the key asks for,
+# goes on to the page, which scrolls. The legend names the list's keys and the quit key.
 app scroll
 size 80x24
 term colors=true theme=dark
@@ -15,22 +16,49 @@ key ArrowDown
 expect state role=list selectedRow 3
 expect state id=page scroll 0
 
-# A page takes the list further than its four rows, and the end of the list does not hand
-# the key to the page.
+# A page takes the list further than its four rows. A key that moves the list does not
+# scroll the page.
 key PageDown
 key PageDown
 expect state role=list selectedRow 8
 expect state role=list scroll 5
-key End
+expect state id=page scroll 0
+
+# At the last row Arrow Down is no use to the list, so the page takes it and scrolls a line;
+# the row stays. Arrow Up moves the row again and leaves the page where it is.
 key ArrowDown
 expect state role=list selectedRow 8
-expect state id=page scroll 0
+expect state id=page scroll 1
+expect focused role=list
 shot list-end
-
-key Home
 key ArrowUp
+expect state role=list selectedRow 7
+expect state id=page scroll 1
+key ArrowDown
+expect state role=list selectedRow 8
+expect state id=page scroll 1
+
+# Page Down at the last row goes on too: the page scrolls a page, to its end.
+key PageDown
+expect state role=list selectedRow 8
+expect state id=page scroll 11
+
+# From the last row, Page Up and Home move the row, as they do anywhere in the list.
 key PageUp
+expect state role=list selectedRow 4
+expect state id=page scroll 11
+key Home
 expect state role=list selectedRow 0
 expect state role=list scroll 0
+expect state id=page scroll 11
+
+# At the first row Arrow Up and Home are no use to the list: the page scrolls back, a line
+# for the arrow, to its top for Home.
+key ArrowUp
+expect state role=list selectedRow 0
+expect state id=page scroll 10
+key Home
+expect state role=list selectedRow 0
 expect state id=page scroll 0
+expect focused role=list
 check

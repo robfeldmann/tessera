@@ -51,13 +51,45 @@ shot trail-top
 check
 
 # At the top of the trail Arrow Up is no use to it, so the page takes it. The list comes into
-# sight and takes focus, and the page's keys stop reaching the page.
-# The bare `check` at the end warns `selection-visible` and still passes: a focused list that
-# the user scrolled into sight holds a chosen row the page does not show.
+# sight and takes focus; its row is the first, so Arrow Up is no use to it either and the
+# page keeps scrolling, a line a key.
 key ArrowUp
 expect state id=page scroll 20
 expect state id=trail scroll 0
 expect focused role=list
 key ArrowUp
-expect state id=page scroll 20
+expect state id=page scroll 19
+expect state role=list selectedRow 0
+key ArrowUp
+expect state id=page scroll 18
+expect state role=list selectedRow 0
+
+# Arrow Down in the middle of the list moves its row and does not scroll the page. Home goes
+# to the first row; the next Home is no use to the list, so it goes on and the page scrolls
+# to its top.
+key ArrowDown
+expect state role=list selectedRow 1
+expect state id=page scroll 18
+key Home
+expect state role=list selectedRow 0
+expect state id=page scroll 18
+key Home
+expect state role=list selectedRow 0
+expect state id=page scroll 0
+
+# What still sticks: the page is at its top, where the list is out of sight, and the list
+# still holds focus, so its keys come first. Arrow Down moves its row unseen and the page
+# does not follow. The first End goes to the hidden list's last row; only the second, which
+# the list cannot use, scrolls the page to its end.
+# The bare `check` at the end warns `focused-visible` and still passes: the page is at its
+# end, the focused list is above it, out of sight, and shows no cell.
+key ArrowDown
+expect state role=list selectedRow 1
+expect state id=page scroll 0
+key End
+expect state role=list selectedRow 8
+expect state id=page scroll 0
+key End
+expect state role=list selectedRow 8
+expect state id=page scroll 21
 check

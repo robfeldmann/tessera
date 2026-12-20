@@ -1,6 +1,5 @@
 ── chars ──
 Key rotation                                               running · 0 of 4 done
-[ ] 1 Announce the window                                                      █
     Tell on-call before keys move.                                             █
     ▐Notify  n▌                                                                █
                                                                                █
@@ -13,7 +12,7 @@ Key rotation                                               running · 0 of 4 don
     ▐Rotate  r▌                                                                █
                                                                                █
 [ ] 4 Verify the signatures                                                    █
-    Check one build against it.                                                │
+    Check one build against it.                                                █
     ▐Verify  v▌                                                                │
                                                                                │
 Recent rotations 9                                                             │
@@ -21,11 +20,11 @@ Recent rotations 9                                                             �
   signing-2025-q2            Edith │                                           │
   signing-2025-q1            Radia │                                           │
 ▌ signing-2024-q4          Barbara █                                           │
+                                                                               │
 ────────────────────────────────────────────────────────────────────────────────
 ↑↓ move · ⇞/⇟ page · q quit
 ── style ──
 AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
-AAAAAAAAAAAAAAAAAAAAAAAAA......................................................C
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............................................C
 ....DEEEEEEFFFD................................................................C
 ...............................................................................C
@@ -38,7 +37,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBB.....................................................C
 ....DEEEEEEFFFD................................................................C
 ...............................................................................C
 AAAAAAAAAAAAAAAAAAAAAAAAAAA....................................................C
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB................................................G
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB................................................C
 ....DEEEEEEFFFD................................................................G
 ...............................................................................G
 AAAAAAAAAAAAAAAA.B.............................................................G
@@ -46,6 +45,7 @@ AAAAAAAAAAAAAAAA.B.............................................................G
 .............................HHHHH.G...........................................G
 .............................HHHHH.G...........................................G
 CIIIIIIIIIIIIIIIIIIIIIIIIIIJJJJJJJIC...........................................G
+...............................................................................G
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 KKHHHHHGGGKKKHHHHHGGGKHHHHH
 ── legend ──
