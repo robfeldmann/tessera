@@ -385,8 +385,8 @@ struct TableDrawing: Equatable, Sendable {
           cells.append(RowLine().padded(to: room))
           continue
         }
-        // A button in a disabled row draws as a disabled button, chip and all; any other
-        // cell is dimmed.
+        // A button in a disabled row draws as a disabled button, in brackets with no fill;
+        // any other cell is dimmed.
         let art: CellArt
         var isChip = false
         if isDisabled, case .button(var button) = cell.content {

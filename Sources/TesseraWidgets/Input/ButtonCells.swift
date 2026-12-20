@@ -4,8 +4,9 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// How a button looks once its state is settled: a disabled button draws disabled, between
-/// brackets unless it is quiet, a pressed one draws pressed, and any other draws its variant;
-/// a solid `danger` button draws as a `primary` one does, in `destructive`.
+/// brackets unless it is quiet or in a group, a pressed one draws pressed, and any other
+/// draws its variant; a solid `danger` button draws as a `primary` one does, in
+/// `destructive`.
 enum ButtonLook: Equatable {
   case danger
   case disabled
