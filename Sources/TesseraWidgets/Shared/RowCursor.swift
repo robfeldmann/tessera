@@ -131,13 +131,22 @@ package struct ScrollThumb: Equatable, Sendable {
     let viewport = min(max(viewport, 0), content)
     let span = content - viewport
     let offset = min(max(offset, 0), span)
-    let length = min(max(track * viewport / content, 1), track)
-    self.init(start: offset * (track - length) / max(span, 1), length: length)
+    let length = min(max(Self.share(of: viewport, in: content, over: track), 1), track)
+    self.init(
+      start: Self.share(of: offset, in: max(span, 1), over: track - length),
+      length: length)
   }
 
   /// The thumb of `length` cells after `start` cells of track.
   package init(start: Int, length: Int) {
     self.start = start
     self.length = length
+  }
+
+  /// `track * part / whole` rounded down, from a product that cannot wrap: `part` is
+  /// at most `whole`, so the quotient is at most `track`.
+  private static func share(of part: Int, in whole: Int, over track: Int) -> Int {
+    let product = track.multipliedFullWidth(by: part)
+    return whole.dividingFullWidth(product).quotient
   }
 }

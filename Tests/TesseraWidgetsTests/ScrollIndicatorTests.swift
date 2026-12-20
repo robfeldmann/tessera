@@ -1,0 +1,351 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraHarness
+import TesseraLayout
+import TesseraRuntime
+import TesseraTerminalCore
+import TesseraTerminalInput
+import Testing
+
+@testable import TesseraWidgets
+
+/// A terminal with Nerd Font glyphs that tells every role apart.
+private let nerdFontProbe = TerminalProfile(
+  colors: .truecolor, glyphs: .nerdFont, theme: .probe)
+
+/// An application whose root view is `root`, drawn on a screen as large as the root takes.
+@MainActor
+private final class StripApp<Root: View>: @MainActor Application {
+  private let root: @MainActor () -> Root
+
+  var body: some View { root() }
+
+  init(_ root: @escaping @MainActor () -> Root) {
+    self.root = root
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// The screen of `root` on a screen of `columns` by `rows`.
+@MainActor
+private func screen<Root: View>(
+  _ columns: Int, _ rows: Int, profile: TerminalProfile = listProbe,
+  @ViewBuilder of root: @escaping @MainActor () -> Root
+) async throws -> ScreenGrid {
+  try await listScreen(
+    of: { StripApp(root) }, columns: columns, rows: rows, profile: profile)
+}
+
+/// The three strips of `axis` over 48 cells of content seen through 12, at the first offset,
+/// a middle one, and the last, one under the other for a horizontal axis and one beside
+/// the other for a vertical axis.
+@MainActor
+private func strips(
+  _ axis: Axis, profile: TerminalProfile
+) async throws -> ScreenGrid {
+  let offsets = [0, 18, 36]
+  switch axis {
+  case .horizontal:
+    return try await screen(12, 3, profile: profile) {
+      VStack(spacing: 0) {
+        ForEach(offsets, id: \.self) { offset in
+          ScrollIndicator(
+            axis: .horizontal, contentExtent: 48, viewportExtent: 12,
+            effectiveOffset: offset)
+        }
+      }
+    }
+  case .vertical:
+    return try await screen(3, 12, profile: profile) {
+      HStack(spacing: 0) {
+        ForEach(offsets, id: \.self) { offset in
+          ScrollIndicator(
+            axis: .vertical, contentExtent: 48, viewportExtent: 12,
+            effectiveOffset: offset)
+        }
+      }
+    }
+  }
+}
+
+@Suite(.timeLimit(.minutes(1)))
+@MainActor
+struct ScrollIndicatorTests {
+  @Test
+  func
+    `a vertical strip draws a thumb on a track at the first, a middle, and the last offset`()
+    async throws
+  {
+    let strips = try await strips(.vertical, profile: listProbe).styledGridText()
+
+    assertInlineSnapshot(of: strips, as: .lines) {
+      """
+      ── chars ──
+      █││
+      █││
+      █││
+      │││
+      │█│
+      │█│
+      │█│
+      │││
+      │││
+      ││█
+      ││█
+      ││█
+      ── style ──
+      ABB
+      ABB
+      ABB
+      BBB
+      BAB
+      BAB
+      BAB
+      BBB
+      BBB
+      BBA
+      BBA
+      BBA
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `a vertical strip in ASCII draws a hash on a bar`() async throws {
+    let strips = try await strips(.vertical, profile: listProbeASCII).styledGridText()
+
+    assertInlineSnapshot(of: strips, as: .lines) {
+      """
+      ── chars ──
+      #||
+      #||
+      #||
+      |||
+      |#|
+      |#|
+      |#|
+      |||
+      |||
+      ||#
+      ||#
+      ||#
+      ── style ──
+      ABB
+      ABB
+      ABB
+      BBB
+      BAB
+      BAB
+      BAB
+      BBB
+      BBB
+      BBA
+      BBA
+      BBA
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func
+    `a horizontal strip draws a bar on a rule at the first, a middle, and the last offset`()
+    async throws
+  {
+    let strips = try await strips(.horizontal, profile: listProbe).styledGridText()
+
+    assertInlineSnapshot(of: strips, as: .lines) {
+      """
+      ── chars ──
+      ━━━─────────
+      ────━━━─────
+      ─────────━━━
+      ── style ──
+      AAABBBBBBBBB
+      BBBBAAABBBBB
+      BBBBBBBBBAAA
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `a horizontal strip in a Nerd Font draws the sextant thumb`() async throws {
+    let strips = try await strips(.horizontal, profile: nerdFontProbe).styledGridText()
+
+    assertInlineSnapshot(of: strips, as: .lines) {
+      """
+      ── chars ──
+      🬋🬋🬋─────────
+      ────🬋🬋🬋─────
+      ─────────🬋🬋🬋
+      ── style ──
+      AAABBBBBBBBB
+      BBBBAAABBBBB
+      BBBBBBBBBAAA
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `a horizontal strip in ASCII draws a hash on a hyphen rule`() async throws {
+    let strips = try await strips(.horizontal, profile: listProbeASCII).styledGridText()
+
+    assertInlineSnapshot(of: strips, as: .lines) {
+      """
+      ── chars ──
+      ###---------
+      ----###-----
+      ---------###
+      ── style ──
+      AAABBBBBBBBB
+      BBBBAAABBBBB
+      BBBBBBBBBAAA
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  fg=border
+
+      """
+    }
+  }
+
+  @Test(arguments: [
+    ("natural-middle", 1, 10, Axis.vertical, 40, 10, 15, TerminalGlyphs.unicode),
+    ("mobile-vertical", 1, 16, .vertical, 64, 16, 24, .unicode),
+    ("mobile-horizontal", 40, 1, .horizontal, 120, 40, 40, .nerdFont),
+    ("declared-minimum", 1, 1, .vertical, 100, 10, 90, .unicode),
+    ("mobile-horizontal-ascii", 40, 1, .horizontal, 120, 40, 40, .ascii),
+  ])
+  func `the strip is the wireframe the page draws for its metrics`(
+    id: String, columns: Int, rows: Int, axis: Axis, content: Int, viewport: Int,
+    offset: Int, glyphs: TerminalGlyphs
+  ) async throws {
+    let wireframe = try Wireframe.fence("docs/design/primitives/scroll-indicator.md", id)
+    let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
+    let screen = try await screen(columns, rows, profile: profile) {
+      ScrollIndicator(
+        axis: axis, contentExtent: content, viewportExtent: viewport,
+        effectiveOffset: offset)
+    }
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+
+    #expect(difference == nil, "\(id): \(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `the three horizontal strips are the page's start middle and end wireframe`()
+    async throws
+  {
+    let wireframe = try Wireframe.fence(
+      "docs/design/primitives/scroll-indicator.md", "horizontal-ends")
+    let screen = try await strips(.horizontal, profile: nerdFontProbe)
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true)
+
+    #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
+  }
+
+  @Test
+  func `a strip proposes the viewport's length when its length is not given`() {
+    let strip = ScrollIndicator(
+      axis: .vertical, contentExtent: 40, viewportExtent: 10, effectiveOffset: 0)
+    let wide = ScrollIndicator(
+      axis: .horizontal, contentExtent: 40, viewportExtent: 10, effectiveOffset: 0)
+    var state: Void = ()
+    let environment = EnvironmentValues()
+
+    #expect(
+      strip.sizeThatFits(
+        ProposedSize(width: nil, height: nil), state: &state, environment: environment)
+        == TerminalSize(columns: 1, rows: 10))
+    #expect(
+      wide.sizeThatFits(
+        ProposedSize(width: nil, height: nil), state: &state, environment: environment)
+        == TerminalSize(columns: 10, rows: 1))
+  }
+
+  @Test
+  func `a strip takes one cell across and the length it is given along`() {
+    let strip = ScrollIndicator(
+      axis: .vertical, contentExtent: 40, viewportExtent: 10, effectiveOffset: 0)
+    var state: Void = ()
+    let environment = EnvironmentValues()
+
+    #expect(
+      strip.sizeThatFits(
+        ProposedSize(width: 4, height: 16), state: &state, environment: environment)
+        == TerminalSize(columns: 1, rows: 16))
+    #expect(
+      strip.sizeThatFits(
+        ProposedSize(width: 0, height: 10), state: &state, environment: environment)
+        == TerminalSize(columns: 0, rows: 10))
+    #expect(
+      strip.sizeThatFits(
+        ProposedSize(width: 1, height: 0), state: &state, environment: environment)
+        == TerminalSize(columns: 1, rows: 0))
+  }
+
+  @Test
+  func `a strip over metrics that are out of range draws as the nearest valid ones do`()
+    async throws
+  {
+    let valid = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: 12, viewportExtent: 12, effectiveOffset: 0)
+    }
+    let tooLarge = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: 12, viewportExtent: 40, effectiveOffset: 9)
+    }
+    let past = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: 40, viewportExtent: 10, effectiveOffset: 1_000)
+    }
+    let last = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: 40, viewportExtent: 10, effectiveOffset: 30)
+    }
+    let negative = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: -5, viewportExtent: -3, effectiveOffset: -2)
+    }
+    let empty = try await screen(1, 6) {
+      ScrollIndicator(
+        axis: .vertical, contentExtent: 1, viewportExtent: 0, effectiveOffset: 0)
+    }
+
+    #expect(try tooLarge.styledGridText() == valid.styledGridText())
+    #expect(try past.styledGridText() == last.styledGridText())
+    #expect(try negative.styledGridText() == empty.styledGridText())
+  }
+
+  @Test
+  func `a strip over a content of the largest size keeps its geometry`() {
+    let strip = ScrollIndicator(
+      axis: .vertical, contentExtent: Int.max, viewportExtent: Int.max / 2,
+      effectiveOffset: Int.max / 4)
+
+    #expect(strip.thumb(track: 10) == ScrollThumb(start: 2, length: 4))
+  }
+}

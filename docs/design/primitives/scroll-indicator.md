@@ -62,7 +62,7 @@ For valid overflowing metrics (`C > V`) at `O == 0`, `S == 0`; at `O == M`, `S =
 
 This natural vertical strip is allocated `1x10`, with `C = 40`, `V = 10`, and `O = 15`. The geometry is `L = floor(10 * 10 / 40) = 2` and `S = floor(15 * (10 - 2) / (40 - 10)) = 4`.
 
-```wireframe 1x10
+```wireframe 1x10 id=natural-middle
 │
 │
 │
@@ -88,7 +88,7 @@ These are three independent horizontal `12x1` snapshots stacked for comparison. 
 
 The fixtures use the `standard` preset: a `🬋` thumb on a `─` track. A full block is twice as tall as it is wide, so horizontal strips use a centred one-third bar instead of `█` (owner decisions, 2026-10-10 and 2026-10-11).
 
-```wireframe 12x3
+```wireframe 12x3 id=horizontal-ends
 🬋🬋🬋─────────
 ────🬋🬋🬋─────
 ─────────🬋🬋🬋
@@ -109,7 +109,7 @@ Callouts (12x3, 0-based):
 
 At the catalog `mobile` viewport (`40x16`), a vertical parent reserves trailing `c39` and proposes this `1x16` strip. With `C = 64`, `V = 16`, and `O = 24`, its four-cell thumb starts at `r6`. A horizontal parent instead reserves bottom `r15` and proposes a `40x1` strip; its `C = 120`, `V = 40`, `O = 40` thumb is thirteen cells beginning at `c13`. These are allocation examples, not chrome owned by this primitive.
 
-```wireframe 1x16
+```wireframe 1x16 id=mobile-vertical
 │
 │
 │
@@ -135,7 +135,7 @@ Callouts (1x16, 0-based):
 2. r10-r15  Trailing track -- vertical mobile allocation after the thumb
 ```
 
-```wireframe 40x1
+```wireframe 40x1 id=mobile-horizontal
 ─────────────🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋🬋──────────────
 ```
 
@@ -150,7 +150,7 @@ Callouts (40x1, 0-based):
 
 A one-cell track has no smaller useful renderable geometry. With `T = 1`, `C = 100`, `V = 10`, and `O = 90 = M`, floor rounding still produces `L = 1` and `S = 0`.
 
-```wireframe 1x1
+```wireframe 1x1 id=declared-minimum
 █
 ```
 
@@ -397,7 +397,7 @@ This primitive is the single resolution of the shared ScrollView/List/Table indi
 - Unicode `heavy` preset: horizontal track `─` under its `━` thumb, because a `━` track would break the rule that no thumb shares its track's glyph (owner decision, 2026-10-19, [scroll indicators](../tokens.md#scroll-indicators)). The Nerd Font track stays `━`.
 - ASCII-only: collapse every preset's thumb to `#`; replace every track with `|` (vertical) or `-` (horizontal), except `thumbOnly`, whose track stays blank. The `40x1` mobile allocation below is the exact degraded horizontal fixture for `C = 120`, `V = 40`, `O = 40`.
 
-```wireframe 40x1
+```wireframe 40x1 id=mobile-horizontal-ascii
 -------------#############--------------
 ```
 

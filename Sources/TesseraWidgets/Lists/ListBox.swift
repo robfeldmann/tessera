@@ -223,9 +223,9 @@ struct ListBox<Content: View>: _LayoutView {
       visit(
         _ViewChild(
           slot: .explicit("list.indicator"),
-          view: ScrollMark(
-            thumb: ScrollThumb(
-              track: visible, content: rows.count, viewport: visible, offset: offset)),
+          view: ScrollIndicator(
+            axis: .vertical, contentExtent: rows.count, viewportExtent: visible,
+            effectiveOffset: offset),
           environment: environment, environmentOverrides: environmentOverrides))
     }
     if showsEmpty, let empty {

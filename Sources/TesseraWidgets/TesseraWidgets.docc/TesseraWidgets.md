@@ -9,6 +9,6 @@ The kind library: one Tessera view for each kind of the Tern Surface Protocol (T
 
 ## Overview
 
-A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``ScrollView``, ``SplitView`` and ``KeyLegend`` are public views.
+A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cells, from Tessera's own primitives, so it runs in any terminal. Its description, a neutral role and props, says what the view is rather than how it looks; `TesseraTern` reads the descriptions and sends them to a terminal that draws the kinds itself. The kinds are SPI, which `@_spi(Kinds) import TesseraWidgets` brings in. ``ScrollView``, ``SplitView``, ``KeyLegend`` and ``ScrollIndicator`` are public views.
 
 A kind takes the names swift-tern-sdk gives its builder, and its props and slots from the reference.

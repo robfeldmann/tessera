@@ -315,12 +315,13 @@ struct TableDrawing: Equatable, Sendable {
       window.first..<(window.first + window.count), to: &frame, layout: layout,
       width: rowsWidth, in: environment)
     if marked {
-      let thumb = ScrollThumb(
-        track: window.count, content: rows.count, viewport: window.count,
-        offset: window.first)
+      let indicator = ScrollIndicator(
+        axis: .vertical, contentExtent: rows.count, viewportExtent: window.count,
+        effectiveOffset: window.first)
+      let thumb = indicator.thumb(track: window.count)
       for row in 0..<window.count {
         let index = headLines + row
-        let mark = ScrollMark.cell(row, of: thumb, in: environment)
+        let mark = indicator.cell(row, of: thumb, in: environment)
         var line = frame.lines[index]
         line = line.width > rowsWidth ? line.cropped(to: rowsWidth) : line
         frame.lines[index] =
