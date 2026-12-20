@@ -1,0 +1,97 @@
+── chars ──
+Key rotation                                               running · 0 of 4 done
+[ ] 1 Announce the window
+    Tell on-call before keys move.
+    ▐Notify  n▌
+
+[ ] 2 Freeze deploys
+    Nothing ships while keys move.
+    ▐Freeze  f▌
+
+[ ] 3 Rotate the keys
+    Issue signing-2027-q1.
+    ▐Rotate  r▌
+
+[ ] 4 Verify the signatures
+    Check one build against it.
+    ▐Verify  v▌
+
+Recent rotations 9
+▌ signing-2026-q4              Ada █
+  signing-2026-q3            Grace │
+  signing-2026-q2        Katherine │
+  signing-2026-q1         Margaret │
+
+Audit trail 24 lines
+09:00  #1  window announced        █
+09:01  #2  deploys frozen          │
+09:02  #3  key issued              │
+09:03  #4  key published           │
+09:04  #5  signature checked       │
+
+Actions 8
+ke  o▌ ▐Archive  a▌ ▐Roll back  ⇧ r▌
+────────────────────────━━━━━━━━━━━━
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⇞/⇟ page · q quit
+── style ──
+AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAA.B
+FGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHGF
+.............................IIIII.J
+.........................IIIIIIIII.J
+..........................IIIIIIII.J
+
+AAAAAAAAAAA.BBBBBBBB
+...................................F
+...................................J
+...................................J
+...................................J
+...................................J
+
+AAAAAAA.B
+KKKKKL.CDDDDDDDEEEC.LKKKKKKKKKKKKKKL
+JJJJJJJJJJJJJJJJJJJJJJJJFFFFFFFFFFFF
+
+
+
+
+
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+MMIIIIIJJJMMMIIIIIJJJMIIIII
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=indexed(14)
+G  bg=#194242
+H  fg=#8b8b8b bg=#194242
+I  fg=#8b8b8b
+J  fg=#707070
+K  fg=#ff8080 bg=#422e2e
+L  fg=#422e2e
+M  fg=#8b8b8b bold

@@ -6,7 +6,7 @@ size 80x24
 term colors=true theme=dark
 
 expect text 0 "Key rotation                                               running · 0 of 4 done"
-expect state id=page content 31
+expect state id=page content 32
 expect state id=page viewport 21
 expect state role=list content 9
 expect state role=list viewport 4
@@ -14,7 +14,7 @@ shot desktop
 key n
 key f
 expect text 0 "Key rotation                                               running · 2 of 4 done"
-expect text 1 "[x] 1 Announce the window"
-expect text 5 "[x] 2 Freeze deploys"
+expect text 1 "[x] 1 Announce the window                                                      █"
+expect text 5 "[x] 2 Freeze deploys                                                           █"
 check
 shot desktop-keyed

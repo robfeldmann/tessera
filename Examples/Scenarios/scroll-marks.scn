@@ -1,0 +1,46 @@
+# The scroll demo at 80x24: a scroll view whose content overflows draws its mark in its last
+# column, and one that scrolls columns in its last row, and content that fits draws none. The
+# page's mark is at the screen's edge, the audit trail's in the last column of its five rows,
+# and the action bar's in the row under its buttons.
+app scroll
+size 80x24
+term colors=true theme=dark
+
+# The page shows 21 of its 32 rows, so its thumb covers the top 13 rows of the strip.
+expect text 13 "[ ] 4 Verify the signatures                                                    █"
+expect text 14 "    Check one build against it.                                                │"
+shot page-top
+
+# Moved to its end, the thumb is at the bottom of the strip, and the trail and the bar, now
+# in sight, draw theirs: the trail's thumb on its first of 24 lines, the bar's under its
+# buttons across the first 12 of the 36 columns it shows.
+wheel down 11 38,5
+expect state id=page scroll 11
+expect text 2 "[ ] 4 Verify the signatures                                                    │"
+expect text 9 "  signing-2026-q2        Katherine │                                           █"
+expect text 13 "09:00  #1  window announced        █                                           █"
+expect text 17 "09:04  #5  signature checked       │                                           █"
+expect text 20 "▐Pause  p▌ ▐Resume  u▌ ▐Export  x▌ ▐                                           █"
+expect text 21 "━━━━━━━━━━━━────────────────────────                                           █"
+shot marks
+
+# Scrolled to its end, the bar's thumb is across the last 12 of the 36 columns.
+wheel right 100 id=actions
+expect state id=actions scrollColumns 64
+expect text 21 "────────────────────────━━━━━━━━━━━━                                           █"
+shot bar-end
+
+# A screen tall enough for the whole page takes its mark away and gives its last column back
+# to the content; the trail and the bar still overflow and keep theirs. A screen of 24 rows
+# brings the page's mark back.
+wheel up 11 38,5
+expect state id=page scroll 0
+resize 80x40
+expect state id=page viewport 37
+expect text 1 "[ ] 1 Announce the window"
+expect text 24 "09:00  #1  window announced        █"
+shot page-fits
+resize 80x24
+expect state id=page viewport 21
+expect text 1 "[ ] 1 Announce the window                                                      █"
+check

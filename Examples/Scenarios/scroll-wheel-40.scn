@@ -1,4 +1,4 @@
-# The scroll demo at 40x14, where the page shows 11 rows of its 31 and each viewport shows
+# The scroll demo at 40x14, where the page shows 11 rows of its 32 and each viewport shows
 # in part before it shows whole: a turn of the wheel moves the viewport under the pointer,
 # and at the end of that viewport it moves the one around it.
 app scroll
@@ -68,11 +68,11 @@ wheel left 100 id=actions
 expect state id=actions scrollColumns 0
 wheel down 1 id=actions
 expect state id=actions scrollColumns 0
-expect state id=page scroll 20
+expect state id=page scroll 21
 wheel up 1 id=actions
 expect state id=actions scrollColumns 0
-expect state id=page scroll 19
-wheel down 1 38,5
 expect state id=page scroll 20
+wheel down 1 38,5
+expect state id=page scroll 21
 check
 shot bar-ends

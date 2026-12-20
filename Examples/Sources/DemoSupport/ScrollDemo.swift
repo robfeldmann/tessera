@@ -9,16 +9,21 @@ import TesseraHarness
 /// how many steps are done) and the dock. Its column holds, top to bottom, the four steps,
 /// each a line of text and a button; the recent rotations, a list capped at four rows; the
 /// audit trail, a scroll view of its own five rows tall; and the action bar, a row of
-/// buttons wider than the screen in a scroll view that scrolls columns. A turn of the wheel
-/// moves the viewport under the pointer one row, three in the list, or one column in the
-/// bar, and at an end of that viewport it moves the one around it.
+/// buttons wider than the screen in a scroll view that scrolls columns, two rows tall so
+/// that its mark has a row under the buttons. A turn of the wheel moves the viewport under
+/// the pointer one row, three in the list, or one column in the bar, and at an end of that
+/// viewport it moves the one around it.
+///
+/// Each scroll view that overflows draws its mark in its last column, the bar in its last
+/// row: the page's at the screen's edge, the trail's at the edge of its five rows.
 ///
 /// A step's button marks the step done, and an action in the bar sets the run's state in
-/// the head. Every button has its key, which `n f r v` and `p u x e t k a R` spell out on
+/// the head. Every button has its key, which `n f r v` and `p u x e t o a R` spell out on
 /// the button itself. `q` quits.
 ///
 /// A fixture with a thousand audit lines, `scroll/1000-rows`, is what the cost of a notch
-/// of the wheel is measured over.
+/// of the wheel is measured over, and one with five, `scroll/5-rows`, shows the trail
+/// without a mark.
 final class ScrollDemo: Demo {
   /// A step of the runbook.
   private struct Step: Identifiable {
@@ -55,12 +60,13 @@ final class ScrollDemo: Demo {
     .desktop, .custom(TerminalSize(columns: 40, rows: 14)),
   ]
   static let fixtures: [DemoFixture<ScrollDemo>] = [
-    DemoFixture("scroll/1000-rows") { ScrollDemo(auditLines: 1_000) }
+    DemoFixture("scroll/1000-rows") { ScrollDemo(auditLines: 1_000) },
+    DemoFixture("scroll/5-rows") { ScrollDemo(auditLines: 5) },
   ]
 
-  /// The widest the page's column grows. The cells to its right, at least four on the
-  /// narrowest screen, belong to the page alone, so a turn of the wheel there moves the page
-  /// whatever it shows.
+  /// The widest the page's column grows. The cells to its right before the page's mark, at
+  /// least three on the narrowest screen, belong to the page alone, so a turn of the wheel
+  /// there moves the page whatever it shows.
   private static let columnWidth = 36
 
   private static let steps = [
@@ -96,7 +102,7 @@ final class ScrollDemo: Demo {
     Action(id: "Export", key: "x", state: "exported"),
     Action(id: "Escrow", key: "e", state: "escrowed"),
     Action(id: "Report", key: "t", state: "reported"),
-    Action(id: "Revoke", key: "k", state: "revoked", isDanger: true),
+    Action(id: "Revoke", key: "o", state: "revoked", isDanger: true),
     Action(id: "Archive", key: "a", state: "archived"),
     Action(id: "Roll back", key: "R", state: "rolled back", isDanger: true),
   ]
@@ -224,6 +230,7 @@ extension ScrollDemo {
         }
       }
       .id("actions")
+      .frame(height: 2)
     }
   }
 

@@ -1,14 +1,14 @@
 Key rotation       running · 1 of 4 done
-    Nothing ships while keys move.
-    ▐Freeze  f▌
-
-[ ] 3 Rotate the keys
-    Issue signing-2027-q1.
-    ▐Rotate  r▌
-
-[ ] 4 Verify the signatures
-    Check one build against it.
-    ▐Verify  v▌
-
+    Nothing ships while keys move.     │
+    ▐Freeze  f▌                        █
+                                       █
+[ ] 3 Rotate the keys                  █
+    Issue signing-2027-q1.             │
+    ▐Rotate  r▌                        │
+                                       │
+[ ] 4 Verify the signatures            │
+    Check one build against it.        │
+    ▐Verify  v▌                        │
+                                       │
 ────────────────────────────────────────
 q quit

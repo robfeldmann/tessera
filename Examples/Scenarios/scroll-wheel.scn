@@ -57,21 +57,21 @@ shot trail-ends
 # The action bar, which scrolls columns: a column a notch to its end, where a turn right
 # moves nothing, and a turn up or down over it, which it does not take, moves the page.
 wheel down 5 38,5
-expect state id=page scroll 10
+expect state id=page scroll 11
 wheel right 3 id=actions
 expect state id=actions scrollColumns 3
 wheel right 100 id=actions
 expect state id=actions scrollColumns 64
-expect state id=page scroll 10
+expect state id=page scroll 11
 wheel left 100 id=actions
 expect state id=actions scrollColumns 0
 wheel down 1 id=actions
 expect state id=actions scrollColumns 0
-expect state id=page scroll 10
+expect state id=page scroll 11
 wheel up 1 id=actions
 expect state id=actions scrollColumns 0
-expect state id=page scroll 9
-wheel down 1 38,5
 expect state id=page scroll 10
+wheel down 1 38,5
+expect state id=page scroll 11
 check
 shot bar-ends

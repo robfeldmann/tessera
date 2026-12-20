@@ -1,14 +1,14 @@
 Key rotation       running · 0 of 4 done
-
-Recent rotations 9
-▌ signing-2026-q4              Ada █
-  signing-2026-q3            Grace │
-  signing-2026-q2        Katherine │
-  signing-2026-q1         Margaret │
-
-Audit trail 24 lines
-09:00  #1  window announced
-09:01  #2  deploys frozen
-09:02  #3  key issued
+                                       │
+Recent rotations 9                     │
+▌ signing-2026-q4              Ada █   │
+  signing-2026-q3            Grace │   │
+  signing-2026-q2        Katherine │   │
+  signing-2026-q1         Margaret │   █
+                                       █
+Audit trail 24 lines                   █
+09:00  #1  window announced        █   │
+09:01  #2  deploys frozen          │   │
+09:02  #3  key issued              │   │
 ────────────────────────────────────────
 ↑↓ move · ⇞/⇟ page · q quit

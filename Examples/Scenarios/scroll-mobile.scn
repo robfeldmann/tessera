@@ -1,11 +1,11 @@
-# The scroll demo at 40x14: the page shows 11 of its 31 rows, and a step's key marks the
+# The scroll demo at 40x14: the page shows 11 of its 32 rows, and a step's key marks the
 # step done before the page scrolls past it.
 app scroll
 size 40x14
 term colors=true theme=dark
 
 expect text 0 "Key rotation       running · 0 of 4 done"
-expect state id=page content 31
+expect state id=page content 32
 expect state id=page viewport 11
 shot mobile
 key r

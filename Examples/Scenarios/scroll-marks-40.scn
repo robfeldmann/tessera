@@ -1,0 +1,36 @@
+# The scroll demo at 40x14: the page's mark is at the screen's edge, in the column after the
+# page's own, and at its end the audit trail and the action bar draw theirs inside it. A
+# screen tall enough for the page takes the page's mark away.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+# The page shows 11 of its 32 rows, so its thumb covers the top 3 rows of the strip.
+expect text 3 "    ▐Notify  n▌                        █"
+expect text 4 "                                       │"
+shot page-top
+
+# At its end, the page shows the trail and the bar, each with its mark: the trail's thumb on
+# its first line, the bar's under its buttons across the first 12 of the 36 columns. The jump
+# lays the page out once, so the list is never in sight and takes no focus.
+key End
+expect state id=page scroll 21
+expect focused none
+expect text 3 "09:00  #1  window announced        █   │"
+expect text 7 "09:04  #5  signature checked       │   │"
+expect text 9 "Actions 8                              █"
+expect text 10 "▐Pause  p▌ ▐Resume  u▌ ▐Export  x▌ ▐   █"
+expect text 11 "━━━━━━━━━━━━────────────────────────   █"
+shot marks
+
+# A screen with room for the whole page draws no mark for it, and a screen of 14 rows brings
+# it back.
+key Home
+expect state id=page scroll 0
+check
+resize 80x40
+expect state id=page viewport 37
+expect text 1 "[ ] 1 Announce the window"
+resize 40x14
+expect state id=page viewport 11
+expect text 1 "[ ] 1 Announce the window              █"

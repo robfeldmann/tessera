@@ -1,40 +1,41 @@
 ── chars ──
 Key rotation       running · 1 of 4 done
-  signing-2026-q1         Margaret │
-
-Audit trail 24 lines
-09:00  #1  window announced
-09:01  #2  deploys frozen
-09:02  #3  key issued
-09:03  #4  key published
-09:04  #5  signature checked
-
-Actions 8
-Resume  u▌ ▐Export  x▌ ▐Escrow  e▌ ▐
+  signing-2026-q1         Margaret │   │
+                                       │
+Audit trail 24 lines                   │
+09:00  #1  window announced        █   │
+09:01  #2  deploys frozen          │   │
+09:02  #3  key issued              │   │
+09:03  #4  key published           │   │
+09:04  #5  signature checked       │   █
+                                       █
+Actions 8                              █
+Resume  u▌ ▐Export  x▌ ▐Escrow  e▌ ▐   │
 ────────────────────────────────────────
 ↑↓ move · ⇞/⇟ page · q quit
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
-..........................CCCCCCCC.D
-
-AAAAAAAAAAA.BBBBBBBB
-
-
-
-
-
-
-AAAAAAA.B
-EEEEEEFFFG.GEEEEEEFFFG.GEEEEEEFFFG.G
+..........................CCCCCCCC.D...D
+.......................................D
+AAAAAAAAAAA.BBBBBBBB...................D
+...................................E...D
+...................................D...D
+...................................D...D
+...................................D...D
+...................................D...E
+.......................................E
+AAAAAAA.B..............................E
+FFFFFFGGGH.HFFFFFFGGGH.HFFFFFFGGGH.H...D
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-HHCCCCCDDDHHHCCCCCDDDHCCCCC
+IICCCCCDDDIIICCCCCDDDICCCCC
 ── legend ──
 .  default
 A  bold
 B  dim
 C  fg=#8b8b8b
 D  fg=#707070
-E  bg=#2d2d2d
-F  fg=#8b8b8b bg=#2d2d2d
-G  fg=#2d2d2d
-H  fg=#8b8b8b bold
+E  fg=indexed(14)
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=#2d2d2d
+I  fg=#8b8b8b bold
