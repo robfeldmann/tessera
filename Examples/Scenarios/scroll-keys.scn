@@ -1,0 +1,36 @@
+# The scroll demo at 80x24: the list is focused at launch, so the keys the list declares go
+# to it first (its rows move, it pages, it jumps to its ends) and the page does not scroll
+# under them. The legend names the list's keys and the page's.
+app scroll
+size 80x24
+term colors=true theme=dark
+
+expect focused role=list
+expect text 23 "↑↓ move · ⇞/⇟ page · q quit"
+expect state id=page scroll 0
+
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect state role=list selectedRow 3
+expect state id=page scroll 0
+
+# A page takes the list further than its four rows, and the end of the list does not hand
+# the key to the page.
+key PageDown
+key PageDown
+expect state role=list selectedRow 8
+expect state role=list scroll 5
+key End
+key ArrowDown
+expect state role=list selectedRow 8
+expect state id=page scroll 0
+shot list-end
+
+key Home
+key ArrowUp
+key PageUp
+expect state role=list selectedRow 0
+expect state role=list scroll 0
+expect state id=page scroll 0
+check

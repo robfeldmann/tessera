@@ -1,0 +1,63 @@
+── chars ──
+Key rotation                                               running · 0 of 4 done
+[ ] 1 Announce the window                                                      █
+    Tell on-call before keys move.                                             █
+    ▐Notify  n▌                                                                █
+                                                                               █
+[ ] 2 Freeze deploys                                                           █
+    Nothing ships while keys move.                                             █
+    ▐Freeze  f▌                                                                █
+                                                                               █
+[ ] 3 Rotate the keys                                                          █
+    Issue signing-2027-q1.                                                     █
+    ▐Rotate  r▌                                                                █
+                                                                               █
+[ ] 4 Verify the signatures                                                    █
+    Check one build against it.                                                │
+    ▐Verify  v▌                                                                │
+                                                                               │
+Recent rotations 9                                                             │
+  signing-2025-q3             Hedy │                                           │
+  signing-2025-q2            Edith │                                           │
+  signing-2025-q1            Radia │                                           │
+▌ signing-2024-q4          Barbara █                                           │
+────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⇞/⇟ page · q quit
+── style ──
+AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAA......................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............................................C
+....DEEEEEEFFFD................................................................C
+...............................................................................C
+AAAAAAAAAAAAAAAAAAAA...........................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............................................C
+....DEEEEEEFFFD................................................................C
+...............................................................................C
+AAAAAAAAAAAAAAAAAAAAA..........................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBB.....................................................C
+....DEEEEEEFFFD................................................................C
+...............................................................................C
+AAAAAAAAAAAAAAAAAAAAAAAAAAA....................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB................................................G
+....DEEEEEEFFFD................................................................G
+...............................................................................G
+AAAAAAAAAAAAAAAA.B.............................................................G
+..............................HHHH.G...........................................G
+.............................HHHHH.G...........................................G
+.............................HHHHH.G...........................................G
+CIIIIIIIIIIIIIIIIIIIIIIIIIIJJJJJJJIC...........................................G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+KKHHHHHGGGKKKHHHHHGGGKHHHHH
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(14)
+D  fg=#2d2d2d
+E  bg=#2d2d2d
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=#707070
+H  fg=#8b8b8b
+I  bg=#194242
+J  fg=#8b8b8b bg=#194242
+K  fg=#8b8b8b bold
