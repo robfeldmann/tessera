@@ -11,6 +11,6 @@ extension ScrollView {
       return .ignored
     }
     target.wrappedValue = held
-    return .handled
+    return port.held(target.wrappedValue) != port.offset ? .handled : .ignored
   }
 }

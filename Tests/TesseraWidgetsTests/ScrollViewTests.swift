@@ -565,3 +565,99 @@ func `a scroll view's node shows its offset content and viewport to tools`() thr
       "viewportColumns": .integer(4), "wheeled": .bool(false),
     ])
 }
+
+@Test
+func
+  `a bound scroll view whose program refuses the move ignores it and draws the same rows`()
+  throws
+{
+  let size = TerminalSize(columns: 4, rows: 2)
+  let pinned = Binding(get: { TerminalPosition(column: 0, row: 0) }, set: { _ in })
+  let graph = ViewGraph(
+    root: {
+      ScrollView(.vertical, offset: pinned) {
+        Text("A\nB\nC\nD")
+      }
+    },
+    size: size
+  )
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let disposition = try scrollPortView(in: graph).scroll(
+    to: TerminalPosition(column: 0, row: 1))
+  graph.update()
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(disposition == .ignored)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A · · ·
+    B · · ·
+    """
+  }
+}
+
+@Test
+func `a scroll view brought up to date and not yet drawn again still takes a move`()
+  throws
+{
+  let counter = BodyCounter()
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  graph.update()
+  let disposition = try scrollPortView(in: graph).scroll(
+    to: TerminalPosition(column: 0, row: 1))
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(counter.evaluations == 2)
+  #expect(disposition == .handled)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    B · · ·
+    C · · ·
+    """
+  }
+}
+
+private final class BranchModel {
+  var showsFirst = true
+}
+
+/// A root that shows one of two scroll views with no binding, each its own node.
+private struct BranchRoot: View {
+  let model: BranchModel
+
+  var body: some View {
+    if model.showsFirst {
+      ScrollView { Text("A\nB\nC\nD") }
+    } else {
+      ScrollView { Text("A\nB\nC\nD") }
+    }
+  }
+}
+
+@Test
+func `a scroll view that takes the place of another starts at the origin`() throws {
+  let model = BranchModel()
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(root: { BranchRoot(model: model) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  model.showsFirst = false
+  graph.update()
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(
+    try scrollPortView(in: graph).port?.offset == TerminalPosition(column: 0, row: 0))
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    A · · ·
+    B · · ·
+    """
+  }
+}

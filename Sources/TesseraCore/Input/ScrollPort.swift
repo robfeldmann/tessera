@@ -73,6 +73,7 @@ package protocol _ScrollPortView: _LayoutView {
   /// Moves the content to `offset` held to the content, writing the held offset through
   /// the view's binding, or its node's when the program gave none. Answers `.ignored`,
   /// writing nothing, when that is the offset already drawn or the view has not been laid
-  /// out.
+  /// out, and answers `.ignored` too when the binding refuses the write, so the move can
+  /// pass to the next scrolling view out.
   func scroll(to offset: TerminalPosition) -> EventDisposition
 }
