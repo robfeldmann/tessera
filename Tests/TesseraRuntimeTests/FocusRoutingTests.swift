@@ -12,6 +12,7 @@ private final class Told {
   var names: [String] = []
   var scrollRow = 0
   var capturing: Set<String> = []
+  var unchangingBodies = 0
 }
 
 /// A view that may take focus, declares keys, and takes the events its keys send, and the
@@ -96,12 +97,13 @@ private struct Pane<Content: View>: DescribedView {
 }
 
 /// A view that compares equal to every other, so the graph skips it unless focus moved
-/// within it.
+/// within it, and counts its body evaluations.
 private struct Unchanging: View, Equatable {
   let told: Told
 
   var body: some View {
-    Field(name: "kept", told: told)
+    told.unchangingBodies += 1
+    return Field(name: "kept", told: told)
   }
 
   static func == (lhs: Self, rhs: Self) -> Bool {
@@ -744,6 +746,51 @@ struct FocusRoutingTests {
         "draws=true focused=[\"list\"] changes=0",
       ])
     #expect(graph.focusedIdentity == list)
+  }
+
+  @Test
+  func `a focused view that captures input draws focused`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Field(name: "other", told: told, takesFocus: false)
+          Field(name: "list", told: told, captures: told.capturing.contains("list"))
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    told.capturing = ["list"]
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(told.focusSeen["list"] == true)
+    #expect(label(graph.focusedIdentity, in: graph) == "list")
+  }
+
+  @Test
+  func `a capture that starts runs no body around the focused view on later updates`() {
+    let told = Told()
+    let graph = ViewGraph(
+      root: {
+        VStack(spacing: 0) {
+          Unchanging(told: told)
+          Field(
+            name: "menu", told: told, takesFocus: false,
+            captures: told.capturing.contains("menu"))
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    told.capturing = ["menu"]
+    graph.update()
+    graph.layoutIfNeeded()
+    let bodies = told.unchangingBodies
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(told.focusSeen["kept"] == false)
+    #expect(told.unchangingBodies == bodies)
   }
 
   @Test

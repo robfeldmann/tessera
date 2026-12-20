@@ -13,7 +13,9 @@ import TesseraTerminalCore
 /// including while it is hidden or unfocused, and drops it when it leaves the graph or its
 /// view changes type. ``receive(_:state:)`` is where an event changes the state; a change
 /// brings that node alone up to date before the graph next lays out, evaluating its body
-/// again without evaluating the app's root or any other view's body. Before every body
+/// again without evaluating the app's root or any other view's body, except that a change
+/// that starts or ends a capture of input also evaluates the focused view's body, which
+/// draws unfocused while another view captures. Before every body
 /// evaluation the graph hands the state to ``reconcile(_:isFocused:)`` with the current
 /// value of the view, so the view can clamp a cursor to rows that shrank or drop an open
 /// id that is gone.

@@ -2226,13 +2226,13 @@ extension ViewGraph {
     }
   }
 
-  /// Marks the focused view to be brought up to date in place, so it draws whether it has
-  /// focus as the capture just found says.
+  /// Marks the focused view, and no view around it, to be brought up to date in place, so
+  /// it draws whether it has focus as the capture just found says.
   private func settleFocusDrawing() {
     guard let node = focusNode else {
       return
     }
-    Self.markNeedsFocusUpdate(node)
+    node.needsFocusUpdate = true
     focusSettlingNodes.append(node)
   }
 

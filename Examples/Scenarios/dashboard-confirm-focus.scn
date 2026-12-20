@@ -1,9 +1,10 @@
 # A confirm and an open menu take every key, and the view that has focus keeps it: it draws
 # as unfocused while they do, and as focused again once they close, with no move of focus.
 # The table of deploys, focused from launch, draws its current row in `selection.inactive`
-# under the strip, and focus comes back to it after `y` and after an open menu closes. The
-# card's checks, focused by Tab, keep focus through a strip cancelled by Esc and by a click
-# on a row of the table, which only cancels.
+# under the strip, and draws it focused again after `y`, after an open menu closes, after a
+# strip cancelled by a click on a row of the table, which only cancels, and after a strip
+# cancelled by Esc. The card's checks, focused by Tab, keep focus through a strip cancelled
+# by Esc and by a click on a row.
 app deploy-dashboard
 size 80x24
 term colors=true theme=probe
@@ -30,6 +31,17 @@ expect cell 9,30 bg=selection.inactive
 key Escape
 expect focused role=table
 expect cell 9,30 bg=selection.fill
+
+key R
+expect text "⚠ Roll back v2.14.0?"
+click role=tableRow label=v2.13.2
+expect focused role=table
+expect cell 9,3 bg=selection.fill
+key p
+expect text "⚠ Promote v2.14.0"
+key Escape
+expect focused role=table
+expect cell 9,3 bg=selection.fill
 
 key Tab
 expect focused role=list

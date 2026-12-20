@@ -156,7 +156,8 @@ package protocol DescribedView: View {
   /// offered it, the app's `apply(_:)` does not see it, and Tab does not move focus. Ctrl-C
   /// is not captured, so an app that quits on it stays leavable. While it captures, the keys
   /// the graph reports as declared, which the key legend reads, are this view's alone, and
-  /// the focused view keeps focus and draws as unfocused, its `isFocused` reading `false`.
+  /// the focused view, unless it is this one, keeps focus and draws as unfocused, its
+  /// `isFocused` reading `false`.
   /// A view that does not capture is unaffected. Pointer input is not captured.
   var capturesInput: Bool { get }
 
