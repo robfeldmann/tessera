@@ -139,7 +139,16 @@ extension List {
   }
 
   package var stateDescription: [String: DescriptionValue] {
-    ["scroll": .integer(viewState.scroll.offset)]
+    let rows = viewState.rows
+    var description: [String: DescriptionValue] = [
+      "scroll": .integer(viewState.scroll.offset),
+      "content": .integer(rows.count),
+      "viewport": .integer(visibleRows(of: rows.count)),
+    ]
+    if let selected = selectedIndex(in: rows) {
+      description["selectedRow"] = .integer(selected)
+    }
+    return description
   }
 
   /// The keys that move the selection while the program reads it with ``onSelect(_:)``,

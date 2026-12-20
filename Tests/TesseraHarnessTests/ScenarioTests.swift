@@ -178,8 +178,6 @@ struct ScenarioParserTests {
     let samples: [String: String] = [
       "wait": "wait",
       "settle": "settle",
-      "expect node SEL visible": "expect node type=Text visible",
-      "expect node SEL clipped": "expect node type=Text clipped",
       "expect node SEL count N": "expect node type=Text count 2",
       "shot NAME SEL": "shot a type=Text",
       "tree SEL": "tree type=Text",
@@ -193,9 +191,7 @@ struct ScenarioParserTests {
 
     assertInlineSnapshot(of: failures, as: .lines) {
       """
-      t.scn:2: error: `expect node SEL clipped` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       t.scn:2: error: `expect node SEL count N` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
-      t.scn:2: error: `expect node SEL visible` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       t.scn:2: error: `settle` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       t.scn:2: error: `shot NAME SEL` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking
       t.scn:2: error: `term keyboard=` is not a statement a scenario can use; accepted: app, size, term, resize, key, type, paste, bytes, event, focus, click, double-click, wheel, drag, shot, tree, dump, check, expect text, expect screen, expect node, expect focused, expect cost, expect cell, expect wireframe, expect hit, expect state, expect mouse-tracking

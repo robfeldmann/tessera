@@ -859,25 +859,27 @@ struct ChecksTests {
 
   @Test
   func
-    `the rule ids are the twelve the catalog names, in the order bare check runs them`()
+    `the rule ids are the fourteen the catalog names, in the order bare check runs them`()
   {
     expectNoDifference(
       CheckRule.allCases.map(\.rawValue),
       [
         "no-dirty-after-pass", "frame-inside-clip", "measured-within-proposal",
-        "siblings-disjoint", "requirements-aggregate", "exactly-one-focus",
-        "focus-resolves", "focused-visible", "tab-cycle-terminates",
-        "legend-keys-handled", "unique-collection-ids", "presses-have-keys",
+        "siblings-disjoint", "requirements-aggregate", "scroll-offset-within-content",
+        "exactly-one-focus", "focus-resolves", "focused-visible", "selection-visible",
+        "tab-cycle-terminates", "legend-keys-handled", "unique-collection-ids",
+        "presses-have-keys",
       ]
     )
     #expect(
       CheckRule.accepted
         == "no-dirty-after-pass, frame-inside-clip, measured-within-proposal, "
-        + "siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, "
-        + "focused-visible, tab-cycle-terminates, legend-keys-handled, "
-        + "unique-collection-ids, presses-have-keys")
+        + "siblings-disjoint, requirements-aggregate, scroll-offset-within-content, "
+        + "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
+        + "tab-cycle-terminates, legend-keys-handled, unique-collection-ids, "
+        + "presses-have-keys")
     expectNoDifference(
       CheckRule.allCases.filter { $0.severity == .warning },
-      [.frameInsideClip, .focusedVisible, .pressesHaveKeys])
+      [.frameInsideClip, .focusedVisible, .selectionVisible, .pressesHaveKeys])
   }
 }

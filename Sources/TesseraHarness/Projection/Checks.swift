@@ -14,7 +14,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case exactlyOneFocus = "exactly-one-focus"
 
   /// The focused node shows no cell: its frame cut by its clip is empty. A focused view
-  /// scrolled out of sight keeps focus, so this is a warning.
+  /// scrolled out of sight keeps focus, so this is a warning, and it holds back when the
+  /// user did the scrolling: a node, or a scroll view that holds it, whose state shows
+  /// `wheeled` as `true` was moved by the user last.
   case focusedVisible = "focused-visible"
 
   /// The graph's focused identity, or an entry of its focus order, is not a node.
@@ -65,6 +67,21 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// A terminal requirement does not roll up from the node that asks for it to the graph.
   case requirementsAggregate = "requirements-aggregate"
 
+  /// A node that scrolls is scrolled outside its content: its state shows `scroll`,
+  /// `content`, and `viewport`, in rows, and `scroll` is not in `0...max(content - viewport,
+  /// 0)`, or its state shows `scrollColumns`, `contentColumns`, and `viewportColumns` and
+  /// the same is not so of the columns. A node whose state does not show all three keys of
+  /// an axis is not judged on that axis.
+  case scrollOffsetWithinContent = "scroll-offset-within-content"
+
+  /// The focused node draws its selected row outside its own viewport or outside its clip:
+  /// its state shows `selectedRow`, `scroll`, and `viewport`, and the row is not among the
+  /// `viewport` rows from `scroll`, or the line it is drawn on is cut by the node's clip. A
+  /// node that shows no cell is `focused-visible`'s to report. The user may have scrolled
+  /// the row away, so a node, or a scroll view that holds it, whose state shows `wheeled` as
+  /// `true` is not judged. A table's row is placed as though no header sat above it.
+  case selectionVisible = "selection-visible"
+
   /// Two children of one container show a cell in common.
   case siblingsDisjoint = "siblings-disjoint"
 
@@ -89,8 +106,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// order, so this list is what `allCases` is.
   package static let allCases: [Self] = [
     .noDirtyAfterPass, .frameInsideClip, .measuredWithinProposal, .siblingsDisjoint,
-    .requirementsAggregate, .exactlyOneFocus, .focusResolves, .focusedVisible,
-    .tabCycleTerminates, .legendKeysHandled, .uniqueCollectionIds, .pressesHaveKeys,
+    .requirementsAggregate, .scrollOffsetWithinContent, .exactlyOneFocus, .focusResolves,
+    .focusedVisible, .selectionVisible, .tabCycleTerminates, .legendKeysHandled,
+    .uniqueCollectionIds, .pressesHaveKeys,
   ]
 
   /// The rule ids, in the order bare `check` runs them, for the error that names the
@@ -107,10 +125,11 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// rule asks for it to hold, so a named rule fails on a warning too.
   package var severity: Severity {
     switch self {
-    case .focusedVisible, .frameInsideClip, .pressesHaveKeys: .warning
+    case .focusedVisible, .frameInsideClip, .pressesHaveKeys, .selectionVisible: .warning
     case .exactlyOneFocus, .focusResolves, .legendKeysHandled,
       .measuredWithinProposal, .noDirtyAfterPass, .requirementsAggregate,
-      .siblingsDisjoint, .tabCycleTerminates, .uniqueCollectionIds:
+      .scrollOffsetWithinContent, .siblingsDisjoint, .tabCycleTerminates,
+      .uniqueCollectionIds:
       .error
     }
   }
@@ -159,6 +178,11 @@ private let overlappingLayouts: Set<String> = [
 private let scrollingContainers: Set<String> = ["TesseraWidgets.ScrollView"]
 
 extension Projection.Node {
+  /// The integer the node's state shows under `key`, or `nil` when it shows none.
+  fileprivate func stateInteger(_ key: String) -> Int? {
+    state?[key].flatMap { Int($0) }
+  }
+
   /// Whether this node is one of `containers`, by its module-qualified type.
   fileprivate func isOne(of containers: Set<String>) -> Bool {
     containers.contains("\(module).\(type)")
@@ -174,6 +198,12 @@ extension Projection.Node {
 private struct CheckContext {
   let projection: Projection
   let byPath: [String: Projection.Node]
+
+  /// The focused node: the one flagged focused, or the graph's focused identity.
+  private var focusedNode: Projection.Node? {
+    projection.nodes.first(where: \.focused)
+      ?? projection.focus.focused.flatMap { byPath[$0] }
+  }
 
   init(_ projection: Projection) {
     self.projection = projection
@@ -262,12 +292,27 @@ private struct CheckContext {
     return violations
   }
 
-  /// A focused node whose frame, cut by its clip, shows no cell.
+  /// Whether the user moved `node`, or a scroll view that holds it, last: the state of the
+  /// node or of an ancestor shows `wheeled` as `true`. A node that does not show it counts
+  /// as not moved.
+  private func isWheeled(_ node: Projection.Node) -> Bool {
+    var cursor: Projection.Node? = node
+    while let current = cursor {
+      if current.state?["wheeled"] == "true" {
+        return true
+      }
+      cursor = current.parent.flatMap { byPath[$0] }
+    }
+    return false
+  }
+
+  /// A focused node whose frame, cut by its clip, shows no cell, unless the user scrolled
+  /// it out of sight.
   func focusedVisible() -> [Violation] {
     guard
-      let node = projection.nodes.first(where: \.focused)
-        ?? projection.focus.focused.flatMap({ byPath[$0] }),
-      visible(node)?.isEmpty ?? true
+      let node = focusedNode,
+      visible(node)?.isEmpty ?? true,
+      !isWheeled(node)
     else {
       return []
     }
@@ -275,6 +320,69 @@ private struct CheckContext {
       violation(
         .focusedVisible, node,
         "is focused and shows no cell: frame \(node.frame.text), clip \(node.clip.text)")
+    ]
+  }
+
+  /// A node whose offset is not in `0...max(content - viewport, 0)` on an axis whose three
+  /// state keys it shows.
+  func scrollOffsetWithinContent() -> [Violation] {
+    let axes = [
+      (offset: "scroll", content: "content", viewport: "viewport"),
+      (offset: "scrollColumns", content: "contentColumns", viewport: "viewportColumns"),
+    ]
+    return projection.nodes.flatMap { node in
+      axes.compactMap { axis -> Violation? in
+        guard let offset = node.stateInteger(axis.offset),
+          let content = node.stateInteger(axis.content),
+          let viewport = node.stateInteger(axis.viewport)
+        else {
+          return nil
+        }
+        let last = max(content - viewport, 0)
+        guard offset < 0 || offset > last else {
+          return nil
+        }
+        return violation(
+          .scrollOffsetWithinContent, node,
+          "`\(axis.offset)` is \(offset), outside 0...\(last): `\(axis.content)` is "
+            + "\(content) and `\(axis.viewport)` is \(viewport)")
+      }
+    }
+  }
+
+  /// A focused node that shows a cell and draws its selected row outside its viewport or
+  /// outside its clip, unless the user scrolled the row away.
+  func selectionVisible() -> [Violation] {
+    guard
+      let node = focusedNode,
+      let row = node.stateInteger("selectedRow"),
+      let scroll = node.stateInteger("scroll"),
+      let viewport = node.stateInteger("viewport"),
+      !(visible(node)?.isEmpty ?? true),
+      !isWheeled(node)
+    else {
+      return []
+    }
+    let offset = row - scroll
+    guard (0..<viewport).contains(offset) else {
+      return [
+        violation(
+          .selectionVisible, node,
+          "is focused and its selected row \(row) is outside its viewport: rows "
+            + "\(scroll)..<\(scroll + viewport) show")
+      ]
+    }
+    let line = node.frame.row + offset
+    let drawn = Rect(
+      column: node.frame.column, row: line, columns: node.frame.columns, rows: 1)
+    guard drawn.intersection(node.clip.rect) == nil else {
+      return []
+    }
+    return [
+      violation(
+        .selectionVisible, node,
+        "is focused and its selected row \(row) is drawn on line \(line), outside its clip "
+          + "\(node.clip.text)")
     ]
   }
 
@@ -628,6 +736,8 @@ package enum Checker {
       case .measuredWithinProposal: context.measuredWithinProposal()
       case .siblingsDisjoint: context.siblingsDisjoint()
       case .requirementsAggregate: context.requirementsAggregate()
+      case .scrollOffsetWithinContent: context.scrollOffsetWithinContent()
+      case .selectionVisible: context.selectionVisible()
       case .uniqueCollectionIds: context.uniqueCollectionIds()
       case .pressesHaveKeys: context.pressesHaveKeys()
       }

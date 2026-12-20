@@ -13,8 +13,6 @@ package enum ScenarioGrammar {
   package static let notYetExpressible: [Deferred] = [
     Deferred(form: "wait"),
     Deferred(form: "settle"),
-    Deferred(form: "expect node SEL visible"),
-    Deferred(form: "expect node SEL clipped"),
     Deferred(form: "expect node SEL count N"),
     Deferred(form: "shot NAME SEL"),
     Deferred(form: "tree SEL"),

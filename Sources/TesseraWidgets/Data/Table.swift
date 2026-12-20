@@ -117,7 +117,18 @@ import TesseraTerminalInput
     }
     // The offset the rows show at in the last layout, which can differ from the one kept
     // when the layout scrolled them to the cursor: a view writes no state after layout.
-    description["scroll"] = .integer(window(viewState)?.first ?? viewState.scroll.offset)
+    let window = window(viewState)
+    description["scroll"] = .integer(window?.first ?? viewState.scroll.offset)
+    if let window {
+      description["content"] = .integer(rows.count)
+      description["viewport"] = .integer(window.count)
+    }
+    if let cursor = viewState.cursor,
+      let index = rows.firstIndex(where: { $0.id == cursor })
+    {
+      description["selectedRow"] = .integer(index)
+    }
+    description["wheeled"] = .bool(viewState.wheeled)
     return description
   }
 

@@ -53,7 +53,7 @@ struct NewStatementParserTests {
     ) {
       """
       [
-        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
+        [0]: "unknown check rule `no-such-rule`; accepted: no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
         [1]: "check rule `siblings-disjoint` is named twice"
       ]
       """
@@ -108,6 +108,35 @@ struct NewStatementParserTests {
         [6]: "cost counter `bodies` is bounded twice"
       ]
       """#
+    }
+  }
+
+  @Test
+  func `expect node takes visible or clipped after a locator`() throws {
+    expectNoDifference(
+      try [
+        statement("expect node type=Text text=\"ok\" visible"),
+        statement("expect node id=a nth=1 clipped"),
+      ],
+      [
+        .expectNodeShown(Locator(type: "Text", text: "ok"), .visible),
+        .expectNodeShown(Locator(id: "a", nth: 1), .clipped),
+      ]
+    )
+  }
+
+  @Test
+  func `expect node without a locator or a known verb is a parse error that says so`() {
+    assertInlineSnapshot(
+      of: [message("expect node visible"), message("expect node type=Text shown")],
+      as: .customDump
+    ) {
+      """
+      [
+        [0]: "expect node needs a locator (type, layout, role, label, id, text, focused, focusable, nth)",
+        [1]: "expect node needs `frame X,Y,WxH`, `visible`, or `clipped`"
+      ]
+      """
     }
   }
 
@@ -185,7 +214,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
           ],
           projection: nil
         )
@@ -227,7 +256,7 @@ struct NewStatementPlayerTests {
           verb: "check",
           name: nil,
           lines: [
-            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+            [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
           ],
           projection: nil
         )
@@ -374,7 +403,7 @@ struct NewStatementPlayerTests {
             verb: "check",
             name: nil,
             lines: [
-              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
+              [0]: "ran no-dirty-after-pass, frame-inside-clip, measured-within-proposal, siblings-disjoint, requirements-aggregate, scroll-offset-within-content, exactly-one-focus, focus-resolves, focused-visible, selection-visible, tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys",
               [1]: "warning frame-inside-clip root/index(0)/index(0)/index(0)/index(0): frame 0,0,12x1 is clipped to 0,0,4x1 (visible text `wide`)"
             ],
             projection: nil
@@ -824,6 +853,61 @@ struct NewStatementPlayerTests {
           rule: nil,
           node: nil
         )
+      ]
+      """
+    }
+  }
+
+  // MARK: expect node visible and clipped
+
+  @Test
+  func `a node that shows a cell is visible, and a node its clip cuts is clipped`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app overflow
+      expect node type=Text text="ok" visible
+      expect node type=Text text="wide" visible
+      expect node type=Text text="wide" clipped
+      """)
+
+    expectNoDifference(report.failures, [])
+  }
+
+  @Test
+  func `clipped fails on a node its clip leaves whole`() async throws {
+    let report = try await play(
+      """
+      app overflow
+      expect node type=Text text="ok" clipped
+      """)
+
+    assertInlineSnapshot(of: report.failures.map(\.message), as: .customDump) {
+      """
+      [
+        [0]: #"the clip of `type=Text text="ok"` does not cut its frame"#
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `visible fails on a node the layout dropped, and on one no locator finds`()
+    async throws
+  {
+    let report = try await play(
+      """
+      app dropped
+      expect node type=VStack visible
+      expect node type=Missing visible
+      """)
+
+    assertInlineSnapshot(of: report.failures.map(\.message), as: .customDump) {
+      """
+      [
+        [0]: "`type=VStack` shows no cell",
+        [1]: "locator `type=Missing` matches no node"
       ]
       """
     }

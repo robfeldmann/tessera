@@ -136,7 +136,9 @@ struct RunCommand: HarnessCommand {
       whose view no press reaches fails the step and names what covers it. \
       `shot NAME` compares the screen with golden files, `tree` adds the node tree to the \
       report, and `dump` adds the projection. The assertions are `expect text [ROW] \
-      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect focused \
+      "text"`, `expect screen <<WORD`, `expect node SEL frame X,Y,WxH`, `expect node SEL \
+      visible` (it shows a cell), `expect node SEL clipped` (its clip cuts its frame), \
+      `expect focused \
       SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
       `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
       selects), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
@@ -506,9 +508,10 @@ struct CheckCommand: HarnessCommand {
     abstract: "Check one application against the invariant rules.",
     discussion: """
       Runs every invariant rule over the registered application at the size, with no \
-      input: the layout rules, the focus and key rules, unique-collection-ids, and \
-      presses-have-keys. An error fails the command (exit 1); a warning \
-      (frame-inside-clip, focused-visible, presses-have-keys) is listed and does not. \
+      input: the layout rules, the focus and key rules, the scroll rules, \
+      unique-collection-ids, and presses-have-keys. An error fails the command (exit 1); a warning \
+      (frame-inside-clip, focused-visible, presses-have-keys, selection-visible) is listed \
+      and does not. \
       The output names the rules that ran. The JSON form is {"app", "command": \
       "check", "exitCode", "rules", "size", "violations": [{"detail", "node", "rule", \
       "severity"}]}. Errors are those of `shot`. A scenario's `check` statement runs the \

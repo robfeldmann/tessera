@@ -415,6 +415,7 @@ private struct Parse {
     guard let kind = arguments.first else {
       throw fail(
         "usage: expect text … | expect screen <<EOF | expect node SEL frame X,Y,WxH | "
+          + "expect node SEL visible|clipped | "
           + "expect focused SEL|none | expect cost NAME<=N… | expect cell ROW,COL SPEC… | "
           + "expect wireframe PATH REF [at SEL] | expect hit X,Y SEL | "
           + "expect state SEL KEY VALUE | expect mouse-tracking none|buttons|motion")
@@ -651,12 +652,17 @@ private struct Parse {
     fail: (String) -> ScenarioParseError
   ) throws -> Statement {
     guard let frameIndex = rest.firstIndex(of: "frame") else {
-      for kind in ["visible", "clipped", "count"] where rest.contains(kind) {
-        throw fail(
-          ScenarioGrammar.refusal(
-            "expect node SEL \(kind)\(kind == "count" ? " N" : "")"))
+      if let last = rest.last, let shown = NodeShown(rawValue: last) {
+        guard rest.count > 1 else {
+          throw fail("expect node needs a locator (\(Locator.accepted))")
+        }
+        return .expectNodeShown(
+          try parseLocator(Array(rest.dropLast()), fail: fail), shown)
       }
-      throw fail("expect node needs `frame X,Y,WxH`")
+      if rest.contains("count") {
+        throw fail(ScenarioGrammar.refusal("expect node SEL count N"))
+      }
+      throw fail("expect node needs `frame X,Y,WxH`, `visible`, or `clipped`")
     }
     let selectorTokens = Array(rest[..<frameIndex])
     let frameTokens = Array(rest[(frameIndex + 1)...])

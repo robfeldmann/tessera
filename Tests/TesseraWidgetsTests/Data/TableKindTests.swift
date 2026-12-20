@@ -2271,6 +2271,33 @@ extension TableKindTests {
   }
 
   @Test
+  func `the state shows the content, the viewport, the selected row, and the wheel`()
+    throws
+  {
+    let app = TableApp { pagedFixture() }
+    let graph = makeGraph(for: app, columns: 40, rows: 10)
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    let before = try tableNode(graph).viewState
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    let wheeled = try tableNode(graph).viewState
+
+    Step.run(app, graph: graph, event: key(.down), isolation: MainActor.shared)
+    let moved = try tableNode(graph).viewState
+
+    #expect(before["content"] == .integer(30))
+    #expect(before["selectedRow"] == .integer(0))
+    #expect(before["scroll"] == .integer(0))
+    #expect(before["wheeled"] == .bool(false))
+    #expect(wheeled["selectedRow"] == .integer(0))
+    #expect(wheeled["wheeled"] == .bool(true))
+    #expect(wheeled["scroll"] != before["scroll"])
+    #expect(moved["selectedRow"] == .integer(1))
+    #expect(moved["wheeled"] == .bool(false))
+    #expect(before["viewport"] == .integer(8))
+  }
+
+  @Test
   func `a scroll sent to a table whose rows fit is not taken`() throws {
     let app = TableApp { pagedFixture(count: 8) }
     let graph = makeGraph(for: app)

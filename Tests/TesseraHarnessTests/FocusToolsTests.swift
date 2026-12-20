@@ -706,8 +706,9 @@ struct FocusCheckPlayerTests {
     let ran = try #require(report.observations.first { $0.verb == "check" }?.lines.first)
     #expect(
       ran.hasSuffix(
-        "exactly-one-focus, focus-resolves, focused-visible, tab-cycle-terminates, "
-          + "legend-keys-handled, unique-collection-ids, presses-have-keys"))
+        "exactly-one-focus, focus-resolves, focused-visible, selection-visible, "
+          + "tab-cycle-terminates, legend-keys-handled, unique-collection-ids, presses-have-keys"
+      ))
   }
 }
 

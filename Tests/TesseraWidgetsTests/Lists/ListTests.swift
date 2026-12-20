@@ -634,6 +634,27 @@ struct `List kind` {
   }
 
   @Test
+  func `the state shows the content, the viewport, and the row the selection is on`()
+    throws
+  {
+    let app = LongListApp(isVirtual: false, count: 40)
+    let graph = makeGraph(for: app, rows: 5)
+    let fresh = try listNode(in: graph).viewState
+    #expect(fresh["content"] == .integer(40))
+    #expect(fresh["viewport"] == .integer(5))
+    #expect(fresh["selectedRow"] == .integer(0))
+
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: listKey(.end), isolation: MainActor.shared)
+
+    let end = try listNode(in: graph).viewState
+    #expect(end["scroll"] == .integer(35))
+    #expect(end["content"] == .integer(40))
+    #expect(end["viewport"] == .integer(5))
+    #expect(end["selectedRow"] == .integer(39))
+  }
+
+  @Test
   func `a list builds only the rows in view and follows the selection`() throws {
     let app = LongListApp(isVirtual: false)
     let graph = makeGraph(for: app, rows: 5)

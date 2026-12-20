@@ -199,6 +199,7 @@ key q
 | `expect hit X,Y SEL` | A press at the cell reaches the one view `SEL` selects, as the innermost described view there. |
 | `expect mouse-tracking none\|buttons\|motion` | The pointer reporting the driver last asked the terminal for: `none` while no view asks for pointer input, `motion` while one asks for hover, otherwise `buttons`. |
 | `expect node SEL frame X,Y,WxH` | The one node `SEL` selects has this frame, in screen cells. |
+| `expect node SEL visible\|clipped` | The one node `SEL` selects shows at least one cell (`visible`), or its clip cuts its frame so that some cell of it is not shown (`clipped`). |
 | `expect cost NAME<=N...` | The last step took no more than each bound; see [Check an app](#check-an-app). |
 | `check [RULE...]` | The named invariant rules hold, or every rule when none is named. |
 | `shot NAME` | Compare the screen with the goldens `NAME.txt` and `NAME.grid.txt`. |
@@ -254,7 +255,9 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 | `requirements-aggregate` | error | a terminal requirement that a node asks for and the graph does not request, or one the graph requests that no node asks for |
 | `exactly-one-focus` | error | more than one node flagged focused, a flagged node that is not the graph's focused view, or a focused view no node is flagged for; no node focused passes |
 | `focus-resolves` | error | the graph's focused view, or a view of its focus order, that is not a node of the projection |
-| `focused-visible` | warning | a focused node whose frame cut by its clip shows no cell, such as a field scrolled away, which keeps focus and its keys |
+| `scroll-offset-within-content` | error | a node whose state shows `scroll`, `content`, and `viewport` (or the same three for columns) and whose offset is not in `0...max(content - viewport, 0)`; a node that shows fewer keys of an axis is not judged on it |
+| `focused-visible` | warning | a focused node whose frame cut by its clip shows no cell, such as a field scrolled away, which keeps focus and its keys; not reported when the node, or a scroll view that holds it, shows `wheeled` as `true`, because the user scrolled it away |
+| `selection-visible` | warning | a focused list or table that shows a cell and whose `selectedRow` is outside the `viewport` rows from `scroll`, or is drawn on a line its clip cuts; not judged when its state shows `wheeled` as `true` |
 | `tab-cycle-terminates` | error | a focus order Tab cannot cycle through: a view listed twice, a view that does not ask for focus, a view that shows no cell, or a focused view that shows a cell and is not in the order; a focused view out of sight is left out of the order and Tab moves on from it; an empty order passes |
 | `unique-collection-ids` | error | two children of one collection with the same id, such as two `ForEach` items keyed alike, which share one identity so no event, focus, or state can tell them apart; the violation is on the collection and names the id and how many children carry it |
 | `legend-keys-handled` | error | a key the `KeyLegend` lists that the view it names never sees: the graph answers it by moving focus (Tab and Shift-Tab while any view takes focus), or routing offers it first to another view (an earlier focusable view that declares the same key, a focused view that takes typed characters it does not declare); the message names the key, the declaring view, and the view that takes it. Handled means the first view routing offers the key to is the declaring view; whether that view's `receive` takes it is known only by pressing the key, so `key` the key and read the `dispatch` of the trace for that |

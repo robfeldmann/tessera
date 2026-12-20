@@ -14,6 +14,16 @@ package struct FrameExpectation: CustomStringConvertible, Equatable, Sendable {
   }
 }
 
+/// What `expect node SEL visible` and `expect node SEL clipped` say of a node's frame cut by
+/// its clip.
+package enum NodeShown: String, Equatable, Sendable {
+  /// The node's clip cuts its frame: some cell of the frame is not shown, or none is.
+  case clipped
+
+  /// The node shows at least one cell.
+  case visible
+}
+
 /// One bound of an `expect cost` statement: `bodies<=5`.
 package struct CostBound: CustomStringConvertible, Equatable, Sendable {
   /// The counter, one of ``StepCost/names``.
@@ -85,6 +95,10 @@ package enum Statement: Equatable, Sendable {
   /// asked the terminal for.
   case expectMouseTracking(PointerTracking)
   case expectNode(Locator, FrameExpectation)
+
+  /// `expect node SEL visible` or `expect node SEL clipped`: the node the locator selects
+  /// shows a cell, or its clip cuts its frame.
+  case expectNodeShown(Locator, NodeShown)
   case expectScreen(rows: [String])
 
   /// `expect state SEL KEY VALUE`: the state `key` of the node the locator selects, which
@@ -127,7 +141,7 @@ package enum Statement: Equatable, Sendable {
     case .expectFocused: "expect focused"
     case .expectHit: "expect hit"
     case .expectMouseTracking: "expect mouse-tracking"
-    case .expectNode: "expect node"
+    case .expectNode, .expectNodeShown: "expect node"
     case .expectScreen: "expect screen"
     case .expectState: "expect state"
     case .expectText: "expect text"

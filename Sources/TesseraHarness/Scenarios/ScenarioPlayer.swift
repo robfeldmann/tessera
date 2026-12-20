@@ -407,6 +407,14 @@ enum ScenarioPlayer {
               difference.message, expected: frame.description, actual: difference.actual))
         }
 
+      case .expectNodeShown(let locator, let shown):
+        if let difference = shownDifference(locator, shown, projection: host.projection) {
+          outcome.failures.append(
+            failure(
+              difference.message, expected: "\(shown.rawValue)", actual: difference.actual
+            ))
+        }
+
       case .expectFocused(let locator):
         if let difference = focusDifference(locator, projection: host.projection) {
           outcome.failures.append(
@@ -752,6 +760,38 @@ enum ScenarioPlayer {
         columns: node.frame.columns, rows: node.frame.rows)
       return actual == frame
         ? nil : ("frame of `\(locator.description)` differs", actual.description)
+    case .none:
+      return (
+        "locator `\(locator.description)` matches no node",
+        "(no node; types: \(distinctTypes(projection.nodes))"
+          + "\(layoutsSuffix(projection.nodes)))"
+      )
+    case .ambiguous(let matches):
+      return (
+        "locator `\(locator.description)` matches \(matches.count) nodes; add nth=",
+        matches.map(\.path).joined(separator: ", ")
+      )
+    }
+  }
+
+  /// Why the node `locator` selects is not `shown`, or `nil` when it is: it shows a cell,
+  /// or its clip cuts its frame.
+  private static func shownDifference(
+    _ locator: Locator, _ shown: NodeShown, projection: Projection
+  ) -> (message: String, actual: String)? {
+    switch locator.resolve(in: projection) {
+    case .node(let node):
+      let frame = node.frame.rect
+      let cells = frame.intersection(node.clip.rect)
+      let actual = "frame \(node.frame.text), clip \(node.clip.text)"
+      switch shown {
+      case .visible:
+        return cells?.isEmpty == false
+          ? nil : ("`\(locator.description)` shows no cell", actual)
+      case .clipped:
+        return !frame.isEmpty && cells != frame
+          ? nil : ("the clip of `\(locator.description)` does not cut its frame", actual)
+      }
     case .none:
       return (
         "locator `\(locator.description)` matches no node",
