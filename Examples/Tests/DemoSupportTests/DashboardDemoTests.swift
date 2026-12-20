@@ -96,7 +96,8 @@ struct DashboardDemoTests {
   }
 
   @Test
-  func `Page Down under a confirm moves no selection and y still promotes`() async throws {
+  func `Page Down under a confirm moves no selection and y still promotes`() async throws
+  {
     // The table of deploys has focus at launch, and its Page Down would select another
     // deploy than the one `p` asked about; the confirm takes the key, so the selection
     // and the deploy it asks about stay.
