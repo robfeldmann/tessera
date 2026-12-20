@@ -1,6 +1,6 @@
 # The scroll demo at 80x24: the list is focused at launch, so the keys the list declares go
 # to it first (its rows move, it pages, it jumps to its ends) and the page does not scroll
-# under them. The legend names the list's keys and the page's.
+# under them. The legend names the list's keys and the quit key.
 app scroll
 size 80x24
 term colors=true theme=dark

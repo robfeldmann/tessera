@@ -52,9 +52,12 @@ check
 
 # At the top of the trail Arrow Up is no use to it, so the page takes it. The list comes into
 # sight and takes focus, and the page's keys stop reaching the page.
+# The bare `check` at the end warns `selection-visible` and still passes: a focused list that
+# the user scrolled into sight holds a chosen row the page does not show.
 key ArrowUp
 expect state id=page scroll 20
 expect state id=trail scroll 0
 expect focused role=list
 key ArrowUp
 expect state id=page scroll 20
+check

@@ -1,7 +1,11 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 40x14, on the page and
 # on the audit trail inside it. A plain notch is one layout of 1,034 bodies, 15,779 measures,
 # and 4,249 placements, because a scroll view that overflows measures its content twice, once
-# for its size and once for its mark. The notches are measured at
+# for its size and once for its mark. A notch that changes which buttons are in sight, one
+# leaving or one entering, changes how the key legend reads: a button out of sight is listed
+# and one in sight is not. The legend's text stays the same, because those entries drop out of
+# the row together, and the page is laid out a second time, at twice the measures and
+# placements. The notches are measured at
 #
 #   page to 7, list into sight   1,040 bodies  31,558 measures  8,488 placements  16 renders  839 bytes
 #   page to 8                    1,034 bodies  15,779 measures  4,249 placements  17 renders  751 bytes
@@ -12,10 +16,10 @@ app scroll/1000-rows
 size 40x14
 term colors=true theme=dark
 
-# The notch that brings the list into sight costs twice the measures and placements: at this
-# size the list starts out of sight and takes no focus, and when it shows it takes default
-# focus, which changes the environment and lays the whole page out a second time. Freeze's
-# button leaves sight in the same notch.
+# The notch that brings the list into sight costs twice the measures and placements for a
+# second reason as well: at this size the list starts out of sight and takes no focus, and
+# when it shows it takes default focus, which changes the environment and lays the whole page
+# out a second time.
 wheel down 6 38,5
 expect state id=page scroll 6
 wheel down 1 38,5

@@ -1,10 +1,13 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 80x24, on the page and
 # on the audit trail inside it. A notch is one layout of 1,034 bodies, 15,779 measures, and
 # 4,249 placements, because a scroll view that overflows measures its content twice, once for
-# its size and once for its mark. The notch that scrolls a button out of sight lays the page
-# out a second time, and costs twice the measures and placements. The notches are measured at
+# its size and once for its mark. The notch that changes which buttons are in sight, one
+# leaving or one entering, changes how the key legend reads: a button out of sight is listed
+# and one in sight is not. The legend's text stays the same, because those entries drop out of
+# the row together, and the page is laid out a second time, at twice the measures and
+# placements. The notches are measured at
 #
-#   page to 3, Notify out of sight   1,035 bodies  31,558 measures  8,498 placements  26 renders  1,313 bytes
+#   page to 3, buttons change    1,035 bodies  31,558 measures  8,498 placements  26 renders  1,313 bytes
 #   page to 4                        1,034 bodies  15,779 measures  4,249 placements  27 renders  1,219 bytes
 #   trail to 1                       1,034 bodies  15,779 measures  4,249 placements  27 renders     68 bytes
 #
