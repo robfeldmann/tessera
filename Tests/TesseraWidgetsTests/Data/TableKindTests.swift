@@ -2295,6 +2295,25 @@ extension TableKindTests {
     #expect(moved["selectedRow"] == .integer(1))
     #expect(moved["wheeled"] == .bool(false))
     #expect(before["viewport"] == .integer(8))
+    #expect(before["viewportLine"] == .integer(2))
+  }
+
+  @Test
+  func `a table with no head draws its first visible row on the first line of its frame`()
+    throws
+  {
+    let table = Table(
+      columns: [TableColumn("name", grow: 1)],
+      rows: (1...30).map { TableRow("r\($0)", cells: ["name": .text("r\($0)")]) }
+    )
+    .selectable()
+    let app = TableApp { table }
+    let graph = makeGraph(for: app, columns: 40, rows: 10)
+
+    let state = try tableNode(graph).viewState
+
+    #expect(state["viewport"] == .integer(10))
+    #expect(state["viewportLine"] == .integer(0))
   }
 
   @Test

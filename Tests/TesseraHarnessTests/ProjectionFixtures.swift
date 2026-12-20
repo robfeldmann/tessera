@@ -47,6 +47,32 @@ final class OverflowApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A view placed wholly outside the fixed frame that clips it: the frame is four columns and
+/// the text starts at the ninth.
+final class HiddenApp: Application {
+  var body: some View {
+    VStack(spacing: 0) {
+      ShiftedLine { Text("gone") }.frame(width: 4)
+      Text("ok")
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Places its only child eight columns right of its own origin.
+private struct ShiftedLine: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    subviews.first?.sizeThatFits(.unspecified) ?? TerminalSize(columns: 0, rows: 0)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: TerminalPosition(column: bounds.origin.column + 8, row: bounds.origin.row),
+      proposal: .unspecified)
+  }
+}
+
 /// Offers its only child an unbounded width, so the child keeps its natural width whatever
 /// this layout is offered.
 private struct UnwrappedLine: Equatable, Layout {
@@ -254,6 +280,7 @@ enum ProjectionFixtures {
     registry.register("dropped", viewports: [.desktop]) { DroppedApp() }
     registry.register("overlap", viewports: [.desktop]) { OverlapApp() }
     registry.register("overflow", viewports: [.desktop]) { OverflowApp() }
+    registry.register("hidden", viewports: [.desktop]) { HiddenApp() }
     registry.register("roles", viewports: [.desktop]) { RolesApp() }
     registry.register("layers", viewports: [.desktop]) { LayersApp() }
     registry.register("styled", viewports: [.desktop]) { StyledApp() }

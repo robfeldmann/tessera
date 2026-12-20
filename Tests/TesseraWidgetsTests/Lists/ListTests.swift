@@ -642,6 +642,7 @@ struct `List kind` {
     let fresh = try listNode(in: graph).viewState
     #expect(fresh["content"] == .integer(40))
     #expect(fresh["viewport"] == .integer(5))
+    #expect(fresh["viewportLine"] == .integer(0))
     #expect(fresh["selectedRow"] == .integer(0))
 
     Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)

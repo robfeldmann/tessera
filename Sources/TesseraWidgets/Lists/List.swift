@@ -144,6 +144,7 @@ extension List {
       "scroll": .integer(viewState.scroll.offset),
       "content": .integer(rows.count),
       "viewport": .integer(visibleRows(of: rows.count)),
+      "viewportLine": .integer(0),
     ]
     if let selected = selectedIndex(in: rows) {
       description["selectedRow"] = .integer(selected)

@@ -15,7 +15,8 @@ private func parse(_ source: String) throws -> Scenario {
 
 extension ProjectionFixtures {
   static let names = [
-    "dropped", "overlap", "overflow", "layers", "styled", "wide", "steady", "growing",
+    "dropped", "overlap", "overflow", "hidden", "layers", "styled", "wide", "steady",
+    "growing",
     "list-layers", "list-overlap", "shadowed-list", "shadowed-zstack",
   ]
 }
@@ -887,6 +888,42 @@ struct NewStatementPlayerTests {
       """
       [
         [0]: #"the clip of `type=Text text="ok"` does not cut its frame"#
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `a node the clip leaves no cell of is both clipped and not visible`() async throws
+  {
+    let report = try await play(
+      """
+      app hidden
+      expect node type=Text nth=0 clipped
+      expect node type=Text nth=0 visible
+      """)
+
+    assertInlineSnapshot(of: report.failures.map(\.message), as: .customDump) {
+      """
+      [
+        [0]: "`type=Text nth=0` shows no cell"
+      ]
+      """
+    }
+  }
+
+  @Test
+  func `a node with no frame is not clipped`() async throws {
+    let report = try await play(
+      """
+      app dropped
+      expect node type=VStack clipped
+      """)
+
+    assertInlineSnapshot(of: report.failures.map(\.message), as: .customDump) {
+      """
+      [
+        [0]: "the clip of `type=VStack` does not cut its frame"
       ]
       """
     }

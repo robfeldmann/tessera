@@ -117,11 +117,14 @@ import TesseraTerminalInput
     }
     // The offset the rows show at in the last layout, which can differ from the one kept
     // when the layout scrolled them to the cursor: a view writes no state after layout.
+    let drawing = TableDrawing(self, state: viewState, isFocused: true)
     let window = window(viewState)
     description["scroll"] = .integer(window?.first ?? viewState.scroll.offset)
     if let window {
       description["content"] = .integer(rows.count)
       description["viewport"] = .integer(window.count)
+      // The line of the table's frame its first visible row is drawn on: under the header.
+      description["viewportLine"] = .integer(drawing.headLines)
     }
     if let cursor = viewState.cursor,
       let index = rows.firstIndex(where: { $0.id == cursor })

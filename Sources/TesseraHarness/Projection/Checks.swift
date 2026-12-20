@@ -75,11 +75,15 @@ package enum CheckRule: String, CaseIterable, Sendable {
   case scrollOffsetWithinContent = "scroll-offset-within-content"
 
   /// The focused node draws its selected row outside its own viewport or outside its clip:
-  /// its state shows `selectedRow`, `scroll`, and `viewport`, and the row is not among the
-  /// `viewport` rows from `scroll`, or the line it is drawn on is cut by the node's clip. A
-  /// node that shows no cell is `focused-visible`'s to report. The user may have scrolled
-  /// the row away, so a node, or a scroll view that holds it, whose state shows `wheeled` as
-  /// `true` is not judged. A table's row is placed as though no header sat above it.
+  /// its state shows `selectedRow`, `scroll`, `viewport`, and `wheeled`, and the row is not
+  /// among the `viewport` rows from `scroll`, or the line it is drawn on is cut by the
+  /// node's clip. The line is the node's frame row, plus `viewportLine` (the line of the
+  /// frame on which row `scroll` is drawn, 0 for a node that does not show it), plus the
+  /// row's distance from `scroll`. A node that shows no cell is `focused-visible`'s to
+  /// report. The user may have scrolled the row away, so a node whose own state shows
+  /// `wheeled` as `true` is not judged, and one held by a scroll view whose state shows
+  /// `wheeled` as `true` is judged on its own viewport only, not on its clip. A node whose
+  /// state does not show `wheeled` is not judged.
   case selectionVisible = "selection-visible"
 
   /// Two children of one container show a cell in common.
@@ -306,6 +310,12 @@ private struct CheckContext {
     return false
   }
 
+  /// Whether the user moved a scroll view that holds `node`, last: the state of an ancestor
+  /// shows `wheeled` as `true`.
+  private func isHeldWheeled(_ node: Projection.Node) -> Bool {
+    node.parent.flatMap { byPath[$0] }.map(isWheeled) ?? false
+  }
+
   /// A focused node whose frame, cut by its clip, shows no cell, unless the user scrolled
   /// it out of sight.
   func focusedVisible() -> [Violation] {
@@ -350,16 +360,17 @@ private struct CheckContext {
     }
   }
 
-  /// A focused node that shows a cell and draws its selected row outside its viewport or
-  /// outside its clip, unless the user scrolled the row away.
+  /// A focused node that shows a cell and `wheeled`, and draws its selected row outside its
+  /// viewport or outside its clip, unless the user scrolled the row away.
   func selectionVisible() -> [Violation] {
     guard
       let node = focusedNode,
       let row = node.stateInteger("selectedRow"),
       let scroll = node.stateInteger("scroll"),
       let viewport = node.stateInteger("viewport"),
-      !(visible(node)?.isEmpty ?? true),
-      !isWheeled(node)
+      let wheeled = node.state?["wheeled"],
+      wheeled != "true",
+      !(visible(node)?.isEmpty ?? true)
     else {
       return []
     }
@@ -372,7 +383,10 @@ private struct CheckContext {
             + "\(scroll)..<\(scroll + viewport) show")
       ]
     }
-    let line = node.frame.row + offset
+    guard !isHeldWheeled(node) else {
+      return []
+    }
+    let line = node.frame.row + (node.stateInteger("viewportLine") ?? 0) + offset
     let drawn = Rect(
       column: node.frame.column, row: line, columns: node.frame.columns, rows: 1)
     guard drawn.intersection(node.clip.rect) == nil else {

@@ -12,5 +12,5 @@ key a
 expect node id=listSample1 visible
 expect node id=listSample16 visible
 expect node id=listSample1 frame 0,3,15x1
-check scroll-offset-within-content selection-visible
+expect node id=listSample20 clipped
 key q

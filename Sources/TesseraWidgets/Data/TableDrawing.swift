@@ -124,7 +124,7 @@ struct TableDrawing: Equatable, Sendable {
   }
 
   /// The lines above the first row: the header and its rule, when some column has a head.
-  private var headLines: Int {
+  var headLines: Int {
     hasHead ? 2 : 0
   }
 

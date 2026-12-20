@@ -493,7 +493,7 @@ struct ReplayTests {
           line: 0,
           statement: "",
           verb: "harness",
-          message: "unknown app `ghost`; accepted: dropped, growing, layers, list-layers, list-overlap, overflow, overlap, roles, shadowed-list, shadowed-zstack, steady, styled, wide",
+          message: "unknown app `ghost`; accepted: dropped, growing, hidden, layers, list-layers, list-overlap, overflow, overlap, roles, shadowed-list, shadowed-zstack, steady, styled, wide",
           expected: nil,
           actual: nil,
           screen: nil,

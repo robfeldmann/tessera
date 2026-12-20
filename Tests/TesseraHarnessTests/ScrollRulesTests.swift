@@ -264,7 +264,126 @@ struct ScrollRulesTests {
       run(.focusedVisible, tree(wheeled: "false")).map(\.node), ["scroll/field"])
   }
 
+  // MARK: where the viewport starts and who is judged
+
+  @Test
+  func `a table with a header held at an offset is judged on the line its row is drawn`()
+  {
+    // A table 30 wide and 8 tall under a scroll view held two lines down: the table's frame
+    // starts at row -2, its header takes two lines, and row 0 is drawn on screen line 0.
+    func tree(viewportLine: String?) -> Projection {
+      var scroll = node("scroll", frame: box(0, 0, 30, 8), state: ["wheeled": "false"])
+      scroll.children = ["scroll/table"]
+      var state = selected(row: 0, scroll: 0)
+      state["viewport"] = "6"
+      state["viewportLine"] = viewportLine
+      let table = node(
+        "scroll/table", parent: "scroll", focused: true, frame: box(0, -2, 30, 8),
+        clip: box(0, 0, 30, 8), state: state)
+      return projection([scroll, table], focused: "scroll/table")
+    }
+
+    #expect(run(.selectionVisible, tree(viewportLine: "2")).isEmpty)
+    // A node that does not show the key counts as drawing its rows from its first line.
+    expectNoDifference(
+      run(.selectionVisible, tree(viewportLine: nil)).map(\.detail),
+      ["is focused and its selected row 0 is drawn on line -2, outside its clip 0,0,30x8"]
+    )
+  }
+
+  @Test
+  func `a table whose header pushes the selected row below the clip is reported`() {
+    // The table is 8 tall in a scroll view 4 tall at its top: with two header lines, row 3 is
+    // drawn on line 5, below the clip's last line.
+    func tree(viewportLine: String?) -> Projection {
+      var scroll = node("scroll", frame: box(0, 0, 30, 4), state: ["wheeled": "false"])
+      scroll.children = ["scroll/table"]
+      var state = selected(row: 3, scroll: 0)
+      state["viewport"] = "6"
+      state["viewportLine"] = viewportLine
+      let table = node(
+        "scroll/table", parent: "scroll", focused: true, frame: box(0, 0, 30, 8),
+        clip: box(0, 0, 30, 4), state: state)
+      return projection([scroll, table], focused: "scroll/table")
+    }
+
+    expectNoDifference(
+      run(.selectionVisible, tree(viewportLine: "2")).map(\.detail),
+      ["is focused and its selected row 3 is drawn on line 5, outside its clip 0,0,30x4"])
+    #expect(run(.selectionVisible, tree(viewportLine: "0")).isEmpty)
+  }
+
+  @Test
+  func `a table with no header draws row after row from the first line of its frame`() {
+    // Headerless, the table shows `viewportLine` 0: row 3 is on line 3, inside a clip of four
+    // lines, and row 4 on line 4, outside it.
+    func tree(row: Int) -> Projection {
+      var state = selected(row: row, scroll: 0)
+      state["viewport"] = "8"
+      state["viewportLine"] = "0"
+      let table = node(
+        "table", focused: true, frame: box(0, 0, 30, 8), clip: box(0, 0, 30, 4),
+        state: state)
+      return projection([table], focused: "table")
+    }
+
+    #expect(run(.selectionVisible, tree(row: 3)).isEmpty)
+    expectNoDifference(
+      run(.selectionVisible, tree(row: 4)).map(\.detail),
+      ["is focused and its selected row 4 is drawn on line 4, outside its clip 0,0,30x4"])
+  }
+
+  @Test
+  func `a list that does not show wheeled is not judged, and one that shows it false is`()
+  {
+    let state = selected(row: 9, scroll: 0)
+    var unknown = state
+    unknown["wheeled"] = nil
+    var known = state
+    known["wheeled"] = "false"
+
+    #expect(
+      run(
+        .selectionVisible,
+        projection([node("a", focused: true, state: unknown)], focused: "a")
+      )
+      .isEmpty)
+    #expect(
+      run(
+        .selectionVisible,
+        projection([node("a", focused: true, state: known)], focused: "a")
+      )
+      .count == 1)
+  }
+
+  @Test
+  func `a scroll view the user wheeled skips the clip test, not the node's own viewport`()
+  {
+    func tree(row: Int) -> Projection {
+      var scroll = node("scroll", frame: box(0, 0, 30, 4), state: ["wheeled": "true"])
+      scroll.children = ["scroll/table"]
+      var state = selected(row: row, scroll: 0)
+      state["viewport"] = "3"
+      state["viewportLine"] = "0"
+      let table = node(
+        "scroll/table", parent: "scroll", focused: true, frame: box(0, 0, 30, 8),
+        clip: box(0, 0, 30, 2), state: state)
+      return projection([scroll, table], focused: "scroll/table")
+    }
+
+    // Row 2 is inside the table's viewport and is cut by the outer clip: the scroll view moved
+    // it, so it is not judged on the clip.
+    #expect(run(.selectionVisible, tree(row: 2)).isEmpty)
+    // Row 5 is outside the table's own viewport, whoever moved the scroll view.
+    expectNoDifference(
+      run(.selectionVisible, tree(row: 5)).map(\.detail),
+      ["is focused and its selected row 5 is outside its viewport: rows 0..<3 show"])
+  }
+
   private func selected(row: Int, scroll: Int) -> [String: String] {
-    ["selectedRow": "\(row)", "scroll": "\(scroll)", "content": "20", "viewport": "3"]
+    [
+      "selectedRow": "\(row)", "scroll": "\(scroll)", "content": "20", "viewport": "3",
+      "wheeled": "false",
+    ]
   }
 }
