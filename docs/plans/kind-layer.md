@@ -72,7 +72,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 6.2 Guide, skills, and the outside app
   - [ ] 6.3 The intro app on both surfaces, and closure
 
-Next: 2.6, the dashboard demo's review, in milestone 2, "A dashboard you drive": 2.1 to 2.5 are landed and the demo is built (Decisions, 2026-12-18), so what is left is the owner's read of focus, the buttons that take no focus, and mouse reporting in real terminals, which an agent cannot prove. Carried into later milestones: the status page's spinner turns once the clock exists (4.4), the mouse wheel reaching a launched app, still open since no test sends the wheel to one, and the card question, still open since it has no recorded answer, with its third option.
+Next: 2.6, the dashboard demo's review, in milestone 2, "A dashboard you drive": 2.1 to 2.5 are landed and the demo is built (Decisions, 2026-12-18), and the changes the owner's first try of it asked for are landed (Decisions, 2026-12-19), so what is left is the owner's second try, which adds small widths, the phone, SSH, and `NO_COLOR`, his read of the buttons that take no focus and of mouse reporting in real terminals, which an agent cannot prove, and the calls those entries leave for him to weigh. Carried into later milestones: the status page's spinner turns once the clock exists (4.4), the mouse wheel reaching a launched app, still open since no test sends the wheel to one, and the card question, still open since it has no recorded answer, with its third option.
 
 ## Approach
 
