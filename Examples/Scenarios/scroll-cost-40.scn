@@ -1,16 +1,27 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 40x14, on the page and
-# on the audit trail inside it. The notch is measured at 1,040 bodies, 19,804 measures, 8,470
-# placements, 15 renders, and 839 bytes at most; each bound below is a quarter above the
-# measure.
+# on the audit trail inside it. A plain notch is measured at 1,034 bodies, 9,902 measures,
+# 4,240 placements, 17 renders, and 644 bytes at most, as at 80x24 with fewer renders; each
+# bound is a quarter above the measure.
 app scroll/1000-rows
 size 40x14
 term colors=true theme=dark
 
-wheel down 13 38,5
+# The notch that brings the list into sight costs twice the measures and placements: at this
+# size the list starts out of sight and takes no focus, and when it shows it takes default
+# focus, which changes the environment and lays the whole page out a second time. Measured at
+# 1,040 bodies, 19,804 measures, 8,470 placements, 15 renders, and 839 bytes.
+wheel down 6 38,5
+expect state id=page scroll 6
 wheel down 1 38,5
-expect state id=page scroll 14
+expect state id=page scroll 7
 expect cost bodies<=1300 bytes<=1050 measures<=24800 placements<=10600 renders<=19
+
+wheel down 1 38,5
+expect state id=page scroll 8
+expect cost bodies<=1300 bytes<=810 measures<=12400 placements<=5300 renders<=21
+wheel down 6 38,5
+expect state id=page scroll 14
 wheel down 1 id=trail
 expect state id=trail scroll 1
-expect cost bodies<=1300 bytes<=1050 measures<=24800 placements<=10600 renders<=19
+expect cost bodies<=1300 bytes<=810 measures<=12400 placements<=5300 renders<=21
 check
