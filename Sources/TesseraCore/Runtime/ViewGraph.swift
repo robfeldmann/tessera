@@ -487,6 +487,10 @@ extension ViewGraph {
       view = startingViewState(view, identity: identity)
       node.view = view
     }
+    if node.holdsScrollPort {
+      view = lendingScrollPort(view, of: node)
+      node.view = view
+    }
     statistics.nodesCreated += 1
     if view is any _DeclaredKeysReading {
       keyReaders.append(node)
@@ -546,6 +550,9 @@ extension ViewGraph {
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
     var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
+    if sameType, node.holdsScrollPort {
+      view = lendingScrollPort(view, of: node)
+    }
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
       old: node.view,
@@ -678,6 +685,22 @@ extension ViewGraph {
       return unerased(adopted, as: view)
     }
     return unerased(sized._adoptingLaidOut(from: node.view), as: view)
+  }
+
+  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and
+  /// the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
+  private func lendingScrollPort<Content: View>(
+    _ view: Content, of node: RuntimeNode
+  ) -> Content {
+    guard var scroller = view as? any _ScrollPortView else {
+      preconditionFailure("A node that holds a scroll port holds a scroll port view.")
+    }
+    scroller.nodeOffset = node.scrollOffsetBinding
+    scroller.port = (node.view as? any _ScrollPortView)?.port
+    guard let typed = scroller as? Content else {
+      preconditionFailure("A scroll port view keeps its type when it takes its port.")
+    }
+    return typed
   }
 
   /// `view`, holding `node`'s state, with that state reconciled with it and with whether
@@ -1006,11 +1029,17 @@ extension ViewGraph {
     let proposal =
       node.proposal
       ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
-    layout._placeSubviews(
-      in: frame,
-      proposal: proposal,
-      subviews: makeLayoutSubviews(for: node, collector: collector)
-    )
+    let subviews = makeLayoutSubviews(for: node, collector: collector)
+    layout._placeSubviews(in: frame, proposal: proposal, subviews: subviews)
+    if node.holdsScrollPort, var scroller = layout as? any _ScrollPortView {
+      // The view changes in place and nothing is invalidated: the port records what this
+      // layout drew, and is written only when it differs, so an idle frame copies nothing.
+      let port = scroller._port(in: frame, proposal: proposal, subviews: subviews)
+      if port != scroller.port {
+        scroller.port = port
+        node.view = scroller
+      }
+    }
 
     let contents = placeLayoutChildren(
       of: node,
@@ -1397,6 +1426,23 @@ extension ViewGraph {
     return result
   }
 
+  /// The view the node `identity` names holds now, as the graph last brought it up to
+  /// date and laid it out, or `nil` when no node has that identity.
+  package func view(at identity: NodeIdentity) -> (any View)? {
+    func find(in node: RuntimeNode) -> RuntimeNode? {
+      if node.identity == identity {
+        return node
+      }
+      for child in node.children {
+        if let found = find(in: child) {
+          return found
+        }
+      }
+      return nil
+    }
+    return find(in: rootNode)?.view
+  }
+
   private func collectParts(
     _ node: RuntimeNode, into result: inout [NodeIdentity: [DescribedPart]]
   ) {
@@ -1451,6 +1497,11 @@ extension ViewGraph {
     diagnostics.pointerInterest = described?.pointerInterest ?? []
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
+    }
+    if node.holdsScrollPort, let port = (node.view as? any _ScrollPortView)?.port {
+      diagnostics.viewState.merge(
+        port.stateDescription(scrolledByUser: node.isScrolledByUser)
+      ) { _, port in port }
     }
     result.append(diagnostics)
     for child in node.children {
@@ -2760,6 +2811,25 @@ extension ViewGraph {
     record.stage = .captured
     record.describedEvent = described
     return node
+  }
+}
+
+extension ScrollPort {
+  /// What tools read of the port: its offset, content, and viewport in rows, the same in
+  /// columns when it scrolls columns, and whether the user moved it last.
+  fileprivate func stateDescription(scrolledByUser: Bool) -> [String: DescriptionValue] {
+    var state: [String: DescriptionValue] = [
+      "scroll": .integer(offset.row),
+      "content": .integer(contentSize.rows),
+      "viewport": .integer(viewportSize.rows),
+      "wheeled": .bool(scrolledByUser),
+    ]
+    if scrollsColumns {
+      state["scrollColumns"] = .integer(offset.column)
+      state["contentColumns"] = .integer(contentSize.columns)
+      state["viewportColumns"] = .integer(viewportSize.columns)
+    }
+    return state
   }
 }
 

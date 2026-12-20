@@ -348,3 +348,220 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
   #expect(model.position == TerminalPosition(column: 0, row: 20))
   #expect(model.writes == 0)
 }
+
+// MARK: - The port
+
+private final class BodyCounter {
+  var evaluations = 0
+  var content = "A\nB\nC\nD"
+}
+
+/// A root whose body counts its evaluations and holds a scroll view with no binding.
+private struct CountingRoot: View {
+  let counter: BodyCounter
+  let axes: Axis.Set
+
+  var body: some View {
+    counter.evaluations += 1
+    return ScrollView(axes) {
+      Text(counter.content)
+    }
+  }
+}
+
+/// The scroll view below the root of `graph`, as the graph holds it now.
+private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+  return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
+}
+
+/// The state tools read of the scroll view below the root of `graph`.
+private func scrollState(in graph: ViewGraph) -> [String: DescriptionValue] {
+  graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
+    .viewState ?? [:]
+}
+
+@Test
+func
+  `an unbound scroll view moved through its port draws the content moved without evaluating the root again`()
+  throws
+{
+  let counter = BodyCounter()
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let disposition = try scrollPortView(in: graph).scroll(
+    to: TerminalPosition(column: 0, row: 1))
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(disposition == .handled)
+  #expect(counter.evaluations == 1)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    B · · ·
+    C · · ·
+    """
+  }
+}
+
+@Test
+func `an unbound scroll view keeps its offset when its body is evaluated again`() throws {
+  let counter = BodyCounter()
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
+
+  graph.update()
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(counter.evaluations == 2)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    C · · ·
+    D · · ·
+    """
+  }
+}
+
+@Test
+func
+  `content that shrinks under an unbound offset draws held and keeps the offset asked for`()
+  throws
+{
+  let counter = BodyCounter()
+  counter.content = "A\nB\nC\nD\nE\nF"
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 4))
+
+  counter.content = "A\nB\nC"
+  graph.update()
+  let shrunk = withTestFrame(size: size) { graph.render(into: $0) }
+  let shrunkPort = try scrollPortView(in: graph).port
+  counter.content = "A\nB\nC\nD\nE\nF"
+  graph.update()
+  let grown = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(shrunkPort?.offset == TerminalPosition(column: 0, row: 1))
+  assertInlineSnapshot(of: shrunk, as: .bufferState) {
+    """
+    B · · ·
+    C · · ·
+    """
+  }
+  assertInlineSnapshot(of: grown, as: .bufferState) {
+    """
+    E · · ·
+    F · · ·
+    """
+  }
+}
+
+@Test
+func
+  `an offset asked for past the content is drawn at the maximum and the binding keeps its value`()
+  throws
+{
+  let model = ScrollModel(
+    content: "A\nB\nC\nD",
+    position: TerminalPosition(column: 3, row: 10)
+  )
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView(.vertical, offset: model.binding) {
+        Text(model.content)
+      }
+    },
+    size: size
+  )
+
+  let buffer = withTestFrame(size: size) { graph.render(into: $0) }
+  let port = try #require(try scrollPortView(in: graph).port)
+
+  #expect(port.offset == port.maximumOffset)
+  #expect(port.maximumOffset == TerminalPosition(column: 0, row: 2))
+  #expect(model.position == TerminalPosition(column: 3, row: 10))
+  #expect(model.writes == 0)
+  assertInlineSnapshot(of: buffer, as: .bufferState) {
+    """
+    C · · ·
+    D · · ·
+    """
+  }
+}
+
+@Test
+func
+  `a bound scroll view moves from the offset drawn and writes the held result through its binding`()
+  throws
+{
+  let model = ScrollModel(
+    content: "A\nB\nC\nD",
+    position: TerminalPosition(column: 0, row: 10)
+  )
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView(.vertical, offset: model.binding) {
+        Text(model.content)
+      }
+    },
+    size: size
+  )
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  let scroller = try scrollPortView(in: graph)
+
+  let atDrawn = scroller.scroll(to: TerminalPosition(column: 0, row: 7))
+  let back = scroller.scroll(to: TerminalPosition(column: 5, row: 1))
+
+  #expect(atDrawn == .ignored)
+  #expect(back == .handled)
+  #expect(model.position == TerminalPosition(column: 0, row: 1))
+  #expect(model.writes == 1)
+}
+
+@Test
+func `a scroll view not yet laid out ignores a move`() {
+  var offset = TerminalPosition(column: 0, row: 0)
+  let view = ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+    Text("A\nB\nC")
+  }
+
+  #expect(view.scroll(to: TerminalPosition(column: 0, row: 1)) == .ignored)
+  #expect(offset == TerminalPosition(column: 0, row: 0))
+}
+
+@Test
+func `a scroll view's node shows its offset content and viewport to tools`() throws {
+  let tall = BodyCounter()
+  let wide = BodyCounter()
+  wide.content = "ABCDEF\nB\nC\nD"
+  let size = TerminalSize(columns: 4, rows: 2)
+  let vertical = ViewGraph(
+    root: { CountingRoot(counter: tall, axes: .vertical) }, size: size)
+  let both = ViewGraph(root: { CountingRoot(counter: wide, axes: .all) }, size: size)
+  _ = withTestFrame(size: size) { vertical.render(into: $0) }
+  _ = withTestFrame(size: size) { both.render(into: $0) }
+  _ = try scrollPortView(in: both).scroll(to: TerminalPosition(column: 1, row: 1))
+  _ = withTestFrame(size: size) { both.render(into: $0) }
+
+  #expect(
+    scrollState(in: vertical) == [
+      "scroll": .integer(0), "content": .integer(4), "viewport": .integer(2),
+      "wheeled": .bool(false),
+    ])
+  #expect(
+    scrollState(in: both) == [
+      "scroll": .integer(1), "content": .integer(4), "viewport": .integer(2),
+      "scrollColumns": .integer(1), "contentColumns": .integer(6),
+      "viewportColumns": .integer(4), "wheeled": .bool(false),
+    ])
+}

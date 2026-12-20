@@ -139,8 +139,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     var props: [String: String]?
 
     /// The state the node's view holds for itself, each value written as `props` writes it:
-    /// a list's `cursor` as `2`, its `open` rows as `[a, b]`. Absent when the view holds no
-    /// state or names none of it.
+    /// a list's `cursor` as `2`, its `open` rows as `[a, b]`. A scroll view's holds its
+    /// `scroll` offset, its `content` and `viewport` sizes in rows, the same three suffixed
+    /// `Columns` when it scrolls columns, and `wheeled`. Absent when the view holds no state
+    /// or names none of it.
     var state: [String: String]?
     // swiftlint:enable discouraged_optional_collection
 

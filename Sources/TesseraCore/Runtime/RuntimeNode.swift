@@ -33,6 +33,30 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
   package let readsLaidOutSize: Bool
+  /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
+  /// offset and writes the port of each layout.
+  package let holdsScrollPort: Bool
+  /// The offset a scroll view keeps when the program gives it no binding: zero when the
+  /// node is built, and kept for as long as the node lasts, whatever its view's body does.
+  package var scrollOffset = TerminalPosition(column: 0, row: 0)
+  /// Whether the user moved the node's scroll port last, rather than a program bringing a
+  /// view into sight.
+  package var isScrolledByUser = false
+  /// The binding onto ``scrollOffset`` that the graph lends the node's scroll view, made
+  /// once for the node. Moving the offset through it lays the node out again without
+  /// evaluating any view's body.
+  package private(set) lazy var scrollOffsetBinding = Binding<TerminalPosition>(
+    get: { [weak self] in
+      self?.scrollOffset ?? TerminalPosition(column: 0, row: 0)
+    },
+    set: { [weak self] offset in
+      guard let self, offset != scrollOffset else {
+        return
+      }
+      scrollOffset = offset
+      markNeedsLayout()
+    }
+  )
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?
@@ -61,6 +85,7 @@ package final class RuntimeNode {
     viewTypeName = String(reflecting: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
+    holdsScrollPort = Content.self is any _ScrollPortView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)
