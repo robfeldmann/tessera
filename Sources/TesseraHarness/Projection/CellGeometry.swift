@@ -186,7 +186,7 @@ enum CellGeometry {
         thickness: entry[2] == "l" ? lightThickness : heavyThickness)
     case "a":
       let corners: [Corner] = [.downRight, .downLeft, .upLeft, .upRight]
-      return Drawing(curves: [.arc(corners[entry[1].wholeNumberValue ?? 0])])
+      return arc(corners[entry[1].wholeNumberValue ?? 0])
     case "d":
       switch entry[1] {
       case "/": return Drawing(curves: [.diagonal(rising: true)])
@@ -198,6 +198,29 @@ enum CellGeometry {
       let weights = entry.map { $0.wholeNumberValue ?? 0 }
       return lines(left: weights[0], right: weights[1], up: weights[2], down: weights[3])
     }
+  }
+
+  /// A rounded corner: its straight parts as rectangles, which merge with the lines of the
+  /// cells beside it, and the quarter circle between them as a curve. The strokes are the
+  /// light ones, the whole unit before the cell's centre, so the circle's centre is
+  /// `radius` from each of them.
+  private static func arc(_ corner: Corner) -> Drawing {
+    let radius = width / 2 - lightThickness / 2
+    let centerX = width / 2 - lightThickness / 2
+    let centerY = height / 2 - lightThickness / 2
+    let half = lightThickness / 2
+    let isDown = corner == .downLeft || corner == .downRight
+    let isRight = corner == .downRight || corner == .upRight
+    var drawing = Drawing(curves: [.arc(corner)])
+    drawing.inks +=
+      (isDown
+      ? solid(centerX - half, centerY + radius, centerX + half, height)
+      : solid(centerX - half, 0, centerX + half, centerY - radius)).inks
+    // On the side of the cell's left edge the circle ends on the edge itself.
+    if isRight {
+      drawing.inks += solid(centerX + radius, centerY - half, width, centerY + half).inks
+    }
+    return drawing
   }
 
   /// The strokes of an arm of weight `weight`: each one's offset from the centre line and
@@ -310,25 +333,18 @@ enum CellGeometry {
   }
 
   /// A line of `count` dashes across the cell, each in the middle half of its share of the
-  /// cell, so the dashes of neighbouring cells are evenly spaced. The ends of a dash are
-  /// whole units, rounded toward the cell's centre on both sides so the line is
-  /// symmetric, and its edges across the cell are those of a light or heavy stroke.
+  /// cell, so the dashes of neighbouring cells are evenly spaced. The edges across the
+  /// cell are those of a light or heavy stroke, on whole units to meet the lines beside
+  /// the dashes; the ends of a dash are not, since rounding them would uneven the gaps.
   static func dashes(horizontal: Bool, count: Int, thickness: Int) -> Drawing {
     let length = horizontal ? width : height
     let center = (horizontal ? height : width) / 2
     let low = onGrid(center - thickness / 2)
     let high = onGrid(center + thickness / 2)
-    // The `numerator`th quarter of a dash's share of the cell, in whole units.
-    func boundary(_ numerator: Int) -> Int {
-      let scaled = length * numerator
-      let denominator = 400 * count
-      let isFirstHalf = numerator <= 2 * count
-      return (2 * scaled + denominator - (isFirstHalf ? 0 : 1)) / (2 * denominator) * 100
-    }
     var drawing = Drawing()
     for index in 0..<count {
-      let start = boundary(4 * index + 1)
-      let end = boundary(4 * index + 3)
+      let start = length * (4 * index + 1) / (4 * count)
+      let end = length * (4 * index + 3) / (4 * count)
       drawing.inks +=
         (horizontal ? solid(start, low, end, high) : solid(low, start, high, end)).inks
     }

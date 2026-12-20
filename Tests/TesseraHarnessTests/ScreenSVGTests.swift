@@ -205,21 +205,32 @@ struct ScreenSVGTests {
   }
 
   @Test
-  func `a rounded corner is a path from edge to edge of its cell`() {
-    let picture = svg([[cell("╭")]])
+  func `a rounded corner is two rects and the quarter circle between them`() {
+    let down = svg([[cell("╭")]])
+    let up = svg([[cell("╯")]])
+    let joined = svg([[cell("╭")], [cell("│")]])
 
-    #expect(texts(picture).isEmpty)
-    #expect(picture.contains("<path d=\"M4.5 20V14A4.5 4.5 0 0 1 9 9.5H10\""))
+    #expect(texts(down).isEmpty)
+    #expect(down.contains(rect(4, 14, 1, 6)))
+    #expect(down.contains(rect(9, 9, 1, 1)))
+    #expect(down.contains("<path d=\"M4.5 14A4.5 4.5 0 0 1 9 9.5\""))
+    #expect(up.contains(rect(4, 0, 1, 5)))
+    #expect(up.contains("<path d=\"M4.5 5A4.5 4.5 0 0 1 0 9.5\""))
+    #expect(joined.contains(rect(4, 14, 1, 26)))
   }
 
   @Test
-  func `dashes and eighths start and end on whole units`() {
+  func `dashes keep an even rhythm and eighths are whole units`() {
     let dashes = svg([[cell("┄")]])
+    let vertical = svg([[cell("┆")]])
     let eighths = svg([[cell("▍"), cell("▁"), cell("▕"), cell("▔")]])
 
-    #expect(dashes.contains(rect(1, 9, 2, 1)))
-    #expect(dashes.contains(rect(4, 9, 2, 1)))
-    #expect(dashes.contains(rect(7, 9, 2, 1)))
+    #expect(dashes.contains(rect(0.83, 9, 1.67, 1)))
+    #expect(dashes.contains(rect(4.16, 9, 1.67, 1)))
+    #expect(dashes.contains(rect(7.5, 9, 1.66, 1)))
+    #expect(vertical.contains(rect(4, 1.66, 1, 3.34)))
+    #expect(vertical.contains(rect(4, 8.33, 1, 3.33)))
+    #expect(vertical.contains(rect(4, 15, 1, 3.33)))
     #expect(eighths.contains(rect(0, 0, 4, 20)))
     #expect(eighths.contains(rect(10, 17, 10, 3)))
     #expect(eighths.contains(rect(29, 0, 1, 20)))

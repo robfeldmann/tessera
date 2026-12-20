@@ -114,11 +114,13 @@ enum ScreenSVG {
 
   /// The fonts the picture asks for, in order: the monospace fonts that macOS, Windows,
   /// and common Linux distributions ship, then whatever the viewer calls monospace.
+  /// Consolas, which advances 0.55 of its size, comes after the fonts that advance 0.6.
   static let fontFamily =
-    "Menlo, 'DejaVu Sans Mono', Consolas, 'Liberation Mono', 'Courier New', monospace"
+    "Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace"
 
   /// The font size, in units, at which Menlo and DejaVu Sans Mono, which advance 0.602 of
-  /// their size, advance one cell.
+  /// their size, advance one cell; Liberation Mono and Courier New, which advance 0.6, come
+  /// within a hundredth of one.
   static let fontSize = "16.61"
 
   /// The picture of `screen`, drawn on `theme`'s default colours.
@@ -367,12 +369,14 @@ enum ScreenSVG {
     let lineY = y * 100 + 950
     let r = 450
     func n(_ hundredths: Int) -> String { number(hundredths) }
+    // The straight parts of a corner are rectangles in the geometry, so the path is the
+    // quarter circle alone, from the end of the vertical part to the start of the
+    // horizontal one.
     func arc(vertical edge: Int, horizontal end: Int, sweep: Int) -> String {
       let turn = edge > lineY ? lineY + r : lineY - r
       let side = end > lineX ? lineX + r : lineX - r
       return stroke(
-        "M\(n(lineX)) \(n(edge))V\(n(turn))A\(n(r)) \(n(r)) 0 0 \(sweep) "
-          + "\(n(side)) \(n(lineY))H\(n(end))")
+        "M\(n(lineX)) \(n(turn))A\(n(r)) \(n(r)) 0 0 \(sweep) \(n(side)) \(n(lineY))")
     }
     switch curve {
     case .arc(.downRight):
