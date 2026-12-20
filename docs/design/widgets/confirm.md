@@ -7,7 +7,7 @@ status: specified
 
 `Confirm` is the question a program asks in the dock before a change: a strip with the question, a button that makes the change, and a Cancel button. It takes the keyboard while it shows, so a stray key cannot act on the page under a question that has not been answered. The program owns whether a confirm shows, its question and whether the change destroys something; the confirm owns which of its buttons is highlighted, and places the highlight again when the question or its tone changes.
 
-The dock holds a confirm in place of the key legend while one is open ([guide](../guide.md#page-structure)). It is not a dialog: a dialog over the page is the `overlay` kind.
+The dock holds a confirm in place of the key legend while one is open ([guide](../guide.md#page-structure)), in the two rows it always has. It is not a dialog: a dialog over the page is the `overlay` kind.
 
 ## Prior art
 
@@ -107,38 +107,44 @@ H  fg=secondary bg=faint(error)
 
 ### Mobile (40 columns)
 
-The question narrows to six cells of text and then drops; the buttons stay, and the fill still runs the whole row.
+The question and the buttons stay side by side while the question fits whole beside them. When it does not, the question takes a row of its own above the buttons, in place of the rule, so the dock keeps its two rows and the page above loses nothing. The buttons, their keys and their tap targets are the same on either layout, the buttons are built once, and the tone's fill runs both rows. A question longer than the width is cut on its row with an ellipsis; it does not wrap. `Promote v2.14.0 to 50%?` fits beside its buttons from 57 columns up, and `Roll back v2.14.0?` from 54.
 
 ```wireframe 40x2
-────────────────────────────────────────
+ ⚠ Roll back v2.14.0?
    ▐Roll back  y▌ ❯ Cancel  esc
 ```
 
 ```text
 ── chars ──
-────────────────────────────────────────
+ ⚠ Roll back v2.14.0?
    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BCBDEEEEEEEEEFFFDBCBGGGGGGHHHHHBBBBBBBBB
+AAABBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAA
+ACADEEEEEEEEEFFFDACABBBBBBGGGGGAAAAAAAAA
 ── legend ──
 .  default
-A  fg=border
-B  fg=error bg=faint(error)
+A  fg=error bg=faint(error)
+B  fg=primary bg=faint(error)
 C  fg=focus bg=faint(error) bold
 D  fg=destructive bg=faint(error)
 E  fg=contrast bg=destructive bold
 F  fg=contrast bg=destructive
-G  fg=primary bg=faint(error)
-H  fg=secondary bg=faint(error)
+G  fg=secondary bg=faint(error)
+```
+
+A question wider than the row ends in `…` on its row, and the buttons below it are unchanged:
+
+```wireframe 40x2
+ ⚠ Promote v2.14.0 to 50% of…
+ ❯ ▐Promote  y▌   Cancel  esc
 ```
 
 ### Min (30 columns)
 
-The two buttons and their marks: 29 cells for `Promote`. Below that the row cuts at its right edge, and the marks stay.
+The two buttons and their marks: 29 cells for `Promote`. The question keeps its own row above them. Below 29 columns the buttons cut at the right edge, and the marks stay.
 
 ```wireframe 30x2
-──────────────────────────────
+ ⚠ Promote v2.14.0 to 50%?
  ❯ ▐Promote  y▌   Cancel  esc
 ```
 
@@ -182,12 +188,13 @@ The confirming key may be any one key the confirm can read but those the table g
 
 ## Sizing
 
-| Proposal  | Result | Rule                                                              |
-| --------- | ------ | ----------------------------------------------------------------- |
-| nil x nil | 57x2   | the natural width of the anatomy's question and buttons; height 2 |
-| 60x2      | 60x2   | fills the proposed width, the rule over the row                   |
-| 20x2      | 20x2   | under the 29-cell minimum the row cuts at its right edge          |
-| 200x2     | 200x2  | fills the width; the question sits left, the buttons after it     |
+| Proposal  | Result | Rule                                                                                            |
+| --------- | ------ | ----------------------------------------------------------------------------------------------- |
+| nil x nil | 57x2   | the natural width of the anatomy's question and buttons; height 2                               |
+| 60x2      | 60x2   | fills the proposed width, the rule over the row                                                 |
+| 40x2      | 40x2   | the question that does not fit beside the buttons takes the rule's row; the buttons keep theirs |
+| 20x2      | 20x2   | under the 29-cell minimum the buttons cut at their right edge, the question at an ellipsis      |
+| 200x2     | 200x2  | fills the width; the question sits left, the buttons after it                                   |
 
 ## Environment
 
@@ -200,7 +207,12 @@ The confirming key may be any one key the confirm can read but those the table g
 ## Requirements
 
 - `measures two rows, as wide as offered or as its parts when nothing is` (sizing: nil x nil, 200x2)
-- `the whole row takes the tone's fill where the question no longer fits` (Mobile; Anatomy: Row)
+- `the question takes a row above the buttons where it does not fit beside them` (Mobile)
+- `a question wider than the row is cut on its own row with an ellipsis` (Mobile)
+- `a question that fits beside the buttons keeps the rule above its one row` (Anatomy)
+- `the confirm takes two rows at a narrow width as at a wide one` (Mobile; sizing)
+- `a confirm holds one Cancel button whatever its width` (Mobile)
+- `a destructive ask keeps the highlight on Cancel where the question has its own row` (Mobile; Destructive)
 - `the highlighted button has the cursor before it, with or without colour` (Anatomy: Highlight; Degradation)
 - `a destructive ask's button is a solid chip that stands apart from the row` (Destructive; Anatomy: Confirming button)
 - `with no colour the confirming button is unreversed on the reversed row` (Degradation)
@@ -264,6 +276,6 @@ ASCII draws the cursor `>` and the chips in brackets:
 
 ## Open questions
 
-- The key legend is hidden while a confirm shows, because the confirm takes the dock's row. A program that wants the legend beside it has no place for it; unblocked by a design for a two-row dock.
+None open. The key legend is hidden while a confirm shows, because the confirm has the dock's two rows.
 
 ## Inspiration
