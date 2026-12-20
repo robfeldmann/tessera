@@ -295,7 +295,7 @@ struct PicturesTests {
     #expect(svg.hasPrefix("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\""))
     #expect(
       Digest.sha256Hex(of: svg)
-        == "8e2674166ead06333cf9777e87c1d689b2e58db722eb76aaaf621ce07b955b25")
+        == "a96b59c6fc8d7ba4e3e5de97ccba04e79ab6d711591854ab0d28d602fbe3fcb0")
   }
 
   @Test

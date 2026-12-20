@@ -24,6 +24,16 @@ struct ScreenSVGTests {
       theme: .dark)
   }
 
+  private func rect(
+    _ x: Double, _ y: Double, _ width: Double, _ height: Double, fill: String = "#d4d4d4"
+  ) -> String {
+    func number(_ value: Double) -> String {
+      value == value.rounded() ? String(Int(value)) : String(value)
+    }
+    return "<rect x=\"\(number(x))\" y=\"\(number(y))\" width=\"\(number(width))\" "
+      + "height=\"\(number(height))\" fill=\"\(fill)\"/>"
+  }
+
   private func texts(_ svg: String) -> [String] {
     svg.split(separator: "\n").map(String.init).filter { $0.hasPrefix("<text") }
   }
@@ -67,7 +77,7 @@ struct ScreenSVGTests {
   }
 
   @Test
-  func `bold underline and strikethrough are drawn and a plain cell is not`() {
+  func `bold is a font weight and underline and strikethrough are rects on the grid`() {
     let styled = svg([
       [
         cell("a", bold: true), cell("b", strikethrough: true),
@@ -79,24 +89,109 @@ struct ScreenSVGTests {
 
     #expect(lines.count == 4)
     #expect(lines[0].contains("font-weight=\"bold\""))
-    #expect(lines[1].contains("text-decoration=\"line-through\""))
-    #expect(lines[2].contains("text-decoration=\"underline\""))
-    #expect(!lines[3].contains("font-weight") && !lines[3].contains("text-decoration"))
+    #expect(!styled.contains("text-decoration"))
+    #expect(!lines[3].contains("font-weight"))
+    #expect(styled.contains(rect(10, 10.5, 10, 1)))
+    #expect(styled.contains(rect(20, 17, 10, 1)))
+    #expect(styled.components(separatedBy: "<rect ").count == 4)
   }
 
   @Test
-  func `a glyph the font could misplace is given its own column`() {
+  func `a text run is pinned to its cells`() {
     let picture = svg([
-      [cell("a"), cell("─"), cell("─"), cell("b"), cell("東"), .blank, cell("c")]
+      [
+        cell("a"), cell("b"), .blank, cell("c"), .blank, .blank, cell("d"), cell("東"),
+        .blank,
+      ]
     ])
     let lines = texts(picture)
 
     #expect(lines.count == 3)
-    #expect(lines[0].contains("x=\"0 10 20 30\""))
-    #expect(lines[0].hasSuffix(">a──b</text>"))
-    #expect(lines[1].contains("x=\"40\"") && lines[1].contains("textLength=\"20\""))
-    #expect(lines[1].hasSuffix(">東</text>"))
-    #expect(lines[2].contains("x=\"60\"") && lines[2].hasSuffix(">c</text>"))
+    #expect(lines[0].contains("x=\"0\" ") && lines[0].contains("textLength=\"40\""))
+    #expect(
+      lines[0].contains("xml:space=\"preserve\"") && lines[0].hasSuffix(">ab c</text>"))
+    #expect(lines[1].contains("x=\"60\"") && !lines[1].contains("textLength"))
+    #expect(lines[1].hasSuffix(">d</text>"))
+    #expect(lines[2].contains("x=\"70\"") && lines[2].contains("textLength=\"20\""))
+    #expect(lines[2].hasSuffix(">東</text>"))
+  }
+
+  @Test
+  func `a box corner is two rects that meet at the centre of the cell`() {
+    let picture = svg([[.blank, cell("┌")]])
+
+    #expect(texts(picture).isEmpty)
+    #expect(picture.contains(rect(14.5, 9.5, 5.5, 1)))
+    #expect(picture.contains(rect(14.5, 9.5, 1, 10.5)))
+  }
+
+  @Test
+  func `a horizontal and a vertical line cross the cell's middle edge to edge`() {
+    let picture = svg([[cell("─"), cell("│")]])
+
+    #expect(texts(picture).isEmpty)
+    #expect(picture.contains(rect(0, 9.5, 10, 1)))
+    #expect(picture.contains(rect(14.5, 0, 1, 20)))
+  }
+
+  @Test
+  func `a half block and a full block fill the cell's own half and all of it`() {
+    let picture = svg([[cell("▀"), cell("▌")], [cell("▐"), cell("█")]])
+
+    #expect(texts(picture).isEmpty)
+    #expect(picture.contains(rect(0, 0, 10, 10)))
+    #expect(picture.contains(rect(10, 0, 5, 20)))
+    #expect(picture.contains(rect(5, 20, 15, 20)))
+  }
+
+  @Test
+  func `a shade is the foreground mixed into the background`() {
+    let picture = svg([
+      [cell("░", foreground: .rgb(200, 100, 0), background: .rgb(0, 0, 0))]
+    ])
+
+    #expect(picture.contains("width=\"10\" height=\"20\" fill=\"#321900\"/>"))
+  }
+
+  @Test
+  func `adjacent border cells share an edge exactly`() {
+    let picture = svg([
+      [cell("┏"), cell("━"), cell("━"), cell("┓")],
+      [cell("┃"), .blank, .blank, cell("┃")],
+      [cell("┗"), cell("━"), cell("━"), cell("┛")],
+    ])
+    let lines = picture.split(separator: "\n").filter { $0.hasPrefix("<rect x") }
+
+    #expect(texts(picture).isEmpty)
+    #expect(picture.contains(rect(4, 9, 32, 2)))
+    #expect(picture.contains(rect(4, 49, 32, 2)))
+    #expect(picture.contains(rect(4, 9, 2, 42)))
+    #expect(picture.contains(rect(34, 9, 2, 42)))
+    #expect(lines.count == 4)
+  }
+
+  @Test
+  func `neighbouring blocks and caps become one rect with no seam`() {
+    let picture = svg([[cell("▐"), cell("█"), cell("█"), cell("▌")]])
+
+    #expect(picture.contains(rect(5, 0, 30, 20)))
+    #expect(picture.split(separator: "\n").filter { $0.hasPrefix("<rect x") }.count == 1)
+  }
+
+  @Test
+  func `a rounded corner is a path from edge to edge of its cell`() {
+    let picture = svg([[cell("╭")]])
+
+    #expect(texts(picture).isEmpty)
+    #expect(picture.contains("<path d=\"M5 20V15A5 5 0 0 1 10 10\""))
+  }
+
+  @Test
+  func `a geometry glyph with a background keeps the background rect`() {
+    let picture = svg([[cell("█", foreground: .rgb(1, 2, 3), background: .rgb(9, 8, 7))]])
+
+    #expect(picture.contains(rect(0, 0, 10, 20, fill: "#090807")))
+    #expect(picture.contains(rect(0, 0, 10, 20, fill: "#010203")))
   }
 
   @Test
