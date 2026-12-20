@@ -8,7 +8,8 @@ term colors=true theme=dark
 
 expect mouse-tracking buttons
 
-# The page: a notch is a row, and at its start a turn up moves nothing.
+# The page: a notch is a row, and at its start a turn up moves nothing. Its turns aim at
+# 38,5, a cell right of the content's column that only the page owns, wherever it is scrolled.
 wheel down 2 38,5
 expect state id=page scroll 2
 wheel up 5 38,5

@@ -14,8 +14,8 @@ import TesseraHarness
 /// bar, and at an end of that viewport it moves the one around it.
 ///
 /// A step's button marks the step done, and an action in the bar sets the run's state in
-/// the head. Every button has its key, which `n f r v` and `p u x k a R` spell out on the
-/// button itself. `q` quits.
+/// the head. Every button has its key, which `n f r v` and `p u x e t k a R` spell out on
+/// the button itself. `q` quits.
 ///
 /// A fixture with a thousand audit lines, `scroll/1000-rows`, is what the cost of a notch
 /// of the wheel is measured over.
