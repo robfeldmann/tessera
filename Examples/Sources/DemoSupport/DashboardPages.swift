@@ -332,7 +332,7 @@ extension DashboardDemo {
         }
       }
     } else {
-      List(selection: checkSelection) {
+      List(selection: shownCheck) {
         ForEach(Array(deploy.checks.enumerated()), id: \.offset) { index, check in
           Item(check.name)
             .icon(check.result.icon)

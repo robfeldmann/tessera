@@ -1,0 +1,31 @@
+# The deploy dashboard on a phone keeps the check the owner chose while the card scrolls.
+# At 40x14 the wheel over a card with no check chosen draws no check selected. At 40x20
+# Migrations, chosen and then scrolled away with `K`, shows selected again after `J`, and
+# Enter opens its log.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+wheel down 8 13,12
+expect text 12 "│   ✔ Migrations               passed  │"
+expect text 13 "│   ◷ Soak, 30 min            running  │"
+shot unchosen
+
+resize 40x20
+wheel up 8 13,15
+key Tab
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect text 19 "│ ▌ ✔ Migrations               passed  │"
+key Shift+Tab
+expect focused role=table
+key K
+key J
+expect text 16 "│ ▌ ✔ Migrations               passed  │"
+expect text 14 "│   ✔ Smoke tests              passed  │"
+check
+shot kept
+key Tab
+key Enter
+expect text "Migrations: started"

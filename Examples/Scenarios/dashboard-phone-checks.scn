@@ -1,12 +1,13 @@
-# The deploy dashboard's card checks at 40x14 and 40x20, scrolled. A scroll that takes the
-# current check out of sight moves it to the nearest check in sight, so the checks in view
-# take a tap and Tab, and `K` scrolling the card up leaves the focus in the checks.
+# The deploy dashboard's card checks at 40x14 and 40x20, scrolled. The checks take a tap
+# and Tab while any of them is in sight, and while the chosen check is out of sight the
+# list shows the nearest one in sight selected, so `K` scrolling the card up leaves the
+# focus in the checks.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
 
 wheel down 8 13,12
-expect text 12 "│ ▌ ✔ Migrations               passed  │"
+expect text 12 "│   ✔ Migrations               passed  │"
 expect text 13 "│   ◷ Soak, 30 min            running  │"
 key Tab
 expect focused role=list

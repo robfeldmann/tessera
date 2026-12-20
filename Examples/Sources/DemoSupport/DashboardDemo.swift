@@ -31,10 +31,11 @@ import TesseraHarness
 /// - The wheel over a card (or Config's section) scrolls it a row, and Shift-J and Shift-K
 ///   scroll it a view of rows less one, down and up, whatever has focus (the program); the
 ///   View menu lists them, as the legend does where it shows. The card's checks take focus
-///   and a tap only while a row of them is in sight, and a scroll that takes the current
-///   check away moves it to the nearest check in sight, so Tab never leaves the focus on a
-///   row the card has scrolled away; Up and Down on the checks scroll the card to keep the
-///   current check in sight.
+///   and a tap only while a row of them is in sight, so Tab never leaves the focus on a row
+///   the card has scrolled away. A scroll never changes the chosen check: while it is out
+///   of sight the list shows the nearest check in sight selected, and scrolling back shows
+///   the chosen one again. Up and Down on the checks, a resize and a confirm or notice
+///   that shrinks the card scroll it to keep the chosen check in sight.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). The card's Logs button names
@@ -90,6 +91,8 @@ final class DashboardDemo: @MainActor Demo {
   var selected = "v2.14.0"
   /// How far the canary of the newest deploy has been promoted.
   var canaryStep = 25
+  /// The check the owner chose, which only ``chooseCheck(_:)`` writes; `nil` until one is
+  /// chosen. The list shows ``shownCheck``.
   var checkSelection: String?
   /// What the card's logs show: `deploy`, or a check's name; `nil` while the card shows the
   /// checks.
@@ -125,9 +128,13 @@ final class DashboardDemo: @MainActor Demo {
   func apply(_ event: InputEvent) {
     switch event {
     case .resize(let size):
+      // On a phone a resize is the keyboard coming up: the check in sight stays in sight.
+      let keepCheck = chosenCheckInSight
       self.size = size
       revealCursor()
-      keepCheckInSight()
+      if keepCheck {
+        revealCheck()
+      }
     case .mouse(let mouse):
       // A wheel no view took, over the tab's scroll view: the table and the lists take
       // their own.
@@ -500,10 +507,34 @@ extension DashboardDemo {
   }
 
   /// Whether a row of the card's checks is in sight: the checks take focus and a tap only
-  /// then. ``keepCheckInSight()`` keeps the current check on a row in sight, so Tab never
-  /// puts the focus on a row the card has scrolled away.
+  /// then, so Tab never puts the focus on a row the card has scrolled away.
   var checksInSight: Bool {
     deploy.checks.indices.contains { inSight(checksTop + $0, of: "deploys") }
+  }
+
+  /// The index of the chosen check, `nil` until one is chosen.
+  var chosenCheck: Int? {
+    checkSelection.flatMap { Int($0.dropFirst(5)) }
+  }
+
+  /// Whether the card shows its checks and the chosen one is on a row in sight.
+  var chosenCheckInSight: Bool {
+    guard logs == nil, let index = chosenCheck else {
+      return false
+    }
+    return inSight(checksTop + index, of: "deploys")
+  }
+
+  /// The check the list shows selected: the chosen check while it is in sight, else the
+  /// check in sight nearest it, so the focus and Up and Down start from a row on screen
+  /// and scrolling back shows the chosen check again. `nil` until a check is chosen.
+  var shownCheck: String? {
+    guard let chosen = chosenCheck, !chosenCheckInSight else {
+      return checkSelection
+    }
+    let shown = deploy.checks.indices.filter { inSight(checksTop + $0, of: "deploys") }
+    let nearest = shown.min { abs($0 - chosen) < abs($1 - chosen) }
+    return nearest.map { "check\($0)" } ?? checkSelection
   }
 
   /// Runs `change` as something the owner did: a refresh in flight lands first, and the
@@ -513,26 +544,14 @@ extension DashboardDemo {
       refreshing = false
       record(.check, .success, "Refreshed", "checkout-api in production", deploy: nil)
     }
+    let keepCheck = chosenCheckInSight
     notice = nil
     change()
-    // A confirm or a notice takes the dock's rows from the tab.
+    // A confirm or a notice takes the dock's rows from the tab: the tree's cursor, and the
+    // chosen check if it was in sight, stay in sight.
     revealCursor()
-    keepCheckInSight()
-  }
-
-  /// Moves the current check to the nearest check in sight when the card has scrolled it
-  /// away and another check is in sight, so the focus stays in the checks.
-  func keepCheckInSight() {
-    guard logs == nil else {
-      return
-    }
-    let current = checkSelection.flatMap { Int($0.dropFirst(5)) } ?? 0
-    guard !inSight(checksTop + current, of: "deploys") else {
-      return
-    }
-    let shown = deploy.checks.indices.filter { inSight(checksTop + $0, of: "deploys") }
-    if let nearest = shown.min(by: { abs($0 - current) < abs($1 - current) }) {
-      checkSelection = "check\(nearest)"
+    if keepCheck {
+      revealCheck()
     }
   }
 
@@ -567,17 +586,22 @@ extension DashboardDemo {
   func chooseCheck(_ id: String) {
     act {
       checkSelection = id
-      guard let index = Int(id.dropFirst(5)) else {
-        return
-      }
-      let row = checksTop + index
-      let top = scroll(of: "deploys")
-      let rows = deployCardViewport
-      if row < top {
-        scrolls["deploys"] = row
-      } else if row >= top + rows {
-        scrolls["deploys"] = row - rows + 1
-      }
+      revealCheck()
+    }
+  }
+
+  /// Scrolls the deploy card the fewest rows that bring the chosen check into sight.
+  func revealCheck() {
+    guard let index = chosenCheck else {
+      return
+    }
+    let row = checksTop + index
+    let top = scroll(of: "deploys")
+    let rows = deployCardViewport
+    if row < top {
+      scrolls["deploys"] = row
+    } else if row >= top + rows {
+      scrolls["deploys"] = row - rows + 1
     }
   }
 
@@ -586,7 +610,6 @@ extension DashboardDemo {
   func scroll(by rows: Int) {
     scrolls[tab] = max(scroll(of: tab) + rows, 0)
     scrolls[tab] = scroll(of: tab)
-    keepCheckInSight()
   }
 
   /// Scrolls the tab's scroll view a view of rows less one, down or up.

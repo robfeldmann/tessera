@@ -1,0 +1,21 @@
+# The deploy dashboard keeps the chosen check in sight and focused when the phone's keyboard
+# comes up: resizing 80x16 to 40x14 with Migrations chosen scrolls the card to it, the
+# checks keep the focus, and Down moves to the next check, not the next deploy.
+app deploy-dashboard
+size 80x16
+term colors=true theme=dark
+
+key Tab
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect focused role=list
+expect text "│ ▌ ✔ Migrations         passed  │"
+resize 40x14
+expect focused role=list
+expect text "│ ▌ ✔ Migrations               passed  │"
+check
+shot keyboard-up
+key ArrowDown
+expect text "│ ▌ ◷ Soak, 30 min            running  │"
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
