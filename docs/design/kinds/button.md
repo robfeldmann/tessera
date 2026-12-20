@@ -56,14 +56,14 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | `quiet`        | `More`, the bare label                     | no caps                               |
 | `danger`       | `▐Delete▌`, a tinted fill in `destructive` | as `default`: the verb carries it     |
 | pressed (`on`) | `▐Follow▌`, a tinted fill in `accent`      | the label is reversed, not bold       |
-| disabled       | `▐Cancel▌`, a dim label on `disabled.fill` | icon, label and key are dim           |
+| disabled       | `[Cancel]`, a dim label in dim brackets    | brackets, icon, label and key are dim |
 | disabled quiet | `More`, the bare label, dim                | no caps, as enabled: the label is dim |
 | busy           | `▐⠋ Saving▌`, its variant's fill           | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its variant; the icon is the label |
 
 - **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
-- **Disabled.** A disabled button keeps its shape and its fill and dims what is on it, so its width never changes and it still reads as a button that does not answer. The caps are the fill's own ends, in `disabled.fill`, and the icon, label and key draw in `disabled.label` on it, so the caps and the body are one chip. Where `disabled.fill` paints nothing (`NO_COLOR` and the light `slots` tier) there is no chip to end: the caps draw dim like the rest, as a `default` button's caps draw plain. A disabled `quiet` button has no fill to keep and no caps: its icon, label and key draw in `disabled`, and it is as wide as the enabled one; a pressed one keeps its caps, as a pressed button takes them whatever its variant. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
+- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, with no colour too, where the dim ink is all the cue a fill could add. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
 - **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
 - **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
@@ -127,9 +127,9 @@ The catalogue's states, drawn at 80 and at 40 columns at their natural height. I
 Every variant with a key, a pressed quiet button, a danger and a disabled one; then the compact size with no keys, a busy, a disabled one with a reason, an icon-only button and a pressed quiet button with the accent tone; then a busy primary button and a default one.
 
 ```wireframe 80x5 id=default-80
-▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  [Cancel]
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publish▌  ▐⋯▌  ▐Filter▌
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publish]  ▐⋯▌  ▐Filter▌
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ```
@@ -140,10 +140,10 @@ Callouts (80x5, 0-based):
 2. r0 c15-c28  Default -- `Refresh` on the raised fill, with its icon and its key `r`
 3. r0 c31-c38  Pressed -- `Follow`, a quiet button that is `on`: a pressed button takes the accent tint and its caps, whatever its variant
 4. r0 c41-c48  Danger -- `Delete`, tinted in `destructive`; its `help` is a tooltip and draws nothing here
-5. r0 c51-c58  Disabled -- `Cancel`, the caps in the fill's colour, the icon, label and key dim on that fill
+5. r0 c51-c58  Disabled -- `Cancel`, no fill: `[` and `]` in `disabled` replace the caps, and the label is `disabled` too; the same width as enabled
 6. r2 c0-c8    No key -- `Approve`: the caps close on the label; reached by the pointer alone
 7. r2 c22-c31  Busy -- `Saving` has no icon and no key, so the spinner leads the label and the button grows by two cells
-8. r2 c34-c42  Disabled with a reason -- `Publish`; `Log in to publish` is its tooltip
+8. r2 c34-c42  Disabled with a reason -- `Publish` in brackets; `Log in to publish` is its tooltip
 9. r2 c45-c47  Icon only -- `more`; its `help`, `Other choices`, is the tooltip and the accessible label
 10. r2 c50-c57 Pressed, accent -- `Filter`; the accent tone draws as the pressed tint already does
 11. r4 c0-c12  Busy primary -- the spinner takes the `rocket` icon's place, so `Deploying` keeps its width
@@ -152,15 +152,15 @@ Callouts (80x5, 0-based):
 
 ```text
 ── chars ──
-▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  ▐Cancel▌
+▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  [Cancel]
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publish▌  ▐⋯▌  ▐Filter▌
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publish]  ▐⋯▌  ▐Filter▌
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ── style ──
-ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..LMMMMMML
+ABBBBBBCCCCCA..DEFFFFFFFFGGGD..HIIIIIIH..JKKKKKKJ..LLLLLLLL
 
-DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..LMMMMMMML..DED..HIIIIIIH
+DFFFFFFFD..DEFFFFFFD..DEFFFFFFFD..LLLLLLLLL..DED..HIIIIIIH
 
 ACCBBBBBBBBBA..DEFFFFFFD
 ── legend ──
@@ -176,14 +176,13 @@ H  fg=faint(accent) -- the caps of a pressed button
 I  fg=accent bg=faint(accent) -- a pressed label, `faint(accent)`
 J  fg=faint(destructive) -- the caps of a danger button
 K  fg=destructive bg=faint(destructive) -- a danger label, `faint(destructive)`
-L  fg=disabled.fill -- the caps of a disabled button, in its fill colour
-M  fg=disabled.label bg=disabled.fill -- a disabled button's icon, label and key
+L  fg=disabled -- a disabled button's brackets, icon, label and key, with no fill
 ```
 
 ```wireframe 40x5 id=default-40
 ▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  ▐Publi
+▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publi
 
 ▐⠋ Deploying▌  ▐↻ Rerun▌
 ```
@@ -244,16 +243,16 @@ Callouts (40x1, 0-based):
 Finished: disabled with the reason `Already saved`, which is its tooltip.
 
 ```wireframe 80x1 id=busy-step-2-80
-▐Save▌
+[Save]
 ```
 
 ```text
 Callouts (80x1, 0-based):
-1. r0 c0-c5    Disabled -- back to its width, the label in `disabled.label` on `disabled.fill`; with colour off it is dim where the enabled `Save` was reversed
+1. r0 c0-c5    Disabled -- back to its width, the brackets and label in `disabled` with no fill; with colour off it is dim where the enabled `Save` was reversed
 ```
 
 ```wireframe 40x1 id=busy-step-2-40
-▐Save▌
+[Save]
 ```
 
 ```text
@@ -292,28 +291,29 @@ A click lands on the button whose whole box holds the pointer, wherever in the b
 
 The look is set by the variant, then by `on`, `disabled` and the pointer, in that order of precedence: a disabled button draws disabled whatever its variant or `on`. Roles are those of [tokens](../tokens.md#roles); the fills are the [composite styles](../tokens.md#composite-styles).
 
-| Look           | Caps                 | Label                             | Icon and spinner       | Key                      | `NO_COLOR`                                        |
-| -------------- | -------------------- | --------------------------------- | ---------------------- | ------------------------ | ------------------------------------------------- |
-| `primary`      | `accent`             | `solid(accent)`: `contrast`, bold | `contrast` on `accent` | `contrast` on `accent`   | reverse and bold; caps in the default foreground  |
-| `default`      | `surface`            | `primary` on `surface`            | `accent` on `surface`  | `secondary` on `surface` | no fill: caps and label plain, key dim            |
-| `quiet`        | none                 | `primary`                         | `accent`               | `secondary`              | plain label, key dim                              |
-| `danger`       | `faint(destructive)` | `faint(destructive)`              | `destructive`          | `destructive`            | as `default`                                      |
-| pressed        | `faint(accent)`      | `faint(accent)`                   | `accent`               | `accent`                 | reverse, not bold; caps in the default foreground |
-| disabled       | `disabled.fill`      | `disabled.label` on the fill      | `disabled.label`       | `disabled.label`         | dim, no fill                                      |
-| disabled quiet | none                 | `disabled`                        | `disabled`             | `disabled`               | dim                                               |
-| hovered        | unchanged            | underlined                        | unchanged              | unchanged                | underlined                                        |
+| Look                 | Caps                 | Label                             | Icon and spinner        | Key                      | `NO_COLOR`                                        |
+| -------------------- | -------------------- | --------------------------------- | ----------------------- | ------------------------ | ------------------------------------------------- |
+| `primary`            | `accent`             | `solid(accent)`: `contrast`, bold | `contrast` on `accent`  | `contrast` on `accent`   | reverse and bold; caps in the default foreground  |
+| `default`            | `surface`            | `primary` on `surface`            | `accent` on `surface`   | `secondary` on `surface` | no fill: caps and label plain, key dim            |
+| `quiet`              | none                 | `primary`                         | `accent`                | `secondary`              | plain label, key dim                              |
+| `danger`             | `faint(destructive)` | `faint(destructive)`              | `destructive`           | `destructive`            | as `default`                                      |
+| pressed              | `faint(accent)`      | `faint(accent)`                   | `accent`                | `accent`                 | reverse, not bold; caps in the default foreground |
+| disabled             | `disabled` brackets  | `disabled`                        | `disabled`              | `disabled`               | dim, no fill                                      |
+| disabled quiet       | none                 | `disabled`                        | `disabled`              | `disabled`               | dim                                               |
+| disabled, in a group | none                 | `disabled` on `surface`           | `disabled` on `surface` | `disabled` on `surface`  | dim                                               |
+| hovered              | unchanged            | underlined                        | unchanged               | unchanged                | underlined                                        |
 
 The `hovered` look is specified and not yet built, as the mouse table says.
 
 - `danger` without colour draws as `default` rather than as `faint`'s reverse video, which would read as pressed; the verb on the button is the warning.
 - `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) it falls back to its caps around a plain label, as the [key legend's keycaps](../tokens.md#composite-styles) do.
 - `quiet` is `primary`, not the reference's quieter text, so that without colour a quiet button stays apart from a disabled one.
-- A disabled button is `default`'s chip with its label dimmed: `disabled.fill` is the same colour as `surface` where colour is derived, and the caps are in it, never in `disabled` itself, which would paint the cap glyphs as grey bars beside an unfilled label. Where the fill paints nothing the caps are dim glyphs, as `NO_COLOR` draws them.
+- A disabled button has no fill, so there is no chip for caps to end: the brackets are `disabled` ink like the rest, never half blocks in a fill colour, which would draw as grey bars beside an unfilled label. A group member has a fill under it, the group's, and draws `disabled` on that fill.
 - A busy button keeps its variant's look.
 
 ## Degradation
 
-- **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` caps around a plain label, `quiet` a plain label, and disabled dim. Primary against default is reverse against caps; enabled against disabled is plain or reversed against dim. On a fill that reverse video paints, as every fill is without colour, such as a [confirm](../widgets/confirm.md)'s row, a button whose label is reversed, `primary`, a solid `danger` or pressed, draws without reverse video and between brackets instead of caps, its label kept bold where it was, since reversed again it would draw as the fill does. A primary [Buttons](buttons.md) group on such a fill draws the same way, its two caps the brackets; a quiet button has no chip and stays a plain label.
+- **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` caps around a plain label, `quiet` a plain label, and disabled dim in brackets. Primary against default is reverse against caps; enabled against disabled is plain or reversed against dim, and a chip's caps against brackets. On a fill that reverse video paints, as every fill is without colour, such as a [confirm](../widgets/confirm.md)'s row, a button whose label is reversed, `primary`, a solid `danger` or pressed, draws without reverse video and between brackets instead of caps, its label kept bold where it was, since reversed again it would draw as the fill does. A primary [Buttons](buttons.md) group on such a fill draws the same way, its two caps the brackets; a quiet button has no chip and stays a plain label.
 - **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take Kbd's ASCII words, a chord's words joined by a hyphen (`cmd-enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one, a reversed button on a fill that reverse video paints among them, unreversed as `NO_COLOR` draws it. The widths change, so the default state at 40 columns clips sooner:
 
 ```wireframe 40x5 id=default-ascii-40

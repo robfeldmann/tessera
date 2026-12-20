@@ -155,7 +155,7 @@ The group handles no event of its own. A click on a child is that child's ([Butt
 
 ## Colour
 
-The group's fill is a `default` button's: caps in `surface`, labels `primary` on `surface`, icons `accent`. The dividers are `border` on the fill. A primary split button is `solid(accent)` throughout, with its icon, divider and menu part in `contrast`, not bold. Each child's own look, pressed, danger or busy, is [Button's](button.md#colour) over its own cells; a disabled child draws `disabled` on the group's `surface`, which is the cells a lone disabled button draws, `disabled.label` on `disabled.fill`, since the group's fill is the one fill under every child; a toolbar's danger child colours its icon `destructive` on the well.
+The group's fill is a `default` button's: caps in `surface`, labels `primary` on `surface`, icons `accent`. The dividers are `border` on the fill. A primary split button is `solid(accent)` throughout, with its icon, divider and menu part in `contrast`, not bold. Each child's own look, pressed, danger or busy, is [Button's](button.md#colour) over its own cells; a disabled child draws `disabled` on the group's `surface` and no brackets, since the group's fill is the one fill under every child and its caps are the group's, where a lone disabled button draws brackets and no fill; a toolbar's danger child colours its icon `destructive` on the well.
 
 ## Degradation
 

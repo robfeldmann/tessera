@@ -314,7 +314,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 ## Theme fields
 
-How row J1 maps each `Theme` field ([context.rs:398](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L398-L481)). Tessera roles with no omp2 field are `focus`, `disabled`, `disabled.label`, `disabled.fill`, `selection.inactive`, and the [syntax roles](tokens.md#syntax-roles).
+How row J1 maps each `Theme` field ([context.rs:398](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/context.rs#L398-L481)). Tessera roles with no omp2 field are `focus`, `disabled`, `selection.inactive`, and the [syntax roles](tokens.md#syntax-roles).
 
 | omp2 field                                                  | Tessera role     | Note                                                                                                           |
 | ----------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |

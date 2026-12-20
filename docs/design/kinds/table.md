@@ -826,7 +826,7 @@ The `right-click` and `move` rows are specified and not yet built (see Left out)
 | cursor row, focused                   | `selection.bar` in `accent`, then `selection.fill`                                               |
 | cursor row, not focused               | `selection.bar` in `secondary`, then `selection.inactive`                                        |
 | disabled row                          | `disabled` for every cell, badges without their fill; a button as a disabled button              |
-| disabled button                       | caps in `disabled.fill`, label in `disabled.label` on it; a quiet one is its label in `disabled` |
+| disabled button                       | brackets and label in `disabled`, no fill; a quiet one is its label in `disabled`, no brackets   |
 | empty text, hint, `·`                 | `secondary`                                                                                      |
 | header labels                         | `secondary`                                                                                      |
 | keycaps                               | `primary` on `surface`                                                                           |
