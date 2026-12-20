@@ -995,6 +995,36 @@ struct `List kind` {
   }
 
   @Test
+  func `a key at the last row brings back a selection the wheel scrolled away`() throws {
+    let app = ScrolledListApp(selection: "r6")
+    let graph = makeGraph(for: app, rows: 4)
+    func outer() -> DescriptionValue? {
+      let node = graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+      }
+      return node?.viewState["scroll"]
+    }
+    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    let hidden = try (scrolled(in: graph), wheeled(in: graph))
+
+    let first = Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+    let shown = try (scrolled(in: graph), wheeled(in: graph), outer())
+    let second = Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(hidden.0 == .integer(0) && hidden.1 == .bool(true))
+    #expect(first == .handled)
+    #expect(shown.0 == .integer(3) && shown.1 == .bool(false) && shown.2 == .integer(0))
+    #expect(second == .handled)
+    #expect(try scrolled(in: graph) == .integer(3))
+    #expect(outer() == .integer(1))
+    #expect(app.selection == "r6")
+  }
+
+  @Test
   func `the wheel and the described scroll it sends end in equal models`() throws {
     let byWheel = WheelApp()
     let wheelGraph = makeGraph(for: byWheel, rows: 4)

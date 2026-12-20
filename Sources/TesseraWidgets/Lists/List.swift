@@ -245,6 +245,22 @@ extension List {
   package func receive(_ event: DescribedEvent, state: inout ListState)
     -> EventDisposition
   {
+    if event == RowCursor.stay {
+      // A key that moves nothing shows a selection the wheel scrolled out of view, and
+      // otherwise goes on to the views around the list.
+      let count = state.rows.count
+      let visible = visibleRows(of: count)
+      guard state.wheeled, let index = selectedIndex(in: state.rows) else {
+        return .ignored
+      }
+      let first = state.scroll.offset
+      guard index < first || index >= first + visible else {
+        return .ignored
+      }
+      state.scroll = state.scroll.revealing(index, count: count, visible: visible)
+      state.wheeled = false
+      return .handled
+    }
     guard event.name == "scroll" else {
       return receive(event)
     }

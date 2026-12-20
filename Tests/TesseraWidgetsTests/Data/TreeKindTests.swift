@@ -1786,6 +1786,30 @@ struct TreeScrollTests {
   }
 
   @Test
+  func `a key at the last row brings back a cursor the wheel scrolled away`() throws {
+    let app = ScrolledTreeApp()
+    let graph = makeGraph(for: app, rows: 4)
+    func step(_ event: InputEvent) -> EventDisposition {
+      let disposition = Step.run(
+        app, graph: graph, event: event, isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+      return disposition
+    }
+    _ = step(.key(Key(code: .tab)))
+    _ = step(.key(Key(code: .end)))
+    _ = step(wheel(.up))
+    let hidden = try reported("scroll", graph)
+
+    let disposition = step(.key(Key(code: .down)))
+
+    #expect(hidden == .integer(0))
+    #expect(disposition == .handled)
+    #expect(try reported("scroll", graph) == .integer(3))
+    #expect(try reported("cursor", graph) == .string("n06"))
+    #expect(outerScroll(graph) == .integer(0))
+  }
+
+  @Test
   func `a tree whose rows fit leaves the wheel to what is behind it`() {
     func turn(rows: Int) -> PointerEvent {
       PointerEvent(
