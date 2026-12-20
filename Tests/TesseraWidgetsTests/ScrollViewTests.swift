@@ -781,6 +781,27 @@ func `a sideways turn moves a scroll view one column only when it scrolls column
 }
 
 @Test
+func `a left turn moves a scroll view one column back`() {
+  let wide = BodyCounter()
+  wide.content = "ABCDEF\nB\nC\nD"
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(root: { CountingRoot(counter: wide, axes: .all) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let atStart = graph.dispatch(turn(.left, at: 0, 0))
+  graph.dispatch(turn(.right, at: 0, 0))
+  graph.layoutIfNeeded()
+  graph.dispatch(turn(.right, at: 0, 0))
+  graph.layoutIfNeeded()
+  let left = graph.dispatch(turn(.left, at: 0, 0))
+  graph.layoutIfNeeded()
+
+  #expect(atStart == .ignored)
+  #expect(left == .handled)
+  #expect(scrollState(in: graph)["scrollColumns"] == .integer(1))
+}
+
+@Test
 func `a turn at either end of a scroll view passes to the scroll view that holds it`() {
   let size = TerminalSize(columns: 4, rows: 3)
   let graph = ViewGraph(root: { NestedRoot(inner: nil) }, size: size)

@@ -812,15 +812,13 @@ struct PointerRoutingTests {
   func `the graph asks for the pointer only while a visible view wants it`() {
     let told = Told()
     var interest: PointerInterest = []
-    var scrollRow = 1
+    var rows = 1
     let graph = makeGraph {
-      ScrollView(offset: .constant(TerminalPosition(column: 0, row: scrollRow))) {
-        VStack(spacing: 0) {
-          Pad("plain", told: told, width: 5, interest: [])
-          Pad("asks", told: told, width: 5, interest: interest)
-        }
+      VStack(spacing: 0) {
+        Pad("plain", told: told, width: 5, interest: [])
+        Pad("asks", told: told, width: 5, interest: interest)
+          .frame(height: rows)
       }
-      .frame(height: 1)
     }
     var tracking: [PointerTracking] = []
     let record = {
@@ -833,15 +831,94 @@ struct PointerRoutingTests {
     record()
     interest = [.presses, .motion]
     record()
-    scrollRow = 0
+    rows = 0
     record()
-    scrollRow = 1
+    rows = 1
     record()
     interest = []
     record()
 
-    // The scroll view overflows, so it asks for the wheel itself throughout.
-    #expect(tracking == [.buttons, .buttons, .motion, .buttons, .motion, .buttons])
-    #expect(graph.pointerInterest == .wheel)
+    #expect(tracking == [.none, .buttons, .motion, .none, .motion, .none])
+    #expect(graph.pointerInterest.isEmpty)
+  }
+
+  @Test
+  func `a scroll view asks for the wheel while its content overflows it`() {
+    let told = Told()
+    var rows = 2
+    var scrollRow = 1
+    let graph = makeGraph {
+      ScrollView(offset: .constant(TerminalPosition(column: 0, row: scrollRow))) {
+        VStack(spacing: 0) {
+          Pad("plain", told: told, width: 5, interest: [])
+          Pad("asks", told: told, width: 5, interest: .motion)
+        }
+      }
+      .frame(height: rows)
+    }
+    var tracking: [PointerTracking] = []
+    let record = {
+      graph.update()
+      tracking.append(graph.pointerTracking)
+    }
+
+    record()
+    rows = 1
+    record()
+    scrollRow = 0
+    record()
+    rows = 2
+    record()
+
+    #expect(tracking == [.motion, .motion, .buttons, .motion])
+    #expect(graph.pointerInterest == .motion)
+  }
+
+  @Test
+  func `a press and a move over a scroll view's blank cells reach what lies beneath`() {
+    let told = Told()
+    let graph = makeGraph {
+      ZStack(alignment: .topLeading) {
+        Pad("under", told: told, width: 10, interest: [.presses, .motion])
+        ScrollView {
+          Text("a\nb\nc")
+        }
+        .frame(height: 2)
+      }
+    }
+
+    let table = routingTable(
+      [
+        pointer(.press(.left), 5, 0), pointer(.move, 5, 0), pointer(.scroll(.down), 5, 0),
+      ],
+      in: graph)
+
+    #expect(
+      table == [
+        "press(5,0) handled hit under [under] hit [under]",
+        "move(5,0) handled hit under [under] hit [under]",
+        "scroll(5,0) handled hit - [] hit []",
+      ])
+    #expect(told.lines == ["under: press 5,0", "under: move 5,0"])
+  }
+
+  @Test
+  func
+    `a scroll view that fits, shows no cell, or is inert asks for nothing and takes no turn`()
+  {
+    let told = Told()
+    for (name, root) in [
+      ("fits", AnyView(ScrollView { Text("a\nb") }.frame(height: 2))),
+      ("no cell", AnyView(ScrollView { Text("a\nb\nc") }.frame(height: 0))),
+      ("inert", AnyView(ScrollView { Text("a\nb\nc") }.frame(height: 2).inert())),
+    ] {
+      let graph = makeGraph { root }
+
+      let disposition = graph.dispatch(pointer(.scroll(.down), 5, 0))
+
+      #expect(graph.pointerTracking == .none, "\(name)")
+      #expect(disposition == .ignored, "\(name)")
+    }
+    #expect(told.lines.isEmpty)
   }
 }
