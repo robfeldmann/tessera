@@ -395,15 +395,21 @@ import TesseraTerminalInput
     guard outcome.isHandled else {
       return .ignored
     }
-    state = outcome.state
+    var next = outcome.state
     if let window, window.overflows {
-      state.scroll = scrolled(
-        settled.scroll, by: event, from: settled.cursor, to: state.cursor, in: window)
-      state.shown = state.cursor
+      next.scroll = scrolled(
+        settled.scroll, by: event, from: settled.cursor, to: next.cursor, in: window)
+      next.shown = next.cursor
+    }
+    // A key that moves nothing, and shows no cursor the wheel scrolled out of view, is
+    // left to the views around the table: a scroll view scrolls, the program hears it.
+    if event == .stay, next.scroll == settled.scroll {
+      return .ignored
     }
     if event.row != nil || event == .stay {
-      state.wheeled = false
+      next.wheeled = false
     }
+    state = next
     for report in outcome.reports {
       switch report {
       case .action(let act, let rows): handlers.action?(act, rows)

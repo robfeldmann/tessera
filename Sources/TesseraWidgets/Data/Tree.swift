@@ -95,8 +95,14 @@ import TesseraTerminalInput
         code, label: label, event: event.described, priority: priority,
         isListed: isListed)
     }
+    // A move past the first or the last row moves nothing: it stays, unless the wheel
+    // scrolled the cursor out of view, which the move then shows.
     func cursor(at target: Int) -> TreeEvent {
-      .cursor(rows[min(max(target, 0), rows.count - 1)].id)
+      let row = min(max(target, 0), rows.count - 1)
+      if row == index, !cursorIsHidden(row, in: state, count: rows.count) {
+        return .stay
+      }
+      return .cursor(rows[row].id)
     }
     // A page moves the cursor by the rows in view less one, when some row is out of view;
     // at the last or the first row it only shows a cursor the wheel scrolled away.
@@ -427,7 +433,7 @@ import TesseraTerminalInput
     switch event {
     case .cursor(let id), .page(let id, _): target = id
     case .fold(let id, _) where before.contains { $0.id == id }: target = id
-    case .fold, .scroll: break
+    case .fold, .scroll, .stay: break
     }
     if let id = target, let row = after.firstIndex(where: { $0.id == id }) {
       return scroll.revealing(row, count: after.count, visible: window.count)
@@ -591,7 +597,7 @@ package struct TreeState: Equatable, Sendable {
       }
       rest(on: id, isMove: true)
       return handled()
-    case .scroll:
+    case .scroll, .stay:
       return TreeOutcome(state: state, isHandled: false)
     case .fold(let id, let collapsed):
       guard TreeRow.isParent(id, in: nodes) else {
@@ -666,6 +672,9 @@ enum TreeEvent: Equatable, Sendable {
   /// leaving the cursor.
   case scroll(Int)
 
+  /// A move that goes nowhere, which the tree leaves to the views around it.
+  case stay
+
   /// The event as it describes: a cursor move names its row, a fold is the reference's
   /// `toggle` with the item's id as `key` and `collapsed`, a page names its row and how
   /// far the rows scroll, and a scroll how many rows.
@@ -676,6 +685,7 @@ enum TreeEvent: Equatable, Sendable {
       DescribedEvent(
         name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
     case .scroll(let rows): DescribedEvent(name: "scroll", value: .integer(rows))
+    case .stay: RowCursor.stay
     case .fold(let id, let collapsed):
       DescribedEvent(
         name: "toggle",
@@ -688,6 +698,7 @@ enum TreeEvent: Equatable, Sendable {
     switch (event.name, event.value) {
     case ("cursor", .string(let id)?): self = .cursor(id)
     case ("scroll", .integer(let rows)?): self = .scroll(rows)
+    case ("move", .name("stay")?): self = .stay
     case ("page", .record(let fields)?):
       guard case .string(let id)? = fields["row"],
         case .integer(let rows)? = fields["rows"]

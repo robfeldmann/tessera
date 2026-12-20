@@ -163,9 +163,10 @@ extension List {
     let enabled = rows.map(\.isEnabled)
     let page = Swift.max(visibleRows(of: rows.count), 1)
     func select(_ move: RowMove) -> DescribedEvent {
-      let target = RowCursor.target(move, from: current, enabled: enabled)
-      let id = target.map { rows[$0].id } ?? selection
-      return DescribedEvent(name: "select", value: id.map { .string($0) })
+      guard let target = RowCursor.target(move, from: current, enabled: enabled) else {
+        return RowCursor.stay
+      }
+      return DescribedEvent(name: "select", value: .string(rows[target].id))
     }
     func key(
       _ code: KeyCode, _ label: String, _ move: RowMove, priority: Double,

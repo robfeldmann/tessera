@@ -161,7 +161,7 @@ private final class WheelApp: @MainActor Application {
 /// Six rows capped at three above two rows of text, in a scroll view with no binding.
 @MainActor
 private final class ScrolledListApp: @MainActor Application {
-  var selection: String? = "r1"
+  var selection: String?
 
   var body: some View {
     ScrollView {
@@ -176,6 +176,10 @@ private final class ScrolledListApp: @MainActor Application {
         Text("end\nend")
       }
     }
+  }
+
+  init(selection: String? = "r1") {
+    self.selection = selection
   }
 
   func apply(_ event: InputEvent) {}
@@ -950,6 +954,44 @@ struct `List kind` {
     #expect(disposition == .handled)
     #expect(try scrolled(in: graph) == .integer(3))
     #expect(outer() == .integer(1))
+  }
+
+  @Test
+  func `a list's arrows move its row inside a scroll view and pass on at its ends`()
+    throws
+  {
+    let app = ScrolledListApp(selection: "r5")
+    let graph = makeGraph(for: app, rows: 4)
+    func outer() -> DescriptionValue? {
+      let node = graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+      }
+      return node?.viewState["scroll"]
+    }
+    func press(_ event: InputEvent) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+    }
+    press(tab)
+
+    press(down)
+    let atLastRow = (app.selection, outer())
+    press(down)
+    let pastLastRow = (app.selection, outer())
+    let legendAtEnd = KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label)
+    press(up)
+    let backUp = (app.selection, outer())
+    for _ in 0..<4 { press(up) }
+    let atFirstRow = (app.selection, outer())
+    press(up)
+    let pastFirstRow = (app.selection, outer())
+
+    #expect(atLastRow.0 == "r6" && atLastRow.1 == .integer(0))
+    #expect(pastLastRow.0 == "r6" && pastLastRow.1 == .integer(1))
+    #expect(legendAtEnd.contains("move"))
+    #expect(backUp.0 == "r5" && backUp.1 == .integer(1))
+    #expect(atFirstRow.0 == "r1" && atFirstRow.1 == .integer(1))
+    #expect(pastFirstRow.0 == "r1" && pastFirstRow.1 == .integer(0))
   }
 
   @Test

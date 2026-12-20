@@ -208,7 +208,8 @@ enum TableEvent: Equatable, Sendable {
   case select(String)
   /// A sortable head asked for a sort.
   case sort(TableSort)
-  /// A move with nowhere to go: consumed, and nothing changes.
+  /// A move with nowhere to go: nothing changes but the rows, which scroll back to a cursor
+  /// out of view. The table takes it only when they do.
   case stay
 
   /// The event as it describes.
@@ -250,7 +251,7 @@ enum TableEvent: Equatable, Sendable {
           "direction": sort.direction.descriptionValue,
         ]))
     case .stay:
-      DescribedEvent(name: "move", value: .name("stay"))
+      RowCursor.stay
     }
   }
 

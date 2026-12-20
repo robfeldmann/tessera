@@ -1,3 +1,5 @@
+import TesseraCore
+
 /// A move of the current row of a list of rows, some of which cannot be chosen.
 package enum RowMove: Equatable, Sendable {
   /// To the first row that can be chosen.
@@ -17,6 +19,15 @@ package enum RowMove: Equatable, Sendable {
 /// Where the current row of a list goes when a person moves it: the rows are told apart
 /// only by whether they can be chosen, so the same rule serves a list, a menu or a table.
 package enum RowCursor {
+  /// The event a key sends when it moves no row, as ↓ does on the last row.
+  ///
+  /// The key still stands in the key legend, but a kind answers this event `.ignored`
+  /// unless it has rows to bring back to its current row, so the key goes on to the views
+  /// around the kind: a scroll view scrolls, and a program's own key handler hears it. A
+  /// kind sends it for every key that moves nothing, the page keys, Home and End and the
+  /// letters among them, and for a kind with no rows or no current row to move from.
+  package static let stay = DescribedEvent(name: "move", value: .name("stay"))
+
   /// The row `move` goes to from `current` over rows of which `enabled` says which can be
   /// chosen, or `nil` when no row can be reached that way: a move past the first or the
   /// last row, a list with nothing to choose, or a row that is already the one asked for.

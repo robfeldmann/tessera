@@ -584,7 +584,7 @@ struct TreeKindTests {
   }
 
   @Test
-  func `the cursor moves one row, to the ends, and stops at them without an event`() {
+  func `the cursor moves one row, to the ends, and leaves a move past them untaken`() {
     var state = TreeState()
 
     let down = press(.down, in: &state)
@@ -599,10 +599,12 @@ struct TreeKindTests {
     #expect(home?.state.cursor == "src")
     #expect(above?.state.cursor == "src")
     #expect(
-      [down, end, past, home, above].allSatisfy {
+      [down, end, home].allSatisfy {
         $0?.isHandled == true && $0?.toggled == nil
       }
     )
+    #expect(past?.isHandled == false)
+    #expect(above?.isHandled == false)
   }
 
   @Test
@@ -1748,6 +1750,39 @@ struct TreeScrollTests {
     #expect(disposition == .handled)
     #expect(try reported("scroll", graph) == .integer(3))
     #expect(outerScroll(graph) == .integer(1))
+  }
+
+  @Test
+  func `a tree's arrows move its cursor inside a scroll view and pass on at its ends`()
+    throws
+  {
+    let app = ScrolledTreeApp()
+    let graph = makeGraph(for: app, rows: 4)
+    func press(_ code: KeyCode) throws -> (
+      cursor: DescriptionValue?, outer: DescriptionValue?
+    ) {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+      return (try reported("cursor", graph), outerScroll(graph))
+    }
+    _ = try press(.tab)
+
+    let atLastRow = try press(.end)
+    let pastLastRow = try press(.down)
+    let legendAtEnd = KeyLegendEntry.entries(from: graph.keyDeclarations()).map(\.label)
+    let backUp = try press(.up)
+    _ = try press(.home)
+    let atFirstRow = try press(.down)
+    _ = try press(.up)
+    let pastFirstRow = try press(.up)
+
+    #expect(atLastRow.cursor == .string("n06") && atLastRow.outer == .integer(0))
+    #expect(pastLastRow.cursor == .string("n06") && pastLastRow.outer == .integer(1))
+    #expect(legendAtEnd.contains("move"))
+    #expect(backUp.cursor == .string("n05") && backUp.outer == .integer(1))
+    #expect(atFirstRow.cursor == .string("n02") && atFirstRow.outer == .integer(1))
+    #expect(pastFirstRow.cursor == .string("n01") && pastFirstRow.outer == .integer(0))
   }
 
   @Test

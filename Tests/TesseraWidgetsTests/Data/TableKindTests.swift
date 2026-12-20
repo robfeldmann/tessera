@@ -1588,6 +1588,48 @@ extension TableKindTests {
   }
 
   @Test
+  func `a table's arrows move its cursor inside a scroll view and pass on at its ends`()
+    throws
+  {
+    var offset = TerminalPosition(column: 0, row: 0)
+    let app = TableApp { pagedFixture() }
+    let graph = ViewGraph(
+      root: {
+        ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+          app.body
+        }
+      }, size: TerminalSize(columns: 80, rows: 6))
+    graph.layoutIfNeeded()
+    let table = try tableNode(graph)
+    var tabs = 0
+    while graph.focusedIdentity != table.identity, tabs < 3 {
+      Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+      tabs += 1
+    }
+    func step(_ code: KeyCode) -> (row: String?, offset: Int) {
+      _ = press(code, on: app, in: graph)
+      graph.layoutIfNeeded()
+      return (lastSelected(app), offset.row)
+    }
+
+    let toLastRow = step(.end)
+    let belowIt = step(.down)
+    let legendAtEnd = legendLabels(graph)
+    let belowItAgain = step(.down)
+    let backUp = step(.up)
+    let atFirstRow = step(.home)
+    let aboveIt = step(.up)
+
+    #expect(toLastRow.row == "r30" && toLastRow.offset == 0)
+    #expect(belowIt.row == "r30" && belowIt.offset == 1)
+    #expect(legendAtEnd.contains("move"))
+    #expect(belowItAgain.row == "r30" && belowItAgain.offset == 2)
+    #expect(backUp.row == "r29" && backUp.offset == 2)
+    #expect(atFirstRow.row == "r01" && atFirstRow.offset == 2)
+    #expect(aboveIt.row == "r01" && aboveIt.offset == 1)
+  }
+
+  @Test
   func `a page stops at the last enabled row and the key then goes on to the program`() {
     let app = TableApp { pagedFixture(count: 12) }
     let graph = makeGraph(for: app, rows: 10)
