@@ -14,7 +14,7 @@ acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻
   v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▌ ✔ Smoke tests        passed  │
   v2.12.7  Log slow que  ● replaced    Fri │  │   ✔ Contract tests     passed  │
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J  scroll
+ ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,7 +31,7 @@ DKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................A
 .........................B.................A..A.BOPOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
 .........................B.................A..A...M....................BBBBBB..A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHBBBBBBB
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHBBBBBBB
 ── legend ──
 .  default
 A  fg=#707070

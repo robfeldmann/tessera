@@ -1,0 +1,29 @@
+# The deploy dashboard's card checks at 40x14 and 40x20, scrolled. A scroll that takes the
+# current check out of sight moves it to the nearest check in sight, so the checks in view
+# take a tap and Tab, and `K` scrolling the card up leaves the focus in the checks.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+wheel down 8 13,12
+expect text 12 "│ ▌ ✔ Migrations               passed  │"
+expect text 13 "│   ◷ Soak, 30 min            running  │"
+key Tab
+expect focused role=list
+click 10,13
+expect text 13 "│ ▌ ◷ Soak, 30 min            running  │"
+check
+shot tapped
+
+resize 40x20
+wheel up 8 13,15
+expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
+expect focused role=list
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key K
+expect focused role=list
+expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
+check
+shot after-k

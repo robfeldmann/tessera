@@ -38,3 +38,7 @@ expect text 16 "             min"
 expect text 18 "  ▐✎ Edit  e▌"
 check
 shot config-20
+
+resize 40x16
+expect text "             min"
+shot config-16

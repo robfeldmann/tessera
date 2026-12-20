@@ -29,10 +29,12 @@ import TesseraHarness
 ///   rows scrolling as far. The wheel scrolls the rows of the table and the feed and leaves
 ///   the selection where it is.
 /// - The wheel over a card (or Config's section) scrolls it a row, and Shift-J and Shift-K
-///   scroll it a view of rows less one, down and up, whatever has focus (the program). The
-///   card's checks take focus only while their current row is in sight, so Tab never
-///   leaves the focus on a row the card has scrolled away; Up and Down on the checks scroll
-///   the card to keep the current check in sight.
+///   scroll it a view of rows less one, down and up, whatever has focus (the program); the
+///   View menu lists them, as the legend does where it shows. The card's checks take focus
+///   and a tap only while a row of them is in sight, and a scroll that takes the current
+///   check away moves it to the nearest check in sight, so Tab never leaves the focus on a
+///   row the card has scrolled away; Up and Down on the checks scroll the card to keep the
+///   current check in sight.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). The card's Logs button names
@@ -47,7 +49,8 @@ import TesseraHarness
 ///   Esc and holds every other key (the nav).
 /// - The program declares `q` to quit, Esc to leave editing and Shift-J and Shift-K to
 ///   scroll the card, each with `keyBinding`, so the legend lists them and a listed key is
-///   a handled key; Shift-J and Shift-K are on only while the card is cut.
+///   a handled key; Shift-J and Shift-K share one label, so the legend reads them as one
+///   entry, and are on only while the card is cut.
 ///   `q` is off while the Config editor shows, so its edit is not lost by a stray key; Esc
 ///   is on only while the editor shows.
 ///
@@ -123,6 +126,8 @@ final class DashboardDemo: @MainActor Demo {
     switch event {
     case .resize(let size):
       self.size = size
+      revealCursor()
+      keepCheckInSight()
     case .mouse(let mouse):
       // A wheel no view took, over the tab's scroll view: the table and the lists take
       // their own.
@@ -157,8 +162,9 @@ extension DashboardDemo {
     size.columns < 80
   }
 
-  /// The width of the detail card beside the table: at least 34 columns, so its buttons,
-  /// `Roll back` and `Checks` with their keys, fit on one row.
+  /// The width of the detail card beside the table: 34 columns from 80 to 99, so its
+  /// buttons, `Roll back` and `Checks` with their keys, fit on one row, and 40 from 100.
+  /// Under 80 columns the card stacks under the table at the page's full width.
   var cardWidth: Int {
     size.columns >= 100 ? 40 : 34
   }
@@ -200,17 +206,19 @@ extension DashboardDemo {
     2 + (cursorPod.map { podFactItems(of: $0).count } ?? 1) + 2
   }
 
-  /// The rows the pod card's scroll view shows: under the tree, what ``PageFit`` leaves
-  /// it; beside the tree, the card's height, held to the tab's.
+  /// The rows the pod card's scroll view shows: under the tree, what the tree's rows in
+  /// sight and the blank row leave it, so a tree folded shorter than ``PageFit`` gives it
+  /// lets the card move up; beside the tree, the card's height, held to the tab's.
   var podCardViewport: Int {
     isCompact
-      ? fit.split(fit.tabRows, card: podCardRows).card : min(podCardRows, fit.tabRows)
+      ? min(podCardRows, max(fit.tabRows - (fit.hasGap ? 1 : 0) - treeShown, 0))
+      : min(podCardRows, fit.tabRows)
   }
 
-  /// Whether Config keeps its blank rows: over the section's title and under it. They go
-  /// once the tab is too short for the longest section's six facts with them.
+  /// Whether Config keeps its blank rows: over the section's title and under it. They stay
+  /// only while they cost the section none of its fact rows.
   var configPadded: Bool {
-    fit.tabRows >= 10
+    fit.tabRows - 4 >= factRows(of: ConfigSection.section(configSection))
   }
 
   /// Whether Edit sits under the facts, a blank row between, as it does when the tab holds
@@ -252,7 +260,7 @@ extension DashboardDemo {
     }
     switch tab {
     case "deploys": return card(main: deployLines)
-    case "pods": return card(main: fit.split(fit.tabRows, card: podCardRows).main)
+    case "pods": return card(main: treeShown)
     default:
       return Rect(
         origin: TerminalPosition(column: 0, row: top + (configPadded ? 4 : 2)),
@@ -280,6 +288,12 @@ extension DashboardDemo {
     isCompact ? fit.split(fit.tabRows, card: podCardRows).main : fit.tabRows
   }
 
+  /// The rows the pod tree takes on screen: its viewport, or fewer while its open rows
+  /// are fewer.
+  var treeShown: Int {
+    min(treeViewport, treeRows.count)
+  }
+
   /// The rows the pod tree is scrolled, held to what it reaches. The tree never scrolls
   /// itself, so the program scrolls it in a scroll view.
   var treeScroll: Int {
@@ -292,7 +306,7 @@ extension DashboardDemo {
       origin: TerminalPosition(column: 0, row: fit.chromeRows),
       size: TerminalSize(
         columns: isCompact ? size.columns : size.columns - cardWidth - 2,
-        rows: min(treeViewport, treeRows.count)))
+        rows: treeShown))
   }
 
   var deploy: DashboardDeploy {
@@ -485,11 +499,11 @@ extension DashboardDemo {
     editing && tab == "config"
   }
 
-  /// Whether the current row of the card's checks is in sight: the checks take focus only
-  /// then, so Tab never puts the focus on a row the card has scrolled away.
+  /// Whether a row of the card's checks is in sight: the checks take focus and a tap only
+  /// then. ``keepCheckInSight()`` keeps the current check on a row in sight, so Tab never
+  /// puts the focus on a row the card has scrolled away.
   var checksInSight: Bool {
-    let index = checkSelection.flatMap { Int($0.dropFirst(5)) } ?? 0
-    return inSight(checksTop + index, of: "deploys")
+    deploy.checks.indices.contains { inSight(checksTop + $0, of: "deploys") }
   }
 
   /// Runs `change` as something the owner did: a refresh in flight lands first, and the
@@ -501,6 +515,25 @@ extension DashboardDemo {
     }
     notice = nil
     change()
+    // A confirm or a notice takes the dock's rows from the tab.
+    revealCursor()
+    keepCheckInSight()
+  }
+
+  /// Moves the current check to the nearest check in sight when the card has scrolled it
+  /// away and another check is in sight, so the focus stays in the checks.
+  func keepCheckInSight() {
+    guard logs == nil else {
+      return
+    }
+    let current = checkSelection.flatMap { Int($0.dropFirst(5)) } ?? 0
+    guard !inSight(checksTop + current, of: "deploys") else {
+      return
+    }
+    let shown = deploy.checks.indices.filter { inSight(checksTop + $0, of: "deploys") }
+    if let nearest = shown.min(by: { abs($0 - current) < abs($1 - current) }) {
+      checkSelection = "check\(nearest)"
+    }
   }
 
   func chooseTab(_ id: String) {
@@ -553,6 +586,7 @@ extension DashboardDemo {
   func scroll(by rows: Int) {
     scrolls[tab] = max(scroll(of: tab) + rows, 0)
     scrolls[tab] = scroll(of: tab)
+    keepCheckInSight()
   }
 
   /// Scrolls the tab's scroll view a view of rows less one, down or up.
@@ -627,9 +661,15 @@ extension DashboardDemo {
     case "view-pods": chooseTab("pods")
     case "view-activity": chooseTab("activity")
     case "view-config": chooseTab("config")
+    case "scroll-down": page(down: true)
+    case "scroll-up": page(down: false)
     case "switch-service": say("Switching service is not part of this demo")
     case "open-browser": say("Opening the browser is not part of this demo")
-    case "keys": say("The legend in the dock shows the keys in force")
+    case "keys":
+      say(
+        fit.showsLegend
+          ? "The legend in the dock shows the keys in force"
+          : "Each menu lists its keys: F10")
     case "about": say("Deploy dashboard, a Tessera demo")
     default: break
     }

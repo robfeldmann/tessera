@@ -27,7 +27,7 @@ extension DashboardDemo {
     .keyBinding("J", label: "scroll", priority: 2, isEnabled: isCut) {
       self.page(down: true)
     }
-    .keyBinding("K", label: "scroll up", priority: 1, isEnabled: isCut) {
+    .keyBinding("K", label: "scroll", priority: 2, isEnabled: isCut) {
       self.page(down: false)
     }
     // A card's button the card has scrolled away is inert; its key stays the program's.
@@ -81,7 +81,7 @@ extension DashboardDemo {
           MenuItem("roll-back", label: "Roll back", icon: .history)
             .keyboardShortcut("R")
             .disabled(!canRollBack(selected)),
-          MenuItem("logs", label: "Logs").keyboardShortcut("l"),
+          MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("l"),
           "-",
           MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
         ]),
@@ -94,6 +94,11 @@ extension DashboardDemo {
           MenuItem("view-activity", label: "Activity").radio("tab")
             .checked(tab == "activity"),
           MenuItem("view-config", label: "Config").radio("tab").checked(tab == "config"),
+          "-",
+          MenuItem("scroll-down", label: "Scroll card down").keyboardShortcut("J")
+            .disabled(!isCut),
+          MenuItem("scroll-up", label: "Scroll card up").keyboardShortcut("K")
+            .disabled(!isCut),
         ]),
       MenubarMenu(
         "Help", id: "help",
@@ -411,7 +416,7 @@ extension DashboardDemo {
     .cursor(podCursor)
     .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
-    .scrolledBy(treeScroll, rows: min(treeViewport, treeRows.count))
+    .scrolledBy(treeScroll, rows: treeShown)
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
@@ -547,7 +552,10 @@ extension DashboardDemo {
         if let notice {
           Seg(notice, icon: .info, priority: 9)
         }
-        legend
+        // Where the legend has given way, the notice takes the row alone and reads whole.
+        if fit.showsLegend {
+          legend
+        }
       }
     }
   }

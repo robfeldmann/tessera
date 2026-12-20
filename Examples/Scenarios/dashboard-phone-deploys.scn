@@ -49,11 +49,11 @@ key J
 key J
 key J
 key J
-expect text 12 "│   ✔ Smoke tests              passed  │"
+expect text 12 "│ ▌ ✔ Smoke tests              passed  │"
 key Tab
 expect focused role=list
 key ArrowDown
-expect text 12 "│ ▌ ✔ Smoke tests              passed  │"
+expect text 13 "│ ▌ ✔ Contract tests           passed  │"
 key Shift+Tab
 expect focused role=table
 
@@ -85,6 +85,6 @@ expect text 13 "╭─ v2.14.0 ─────────── ▐⇑ Promote 
 
 resize 80x16
 expect text 14 "────────────────────────────────────────────────────────────────────────────────"
-expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J  scroll"
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
 check
 shot wide-16

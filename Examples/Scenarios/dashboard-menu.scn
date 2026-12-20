@@ -50,7 +50,7 @@ key F10
 key ArrowRight
 key ArrowRight
 key ArrowDown
-expect text "│▌   Pods     │"
+expect text "│▌   Pods       "
 key Enter
 expect focused role=tree
 expect text "▾   eu-west-1a"

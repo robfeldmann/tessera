@@ -1,0 +1,20 @@
+# The deploy dashboard's Pods tab at 40x14 with every zone folded: the tree is three rows,
+# so the card moves up under it and shows whole, Restart included, and the wheel over the
+# card leaves it where it is, since it holds no more than it shows.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key ]
+key g
+key ArrowLeft
+key ArrowDown
+key ArrowLeft
+expect text 8 "  ▸   eu-west-1c"
+expect text 9 "╭─ eu-west-1b ─────────────────────────╮"
+expect text 12 "│ ▐↻ Restart  ⇧ s▌                     │"
+expect text 13 "╰──────────────────────────────────────╯"
+check
+shot folded
+wheel down 1 10,10
+expect text 9 "╭─ eu-west-1b ─────────────────────────╮"

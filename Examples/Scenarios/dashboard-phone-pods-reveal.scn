@@ -1,0 +1,25 @@
+# The deploy dashboard's Pods tab: the tree keeps its cursor in sight when the page
+# shrinks under it, from 80x24 to 40x14, and when a confirm takes the dock's rows.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+key ]
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+resize 40x14
+expect text "▌ │ │   ● checkout-7d9f-q2lx"
+check
+shot after-resize
+
+key Home
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key S
+expect text "▌ │ │   ● checkout-6c1e-r5tw"
+shot under-confirm
