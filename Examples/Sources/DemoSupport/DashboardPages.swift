@@ -295,7 +295,7 @@ extension DashboardDemo {
   private func scrolled(_ id: String, @ViewBuilder _ content: () -> some View)
     -> some View
   {
-    content().scrolledBy(scroll(of: id), rows: viewport(of: id), fixed: true)
+    content().scrolledBy(scroll(of: id), rows: viewport(of: id))
   }
 
   /// The facts the deploy card lists; ``deployCardRows`` counts them.
@@ -416,7 +416,7 @@ extension DashboardDemo {
     .cursor(podCursor)
     .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
-    .scrolledBy(treeScroll, rows: treeShown)
+    .frame(maxHeight: .lines(treeViewport))
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
@@ -650,16 +650,15 @@ private struct DashboardAside: Layout {
 }
 
 extension View {
-  /// This view in a scroll view scrolled `offset` rows, `rows` tall when `fixed`, and
-  /// otherwise at most `rows` tall: the program sets the offset.
-  fileprivate func scrolledBy(_ offset: Int, rows: Int, fixed: Bool = false) -> some View
-  {
+  /// This view in a scroll view scrolled `offset` rows and `rows` tall: the program sets
+  /// the offset.
+  fileprivate func scrolledBy(_ offset: Int, rows: Int) -> some View {
     let position = TerminalPosition(column: 0, row: offset)
     return ScrollView(offset: Binding(get: { position }, set: { _ in })) {
       self
     }
     .scrollIndicators(.hidden)
-    .frame(minHeight: fixed ? rows : nil, maxHeight: rows)
+    .frame(minHeight: rows, maxHeight: rows)
   }
 }
 

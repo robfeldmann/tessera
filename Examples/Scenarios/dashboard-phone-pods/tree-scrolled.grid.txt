@@ -5,11 +5,11 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-  │ │   ● checkout-6c1e-r5tw
-  │ ▸   node-a2
-▌ ▾   eu-west-1b
-  │ ▾   node-b1
-  │ │   ● checkout-7d9f-q2lx
+  │ ▸   node-a2                        │
+▌ ▾   eu-west-1b                       │
+  │ ▾   node-b1                        █
+  │ │   ● checkout-7d9f-q2lx           █
+  │ │   ● checkout-6c1e-h8vd           │
 ╭─ eu-west-1b ─────────────────────────╮
 │ Move to a pod to read it.            │
 │                                      │
@@ -20,11 +20,11 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
-..A.A...J
-..A.B
-DKLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-..A.B
-..A.A...J
+..A.B..................................A
+DJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJA
+..A.B..................................D
+..A.A...L..............................D
+..A.A...L..............................A
 AA.CCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA
 A.BBBBBBBBBBBBBBBBBBBBBBBBB............A
 A......................................A
@@ -39,6 +39,6 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  fg=indexed(10)
-K  bg=#194242
-L  fg=#8b8b8b bg=#194242
+J  bg=#194242
+K  fg=#8b8b8b bg=#194242
+L  fg=indexed(10)

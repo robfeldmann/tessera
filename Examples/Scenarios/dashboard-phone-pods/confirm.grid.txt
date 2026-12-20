@@ -5,10 +5,10 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
-▌ │ │   ● checkout-7d9f-8mzp
-  │ │   ● checkout-6c1e-r5tw
-  │ ▸   node-a2
-  ▾   eu-west-1b
+▌ │ │   ● checkout-7d9f-8mzp           │
+  │ │   ● checkout-6c1e-r5tw           █
+  │ ▸   node-a2                        │
+  ▾   eu-west-1b                       │
 ╭─ checkout-7d9f-8mzp ─────────────────╮
 │ image     v2.14.0                    │
  ⚠ Restart checkout-7d9f-8mzp?
@@ -20,10 +20,10 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
-BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
-..A.A...M
-..A.B
-..B
+BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJA
+..A.A...M..............................D
+..A.B..................................A
+..B....................................A
 AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
 A.BBBBB................................A
 NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN

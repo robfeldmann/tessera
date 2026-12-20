@@ -25,9 +25,9 @@ import TesseraHarness
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
 ///   the tree and the lists; on Deploys the card follows. Right and Left open and close the
 ///   pod tree's parents.
-/// - Page down and page up move the selection of the table and the feed a view of rows, the
-///   rows scrolling as far. The wheel scrolls the rows of the table and the feed and leaves
-///   the selection where it is.
+/// - Page down and page up move the selection of the table, the feed and a tree cut off by
+///   its height a view of rows, the rows scrolling as far. The wheel scrolls the rows of
+///   the table, the tree and the feed and leaves the selection where it is.
 /// - The wheel over a card (or Config's section) scrolls it a row, and Shift-J and Shift-K
 ///   scroll it a view of rows less one, down and up, whatever has focus (the program); the
 ///   View menu lists them, as the legend does where it shows. The card's checks take focus
@@ -131,23 +131,19 @@ final class DashboardDemo: @MainActor Demo {
       // On a phone a resize is the keyboard coming up: the check in sight stays in sight.
       let keepCheck = chosenCheckInSight
       self.size = size
-      revealCursor()
       if keepCheck {
         revealCheck()
       }
     case .mouse(let mouse):
-      // A wheel no view took, over the tab's scroll view: the table and the lists take
-      // their own.
+      // A wheel no view took, over the tab's scroll view: the table, the tree and the
+      // lists take their own.
       let rows =
         switch mouse.kind {
         case .scroll(.down): 1
         case .scroll(.up): -1
         default: 0
         }
-      if rows != 0, tab == "pods", treeFrame.contains(mouse.position) {
-        scrolls["tree"] = max(treeScroll + rows, 0)
-        scrolls["tree"] = treeScroll
-      } else if rows != 0, scrolls(tab), scrollFrame.contains(mouse.position) {
+      if rows != 0, scrolls(tab), scrollFrame.contains(mouse.position) {
         scroll(by: rows)
       }
     default:
@@ -275,17 +271,16 @@ extension DashboardDemo {
     }
   }
 
-  /// The ids of the pod tree's rows, in the order it draws them: a zone, then while it is
-  /// open its nodes, each followed while it is open by its pods.
-  var treeRows: [String] {
-    Pods.zones.flatMap { zone -> [String] in
+  /// The rows the pod tree draws when every row is in sight: a zone, then while it is open
+  /// its nodes, each followed while it is open by its pods.
+  var treeRowCount: Int {
+    Pods.zones.reduce(0) { rows, zone in
       guard folds.contains(zone.id) else {
-        return [zone.id]
+        return rows + 1
       }
-      return [zone.id]
-        + zone.nodes.flatMap { node -> [String] in
-          folds.contains(node.id) ? [node.id] + (pods[node.id] ?? []) : [node.id]
-        }
+      return zone.nodes.reduce(rows + 1) { rows, node in
+        rows + 1 + (folds.contains(node.id) ? pods[node.id]?.count ?? 0 : 0)
+      }
     }
   }
 
@@ -298,22 +293,7 @@ extension DashboardDemo {
   /// The rows the pod tree takes on screen: its viewport, or fewer while its open rows
   /// are fewer.
   var treeShown: Int {
-    min(treeViewport, treeRows.count)
-  }
-
-  /// The rows the pod tree is scrolled, held to what it reaches. The tree never scrolls
-  /// itself, so the program scrolls it in a scroll view.
-  var treeScroll: Int {
-    min(scrolls["tree", default: 0], max(treeRows.count - treeViewport, 0))
-  }
-
-  /// Where the pod tree is on the screen, for the wheel.
-  var treeFrame: Rect {
-    Rect(
-      origin: TerminalPosition(column: 0, row: fit.chromeRows),
-      size: TerminalSize(
-        columns: isCompact ? size.columns : size.columns - cardWidth - 2,
-        rows: treeShown))
+    min(treeViewport, treeRowCount)
   }
 
   var deploy: DashboardDeploy {
@@ -547,9 +527,8 @@ extension DashboardDemo {
     let keepCheck = chosenCheckInSight
     notice = nil
     change()
-    // A confirm or a notice takes the dock's rows from the tab: the tree's cursor, and the
-    // chosen check if it was in sight, stay in sight.
-    revealCursor()
+    // A confirm or a notice takes the dock's rows from the tab: the chosen check, if it
+    // was in sight, stays in sight.
     if keepCheck {
       revealCheck()
     }
@@ -658,7 +637,6 @@ extension DashboardDemo {
       } else {
         folds.insert(id)
       }
-      revealCursor()
     }
   }
 
@@ -740,20 +718,6 @@ extension DashboardDemo {
     act {
       podCursor = row
       confirm = nil
-      revealCursor()
-    }
-  }
-
-  /// Scrolls the pod tree the fewest rows that bring the cursor's row into sight.
-  func revealCursor() {
-    guard let index = treeRows.firstIndex(of: podCursor) else {
-      return
-    }
-    let top = treeScroll
-    if index < top {
-      scrolls["tree"] = index
-    } else if index >= top + treeViewport {
-      scrolls["tree"] = index - treeViewport + 1
     }
   }
 

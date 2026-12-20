@@ -29,4 +29,4 @@ expect text 13 " ❯ ▐Restart  y▌   Cancel  esc"
 check
 shot restart
 key Escape
-expect text 9 "▌ │ │   ● checkout-7d9f-8mzp"
+expect text 9 "▌ │ │   ● checkout-7d9f-8mzp           │"

@@ -1,19 +1,19 @@
 # The deploy dashboard's Pods tab on a phone with its keyboard up, 40x14, and at 40x20. The
-# pod tree keeps five rows over the card's peek and scrolls in them: the cursor moving past
-# the last row scrolls the tree to keep it in sight, and the wheel over the tree scrolls it
-# a row a turn. The card is a scroll view as on Deploys: `J` and `K` and the wheel over it
-# scroll it, and its Restart, out of sight, gives its `S` to the program, so `S` still asks
-# in the dock and `y` restarts the pod. At 40x20 the card shows whole and the legend is
-# still away.
+# pod tree keeps five rows over the card's peek and scrolls in them, with its scroll mark
+# in the last column: the cursor moving past the last row scrolls the tree to keep it in
+# sight, and the wheel over the tree scrolls it three rows a turn. The card is a scroll
+# view as on Deploys: `J` and `K` and the wheel over it scroll it, and its Restart, out of
+# sight, gives its `S` to the program, so `S` still asks in the dock and `y` restarts the
+# pod. At 40x20 the card shows whole and the legend is still away.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
 
 key ]
 expect focused role=tree
-expect text 6 "  ▾   eu-west-1a"
-expect text 9 "▌ │ │   ● checkout-7d9f-8mzp"
-expect text 10 "  │ │   ● checkout-6c1e-r5tw"
+expect text 6 "  ▾   eu-west-1a                       █"
+expect text 9 "▌ │ │   ● checkout-7d9f-8mzp           │"
+expect text 10 "  │ │   ● checkout-6c1e-r5tw           │"
 expect text 11 "╭─ checkout-7d9f-8mzp ─────────────────╮"
 expect text 13 "│ status    ● ready                    │"
 check
@@ -23,18 +23,19 @@ key ArrowDown
 key ArrowDown
 key ArrowDown
 expect state role=tree cursor "zone-b"
-expect text 10 "▌ ▾   eu-west-1b"
-expect text 6 "  │ │   ● checkout-7d9f-2kq4"
-wheel down 2 role=tree
-expect text 6 "  │ │   ● checkout-6c1e-r5tw"
-expect text 8 "▌ ▾   eu-west-1b"
+expect text 10 "▌ ▾   eu-west-1b                       │"
+expect text 6 "  │ │   ● checkout-7d9f-2kq4           █"
+wheel down 1 role=tree
+expect state role=tree scroll 5
+expect text 6 "  │ ▸   node-a2                        │"
+expect text 7 "▌ ▾   eu-west-1b                       │"
 check
 shot tree-scrolled
 key ArrowUp
 key ArrowUp
 key ArrowUp
 expect state role=tree cursor "checkout-7d9f-8mzp"
-expect text 6 "▌ │ │   ● checkout-7d9f-8mzp"
+expect text 6 "▌ │ │   ● checkout-7d9f-8mzp           │"
 
 key J
 key J
@@ -64,4 +65,4 @@ expect state role=tree cursor "node-b1"
 resize 40x14
 key PageDown
 expect state role=tree cursor "zone-c"
-expect text 10 "▌ ▸   eu-west-1c"
+expect text 10 "▌ ▸   eu-west-1c                       █"
