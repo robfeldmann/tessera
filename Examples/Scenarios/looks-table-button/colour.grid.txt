@@ -9,7 +9,7 @@ api                                                                       ▐Ope
 web                                                                     ▐Deploy▌
 db                                                                      ▐Delete▌
 cache                                                                    Promote
-queue                                                                    ▐Retry▌
+queue                                                                    [Retry]
 ────────────────────────────────────────────────────────────────────────────────
 B · alternative
 Service                                                                   Action
@@ -18,7 +18,7 @@ api                                                                       ▐Ope
 web                                                                     ▐Deploy▌
 db                                                                      ▐Delete▌
 cache                                                                    Promote
-queue                                                                    ▐Retry▌
+queue                                                                    [Retry]
 ────────────────────────────────────────────────────────────────────────────────
 Page 10 of 11 · 0 of 10 picked
 a b pick  u clear  c mode: colour
@@ -34,16 +34,16 @@ EEE.......................................................................FGGGGF
 EEE.....................................................................HIIIIIIH
 EE......................................................................JKKKKKKJ
 EEEEE....................................................................LLLLLLL
-EEEEE....................................................................MNNNNNM
+EEEEE....................................................................LLLLLLL
 
 BBBBBBBBBBBBBBB
 CCCCCCC...................................................................CCCCCC
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-EEE.......................................................................OPPPPO
+EEE.......................................................................MNNNNM
 EEE.....................................................................HIIIIIIH
 EE......................................................................JKKKKKKJ
 EEEEE....................................................................LLLLLLL
-EEEEE....................................................................MNNNNNM
+EEEEE....................................................................LLLLLLL
 
 
 BBBAAAAA..BAAAAAA..BAAAAAAAAAAAAA
@@ -62,7 +62,5 @@ I  fg=contrast bg=accent bold
 J  fg=faint(destructive)
 K  fg=destructive bg=faint(destructive)
 L  fg=disabled
-M  fg=disabled.fill
-N  fg=disabled.label bg=disabled.fill
-O  fg=surface
-P  fg=primary bg=surface
+M  fg=surface
+N  fg=primary bg=surface

@@ -34,16 +34,16 @@ EEE.......................................................................FFFFFF
 EEE.....................................................................FFFFFFFF
 EE......................................................................GGGGGGGG
 EEEEE....................................................................HHHHHHH
-EEEEE....................................................................IIIIIII
+EEEEE....................................................................HHHHHHH
 
 BBBBBBBBBBBBBBB
 CCCCCCC...................................................................CCCCCC
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-EEE.......................................................................JJJJJJ
-EEE.....................................................................FKKKKKKF
-EE......................................................................LLLLLLLL
+EEE.......................................................................IIIIII
+EEE.....................................................................FJJJJJJF
+EE......................................................................KKKKKKKK
 EEEEE....................................................................HHHHHHH
-EEEEE....................................................................IIIIIII
+EEEEE....................................................................HHHHHHH
 
 
 BBBAAAAA..BAAAAAA..BAAAAAAAAAAAA
@@ -58,7 +58,6 @@ E  fg=primary
 F  fg=accent
 G  fg=destructive
 H  fg=disabled
-I  fg=disabled.label bg=disabled.fill
-J  fg=primary bg=surface
-K  fg=contrast bg=accent bold
-L  fg=destructive bg=faint(destructive)
+I  fg=primary bg=surface
+J  fg=contrast bg=accent bold
+K  fg=destructive bg=faint(destructive)

@@ -20,7 +20,7 @@ acme › checkout-api › production
 ╭─ node-a1 ────────────────────────────╮
 │ Move to a pod to read it.            │
 │                                      │
-│ ▐↻ Restart  ⇧ s▌                     │
+│ [↻ Restart  ⇧ s]                     │
 ╰──────────────────────────────────────╯
 
 

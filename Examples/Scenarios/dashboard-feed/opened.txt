@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.12.3 ─── ▐⇑ Promote  p▌ ─╮
+  Version  Change          State        When    ╭─ v2.12.3 ─── [⇑ Promote  p] ─╮
 ──────────────────────────────────────────────  │ Index the orders table       │
   v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  1000000              │
   v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Ada Lovelace         │

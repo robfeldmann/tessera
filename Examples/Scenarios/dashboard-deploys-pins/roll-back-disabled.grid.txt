@@ -6,7 +6,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.13.0 ─── ▐⇑ Promote  p▌ ─╮
+  Version  Change          State        When    ╭─ v2.13.0 ─── [⇑ Promote  p] ─╮
 ──────────────────────────────────────────────  │ Split the cart               │
   v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  3fa6c71              │
   v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Katherine J.         │
@@ -31,19 +31,19 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.FJJJJJJJJJJJJF.AA
+..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.AAAAAAAAAAAAAA.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
 ...........................D.................D..A.BBBBBB.......................A
-...........................K.................D..A.BBBBBB.......................A
-...........................L.................D..A.BBBB.........................A
-DMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMMMA..A.BBBBB........................A
+...........................J.................D..A.BBBBBB.......................A
+...........................K.................D..A.BBBB.........................A
+DLLLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLLLA..A.BBBBB........................A
 ...........................B.................A..A..............................A
-...........................B.................A..A...K..................BBBBBB..A
-...........................B.................A..A...K..................BBBBBB..A
-...........................L.................A..A...K..................BBBBBB..A
-...........................B.................A..A...K..................BBBBBB..A
+...........................B.................A..A...J..................BBBBBB..A
+...........................B.................A..A...J..................BBBBBB..A
+...........................K.................A..A...J..................BBBBBB..A
+...........................B.................A..A...J..................BBBBBB..A
 ...........................B.................A..A..............................A
-...........................B.................A..A.FJJJJJJJJJJJJJJJJJJJHHHHIIIF.A
+...........................B.................A..A.FNNNNNNNNNNNNNNNNNNNHHHHIIIF.A
 ...........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,8 +59,8 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  fg=#707070 bg=#2d2d2d
-K  fg=indexed(10)
-L  fg=#ff8080
-M  bg=#194242
-N  fg=#8b8b8b bg=#194242
+J  fg=indexed(10)
+K  fg=#ff8080
+L  bg=#194242
+M  fg=#8b8b8b bg=#194242
+N  fg=#707070 bg=#2d2d2d

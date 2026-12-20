@@ -6,7 +6,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.14.0 ─── ▐⇑ Promote  p▌ ─╮
+  Version  Change          State        When    ╭─ v2.14.0 ─── [⇑ Promote  p] ─╮
 ──────────────────────────────────────────────  │ Cache cart totals            │
 ▌ v2.14.0  Cache cart tot  ● reverted  14:02 █  │ commit  a1b9f3e              │
   v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Ada Lovelace         │
@@ -31,19 +31,19 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB........DEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 JJJJJJJJJJJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.FKKKKKKKKKKKKF.AA
+..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCCC.AAA.AAAAAAAAAAAAAA.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-JLLLLLLLLLLLLLLLLLLLLLLLLLLMLLLLLLLLLLLLLLLLLJ..A.BBBBBB.......................A
-...........................N.................J..A.BBBBBB.......................A
+JKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKJ..A.BBBBBB.......................A
+...........................M.................J..A.BBBBBB.......................A
 ...........................D.................J..A.BBBB.........................A
 ...........................B.................A..A.BBBBBB.......................A
 ...........................B.................A..A..............................A
-...........................B.................A..A.BOPOOOOOOOOOOOOOOOOOOQQQQQQO.A
-...........................B.................A..A...N..................BBBBBB..A
-...........................D.................A..A...N..................BBBBBB..A
-...........................B.................A..A...N..................BBBBBB..A
+...........................B.................A..A.BNONNNNNNNNNNNNNNNNNNPPPPPPN.A
+...........................B.................A..A...M..................BBBBBB..A
+...........................D.................A..A...M..................BBBBBB..A
+...........................B.................A..A...M..................BBBBBB..A
 ...........................B.................A..A..............................A
-...........................B.................A..A.FKKKKKKKKKKKKKKKKKKKHHHHIIIF.A
+...........................B.................A..A.FQQQQQQQQQQQQQQQQQQQHHHHIIIF.A
 ...........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -60,10 +60,10 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=indexed(14)
-K  fg=#707070 bg=#2d2d2d
-L  bg=#194242
-M  fg=#ff8080 bg=#194242
-N  fg=indexed(10)
-O  bg=#3b3b3b
-P  fg=indexed(10) bg=#3b3b3b
-Q  fg=#8b8b8b bg=#3b3b3b
+K  bg=#194242
+L  fg=#ff8080 bg=#194242
+M  fg=indexed(10)
+N  bg=#3b3b3b
+O  fg=indexed(10) bg=#3b3b3b
+P  fg=#8b8b8b bg=#3b3b3b
+Q  fg=#707070 bg=#2d2d2d

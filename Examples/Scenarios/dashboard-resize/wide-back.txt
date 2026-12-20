@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1                                 
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  Version  Change                                          State        When    ╭─ v2.13.2 ─────────── ▐⇑ Promote  p▌ ─╮
+  Version  Change                                          State        When    ╭─ v2.13.2 ─────────── [⇑ Promote  p] ─╮
 ──────────────────────────────────────────────────────────────────────────────  │ Fix tax rounding                     │
   v2.14.0  Cache cart totals                               ● canary    14:02 █  │ commit  5c0e7d2                      │
 ▌ v2.13.2  Fix tax rounding                                ● live      11:40 █  │ author  Grace Hopper                 │

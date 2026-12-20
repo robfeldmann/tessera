@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change          State        When    ╭─ v2.12.9 ─── ▐⇑ Promote  p▌ ─╮
+  Version  Change          State        When    ╭─ v2.12.9 ─── [⇑ Promote  p] ─╮
 ──────────────────────────────────────────────  │ Bump TLS library             │
   v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  d27b5a9              │
   v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Grace Hopper         │
