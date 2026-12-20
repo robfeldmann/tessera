@@ -1,0 +1,248 @@
+import Tessera
+import TesseraHarness
+@_spi(Kinds) import TesseraWidgets
+
+/// `scroll`: a runbook page for rotating a service's signing keys, one column taller than
+/// the screen, with a viewport of each kind inside it.
+///
+/// The page is a scroll view that fills the screen between a head row (the run's state and
+/// how many steps are done) and the dock. Its column holds, top to bottom, the four steps,
+/// each a line of text and a button; the recent rotations, a list capped at four rows; the
+/// audit trail, a scroll view of its own five rows tall; and the action bar, a row of
+/// buttons wider than the screen in a scroll view that scrolls columns. A turn of the wheel
+/// moves the viewport under the pointer one row, three in the list, or one column in the
+/// bar, and at an end of that viewport it moves the one around it.
+///
+/// A step's button marks the step done, and an action in the bar sets the run's state in
+/// the head. Every button has its key, which `n f r v` and `p u x k a R` spell out on the
+/// button itself. `q` quits.
+///
+/// A fixture with a thousand audit lines, `scroll/1000-rows`, is what the cost of a notch
+/// of the wheel is measured over.
+final class ScrollDemo: Demo {
+  /// A step of the runbook.
+  private struct Step: Identifiable {
+    var id: String
+    var title: String
+    var detail: String
+    var button: String
+    var key: String
+  }
+
+  /// A rotation done before, the people who ran it in the list's value column.
+  private struct Rotation: Identifiable {
+    var id: String
+    var who: String
+  }
+
+  /// A line of the audit trail.
+  private struct Entry: Identifiable {
+    var id: Int
+    var text: String
+  }
+
+  /// A button of the action bar and the state it leaves the run in.
+  private struct Action: Identifiable {
+    var id: String
+    var key: String
+    var state: String
+    var isDanger = false
+  }
+
+  static let name = "scroll"
+  static let minimum = TerminalSize(columns: 40, rows: 14)
+  static let viewports: [Viewport] = [
+    .desktop, .custom(TerminalSize(columns: 40, rows: 14)),
+  ]
+  static let fixtures: [DemoFixture<ScrollDemo>] = [
+    DemoFixture("scroll/1000-rows") { ScrollDemo(auditLines: 1_000) }
+  ]
+
+  /// The widest the page's column grows. The cells to its right, at least four on the
+  /// narrowest screen, belong to the page alone, so a turn of the wheel there moves the page
+  /// whatever it shows.
+  private static let columnWidth = 36
+
+  private static let steps = [
+    Step(
+      id: "announce", title: "Announce the window",
+      detail: "Tell on-call before keys move.", button: "Notify", key: "n"),
+    Step(
+      id: "freeze", title: "Freeze deploys",
+      detail: "Nothing ships while keys move.", button: "Freeze", key: "f"),
+    Step(
+      id: "rotate", title: "Rotate the keys",
+      detail: "Issue signing-2027-q1.", button: "Rotate", key: "r"),
+    Step(
+      id: "verify", title: "Verify the signatures",
+      detail: "Check one build against it.", button: "Verify", key: "v"),
+  ]
+
+  private static let rotations = [
+    Rotation(id: "signing-2026-q4", who: "Ada"),
+    Rotation(id: "signing-2026-q3", who: "Grace"),
+    Rotation(id: "signing-2026-q2", who: "Katherine"),
+    Rotation(id: "signing-2026-q1", who: "Margaret"),
+    Rotation(id: "signing-2025-q4", who: "Dorothy"),
+    Rotation(id: "signing-2025-q3", who: "Hedy"),
+    Rotation(id: "signing-2025-q2", who: "Edith"),
+    Rotation(id: "signing-2025-q1", who: "Radia"),
+    Rotation(id: "signing-2024-q4", who: "Barbara"),
+  ]
+
+  private static let actions = [
+    Action(id: "Pause", key: "p", state: "paused"),
+    Action(id: "Resume", key: "u", state: "running"),
+    Action(id: "Export", key: "x", state: "exported"),
+    Action(id: "Escrow", key: "e", state: "escrowed"),
+    Action(id: "Report", key: "t", state: "reported"),
+    Action(id: "Revoke", key: "k", state: "revoked", isDanger: true),
+    Action(id: "Archive", key: "a", state: "archived"),
+    Action(id: "Roll back", key: "R", state: "rolled back", isDanger: true),
+  ]
+
+  private static let events = [
+    "window announced", "deploys frozen", "key issued", "key published",
+    "signature checked", "deploys resumed", "old key retired", "window closed",
+  ]
+
+  private let trail: [Entry]
+  private var done: Set<String> = []
+  private var run = "running"
+  private var selected: String? = "signing-2026-q4"
+  private var quitRequested = false
+
+  var isFinished: Bool {
+    quitRequested
+  }
+
+  var body: some View {
+    Flex(.vertical) {
+      head
+        .flex(.length(1))
+      ScrollView {
+        VStack(alignment: .leading, spacing: 1) {
+          ForEach(Self.steps) { step in
+            self.stepView(step)
+          }
+          rotationsView
+          trailView
+          actionsView
+        }
+        .frame(maxWidth: Self.columnWidth)
+      }
+      .id("page")
+      .flex(.fill(1))
+      Status {
+        KeyLegend()
+      }
+      .flex(.length(2))
+    }
+    .frame(minWidth: .fraction(1), minHeight: .fraction(1))
+    .keyBinding("q", label: "quit", priority: 1) {
+      self.quitRequested = true
+    }
+  }
+
+  convenience init() {
+    self.init(auditLines: 24)
+  }
+
+  private init(auditLines: Int) {
+    trail = (0..<auditLines).map { index in
+      let minutes = 9 * 60 + index
+      let clock = "\(Self.pad(minutes / 60 % 24)):\(Self.pad(minutes % 60))"
+      let event = Self.events[index % Self.events.count]
+      return Entry(id: index, text: "\(clock)  #\(index + 1)  \(event)")
+    }
+  }
+
+  private static func pad(_ number: Int) -> String {
+    number < 10 ? "0\(number)" : "\(number)"
+  }
+
+  func apply(_ event: InputEvent) {
+    guard case .key(let key) = event, isQuitKey(key) else {
+      return
+    }
+    quitRequested = true
+  }
+}
+
+// MARK: - The parts of the page
+
+extension ScrollDemo {
+  /// The run's state on the left of the head and the steps done on the right.
+  private var head: some View {
+    HStack(spacing: 1) {
+      Text("Key rotation", style: Style(attributes: [.bold]))
+      Spacer()
+      Text(
+        "\(run) · \(done.count) of \(Self.steps.count) done",
+        style: Style(attributes: [.dim]))
+    }
+  }
+
+  private var rotationsView: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      section("Recent rotations", count: "\(Self.rotations.count)")
+      List(selection: selected) {
+        ForEach(Self.rotations) { rotation in
+          Item(rotation.id).value(rotation.who).id(rotation.id)
+        }
+      }
+      .max(.lines(4))
+      .onSelect { self.selected = $0 }
+    }
+  }
+
+  private var trailView: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      section("Audit trail", count: "\(trail.count) lines")
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(trail) { entry in
+            Text(entry.text)
+          }
+        }
+      }
+      .id("trail")
+      .frame(height: 5)
+    }
+  }
+
+  private var actionsView: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      section("Actions", count: "\(Self.actions.count)")
+      ScrollView(.horizontal) {
+        HStack(spacing: 1) {
+          ForEach(Self.actions) { action in
+            Button(action.id) { self.run = action.state }
+              .keyboardShortcut(action.key)
+              .variant(action.isDanger ? .danger : .default)
+          }
+        }
+      }
+      .id("actions")
+    }
+  }
+
+  private func stepView(_ step: Step) -> some View {
+    let mark = done.contains(step.id) ? "[x]" : "[ ]"
+    let number = (Self.steps.firstIndex { $0.id == step.id } ?? 0) + 1
+    return VStack(alignment: .leading, spacing: 0) {
+      Text("\(mark) \(number) \(step.title)", style: Style(attributes: [.bold]))
+      Text("    \(step.detail)", style: Style(attributes: [.dim]))
+      Button(step.button) { self.done.insert(step.id) }
+        .keyboardShortcut(step.key)
+        .padding(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
+    }
+  }
+
+  private func section(_ title: String, count: String) -> some View {
+    HStack(spacing: 1) {
+      Text(title, style: Style(attributes: [.bold]))
+      Text(count, style: Style(attributes: [.dim]))
+    }
+  }
+}
