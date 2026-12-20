@@ -134,8 +134,6 @@ extension StyleRole {
     case .border: "border"
     case .destructive: "destructive"
     case .disabled: "disabled"
-    case .disabledFill: "disabled.fill"
-    case .disabledLabel: "disabled.label"
     case .error: "error"
     case .focus: "focus"
     case .hover: "hover"
@@ -163,8 +161,8 @@ extension StyleRole {
   /// A role drawn as a background: the fills and the pointer-hovered row.
   var isFill: Bool {
     switch self {
-    case .disabledFill, .hover, .selectionFill, .selectionInactive, .surface: true
-    case .accent, .border, .destructive, .disabled, .disabledLabel, .error, .focus,
+    case .hover, .selectionFill, .selectionInactive, .surface: true
+    case .accent, .border, .destructive, .disabled, .error, .focus,
       .info, .pending, .primary, .secondary, .success, .syntaxComment,
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain,
       .syntaxPunctuation, .syntaxString, .syntaxType, .user, .warning:

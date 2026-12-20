@@ -235,7 +235,8 @@ extension Button {
     if unreverses {
       palette = palette.unreversed()
     }
-    let runs = runs(in: environment, palette: palette, bracketed: unreverses)
+    let runs = runs(
+      in: environment, palette: palette, bracketed: unreverses || look.bracketsCaps)
     guard let group, group.shape == .joined, !group.isFirst else {
       return ButtonCells(runs: runs, clearsReverse: unreverses)
     }

@@ -88,10 +88,6 @@ package enum StyleRole: CaseIterable, Hashable, Sendable {
   case destructive
   /// Disabled labels and glyphs.
   case disabled
-  /// The fill of a disabled filled control.
-  case disabledFill
-  /// The label on a disabled fill.
-  case disabledLabel
   /// Errors and failures.
   case error
   /// The focus owner: the default foreground in bold.
@@ -346,8 +342,7 @@ private struct Resolver {
     switch role {
     case .accent, .focus:
       Style(attributes: .bold)
-    case .border, .disabled, .disabledLabel, .secondary, .selectionInactive,
-      .syntaxPunctuation:
+    case .border, .disabled, .secondary, .selectionInactive, .syntaxPunctuation:
       Style(attributes: .dim)
     case .hover:
       Style(underlineStyle: .single)
@@ -355,8 +350,7 @@ private struct Resolver {
       Style(attributes: .reverse)
     case .syntaxComment:
       Style(attributes: [.dim, .italic])
-    case .destructive, .disabledFill, .error, .info, .pending, .primary, .success,
-      .surface,
+    case .destructive, .error, .info, .pending, .primary, .success, .surface,
       .syntaxConstant, .syntaxFunction, .syntaxKeyword, .syntaxPlain, .syntaxString,
       .syntaxType, .user, .warning:
       Style()
@@ -398,7 +392,7 @@ private struct Resolver {
     let dark = scheme == .dark
     let style: Style
     switch role {
-    case .disabledFill, .surface:
+    case .surface:
       style = dark ? Style(background: .ansi(.brightBlack)) : Style()
     default:
       style = monochrome(role)
@@ -441,9 +435,9 @@ private struct Resolver {
       var comment = ink(from: 60, floor: 4.5)
       comment.style.attributes.insert(.italic)
       return comment
-    case .border, .disabled, .disabledLabel:
+    case .border, .disabled:
       return ink(from: 45, floor: 3)
-    case .disabledFill, .surface:
+    case .surface:
       return fill(8)
     case .hover:
       return fill(12)

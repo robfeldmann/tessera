@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// How a button looks once its state is settled: a disabled button draws disabled, as a
-/// chip unless it is quiet, a pressed one draws pressed, and any other draws its variant;
+/// How a button looks once its state is settled: a disabled button draws disabled, between
+/// brackets unless it is quiet, a pressed one draws pressed, and any other draws its variant;
 /// a solid `danger` button draws as a `primary` one does, in `destructive`.
 enum ButtonLook: Equatable {
   case danger
@@ -19,6 +19,12 @@ enum ButtonLook: Equatable {
   /// Whether the look draws caps around the label: every look but the quiet ones.
   var drawsCaps: Bool {
     self != .quiet && self != .disabledQuiet
+  }
+
+  /// Whether the caps are the ASCII brackets in every charset: a disabled button has no
+  /// fill to end, so it draws `[` and `]` as wide as the half blocks of the enabled one.
+  var bracketsCaps: Bool {
+    self == .disabled
   }
 }
 
@@ -89,14 +95,12 @@ struct ButtonPalette: Equatable {
         caps: Style(), bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
         divider: standard.divider)
     case .disabled:
-      // The caps are the fill's own ends, so they and the body share one fill; a terminal
-      // whose fill paints nothing has no cap to continue it, and the caps draw dim like
-      // the rest.
-      let fill = roles[.disabledFill]
-      let dim = roles[.disabledLabel].merging(fill)
+      // No fill, so no half blocks: the brackets and everything between them draw in the
+      // one dim ink.
+      let dim = roles[.disabled]
       palette = Self(
-        caps: fill.chipCaps ?? roles[.disabled], bracket: dim, label: dim, icon: dim,
-        key: dim, gap: dim, divider: standard.divider)
+        caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
+        divider: standard.divider)
     }
     if let group {
       palette.divider = group.isPrimary ? primaryDivider(roles) : dividerStyle(roles)

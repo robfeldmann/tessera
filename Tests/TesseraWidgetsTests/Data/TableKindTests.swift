@@ -1686,21 +1686,19 @@ extension TableKindTests {
       ── chars ──
       Name
       ──────────────────────────────
-      a                       ▐Open▌
-      b                       ▐Drop▌
+      a                       [Open]
+      b                       [Drop]
       ── style ──
       AAAA
       BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-      C.......................DEEEED
-      F.......................DEEEED
+      C.......................DDDDDD
+      D.......................DDDDDD
       ── legend ──
       .  default
       A  fg=secondary
       B  fg=border
       C  fg=primary
-      D  fg=disabled.fill
-      E  fg=disabled.label bg=disabled.fill
-      F  fg=disabled
+      D  fg=disabled
 
       """
     }

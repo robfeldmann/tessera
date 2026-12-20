@@ -750,7 +750,7 @@ struct `Button looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐Deploy▌  ▐Refresh▌  More  ▐Delete▌  ▐Follow▌  ▐Cancel▌
+      ▐Deploy▌  ▐Refresh▌  More  ▐Delete▌  ▐Follow▌  [Cancel]
       ── style ──
       .AAAAAA...............................BBBBBB...CCCCCCCC
       ── legend ──
@@ -764,7 +764,7 @@ struct `Button looks` {
   }
 
   @Test
-  func `a disabled button's caps and body share one fill in a dark terminal`()
+  func `a disabled button is brackets in one dim ink, with no fill, in a dark terminal`()
     async throws
   {
     let picture = try await drawnPicture(
@@ -776,23 +776,23 @@ struct `Button looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ▐↻ Refresh  r▌  [↻ Restart  ⇧ s]
       ── style ──
-      ABCCCCCCCCDDDA..AEEEEEEEEEEEEEEA
+      ABCCCCCCCCDDDA..EEEEEEEEEEEEEEEE
       ── legend ──
       .  default
       A  fg=#2d2d2d
       B  fg=indexed(14) bg=#2d2d2d
       C  bg=#2d2d2d
       D  fg=#8b8b8b bg=#2d2d2d
-      E  fg=#707070 bg=#2d2d2d
+      E  fg=#707070
 
       """
     }
   }
 
   @Test
-  func `a disabled button's caps and body share one fill in a light terminal`()
+  func `a disabled button is brackets in one dim ink, with no fill, in a light terminal`()
     async throws
   {
     let picture = try await drawnPicture(
@@ -804,25 +804,23 @@ struct `Button looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ▐↻ Refresh  r▌  [↻ Restart  ⇧ s]
       ── style ──
-      ABCCCCCCCCDDDA..AEEEEEEEEEEEEEEA
+      ABCCCCCCCCDDDA..EEEEEEEEEEEEEEEE
       ── legend ──
       .  default
       A  fg=#ededed
       B  fg=#006767 bg=#ededed
       C  bg=#ededed
       D  fg=#6d6d6d bg=#ededed
-      E  fg=#8f8f8f bg=#ededed
+      E  fg=#8f8f8f
 
       """
     }
   }
 
   @Test
-  func `a disabled button is dimmer than an enabled one in a dark 16-colour terminal`()
-    async throws
-  {
+  func `a disabled button is dim brackets with no fill in 16 colours`() async throws {
     let picture = try await drawnPicture(
       Row(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
@@ -832,29 +830,31 @@ struct `Button looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐↻ Refresh  r▌  ▐↻ Restart  ⇧ s▌
+      ▐↻ Refresh  r▌  [↻ Restart  ⇧ s]
       ── style ──
-      ABCCCCCCCCDDDA..ADDDDDDDDDDDDDDA
+      ABCCCCCCCCDDDA..EEEEEEEEEEEEEEEE
       ── legend ──
       .  default
       A  fg=indexed(8)
       B  fg=indexed(14) bg=indexed(8)
       C  bg=indexed(8)
       D  bg=indexed(8) dim
+      E  dim
 
       """
     }
   }
 
   @Test
-  func `a pressed quiet button is as wide disabled as enabled`() async throws {
+  func `a pressed quiet button is as wide disabled as enabled, in brackets`() async throws
+  {
     let enabled = try await drawnPicture(
       Button("Follow").variant(.quiet).pressed(), columns: 20, rows: 1, profile: .dark)
     let disabled = try await drawnPicture(
       Button("Follow").variant(.quiet).pressed().disabled(), columns: 20, rows: 1,
       profile: .dark)
     #expect(enabled.rows == ["▐Follow▌"])
-    #expect(disabled.rows == ["▐Follow▌"])
+    #expect(disabled.rows == ["[Follow]"])
   }
 
   @Test
@@ -869,6 +869,75 @@ struct `Button looks` {
     #expect(enabled.rows == ["More"])
     #expect(disabled.rows == ["More"])
     assertInlineSnapshot(of: disabled.styles, as: .lines) {
+      """
+      ── chars ──
+      More
+      ── style ──
+      AAAA
+      ── legend ──
+      .  default
+      A  fg=#707070
+
+      """
+    }
+  }
+
+  @Test(arguments: [PictureProfile.dark, .dark16, .light, .noColor])
+  func `a disabled button is its enabled width in brackets, with no fill`(
+    profile: PictureProfile
+  ) async throws {
+    func twins(_ button: Button) async throws -> (DrawnPicture, DrawnPicture) {
+      (
+        try await drawnPicture(button, columns: 40, rows: 1, profile: profile),
+        try await drawnPicture(button.disabled(), columns: 40, rows: 1, profile: profile)
+      )
+    }
+    let buttons = [
+      Button("Refresh", icon: .repeat).keyboardShortcut("r"),
+      Button("Promote", icon: .rocket).variant(.primary).keyboardShortcut("p"),
+      Button("Delete").variant(.danger),
+    ]
+    for button in buttons {
+      let (enabled, disabled) = try await twins(button)
+      let inside = try #require(enabled.rows.first).dropFirst().dropLast()
+
+      #expect(disabled.rows == ["[\(inside)]"])
+      let legend = try #require(disabled.styles.split(separator: "── legend ──").last)
+      #expect(!legend.contains("bg="))
+      #expect(!legend.contains("reverse"))
+      let paint = disabled.styles.split(separator: "\n").drop { $0 != "── style ──" }
+        .dropFirst().first
+      #expect(Set(try #require(paint)).count == 1)
+    }
+  }
+
+  @Test
+  func `a disabled group member and a disabled quiet button keep the dim label`()
+    async throws
+  {
+    let member = try await drawnPicture(
+      Buttons {
+        Button("Edit").disabled()
+        Button("Logs")
+      }.variant(.joined), columns: 40, rows: 1, profile: .dark)
+    let quiet = try await drawnPicture(
+      Button("More").variant(.quiet).disabled(), columns: 40, rows: 1, profile: .dark)
+
+    assertInlineSnapshot(of: member.styles, as: .lines) {
+      """
+      ── chars ──
+      ▐Edit ┊ Logs▌
+      ── style ──
+      ABBBBBBBCCCCA
+      ── legend ──
+      .  default
+      A  fg=#2d2d2d
+      B  fg=#707070 bg=#2d2d2d
+      C  bg=#2d2d2d
+
+      """
+    }
+    assertInlineSnapshot(of: quiet.styles, as: .lines) {
       """
       ── chars ──
       More
