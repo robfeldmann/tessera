@@ -6,16 +6,21 @@ import TesseraTerminalSnapshotSupport
 /// timestamps or ids, and attributes come in a fixed order. Whatever fills its cell is
 /// drawn as geometry on the cell grid, so a viewer's font cannot move it: a background is
 /// a rectangle, and a box-drawing line, a block, a half-block cap, a scroll mark, a shade,
-/// and an underline are rectangles whose edges are those of the cells they fill, merged
-/// where neighbours touch so no seam shows between them (see ``CellGeometry``). A rounded
-/// corner, a diagonal, and a Powerline separator are paths from cell edge to cell edge.
-/// Every other glyph is text, in `<text>` elements for each stretch of a run of cells that
-/// share a style. A stretch is placed by the column of its first glyph and given the
-/// `textLength` of its cells, so a font whose advance is not 10 units is spread to the
-/// grid instead of drifting from it. A wide glyph, an astral one, or a grapheme of several
-/// scalars is a stretch of its own, with a `textLength` of its cells. Only the shapes of
-/// that text depend on the viewer's font, which the picture asks for by the names common
-/// monospace fonts go by.
+/// and an underline are rectangles whose edges are whole units of the cells they fill,
+/// merged where neighbours touch so no seam shows between them (see ``CellGeometry``). A
+/// rounded corner, a diagonal, and a Powerline separator are paths from cell edge to cell
+/// edge. These shapes are the same in any converter.
+///
+/// Every other glyph is text. Each word of ASCII, which is a stretch of glyphs with no
+/// space between them, is a `<text>` element that starts on the column of its first glyph
+/// and has the `textLength` of its cells, and so is each glyph outside ASCII: a viewer
+/// that lacks one of them draws a box for it alone, and one that ignores `textLength`
+/// drifts no further than a word. The font size makes the first fonts in the stack
+/// advance one cell, so a viewer that has them draws each letter in its cell even if it
+/// ignores `textLength` (`rsvg-convert` does). A wide glyph, an astral one, or a grapheme
+/// of several scalars is a `<text>` of its own with a `textLength` of its cells. The
+/// shapes of the letters, and of the glyphs outside the geometry, are those of whichever
+/// font the viewer picks from the names in the stack.
 ///
 /// A cell is drawn in the colours the terminal shows it in: RGB as it is, an indexed colour
 /// through xterm's default palette (``TerminalTheme/palette`` for the 16 ANSI colours, then
@@ -112,6 +117,10 @@ enum ScreenSVG {
   static let fontFamily =
     "Menlo, 'DejaVu Sans Mono', Consolas, 'Liberation Mono', 'Courier New', monospace"
 
+  /// The font size, in units, at which Menlo and DejaVu Sans Mono, which advance 0.602 of
+  /// their size, advance one cell.
+  static let fontSize = "16.61"
+
   /// The picture of `screen`, drawn on `theme`'s default colours.
   static func text(of screen: ScreenGrid, theme: TerminalTheme) -> String {
     let defaults = (foreground: theme.foreground, background: theme.background)
@@ -119,6 +128,7 @@ enum ScreenSVG {
     let height = screen.rows.count * cellHeight
     var backgrounds = Layer()
     var inks = Layer()
+    var strokes = Layer()
     var curves: [String] = []
     var texts: [String] = []
     for (row, cells) in screen.rows.enumerated() {
@@ -138,7 +148,7 @@ enum ScreenSVG {
               percent: coverage * (run.cell.dim ? 60 : 100) / 100))
         }
         for rect in lineRects(of: run.cell, in: origin) {
-          inks.add(rect, color: ink(100))
+          strokes.add(rect, color: ink(100))
         }
         var glyphs: [Glyph] = []
         for glyph in run.glyphs {
@@ -169,13 +179,14 @@ enum ScreenSVG {
     }
     var lines = [
       "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(width)\" height=\"\(height)\" "
-        + "viewBox=\"0 0 \(width) \(height)\" font-family=\"\(fontFamily)\" font-size=\"16\">",
+        + "viewBox=\"0 0 \(width) \(height)\" font-family=\"\(fontFamily)\" font-size=\"\(fontSize)\">",
       "<rect width=\"\(width)\" height=\"\(height)\" fill=\"\(hex(defaults.background))\"/>",
     ]
-    if !backgrounds.isEmpty || !inks.isEmpty {
+    if !backgrounds.isEmpty || !inks.isEmpty || !strokes.isEmpty {
       lines.append("<g shape-rendering=\"crispEdges\">")
       lines += backgrounds.elements
       lines += inks.elements
+      lines += strokes.elements
       lines.append("</g>")
     }
     lines += curves
@@ -219,26 +230,17 @@ enum ScreenSVG {
   }
 
   /// The rectangles of `cell`'s underline and strikethrough across `area`, which is the
-  /// run's cells. The lines are on the cell grid, like every other shape that fills a cell:
-  /// the underline in the fifth row of eighths from the bottom and the strikethrough
-  /// through the middle of the lowercase letters.
+  /// run's cells. They are on whole units of the cell grid, like every other shape that
+  /// fills a cell: the underline is the 17th to 18th unit of the cell's 20, a double one
+  /// the 16th and 18th, and the strikethrough the 10th, through the middle of the
+  /// lowercase letters. A curly underline is drawn as a straight single one.
   private static func lineRects(of cell: RenderedCell, in area: CellRect) -> [CellRect] {
     var rects: [CellRect] = []
     func band(_ top: Int, _ bottom: Int) -> CellRect {
       CellRect(
         minX: area.minX, minY: area.minY + top, maxX: area.maxX, maxY: area.minY + bottom)
     }
-    func segments(count: Int) -> [CellRect] {
-      let drawing = CellGeometry.dashes(
-        horizontal: true, count: count, thickness: CellGeometry.lightThickness)
-      let columns = (area.maxX - area.minX) / CellGeometry.width
-      return (0..<columns).flatMap { column in
-        drawing.inks.map {
-          $0.rect.offset(
-            dx: area.minX + column * CellGeometry.width, dy: area.minY + 750)
-        }
-      }
-    }
+    let columns = (area.maxX - area.minX) / CellGeometry.width
     switch cell.underlineStyle {
     case .none:
       break
@@ -247,12 +249,21 @@ enum ScreenSVG {
     case .double:
       rects += [band(1_600, 1_700), band(1_800, 1_900)]
     case .dashed:
-      rects += segments(count: 2)
+      let drawing = CellGeometry.dashes(horizontal: true, count: 2, thickness: 100)
+      rects += (0..<columns).flatMap { column in
+        drawing.inks.map {
+          $0.rect.offset(dx: area.minX + column * CellGeometry.width, dy: area.minY + 800)
+        }
+      }
     case .dotted:
-      rects += segments(count: 5)
+      rects += (0..<columns * 5).map { dot in
+        CellRect(
+          minX: area.minX + dot * 200, minY: area.minY + 1_700,
+          maxX: area.minX + dot * 200 + 100, maxY: area.minY + 1_800)
+      }
     }
     if cell.strikethrough {
-      rects.append(band(1_050, 1_150))
+      rects.append(band(1_000, 1_100))
     }
     return rects
   }
@@ -300,30 +311,28 @@ enum ScreenSVG {
   }
 
   /// The `<text>` elements of `glyphs`, which are the text glyphs of `run`: one for each
-  /// stretch of them with no more than one blank cell between neighbours. A stretch is
-  /// placed by the column of its first glyph and given the `textLength` of its columns,
-  /// so a font whose advance is not 10 units is spread out to the grid instead of
-  /// drifting from it; the blank cells inside it are spaces, kept by `xml:space`.
+  /// word of ASCII, one for each glyph outside it, and one for a wide or composed glyph.
+  /// Each is placed by the column of its first glyph and, when it has more than one cell,
+  /// given the `textLength` of its cells.
   private static func textElements(
     _ glyphs: [Glyph], of run: Run, color: String, y: Int
   ) -> [String] {
-    var stretches: [[Glyph]] = []
+    var words: [[Glyph]] = []
     for glyph in glyphs {
-      if !run.isSingleGlyph, let last = stretches.last?.last,
-        glyph.column - last.column <= 2
+      if !run.isSingleGlyph, glyph.character.isASCII,
+        let last = words.last?.last, last.character.isASCII,
+        glyph.column == last.column + 1
       {
-        stretches[stretches.count - 1].append(glyph)
+        words[words.count - 1].append(glyph)
       } else {
-        stretches.append([glyph])
+        words.append([glyph])
       }
     }
-    return stretches.map { stretch in
-      let first = stretch[0].column
-      let columns =
-        run.isSingleGlyph ? run.columns : stretch[stretch.count - 1].column - first + 1
-      var element = "<text x=\"\(first * cellWidth)\" y=\"\(y)\""
-      if run.isSingleGlyph || stretch.count > 1 {
-        element += " textLength=\"\(columns * cellWidth)\" lengthAdjust=\"spacing\""
+    return words.map { word in
+      let columns = run.isSingleGlyph ? run.columns : word.count
+      var element = "<text x=\"\(word[0].column * cellWidth)\" y=\"\(y)\""
+      if columns > 1 {
+        element += " textLength=\"\(columns * cellWidth)\""
       }
       element += " fill=\"\(color)\""
       if run.cell.bold {
@@ -335,17 +344,7 @@ enum ScreenSVG {
       if run.cell.dim {
         element += " opacity=\"0.6\""
       }
-      var content = ""
-      var next = first
-      for glyph in stretch {
-        content += String(repeating: " ", count: glyph.column - next)
-        content.append(glyph.character)
-        next = glyph.column + 1
-      }
-      if content.contains(" ") {
-        element += " xml:space=\"preserve\""
-      }
-      return element + ">\(escaped(content))</text>"
+      return element + ">\(escaped(String(word.map(\.character))))</text>"
     }
   }
 
@@ -356,30 +355,34 @@ enum ScreenSVG {
     let right = x + cellWidth
     let bottom = y + cellHeight
     let middle = y + cellHeight / 2
-    let radius = cellWidth / 2
-    let centerX = x + radius
     func stroke(_ path: String) -> String {
       "<path d=\"\(path)\" fill=\"none\" stroke=\"\(color)\"/>"
     }
     func fill(_ path: String) -> String {
       "<path d=\"\(path)\" fill=\"\(color)\"/>"
     }
+    // The arcs run along the light strokes, which are the whole unit before the cell's
+    // centre: the vertical one at 4.5 and the horizontal one at 9.5.
+    let lineX = x * 100 + 450
+    let lineY = y * 100 + 950
+    let r = 450
+    func n(_ hundredths: Int) -> String { number(hundredths) }
+    func arc(vertical edge: Int, horizontal end: Int, sweep: Int) -> String {
+      let turn = edge > lineY ? lineY + r : lineY - r
+      let side = end > lineX ? lineX + r : lineX - r
+      return stroke(
+        "M\(n(lineX)) \(n(edge))V\(n(turn))A\(n(r)) \(n(r)) 0 0 \(sweep) "
+          + "\(n(side)) \(n(lineY))H\(n(end))")
+    }
     switch curve {
     case .arc(.downRight):
-      return stroke(
-        "M\(centerX) \(bottom)V\(middle + radius)A\(radius) \(radius) 0 0 1 \(right) \(middle)"
-      )
+      return arc(vertical: bottom * 100, horizontal: right * 100, sweep: 1)
     case .arc(.downLeft):
-      return stroke(
-        "M\(centerX) \(bottom)V\(middle + radius)A\(radius) \(radius) 0 0 0 \(x) \(middle)"
-      )
+      return arc(vertical: bottom * 100, horizontal: x * 100, sweep: 0)
     case .arc(.upLeft):
-      return stroke(
-        "M\(centerX) \(y)V\(middle - radius)A\(radius) \(radius) 0 0 1 \(x) \(middle)")
+      return arc(vertical: y * 100, horizontal: x * 100, sweep: 1)
     case .arc(.upRight):
-      return stroke(
-        "M\(centerX) \(y)V\(middle - radius)A\(radius) \(radius) 0 0 0 \(right) \(middle)"
-      )
+      return arc(vertical: y * 100, horizontal: right * 100, sweep: 0)
     case .diagonal(let rising):
       return stroke(
         rising ? "M\(x) \(bottom)L\(right) \(y)" : "M\(x) \(y)L\(right) \(bottom)")

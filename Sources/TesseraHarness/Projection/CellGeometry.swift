@@ -37,7 +37,8 @@ enum CellGeometry {
 
   /// A shape with no edges to line up, drawn with anti-aliasing.
   enum Curve: Equatable {
-    /// A rounded corner of a light line, named for the two arms it joins: `.downRight` is `╭`.
+    /// A rounded corner of a light line, whose strokes are the whole unit before the cell's
+    /// centre, named for the two arms it joins: `.downRight` is `╭`.
     case arc(Corner)
     /// A diagonal from one corner of the cell to the opposite one; `rising` runs from the
     /// bottom left to the top right.
@@ -130,25 +131,35 @@ enum CellGeometry {
       ])
   }
 
+  /// `value`, in hundredths, to the nearest whole unit, halves up.
+  private static func wholeUnit(_ value: Int) -> Int {
+    (value + 50) / 100 * 100
+  }
+
+  /// `count` eighths of `length`, in hundredths, to a whole unit: the cell is 10 units
+  /// wide and 20 high, so an eighth is a unit and a quarter or more.
+  private static func eighths(_ count: Int, of length: Int) -> Int {
+    wholeUnit(length * count / 8)
+  }
+
   // MARK: Block Elements
 
   private static func block(_ offset: Int) -> Drawing {
-    // An eighth of the cell's width is 125 hundredths and of its height 250.
     switch offset {
     case 0:
       return solid(0, 0, width, height / 2)
     case 1...8:
-      return solid(0, height / 8 * (8 - offset), width, height)
+      return solid(0, height - eighths(offset, of: height), width, height)
     case 9...15:
-      return solid(0, 0, width / 8 * (16 - offset), height)
+      return solid(0, 0, eighths(16 - offset, of: width), height)
     case 16:
       return solid(width / 2, 0, width, height)
     case 17...19:
       return solid(0, 0, width, height, coverage: (offset - 16) * 25)
     case 20:
-      return solid(0, 0, width, height / 8)
+      return solid(0, 0, width, eighths(1, of: height))
     case 21:
-      return solid(width / 8 * 7, 0, width, height)
+      return solid(width - eighths(1, of: width), 0, width, height)
     default:
       var drawing = Drawing()
       for (index, filled) in quadrants[offset - 22].enumerated() where filled {
@@ -251,6 +262,13 @@ enum CellGeometry {
     }
   }
 
+  /// `value` with a half unit taken off: the stroke edges that fall on one move to the
+  /// whole unit before, so a light stroke covers the unit before the cell's centre and
+  /// every edge of every stroke is on the grid.
+  private static func onGrid(_ value: Int) -> Int {
+    value.isMultiple(of: 100) ? value : value - 50
+  }
+
   private static func lines(left: Int, right: Int, up: Int, down: Int) -> Drawing {
     let centerX = width / 2
     let centerY = height / 2
@@ -265,10 +283,10 @@ enum CellGeometry {
         drawing.inks.append(
           Drawing.Ink(
             rect: CellRect(
-              minX: sign > 0 ? centerX + low : centerX - high,
-              minY: centerY + minOffset,
-              maxX: sign > 0 ? centerX + high : centerX - low,
-              maxY: centerY + maxOffset),
+              minX: onGrid(sign > 0 ? centerX + low : centerX - high),
+              minY: onGrid(centerY + minOffset),
+              maxX: onGrid(sign > 0 ? centerX + high : centerX - low),
+              maxY: onGrid(centerY + maxOffset)),
             coverage: 100))
       }
     }
@@ -281,10 +299,10 @@ enum CellGeometry {
         drawing.inks.append(
           Drawing.Ink(
             rect: CellRect(
-              minX: centerX + minOffset,
-              minY: sign > 0 ? centerY + low : centerY - high,
-              maxX: centerX + maxOffset,
-              maxY: sign > 0 ? centerY + high : centerY - low),
+              minX: onGrid(centerX + minOffset),
+              minY: onGrid(sign > 0 ? centerY + low : centerY - high),
+              maxX: onGrid(centerX + maxOffset),
+              maxY: onGrid(sign > 0 ? centerY + high : centerY - low)),
             coverage: 100))
       }
     }
@@ -292,18 +310,27 @@ enum CellGeometry {
   }
 
   /// A line of `count` dashes across the cell, each in the middle half of its share of the
-  /// cell, so the dashes of neighbouring cells are evenly spaced.
+  /// cell, so the dashes of neighbouring cells are evenly spaced. The ends of a dash are
+  /// whole units, rounded toward the cell's centre on both sides so the line is
+  /// symmetric, and its edges across the cell are those of a light or heavy stroke.
   static func dashes(horizontal: Bool, count: Int, thickness: Int) -> Drawing {
     let length = horizontal ? width : height
     let center = (horizontal ? height : width) / 2
+    let low = onGrid(center - thickness / 2)
+    let high = onGrid(center + thickness / 2)
+    // The `numerator`th quarter of a dash's share of the cell, in whole units.
+    func boundary(_ numerator: Int) -> Int {
+      let scaled = length * numerator
+      let denominator = 400 * count
+      let isFirstHalf = numerator <= 2 * count
+      return (2 * scaled + denominator - (isFirstHalf ? 0 : 1)) / (2 * denominator) * 100
+    }
     var drawing = Drawing()
     for index in 0..<count {
-      let start = length * (4 * index + 1) / (4 * count)
-      let end = length * (4 * index + 3) / (4 * count)
+      let start = boundary(4 * index + 1)
+      let end = boundary(4 * index + 3)
       drawing.inks +=
-        (horizontal
-        ? solid(start, center - thickness / 2, end, center + thickness / 2)
-        : solid(center - thickness / 2, start, center + thickness / 2, end)).inks
+        (horizontal ? solid(start, low, end, high) : solid(low, start, high, end)).inks
     }
     return drawing
   }

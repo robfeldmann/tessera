@@ -91,29 +91,55 @@ struct ScreenSVGTests {
     #expect(lines[0].contains("font-weight=\"bold\""))
     #expect(!styled.contains("text-decoration"))
     #expect(!lines[3].contains("font-weight"))
-    #expect(styled.contains(rect(10, 10.5, 10, 1)))
+    #expect(styled.contains(rect(10, 10, 10, 1)))
     #expect(styled.contains(rect(20, 17, 10, 1)))
     #expect(styled.components(separatedBy: "<rect ").count == 4)
   }
 
   @Test
-  func `a text run is pinned to its cells`() {
-    let picture = svg([
-      [
-        cell("a"), cell("b"), .blank, cell("c"), .blank, .blank, cell("d"), cell("東"),
-        .blank,
-      ]
-    ])
+  func `each word is its own text on its own column`() {
+    let picture = svg([[cell("a"), cell("b"), .blank, cell("c"), cell("d"), cell("e")]])
+    let lines = texts(picture)
+
+    #expect(lines.count == 2)
+    #expect(lines[0].hasPrefix("<text x=\"0\" y=\"15\" textLength=\"20\""))
+    #expect(lines[0].hasSuffix(">ab</text>"))
+    #expect(lines[1].hasPrefix("<text x=\"30\" y=\"15\" textLength=\"30\""))
+    #expect(lines[1].hasSuffix(">cde</text>"))
+    #expect(!picture.contains("xml:space"))
+  }
+
+  @Test
+  func `a single glyph has no length to pin and a wide one keeps its two cells`() {
+    let picture = svg([[cell("a"), .blank, cell("東"), .blank, cell("b")]])
     let lines = texts(picture)
 
     #expect(lines.count == 3)
-    #expect(lines[0].contains("x=\"0\" ") && lines[0].contains("textLength=\"40\""))
+    #expect(lines[0].hasPrefix("<text x=\"0\" y=\"15\" fill="))
+    #expect(lines[1].hasPrefix("<text x=\"20\" y=\"15\" textLength=\"20\""))
+    #expect(lines[2].hasPrefix("<text x=\"40\" y=\"15\" fill="))
+  }
+
+  @Test
+  func `a glyph outside ASCII is its own text so a missing one cannot spoil a word`() {
+    let picture = svg([
+      [cell("⠋"), .blank, cell("R"), cell("u"), cell("n"), cell("é"), cell("x")]
+    ])
+    let lines = texts(picture)
+
+    #expect(lines.count == 4)
     #expect(
-      lines[0].contains("xml:space=\"preserve\"") && lines[0].hasSuffix(">ab c</text>"))
-    #expect(lines[1].contains("x=\"60\"") && !lines[1].contains("textLength"))
-    #expect(lines[1].hasSuffix(">d</text>"))
-    #expect(lines[2].contains("x=\"70\"") && lines[2].contains("textLength=\"20\""))
-    #expect(lines[2].hasSuffix(">東</text>"))
+      lines[0].hasPrefix("<text x=\"0\" y=\"15\" fill=")
+        && lines[0].hasSuffix(">⠋</text>"))
+    #expect(lines[1].hasPrefix("<text x=\"20\" y=\"15\" textLength=\"30\""))
+    #expect(lines[1].hasSuffix(">Run</text>"))
+    #expect(lines[2].hasPrefix("<text x=\"50\"") && lines[2].hasSuffix(">é</text>"))
+    #expect(lines[3].hasPrefix("<text x=\"60\"") && lines[3].hasSuffix(">x</text>"))
+  }
+
+  @Test
+  func `the font size makes the first fonts advance one cell`() {
+    #expect(svg([[cell("a")]]).contains("font-size=\"16.61\""))
   }
 
   @Test
@@ -121,8 +147,8 @@ struct ScreenSVGTests {
     let picture = svg([[.blank, cell("┌")]])
 
     #expect(texts(picture).isEmpty)
-    #expect(picture.contains(rect(14.5, 9.5, 5.5, 1)))
-    #expect(picture.contains(rect(14.5, 9.5, 1, 10.5)))
+    #expect(picture.contains(rect(14, 9, 6, 1)))
+    #expect(picture.contains(rect(14, 9, 1, 11)))
   }
 
   @Test
@@ -130,8 +156,8 @@ struct ScreenSVGTests {
     let picture = svg([[cell("─"), cell("│")]])
 
     #expect(texts(picture).isEmpty)
-    #expect(picture.contains(rect(0, 9.5, 10, 1)))
-    #expect(picture.contains(rect(14.5, 0, 1, 20)))
+    #expect(picture.contains(rect(0, 9, 10, 1)))
+    #expect(picture.contains(rect(14, 0, 1, 20)))
   }
 
   @Test
@@ -183,7 +209,53 @@ struct ScreenSVGTests {
     let picture = svg([[cell("╭")]])
 
     #expect(texts(picture).isEmpty)
-    #expect(picture.contains("<path d=\"M5 20V15A5 5 0 0 1 10 10\""))
+    #expect(picture.contains("<path d=\"M4.5 20V14A4.5 4.5 0 0 1 9 9.5H10\""))
+  }
+
+  @Test
+  func `dashes and eighths start and end on whole units`() {
+    let dashes = svg([[cell("┄")]])
+    let eighths = svg([[cell("▍"), cell("▁"), cell("▕"), cell("▔")]])
+
+    #expect(dashes.contains(rect(1, 9, 2, 1)))
+    #expect(dashes.contains(rect(4, 9, 2, 1)))
+    #expect(dashes.contains(rect(7, 9, 2, 1)))
+    #expect(eighths.contains(rect(0, 0, 4, 20)))
+    #expect(eighths.contains(rect(10, 17, 10, 3)))
+    #expect(eighths.contains(rect(29, 0, 1, 20)))
+    #expect(eighths.contains(rect(30, 0, 10, 3)))
+  }
+
+  @Test
+  func `a light line and a heavy one meet on whole units`() {
+    let picture = svg([[cell("┍")]])
+
+    #expect(picture.contains(rect(4, 9, 6, 2)))
+    #expect(picture.contains(rect(4, 9, 1, 11)))
+  }
+
+  @Test
+  func `underline and strikethrough are written over a shade`() {
+    let picture = svg([
+      [
+        cell(
+          "░", foreground: .rgb(200, 100, 0), background: .rgb(0, 0, 0),
+          strikethrough: true, underline: .single),
+        cell(
+          "▓", foreground: .rgb(200, 100, 0), background: .rgb(0, 0, 0),
+          strikethrough: true, underline: .single),
+      ]
+    ])
+    let rects = picture.split(separator: "\n").filter { $0.hasPrefix("<rect x") }
+    let shade = rects.lastIndex { $0.contains("height=\"20\"") }
+    let lines = rects.firstIndex { $0.contains("fill=\"#c86400\"") }
+
+    guard let shade, let lines else {
+      Issue.record("the shade or the lines are missing from the picture")
+      return
+    }
+    #expect(shade < lines)
+    #expect(rects.filter { $0.contains("fill=\"#c86400\"") }.count == 2)
   }
 
   @Test
