@@ -28,7 +28,7 @@ acme › checkout-api › production
 │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- ⚠ Roll…    ▐Roll back  y▌  Cancel  esc
+   ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -38,7 +38,7 @@ DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..BBBBBBB..BBBBBB.............BBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJ
+BJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJ
 ..............................L
 ..............................M
 ..............................B
@@ -59,7 +59,7 @@ A...O.........................BBBBBBB..A
 A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.M..........RPPPPPPPPPPPPR........BBBBB
+PRPPSSSSSSSSSTTTPPRPPPPPPPUUUUUPPPPPPPPP
 ── legend ──
 .  default
 A  fg=#707070
@@ -71,12 +71,15 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#194242
-K  fg=indexed(14) bg=#194242
+J  bg=#3b3b3b
+K  fg=indexed(14) bg=#3b3b3b
 L  fg=indexed(10)
 M  fg=#ff8080
 N  fg=#1e1e1e bg=indexed(14)
 O  fg=#9d9dff
 P  fg=#ff8080 bg=#422e2e
 Q  fg=#707070 bg=#2d2d2d
-R  fg=#422e2e
+R  fg=#ff8080 bg=#422e2e bold
+S  fg=#1e1e1e bg=#ff8080 bold
+T  fg=#1e1e1e bg=#ff8080
+U  fg=#8b8b8b bg=#422e2e

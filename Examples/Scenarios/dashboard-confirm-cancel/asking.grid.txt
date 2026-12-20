@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ⚠ Roll back v2.14.0?  ▐Roll back  y▌  Cancel  esc
+ ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -33,7 +33,7 @@ DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 ..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.DJJEEEEEEEJJJD.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-DKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKK..A.BBBBBB.......................A
+BKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKK..A.BBBBBB.......................A
 .............................M..................A.BBBBBB.......................A
 .............................N..................A.BBBB.........................A
 .............................B..................A.BBBB.........................A
@@ -47,7 +47,7 @@ DKKKKKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKK..A.BBBBBB.......................A
 CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.N.....................RPPPPPPPPPPPPR........BBBBB
+PPPPPPPPPPPPPPPPPPPPPPPRPPSSSSSSSSSTTTPPRPPPPPPPUUUUUPPPPPPPPPPPPPPPPPPPPPPPPPPP
 ── legend ──
 .  default
 A  fg=#707070
@@ -60,11 +60,14 @@ G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
 J  fg=#1e1e1e bg=indexed(14)
-K  bg=#194242
-L  fg=indexed(14) bg=#194242
+K  bg=#3b3b3b
+L  fg=indexed(14) bg=#3b3b3b
 M  fg=indexed(10)
 N  fg=#ff8080
 O  fg=#9d9dff
 P  fg=#ff8080 bg=#422e2e
 Q  fg=#707070 bg=#2d2d2d
-R  fg=#422e2e
+R  fg=#ff8080 bg=#422e2e bold
+S  fg=#1e1e1e bg=#ff8080 bold
+T  fg=#1e1e1e bg=#ff8080
+U  fg=#8b8b8b bg=#422e2e

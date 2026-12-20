@@ -12,7 +12,7 @@ expect text 9 "▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a
 check
 shot deploys
 key p
-expect text 23 " ⚠ Promote v2.14.0 to 50%?  ▐Promote  y▌  Cancel  esc"
+expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ [Promote  y]   Cancel  esc"
 check
 shot confirm
 key Escape

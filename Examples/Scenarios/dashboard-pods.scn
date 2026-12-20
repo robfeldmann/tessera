@@ -1,6 +1,7 @@
 # The deploy dashboard's Pods tab at 80x24: the program owns the tree's cursor, so the card
-# is always the row the bar is on. A click on a row moves the bar and the card with it and
-# closes a question the card's Restart had asked; a click on the chevron of the cursor's
+# is always the row the bar is on. A click on a row under a question the card's Restart had
+# asked closes the question and does nothing else; a click on a row with no question open
+# moves the bar and the card with it. A click on the chevron of the cursor's
 # node folds it and the cursor is the node, a group, whose card is a hint with Restart
 # disabled; Restart on a pod replaces the pod and the frame after it already names the new
 # one.
@@ -14,6 +15,9 @@ expect text "╭─ checkout-7d9f-8mzp"
 shot start
 key S
 expect text "⚠ Restart checkout-7d9f-8mzp?"
+click role=treeRow label="checkout-6c1e-r5tw"
+expect text 23 " ↑↓  move   ←  out   [/]  view   F10  menus   q  quit"
+expect state role=tree cursor "checkout-7d9f-8mzp"
 click role=treeRow label="checkout-6c1e-r5tw"
 expect state role=tree cursor "checkout-6c1e-r5tw"
 expect text "╭─ checkout-6c1e-r5tw"

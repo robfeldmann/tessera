@@ -21,4 +21,4 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
 1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ⚠ Promote v2.14.0 to 50%?  ▐Promote  y▌  Cancel  esc
+ ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc
