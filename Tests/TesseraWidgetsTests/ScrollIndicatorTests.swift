@@ -229,6 +229,29 @@ struct ScrollIndicatorTests {
     }
   }
 
+  /// The page's fence, each named with a literal id so conformance sees the pin.
+  private func pageWireframe(_ id: String) throws -> Wireframe {
+    switch id {
+    case "natural-middle":
+      return try Wireframe.fence(
+        "docs/design/primitives/scroll-indicator.md", "natural-middle")
+    case "mobile-vertical":
+      return try Wireframe.fence(
+        "docs/design/primitives/scroll-indicator.md", "mobile-vertical")
+    case "mobile-horizontal":
+      return try Wireframe.fence(
+        "docs/design/primitives/scroll-indicator.md", "mobile-horizontal")
+    case "declared-minimum":
+      return try Wireframe.fence(
+        "docs/design/primitives/scroll-indicator.md", "declared-minimum")
+    case "mobile-horizontal-ascii":
+      return try Wireframe.fence(
+        "docs/design/primitives/scroll-indicator.md", "mobile-horizontal-ascii")
+    default:
+      preconditionFailure("no fence named \(id)")
+    }
+  }
+
   @Test(arguments: [
     ("natural-middle", 1, 10, Axis.vertical, 40, 10, 15, TerminalGlyphs.unicode),
     ("mobile-vertical", 1, 16, .vertical, 64, 16, 24, .unicode),
@@ -240,7 +263,7 @@ struct ScrollIndicatorTests {
     id: String, columns: Int, rows: Int, axis: Axis, content: Int, viewport: Int,
     offset: Int, glyphs: TerminalGlyphs
   ) async throws {
-    let wireframe = try Wireframe.fence("docs/design/primitives/scroll-indicator.md", id)
+    let wireframe = try pageWireframe(id)
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     let screen = try await screen(columns, rows, profile: profile) {
       ScrollIndicator(

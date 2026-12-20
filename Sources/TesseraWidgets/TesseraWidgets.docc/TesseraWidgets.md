@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "widgets-card", alt: "Module card.")
 }
 
-The kind library: one Tessera view for each kind of the Tern Surface Protocol (TSP) reference, under `@_spi(Kinds)`, with the scroll and split views and the key legend.
+The kind library: one Tessera view for each kind of the Tern Surface Protocol (TSP) reference, under `@_spi(Kinds)`, with the scroll and split views, the scroll indicator, and the key legend.
 
 ## Overview
 

@@ -17,7 +17,7 @@ import TesseraTerminalCore
 /// `#` and the track `|` on a column and `-` on a row. The thumb paints in the `accent`
 /// role and the track in `border`, and they keep their glyphs when colour is off.
 ///
-/// The track is the length layout gives the strip, one cell wide. A strip given no length
+/// The track is the length layout gives the strip, one cell across. A strip given no length
 /// proposes the viewport's. The thumb is at least one cell and touches each end of the
 /// track at the first and the last offset.
 ///
