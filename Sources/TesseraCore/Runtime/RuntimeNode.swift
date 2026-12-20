@@ -64,6 +64,9 @@ package final class RuntimeNode {
   /// Whether the user moved the node's scroll port last, rather than a program bringing a
   /// view into sight.
   package var isScrolledByUser = false
+  /// The port the graph last told the program of the node's scroll view, or `nil` when it
+  /// has told none since the view last asked to be told.
+  package var reportedScrollPort: ScrollPort?
   /// The binding onto ``scrollOffset`` that the graph lends the node's scroll view, made
   /// once for the node. Moving the offset through it lays the node out again without
   /// evaluating any view's body.

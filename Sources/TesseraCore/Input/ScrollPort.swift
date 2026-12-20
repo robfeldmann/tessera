@@ -77,6 +77,11 @@ package protocol _ScrollPortView: _LayoutView {
   /// time the graph brought the view up to date.
   var nodePort: (() -> ScrollPort?)? { get set }
 
+  /// Whether the program asked to be told the view's port, which the graph does through
+  /// ``reportPort(_:)`` after each layout that leaves the port different from the last it
+  /// told.
+  var reportsPort: Bool { get }
+
   /// The port of the view as it lays out at `bounds`, measuring its content through
   /// `subviews` as ``_LayoutView/_placeSubviews(in:proposal:subviews:)`` does.
   func _port(
@@ -94,4 +99,8 @@ package protocol _ScrollPortView: _LayoutView {
   /// under the pointer inside it took, and answers `.ignored` when the turn moved nothing,
   /// so the graph offers it to the next scrolling view out.
   func wheel(_ direction: MouseScrollDirection) -> EventDisposition
+
+  /// Tells the program `port`, which the graph calls after layout and never while a view is
+  /// measured or drawn.
+  func reportPort(_ port: ScrollPort)
 }

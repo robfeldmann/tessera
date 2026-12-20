@@ -21,7 +21,10 @@ extension ScrollView {
     guard let other = other as? Self else {
       return false
     }
+    // A view that starts or stops reporting its geometry lays out again, so the walk after
+    // layout tells the program the geometry it now asks for.
     return axes == other.axes && offset == other.offset
+      && reportsPort == other.reportsPort
   }
 
   package func _visitChildren(

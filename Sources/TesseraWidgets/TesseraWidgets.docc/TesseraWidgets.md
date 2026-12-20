@@ -14,3 +14,5 @@ A kind is an ordinary Tessera view with two outputs. Its `body` draws it in cell
 A kind takes the names swift-tern-sdk gives its builder, and its props and slots from the reference.
 
 A scroll view draws a ``ScrollIndicator`` along each axis its content overflows and keeps the whole frame for content that fits; `scrollIndicators(_:)` with ``ScrollIndicatorVisibility/hidden`` turns the indicators off.
+
+A program reads what a ``ScrollView`` holds, the size of its content and of its viewport and the offset it draws at, as a ``ScrollGeometry`` through ``ScrollView/onScrollGeometryChange(_:)``, so it can page by its own keys and show whether there is anything to scroll.

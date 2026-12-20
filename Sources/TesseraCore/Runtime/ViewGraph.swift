@@ -24,7 +24,7 @@ private struct _SubviewWrapper {
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
   /// How many layout passes one ``layoutIfNeeded()`` takes at most while the readers of
-  /// the declared keys settle.
+  /// the declared keys, and the programs told their scroll views' ports, settle.
   private static let maximumSettlingPasses = 3
 
   private let makeRoot: () -> any View
@@ -103,6 +103,9 @@ public final class ViewGraph {
   /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
   /// them up to date, oldest first.
   private var stateChangedNodes: [RuntimeNode] = []
+  /// The nodes whose scroll view asks to report its port and whose port the last walk over
+  /// the input targets found different from the one last reported, in document order.
+  private var unreportedScrollPorts: [RuntimeNode] = []
 
   /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
@@ -243,7 +246,11 @@ extension ViewGraph {
   ///
   /// When a view reads the keys the visible views declare, as the key legend does, and
   /// what it reads changes with this layout, the graph builds that view's content again
-  /// and lays out again, up to three passes in all. No other view is evaluated again.
+  /// and lays out again. When a scroll view that reports its port laid out a port other
+  /// than the one it last reported, the graph reports it and evaluates the root again, so
+  /// what the program changed shows in the frame this layout is for, and lays out again.
+  /// It takes up to three passes in all, and reports nothing after the last, so a port the
+  /// last pass laid out is reported after the next layout.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
@@ -1895,9 +1902,53 @@ extension ViewGraph {
   /// Brings up to date the views a layout moved focus between and the readers of the
   /// declared keys, and answers whether that left layout pending.
   private func settleAfterLayout() -> Bool {
+    let programChanged = reportScrollPorts()
     let focusMoved = settleFocusMove()
     let keysChanged = settleKeyReaders()
-    return focusMoved || keysChanged
+    return programChanged || focusMoved || keysChanged
+  }
+
+  /// Reports to its scroll view each port the last walk found unreported, then evaluates
+  /// the root again with whatever the program changed, and answers whether that left
+  /// layout pending.
+  ///
+  /// Every view is laid out and none is measured or drawn while the program runs.
+  private func reportScrollPorts() -> Bool {
+    guard !unreportedScrollPorts.isEmpty else {
+      return false
+    }
+    let nodes = unreportedScrollPorts
+    unreportedScrollPorts.removeAll(keepingCapacity: true)
+    for node in nodes {
+      guard let scroller = node.view as? any _ScrollPortView, let port = scroller.port
+      else {
+        continue
+      }
+      node.reportedScrollPort = port
+      scroller.reportPort(port)
+    }
+    rootNode = reconcile(
+      node: rootNode,
+      view: makeRoot(),
+      environment: baseEnvironment,
+      environmentOverrides: []
+    )
+    reconcileChangedViewStates()
+    settleWithoutLayout()
+    return rootNode.needsLayout
+  }
+
+  /// Records `node`, which holds a scroll port, to be reported after this walk when its
+  /// view asks to report its port and the port differs from the one last reported, and
+  /// forgets the reported port of a view that stopped asking.
+  private func noteUnreportedScrollPort(_ node: RuntimeNode) {
+    guard let scroller = node.view as? any _ScrollPortView, scroller.reportsPort else {
+      node.reportedScrollPort = nil
+      return
+    }
+    if let port = scroller.port, port != node.reportedScrollPort {
+      unreportedScrollPorts.append(node)
+    }
   }
 
   /// Gives each reader of the declared keys the keys declared now, when what it reads of
@@ -2300,9 +2351,11 @@ extension ViewGraph {
   /// the wheel outside them, and each node's hit target and hit bounds; then, when no view
   /// has focus or the focused view has left the focus order, gives focus to the view that
   /// has it by default, or to none when the order is empty. The same walk tells each
-  /// ``SizeAwareView`` where it was laid out, before anything is read of it.
+  /// ``SizeAwareView`` where it was laid out, before anything is read of it, and notes each
+  /// scroll view whose port the graph is to report after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
+    unreportedScrollPorts.removeAll(keepingCapacity: true)
     collectInputTargets(rootNode, into: &targets)
     let nodes = targets.focusable
     focusableNodes = nodes
@@ -2566,6 +2619,9 @@ extension ViewGraph {
     var isTarget = false
     if node.readsLaidOutSize {
       tellLaidOut(node)
+    }
+    if node.holdsScrollPort {
+      noteUnreportedScrollPort(node)
     }
     if Self.isVisible(node) {
       if !inert, let view = node.view as? any DescribedView {
