@@ -18,7 +18,7 @@ import TesseraTerminalInput
 /// An ordinary ask has the accent tone and a `primary` confirming button, a solid accent
 /// chip, and the highlight starts on that button. A destructive ask has the error tone and
 /// a `danger` button drawn as a solid `destructive` chip, and the highlight starts on
-/// Cancel, so Enter alone never destroys. The whole row takes the tone's faint fill. With
+/// Cancel, so Enter alone never destroys. Every row of it takes the tone's faint fill. With
 /// no colour the row is reverse video and the confirming button draws without it, bold
 /// between brackets. The highlighted button has the `focus` cursor before it, `❯` or `>`
 /// in ASCII, and the other a blank cell; the cursor alone marks it, so the two differ
@@ -27,10 +27,13 @@ import TesseraTerminalInput
 /// A screen shows one confirm at a time: with two, the keys go to the later one, and a
 /// click on either one's button is a press outside the other, which cancels it.
 ///
-/// The strip is a ``Status`` of two segments: the question after its icon, which narrows
-/// down to six cells of text and then drops, and the two buttons, which stay. The highlight
-/// belongs to the confirm and starts again when the question or the tone changes; a button
-/// anywhere else still takes no focus.
+/// The strip is a ``Status`` of two segments, the question after its icon and the two
+/// buttons, with a rule above them. Where the whole question does not fit beside the
+/// buttons, the question takes a row of its own above the buttons, in place of the rule,
+/// so the confirm takes two rows at every width; a question wider than the row is cut on
+/// its row with an ellipsis. The buttons keep their size and keys, and the fill covers both
+/// rows. The highlight belongs to the confirm and starts again when the question or the
+/// tone changes; a button anywhere else still takes no focus.
 @_spi(Kinds) public struct Confirm: InteractiveKind, StatefulView {
   package static var role: String { "confirm" }
 
@@ -68,10 +71,9 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       Status {
-        Seg(question, icon: .warn, priority: 1)
-          .frame(minWidth: .characters(6))
+        Seg(question, icon: .warn)
           .tone(tone)
-        Seg(priority: 2) {
+        Seg {
           HStack(spacing: 1) {
             choice(.confirm, in: environment)
             choice(.cancel, in: environment)
@@ -79,6 +81,7 @@ import TesseraTerminalInput
         }
       }
       .filled(.faint(tone.role))
+      .stacking()
     }
   }
 

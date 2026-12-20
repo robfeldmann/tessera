@@ -308,7 +308,7 @@ struct `Confirm kind` {
   }
 
   @Test
-  func `the whole row takes the tone's fill where the question no longer fits`()
+  func `the question takes a row above the buttons where it does not fit beside them`()
     async throws
   {
     let picture = try await drawnPicture(
@@ -317,24 +317,93 @@ struct `Confirm kind` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ────────────────────────────────────────
+       ⚠ Roll back v2.14.0?
          ▐Roll back  y▌ ❯ Cancel  esc
       ── style ──
-      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      BCBDEEEEEEEEEFFFDBCBGGGGGGHHHHHBBBBBBBBB
+      AAABBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAA
+      ACADEEEEEEEEEFFFDACABBBBBBGGGGGAAAAAAAAA
       ── legend ──
       .  default
-      A  fg=border
-      B  fg=error bg=faint(error)
+      A  fg=error bg=faint(error)
+      B  fg=primary bg=faint(error)
       C  fg=focus bg=faint(error) bold
       D  fg=destructive bg=faint(error)
       E  fg=contrast bg=destructive bold
       F  fg=contrast bg=destructive
-      G  fg=primary bg=faint(error)
-      H  fg=secondary bg=faint(error)
+      G  fg=secondary bg=faint(error)
 
       """
     }
+  }
+
+  @Test
+  func `a question wider than the row is cut on its own row with an ellipsis`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Confirm(
+        "Promote v2.14.0 to 50% of production traffic in eu-west-1?", action: "Promote"),
+      columns: 40, rows: 2)
+
+    #expect(picture.rows[0] == " ⚠ Promote v2.14.0 to 50% of…")
+    #expect(picture.rows[1].contains("Promote  y"))
+  }
+
+  @Test
+  func `a question that fits beside the buttons keeps the rule above its one row`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Confirm("Roll back v2.14.0?", action: "Roll back").destructive(),
+      columns: 60, rows: 2)
+
+    #expect(picture.rows[0] == String(repeating: "─", count: 60))
+    #expect(picture.rows[1].hasPrefix(" ⚠ Roll back v2.14.0?"))
+  }
+
+  @Test(arguments: [false, true])
+  func `the confirm takes two rows at a narrow width as at a wide one`(
+    destructive: Bool
+  ) {
+    let confirm = Confirm("Promote v2.14.0 to 50% of production?", action: "Promote")
+      .destructive(destructive)
+
+    let heights = [20, 40, 62, 120].map {
+      measuredSize(confirm, ProposedSize(width: $0, height: nil)).rows
+    }
+
+    #expect(heights == [2, 2, 2, 2])
+  }
+
+  @Test(arguments: [40, 80])
+  func `a confirm holds one Cancel button whatever its width`(columns: Int) throws {
+    let graph = ViewGraph(
+      root: { Confirm("Roll back v2.14.0?", action: "Roll back").destructive() },
+      size: TerminalSize(columns: columns, rows: 2))
+    graph.layoutIfNeeded()
+
+    let cancels = graph.diagnostics.nodes.filter {
+      $0.viewDescription?.role == "button"
+        && $0.viewDescription?.props["title"] == .string("Cancel")
+    }
+
+    #expect(cancels.count == 1)
+  }
+
+  @Test
+  func
+    `a destructive ask keeps the highlight on Cancel where the question has its own row`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Confirm("Roll back v2.14.0?", action: "Roll back").destructive(),
+      columns: 40, rows: 2, profile: .noColor)
+    let cancel = try column(of: "Cancel", row: 1, in: picture)
+    let row = Array(picture.rows[1])
+
+    #expect(picture.rows[0] == " ⚠ Roll back v2.14.0?")
+    #expect(row[cancel - 2] == "❯")
+    #expect(!picture.rows[1].contains("❯ [Roll back"))
   }
 
   @Test

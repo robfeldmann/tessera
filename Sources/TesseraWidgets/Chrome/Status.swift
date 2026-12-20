@@ -22,6 +22,12 @@ import TesseraTerminalCore
 /// that fits itself to the room it is given, as a ``KeyLegend`` does by dropping entries,
 /// which is measured at the row's width and so takes no more than the row.
 ///
+/// A strip that stacks (`stacking()`) does not drop or shrink while its segments' natural
+/// widths exceed the row: it gives each segment a row of its own, in group order from the
+/// left edge, cut to the row's width, and the rule gives up its row to them, so the strip
+/// takes the same two rows for two segments as it does beside its rule. A strip that fits
+/// on one row looks as it does without stacking.
+///
 /// The strip stays visible whatever it drops, so it declares the key of every enabled
 /// button its segments hold: the key of a button in a segment that dropped is not drawn,
 /// the key legend lists it, and pressing it sends the button's own `click`.
@@ -41,21 +47,24 @@ import TesseraTerminalCore
   /// draw on, as a ``Confirm`` fills its row in its tone.
   private var fill: RoleFill?
 
+  /// Whether the segments take a row each, in place of the rule, when they do not fit one.
+  private var stacks = false
+
   private let content: Content
 
   public var body: some View {
     EnvironmentReader { environment in
-      VStack(spacing: 0) {
-        Divider().style(environment.styleRoles[.border])
+      StatusLayout(stacks: stacks) {
+        StatusRule().style(environment.styleRoles[.border])
         if isTransparent {
-          StatusRow { Slot(content) }
+          StatusRow(stacks: stacks) { Slot(content) }
         } else if let fill {
           let style = fill.style(in: environment.styleRoles)
-          StatusRow { Slot(content) }
+          StatusRow(stacks: stacks) { Slot(content) }
             .style(style)
             .background { StatusFill(style: style) }
         } else {
-          StatusRow { Slot(content) }
+          StatusRow(stacks: stacks) { Slot(content) }
             .background { StatusFill() }
         }
       }
@@ -75,6 +84,12 @@ import TesseraTerminalCore
   /// This strip with its segment row in `fill`, under segments that draw on it.
   package func filled(_ fill: RoleFill) -> Self {
     setting(\.fill, fill)
+  }
+
+  /// This strip giving each segment a row of its own, in place of the rule, when the
+  /// segments do not fit one row.
+  package func stacking(_ stacks: Bool = true) -> Self {
+    setting(\.stacks, stacks)
   }
 }
 
@@ -100,26 +115,29 @@ extension Status {
 /// place in its group sets the rank that breaks a tie.
 private struct StatusRowLayout: Layout, Equatable {
   /// What the row lays out: the children in drawing order, each with its subview's index or
-  /// nil for the gap, and the fit of their widths.
+  /// nil for the gap, and the fit of their widths. A stacked fit has no gap, and each child
+  /// on a row of its own.
   private struct Fit {
     var order: [Int?]
     var widths: [Int?]
     var total: Int
+    var isStacked = false
   }
+
+  /// Whether the children take a row each when their natural widths exceed the row.
+  var stacks = false
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let fit = resolve(proposal, subviews: subviews)
-    var rows = 1
-    for (index, width) in zip(fit.order, fit.widths) {
-      if let index, let width {
-        rows = max(
-          rows,
-          subviews[index].sizeThatFits(
-            ProposedSize(width: width, height: proposal.height)
-          )
-          .rows)
+    let heights = zip(fit.order, fit.widths).compactMap { index, width -> Int? in
+      guard let index, let width else {
+        return nil
       }
+      return subviews[index].sizeThatFits(
+        ProposedSize(width: width, height: fit.isStacked ? nil : proposal.height)
+      ).rows
     }
+    let rows = fit.isStacked ? heights.reduce(0, +) : max(heights.max() ?? 1, 1)
     return TerminalSize(columns: proposal.width ?? fit.total, rows: rows)
   }
 
@@ -128,17 +146,23 @@ private struct StatusRowLayout: Layout, Equatable {
       ProposedSize(width: bounds.size.columns, height: proposal.height),
       subviews: subviews)
     var column = bounds.origin.column
+    var row = bounds.origin.row
     for (index, width) in zip(fit.order, fit.widths) {
       guard let width else {
         continue
       }
       if let index {
+        let proposal = ProposedSize(
+          width: width, height: fit.isStacked ? nil : proposal.height)
         subviews[index].place(
-          at: TerminalPosition(column: column, row: bounds.origin.row),
-          proposal: ProposedSize(width: width, height: proposal.height)
-        )
+          at: TerminalPosition(column: column, row: row), proposal: proposal)
+        if fit.isStacked {
+          row += subviews[index].sizeThatFits(proposal).rows
+        }
       }
-      column += width
+      if !fit.isStacked {
+        column += width
+      }
     }
   }
 
@@ -183,8 +207,74 @@ private struct StatusRowLayout: Layout, Equatable {
           rank: rank
         ))
     }
+    if stacks, let available = proposal.width,
+      items.reduce(0, { $0 + $1.width }) > available
+    {
+      let stacked = zip(order, items).filter { $0.0 != nil }
+      return Fit(
+        order: stacked.map(\.0), widths: stacked.map { min($0.1.width, available) },
+        total: available, isStacked: true)
+    }
     let result = PriorityFit.resolve(items, spacing: 0, available: proposal.width)
     return Fit(order: order, widths: result.widths, total: result.total)
+  }
+}
+
+/// A strip's rule: a ``Divider`` that takes no row when it is offered none.
+private struct StatusRule: Equatable, LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: min(proposal.height ?? 1, 1))
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    guard region.bounds.size.rows > 0 else {
+      return
+    }
+    let line = environment.charset == .ascii ? "-" : "─"
+    region.write(
+      String(repeating: line, count: max(region.bounds.size.columns, 0)),
+      at: TerminalPosition(column: 0, row: 0), style: environment.defaultStyle)
+  }
+}
+
+extension StatusRule: DescribedView {
+  package var viewDescription: ViewDescription {
+    ViewDescription(role: "rule")
+  }
+}
+
+/// A strip's rule above its row of segments, or, when a stacking strip's segments take
+/// several rows, the rows alone: the rule gives up its row to them.
+private struct StatusLayout: Layout, Equatable {
+  var stacks: Bool
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    let row = subviews[1].sizeThatFits(proposal)
+    return TerminalSize(
+      columns: row.columns, rows: stacks && row.rows > 1 ? row.rows : row.rows + 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    let row = subviews[1].sizeThatFits(
+      ProposedSize(width: bounds.size.columns, height: proposal.height))
+    if stacks && row.rows > 1 {
+      subviews[0].place(
+        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 0))
+      subviews[1].place(
+        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: nil)
+      )
+    } else {
+      subviews[0].place(
+        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 1))
+      subviews[1].place(
+        at: TerminalPosition(
+          column: bounds.origin.column, row: bounds.origin.row + 1),
+        proposal: ProposedSize(width: bounds.size.columns, height: proposal.height))
+    }
   }
 }
 
@@ -198,14 +288,16 @@ enum FitsRoomKey: LayoutValueKey {
 /// The row of a strip with `content` in it.
 private struct StatusRow<Content: View>: View {
   let content: Content
+  let stacks: Bool
 
   var body: some View {
-    StatusRowLayout {
+    StatusRowLayout(stacks: stacks) {
       content
     }
   }
 
-  init(@ViewBuilder content: () -> Content) {
+  init(stacks: Bool, @ViewBuilder content: () -> Content) {
+    self.stacks = stacks
     self.content = content()
   }
 }
@@ -218,7 +310,7 @@ private struct StatusFill: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: proposal.width ?? 0, rows: 1)
+    TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 1)
   }
 
   func render(
