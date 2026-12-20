@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change        State        When    ╭─ v2.12.2 ───── ▐⇑ Promote  p▌ ─╮
+  Version  Change        State        When    ╭─ v2.12.2 ───── [⇑ Promote  p] ─╮
 ────────────────────────────────────────────  │ Drop the old coupon API        │
   v2.14.0  Cache cart t  ● canary    14:02 █  │ commit  178d6d9                │
   v2.13.2  Fix tax roun  ● live      11:40 █  │ author  Grace Hopper           │

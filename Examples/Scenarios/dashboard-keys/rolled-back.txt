@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1        ▐rolled back▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change        State        When    ╭─ v2.14.0 ───── ▐⇑ Promote  p▌ ─╮
+  Version  Change        State        When    ╭─ v2.14.0 ───── [⇑ Promote  p] ─╮
 ────────────────────────────────────────────  │ Cache cart totals              │
 ▌ v2.14.0  Cache cart t  ● reverted  14:02 █  │ commit  a1b9f3e                │
   v2.13.2  Fix tax roun  ● live      11:40 █  │ author  Ada Lovelace           │

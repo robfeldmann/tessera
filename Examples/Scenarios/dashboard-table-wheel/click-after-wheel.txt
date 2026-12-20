@@ -5,7 +5,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change        State        When    ╭─ v2.11.9 ───── ▐⇑ Promote  p▌ ─╮
+  Version  Change        State        When    ╭─ v2.11.9 ───── [⇑ Promote  p] ─╮
 ────────────────────────────────────────────  │ Upgrade the HTTP client        │
   v2.12.7  Log slow que  ● replaced    Fri │  │ commit  2e35b64                │
   v2.12.6  Trim cart pa  ● reverted    Thu █  │ author  Ada Lovelace           │

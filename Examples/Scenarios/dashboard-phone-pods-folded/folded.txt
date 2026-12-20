@@ -10,5 +10,5 @@ acme › checkout-api › production
 ╭─ eu-west-1b ─────────────────────────╮
 │ Move to a pod to read it.            │
 │                                      │
-│ ▐↻ Restart  ⇧ s▌                     │
+│ [↻ Restart  ⇧ s]                     │
 ╰──────────────────────────────────────╯

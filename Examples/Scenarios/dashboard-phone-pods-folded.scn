@@ -12,7 +12,7 @@ key ArrowDown
 key ArrowLeft
 expect text 8 "  ▸   eu-west-1c"
 expect text 9 "╭─ eu-west-1b ─────────────────────────╮"
-expect text 12 "│ ▐↻ Restart  ⇧ s▌                     │"
+expect text 12 "│ [↻ Restart  ⇧ s]                     │"
 expect text 13 "╰──────────────────────────────────────╯"
 check
 shot folded
