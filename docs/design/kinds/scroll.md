@@ -573,6 +573,8 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `a button scrolled out of sight to the side fires on its key once` (key table: buttons scrolled out of sight)
 - `a button a scroll view shows in part fires on its key once` (key table: buttons scrolled out of sight)
 - `a button in sight that declares the same key wins over one scrolled away` (key table: buttons scrolled out of sight)
+- `a button under the column of the mark scrolled out of sight fires on its key` (key table: buttons scrolled out of sight)
+- `a button scrolled out of sight takes a key the scroll view moves by` (key table: buttons scrolled out of sight)
 - `a button scrolled out of sight is not focused by Tab or pressed by a click` (key table: buttons scrolled out of sight)
 - `a button scrolled out of sight that cannot be pressed stays silent` (key table: buttons scrolled out of sight)
 - `a button scrolled out of sight keeps the legend's keys handled` (key table: buttons scrolled out of sight)

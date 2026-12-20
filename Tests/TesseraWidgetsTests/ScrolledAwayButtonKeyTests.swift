@@ -28,6 +28,8 @@ private final class ShelfApp: @MainActor Application {
   var offset = TerminalPosition(column: 0, row: 0)
   var zapState = ZapState.enabled
   var savesOnZ = false
+  var zapShortcut = "z"
+  /// The width of a frame the button stands at the trailing edge of, when set.
   var zapWidth: Int?
   var axes: Axis.Set = .vertical
   private(set) var applied: [InputEvent] = []
@@ -59,10 +61,15 @@ private final class ShelfApp: @MainActor Application {
   }
 
   @ViewBuilder private var zap: some View {
-    let button = Button("Zap") { self.zaps += 1 }.keyboardShortcut("z")
+    let button = Button("Zap") { self.zaps += 1 }.keyboardShortcut(zapShortcut)
     switch zapState {
     case .collapsed: button.frame(height: 0)
-    case .enabled: button
+    case .enabled:
+      if let zapWidth {
+        button.frame(width: zapWidth, alignment: .trailing)
+      } else {
+        button
+      }
     case .disabled: button.disabled()
     case .inert: button.inert()
     case .hidden: button.hidden()
@@ -103,7 +110,7 @@ private func zapIdentity(in graph: ViewGraph) throws -> NodeIdentity {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Scroll view keys` {
+struct `Keys of buttons scrolled out of sight` {
   @Test
   func `a button scrolled out of sight fires on its key once and is listed`() throws {
     let app = ShelfApp()
@@ -114,7 +121,7 @@ struct `Scroll view keys` {
     #expect(pressed == .handled)
     #expect(app.zaps == 1)
     #expect(app.applied.isEmpty)
-    #expect(legend(of: graph) == ["zap"])
+    #expect(legend(of: graph) == ["zap", "scroll"])
     #expect(try !graph.focusOrder.contains(zapIdentity(in: graph)))
   }
 
@@ -150,7 +157,7 @@ struct `Scroll view keys` {
 
     #expect(pressed == .handled)
     #expect(app.zaps == 1)
-    #expect(legend(of: graph) == ["zap"])
+    #expect(legend(of: graph) == ["zap", "scroll"])
   }
 
   @Test
@@ -179,6 +186,39 @@ struct `Scroll view keys` {
     #expect(app.zaps == 0)
   }
 
+  @Test
+  func `a button under the column of the mark scrolled out of sight fires on its key`()
+    throws
+  {
+    let app = ShelfApp()
+    app.zapWidth = 20
+    let graph = makeGraph(for: app)
+    let zap = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.label == "Zap" })
+
+    let pressed = press(zapKey, on: app, in: graph)
+
+    #expect(zap.frame.origin.column + zap.frame.size.columns == 20)
+    #expect(pressed == .handled)
+    #expect(app.zaps == 1)
+  }
+
+  @Test(arguments: [("pagedown", KeyCode.pageDown), ("down", .down)])
+  func `a button scrolled out of sight takes a key the scroll view moves by`(
+    shortcut: String, code: KeyCode
+  ) {
+    let app = ShelfApp()
+    app.zapShortcut = shortcut
+    let graph = makeGraph(for: app)
+
+    let pressed = press(.key(Key(code: code)), on: app, in: graph)
+
+    #expect(pressed == .handled)
+    #expect(app.zaps == 1)
+    #expect(app.offset == TerminalPosition(column: 0, row: 0))
+    #expect(app.applied.isEmpty)
+  }
+
   @Test(arguments: [ZapState.collapsed, .disabled, .hidden, .inert])
   fileprivate func `a button scrolled out of sight that cannot be pressed stays silent`(
     state: ZapState
@@ -192,7 +232,7 @@ struct `Scroll view keys` {
     #expect(pressed == .ignored)
     #expect(app.zaps == 0)
     #expect(app.applied == [zapKey])
-    #expect(legend(of: graph).isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
   }
 
   @Test
@@ -210,7 +250,7 @@ struct `Scroll view keys` {
       .map(\.text)
     }
 
-    #expect(seen.legend == ["z zap"])
+    #expect(seen.legend == ["z zap", "PageDown scroll"])
     #expect(seen.texts.isEmpty, "\(seen.texts)")
   }
 }
@@ -284,7 +324,7 @@ private func character(_ text: Character) -> Key {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Scroll view keys of what holds buttons` {
+struct `Keys of what holds buttons scrolled out of sight` {
   @Test
   func `a button group scrolled out of sight fires each key once and lists each once`() {
     let tally = Tally()
@@ -302,7 +342,7 @@ struct `Scroll view keys of what holds buttons` {
     #expect(applied == .handled)
     #expect(backed == .handled)
     #expect(tally.counts == ["Apply": 1, "Back": 1])
-    #expect(legend(of: graph) == ["apply", "back"])
+    #expect(legend(of: graph) == ["apply", "back", "scroll"])
   }
 
   @Test
@@ -323,7 +363,7 @@ struct `Scroll view keys of what holds buttons` {
     #expect(shipped == .handled)
     #expect(logged == .handled)
     #expect(tally.counts == ["Ship": 1, "Log": 1])
-    #expect(legend(of: graph).sorted() == ["log", "ship"])
+    #expect(legend(of: graph).sorted() == ["log", "scroll", "ship"])
   }
 
   @Test
@@ -344,7 +384,7 @@ struct `Scroll view keys of what holds buttons` {
 
     #expect(pressed == .ignored)
     #expect(tally.counts.isEmpty)
-    #expect(legend(of: graph).isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
   }
 
   @Test
@@ -365,7 +405,7 @@ struct `Scroll view keys of what holds buttons` {
 
     #expect(pressed == .ignored)
     #expect(tally.counts.isEmpty)
-    #expect(legend(of: graph).isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
   }
 
   @Test
@@ -386,7 +426,7 @@ struct `Scroll view keys of what holds buttons` {
 
     #expect(pressed == .handled)
     #expect(tally.counts == ["Ship": 1])
-    #expect(legend(of: graph) == ["ship"])
+    #expect(legend(of: graph) == ["ship", "scroll"])
   }
 
   @Test
@@ -406,7 +446,7 @@ struct `Scroll view keys of what holds buttons` {
     #expect(answers == [.ignored, .ignored, .ignored])
     #expect(tally.counts.isEmpty)
     #expect(app.applied == keys.map { .key($0) })
-    #expect(legend(of: graph).isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
   }
 
   @Test
@@ -427,7 +467,7 @@ struct `Scroll view keys of what holds buttons` {
 
     #expect(answers == [.ignored, .ignored, .ignored])
     #expect(tally.counts.isEmpty)
-    #expect(legend(of: graph).isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
   }
 
   @Test(arguments: [PaddedItems.bordered, .flex])
@@ -469,7 +509,7 @@ struct `Scroll view keys of what holds buttons` {
 
     #expect(answers == [.handled, .handled])
     #expect(tally.counts == ["A": 1, "B": 1])
-    #expect(legend(of: graph).sorted() == ["a", "b"])
+    #expect(legend(of: graph).sorted() == ["a", "b", "scroll"])
   }
 }
 

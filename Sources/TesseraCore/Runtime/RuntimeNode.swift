@@ -15,7 +15,9 @@ package final class RuntimeNode {
   package var measuredSize: TerminalSize?
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
-  /// The clip the layout that placed the node asked for, or `nil` when it asked for none.
+  /// The clip the layout that placed the node asked for, or `nil` when it asked for none
+  /// or is a scroll port's, whose clip to its viewport the graph undoes as it does the
+  /// port's own.
   package var requestedClip: Rect?
   package var needsLayout = true
   package var needsRender = true

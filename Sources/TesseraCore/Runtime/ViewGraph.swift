@@ -1052,7 +1052,8 @@ extension ViewGraph {
       of: node,
       in: frame,
       collector: collector,
-      clip: node.clip
+      clip: node.clip,
+      byScrollPort: node.holdsScrollPort
     )
     for list in contents.emptyLists {
       placeEmptyList(list, at: frame.origin, clip: node.clip)
@@ -1066,11 +1067,13 @@ extension ViewGraph {
   /// the child lists that contain no placed subview. Each nonempty descendant list takes
   /// the union of its children's frames, and each wrapper that applies to several subviews
   /// the union of the frames it gave them; the caller positions the returned empty lists.
+  /// `byScrollPort` says whether the layout is a scroll port's.
   private func placeLayoutChildren(
     of node: RuntimeNode,
     in bounds: Rect,
     collector: _LayoutPlacementCollector,
-    clip: Rect
+    clip: Rect,
+    byScrollPort: Bool
   ) -> (union: Rect?, emptyLists: [RuntimeNode]) {
     var union: Rect?
     var emptyLists: [RuntimeNode] = []
@@ -1081,7 +1084,8 @@ extension ViewGraph {
           of: child,
           in: bounds,
           collector: collector,
-          clip: clip
+          clip: clip,
+          byScrollPort: byScrollPort
         )
         if let contentsFrame = contents.union {
           let listFrame =
@@ -1100,7 +1104,8 @@ extension ViewGraph {
           child,
           in: bounds,
           collector: collector,
-          clip: clip
+          clip: clip,
+          byScrollPort: byScrollPort
         )
       }
 
@@ -1113,11 +1118,15 @@ extension ViewGraph {
 
   /// Places one layout subview where the layout put it and returns its frame, or hides it
   /// at the layout's origin and returns `nil` when the layout did not place it.
+  ///
+  /// A scroll port's clip to its viewport is not recorded as the clip the subview asked
+  /// for: the room of a scroll port's content undoes it, as it undoes the port's own clip.
   private func placeLayoutSubview(
     _ child: RuntimeNode,
     in bounds: Rect,
     collector: _LayoutPlacementCollector,
-    clip: Rect
+    clip: Rect,
+    byScrollPort: Bool
   ) -> Rect? {
     guard let placement = collector.placements[ObjectIdentifier(child)] else {
       placeHidden(child, at: bounds.origin, clip: clip)
@@ -1137,7 +1146,9 @@ extension ViewGraph {
     } else {
       childClip = clip
     }
-    place(child, in: childFrame, clip: childClip, requestedClip: placement.clip)
+    place(
+      child, in: childFrame, clip: childClip,
+      requestedClip: byScrollPort ? nil : placement.clip)
     return childFrame
   }
 
@@ -3023,18 +3034,22 @@ extension RuntimeNode {
   /// when no scroll port holds them.
   ///
   /// A scroll port that has room gives its children the whole of its content on each axis
-  /// it scrolls, drawn at its offset, and its own room on the other, where its clip holds.
+  /// it scrolls, drawn at its offset, and on the other its room within its viewport, where
+  /// its clip holds, so the cells its marks take hold none of the content.
   fileprivate func childRoom(room: Rect, portRoom: Rect?) -> Rect? {
     guard holdsScrollPort, !room.isEmpty, let port = (view as? any _ScrollPortView)?.port
     else {
       return portRoom == nil ? nil : room
     }
+    let held =
+      room.intersection(Rect(origin: frame.origin, size: port.viewportSize))
+      ?? Rect(origin: room.origin, size: TerminalSize(columns: 0, rows: 0))
     return Rect(
       column: port.scrollsColumns
-        ? frame.origin.column - port.offset.column : room.origin.column,
-      row: port.scrollsRows ? frame.origin.row - port.offset.row : room.origin.row,
-      columns: port.scrollsColumns ? port.contentSize.columns : room.size.columns,
-      rows: port.scrollsRows ? port.contentSize.rows : room.size.rows
+        ? frame.origin.column - port.offset.column : held.origin.column,
+      row: port.scrollsRows ? frame.origin.row - port.offset.row : held.origin.row,
+      columns: port.scrollsColumns ? port.contentSize.columns : held.size.columns,
+      rows: port.scrollsRows ? port.contentSize.rows : held.size.rows
     )
   }
 }
