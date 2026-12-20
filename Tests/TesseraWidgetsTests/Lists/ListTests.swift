@@ -911,6 +911,25 @@ struct `List kind` {
   }
 
   @Test
+  func `a turn at the end of a list leaves what the wheel last did`() throws {
+    let app = WheelApp()
+    app.selection = "r2"
+    let graph = makeGraph(for: app, rows: 4)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    // Four rows end three rows down at one, which shows `r2` the wheel scrolled away.
+    app.count = 4
+    graph.update()
+    graph.layoutIfNeeded()
+
+    let atEnd = Step.run(
+      app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+
+    #expect(atEnd == .ignored)
+    #expect(try scrolled(in: graph) == .integer(1))
+    #expect(try wheeled(in: graph) == .bool(true))
+  }
+
+  @Test
   func `a list at its last row passes a turn to the scroll view that holds it`() throws {
     let app = ScrolledListApp()
     let graph = makeGraph(for: app, rows: 4)

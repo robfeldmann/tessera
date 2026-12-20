@@ -1560,6 +1560,30 @@ private func foldedNodes() -> [TreeNode] {
   ] + flatNodes(19)
 }
 
+/// A tree of six rows three lines high above two rows of text, in a scroll view with no
+/// binding four lines high.
+@MainActor
+private final class ScrolledTreeApp: @MainActor Application {
+  var body: some View {
+    ScrollView {
+      Col(spacing: .none) {
+        Tree(flatNodes(6)).frame(height: 3)
+        Text("end\nend")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// How far the scroll view of `graph` is scrolled.
+@MainActor
+private func outerScroll(_ graph: ViewGraph) -> DescriptionValue? {
+  graph.diagnostics.nodes
+    .first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
+    .viewState["scroll"]
+}
+
 /// A turn of the wheel over the tree's rows.
 private func wheel(_ direction: MouseScrollDirection) -> InputEvent {
   .mouse(
@@ -1692,6 +1716,38 @@ struct TreeScrollTests {
     #expect(
       Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
         == .ignored)
+  }
+
+  @Test
+  func `a tree that can still scroll takes a turn from the scroll view that holds it`()
+    throws
+  {
+    let app = ScrolledTreeApp()
+    let graph = makeGraph(for: app, rows: 4)
+
+    let disposition = Step.run(
+      app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(disposition == .handled)
+    #expect(try reported("scroll", graph) == .integer(3))
+    #expect(outerScroll(graph) == .integer(0))
+  }
+
+  @Test
+  func `a tree at its last row passes a turn to the scroll view that holds it`() throws {
+    let app = ScrolledTreeApp()
+    let graph = makeGraph(for: app, rows: 4)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    let disposition = Step.run(
+      app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(disposition == .handled)
+    #expect(try reported("scroll", graph) == .integer(3))
+    #expect(outerScroll(graph) == .integer(1))
   }
 
   @Test
