@@ -5,9 +5,19 @@ app scroll
 size 40x14
 term colors=true theme=dark
 
+# A step's button under the head row has its frame there and shows no cell, so a press on
+# the head row's cell above it presses nothing: the head reads the same and the press reaches
+# the head's row.
+wheel down 3 38,5
+expect state id=page scroll 3
+expect node label=Notify clipped
+click 5,0
+expect text 0 "Key rotation       running · 0 of 4 done"
+expect hit 5,0 role=row nth=0
+
 # A step's button above the page's top row shows no cell, so a press cannot reach it, and
 # the next step's button still takes the press.
-wheel down 5 38,5
+wheel down 2 38,5
 expect state id=page scroll 5
 expect node label=Notify clipped
 expect node label=Freeze visible
