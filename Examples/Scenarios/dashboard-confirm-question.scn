@@ -1,0 +1,32 @@
+# A confirm at 40x14, a phone with its keyboard up: the whole question takes the dock's first
+# row, in place of the rule, and the buttons the second, whichever of Promote, Roll back and
+# Restart asked. The page above keeps its rows, and Cancel is one button, `Escape` closing the
+# confirm each time.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key p
+expect text 11 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+expect text 12 " ⚠ Promote v2.14.0 to 50%?"
+expect text 13 " ❯ ▐Promote  y▌   Cancel  esc"
+check
+shot promote
+key Escape
+
+key R
+expect text 11 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+expect text 12 " ⚠ Roll back v2.14.0?"
+expect text 13 "   ▐Roll back  y▌ ❯ Cancel  esc"
+check
+shot roll-back
+key Escape
+
+key ]
+key S
+expect text 12 " ⚠ Restart checkout-7d9f-8mzp?"
+expect text 13 " ❯ ▐Restart  y▌   Cancel  esc"
+check
+shot restart
+key Escape
+expect text 9 "▌ │ │   ● checkout-7d9f-8mzp"

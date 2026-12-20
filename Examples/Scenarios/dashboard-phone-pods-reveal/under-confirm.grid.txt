@@ -11,8 +11,8 @@ acme › checkout-api › production
 ▌ │ │   ● checkout-6c1e-r5tw
 ╭─ checkout-6c1e-r5tw ─────────────────╮
 │ image     v2.13.2                    │
-────────────────────────────────────────
- ⚠ Resta…  ❯ ▐Restart  y▌   Cancel  esc
+ ⚠ Restart checkout-6c1e-r5tw?
+ ❯ ▐Restart  y▌   Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -26,8 +26,8 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
 BKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
 A.BBBBB................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-NNNNNNNNNNNONNEEEEEEEPPPNNONNNNNNNQQQQQN
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+NONNEEEEEEEPPPNNONNNNNNNQQQQQNNNNNNNNNNN
 ── legend ──
 .  default
 A  fg=#707070

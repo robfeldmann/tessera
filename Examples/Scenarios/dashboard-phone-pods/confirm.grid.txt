@@ -11,8 +11,8 @@ acme › checkout-api › production
   ▾   eu-west-1b
 ╭─ checkout-7d9f-8mzp ─────────────────╮
 │ image     v2.14.0                    │
-────────────────────────────────────────
- ⚠ Resta…  ❯ ▐Restart  y▌   Cancel  esc
+ ⚠ Restart checkout-7d9f-8mzp?
+ ❯ ▐Restart  y▌   Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -26,8 +26,8 @@ BJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..B
 AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
 A.BBBBB................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-NNNNNNNNNNNONNEEEEEEEPPPNNONNNNNNNQQQQQN
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+NONNEEEEEEEPPPNNONNNNNNNQQQQQNNNNNNNNNNN
 ── legend ──
 .  default
 A  fg=#707070

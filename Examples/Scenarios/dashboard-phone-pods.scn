@@ -44,7 +44,8 @@ expect text 12 "│ ▐↻ Restart  ⇧ s▌                     │"
 wheel up 9 13,12
 expect text 11 "╭─ checkout-7d9f-8mzp ─────────────────╮"
 key S
-expect text 13 " ⚠ Resta…  ❯ ▐Restart  y▌   Cancel  esc"
+expect text 12 " ⚠ Restart checkout-7d9f-8mzp?"
+expect text 13 " ❯ ▐Restart  y▌   Cancel  esc"
 check
 shot confirm
 key y

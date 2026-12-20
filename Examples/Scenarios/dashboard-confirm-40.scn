@@ -1,12 +1,13 @@
-# A confirm strip at 40x30, the demo's narrowest size: the question gives way and the strip
-# keeps its buttons, so `y` confirms on the keys alone, whichever of Promote, Roll back and
-# Restart asked; the buttons are also clicked where they are drawn, and a click on Cancel
-# closes the strip and changes nothing.
+# A confirm strip at 40x30, the demo's narrowest width: the question takes a row above the
+# buttons, in place of the rule, and `y` confirms on the keys alone, whichever of Promote,
+# Roll back and Restart asked; the buttons are also clicked where they are drawn, and a
+# click on Cancel closes the strip and changes nothing.
 app deploy-dashboard
 size 40x30
 term colors=true theme=dark
 
 key R
+expect text "⚠ Roll back v2.14.0?"
 expect text "Roll back  y"
 shot roll-back
 key y

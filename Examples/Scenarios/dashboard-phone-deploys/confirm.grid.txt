@@ -11,8 +11,8 @@ acme › checkout-api › production
   v2.13.2  Fix tax roundin  ● live     │
   v2.13.1  Retry payment w  ● reverted │
 ╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
-────────────────────────────────────────
- ⚠ Promo…  ❯ ▐Promote  y▌   Cancel  esc
+ ⚠ Promote v2.14.0 to 50%?
+ ❯ ▐Promote  y▌   Cancel  esc
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -26,8 +26,8 @@ BJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
 ............................L..........A
 ............................M..........A
 AA.CCCCCCC.AAAAAAAAAAA.DNNEEEEEEENNND.AA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-OOOOOOOOOOOPOOEEEEEEENNNOOPOOOOOOOQQQQQO
+OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+OPOOEEEEEEENNNOOPOOOOOOOQQQQQOOOOOOOOOOO
 ── legend ──
 .  default
 A  fg=#707070

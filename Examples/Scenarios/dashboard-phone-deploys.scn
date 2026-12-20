@@ -4,9 +4,10 @@
 # back, and the wheel over the card scrolls it a row a turn, held to what the card holds;
 # the wheel over the table moves the table, not the card. The card's checks are out of
 # sight, so they are inert and Tab finds nothing to move to; scrolled into sight they take
-# focus by Tab. A confirm still fits the dock, at the cost of the card's peek and a table
-# row, and `y` answers it. At 40x20 the card shows seven rows and the legend is still away;
-# at 80x16 the card sits beside the table and the legend is back.
+# focus by Tab. A confirm takes the dock's two rows, its question on the first and its
+# buttons on the second, at the cost of the card's peek and a table row, and `y` answers
+# it. At 40x20 the card shows seven rows and the legend is still away; at 80x16 the card
+# sits beside the table and the legend is back.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -64,8 +65,8 @@ key K
 key K
 key K
 key p
-expect text "⚠ Promo"
-expect text 13 " ⚠ Promo…  ❯ ▐Promote  y▌   Cancel  esc"
+expect text 12 " ⚠ Promote v2.14.0 to 50%?"
+expect text 13 " ❯ ▐Promote  y▌   Cancel  esc"
 check
 shot confirm
 key y

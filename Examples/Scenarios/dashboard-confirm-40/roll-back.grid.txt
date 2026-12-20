@@ -27,7 +27,7 @@ acme › checkout-api › production
 │   ◷ Soak, 30 min            running  │
 │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
-────────────────────────────────────────
+ ⚠ Roll back v2.14.0?
    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 
@@ -58,7 +58,7 @@ A...L..........................BBBBBB..A
 A...O.........................BBBBBBB..A
 A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
 PRPPSSSSSSSSSTTTPPRPPPPPPPUUUUUPPPPPPPPP
 ── legend ──
 .  default
