@@ -375,9 +375,14 @@ import TesseraTerminalInput
       guard let window, window.overflows else {
         return .ignored
       }
-      state = settled
-      state.scroll = settled.scroll.scrolled(
+      let scroll = settled.scroll.scrolled(
         by: rows, count: self.rows.count, visible: window.count)
+      // A turn that moves no row is left to the scroll view that holds the table.
+      guard scroll != settled.scroll else {
+        return .ignored
+      }
+      state = settled
+      state.scroll = scroll
       // Only a turn that leaves the cursor out of view keeps a resize from showing it.
       let first = state.scroll.offset
       state.wheeled =

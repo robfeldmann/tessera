@@ -1991,20 +1991,22 @@ extension TableKindTests {
   }
 
   @Test
-  func `the wheel stops at the first and the last row and goes no further`() throws {
+  func `the wheel stops at the first and the last row and ignores a turn past them`()
+    throws
+  {
     let app = TableApp { pagedFixture() }
     let graph = makeGraph(for: app)
 
     #expect(
       Step.run(app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
-        == .handled)
+        == .ignored)
     #expect(try scrolled(graph) == .integer(0))
     for _ in 0..<10 {
       Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
     }
     #expect(
       Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
-        == .handled)
+        == .ignored)
     #expect(try scrolled(graph) == .integer(22))
   }
 

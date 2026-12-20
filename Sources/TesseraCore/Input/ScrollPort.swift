@@ -1,4 +1,5 @@
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// What a scrolling view drew at its last layout: the offset it drew its content at, the
 /// size of that content, and the size of the viewport that shows it.
@@ -24,6 +25,12 @@ package struct ScrollPort: Equatable, Sendable {
       column: scrollsColumns ? max(contentSize.columns - viewportSize.columns, 0) : 0,
       row: scrollsRows ? max(contentSize.rows - viewportSize.rows, 0) : 0
     )
+  }
+
+  /// Whether the content is larger than the viewport on an axis the view scrolls, so a
+  /// move can show another part of it.
+  package var overflows: Bool {
+    maximumOffset != TerminalPosition(column: 0, row: 0)
   }
 
   package init(
@@ -76,4 +83,9 @@ package protocol _ScrollPortView: _LayoutView {
   /// out, and answers `.ignored` too when the binding refuses the write, so the move can
   /// pass to the next scrolling view out.
   func scroll(to offset: TerminalPosition) -> EventDisposition
+
+  /// Moves the content for a turn of the wheel the graph offers the view, which no view
+  /// under the pointer inside it took, and answers `.ignored` when the turn moved nothing,
+  /// so the graph offers it to the next scrolling view out.
+  func wheel(_ direction: MouseScrollDirection) -> EventDisposition
 }

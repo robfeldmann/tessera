@@ -2488,7 +2488,10 @@ extension ViewGraph {
       targets.keptFocus = (node, targets.focusable.count)
     }
     node.isHitTarget = isTarget
-    var bounds = isTarget ? node.clip : nil
+    var bounds = isTarget || (!inert && takesWheel(node)) ? node.clip : nil
+    if bounds != nil, !isTarget {
+      targets.interest.insert(.wheel)
+    }
     for child in node.children {
       if let childBounds = collectInputTargets(
         child, into: &targets, preferring: preferring, inert: inert)
@@ -2529,17 +2532,21 @@ extension ViewGraph {
   ///
   /// The search enters only a subtree whose hit bounds hold the position, so its cost
   /// follows the depth of the tree rather than its size.
-  private func deepestTarget(at position: TerminalPosition, in node: RuntimeNode)
-    -> RuntimeNode?
-  {
+  ///
+  /// With `wheel`, a scroll view whose content overflows it is a hit target over its
+  /// whole clip, blank cells included, since a turn of the wheel there moves it.
+  private func deepestTarget(
+    at position: TerminalPosition, in node: RuntimeNode, wheel: Bool = false
+  ) -> RuntimeNode? {
     inputWalkVisits += 1
     for child in node.children.reversed()
     where !child.isHidden && child.hitBounds?.contains(position) == true {
-      if let hit = deepestTarget(at: position, in: child) {
+      if let hit = deepestTarget(at: position, in: child, wheel: wheel) {
         return hit
       }
     }
-    return node.isHitTarget && node.clip.contains(position) ? node : nil
+    let isTarget = node.isHitTarget || (wheel && takesWheel(node))
+    return isTarget && node.clip.contains(position) ? node : nil
   }
 
   /// The node under `position` and every node that holds it, innermost first; empty when
@@ -2585,11 +2592,15 @@ extension ViewGraph {
 
   /// The node under `position` and every node that holds it, innermost first, less an
   /// inert view and the nodes in it, which a pointer event passes by.
-  private func hitChain(at position: TerminalPosition) -> [RuntimeNode] {
+  ///
+  /// With `wheel`, an overflowing scroll view is a hit target over its blank cells too.
+  private func hitChain(
+    at position: TerminalPosition, wheel: Bool = false
+  ) -> [RuntimeNode] {
     var chain: [RuntimeNode] = []
     var node =
       rootNode.hitBounds?.contains(position) == true
-      ? deepestTarget(at: position, in: rootNode) : nil
+      ? deepestTarget(at: position, in: rootNode, wheel: wheel) : nil
     while let current = node {
       if (current.view as? any _InertView)?.isInert == true {
         chain.removeAll(keepingCapacity: true)
@@ -2605,7 +2616,8 @@ extension ViewGraph {
     _ event: InputEvent, _ mouse: MouseEvent, at time: Duration?
   ) -> DispatchRecord {
     layoutIfNeeded()
-    let chain = hitChain(at: mouse.position)
+    let isWheel = if case .scroll = mouse.kind { true } else { false }
+    let chain = hitChain(at: mouse.position, wheel: isWheel)
     var record = DispatchRecord(
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
@@ -2642,8 +2654,8 @@ extension ViewGraph {
     case .scroll:
       let outside = offerOutside(
         mouse, clicks: .single, skipping: chain, asking: .outsideWheel, to: &record)
-      if outside == nil {
-        offer(mouse, along: chain, asking: .wheel, to: &record)
+      if outside == nil, case .scroll(let direction) = mouse.kind {
+        offerWheel(mouse, direction, along: chain, to: &record)
       }
     }
     return record
@@ -2811,6 +2823,43 @@ extension ViewGraph {
     record.stage = .captured
     record.describedEvent = described
     return node
+  }
+}
+
+extension ViewGraph {
+  /// Whether a turn of the wheel over `node` can move it: it is a visible scroll view
+  /// whose content overflows it at its last layout.
+  private func takesWheel(_ node: RuntimeNode) -> Bool {
+    node.holdsScrollPort && Self.isVisible(node)
+      && (node.view as? any _ScrollPortView)?.port?.overflows == true
+  }
+
+  /// Offers a turn of the wheel along `chain`, innermost first, until one takes it: to
+  /// each described view that asks for the wheel, and to each scroll view, which moves
+  /// unless it is at the end the turn leads past or its binding refuses the move.
+  private func offerWheel(
+    _ mouse: MouseEvent, _ direction: MouseScrollDirection, along chain: [RuntimeNode],
+    to record: inout DispatchRecord
+  ) {
+    var isFirstOffer = true
+    for node in chain {
+      let offers = record.path.count
+      if node.holdsScrollPort, let scroller = node.view as? any _ScrollPortView {
+        record.path.append(node.identity)
+        if scroller.wheel(direction) == .handled {
+          node.isScrolledByUser = true
+          record.disposition = .handled
+          record.handler = node.identity
+        }
+      } else {
+        offer(mouse, along: [node], asking: .wheel, to: &record)
+      }
+      if record.disposition == .handled {
+        record.stage = isFirstOffer ? .hit : .ancestor
+        return
+      }
+      isFirstOffer = isFirstOffer && record.path.count == offers
+    }
   }
 }
 

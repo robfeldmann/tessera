@@ -840,7 +840,8 @@ struct PointerRoutingTests {
     interest = []
     record()
 
-    #expect(tracking == [.none, .buttons, .motion, .none, .motion, .none])
-    #expect(graph.pointerInterest.isEmpty)
+    // The scroll view overflows, so it asks for the wheel itself throughout.
+    #expect(tracking == [.buttons, .buttons, .motion, .buttons, .motion, .buttons])
+    #expect(graph.pointerInterest == .wheel)
   }
 }

@@ -9,10 +9,10 @@ import TesseraHarness
 /// rollout's badge, the people on call), the stats strip, the card of the deploy in flight,
 /// the recent deploys, the resources and the incidents, and the status strip in the dock
 /// with the facts on the left and the key legend on the right. `j` and `k` or down and up
-/// scroll a page taller than the screen, as does the mouse wheel when the terminal reports
-/// it; space or page down scroll a screen forward, and page up, `b` or shift and space,
-/// where the terminal reports shift on a space, scroll one back; home or `g` and end or `G`
-/// jump to the top and the end. The dock says when more lies below; `q` quits.
+/// scroll a page taller than the screen, as does the mouse wheel, a row a notch, when the
+/// terminal reports it; space or page down scroll a screen forward, and page up, `b` or
+/// shift and space, where the terminal reports shift on a space, scroll one back; home or
+/// `g` and end or `G` jump to the top and the end. The dock says when more lies below; `q` quits.
 ///
 /// `c` cycles the whole screen, the dock included, through colour, no colour and ASCII
 /// glyphs, and the dock's legend names the mode now showing. Each mode overrides the
@@ -32,9 +32,6 @@ final class StatusPageDemo: @MainActor Demo {
   ]
   static let fixtures: [DemoFixture<StatusPageDemo>] = []
 
-  /// The rows one notch of a mouse wheel, or a step of a swipe, scrolls.
-  private static let wheelRows = 3
-
   private let extent = StatusPageExtent()
   private var scroll = 0
   private var drawing = KindLooksDrawing.terminal
@@ -50,7 +47,7 @@ final class StatusPageDemo: @MainActor Demo {
 
   var body: some View {
     StatusPageFrame(extent: extent, scroll: scroll) {
-      ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
+      ScrollView(offset: Binding(get: { self.offset }, set: { self.scroll = $0.row })) {
         StatusPageProbe(extent: extent) {
           StatusPageContent()
         }
@@ -71,12 +68,6 @@ final class StatusPageDemo: @MainActor Demo {
     switch event {
     case .key(let key) where key.kind != .release:
       apply(key)
-    case .mouse(let mouse):
-      switch mouse.kind {
-      case .scroll(.down): scrollBy(Self.wheelRows)
-      case .scroll(.up): scrollBy(-Self.wheelRows)
-      default: break
-      }
     default:
       break
     }

@@ -158,6 +158,29 @@ private final class WheelApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// Six rows capped at three above two rows of text, in a scroll view with no binding.
+@MainActor
+private final class ScrolledListApp: @MainActor Application {
+  var selection: String? = "r1"
+
+  var body: some View {
+    ScrollView {
+      Col(spacing: .none) {
+        List(selection: selection) {
+          ForEach((1...6).map { "r\($0)" }, id: \.self) { id in
+            Item("row \(id)").id(id)
+          }
+        }
+        .max(.lines(3))
+        .onSelect { self.selection = $0 }
+        Text("end\nend")
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// Two lists of three rows, the program holding each one's selection.
 @MainActor
 private final class TwoListsApp: @MainActor Application {
@@ -869,6 +892,45 @@ struct `List kind` {
     #expect(trail == [.integer(3), .integer(3), .integer(3), .integer(0), .integer(0)])
     #expect(app.selection == "r1")
     #expect(framedSelection(in: graph) == "r1")
+  }
+
+  @Test
+  func `a list ignores a turn of the wheel that moves no row`() throws {
+    let app = WheelApp()
+    let graph = makeGraph(for: app, rows: 4)
+
+    let atTop = Step.run(
+      app, graph: graph, event: wheel(.up), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    let atEnd = Step.run(
+      app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+
+    #expect(atTop == .ignored)
+    #expect(atEnd == .ignored)
+    #expect(try scrolled(in: graph) == .integer(3))
+  }
+
+  @Test
+  func `a list at its last row passes a turn to the scroll view that holds it`() throws {
+    let app = ScrolledListApp()
+    let graph = makeGraph(for: app, rows: 4)
+    func outer() -> DescriptionValue? {
+      let node = graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+      }
+      return node?.viewState["scroll"]
+    }
+
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    let outerAfterList = outer()
+    let disposition = Step.run(
+      app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    graph.layoutIfNeeded()
+
+    #expect(outerAfterList == .integer(0))
+    #expect(disposition == .handled)
+    #expect(try scrolled(in: graph) == .integer(3))
+    #expect(outer() == .integer(1))
   }
 
   @Test

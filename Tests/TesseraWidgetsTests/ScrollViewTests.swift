@@ -3,6 +3,7 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
+import TesseraTerminalInput
 import TesseraTestSupport
 import Testing
 
@@ -660,4 +661,157 @@ func `a scroll view that takes the place of another starts at the origin`() thro
     B · · ·
     """
   }
+}
+
+// MARK: - The wheel
+
+/// A turn of the wheel over the cell at `column` and `row`.
+private func turn(_ direction: MouseScrollDirection, at column: Int, _ row: Int)
+  -> InputEvent
+{
+  .mouse(
+    MouseEvent(
+      kind: .scroll(direction), position: TerminalPosition(column: column, row: row))
+  )
+}
+
+/// The rows each scroll view of `graph` is scrolled by, the outermost first.
+private func scrolls(in graph: ViewGraph) -> [Int] {
+  graph.layoutIfNeeded()
+  return graph.diagnostics.nodes
+    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    .compactMap { node in
+      guard case .integer(let row)? = node.viewState["scroll"] else {
+        return nil
+      }
+      return row
+    }
+}
+
+/// A scroll view two rows tall, scrolled by `inner` when given, above three rows of its
+/// own, in a scroll view with no binding.
+private struct NestedRoot: View {
+  let inner: Binding<TerminalPosition>?
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(offset: inner) {
+          Text("A\nB\nC\nD")
+        }
+        .frame(height: 2)
+        Text("x\ny\nz")
+      }
+    }
+  }
+}
+
+@Test
+func `a turn of the wheel over a scroll view's blank cells moves it one row`() {
+  let counter = BodyCounter()
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: { CountingRoot(counter: counter, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let down = graph.dispatch(turn(.down, at: 3, 1))
+  let moved = withTestFrame(size: size) { graph.render(into: $0) }
+  let wheeled = scrollState(in: graph)["wheeled"]
+  let up = graph.dispatch(turn(.up, at: 3, 1))
+  let back = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(down == .handled)
+  #expect(up == .handled)
+  #expect(wheeled == .bool(true))
+  assertInlineSnapshot(of: moved, as: .bufferState) {
+    """
+    B · · ·
+    C · · ·
+    """
+  }
+  assertInlineSnapshot(of: back, as: .bufferState) {
+    """
+    A · · ·
+    B · · ·
+    """
+  }
+}
+
+@Test
+func `a turn of the wheel writes the row it moves to through the scroll view's binding`()
+{
+  let model = ScrollModel(
+    content: "A\nB\nC\nD", position: TerminalPosition(column: 0, row: 0))
+  let size = TerminalSize(columns: 4, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView(.vertical, offset: model.binding) {
+        Text(model.content)
+      }
+    },
+    size: size
+  )
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let disposition = graph.dispatch(turn(.down, at: 0, 0))
+
+  #expect(disposition == .handled)
+  #expect(model.position == TerminalPosition(column: 0, row: 1))
+  #expect(model.writes == 1)
+}
+
+@Test
+func `a sideways turn moves a scroll view one column only when it scrolls columns`() {
+  let wide = BodyCounter()
+  wide.content = "ABCDEF\nB\nC\nD"
+  let size = TerminalSize(columns: 4, rows: 2)
+  let both = ViewGraph(root: { CountingRoot(counter: wide, axes: .all) }, size: size)
+  let rows = ViewGraph(root: { CountingRoot(counter: wide, axes: .vertical) }, size: size)
+  _ = withTestFrame(size: size) { both.render(into: $0) }
+  _ = withTestFrame(size: size) { rows.render(into: $0) }
+
+  let right = both.dispatch(turn(.right, at: 0, 0))
+  both.layoutIfNeeded()
+  let rightOnRows = rows.dispatch(turn(.right, at: 0, 0))
+
+  #expect(right == .handled)
+  #expect(scrollState(in: both)["scrollColumns"] == .integer(1))
+  #expect(scrollState(in: both)["scroll"] == .integer(0))
+  #expect(rightOnRows == .ignored)
+}
+
+@Test
+func `a turn at either end of a scroll view passes to the scroll view that holds it`() {
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = ViewGraph(root: { NestedRoot(inner: nil) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  var trail: [String] = []
+
+  for event in [
+    turn(.up, at: 3, 0), turn(.down, at: 3, 0), turn(.down, at: 3, 0),
+    turn(.down, at: 3, 0), turn(.down, at: 3, 0), turn(.up, at: 3, 0),
+    turn(.up, at: 3, 0),
+  ] {
+    let disposition = graph.dispatch(event)
+    trail.append("\(disposition) \(scrolls(in: graph))")
+  }
+
+  #expect(
+    trail == [
+      "ignored [0, 0]", "handled [0, 1]", "handled [0, 2]", "handled [1, 2]",
+      "handled [2, 2]", "handled [1, 2]", "handled [1, 1]",
+    ])
+}
+
+@Test
+func `a turn a scroll view's program refuses passes to the scroll view that holds it`() {
+  let pinned = Binding(get: { TerminalPosition(column: 0, row: 0) }, set: { _ in })
+  let size = TerminalSize(columns: 4, rows: 3)
+  let graph = ViewGraph(root: { NestedRoot(inner: pinned) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let disposition = graph.dispatch(turn(.down, at: 0, 0))
+
+  #expect(disposition == .handled)
+  #expect(scrolls(in: graph) == [1, 0])
 }

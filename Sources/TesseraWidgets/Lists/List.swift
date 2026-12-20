@@ -252,7 +252,12 @@ extension List {
     }
     let count = state.rows.count
     let visible = visibleRows(of: count)
-    state.scroll = state.scroll.scrolled(by: rows, count: count, visible: visible)
+    let scroll = state.scroll.scrolled(by: rows, count: count, visible: visible)
+    // A turn that moves no row is left to the scroll view that holds the list.
+    guard scroll != state.scroll else {
+      return .ignored
+    }
+    state.scroll = scroll
     // Only a turn that leaves the selection out of view keeps a change of height or of
     // rows from showing it again.
     if let index = selectedIndex(in: state.rows) {

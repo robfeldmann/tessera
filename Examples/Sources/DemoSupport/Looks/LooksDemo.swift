@@ -15,10 +15,10 @@ import TesseraHarness
 /// `a` and `b` pick and turn to the next page, whose bottom block says which question got
 /// which pick until the next key; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
-/// page the drawing mode matters to; `j` and `k` or down and up scroll a page taller than the
-/// screen; `q` quits. A capital letter works as its lower-case key, except for quitting. The
-/// samples are inert, so they take no focus, key or click and every key reaches the
-/// program. Every pick is saved at once to the file ``LooksPicks`` names.
+/// page the drawing mode matters to; `j` and `k` or down and up, or the mouse wheel when the
+/// terminal reports it, scroll a page taller than the screen; `q` quits. A capital letter
+/// works as its lower-case key, except for quitting. The samples are inert, so they take no
+/// focus, key or click and every key reaches the program. Every pick is saved at once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -106,7 +106,7 @@ final class LooksDemo: @MainActor Demo {
     return VStack(alignment: .leading, spacing: 0) {
       head
       frame {
-        ScrollView(offset: Binding(get: { self.offset }, set: { _ in })) {
+        ScrollView(offset: Binding(get: { self.offset }, set: { self.scroll = $0.row })) {
           contentProbe {
             if isEmpty {
               Text("Every kind draws the one look its design page draws.")
