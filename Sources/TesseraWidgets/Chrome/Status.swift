@@ -253,28 +253,41 @@ extension StatusRule: DescribedView {
 private struct StatusLayout: Layout, Equatable {
   var stacks: Bool
 
+  /// The segment row's height offer and its size at `width`: nil, its natural height, unless
+  /// that is more rows than the offered height leaves it, which are those after the rule, or
+  /// all of them for a row that stacks in the rule's place.
+  private func fitRow(
+    width: Int?, height: Int?, subviews: Subviews
+  ) -> (offer: ProposedSize, size: TerminalSize, stacked: Bool) {
+    var offer = ProposedSize(width: width, height: nil)
+    var size = subviews[1].sizeThatFits(offer)
+    let stacked = stacks && size.rows > 1
+    if let height, size.rows > (stacked ? height : height - 1) {
+      offer = ProposedSize(width: width, height: max(stacked ? height : height - 1, 1))
+      size = subviews[1].sizeThatFits(offer)
+    }
+    return (offer, size, stacked)
+  }
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    let row = subviews[1].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+    let row = fitRow(width: proposal.width, height: proposal.height, subviews: subviews)
     return TerminalSize(
-      columns: row.columns, rows: stacks && row.rows > 1 ? row.rows : row.rows + 1)
+      columns: row.size.columns, rows: row.stacked ? row.size.rows : row.size.rows + 1)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let row = subviews[1].sizeThatFits(
-      ProposedSize(width: bounds.size.columns, height: nil))
-    if stacks && row.rows > 1 {
+    let width = bounds.size.columns
+    let row = fitRow(width: width, height: proposal.height, subviews: subviews)
+    if row.stacked {
       subviews[0].place(
-        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 0))
-      subviews[1].place(
-        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: nil)
-      )
+        at: bounds.origin, proposal: ProposedSize(width: width, height: 0))
+      subviews[1].place(at: bounds.origin, proposal: row.offer)
     } else {
       subviews[0].place(
-        at: bounds.origin, proposal: ProposedSize(width: bounds.size.columns, height: 1))
+        at: bounds.origin, proposal: ProposedSize(width: width, height: 1))
       subviews[1].place(
-        at: TerminalPosition(
-          column: bounds.origin.column, row: bounds.origin.row + 1),
-        proposal: ProposedSize(width: bounds.size.columns, height: nil))
+        at: TerminalPosition(column: bounds.origin.column, row: bounds.origin.row + 1),
+        proposal: row.offer)
     }
   }
 }

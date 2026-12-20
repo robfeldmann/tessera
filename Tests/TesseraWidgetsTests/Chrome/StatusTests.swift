@@ -667,6 +667,22 @@ struct `Status kind` {
   }
 
   @Test
+  func `a wrapping segment is cut with its ellipsis in a strip offered two rows`()
+    async throws
+  {
+    let strip = Status {
+      Seg { Text("alpha beta gamma delta").wrap(.word) }
+      Seg("right", side: .right)
+    }
+
+    let size = measuredSize(strip, ProposedSize(width: 14, height: 2))
+    let picture = try await drawnPicture(strip, columns: 14, rows: 2)
+
+    #expect(size == TerminalSize(columns: 14, rows: 2))
+    #expect(picture.rows[1].hasPrefix(" alpha beta…"))
+  }
+
+  @Test
   func `a strip in a horizontal stack draws as it does alone`() async throws {
     let strip = Status {
       Seg("left")
