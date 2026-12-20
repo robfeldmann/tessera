@@ -56,7 +56,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// pressing them. A press that sends `consume` is taken and changes nothing, so there is
   /// nothing for a key to reach.
   /// While a view captures input, only the parts and views on or inside it are judged, as
-  /// only its keys are offered until it lets go. Parts of one view of one role whose press
+  /// only its keys are offered until it lets go, and so a button inside it is flagged when
+  /// the capturing view declares the button's key and sends it under its own event name, as
+  /// a confirm does with its buttons' keys. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
   case pressesHaveKeys = "presses-have-keys"
 
