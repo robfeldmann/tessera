@@ -56,3 +56,12 @@ expect text "│ ▐↻ Restart  ⇧ s▌                     │"
 expect text 19 "╰──────────────────────────────────────╯"
 check
 shot pods-20
+
+# With every row on screen the tree declares no page keys; cut off again at 40x14 by the card,
+# some rows are off screen and it takes them.
+key PageDown
+expect state role=tree cursor "node-b1"
+resize 40x14
+key PageDown
+expect state role=tree cursor "zone-c"
+expect text 10 "▌ ▸   eu-west-1c"
