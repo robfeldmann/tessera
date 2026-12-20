@@ -6,8 +6,9 @@ import TesseraHarness
 ///
 /// Typed characters, the last key, and `Enter` presses show in the inspector; `Tab` and
 /// `Shift+Tab` move a pane marker in the status line, `ArrowDown`, `ArrowUp`, `PageDown`, and
-/// `PageUp` scroll the catalog, and `Ctrl+C` marks the status line `quit`. Below 60 columns
-/// the catalog pane collapses and the inspector takes the width.
+/// `PageUp` scroll the catalog, as does the mouse wheel, a row a notch, when the terminal
+/// reports it, and `Ctrl+C` marks the status line `quit`. Below 60 columns the catalog pane
+/// collapses and the inspector takes the width.
 final class Workspace: Demo {
   static let name = "workspace"
   static let minimum = TerminalSize(columns: 40, rows: 10)

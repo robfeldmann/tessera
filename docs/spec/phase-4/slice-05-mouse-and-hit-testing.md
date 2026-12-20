@@ -115,7 +115,7 @@ Application-owned text selection and copy ([Text selection](../../design/primiti
 
 ## Pointer cutover for controls, fields, panes, and viewports
 
-None of this is built yet.
+Of this section only the scroll view's wheel is built; control clicks, the text field's click-to-caret, and the split view's divider drag are not.
 
 Control clicks activate the focused responder through the same controlled binding/action path as keyboard activation. [`TextField`](../../design/kinds/input.md) gains the click-to-caret substrate: hit testing maps the visible grapheme-cell position to its ephemeral caret state without capturing the bound text. The [`SplitView`](../../design/kinds/split.md) divider gains pointer drag; the drag holds pointer capture and writes the controlled pane state through Phase 2.5's final negotiation.
 

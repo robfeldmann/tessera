@@ -18,7 +18,8 @@ import TesseraHarness
 /// page the drawing mode matters to; `j` and `k` or down and up, or the mouse wheel when the
 /// terminal reports it, scroll a page taller than the screen; `q` quits. A capital letter
 /// works as its lower-case key, except for quitting. The samples are inert, so they take no
-/// focus, key or click and every key reaches the program. Every pick is saved at once to the file ``LooksPicks`` names.
+/// focus, key or click and every key reaches the program. Every pick is saved at once to
+/// the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"

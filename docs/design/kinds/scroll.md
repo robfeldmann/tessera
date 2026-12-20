@@ -54,7 +54,7 @@ ScrollView(.vertical, offset: offset) { content }
 
 The offset binding is both the app's programmatic-scroll input and the recipient of keyboard and wheel scroll changes. Without a binding the viewport's node keeps the offset, starting at the origin, and keeps it while the app's body is evaluated again (key D4); with one, the binding is its one owner. Either way the node holds the port of the last layout (the offset drawn, the content size, and the viewport size), which tools read as the `scroll`, `content`, and `viewport` state keys in rows, the same three suffixed `Columns` when the viewport scrolls columns, and `wheeled`. ScrollView renders from `EnvironmentValues.isFocused` or its own focus identity, and handles keys when `ResponderContext.isFocused` is true or when focus lives inside its subtree (`ResponderContext.isFocusWithin`), so keys a focused descendant declines scroll the nearest able enclosing viewport. An owned `focusable(whileScrollable:)` identity additionally requires the offset binding and registers or withdraws as soon as a layout pass settles. Its effective enabled state gates all of this, so a disabled viewport paints no focus chrome and does not consume scroll keys. Disabled-axis components render and behave as zero. A binding value outside the newly measured range is effectively clamped for layout and rendering, but passive reconciliation does not write a corrective value into app state; the next user scroll begins from that effective value.
 
-> Deferred: keyboard and wheel input land in plan 032 step 12.1, and reveal on focus change in step 12.2. Drag scrolling is not planned: indicators are output-only (key F2).
+> Deferred: keyboard input lands in plan 032 step 12.1, and reveal on focus change in step 12.2. Drag scrolling is not planned: indicators are output-only (key F2).
 
 ## Prior art
 
@@ -271,7 +271,7 @@ R  fg=border
 
 ## States
 
-> Deferred: keyboard and wheel input land in plan 032 step 12.1, so until then the fixtures below are static. Keyboard claims apply only when callers compose explicit focus modifiers.
+> Deferred: keyboard input lands in plan 032 step 12.1, so until then the fixtures below are static. Keyboard claims apply only when callers compose explicit focus modifiers.
 
 ### Mobile
 
