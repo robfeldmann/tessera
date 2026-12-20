@@ -50,7 +50,7 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [x] 2.6a The scroll port — `522ddc73`, `c5ad58b7`; one critic round, a ship after fixes that the lead read; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, and `docs:lint`. As built, beside contract S2: `ScrollPort` also holds `scrollsRows` and `scrollsColumns` and has `held(_:)`, which holds an offset to the content; `_ScrollPortView` has `_port(in:proposal:subviews:)`, which the graph calls after layout; `RuntimeNode` has `scrollOffset`, `isScrolledByUser`, and `scrollOffsetBinding`; `ViewGraph.view(at:)` answers the view of a node. `scroll(to:)` answers `.ignored` when the binding refuses the write. Two `scroll(to:)` calls with no layout between both compare against the port of the last layout. A move of one row measures all the content again, as before the slice (owner to weigh).
   - [ ] 2.6b The wheel
   - [ ] 2.6c The scroll demo
-  - [ ] 2.6d `ScrollIndicator`
+  - [x] 2.6d `ScrollIndicator` — `7e3446e8`, `1511e179`; one critic round, a ship after three small fixes that the lead read; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, and `docs:lint`. `ScrollMark` is gone: a table draws its mark with `ScrollIndicator(axis:contentExtent:viewportExtent:effectiveOffset:)`, `thumb(track:)`, and `cell(_:of:in:)`. The strip is drawn again on a turn that moves the offset and not the thumb (owner to weigh).
   - [ ] 2.6e A scroll view draws its mark
   - [ ] 2.6f Scroll keys
   - [ ] 2.6g Buttons scrolled out of sight keep their keys
