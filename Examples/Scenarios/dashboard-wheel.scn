@@ -1,24 +1,26 @@
 # The deploy dashboard at 80x24 in a dark terminal under the mouse wheel. The terminal is
-# asked for mouse events, and nothing scrolls: of the eleven kinds only the list takes the
-# wheel, three rows a notch and only when it has more rows than its frame, and every list
-# on the dashboard fits its frame, since the table and the feed turn pages instead. The wheel
-# over the table, the card's checks, the pod tree and the feed moves no bar and no row.
+# asked for mouse events. The list and the table take the wheel, three rows a notch and only
+# when they have more rows than their frame: the deploys table scrolls its rows, and as many
+# notches back bring them to where they were, the bar on the same deploy. Every list on the
+# dashboard fits its frame, since the feed turns pages instead, so the wheel over the card's
+# checks, the pod tree and the feed moves no bar and no row.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
 expect mouse-tracking buttons
 wheel down 3 role=tableRow label=v2.13.1
-wheel up 3 role=tableRow label=v2.13.1
+expect state role=table scroll 9
+wheel up 3 role=table
+expect state role=table scroll 0
 expect state role=table cursor "v2.14.0"
-expect text 9 "▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │"
-expect text 18 "  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │"
-expect text "1–10 of 48 deploys"
+expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  a1b9f3e              │"
+expect text 20 "  v2.12.2  Drop the old c  ● replaced    Wed │  ╰──────────────────────────────╯"
 wheel down 3 role=list
 wheel up 3 role=list
-expect text 14 "  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │"
-expect text 17 "  v2.12.5  New Postgres dri  ● replaced    Thu  │   ◷ Soak, 30 min    running  │"
-expect text "1–10 of 48 deploys"
+expect text 14 "  v2.12.8  Add Apple Pay   ● replaced    Fri │  │   ✔ Smoke tests      passed  │"
+expect text 17 "  v2.12.5  New Postgres d  ● replaced    Thu │  │   ◷ Soak, 30 min    running  │"
+expect state role=table scroll 0
 check
 shot deploys
 

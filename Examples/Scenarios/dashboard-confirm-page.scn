@@ -1,35 +1,35 @@
-# A confirm strip asks about one deploy, and the deploys page cannot turn under it. A click
-# on the pager's arrow while it shows is a press outside the strip: it cancels the strip and
-# leaves the page, so `y` after it finds no strip and changes nothing; the arrow turns the
-# page once no strip shows. Page Down in the card's checks under a strip is taken: the page
-# stays, the question stays, and `y` answers it for the deploy it asked about.
+# A confirm strip asks about one deploy, and the selection cannot move under it. A click on a
+# deploy row while it shows is a press outside the strip: it cancels the strip and leaves the
+# selection, so `y` after it finds no strip and changes nothing; a click on a row picks it
+# once no strip shows. Page Down in the table, which has focus, under a strip is taken: the
+# selection stays, the question stays, and `y` answers it for the deploy it asked about.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
 key R
 expect text "⚠ Roll back v2.14.0?"
-click role=pagerArrow label=next
-expect text "1–10 of 48 deploys"
+click role=tableRow label=v2.12.9
+expect state role=table cursor "v2.14.0"
 expect text "╭─ v2.14.0"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
-shot click-on-pager
+shot click-on-row
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
-click role=pagerArrow label=next
-expect text "11–20 of 48 deploys"
-click role=pagerArrow label=previous
-expect text "1–10 of 48 deploys"
+click role=tableRow label=v2.12.9
+expect state role=table cursor "v2.12.9"
+click role=tableRow label=v2.14.0
+expect state role=table cursor "v2.14.0"
 
-key Tab
-expect focused role=list
+expect focused role=table
 key p
 expect text "⚠ Promote v2.14.0 to 50%?"
 key PageDown
-expect text "1–10 of 48 deploys"
+expect state role=table cursor "v2.14.0"
+expect state role=table scroll 0
 expect text 23 " ⚠ Promote v2.14.0 to 50%?  ❯ ▐Promote  y▌   Cancel  esc"
 shot page-down-under-confirm
 key y
 expect text 2 "acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
-expect text "1–10 of 48 deploys"
+expect state role=table cursor "v2.14.0"
 check

@@ -1,0 +1,60 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change            State        When  ╭─ v2.8.6 ──── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Drop the old coupon API      │
+  v2.14.0  Cache cart total  ● canary    14:02  │ commit  2770d5e              │
+  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Grace Hopper         │
+  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    0 of 12              │
+  v2.13.0  Split the cart    ● replaced    Mon  │ ended   Sun                  │
+  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
+  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres dri  ● replaced    Thu  │   ✔ Soak, 30 min     passed  │
+  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
+  v2.12.3  Index the orders  ● replaced    Wed  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+  v2.12.2  Drop the old cou  ● replaced    Wed  ╰──────────────────────────────╯
+  v2.12.1  Fix a currency t  ● replaced    Tue
+  v2.12.0  Batch inventory   ● replaced    Tue
+  v2.11.9  Upgrade the HTTP  ● reverted    Tue
+  v2.11.8  Mask card number  ● replaced    Tue
+  v2.11.7  Move sessions to  ● replaced    Mon
+  v2.11.6  Speed up the sea  ● replaced    Mon
+  v2.11.5  Fix the empty ca  ● replaced    Sun
+  v2.11.4  Add order notes   ● replaced    Sun
+  v2.11.3  Retire the v1 en  ● replaced    Sat
+  v2.11.2  Tune the connect  ● reverted    Sat
+  v2.11.1  Index the orders  ● replaced    Fri
+  v2.11.0  Drop the old cou  ● replaced    Fri
+  v2.10.9  Fix a currency t  ● replaced    Wed
+  v2.10.8  Batch inventory   ● replaced    Wed
+  v2.10.7  Upgrade the HTTP  ● replaced    Tue
+  v2.10.6  Mask card number  ● replaced    Tue
+  v2.10.5  Move sessions to  ● reverted    Tue
+  v2.10.4  Speed up the sea  ● replaced    Tue
+  v2.10.3  Fix the empty ca  ● replaced    Mon
+  v2.10.2  Add order notes   ● replaced    Mon
+  v2.10.1  Retire the v1 en  ● replaced    Sun
+  v2.10.0  Tune the connect  ● replaced    Sun
+  v2.9.9   Index the orders  ● replaced    Sat
+  v2.9.8   Drop the old cou  ● reverted    Sat
+  v2.9.7   Fix a currency t  ● replaced    Fri
+  v2.9.6   Batch inventory   ● replaced    Fri
+  v2.9.5   Upgrade the HTTP  ● replaced    Wed
+  v2.9.4   Mask card number  ● replaced    Wed
+  v2.9.3   Move sessions to  ● replaced    Tue
+  v2.9.2   Speed up the sea  ● replaced    Tue
+  v2.9.1   Fix the empty ca  ● reverted    Tue
+  v2.9.0   Add order notes   ● replaced    Tue
+  v2.8.9   Retire the v1 en  ● replaced    Mon
+  v2.8.8   Tune the connect  ● replaced    Mon
+  v2.8.7   Index the orders  ● replaced    Sun
+▌ v2.8.6   Drop the old cou  ● replaced    Sun
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞  page   [/]  view   F10  menus   q  quit

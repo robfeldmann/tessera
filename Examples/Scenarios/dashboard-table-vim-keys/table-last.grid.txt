@@ -6,20 +6,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change            State        When  ╭─ v2.12.4 ─── ▐⇑ Promote  p▌ ─╮
-──────────────────────────────────────────────  │ Rename tax service           │
-  v2.14.0  Cache cart total  ● canary    14:02  │ commit  48b3a1e              │
-  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Margaret Hamilton    │
-  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    0 of 12              │
-  v2.13.0  Split the cart    ● replaced    Mon  │ ended   Wed                  │
-  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
-  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
-  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
-  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
-  v2.12.5  New Postgres dri  ● replaced    Thu  │   ✔ Soak, 30 min     passed  │
-▌ v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
-                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
+  Version  Change          State        When    ╭─ v2.8.6 ──── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Drop the old coupon API      │
+  v2.9.7   Fix a currency  ● replaced    Fri │  │ commit  2770d5e              │
+  v2.9.6   Batch inventor  ● replaced    Fri │  │ author  Grace Hopper         │
+  v2.9.5   Upgrade the HT  ● replaced    Wed │  │ pods    0 of 12              │
+  v2.9.4   Mask card numb  ● replaced    Wed │  │ ended   Sun                  │
+  v2.9.3   Move sessions   ● replaced    Tue │  │                              │
+  v2.9.2   Speed up the s  ● replaced    Tue │  │   ✔ Smoke tests      passed  │
+  v2.9.1   Fix the empty   ● reverted    Tue │  │   ✔ Contract tests   passed  │
+  v2.9.0   Add order note  ● replaced    Tue │  │   ✔ Migrations       passed  │
+  v2.8.9   Retire the v1   ● replaced    Mon │  │   ✔ Soak, 30 min     passed  │
+  v2.8.8   Tune the conne  ● replaced    Mon █  │                              │
+  v2.8.7   Index the orde  ● replaced    Sun █  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+▌ v2.8.6   Drop the old c  ● replaced    Sun █  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move   ⇞  page   [/]  view   F10  menus   q  quit
@@ -31,20 +31,20 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB............BBBBB........BBBB..AA.CCCCCCC.AAA.FJJJJJJJJJJJJF.AA
+..BBBBBBB..BBBBBB..........BBBBB........BBBB....AA.CCCCCC.AAAA.FJJJJJJJJJJJJF.AA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A..............................A
-.............................D..................A.BBBBBB.......................A
-.............................K..................A.BBBBBB.......................A
-.............................L..................A.BBBB.........................A
-.............................B..................A.BBBBB........................A
-.............................B..................A..............................A
-.............................B..................A...K..................BBBBBB..A
-.............................B..................A...K..................BBBBBB..A
-.............................L..................A...K..................BBBBBB..A
-.............................B..................A...K..................BBBBBB..A
-DMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMM..A..............................A
-................................................A.FJJJJJJJJJJJJJJJJJJJHHHHIIIF.A
-CCCCBBBBCCBBBBBBBB.........................A....AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...........................B.................A..A.BBBBBB.......................A
+...........................B.................A..A.BBBBBB.......................A
+...........................B.................A..A.BBBB.........................A
+...........................B.................A..A.BBBBB........................A
+...........................B.................A..A..............................A
+...........................B.................A..A...K..................BBBBBB..A
+...........................L.................A..A...K..................BBBBBB..A
+...........................B.................A..A...K..................BBBBBB..A
+...........................B.................A..A...K..................BBBBBB..A
+...........................B.................D..A..............................A
+...........................B.................D..A.FJJJJJJJJJJJJJJJJJJJHHHHIIIF.A
+DMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMMMD..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB

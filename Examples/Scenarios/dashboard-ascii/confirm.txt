@@ -5,20 +5,20 @@ acme > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ============--------------------------------------------------------------------
 
-  Version  Change            State        When  +- v2.14.0 --- [^ Promote  p] -+
+  Version  Change          State        When    +- v2.14.0 --- [^ Promote  p] -+
 ----------------------------------------------  | Cache cart totals            |
-> v2.14.0  Cache cart total  * canary    14:02  | commit  a1b9f3e              |
-  v2.13.2  Fix tax rounding  * live      11:40  | author  Ada Lovelace         |
-  v2.13.1  Retry payment we  * reverted  09:15  | pods    3 of 12 at 25%       |
-  v2.13.0  Split the cart    * replaced    Mon  | next    50% at 14:32         |
-  v2.12.9  Bump TLS library  * replaced    Mon  |                              |
-  v2.12.8  Add Apple Pay     * replaced    Fri  |   [ok] Smoke tests   passed  |
-  v2.12.7  Log slow queries  * replaced    Fri  |   [ok] Contract te~  passed  |
-  v2.12.6  Trim cart payloa  * reverted    Thu  |   [ok] Migrations    passed  |
-  v2.12.5  New Postgres dri  * replaced    Thu  |   [*] Soak, 30 min  running  |
-  v2.12.4  Rename tax servi  * replaced    Wed  |                              |
-                                                | [Roll back  shift-r]         |
-1-10 of 48 deploys                         < >  +------------------------------+
+> v2.14.0  Cache cart tot  * canary    14:02 #  | commit  a1b9f3e              |
+  v2.13.2  Fix tax roundi  * live      11:40 #  | author  Ada Lovelace         |
+  v2.13.1  Retry payment   * reverted  09:15 #  | pods    3 of 12 at 25%       |
+  v2.13.0  Split the cart  * replaced    Mon |  | next    50% at 14:32         |
+  v2.12.9  Bump TLS libra  * replaced    Mon |  |                              |
+  v2.12.8  Add Apple Pay   * replaced    Fri |  |   [ok] Smoke tests   passed  |
+  v2.12.7  Log slow queri  * replaced    Fri |  |   [ok] Contract te~  passed  |
+  v2.12.6  Trim cart payl  * reverted    Thu |  |   [ok] Migrations    passed  |
+  v2.12.5  New Postgres d  * replaced    Thu |  |   [*] Soak, 30 min  running  |
+  v2.12.4  Rename tax ser  * replaced    Wed |  |                              |
+  v2.12.3  Index the orde  * replaced    Wed |  | [Roll back  shift-r]         |
+  v2.12.2  Drop the old c  * replaced    Wed |  +------------------------------+
 
 --------------------------------------------------------------------------------
  [!] Promote v2.14.0 to 50%?  > [Promote  y]   Cancel  esc

@@ -1,7 +1,7 @@
 # The deploy dashboard's feed and the lists at 80x24, driven by keys: Home and End move to the
 # first and last row of the card's checks and of the feed. Enter on an event with no deploy
 # does nothing and its row carries no `⏎` hint; Enter on an event with a deploy opens that
-# deploy on the Deploys tab, on the page that holds it, with the deploy selected.
+# deploy on the Deploys tab with the deploy selected, the rows scrolled to show it.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
@@ -33,7 +33,7 @@ key PageDown
 expect text "49–60 of 212 events"
 shot page-five
 key Enter
-expect text "11–20 of 48 deploys"
 expect state role=table cursor "v2.12.3"
+expect text "▌ v2.12.3"
 expect text "╭─ v2.12.3"
 shot opened

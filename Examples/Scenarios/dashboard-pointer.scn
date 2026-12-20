@@ -1,9 +1,10 @@
 # The deploy dashboard at 80x24, driven by the pointer alone, every target found by its role
-# and label: a table row, a crumb, a pager arrow, a tab, a tree row, a nav pill, a menu title
-# and a menu row are parts of their kinds, and the buttons are found by their labels, a
-# confirm strip's by their order. A click on a row picks the deploy under it and fills the
-# card; the pager turns a page, the tabs switch, the tree takes the cursor, the nav picks a
-# section, Edit toggles, and the menubar opens a menu by its title and chooses a row.
+# and label: a table row, a crumb, a pager arrow on the feed, a tab, a tree row, a nav pill,
+# a menu title and a menu row are parts of their kinds, and the buttons are found by their
+# labels, a confirm strip's by their order. A click on a row picks the deploy under it and
+# fills the card; the wheel scrolls the rows and a click picks a row it brought into view,
+# the tabs switch, the tree takes the cursor, the nav picks a section, Edit toggles, and the
+# menubar opens a menu by its title and chooses a row.
 app deploy-dashboard
 size desktop
 term colors=true theme=dark
@@ -35,11 +36,13 @@ expect text 23 " ℹ The service's…          ↑↓  move   ⇟  page   [/]  v
 check
 shot deploys
 
-click role=pagerArrow label=next
-expect text "11–20 of 48 deploys"
-expect text "╭─ v2.12.3"
-click role=pagerArrow label=previous
-expect text "1–10 of 48 deploys"
+wheel down role=table
+click role=tableRow label=v2.12.1
+expect state role=table cursor "v2.12.1"
+expect text "╭─ v2.12.1"
+wheel up role=table
+click role=tableRow label=v2.14.0
+expect state role=table cursor "v2.14.0"
 
 click role=tab label="Pods 12"
 expect text "▾   eu-west-1a"
@@ -71,4 +74,5 @@ expect text "General"
 click role=menuTitle label=Deploy
 click role=menuRow label=Refresh
 click role=tab label="Deploys 48"
-expect text "1–10 of 48 deploys"
+expect state role=table cursor "v2.14.0"
+expect text "╭─ v2.14.0"

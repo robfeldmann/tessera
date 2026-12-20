@@ -1,0 +1,24 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────────────────────────────────────────────
+acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+
+ Deploys 48  Pods 12  Activity  Config
+━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
+
+  Version  Change          State        When    ╭─ v2.11.9 ─── ▐⇑ Promote  p▌ ─╮
+──────────────────────────────────────────────  │ Upgrade the HTTP client      │
+  v2.12.7  Log slow queri  ● replaced    Fri │  │ commit  2e35b64              │
+  v2.12.6  Trim cart payl  ● reverted    Thu █  │ author  Ada Lovelace         │
+  v2.12.5  New Postgres d  ● replaced    Thu █  │ pods    0 of 12              │
+  v2.12.4  Rename tax ser  ● replaced    Wed █  │ reason  error rate over SLO  │
+  v2.12.3  Index the orde  ● replaced    Wed │  │                              │
+  v2.12.2  Drop the old c  ● replaced    Wed │  │   ✔ Smoke tests      passed  │
+  v2.12.1  Fix a currency  ● replaced    Tue │  │   ⊗ Contract tests   failed  │
+  v2.12.0  Batch inventor  ● replaced    Tue │  │   − Migrations      skipped  │
+▌ v2.11.9  Upgrade the HT  ● reverted    Tue │  │   − Soak, 30 min    skipped  │
+  v2.11.8  Mask card numb  ● replaced    Tue │  │                              │
+  v2.11.7  Move sessions   ● replaced    Mon │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+  v2.11.6  Speed up the s  ● replaced    Mon │  ╰──────────────────────────────╯
+
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit

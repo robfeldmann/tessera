@@ -5,20 +5,20 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────────────────────────────────────────────
 
-  Version  Change             State       When  ╭─ v2.12.3 ─── ▐⇑ Promote  p▌ ─╮
+  Version  Change          State        When    ╭─ v2.12.3 ─── ▐⇑ Promote  p▌ ─╮
 ──────────────────────────────────────────────  │ Index the orders table       │
-▌ v2.12.3  Index the orders   ● replaced   Wed  │ commit  1000000              │
-  v2.12.2  Drop the old coup  ● replaced   Wed  │ author  Ada Lovelace         │
-  v2.12.1  Fix a currency ty  ● replaced   Tue  │ pods    0 of 12              │
-  v2.12.0  Batch inventory r  ● replaced   Tue  │ ended   Wed                  │
-  v2.11.9  Upgrade the HTTP   ● reverted   Tue  │                              │
-  v2.11.8  Mask card numbers  ● replaced   Tue  │   ✔ Smoke tests      passed  │
-  v2.11.7  Move sessions to   ● replaced   Mon  │   ✔ Contract tests   passed  │
-  v2.11.6  Speed up the sear  ● replaced   Mon  │   ✔ Migrations       passed  │
-  v2.11.5  Fix the empty car  ● replaced   Sun  │   ✔ Soak, 30 min     passed  │
-  v2.11.4  Add order notes    ● replaced   Sun  │                              │
-                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-11–20 of 48 deploys                        ‹ ›  ╰──────────────────────────────╯
+  v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  1000000              │
+  v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Ada Lovelace         │
+  v2.13.1  Retry payment   ● reverted  09:15 █  │ pods    0 of 12              │
+  v2.13.0  Split the cart  ● replaced    Mon │  │ ended   Wed                  │
+  v2.12.9  Bump TLS libra  ● replaced    Mon │  │                              │
+  v2.12.8  Add Apple Pay   ● replaced    Fri │  │   ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queri  ● replaced    Fri │  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart payl  ● reverted    Thu │  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres d  ● replaced    Thu │  │   ✔ Soak, 30 min     passed  │
+  v2.12.4  Rename tax ser  ● replaced    Wed │  │                              │
+▌ v2.12.3  Index the orde  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+  v2.12.2  Drop the old c  ● replaced    Wed │  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit

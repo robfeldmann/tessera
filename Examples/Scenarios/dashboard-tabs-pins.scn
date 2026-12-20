@@ -20,7 +20,7 @@ check
 shot wrap-to-config
 key ]
 expect text 5 "━━━━━━━━━━━━────────────────────────────────────────────────────────────────────"
-expect text "1–10 of 48 deploys"
+expect text "▌ v2.14.0"
 expect focused role=table
 key [
 key 4

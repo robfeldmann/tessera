@@ -1,0 +1,30 @@
+# The deploy dashboard's table at 80x24 under the wheel. A turn over the rows scrolls them
+# three a notch and leaves the selection where it is, out of view and unmarked, and the card
+# keeps showing it; the next key that moves the selection brings the rows back to it. A
+# click after a turn picks the row drawn under the pointer and leaves the rows where they are.
+app deploy-dashboard
+size 80x24
+term colors=true theme=dark
+
+expect focused role=table
+wheel down 2 role=table
+expect state role=table scroll 6
+expect state role=table cursor "v2.14.0"
+expect text "╭─ v2.14.0"
+expect text 8 "──────────────────────────────────────────────  │ Cache cart totals            │"
+check
+shot wheeled
+key ArrowDown
+expect state role=table cursor "v2.13.2"
+expect state role=table scroll 1
+expect text 9 "▌ v2.13.2  Fix tax roundi  ● live      11:40 █  │ commit  5c0e7d2              │"
+shot key-after-wheel
+
+key Home
+wheel down 2 role=table
+click role=tableRow label=v2.11.9
+expect state role=table cursor "v2.11.9"
+expect state role=table scroll 6
+expect text "╭─ v2.11.9"
+check
+shot click-after-wheel

@@ -1,6 +1,6 @@
 # The deploy dashboard's table, which has focus from launch, takes j and k as Down and Up,
 # and g and G as Home and End: `j` moves the bar from v2.14.0 to v2.13.2, `k` brings it
-# back, `G` goes to the last row of the page shown and `g` to the first. `shot` pictures
+# back, `G` goes to the last deploy, the rows scrolling to it, and `g` to the first. `shot` pictures
 # each, and the legend still lists the arrows only.
 app deploy-dashboard
 size 80x24
@@ -13,7 +13,8 @@ key j
 key k
 expect state role=table cursor "v2.13.2"
 key G
-expect state role=table cursor "v2.12.4"
+expect state role=table cursor "v2.8.6"
+expect state role=table scroll 36
 shot table-last
 key g
 expect state role=table cursor "v2.14.0"

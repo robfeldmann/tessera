@@ -6,20 +6,20 @@ acme › ch╭──────────────────╮ion  eu-w
  Deploys │  ↺ Roll back  ⇧r │y  Config
 ━━━━━━━━━│▌ Logs          l │───────────────────────────────────────────────────
          ├──────────────────┤
-  Version│  ↻ Refresh     r │State        When  ╭─ v2.14.0 ─── ▐⇑ Promote  p▌ ─╮
+  Version│  ↻ Refresh     r │ate        When    ╭─ v2.14.0 ─── ▐⇑ Promote  p▌ ─╮
 ─────────╰──────────────────╯─────────────────  │ Cache cart totals            │
-▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │
-  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │
-  v2.13.1  Retry payment we  ● reverted  09:15  │ pods    3 of 12 at 25%       │
-  v2.13.0  Split the cart    ● replaced    Mon  │ next    50% at 14:32         │
-  v2.12.9  Bump TLS library  ● replaced    Mon  │                              │
-  v2.12.8  Add Apple Pay     ● replaced    Fri  │   ✔ Smoke tests      passed  │
-  v2.12.7  Log slow queries  ● replaced    Fri  │   ✔ Contract tests   passed  │
-  v2.12.6  Trim cart payloa  ● reverted    Thu  │   ✔ Migrations       passed  │
-  v2.12.5  New Postgres dri  ● replaced    Thu  │   ◷ Soak, 30 min    running  │
-  v2.12.4  Rename tax servi  ● replaced    Wed  │                              │
-                                                │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
-1–10 of 48 deploys                         ‹ ›  ╰──────────────────────────────╯
+▌ v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  a1b9f3e              │
+  v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Ada Lovelace         │
+  v2.13.1  Retry payment   ● reverted  09:15 █  │ pods    3 of 12 at 25%       │
+  v2.13.0  Split the cart  ● replaced    Mon │  │ next    50% at 14:32         │
+  v2.12.9  Bump TLS libra  ● replaced    Mon │  │                              │
+  v2.12.8  Add Apple Pay   ● replaced    Fri │  │   ✔ Smoke tests      passed  │
+  v2.12.7  Log slow queri  ● replaced    Fri │  │   ✔ Contract tests   passed  │
+  v2.12.6  Trim cart payl  ● reverted    Thu │  │   ✔ Migrations       passed  │
+  v2.12.5  New Postgres d  ● replaced    Thu │  │   ◷ Soak, 30 min    running  │
+  v2.12.4  Rename tax ser  ● replaced    Wed │  │                              │
+  v2.12.3  Index the orde  ● replaced    Wed │  │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌ │
+  v2.12.2  Drop the old c  ● replaced    Wed │  ╰──────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
  ←  previous   →  next   ↑↓  move   esc  close   ⏎  choose
@@ -31,20 +31,20 @@ DDDDDDDDDCCCCCCCCCCCCCCCCCCCCEEE..DDDDDDDDD.....FGGGGGGGGGGGGGGF..AHIIIIIIIIJJJA
 .EEEEEEEDC..F............DD.CD..DDDDDD
 FFFFFFFFFCKLLLLLLLLLLLLLLLMLCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 .........CCCCCCCCCCCCCCCCCCCC
-..DDDDDDDC..F.............D.CDDDDD........DDDD..CC.EEEEEEE.CCC.FNNGGGGGGGNNNF.CC
+..DDDDDDDC..F.............D.CDDD........DDDD....CC.EEEEEEE.CCC.FNNGGGGGGGNNNF.CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..C..............................C
-DOOOOOOOOOOOOOOOOOOOOOOOOOOOOPOOOOOOOOOOOOOOOO..C.DDDDDD.......................C
-.............................Q..................C.DDDDDD.......................C
-.............................R..................C.DDDD.........................C
-.............................D..................C.DDDD.........................C
-.............................D..................C..............................C
-.............................D..................C...Q..................DDDDDD..C
-.............................D..................C...Q..................DDDDDD..C
-.............................R..................C...Q..................DDDDDD..C
-.............................D..................C...S.................DDDDDDD..C
-.............................D..................C..............................C
-................................................C.ATTTTTTTTTTTTTTTTUUUIIIIJJJA.C
-EEEEDDDDEEDDDDDDDD.........................C....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DOOOOOOOOOOOOOOOOOOOOOOOOOOPOOOOOOOOOOOOOOOOOF..C.DDDDDD.......................C
+...........................Q.................F..C.DDDDDD.......................C
+...........................R.................F..C.DDDD.........................C
+...........................D.................C..C.DDDD.........................C
+...........................D.................C..C..............................C
+...........................D.................C..C...Q..................DDDDDD..C
+...........................D.................C..C...Q..................DDDDDD..C
+...........................R.................C..C...Q..................DDDDDD..C
+...........................D.................C..C...S.................DDDDDDD..C
+...........................D.................C..C..............................C
+...........................D.................C..C.ATTTTTTTTTTTTTTTTUUUIIIIJJJA.C
+...........................D.................C..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 IIIDDDDDDDDD..IIIDDDDD..IIIIDDDDD..IIIIIDDDDDD..IIIDDDDDDD

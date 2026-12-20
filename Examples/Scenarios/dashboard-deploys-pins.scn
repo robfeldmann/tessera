@@ -44,12 +44,12 @@ expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 key Enter
 expect focused role=table
 expect state role=table cursor "v2.14.0"
-expect text "1–10 of 48 deploys"
+expect state role=table scroll 0
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 click role=headerCell label=Change
 expect state role=table cursor "v2.14.0"
-expect text 9 "▌ v2.14.0  Cache cart total  ● canary    14:02  │ commit  a1b9f3e              │"
-expect text 10 "  v2.13.2  Fix tax rounding  ● live      11:40  │ author  Ada Lovelace         │"
+expect text 9 "▌ v2.14.0  Cache cart tot  ● canary    14:02 █  │ commit  a1b9f3e              │"
+expect text 10 "  v2.13.2  Fix tax roundi  ● live      11:40 █  │ author  Ada Lovelace         │"
 check
 shot head-and-enter
 

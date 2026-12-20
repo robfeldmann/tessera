@@ -9,10 +9,12 @@ term colors=true theme=dark
 expect focused role=table
 key PageDown
 key ArrowUp
-expect state role=table cursor "v2.12.5"
-expect text "╭─ v2.12.5"
+expect state role=table cursor "v2.12.2"
+expect text "╭─ v2.12.2"
 key p
 expect text "⇞/⇟  page"
+key ArrowUp
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp

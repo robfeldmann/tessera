@@ -5,15 +5,15 @@ acme > checkout-api > production
 [canary at 50%]             [Refresh  r]
  Deploys 48  Pods 12  Activity  Config
 ============----------------------------
-  Version  Change             State
+  Version  Change           State
 ----------------------------------------
-> v2.14.0  Cache cart totals  * canary
-  v2.13.2  Fix tax rounding   * live
-  v2.13.1  Retry payment web  * reverted
-  v2.13.0  Split the cart     * replaced
-  v2.12.9  Bump TLS library   * replaced
-  v2.12.8  Add Apple Pay      * replaced
-1-6 of 48 deploys                    < >
+> v2.14.0  Cache cart tota  * canary   #
+  v2.13.2  Fix tax roundin  * live     |
+  v2.13.1  Retry payment w  * reverted |
+  v2.13.0  Split the cart   * replaced |
+  v2.12.9  Bump TLS librar  * replaced |
+  v2.12.8  Add Apple Pay    * replaced |
+  v2.12.7  Log slow querie  * replaced |
 
 +- v2.14.0 ----------- [^ Promote  p] -+
 | commit  a1b9f3e                      |
@@ -36,15 +36,15 @@ AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBB
 BBBBBBBBBBBBBBB.....................AAA
 .BBBBBBBAAA..AAAAAAA..AAAAAAAA..AAAAAA
 BBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..AAAAAAA..AAAAAA.............AAAAA
+..AAAAAAA..AAAAAA...........AAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDCCCCCCCCC
-
-
-..............................A
-..............................A
-..............................A
-BBBAAAABBAAAAAAAA....................A
+BCCCCCCCCCCCCCCCCCCCCCCCCCCCDCCCCCCCCCCB
+.......................................A
+.......................................A
+............................A..........A
+............................A..........A
+............................A..........A
+............................A..........A
 
 AA.BBBBBBB.AAAAAAAAAAA.BDDDDDDDDDDDDB.AA
 A.AAAAAA...............................A
