@@ -1,0 +1,40 @@
+── chars ──
+Key rotation       running · 0 of 4 done
+[ ] 1 Announce the window
+    Tell on-call before keys move.
+    ▐Notify  n▌
+
+[ ] 2 Freeze deploys
+    Nothing ships while keys move.
+    ▐Freeze  f▌
+
+[ ] 3 Rotate the keys
+    Issue signing-2027-q1.
+    ▐Rotate  r▌
+────────────────────────────────────────
+q quit
+── style ──
+AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+
+AAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBB
+....CDDDDDDEEEC
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+GHHHHH
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=#2d2d2d
+D  bg=#2d2d2d
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#707070
+G  fg=#8b8b8b bold
+H  fg=#8b8b8b

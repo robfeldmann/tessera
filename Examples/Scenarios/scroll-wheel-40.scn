@@ -1,0 +1,77 @@
+# The scroll demo at 40x14, where the page shows 11 rows of its 31 and each viewport shows
+# in part before it shows whole: a turn of the wheel moves the viewport under the pointer,
+# and at the end of that viewport it moves the one around it.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+expect mouse-tracking buttons
+
+# The page: a notch is a row, and at its start a turn up moves nothing.
+wheel down 2 38,5
+expect state id=page scroll 2
+wheel up 5 38,5
+expect state id=page scroll 0
+
+# The list, once the page shows it: three rows a notch to its end, where the next notch
+# moves the page, and the same back at its start.
+wheel down 10 38,5
+expect state id=page scroll 10
+wheel down 1 role=list
+expect state role=list scroll 3
+expect state id=page scroll 10
+wheel down 1 role=list
+expect state role=list scroll 5
+expect state id=page scroll 10
+wheel down 1 role=list
+expect state role=list scroll 5
+expect state id=page scroll 11
+wheel up 2 role=list
+expect state role=list scroll 0
+expect state id=page scroll 11
+wheel up 1 role=list
+expect state role=list scroll 0
+expect state id=page scroll 10
+check
+shot list-ends
+
+# The audit trail, shown in part: a row a notch to its end, where the next notch moves the
+# page, and the same back at its start.
+wheel down 4 38,5
+expect state id=page scroll 14
+wheel down 19 id=trail
+expect state id=trail scroll 19
+expect state id=page scroll 14
+wheel down 2 id=trail
+expect state id=trail scroll 19
+expect state id=page scroll 16
+wheel up 19 id=trail
+expect state id=trail scroll 0
+expect state id=page scroll 16
+wheel up 1 id=trail
+expect state id=trail scroll 0
+expect state id=page scroll 15
+check
+shot trail-ends
+
+# The action bar, which scrolls columns: a column a notch to its end, where a turn right
+# moves nothing, and a turn up or down over it, which it does not take, moves the page.
+wheel down 5 38,5
+expect state id=page scroll 20
+wheel right 3 id=actions
+expect state id=actions scrollColumns 3
+wheel right 100 id=actions
+expect state id=actions scrollColumns 64
+expect state id=page scroll 20
+wheel left 100 id=actions
+expect state id=actions scrollColumns 0
+wheel down 1 id=actions
+expect state id=actions scrollColumns 0
+expect state id=page scroll 20
+wheel up 1 id=actions
+expect state id=actions scrollColumns 0
+expect state id=page scroll 19
+wheel down 1 38,5
+expect state id=page scroll 20
+check
+shot bar-ends

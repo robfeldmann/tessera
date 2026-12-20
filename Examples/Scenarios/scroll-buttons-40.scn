@@ -1,0 +1,41 @@
+# The scroll demo at 40x14: a button that shows in part takes a press, and one scrolled out of
+# sight takes none. A step's button is one row, so the page shows it whole or not at all; an
+# action's button is one row too, and the bar that scrolls columns cuts it at its edge.
+app scroll
+size 40x14
+term colors=true theme=dark
+
+# A step's button above the page's top row shows no cell, so a press cannot reach it, and
+# the next step's button still takes the press.
+wheel down 5 38,5
+expect state id=page scroll 5
+expect node label=Notify clipped
+expect node label=Freeze visible
+expect hit 4,2 type=ButtonKeys nth=1
+click label=Freeze
+expect text 0 "Key rotation       running · 1 of 4 done"
+shot step-scrolled-away
+
+# The bar, 5 columns in: Pause shows its last five cells at the bar's start and takes the
+# press there.
+wheel down 15 38,5
+expect state id=page scroll 20
+wheel right 5 id=actions
+expect state id=actions scrollColumns 5
+expect node label=Pause visible
+expect hit 0,11 type=ButtonKeys nth=4
+click label=Pause
+expect text 0 "Key rotation        paused · 1 of 4 done"
+shot pause-in-part
+
+# 12 columns in: Pause shows no cell, and a press at the cell where it began reaches Resume,
+# which shows in part.
+wheel right 7 id=actions
+expect state id=actions scrollColumns 12
+expect node label=Pause clipped
+expect node label=Resume visible
+expect hit 0,11 type=ButtonKeys nth=5
+click label=Resume
+expect text 0 "Key rotation       running · 1 of 4 done"
+check
+shot pause-scrolled-away
