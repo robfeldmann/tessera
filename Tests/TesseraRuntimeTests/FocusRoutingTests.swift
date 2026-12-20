@@ -715,6 +715,38 @@ struct FocusRoutingTests {
   }
 
   @Test
+  func `while a view captures input the focused view draws unfocused and keeps focus`() {
+    let told = Told()
+    let app = CapturingApp(told: told)
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 6))
+    graph.layoutIfNeeded()
+    let list = graph.focusedIdentity
+    func step() -> String {
+      graph.update()
+      graph.layoutIfNeeded()
+      let marked = graph.diagnostics.nodes.filter(\.isFocused).map {
+        $0.viewDescription?.label ?? "-"
+      }
+      return "draws=\(told.focusSeen["list"] ?? false) focused=\(marked) "
+        + "changes=\(graph.statistics.focusChanges)"
+    }
+
+    var seen = [step()]
+    told.capturing = ["menu"]
+    seen.append(step())
+    told.capturing = []
+    seen.append(step())
+
+    #expect(
+      seen == [
+        "draws=true focused=[\"list\"] changes=0",
+        "draws=false focused=[\"list\"] changes=0",
+        "draws=true focused=[\"list\"] changes=0",
+      ])
+    #expect(graph.focusedIdentity == list)
+  }
+
+  @Test
   func `of two views that capture input the later in document order takes the input`() {
     let told = Told()
     told.capturing = ["menu", "popover"]

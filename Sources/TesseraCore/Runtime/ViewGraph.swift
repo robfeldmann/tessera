@@ -2140,6 +2140,13 @@ extension ViewGraph {
     collectInputTargets(rootNode, into: &targets)
     let nodes = targets.focusable
     focusableNodes = nodes
+    // Whether the focused view draws its focus depends on the capture.
+    let captureChanged = inputCapturer !== targets.capturer
+    defer {
+      if captureChanged {
+        settleFocusDrawing()
+      }
+    }
     inputCapturer = targets.capturer
     visiblePointerInterest = targets.interest
     outsideNodes = targets.outside
@@ -2219,11 +2226,23 @@ extension ViewGraph {
     }
   }
 
+  /// Marks the focused view to be brought up to date in place, so it draws whether it has
+  /// focus as the capture just found says.
+  private func settleFocusDrawing() {
+    guard let node = focusNode else {
+      return
+    }
+    Self.markNeedsFocusUpdate(node)
+    focusSettlingNodes.append(node)
+  }
+
   /// The environment `view`'s `node` gives what it holds: for a focusable view,
-  /// `environment` saying whether the view has focus.
+  /// `environment` saying whether the view draws its focus.
   ///
   /// The focused node has focus. After the update destroyed it and before the next layout
-  /// finds its successor, a node with the focused identity has it.
+  /// finds its successor, a node with the focused identity has it. While another view
+  /// captures input, the view with focus keeps it and draws as unfocused, as no key reaches
+  /// it until the capture ends.
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
@@ -2238,6 +2257,7 @@ extension ViewGraph {
     }
     let isFocused =
       node.identity == focusIdentity && (focusNode == nil || focusNode === node)
+      && (inputCapturer == nil || inputCapturer === node)
     guard environment.isFocused != isFocused else {
       return environment
     }

@@ -330,7 +330,9 @@ extension EnvironmentValues {
   /// The graph sets it for what a focusable view's body holds, so a kind reads it with an
   /// ``EnvironmentReader`` in its body to draw its focused form. A view that is not
   /// focusable passes on the value it was given, so content inside a focused pane reads
-  /// `true`, and a focusable view nested in it reads its own focus.
+  /// `true`, and a focusable view nested in it reads its own focus. While another view
+  /// captures input, the focused view reads `false`: it keeps focus, and reads `true` again
+  /// when the capture ends.
   package var isFocused: Bool {
     get { self[_IsFocusedKey.self] }
     set { self[_IsFocusedKey.self] = newValue }
