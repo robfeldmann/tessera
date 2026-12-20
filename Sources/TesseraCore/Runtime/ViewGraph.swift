@@ -1779,6 +1779,24 @@ extension ViewGraph {
     }
   }
 
+  /// Whether a scroll view that holds `node` declares a key `matching` accepts, which a
+  /// button it has scrolled out of sight leaves to it: a key that moves the view is never
+  /// taken by a button the user cannot see.
+  private static func isHeldByScrollView(
+    _ node: RuntimeNode, declaring matching: (KeyDeclaration) -> Bool
+  ) -> Bool {
+    var ancestor = node.parent
+    while let current = ancestor {
+      if current.holdsScrollPort, let view = current.view as? any _ProgramKeyView,
+        view.programKeys.contains(where: matching)
+      {
+        return true
+      }
+      ancestor = current.parent
+    }
+    return false
+  }
+
   /// Gives focus to the focusable view `identity` names, and answers whether it has focus
   /// now.
   ///
@@ -1927,7 +1945,8 @@ extension ViewGraph {
       program: { node, view in programs.append((node, view)) },
       scrolledAway: { node, view in
         // The view draws its keys out of sight, so the legend lists them.
-        for var declaration in view.declaredKeys {
+        for var declaration in view.declaredKeys
+        where !Self.isHeldByScrollView(node, declaring: { $0.key == declaration.key }) {
           declaration.isDrawn = false
           scrolledAway.append(
             DeclaredKey(
@@ -2154,7 +2173,9 @@ extension ViewGraph {
       return
     }
     for (node, view) in scrolledAway {
-      guard let declared = Self.declaredEvent(of: view, for: key) else {
+      guard let declared = Self.declaredEvent(of: view, for: key),
+        !Self.isHeldByScrollView(node, declaring: { $0.key.matches(key) })
+      else {
         continue
       }
       guard body(node, view, declared, .declared) else {

@@ -29,6 +29,8 @@ private final class ShelfApp: @MainActor Application {
   var zapState = ZapState.enabled
   var savesOnZ = false
   var zapShortcut = "z"
+  /// Whether the button stands above the text rather than below it.
+  var zapFirst = false
   /// The width of a frame the button stands at the trailing edge of, when set.
   var zapWidth: Int?
   var axes: Axis.Set = .vertical
@@ -41,10 +43,15 @@ private final class ShelfApp: @MainActor Application {
       ) {
         if axes == .vertical {
           VStack(alignment: .leading, spacing: 0) {
+            if zapFirst {
+              zap
+            }
             TesseraCore.Text("one")
             TesseraCore.Text("two")
             TesseraCore.Text("three")
-            zap
+            if !zapFirst {
+              zap
+            }
           }
         } else {
           HStack(spacing: 0) {
@@ -204,19 +211,70 @@ struct `Keys of buttons scrolled out of sight` {
   }
 
   @Test(arguments: [("pagedown", KeyCode.pageDown), ("down", .down)])
-  func `a button scrolled out of sight takes a key the scroll view moves by`(
+  func `a button scrolled out of sight leaves the scroll view its keys until in sight`(
     shortcut: String, code: KeyCode
   ) {
     let app = ShelfApp()
     app.zapShortcut = shortcut
     let graph = makeGraph(for: app)
+    let key = InputEvent.key(Key(code: code))
 
-    let pressed = press(.key(Key(code: code)), on: app, in: graph)
+    let first = press(key, on: app, in: graph)
+    let listed = legend(of: graph)
+    let second = press(key, on: app, in: graph)
+    let inSight = press(key, on: app, in: graph)
 
-    #expect(pressed == .handled)
+    #expect([first, second, inSight] == [.handled, .handled, .handled])
+    #expect(listed == ["scroll"])
+    #expect(app.offset == TerminalPosition(column: 0, row: 2))
     #expect(app.zaps == 1)
-    #expect(app.offset == TerminalPosition(column: 0, row: 0))
     #expect(app.applied.isEmpty)
+  }
+
+  @Test
+  func `a button scrolled out of sight leaves Page Down to a scroll view at its end`() {
+    let app = ShelfApp()
+    app.zapShortcut = "pagedown"
+    app.zapFirst = true
+    app.offset = TerminalPosition(column: 0, row: 2)
+    let graph = makeGraph(for: app)
+    let pageDown = InputEvent.key(Key(code: .pageDown))
+
+    let pressed = press(pageDown, on: app, in: graph)
+
+    #expect(pressed == .ignored)
+    #expect(app.zaps == 0)
+    #expect(app.offset == TerminalPosition(column: 0, row: 2))
+    #expect(app.applied == [pageDown])
+    #expect(legend(of: graph) == ["scroll"])
+  }
+
+  @Test(arguments: [ScrollIndicatorVisibility.automatic, .hidden])
+  func `a button only under the column of the mark is silent while the mark is drawn`(
+    visibility: ScrollIndicatorVisibility
+  ) {
+    let tally = Tally()
+    let app = BareApp {
+      ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 0) {
+          TesseraCore.Text("one")
+          TesseraCore.Text("two")
+          HStack(spacing: 0) {
+            TesseraCore.Text(String(repeating: "x", count: 19))
+            tally.button("Zap", "z")
+          }
+          .frame(width: 40, alignment: .leading)
+        }
+      }
+      .frame(height: 2)
+      .scrollIndicators(visibility)
+    }
+    let graph = makeBareGraph(for: app)
+
+    let pressed = press(character("z"), on: app, in: graph)
+
+    #expect(pressed == (visibility == .hidden ? .handled : .ignored))
+    #expect(tally.counts == (visibility == .hidden ? ["Zap": 1] : [:]))
   }
 
   @Test(arguments: [ZapState.collapsed, .disabled, .hidden, .inert])
@@ -314,6 +372,39 @@ private func makePageGraph<Content: View>(for app: PageApp<Content>) -> ViewGrap
 @MainActor
 private func press<Content: View>(
   _ key: Key, on app: PageApp<Content>, in graph: ViewGraph
+) -> EventDisposition {
+  Step.run(app, graph: graph, event: .key(key), isolation: MainActor.shared)
+}
+
+/// An app whose body is `content` alone.
+@MainActor
+private final class BareApp<Content: View>: @MainActor Application {
+  private(set) var applied: [InputEvent] = []
+  private let content: () -> Content
+
+  var body: some View {
+    content()
+  }
+
+  init(@ViewBuilder content: @escaping () -> Content) {
+    self.content = content
+  }
+
+  func apply(_ event: InputEvent) {
+    applied.append(event)
+  }
+}
+
+@MainActor
+private func makeBareGraph<Content: View>(for app: BareApp<Content>) -> ViewGraph {
+  let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 3))
+  graph.layoutIfNeeded()
+  return graph
+}
+
+@MainActor
+private func press<Content: View>(
+  _ key: Key, on app: BareApp<Content>, in graph: ViewGraph
 ) -> EventDisposition {
   Step.run(app, graph: graph, event: .key(key), isolation: MainActor.shared)
 }
@@ -427,6 +518,37 @@ struct `Keys of what holds buttons scrolled out of sight` {
     #expect(pressed == .handled)
     #expect(tally.counts == ["Ship": 1])
     #expect(legend(of: graph) == ["ship", "scroll"])
+  }
+
+  @Test(arguments: ["pagedown", "right"])
+  func `a button leaves its key to whichever scroll view that holds it declares it`(
+    shortcut: String
+  ) {
+    let tally = Tally()
+    let app = BareApp {
+      ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 0) {
+          ScrollView(.horizontal) {
+            HStack(spacing: 0) {
+              TesseraCore.Text(String(repeating: "x", count: 30))
+              tally.button("Ship", shortcut)
+            }
+          }
+          .frame(height: 1)
+          TesseraCore.Text("one")
+          TesseraCore.Text("two")
+        }
+      }
+      .frame(height: 2)
+    }
+    let graph = makeBareGraph(for: app)
+    let key = Key(code: shortcut == "right" ? .right : .pageDown)
+
+    let pressed = press(key, on: app, in: graph)
+
+    #expect(pressed == .handled)
+    #expect(tally.counts.isEmpty)
+    #expect(app.applied.isEmpty)
   }
 
   @Test

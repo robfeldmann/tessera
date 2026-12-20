@@ -55,7 +55,8 @@ package enum DispatchStage: Equatable, Sendable {
   /// The view that took the press a drag or a release follows.
   case captured
   /// A view off the focus chain that declares the key: a visible view, or a button a scroll
-  /// view alone has scrolled out of sight, which comes after every visible view.
+  /// view alone has scrolled out of sight, which comes after every visible view and takes
+  /// no key a scroll view that holds it declares.
   case declared
   /// The focused view.
   case focused
@@ -203,13 +204,14 @@ extension DeclaredKey {
   /// that routing offers a key whatever has focus are listed, as routing offers them: the
   /// focused view first, then the views that hold it innermost first, then the rest in
   /// document order, the buttons a scroll view alone has scrolled out of sight after every
-  /// visible view. A key a visible view draws on screen, and that routing offers the key
-  /// to, is left out unless the focused view or a view that holds it declares
-  /// the same key, which routing reaches first and which the drawn one does not do. A key
-  /// two declarations share is listed once, at its first. The keys a program declares come
-  /// after all of these, in the order routing offers them. A key that is not listed, because
-  /// another entry stands for it, is left out, and still holds its key against a declaration
-  /// of the same key further out, which routing never reaches.
+  /// visible view, without a key a scroll view that holds them declares. A key a visible
+  /// view draws on screen, and that routing offers the key to, is left out unless the
+  /// focused view or a view that holds it declares the same key, which routing reaches
+  /// first and which the drawn one does not do. A key two declarations share is listed
+  /// once, at its first. The keys a program declares come after all of these, in the order
+  /// routing offers them. A key that is not listed, because another entry stands for it, is
+  /// left out, and still holds its key against a declaration of the same key further out,
+  /// which routing never reaches.
   package static func legendKeys(from declared: [Self]) -> [Self] {
     let captured = declared.filter { $0.stage == .inputCapture }
     guard captured.isEmpty else {

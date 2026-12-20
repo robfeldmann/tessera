@@ -144,7 +144,8 @@ package protocol DescribedView: View {
   /// A view that takes no focus is offered a key it declares while it is visible, or while
   /// it is a button a scroll view alone has scrolled out of sight, after the focused view
   /// and its ancestors have ignored it; the buttons scrolled away come after every visible
-  /// view. A view that takes focus is offered its keys only while it is focused or holds
+  /// view and before the program's key bindings, and take no key a scroll view that holds
+  /// them declares. A view that takes focus is offered its keys only while it is focused or holds
   /// the focused view; while any view on screen takes focus, one has it, from the first
   /// layout on.
   var declaredKeys: [KeyDeclaration] { get }
