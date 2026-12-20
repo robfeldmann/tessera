@@ -1790,6 +1790,61 @@ struct TreeScrollTests {
   }
 
   @Test
+  func
+    `a click after the wheel on a tree the program owns keeps the rows where they are`()
+    throws
+  {
+    let (app, graph) = scrollingGraph()
+    for _ in 0..<3 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+    #expect(try reported("scroll", graph) == .integer(9))
+
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 2), isolation: MainActor.shared)
+
+    #expect(app.cursor == "n12")
+    #expect(try reported("scroll", graph) == .integer(9))
+    #expect(try reported("wheeled", graph) == .bool(false))
+  }
+
+  @Test
+  func `a key after the wheel ends at the same rows whoever owns the cursor`() throws {
+    var offsets: [DescriptionValue?] = []
+    for owns in [true, false] {
+      let app = CursorApp(
+        flatNodes(), cursor: owns ? "n01" : nil, reports: owns, owns: owns)
+      let graph = makeGraph(for: app, columns: 40, rows: 6)
+      Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+      for _ in 0..<3 {
+        Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+      }
+      Step.run(app, graph: graph, event: key(.down), isolation: MainActor.shared)
+      #expect(try reported("cursor", graph) == .string("n02"))
+      offsets.append(try reported("scroll", graph))
+    }
+
+    #expect(offsets == [.integer(1), .integer(1)])
+  }
+
+  @Test
+  func `a fold after the wheel brings the cursor back and clears wheeled`() throws {
+    let (app, graph) = scrollingGraph(foldedNodes(), cursor: "dir")
+    for _ in 0..<2 {
+      Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    }
+    #expect(try reported("scroll", graph) == .integer(6))
+    #expect(try reported("wheeled", graph) == .bool(true))
+
+    Step.run(app, graph: graph, event: key(.enter), isolation: MainActor.shared)
+
+    #expect(app.log == ["toggle dir true"])
+    #expect(try reported("selectedRow", graph) == .integer(0))
+    #expect(try reported("scroll", graph) == .integer(0))
+    #expect(try reported("wheeled", graph) == .bool(false))
+  }
+
+  @Test
   func `rows added above the cursor scroll it into view`() throws {
     let (app, graph) = scrollingGraph(cursor: "n30")
     #expect(try reported("scroll", graph) == .integer(24))

@@ -420,11 +420,14 @@ import TesseraTerminalInput
     {
       scroll = scroll.scrolled(by: rows, count: before.count, visible: window.count)
     }
-    // A cursor the program owns is still where it was until the program states the page's
-    // row, so the page reveals the row it names.
+    // A cursor the program owns is still where it was until the program states the row the
+    // event asks for, so the rows reveal the row it names: where a move, a page, or a fold
+    // that shows its row puts the cursor.
     var target = state.shownCursor(for: source, in: nodes)
-    if case .page(let id, _) = event {
-      target = id
+    switch event {
+    case .cursor(let id), .page(let id, _): target = id
+    case .fold(let id, _) where before.contains { $0.id == id }: target = id
+    case .fold, .scroll: break
     }
     if let id = target, let row = after.firstIndex(where: { $0.id == id }) {
       return scroll.revealing(row, count: after.count, visible: window.count)
