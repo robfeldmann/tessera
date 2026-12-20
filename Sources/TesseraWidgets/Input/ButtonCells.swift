@@ -142,9 +142,9 @@ struct ButtonPalette: Equatable {
 
   /// Whether a chip of `look` in this palette draws without reverse video in
   /// `environment`: on a fill that reverse video paints, as every fill is with no colour, a
-  /// chip that reverse video paints would draw as the fill does. A quiet button has no chip.
+  /// chip that reverse video paints would draw as the fill does. A quiet look has no chip.
   func unreverses(_ look: ButtonLook, in environment: EnvironmentValues) -> Bool {
-    look != .quiet && environment.defaultStyle.attributes.contains(.reverse)
+    look.drawsCaps && environment.defaultStyle.attributes.contains(.reverse)
       && label.attributes.contains(.reverse)
   }
 
