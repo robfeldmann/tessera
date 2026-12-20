@@ -35,7 +35,7 @@ dock         key legend, or a confirm while one is open
 - **Tabs** serve more than two panels: one [`Tabs`](kinds/tabs.md) strip under the head and the stats, a tab per view, each labelled with the view's name and, where it helps, a quiet count. One view shows at a time, at the full width. Two panels can simply stack.
 - **A view** is its data, directly on the page: a full-width [`Table`](kinds/table.md) with no card around it, optionally a toolbar row above it (a quiet description on the left, a segmented `Tabs` or buttons on the right), and the selected item's card beside it. Master and detail share a row; two unrelated panels never do.
 - **Cards are objects**: the selected item's detail, an error, one entity among siblings. A [`Card`](kinds/card.md) is never the frame around a table, a stats strip, or another card.
-- **The dock** holds what stays at the bottom: the key legend or a status bar, and in their place a [`Confirm`](widgets/confirm.md) while one is open. The confirm fills its rows in its tone, puts a question that does not fit beside its buttons on a row above them, and takes the keyboard until it is answered.
+- **The dock** holds what stays at the bottom: the key legend or a status bar, and in their place a [`Confirm`](widgets/confirm.md) while one is open. The confirm fills its question's and its buttons' rows in its tone, puts a question that does not fit beside its buttons on a row above them, and takes the keyboard until it is answered.
 
 A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
 

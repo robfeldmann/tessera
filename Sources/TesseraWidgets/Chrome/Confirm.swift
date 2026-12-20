@@ -18,7 +18,7 @@ import TesseraTerminalInput
 /// An ordinary ask has the accent tone and a `primary` confirming button, a solid accent
 /// chip, and the highlight starts on that button. A destructive ask has the error tone and
 /// a `danger` button drawn as a solid `destructive` chip, and the highlight starts on
-/// Cancel, so Enter alone never destroys. Every row of it takes the tone's faint fill. With
+/// Cancel, so Enter alone never destroys. The question's and the buttons' rows take the tone's faint fill. With
 /// no colour the row is reverse video and the confirming button draws without it, bold
 /// between brackets. The highlighted button has the `focus` cursor before it, `❯` or `>`
 /// in ASCII, and the other a blank cell; the cursor alone marks it, so the two differ
