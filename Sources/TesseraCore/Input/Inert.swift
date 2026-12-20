@@ -37,15 +37,17 @@ extension View {
   /// does not have focus does, and an inert button draws as an enabled one.
   ///
   /// Use it to show a live sample of a view inside a program that keeps the keys for
-  /// itself, as a catalogue does that scrolls its page with the same keys its sample lists
-  /// would take. A view that should look unavailable is `disabled(_:)` instead.
+  /// itself, as a catalogue does that moves its page with the same keys its sample lists
+  /// would take, declaring them with `keyBinding`. A view that should look unavailable is
+  /// `disabled(_:)` instead.
   ///
   /// `inert(false)` inside an inert view does not make what it holds take part again.
   ///
   /// ```swift
-  /// ScrollView(offset: $offset) {
+  /// VStack {
   ///   Tree(nodes: sampleFolders).inert()
   /// }
+  /// .keyBinding("down", label: "next sample") { sample += 1 }
   /// ```
   ///
   /// - Parameter isInert: Whether the view and the views in it take no part in input:

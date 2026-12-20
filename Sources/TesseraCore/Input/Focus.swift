@@ -68,9 +68,10 @@ package enum DispatchStage: Equatable, Sendable {
   /// A view that asks for presses outside it, offered a press elsewhere before the views
   /// under the pointer.
   case outside
-  /// A key the program declares on a view, which no view of the kinds took: offered after
-  /// the focused view, the views that hold it, and every visible view that declares the
-  /// key.
+  /// A key a view declares as the program's, which no view of the kinds took: a key the
+  /// program declares with `keyBinding`, or a scroll view's key, which comes after all the
+  /// others. Offered after the focused view, the views that hold it, and every visible view
+  /// that declares the key.
   case program
 }
 
@@ -150,14 +151,16 @@ package struct DeclaredKey: Equatable, Sendable {
   }
 }
 
-/// A view that holds the program's own keys, which routing offers after every other view
-/// has passed on them.
+/// A view that holds the program's own keys or a library fallback's, which routing offers
+/// after every other view has passed on them.
 ///
 /// The keys are not ``DescribedView/declaredKeys``: those are offered to a view by where it
 /// stands in focus, and a program's key never beats a key a kind or a button declares, so
 /// routing visits these views in a step of their own, ``DispatchStage/program``. Such a view
 /// is no described view: it holds no kind, so it is no node of the described tree and no
-/// link of the focus chain, and layout, drawing and the described tree look through it.
+/// link of the focus chain. A view that only declares keys is structural, and layout,
+/// drawing and the described tree look through it; a view that is also a layout view, as a
+/// scroll view is, is not looked through.
 package protocol _ProgramKeyView: View {
   /// The keys the program declares on this view, each with the event it sends to
   /// ``receive(_:)``.
@@ -167,8 +170,27 @@ package protocol _ProgramKeyView: View {
   /// not whenever the view is visible.
   var isFocusScoped: Bool { get }
 
+  /// Whether a focus-scoped view's keys are also offered while the graph has no focused
+  /// view. `false` unless the view says otherwise; a view that is not focus-scoped is
+  /// offered whatever has focus.
+  var offeredWithoutFocus: Bool { get }
+
+  /// Whether the keys are the library's fallback rather than the program's.
+  ///
+  /// Routing offers a fallback's keys after every key the program declares. While no view
+  /// has focus, it offers them only for the first such view that declares a key, in the
+  /// order the walk finishes the views, innermost first, and for the views that hold it,
+  /// so a key never passes between sibling views. `false` unless the view says otherwise.
+  var keysAreFallback: Bool { get }
+
   /// Takes the event a key of ``programKeys`` sends.
   func receive(_ event: DescribedEvent) -> EventDisposition
+}
+
+extension _ProgramKeyView {
+  package var offeredWithoutFocus: Bool { false }
+
+  package var keysAreFallback: Bool { false }
 }
 
 extension DeclaredKey {

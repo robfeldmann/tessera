@@ -118,7 +118,7 @@ None of this is built yet.
 
 [`TextField`](../../design/kinds/input.md) lands whole on a shared text editing core (grapheme-safe cursor, selection, and reveal). It participates in document-order focus, receives focused key and paste routing, and redraws through the focus change and its own described events; its controlled editing contract is on its design page. This preserves the rule that `NodeState` contains only ephemeral UI state.
 
-The [`ScrollView`](../../design/kinds/scroll.md) viewport gains keyboard movement. Focused movement changes its controlled offset (or its ephemeral offset where the catalog permits one) and clamps it to content bounds; the viewport takes focus only while it can scroll, and moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/kinds/split.md) divider gains focused keyboard resize, writing its controlled pane state through the final layout negotiation.
+The [`ScrollView`](../../design/kinds/scroll.md) viewport gains keyboard movement as the program's keys, offered after every other view's: the arrows, Page Up, Page Down, Home, and End change its offset (the binding's, or its node's) and clamp it to content bounds. The viewport takes no focus; its keys are on offer while it holds the focused view and while no view takes focus, and only while its content overflows, and a key that moves nothing goes on to the next view offered it. Moving focus into hidden content scrolls that content into view. The [`SplitView`](../../design/kinds/split.md) divider gains focused keyboard resize, writing its controlled pane state through the final layout negotiation.
 
 ## Tests
 

@@ -1935,9 +1935,16 @@ extension ViewGraph {
   }
 
   /// The views of `found`, which are in the order the walk finished them, that routing
-  /// offers a program's key: the views whose keys are scoped to focus only when they hold
-  /// the focused view, those that hold it first, then the rest, each group innermost first
-  /// and then side by side in document order.
+  /// offers a program's key.
+  ///
+  /// The views the program declares keys on come first, then the library's fallbacks, the
+  /// views whose keys are `keysAreFallback`. Within each class the views whose keys are
+  /// scoped to focus are offered only when they hold the focused view, or, if they are
+  /// `offeredWithoutFocus`, while no view has focus; those that hold it come first, then
+  /// the rest, each group in the order the walk finished them, innermost first and then
+  /// side by side in document order. While no view has focus a fallback is offered only if
+  /// it is the first that declares keys in that order, or holds that one, so a key never
+  /// passes between siblings.
   private func offered(_ found: [ProgramKeyNode]) -> [ProgramKeyNode] {
     guard !found.isEmpty else {
       return found
@@ -1951,9 +1958,26 @@ extension ViewGraph {
     func holdsFocus(_ node: RuntimeNode) -> Bool {
       path.contains { $0 === node }
     }
-    let held = found.filter { holdsFocus($0.node) }
-    let rest = found.filter { !holdsFocus($0.node) && !$0.view.isFocusScoped }
-    return held + rest
+    func ordered(_ views: [ProgramKeyNode], restricted: Bool) -> [ProgramKeyNode] {
+      let held = views.filter { holdsFocus($0.node) }
+      var rest = views.filter {
+        !holdsFocus($0.node)
+          && (!$0.view.isFocusScoped || ($0.view.offeredWithoutFocus && focusNode == nil))
+      }
+      if restricted, let first = rest.first(where: { !$0.view.programKeys.isEmpty }) {
+        rest = rest.filter { candidate in
+          var ancestor: RuntimeNode? = first.node
+          while let current = ancestor, current !== candidate.node {
+            ancestor = current.parent
+          }
+          return ancestor != nil
+        }
+      }
+      return held + rest
+    }
+    let program = found.filter { !$0.view.keysAreFallback }
+    let fallback = found.filter(\.view.keysAreFallback)
+    return ordered(program, restricted: false) + ordered(fallback, restricted: true)
   }
 
   /// Whether the graph answers `key` before any program's key is offered: Tab and Shift-Tab

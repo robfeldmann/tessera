@@ -126,7 +126,7 @@ func
   #expect(recorder.proposals == [ProposedSize(width: 4, height: nil)])
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
       index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
     statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
@@ -156,7 +156,7 @@ func `a vertical scroll view without input remains at the origin and clips conte
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
       index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
     statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
@@ -190,7 +190,7 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
       index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
     statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
@@ -226,7 +226,7 @@ func `two axis scrolling translates and clips both axes`() {
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
       index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
     statistics: created=2 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=2 placements=2 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable

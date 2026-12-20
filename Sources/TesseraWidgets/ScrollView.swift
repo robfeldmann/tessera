@@ -15,6 +15,16 @@ import TesseraTerminalCore
 /// scroll view that holds it. While its content overflows, a scroll view asks the terminal
 /// to report the mouse, so a plain drag there no longer selects text and the user holds
 /// the terminal's bypass key, such as Shift, to select.
+///
+/// While its content overflows an axis it scrolls, the view takes the arrow keys, Page Up,
+/// Page Down, Home and End, as the library's fallback: after every key the views in focus
+/// and the views of the kinds take, and after every key the program declares with
+/// `keyBinding`. The view takes no focus. The keys are on offer while the view holds the
+/// focused view and while no view on screen takes focus, and a key that moves nothing goes
+/// on to the next view offered it. A program that handles keys only in
+/// `Application.apply` is invisible to the view's routing, so declare those keys with
+/// `keyBinding`. A binding that refuses every write leaves the keys declared and
+/// unanswered.
 public struct ScrollView<Content: View>: View, _ScrollPortView {
   public typealias Body = Never
 

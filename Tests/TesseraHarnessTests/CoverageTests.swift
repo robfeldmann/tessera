@@ -320,8 +320,8 @@ private final class NoisyApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// Ten fields in a three-row scroll view that the application scrolls on PageDown and
-/// PageUp without declaring either key, so only a field in sight takes Tab.
+/// Ten fields in a three-row scroll view that the application scrolls on `n` and `p`
+/// without declaring either key, so only a field in sight takes Tab.
 private final class ScrollFieldsApp: Application {
   var row = 0
 
@@ -341,8 +341,8 @@ private final class ScrollFieldsApp: Application {
       return
     }
     switch key.code {
-    case .pageDown: row = min(row + 3, 9)
-    case .pageUp: row = max(row - 3, 0)
+    case .character("n"): row = min(row + 3, 9)
+    case .character("p"): row = max(row - 3, 0)
     default: break
     }
   }
@@ -650,7 +650,7 @@ struct CoverageTests {
         + Array(repeating: "unreachable", count: 7))
     #expect(plain.bound("states") == (false, 200))
 
-    let keyed = try await coverage("scroll", "30x8", "--key", "PageDown")
+    let keyed = try await coverage("scroll", "30x8", "--key", "n")
     #expect(keyed.exitCode == 0)
     #expect(keyed.views.count == 10)
     #expect(keyed.views.allSatisfy { $0.status == "reached" })
@@ -663,9 +663,9 @@ struct CoverageTests {
   }
 
   @Test func `a key given twice, or one already tried, is pressed once`() async throws {
-    let once = try await coverage("scroll", "30x8", "--key", "PageDown")
+    let once = try await coverage("scroll", "30x8", "--key", "n")
     let twice = try await coverage(
-      "scroll", "30x8", "--key", "PageDown", "--key", "PageDown", "--key", "Tab")
+      "scroll", "30x8", "--key", "n", "--key", "n", "--key", "Tab")
     #expect(twice.json["states"] as? Int == once.json["states"] as? Int)
     #expect(twice.json["launches"] as? Int == once.json["launches"] as? Int)
     #expect(twice.views.map(\.route) == once.views.map(\.route))

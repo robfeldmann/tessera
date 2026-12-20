@@ -1009,7 +1009,8 @@ struct FocusRoutingTests {
     let order = graph.focusOrder.map { label($0, in: graph) }
     let changes = graph.focusChangesThisStep
     let kept = label(graph.focusedIdentity, in: graph)
-    let declared = graph.keyDeclarations().map { label($0.node, in: graph) }
+    let declared = graph.keyDeclarations().filter { $0.declaration.label != "scroll" }
+      .map { label($0.node, in: graph) }
     let table = routingTable([key("d")], in: graph)
     _ = graph.dispatch(tab)
     let forward = label(graph.focusedIdentity, in: graph)
@@ -1064,7 +1065,8 @@ struct FocusRoutingTests {
     graph.update()
 
     let focused = label(graph.focusedIdentity, in: graph)
-    let declared = graph.keyDeclarations().map { "\($0.declaration.label) \($0.stage)" }
+    let declared = graph.keyDeclarations().filter { $0.declaration.label != "scroll" }
+      .map { "\($0.declaration.label) \($0.stage)" }
     let offered = ["x", "y"].map { character in
       graph.keyOffers(for: Key(code: .character(character))).map { "\($0.stage)" }
     }

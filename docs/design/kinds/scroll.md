@@ -25,7 +25,7 @@ props:
 
 A vertical viewport hands its child a finite width, so content wraps to fit and scrolls by rows; the [cross-axis proposal](#cross-axis-proposal) and [rows and variable-height content](#rows-and-variable-height-content) are the contract List, Picker menus, and Form build on.
 
-The initializer, implemented in Slice 2, and the focus modifier that plan 032 step 12.1 adds:
+The initializer:
 
 ```swift
 public init(
@@ -33,28 +33,13 @@ public init(
     offset: Binding<TerminalPosition>? = nil,
     @ViewBuilder content: () -> Content
 )
-
-func focusable(whileScrollable id: FocusID) -> ScrollView
 ```
 
-A `ScrollView` becomes keyboard-focusable in one of two ways. Preferred: supply an offset and mark it `focusable(whileScrollable:)`; the viewport then registers itself as focusable only while its content actually overflows on an enabled axis, so focus traversal never stops on a viewport with nothing to scroll, and it drops out of the focus order again when a resize or content change makes everything fit:
+A `ScrollView` takes no focus: Tab passes it by and it has no focus appearance of its own. Its keys are the [key table](#key-table) below, offered while it holds the focused view and while no view on screen takes focus, so there is nothing to register or compose to make it scroll.
 
-```swift
-ScrollView(.vertical, offset: offset) { content }
-    .focusable(whileScrollable: scrollFocusID)
-```
+The offset binding is both the app's programmatic-scroll input and the recipient of keyboard and wheel scroll changes. Without a binding the viewport's node keeps the offset, starting at the origin, and keeps it while the app's body is evaluated again (key D4); with one, the binding is its one owner. Either way the node holds the port of the last layout (the offset drawn, the content size, and the viewport size), which tools read as the `scroll`, `content`, and `viewport` state keys in rows, the same three suffixed `Columns` when the viewport scrolls columns, and `wheeled`. The scroll view's keys are the library's fallback and come after every key the program declares: a program that wants Page Down for itself declares it with `keyBinding`, which wins, is listed in the key legend, and hands the key back to the scroll view while it is disabled. A program that handles keys only in `Application.apply` is invisible to the graph, so an overflowing scroll view takes them first; declare those keys with `keyBinding`. A scroll view whose offset binding refuses every write still declares its keys, and a key that moves nothing goes on. Its effective enabled state gates all of this, so a disabled viewport does not consume scroll keys. Disabled-axis components render and behave as zero. A binding value outside the newly measured range is effectively clamped for layout and rendering, but passive reconciliation does not write a corrective value into app state; the next user scroll begins from that effective value.
 
-Alternatively, compose an explicit external identity, which registers unconditionally:
-
-```swift
-ScrollView(.vertical, offset: offset) { content }
-    .focusable(scrollFocusID)
-    .focused(focused, equals: scrollFocusID)
-```
-
-The offset binding is both the app's programmatic-scroll input and the recipient of keyboard and wheel scroll changes. Without a binding the viewport's node keeps the offset, starting at the origin, and keeps it while the app's body is evaluated again (key D4); with one, the binding is its one owner. Either way the node holds the port of the last layout (the offset drawn, the content size, and the viewport size), which tools read as the `scroll`, `content`, and `viewport` state keys in rows, the same three suffixed `Columns` when the viewport scrolls columns, and `wheeled`. ScrollView renders from `EnvironmentValues.isFocused` or its own focus identity, and handles keys when `ResponderContext.isFocused` is true or when focus lives inside its subtree (`ResponderContext.isFocusWithin`), so keys a focused descendant declines scroll the nearest able enclosing viewport. An owned `focusable(whileScrollable:)` identity additionally requires the offset binding and registers or withdraws as soon as a layout pass settles. Its effective enabled state gates all of this, so a disabled viewport paints no focus chrome and does not consume scroll keys. Disabled-axis components render and behave as zero. A binding value outside the newly measured range is effectively clamped for layout and rendering, but passive reconciliation does not write a corrective value into app state; the next user scroll begins from that effective value.
-
-> Deferred: keyboard input lands in plan 032 step 12.1, and reveal on focus change in step 12.2. Drag scrolling is not planned: indicators are output-only (key F2).
+> Deferred: reveal on focus change lands in plan 032 step 12.2. Drag scrolling is not planned: indicators are output-only (key F2).
 
 ## Prior art
 
@@ -271,8 +256,6 @@ R  fg=border
 
 ## States
 
-> Deferred: keyboard input lands in plan 032 step 12.1, so until then the fixtures below are static. Keyboard claims apply only when callers compose explicit focus modifiers.
-
 ### Mobile
 
 Mobile is the required `40x16` fixture. It is vertical-only; the child is one Text: a title, a blank row, the quote, a blank row, and the attribution. Measured at 40 columns it needs 19 rows, so the indicator column is reserved and the child is measured again at 39 columns, still 19 rows: content `39x19`. The effective offset is the maximum, `(0, 3)`, so `T = 16`, `V = 16`, `C = 19`, `O = 3`. Its proportional thumb is `max(1, floor(16 * 16 / 19)) = 13` cells; at the maximum offset it starts at `floor(3 * (16 - 13) / (19 - 16)) = 3`, occupying r3-r15. The quote is partially visible: its first row sits above the viewport. The width remains useful for prose because ScrollView does not add a border or inset.
@@ -398,39 +381,37 @@ Callouts (40x6, 0-based):
 | horizontal indicator visibility | derived     | `Bool`                        | True exactly when axes contains horizontal, content width exceeds the stabilized viewport width, and the bottom-edge reservation leaves the stabilized content viewport at least `1x1`; otherwise no bottom edge is reserved.                                          |
 | indicator placement             | Environment | `ScrollIndicatorPlacement`    | Read on every layout from `scrollIndicatorPlacement`; `.border` under a nearest Box reserves no indicator edge, and Box paints the thumb on its ring ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)); otherwise `.reserved`. |
 | scroll view styles              | Environment | semantic `Style` roles        | Resolve `primary`, `border` (tracks), and `accent` (thumbs) each render ([scroll indicators](../tokens.md#scroll-indicators)); never retain style in widget state.                                                                                                     |
-| is focused                      | Environment | `Bool`                        | Injected below the explicit `.focusable` modifier from the FocusManager's live identity; ScrollView reads it for rendering and checks `ResponderContext.isFocused` for keyboard movement.                                                                              |
-| owned focus eligibility         | derived     | `FocusID?`                    | `focusable(whileScrollable:)` publishes its identity exactly when enabled, offset-bound, and overflowing an enabled axis; recomputed as each layout pass settles, so registration and withdrawal never lag a graph update.                                             |
-| is focus-within                 | derived     | `Bool`                        | Supplied per dispatch as `ResponderContext.isFocusWithin`; lets the viewport consume unmodified press/repeat scroll keys its focused descendant declined.                                                                                                              |
+| holds focus                     | derived     | `Bool`                        | Whether the viewport holds the focused view, or no view takes focus; the keys of the table are on offer only then.                                                                                                                                                     |
 | motion model                    | derived     | immediate integer translation | Every accepted input writes a whole-cell offset synchronously; there is no zoom factor, fractional position, animation, or momentum state.                                                                                                                             |
 
 The potentially circular indicator calculation resolves deterministically: first measure content with `nil` on enabled axes and the full assigned extent on a non-scrolling axis; start with the full assigned rectangle; reserve an axis edge only when its enabled axis overflows and that reservation leaves the candidate content viewport at least `1x1`; when a reservation narrows the non-scrolling axis, measure the content again at the narrowed extent; re-evaluate the other axis after that reservation until visibility is stable (at most one additional reservation per axis, and a reserved edge is never withdrawn within the pass); then compute viewport, maxima, offset, and thumbs.
 
 ## Key table
 
-These keys are handled by a ScrollView with a required `offset` binding that is focused or whose subtree holds focus (focus-within), on unmodified press and repeat events alike, so a held key keeps scrolling and keys a focused descendant cannot use scroll the nearest able enclosing viewport. Every successful movement writes through that offset binding. Each consumed key is a row, and unlisted keys bubble (key E3).
+These keys are the program's keys of a ScrollView whose content overflows an axis it scrolls, offered after the keys of the focused view, of the views that hold it, and of every kind and button, so a list inside a scroll view takes its own arrows first. They come after every key the program declares with `keyBinding`, which wins them, and they are on offer while the ScrollView holds the focused view, the innermost first, and while no view on screen takes focus; while focus is outside the ScrollView they are not. With no focus, only the first ScrollView that declares keys, in the order the walk finishes the views (innermost first), is offered a key, with the ScrollViews that hold it, innermost first, so a key never passes between siblings. They apply to unmodified press and repeat events alike, so a held key keeps scrolling. A key that does not move the view is not consumed and goes on to the next view offered it, so the inner of two ScrollViews hands a key it cannot use to the outer (key E3). Every successful movement writes through the offset binding, or the node's own offset when there is none. A page is the viewport's height less one row, and at least one. The key legend lists one entry for them, Page Down labelled `scroll`, or Right for a view that scrolls columns only.
 
-| Key   | Precondition                                                                    | Effect                                                                                       | Consumed |
-| ----- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
-| Down  | focused, axes contains vertical, effective offset is below vertical maximum     | increments the effective vertical offset by one                                              | yes      |
-| Up    | focused, axes contains vertical, effective offset is above 0                    | decrements the effective vertical offset by one                                              | yes      |
-| Right | focused, axes contains horizontal, effective offset is below horizontal maximum | increments the effective horizontal offset by one                                            | yes      |
-| Left  | focused, axes contains horizontal, effective offset is above 0                  | decrements the effective horizontal offset by one                                            | yes      |
-| PgDn  | focused, axes contains vertical, effective offset is below vertical maximum     | increments the effective vertical offset by viewport height, clamped to the vertical maximum | yes      |
-| PgUp  | focused, axes contains vertical, effective offset is above 0                    | decrements the effective vertical offset by viewport height, clamped to 0                    | yes      |
-| Home  | focused, effective offset is not origin                                         | sets every enabled component to 0                                                            | yes      |
-| End   | focused, effective offset is below maximum offset                               | sets every enabled component to maximum offset                                               | yes      |
-| Down  | focused, axes contains vertical, effective offset is at vertical maximum        | leaves offset unchanged for ancestor routing                                                 | no       |
-| Up    | focused, axes contains vertical, effective offset is at origin vertically       | leaves offset unchanged for ancestor routing                                                 | no       |
-| Right | focused, axes contains horizontal, effective offset is at horizontal maximum    | leaves offset unchanged for ancestor routing                                                 | no       |
-| Left  | focused, axes contains horizontal, effective offset is at origin horizontally   | leaves offset unchanged for ancestor routing                                                 | no       |
+| Key   | Precondition                                                                    | Effect                                                                              | Consumed |
+| ----- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
+| Down  | offered, axes contains vertical, effective offset is below vertical maximum     | increments the effective vertical offset by one                                     | yes      |
+| Up    | offered, axes contains vertical, effective offset is above 0                    | decrements the effective vertical offset by one                                     | yes      |
+| Right | offered, axes contains horizontal, effective offset is below horizontal maximum | increments the effective horizontal offset by one                                   | yes      |
+| Left  | offered, axes contains horizontal, effective offset is above 0                  | decrements the effective horizontal offset by one                                   | yes      |
+| PgDn  | offered, axes contains vertical, effective offset is below vertical maximum     | increments the effective vertical offset by a page, clamped to the vertical maximum | yes      |
+| PgUp  | offered, axes contains vertical, effective offset is above 0                    | decrements the effective vertical offset by a page, clamped to 0                    | yes      |
+| Home  | offered, effective offset is not origin                                         | sets every enabled component to 0                                                   | yes      |
+| End   | offered, effective offset is below maximum offset                               | sets every enabled component to maximum offset                                      | yes      |
+| Down  | offered, axes contains vertical, effective offset is at vertical maximum        | leaves offset unchanged for the next view offered the key                           | no       |
+| Up    | offered, axes contains vertical, effective offset is at origin vertically       | leaves offset unchanged for the next view offered the key                           | no       |
+| Right | offered, axes contains horizontal, effective offset is at horizontal maximum    | leaves offset unchanged for the next view offered the key                           | no       |
+| Left  | offered, axes contains horizontal, effective offset is at origin horizontally   | leaves offset unchanged for the next view offered the key                           | no       |
 
-`Tab` remains unclaimed so the app's explicit focus policy can advance focus. The non-focus initializer receives no keyboard scroll events. There is no key for zoom, inertial motion, or animation.
+`Tab` remains unclaimed so the app's explicit focus policy can advance focus. A ScrollView whose content fits declares no key. There is no key for zoom, inertial motion, or animation.
 
 Reveal on focus change (key D4; plan 032 step 12.2): when focus moves to a view inside the content whose frame is not wholly visible, ScrollView applies the [reveal rule](#rows-and-variable-height-content) to that frame on each enabled axis and writes the result through the controlled offset. It scrolls the fewest cells that show the whole frame, and a frame larger than the viewport aligns its leading edge. Without a controlled offset nothing moves. This is omp2's `chase` of a focused descendant.
 
 ## Focus appearance
 
-`ScrollView` delegates automatic focus appearance to an enclosing willing focus host such as `Box`; that host paints after descendants without acquiring a focus-list entry or any key events. Its border glyphs use `focus` (the terminal's default foreground in bold, no hue) as a foreground-only overlay, with their background unchanged. The ScrollView remains the focused key responder and retains its own edge-riding, overflow-only scroll indicator. The indicator is the focus telegraph: a focused viewport paints its indicator thumbs in `focus` (bold default foreground) and applies no other local treatment, so scrolled content is never restyled. A focused fitting viewport therefore shows no local treatment (only reachable through an external `.focusable` identity, since `focusable(whileScrollable:)` withdraws when nothing can scroll); callers that need a visible ring wrap the viewport in a `Box`, whose ring takes the [focus-within](../primitives/box.md#focus-within) look. Unfocused thumbs remain a secondary `accent` affordance.
+A `ScrollView` takes no focus and paints no focus treatment of its own: not its content, not its indicator, which keeps the `accent` thumbs and `border` track whatever holds focus. When a view inside it holds focus, an enclosing willing focus host such as `Box` shows focus-within: that host paints after descendants without acquiring a focus-list entry or any key events, and its border glyphs use `focus` (the terminal's default foreground in bold, no hue) as a foreground-only overlay, with their background unchanged. Scrolled content is never restyled.
 
 ## Mouse table
 
@@ -490,13 +471,13 @@ Existing canonical tokens consumed by the standard/default rendering are:
 - the [focus](../tokens.md#focus) role when the surrounding style elects to expose focus (migration map: `focus.border`, `focus.content`); ScrollView adds no focus chrome by itself.
 - `truncation.mark` only when a child draws it under its own row budget, such as an app `lineLimit`. ScrollView content has an unbounded height, so wrapped content shows every row and draws no mark; ScrollView clips at the viewport, never inserts a truncation glyph, and leaves the indicator as the overflow cue.
 
-The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for unfocused thumbs; a focused viewport paints its thumbs in `focus` (the terminal's default foreground in bold, no hue; [focus](../tokens.md#focus)), which is the viewport's entire focus telegraph. Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
+The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for thumbs, focused or not; the viewport has no focus telegraph of its own, and an enclosing host paints `focus` ([focus](../tokens.md#focus)). Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
 
 ## Primitive dependencies
 
 - Viewport substrate -- [Slice 2](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md): `ProposedSize`, child ideal measurement, absolute placement, clipping, and the translated `RenderRegion` operation are required before a static viewport can exist.
 - [Text](../primitives/text.md) -- supplies normal content measurement; wrapping, row budgets, and truncation remain Text's responsibility. ScrollView only chooses the cross-axis proposal Text wraps against.
-- Focus/key dispatch -- [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md): required for focused keyboard movement and boundary bubbling.
+- Focus/key dispatch -- [Slice 4](../../spec/phase-4/slice-04-focus-and-key-routing.md): required for key routing and boundary bubbling.
 - Mouse/hit testing -- [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md): required for wheel routing, clipped hit testing, and touch-generated wheel delivery.
 - [ScrollIndicator](../primitives/scroll-indicator.md) -- the indicator geometry, presets, and placement. The static foundation owns the same proportional one-cell output until plan 032 step 9.4 lands the shared primitive at [`ScrollIndicator`](../../spec/phase-4/slice-03-styling-and-decoration.md#scrollindicator), then deletes that renderer so ScrollView, List, and Table share one geometry owner.
 - [Box](../primitives/box.md) -- the focus-appearance host and the ring that `.border` indicator placement rides; a bare viewport needs neither.
@@ -506,7 +487,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 
 1. **Slice 2 — public viewport and programmatic-offset foundation (implemented):** the public viewport with its axes and optional `offset` binding, layout measurement with `nil` enabled-axis proposals and the content viewport's extent on a non-scrolling axis (re-measured after an indicator reservation), translated clipping, effective clamping after content/resize/app updates, and static no-overflow/overflow buffer snapshots. The foundation owns proportional one-cell indicator output. There is no focus or pointer behavior yet. Wrapped content follows once Text wraps in plan 032 step 9.2.
 2. **Plan 032 step 9.4 — ScrollIndicator cutover:** replace the foundation's indicator output with the shared `ScrollIndicator`; delete the original renderer so the primitive owns thumb rounding, track/thumb glyph output, presets, placement, and output-only presentation.
-3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add `focusable(whileScrollable:)`, the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
+3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
 4. **Plan 032 step 12.2 — reveal on focus change:** move focus into hidden content and the viewport scrolls it into view through its binding.
 5. **Plan 032 Phase 14 — collections:** List and Table reuse the indicator geometry and this viewport contract. `ScrollIndicator` remains the established indicator owner; integration does not take that ownership back.
 
@@ -536,15 +517,15 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 
 ### Focus
 
-- `focused scroll view delegates a foreground-only box border while retaining key ownership and its edge-riding indicator` (focus appearance)
-- `focused fitting scroll view shows no local treatment without an indicator` (focus appearance; states: no overflow and empty child)
-- `focused viewport paints indicator thumbs in focus (bold default foreground) without restyling content` (focus appearance)
-- `owned focus identity registers and withdraws as layout settles` (state model: owned focus eligibility)
-- `owned focus identity requires an offset binding` (state model: owned focus eligibility)
-- `an explicit external focus identity registers unconditionally` (state model: owned focus eligibility)
-- `scroll view without an offset binding or focus identity receives no keyboard scroll events` (Key table)
+- `a box around a scroll view shows a foreground-only focus border while a view inside holds focus` (focus appearance)
+- `a scroll view paints its thumbs in accent whether or not a view inside holds focus` (focus appearance; states: no overflow and empty child)
+- `a scroll view declares no key while its content fits` (Key table)
+- `a scroll view does not take keys while focus is outside it` (Key table)
+- `a list inside a scroll view takes its own arrows first` (Key table)
+- `a key the program declares around a scroll view beats the scroll view's` (Key table)
+- `a key the program declares beats a scroll view that holds the focused view` (Key table)
+- `without focus only the first scroll view of siblings takes keys` (Key table)
 - `scroll view leaves tab and unlisted keys unconsumed` (Key table)
-- `disabled scroll view is not focus eligible` (state model: owned focus eligibility)
 
 ### Pointer
 
@@ -556,11 +537,13 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 
 - `vertical offset indicator and paging count rows not items` (rows and variable-height content: unit and paging; key table: PgDn and PgUp)
 - `reveal scrolls the fewest rows that show a whole item and top-aligns a taller one` (rows and variable-height content: reveal)
-- `focused arrow keys move one cell on their enabled axis` (key table: Down and Right)
+- `each key moves a scroll view while no view takes focus` (key table: arrows, page, Home, End)
+- `a scroll view of columns moves with Left and Right and Home and End` (key table: Right and Left)
+- `the legend lists one entry for a scroll view's keys` (Key table)
 - `page home and end keys clamp to the viewport bounds` (key table: PgDn, PgUp, Home, End)
-- `keyboard input bubbles from a focusable scroll view at its boundary` (key table: boundary rows)
+- `a key that moves nothing is not consumed` (key table: boundary rows)
 - `key repeats scroll exactly like presses` (key table preamble)
-- `unconsumed scroll keys bubble to a focus-within ancestor viewport` (state model: is focus-within)
+- `the inner of two scroll views hands a key it cannot use to the outer` (Key table)
 - `ascii degradation preserves scroll geometry and boundary routing` (states: degraded)
 - `unbound scroll view keeps its offset in its node` (state model: effective offset)
 - `a turn of the wheel over a scroll view's blank cells moves it one row` (mouse table: wheel rows below the maximum and above 0)
@@ -580,7 +563,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 
 ## Degradation
 
-- `NO_COLOR`: keep the same glyph geometry; focus falls back to bold and any child selection uses reverse video according to the [degradation ladder](../tokens.md#degradation-ladder).
+- `NO_COLOR`: keep the same glyph geometry; a host's focus falls back to bold and any child selection uses reverse video according to the [degradation ladder](../tokens.md#degradation-ladder).
 - 16-color: resolve `primary`, `border`, and `accent` to indexed terminal styles; tracks use `border` and thumbs `accent`, while a host border remains foreground-only in `focus`.
 - ASCII-only: every preset draws `#` as its thumb and `|` (vertical) or `-` (horizontal) as its track, and `thumbOnly` draws no track, as the degraded fixture shows; a child that draws a truncation mark degrades it to `~` under its own rules. No Unicode-only gesture affordance carries meaning.
 - Below `12x4`: fill the proposed non-negative rectangle, clip first, then omit any indicator edge whose reservation would leave the content viewport below `1x1`. No content is fabricated and no layout failure is allowed.

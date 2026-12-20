@@ -651,7 +651,7 @@ private struct DashboardAside: Layout {
 
 extension View {
   /// This view in a scroll view scrolled `offset` rows, `rows` tall when `fixed`, and
-  /// otherwise at most `rows` tall: the program scrolls it, as `ScrollView` takes no input.
+  /// otherwise at most `rows` tall: the program sets the offset.
   fileprivate func scrolledBy(_ offset: Int, rows: Int, fixed: Bool = false) -> some View
   {
     let position = TerminalPosition(column: 0, row: offset)

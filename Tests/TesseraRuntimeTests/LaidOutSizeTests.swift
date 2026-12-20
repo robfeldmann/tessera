@@ -153,7 +153,7 @@ private func text(_ graph: ViewGraph, _ size: TerminalSize, row: Int? = nil) -> 
 
 @MainActor
 private func legend(_ graph: ViewGraph) -> [String] {
-  graph.keyDeclarations().map(\.declaration.label)
+  graph.keyDeclarations().filter { $0.stage != .program }.map(\.declaration.label)
 }
 
 @MainActor
@@ -464,7 +464,9 @@ struct LaidOutSizeTests {
     graph.update()
     graph.layoutIfNeeded()
     #expect(state(graph, "visible") == .string("0,0 0x0"))
-    let offers = graph.keyOffers(for: Key(code: .pageDown))
+    let offers = graph.keyOffers(for: Key(code: .pageDown)).filter {
+      $0.stage != .program
+    }
     #expect(offers.map(\.node) == [graph.focusedIdentity])
     #expect(legend(graph) == ["page"])
   }

@@ -565,7 +565,7 @@ private func emptyLegendScreen() -> some View {
 @MainActor
 private func scrolledKeyScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    ScrollView {
+    ScrollView(.horizontal) {
       VStack(alignment: .leading, spacing: 0) {
         TesseraCore.Text("top")
         Declarer(
@@ -576,11 +576,12 @@ private func scrolledKeyScreen() -> some View {
   }
 }
 
-/// A scroll area whose last visible row holds a focusable field, above a legend.
+/// A scroll area that scrolls the axis its content fits, whose last visible row holds a
+/// focusable field, above a legend.
 private final class ScrollFieldApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      ScrollView {
+      ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 0) {
           TesseraCore.Text("top")
           Declarer(

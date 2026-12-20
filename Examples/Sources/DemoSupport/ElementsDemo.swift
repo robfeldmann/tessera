@@ -10,7 +10,7 @@ import TesseraHarness
 /// page with the shown one in brackets, and the bottom row lists the keys: `[` and `]` switch
 /// pages, `ArrowDown` or `j` and `ArrowUp` or `k` bring the next or the previous state to the
 /// top, `Home` returns to the page's first state, and `q` quits. The states are inert, so they
-/// take no focus, key or click and every key reaches the program.
+/// take no focus, key or click, and the page's own keys are declared with `keyBinding`.
 final class ElementsDemo: Demo {
   static let name = "elements"
   static let minimum = TerminalSize(columns: 40, rows: 10)
@@ -40,7 +40,12 @@ final class ElementsDemo: Demo {
         style: Style(attributes: [.bold]))
       Text(strip)
       Divider()
-      ScrollView {
+      // The page moves by dropping states, so the scroll view only clips: a binding that
+      // refuses every move leaves the keys to the program, whose own are declared on the
+      // root.
+      ScrollView(
+        offset: Binding(get: { TerminalPosition(column: 0, row: 0) }, set: { _ in })
+      ) {
         VStack(alignment: .leading, spacing: 1) {
           if page.states.isEmpty {
             Text("No states yet.", style: Style(attributes: [.dim]))
@@ -56,6 +61,11 @@ final class ElementsDemo: Demo {
       Divider()
       Text("[ ] page  ↑↓ jk state  Home top  q quit", style: Style(attributes: [.dim]))
     }
+    .keyBinding("down", label: "next state") { self.moveState(by: 1) }
+    .keyBinding("j", label: "next state") { self.moveState(by: 1) }
+    .keyBinding("up", label: "previous state") { self.moveState(by: -1) }
+    .keyBinding("k", label: "previous state") { self.moveState(by: -1) }
+    .keyBinding("home", label: "first state") { self.firstState = 0 }
   }
 
   /// Every page's title, the shown one in brackets.
@@ -96,12 +106,12 @@ final class ElementsDemo: Demo {
     switch key.code {
     case .character("]"): turn(to: (pageIndex + 1) % pages)
     case .character("["): turn(to: (pageIndex + pages - 1) % pages)
-    case .down, .character("j"):
-      firstState = min(firstState + 1, max(0, page.states.count - 1))
-    case .up, .character("k"): firstState = max(0, firstState - 1)
-    case .home: firstState = 0
     default: break
     }
+  }
+
+  private func moveState(by delta: Int) {
+    firstState = min(max(firstState + delta, 0), max(0, page.states.count - 1))
   }
 
   private func turn(to index: Int) {
