@@ -7,8 +7,8 @@
 # table on the row chosen before, and so does a press on Back. The wheel over the table
 # moves the table's rows, not its cursor. On the card's screen `p` asks in the dock as it
 # does beside the table, and `y` promotes. At 40x20 the card's checks are in sight and take
-# the focus, choosing their first, and a check chosen there stays chosen, and focused, when the card goes back
-# beside the table at 80x16.
+# the focus, choosing their first, and a check chosen there stays chosen, and focused, when
+# the card goes back beside the table at 80x16.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
