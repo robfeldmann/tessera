@@ -94,6 +94,47 @@ private final class ChoosingApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A list after a one-row list that the program swaps for a table at the same place, the
+/// two written behind `AnyView` so they share one identity. The program records each row
+/// the view sends it, and the table's choice stands.
+@MainActor
+private final class SwappingApp: @MainActor Application {
+  var asTable = false
+  var selection: String?
+  var sent: [String] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      List(selection: "lead") { Item("lead").id("lead") }.onSelect { _ in }
+      subject
+    }
+  }
+
+  private var subject: AnyView {
+    if asTable {
+      AnyView(
+        Table(
+          columns: [TableColumn("name", head: "Name", grow: 1)],
+          rows: ["a", "b"].map { TableRow($0, cells: ["name": "row \($0)"]) }
+        )
+        .selectable()
+        .selected(selection)
+        .onSelect { [self] id in
+          sent.append("table \(id)")
+          selection = id
+        })
+    } else {
+      AnyView(
+        List(selection: selection) {
+          ForEach(["a", "b"], id: \.self) { Item("row \($0)").id($0) }
+        }
+        .onSelect { [self] id in sent.append("list \(id)") })
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func makeGraph(for app: ChoosingApp) -> ViewGraph {
   let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 14))
@@ -313,5 +354,21 @@ struct `A view that gains focus with no row chosen` {
     send([tab], to: app, in: graph)
 
     #expect(app.sent == ["a"])
+  }
+
+  @Test
+  func `chooses the first row of the view that replaces it in the frame focus arrives`() {
+    let app = SwappingApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 14))
+    graph.layoutIfNeeded()
+    let target = graph.focusOrder[1]
+
+    graph.focus(target)
+    app.asTable = true
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(graph.focusedIdentity == target)
+    #expect(app.sent == ["table a"])
   }
 }

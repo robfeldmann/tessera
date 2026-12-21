@@ -79,10 +79,10 @@ public final class ViewGraph {
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var focusSettlingNodes: [RuntimeNode] = []
-  /// The focused node focus arrived at since the graph last settled, which is sent its
-  /// ``DescribedView/focusEvent`` once it draws its focus; `nil` when focus arrived nowhere
-  /// or came with a press.
-  private var focusArrival: RuntimeNode?
+  /// The identity focus arrived at since the graph last settled, whose focused node is sent
+  /// its ``DescribedView/focusEvent`` once it draws its focus, whatever view the identity
+  /// holds by then; `nil` when focus arrived nowhere or came with a press.
+  private var focusArrival: NodeIdentity?
   /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
   /// time they asked, which are laid out again, as what measured them went by that answer.
   private var movedScrollEdgeRiders: [RuntimeNode] = []
@@ -207,6 +207,9 @@ extension ViewGraph {
   }
 
   /// Re-evaluates the root and reconciles it with the persistent runtime tree.
+  ///
+  /// When focus has arrived at a view, settling can send that view the event it sends as
+  /// focus arrives, which runs the program, and evaluate the root again.
   public func update() {
     statistics = GraphStatistics()
     statistics.focusChanges = focusChangesSinceUpdate
@@ -297,7 +300,9 @@ extension ViewGraph {
   /// for a change of focus and one for a reveal, and reports nothing after the last: a
   /// port the last pass laid out is reported when something next lays the view out, and
   /// until then
-  /// ``GraphStatistics/unreportedScrollGeometries`` counts it.
+  /// ``GraphStatistics/unreportedScrollGeometries`` counts it. When focus has arrived at a
+  /// view, settling can send that view the event it sends as focus arrives, which runs the
+  /// program, and evaluate the root again.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
       reconcileChangedViewStates()
@@ -2074,8 +2079,9 @@ extension ViewGraph {
   }
 
   /// Brings up to date the views a layout moved focus between, reveals the focused view,
-  /// and then reports the scroll ports and brings the readers of the declared keys up to
-  /// date, and answers whether that left layout pending.
+  /// sends the view focus arrived at its ``DescribedView/focusEvent`` and evaluates the
+  /// root again when the view takes it, and then reports the scroll ports and brings the
+  /// readers of the declared keys up to date, and answers whether that left layout pending.
   ///
   /// When the change of focus or the reveal leaves layout pending, no port is reported:
   /// the geometry the next pass lays out is the one drawn, and that pass's walk over the
@@ -2147,11 +2153,13 @@ extension ViewGraph {
   /// focused view draws as unfocused until then. An arrival at a view that lost focus
   /// again, or sends no event, sends nothing.
   private func sendFocusArrival() -> Bool {
-    guard let node = focusArrival, inputCapturer == nil || inputCapturer === node else {
+    guard let identity = focusArrival, let node = focusNode,
+      inputCapturer == nil || inputCapturer === node
+    else {
       return false
     }
     focusArrival = nil
-    guard node === focusNode, let view = node.view as? any DescribedView,
+    guard identity == focusIdentity, let view = node.view as? any DescribedView,
       view.isFocusable, let event = view.focusEvent
     else {
       return false
@@ -2606,7 +2614,7 @@ extension ViewGraph {
       }
       // Focus returns to the focused view when the view that captured input goes.
       if let releasing, focusArrival == nil, let node = focusNode, node !== releasing {
-        focusArrival = node
+        focusArrival = node.identity
       }
     }
     inputCapturer = targets.capturer
@@ -2690,7 +2698,7 @@ extension ViewGraph {
     focusIdentity = node?.identity
     focusNode = node
     focusSlot = nil
-    focusArrival = cause == .click ? nil : node
+    focusArrival = cause == .click ? nil : node?.identity
     if inPass {
       statistics.focusChanges += 1
     } else {
