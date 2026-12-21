@@ -126,7 +126,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 - Activating a row that is not chosen chooses it first: the program hears `select` (or `cursor`), then `activate`, in one update. Choosing reports only a row other than the one the program states.
 - A drag off the row, or a release that never comes, activates nothing; the row stays chosen. A double press under `.firstPress` activates once.
 - The keys and the wheel only choose or scroll under either value, and Enter activates.
-- A press that continues a click whose view is no longer under it reaches no view. The second press of a double press that opened a row's screen therefore presses nothing on that screen.
+- A press that continues a click whose view acted (a button's click, a row's activation, a chosen menu item) and is no longer under it reaches no view. The second press of a double press that opened a row's screen therefore presses nothing on that screen. When the view that took the earlier press did not act, the press reaches the view now under it as a single press.
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.

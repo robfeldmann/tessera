@@ -211,6 +211,14 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// Choosing a crumb acts for the app; opening or closing the fold's menu does not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    if case .select? = BreadcrumbEvent(event) {
+      return true
+    }
+    return false
+  }
+
   package func reconcile(_ state: inout BreadcrumbState, isFocused: Bool) {
     state = model.reconciled(state, laidOut: laidOut)
   }

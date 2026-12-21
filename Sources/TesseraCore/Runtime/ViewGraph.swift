@@ -2744,6 +2744,9 @@ private struct PressRecord {
   /// Whether the taker was under the press, rather than a view that takes presses outside
   /// it.
   let wasUnder: Bool
+  /// Whether the taker acted for the app on a press of the click or its release, as
+  /// ``DescribedView/activates(by:)`` says.
+  var activated: Bool
 }
 
 /// The click count a press gives each view offered it: one more than the press it
@@ -3071,26 +3074,28 @@ extension ViewGraph {
       } else {
         // A press of the button that holds the capture means its release was lost.
         pointerCapture = nil
-        if let continued, let time, continued.wasUnder,
+        if let continued, let time, continued.wasUnder, continued.activated,
           !chain.contains(where: { $0 === continued.taker })
         {
-          // The press continues a click whose taker is no longer under it, as when the
-          // first press of a double press opened a screen over the row: what is under it
-          // now was not pressed, so the press reaches no view, and a later press of the
-          // same click neither.
+          // The press continues a click whose taker acted and is no longer under it, as
+          // when the first press of a double press opened a card over the row: what is
+          // under it now was not pressed, so the press reaches no view, and a later press
+          // of the same click neither.
           lastPress = PressRecord(
             button: button, position: mouse.position, time: time, taker: continued.taker,
-            clickCount: continued.clickCount + 1, wasUnder: true)
+            clickCount: continued.clickCount + 1, wasUnder: true, activated: true)
           return record
         }
         taker = routePress(
           mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record)
       }
       if let time, let taker {
+        let count = (clicks ?? .single).count(for: taker)
         lastPress = PressRecord(
           button: button, position: mouse.position, time: time, taker: taker,
-          clickCount: (clicks ?? .single).count(for: taker),
-          wasUnder: chain.contains { $0 === taker })
+          clickCount: count, wasUnder: chain.contains { $0 === taker },
+          activated: activates(taker, by: record)
+            || (count > 1 && continued?.activated == true))
       } else {
         lastPress = nil
       }
@@ -3099,6 +3104,11 @@ extension ViewGraph {
         return record
       }
       offerCaptured(mouse, clickCount: capture.clickCount, following: true, to: &record)
+      if case .release = mouse.kind, lastPress?.taker === capture.node,
+        activates(capture.node, by: record)
+      {
+        lastPress?.activated = true
+      }
       if case .release(let button) = mouse.kind, button == nil || button == capture.button
       {
         pointerCapture = nil
@@ -3116,6 +3126,16 @@ extension ViewGraph {
       }
     }
     return record
+  }
+
+  /// Whether `node` took the event `record` dispatched and acted for the app by it.
+  private func activates(_ node: RuntimeNode, by record: DispatchRecord) -> Bool {
+    guard record.disposition == .handled, record.handler == node.identity,
+      let event = record.describedEvent, let view = node.view as? any DescribedView
+    else {
+      return false
+    }
+    return view.activates(by: event)
   }
 
   /// Routes a press with no press held: to the views that ask for presses outside them,

@@ -1345,6 +1345,21 @@ struct `List kind` {
   }
 
   @Test
+  func
+    `under firstPress a double press on a row that shows a card over it opens it once`()
+  {
+    let app = ActivationApp(activation: .firstPress)
+    app.opensCard = true
+    let graph = makeGraph(for: app, rows: 3)
+
+    // The card's button covers row `a`.
+    _ = app.tap(column: 1, row: 0, in: graph, time: .zero)
+    _ = app.tap(column: 1, row: 0, in: graph, time: .zero)
+
+    #expect(app.log == ["activate a"])
+  }
+
+  @Test
   func `rowActivates set on an ancestor reaches a list nested inside a card`() {
     let app = ActivationApp(activation: .firstPress, inCard: true)
     let graph = makeGraph(for: app, rows: 5)
@@ -1373,16 +1388,26 @@ private final class ActivationApp: @MainActor Application {
   var insertsOnSelect = false
   /// Text drawn above the list.
   var header: String?
+  /// Whether activating a row shows a card over the list's first row: a button that logs
+  /// its click.
+  var opensCard = false
+  /// Whether the card shows.
+  var showsCard = false
 
   var body: some View {
     Col {
       if let header {
         Text(header)
       }
-      if inCard {
-        Card("Checks") { list }
-      } else {
-        list
+      ZStack(alignment: .topLeading) {
+        if inCard {
+          Card("Checks") { list }
+        } else {
+          list
+        }
+        if showsCard {
+          Button("card") { self.log.append("card") }
+        }
       }
     }
     .rowActivates(on: activation)
@@ -1402,7 +1427,12 @@ private final class ActivationApp: @MainActor Application {
         self.ids.insert("new", at: 0)
       }
     }
-    .onActivate { self.log.append("activate \($0)") }
+    .onActivate { id in
+      self.log.append("activate \(id)")
+      if self.opensCard {
+        self.showsCard = true
+      }
+    }
   }
 
   init(activation: RowActivation, inCard: Bool = false) {

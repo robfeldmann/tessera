@@ -172,6 +172,11 @@ extension Button {
     return nil
   }
 
+  /// A click acts for the app.
+  package func activates(by event: DescribedEvent) -> Bool {
+    event == Self.click
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     guard event == Self.click else {
       return .ignored

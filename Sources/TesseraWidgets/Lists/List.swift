@@ -261,6 +261,11 @@ extension List {
     return DescribedEvent(name: activates ? "activate" : "select", value: id)
   }
 
+  /// Activating a row acts for the app; choosing one does not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    event.name == "activate"
+  }
+
   package func reconcile(_ state: inout ListState, isFocused: Bool) {
     let rows = ListScan.rows(of: content)
     let visible = visibleRows(of: rows.count)

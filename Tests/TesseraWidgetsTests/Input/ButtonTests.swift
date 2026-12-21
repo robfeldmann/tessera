@@ -982,3 +982,50 @@ struct `Button looks` {
     #expect(drawn == "▐Publ")
   }
 }
+
+/// A page with `Open`, which shows a page with `Back` on the same cell, and `Back`, which
+/// shows the first page again.
+@MainActor
+private final class PagesApp: @MainActor Application {
+  var isOpen = false
+  var log: [String] = []
+
+  var body: some View {
+    if isOpen {
+      Button("Back") {
+        self.log.append("back")
+        self.isOpen = false
+      }
+    } else {
+      Button("Open") {
+        self.log.append("open")
+        self.isOpen = true
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button pages` {
+  @Test
+  func `a double press on a button that shows another page under it acts once`() {
+    let app = PagesApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 1))
+    graph.layoutIfNeeded()
+
+    for _ in 0..<2 {
+      for kind in [MouseEventKind.press(.left), .release(.left)] {
+        Step.run(
+          app, graph: graph,
+          event: .mouse(
+            MouseEvent(kind: kind, position: TerminalPosition(column: 2, row: 0))),
+          time: .zero, isolation: MainActor.shared)
+      }
+    }
+
+    #expect(app.log == ["open"])
+  }
+}

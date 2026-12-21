@@ -237,6 +237,14 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// Choosing a menu's row acts for the app; opening or closing a menu does not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    if case .select? = OwnedMenuEvent(event) {
+      return true
+    }
+    return false
+  }
+
   package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
     state = model.reconciled(state)
   }

@@ -224,6 +224,14 @@ import TesseraTerminalInput
     return event?.described
   }
 
+  /// Choosing an item acts for the app; opening or closing a group does not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    if case .select? = OwnedMenuEvent(event) {
+      return true
+    }
+    return false
+  }
+
   package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
     state = menu.reconciled(state)
   }

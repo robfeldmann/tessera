@@ -360,6 +360,14 @@ import TesseraTerminalInput
     return TreeEvent.cursor(row.id).described
   }
 
+  /// Activating a row acts for the app; moving the cursor and folding do not.
+  package func activates(by event: DescribedEvent) -> Bool {
+    if case .activate? = TreeEvent(event) {
+      return true
+    }
+    return false
+  }
+
   package func reconcile(_ state: inout TreeState, isFocused: Bool) {
     state = settled(state)
   }

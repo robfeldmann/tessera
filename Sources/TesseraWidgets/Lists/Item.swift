@@ -119,6 +119,11 @@ extension Item {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
   }
 
+  /// Choosing the item acts for the app, as a menu item does.
+  package func activates(by event: DescribedEvent) -> Bool {
+    event.name == "select"
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     guard event.name == "select", let selectAction else {
       return .ignored

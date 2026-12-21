@@ -23,6 +23,8 @@ private struct Pad<Content: View>: DescribedView {
   var declinesModified = false
   /// Whether a press outside the view closes the menu it stands for.
   var closesMenu = false
+  /// Whether every event the view takes acts for the app, as a button's click does.
+  var acts = false
   let content: Content
 
   var viewDescription: ViewDescription {
@@ -70,6 +72,10 @@ private struct Pad<Content: View>: DescribedView {
     }
     return takesEvents ? .handled : .ignored
   }
+
+  func activates(by event: DescribedEvent) -> Bool {
+    acts
+  }
 }
 
 extension Pad where Content == Text {
@@ -78,12 +84,12 @@ extension Pad where Content == Text {
     _ name: String, told: Told, width: Int,
     interest: PointerInterest = [.presses, .wheel],
     takesFocus: Bool = false, takesEvents: Bool = true, declinesModified: Bool = false,
-    closesMenu: Bool = false
+    closesMenu: Bool = false, acts: Bool = false
   ) {
     self.init(
       name: name, told: told, interest: interest, takesFocus: takesFocus,
       takesEvents: takesEvents, declinesModified: declinesModified,
-      closesMenu: closesMenu,
+      closesMenu: closesMenu, acts: acts,
       content: Text(name + String(repeating: ".", count: max(0, width - name.count))))
   }
 }
@@ -933,7 +939,7 @@ struct PointerRoutingTests {
     let graph = makeGraph {
       ZStack(alignment: .topLeading) {
         if !(removesRow && showsCard) {
-          Pad("row", told: told, width: 5)
+          Pad("row", told: told, width: 5, acts: true)
         }
         if showsCard {
           Pad("card", told: told, width: 5)
@@ -965,6 +971,35 @@ struct PointerRoutingTests {
     #expect(
       told.lines == [
         "row: press 1,0", "row: release 1,0", "card: press 1,0", "card: release 1,0",
+      ])
+  }
+
+  @Test
+  func
+    `a press reaches the view that replaced its taker as a single press when the taker did not act`()
+  {
+    let told = Told()
+    var playing = false
+    let graph = makeGraph {
+      if playing {
+        Pad("pause", told: told, width: 5)
+      } else {
+        Pad("play", told: told, width: 5)
+      }
+    }
+
+    for milliseconds in [0, 100] {
+      for event in [pointer(.press(.left), 1, 0), pointer(.release(.left), 1, 0)] {
+        graph.dispatch(event, at: .milliseconds(milliseconds))
+      }
+      playing.toggle()
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+
+    #expect(
+      told.lines == [
+        "play: press 1,0", "play: release 1,0", "pause: press 1,0", "pause: release 1,0",
       ])
   }
 }

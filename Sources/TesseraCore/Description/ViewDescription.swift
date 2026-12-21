@@ -220,6 +220,18 @@ package protocol DescribedView: View {
   /// the view gives no event.
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
 
+  /// Whether `event`, which a press or its release sent this view, acts for the app, as a
+  /// button's click, a row's activation or a chosen menu item does, rather than choosing,
+  /// moving or folding something in the view.
+  ///
+  /// An act can put a different view under the pointer, as a card opened over a row or a
+  /// page changed by a menu does. After one, a later press of the same click on that cell
+  /// reaches no view once this view has left it, so a double press acts once and the view
+  /// that came does not take a press meant for the one that went. After a press that does
+  /// not act, such a press reaches the view now there as a single press. By default no
+  /// event acts.
+  func activates(by event: DescribedEvent) -> Bool
+
   /// The parts of this view a tool can address, each with the cells it covers, when the
   /// view fills `size` cells and draws with `charset`.
   ///
@@ -273,6 +285,11 @@ extension DescribedView {
   /// A view that takes no pointer event.
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     nil
+  }
+
+  /// A view none of whose events acts for the app.
+  package func activates(by event: DescribedEvent) -> Bool {
+    false
   }
 
   /// A view with no parts a tool addresses.
