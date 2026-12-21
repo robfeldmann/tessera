@@ -850,7 +850,7 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `scroll indicator preset resolves one glyph pair per axis and charset` (scroll indicators: presets)
 - `heavy preset draws a light horizontal track under unicode` (scroll indicators: `heavy`)
 - `legacy computing thumbs draw only in the nerd font charset` (scroll indicators)
-- `on-border placement reserves no cell and rides the edge` (scroll indicators: placement)
+- `on-border placement rides the edge and reserves no cell` (scroll indicators: placement)
 - `image density ramp inverts on a light scheme` (bars and ramps)
 - `spinner label starts two cells in for every frame set` (spinners; nerd font cells)
 - `nerd font spinner sets fall back to orbit at its own interval` (spinners)
