@@ -193,6 +193,17 @@ package protocol DescribedView: View {
   /// this from the view's current value after each update.
   var pointerInterest: PointerInterest { get }
 
+  /// The described event the view sends itself when focus arrives at it, or `nil` when it
+  /// sends none, as a list with no chosen row sends the choice of its first.
+  ///
+  /// The graph hands the event to ``receive(_:)`` once the view is focused and drawn as
+  /// focused, however focus came: the focus keys, the first layout, the program, or a
+  /// focused view taking focus back from another that left or stopped capturing input. A
+  /// press that gives the view focus sends none, since the press says what it chooses. The
+  /// graph reads the event from the view's current value after the update that focus
+  /// arrived in, and sends it once for each arrival. By default the view sends none.
+  var focusEvent: DescribedEvent? { get }
+
   /// Takes a described event the view's node was sent, and says whether it did.
   ///
   /// This is the one place a kind changes the app's state: it writes through the app's
@@ -271,6 +282,11 @@ extension DescribedView {
   /// A view that asks for no pointer input.
   package var pointerInterest: PointerInterest {
     []
+  }
+
+  /// A view that sends nothing when focus arrives.
+  package var focusEvent: DescribedEvent? {
+    nil
   }
 
   /// A view that takes no event, such as a stack.

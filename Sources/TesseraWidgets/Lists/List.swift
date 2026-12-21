@@ -216,6 +216,19 @@ extension List {
     return keys
   }
 
+  /// The choice of the first row that can be chosen, sent as focus arrives while the
+  /// program reads the selection and no row is chosen, so the focused list shows where it
+  /// stands; the first Down sends the same.
+  package var focusEvent: DescribedEvent? {
+    let rows = viewState.rows
+    guard selectAction != nil, selectedIndex(in: rows) == nil,
+      let first = RowCursor.target(.next, from: nil, enabled: rows.map(\.isEnabled))
+    else {
+      return nil
+    }
+    return DescribedEvent(name: "select", value: .string(rows[first].id))
+  }
+
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     let rows = viewState.rows
     let overflows = rows.count > visibleRows(of: rows.count)

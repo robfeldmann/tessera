@@ -1154,12 +1154,27 @@ struct TreeKindTests {
   // MARK: Cursors that are not on a row
 
   @Test
-  func `no cursor and an unknown one draw no bar and a move comes to the first row`()
-    throws
+  func `focus on no cursor or an unknown one brings the cursor to the first row`() throws
   {
     for cursor in [nil, "nowhere"] as [String?] {
       let app = CursorApp(cursor: cursor)
       let graph = try focusedGraph(app)
+
+      #expect(app.log == ["cursor src"])
+      #expect(drawnCursor(graph) == "src")
+      #expect(told(app, graph, by: key(.down)) == ["cursor src/main.rs"])
+    }
+  }
+
+  @Test
+  func `no cursor the program keeps draws no bar and a move comes to the first row`()
+    throws
+  {
+    for cursor in [nil, "nowhere"] as [String?] {
+      let app = CursorApp(cursor: cursor)
+      app.follows = false
+      let graph = try focusedGraph(app)
+      app.log.removeAll()
 
       #expect(drawnCursor(graph) == nil)
       #expect(
@@ -1168,13 +1183,8 @@ struct TreeKindTests {
           .character("G"),
         ])
       #expect(told(app, graph, by: key(.down)) == ["cursor src"])
-      #expect(drawnCursor(graph) == "src")
-
-      let up = CursorApp(cursor: cursor)
-      let upGraph = try focusedGraph(up)
-
-      #expect(told(up, upGraph, by: key(.up)) == ["cursor Cargo.toml"])
-      #expect(told(up, upGraph, by: key(.right)).isEmpty)
+      #expect(told(app, graph, by: key(.up)) == ["cursor Cargo.toml"])
+      #expect(told(app, graph, by: key(.right)).isEmpty)
     }
   }
 

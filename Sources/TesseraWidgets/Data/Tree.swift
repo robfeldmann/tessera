@@ -171,6 +171,23 @@ import TesseraTerminalInput
     [.presses, .wheel]
   }
 
+  /// The cursor's move to the first row, sent as focus arrives while the program owns the
+  /// cursor, hears its moves, and states no row that shows, so the focused tree shows
+  /// where it stands; the first Down sends the same. A tree that keeps its cursor itself
+  /// has it on a row from the start, and sends nothing.
+  package var focusEvent: DescribedEvent? {
+    guard ownsCursor, cursorMoved != nil else {
+      return nil
+    }
+    let state = viewState.reconciled(with: nodes)
+    guard state.shownCursor(for: source, in: nodes) == nil,
+      let first = TreeRow.visible(of: nodes, open: state.open).first
+    else {
+      return nil
+    }
+    return TreeEvent.cursor(first.id).described
+  }
+
   package var stateDescription: [String: DescriptionValue] {
     let state = settled(viewState)
     let rows = TreeRow.visible(of: nodes, open: state.open)

@@ -130,7 +130,9 @@ struct PartPressTests {
       """, calls)
 
     expectNoDifference(report.failures, [])
-    expectNoDifference(calls.selected, ["api"])
+    // The program keeps no selection, so the table, focused at launch with no row chosen,
+    // chooses its first row, and the click chooses it again.
+    expectNoDifference(calls.selected, ["api", "api"])
     expectNoDifference(calls.actions, [])
   }
 
@@ -150,7 +152,8 @@ struct PartPressTests {
       """, calls)
 
     expectNoDifference(report.failures, [])
-    expectNoDifference(calls.selected, [])
+    // The one choice is the first row's, as focus arrives at launch.
+    expectNoDifference(calls.selected, ["api"])
     expectNoDifference(calls.actions.count, 1)
   }
 

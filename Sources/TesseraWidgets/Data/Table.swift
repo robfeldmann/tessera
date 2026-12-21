@@ -107,6 +107,19 @@ import TesseraTerminalInput
     [.presses, .wheel]
   }
 
+  /// The choice of the first row that can be chosen, sent as focus arrives while the
+  /// program reads the selection of a selectable table and no row is selected, so the
+  /// focused table shows where it stands; the first Down sends the same. A table that is
+  /// only picked from keeps a cursor of its own on a row, and sends nothing.
+  package var focusEvent: DescribedEvent? {
+    guard isSelectable, handlers.selection != nil, viewState.cursor == nil,
+      let first = start(of: .next, from: nil)
+    else {
+      return nil
+    }
+    return TableEvent.select(first).described
+  }
+
   package var stateDescription: [String: DescriptionValue] {
     var description: [String: DescriptionValue] = [:]
     if let cursor = viewState.cursor {

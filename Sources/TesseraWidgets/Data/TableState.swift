@@ -26,7 +26,7 @@ extension Table {
   }
 
   /// The id of the row the cursor starts on, as keys and clicks move it.
-  fileprivate func start(of move: TableMove, from cursor: String?) -> String? {
+  func start(of move: TableMove, from cursor: String?) -> String? {
     let enabled = rows.indices.filter { rows[$0].disabled == nil }
     let place = cursor.flatMap { id in rows.firstIndex { $0.id == id } }
     let target: Int?

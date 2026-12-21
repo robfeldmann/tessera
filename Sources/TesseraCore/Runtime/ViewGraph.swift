@@ -79,6 +79,10 @@ public final class ViewGraph {
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var focusSettlingNodes: [RuntimeNode] = []
+  /// The focused node focus arrived at since the graph last settled, which is sent its
+  /// ``DescribedView/focusEvent`` once it draws its focus; `nil` when focus arrived nowhere
+  /// or came with a press.
+  private var focusArrival: RuntimeNode?
   /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
   /// time they asked, which are laid out again, as what measured them went by that answer.
   private var movedScrollEdgeRiders: [RuntimeNode] = []
@@ -238,6 +242,11 @@ extension ViewGraph {
     // moves between and a moved chosen row changes its view, so either lays out again,
     // and the layout reveals.
     if !rootNode.needsLayout {
+      // Evaluating the root again settles everything below this.
+      if sendFocusArrival() {
+        reevaluateRoot()
+        return
+      }
       _ = settleKeyReaders()
     }
   }
@@ -2080,6 +2089,12 @@ extension ViewGraph {
     if revealFocus() {
       return .deferred
     }
+    if sendFocusArrival() {
+      reevaluateRoot()
+      if rootNode.needsLayout {
+        return .pending
+      }
+    }
     let programChanged = reportScrollPorts()
     let keysChanged = settleKeyReaders()
     return programChanged || keysChanged ? .pending : .settled
@@ -2108,6 +2123,13 @@ extension ViewGraph {
     guard programRan else {
       return false
     }
+    reevaluateRoot()
+    return rootNode.needsLayout
+  }
+
+  /// Evaluates the root again with whatever the program changed while the graph settled,
+  /// and settles what that changed when it leaves no layout pending.
+  private func reevaluateRoot() {
     rootNode = reconcile(
       node: rootNode,
       view: makeRoot(),
@@ -2116,7 +2138,25 @@ extension ViewGraph {
     )
     reconcileChangedViewStates()
     settleWithoutLayout()
-    return rootNode.needsLayout
+  }
+
+  /// Sends the view focus arrived at its ``DescribedView/focusEvent``, once it has focus
+  /// and draws it, and answers whether the view took the event, which ran the program.
+  ///
+  /// While another view captures input the arrival waits for the capture to end, as the
+  /// focused view draws as unfocused until then. An arrival at a view that lost focus
+  /// again, or sends no event, sends nothing.
+  private func sendFocusArrival() -> Bool {
+    guard let node = focusArrival, inputCapturer == nil || inputCapturer === node else {
+      return false
+    }
+    focusArrival = nil
+    guard node === focusNode, let view = node.view as? any DescribedView,
+      view.isFocusable, let event = view.focusEvent
+    else {
+      return false
+    }
+    return receive(event, at: node, view: view) == .handled
   }
 
   /// Gives `node`, which holds a scroll port, to each observer above it that has no scroll
@@ -2559,9 +2599,14 @@ extension ViewGraph {
     scrolledIntoOrder.formIntersection(targets.focusableIdentities)
     // Whether the focused view draws its focus depends on the capture.
     let captureChanged = inputCapturer !== targets.capturer
+    let releasing = targets.capturer == nil ? inputCapturer : nil
     defer {
       if captureChanged {
         settleFocusDrawing()
+      }
+      // Focus returns to the focused view when the view that captured input goes.
+      if let releasing, focusArrival == nil, let node = focusNode, node !== releasing {
+        focusArrival = node
       }
     }
     inputCapturer = targets.capturer
@@ -2645,6 +2690,7 @@ extension ViewGraph {
     focusIdentity = node?.identity
     focusNode = node
     focusSlot = nil
+    focusArrival = cause == .click ? nil : node
     if inPass {
       statistics.focusChanges += 1
     } else {

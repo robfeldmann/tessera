@@ -16,6 +16,8 @@ private final class FilesApp: @MainActor Application {
   var selection: String?
   var activated: [String] = []
   let showsEmpty: Bool
+  /// Whether the program takes the row the list sends as the selection.
+  let follows: Bool
 
   var body: some View {
     Col(spacing: .sm) {
@@ -31,7 +33,11 @@ private final class FilesApp: @MainActor Application {
       }
       .filter("log")
       .max(.lines(4))
-      .onSelect { self.selection = $0 }
+      .onSelect { id in
+        if self.follows {
+          self.selection = id
+        }
+      }
       .onActivate { self.activated.append($0) }
       if showsEmpty {
         List {}
@@ -40,9 +46,10 @@ private final class FilesApp: @MainActor Application {
     }
   }
 
-  init(selection: String? = "f2", showsEmpty: Bool = false) {
+  init(selection: String? = "f2", showsEmpty: Bool = false, follows: Bool = true) {
     self.selection = selection
     self.showsEmpty = showsEmpty
+    self.follows = follows
   }
 
   func apply(_ event: InputEvent) {}
@@ -519,19 +526,28 @@ struct `List kind` {
   }
 
   @Test
-  func `with nothing selected down selects the first enabled row and Enter does nothing`()
-  {
+  func `with nothing selected focus selects the first enabled row and down the next`() {
     let app = FilesApp(selection: nil)
     let graph = makeGraph(for: app)
-    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
+
+    #expect(app.selection == "f1")
+
+    Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
+
+    #expect(app.selection == "f2")
+  }
+
+  @Test
+  func `with nothing selected Enter does nothing`() {
+    let app = FilesApp(selection: nil, follows: false)
+    let graph = makeGraph(for: app)
 
     let enter = Step.run(
       app, graph: graph, event: listKey(.enter), isolation: MainActor.shared)
-    Step.run(app, graph: graph, event: down, isolation: MainActor.shared)
 
     #expect(enter == .ignored)
     #expect(app.activated.isEmpty)
-    #expect(app.selection == "f1")
+    #expect(app.selection == nil)
   }
 
   @Test
@@ -1183,7 +1199,7 @@ struct `List kind` {
   func `a selection that is among no row draws no bar and is never written back`()
     async throws
   {
-    let app = FilesApp(selection: "nope")
+    let app = FilesApp(selection: "nope", follows: false)
     let screen = try await listScreen(
       of: { app }, columns: 40, rows: 4, keys: [tab])
 
