@@ -1,31 +1,34 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 40x14, on the page and
 # on the audit trail inside it. A plain notch is one layout of 1,034 bodies, 17 measures, and
-# 4,249 placements: a scroll view whose offset alone changed places its content again and
+# 4,239 placements: a scroll view whose offset alone changed places its content again and
 # measures none of it, so the measures are the scroll view and the views above it. A notch
 # that changes which buttons are in sight, one leaving or one entering, changes how the key
 # legend reads: a button out of sight is listed and one in sight is not. The legend's text
 # stays the same, because those entries drop out of the row together, and the page is placed a
 # second time, at twice the placements, while the second pass measures only what changed and
-# the views above it. The notches are measured at
+# the views above it. Tab then focuses the list the page shows in part, and the page moves to
+# show it whole: the reveal places the page once more and measures the scroll view and the
+# views above it, and no row. The steps are measured at
 #
-#   page to 7, list into sight   1,040 bodies  154 measures  8,488 placements  16 renders  839 bytes
-#   page to 8                    1,034 bodies   17 measures  4,249 placements  17 renders  751 bytes
-#   trail to 1                   1,034 bodies   29 measures  4,249 placements  19 renders   68 bytes
+#   page to 7, list into sight   1,035 bodies  100 measures   8,478 placements  16 renders    633 bytes
+#   page to 8                    1,034 bodies   17 measures   4,239 placements  17 renders    765 bytes
+#   trail to 1                   1,034 bodies   29 measures   4,239 placements  19 renders     68 bytes
+#   Tab, page to 10              1,035 bodies  162 measures  12,737 placements  17 renders  1,081 bytes
 #
-# and each measures bound below is a quarter above the measure.
+# where the same Tab with the list in sight takes 145 measures and 8,488 placements, and each
+# measures bound below is a quarter above the measure.
 app scroll/1000-rows
 size 40x14
 term colors=true theme=dark
 
-# The notch that brings the list into sight places the page a second time for a second reason
-# as well: at this size the list starts out of sight and takes no focus, and when it shows it
-# takes default focus, which changes the list's environment, so the second pass measures the
-# list again and none of the rest.
+# At this size the list starts out of sight, and it takes no focus when the wheel brings it
+# into sight.
 wheel down 6 38,5
 expect state id=page scroll 6
 wheel down 1 38,5
 expect state id=page scroll 7
-expect cost bodies<=1300 bytes<=1050 measures<=193 placements<=10650 renders<=20
+expect focused none
+expect cost bodies<=1300 bytes<=1050 measures<=125 placements<=10650 renders<=20
 
 wheel down 1 38,5
 expect state id=page scroll 8
@@ -35,4 +38,12 @@ expect state id=page scroll 14
 wheel down 1 id=trail
 expect state id=trail scroll 1
 expect cost bodies<=1300 bytes<=90 measures<=37 placements<=5350 renders<=24
+check
+
+wheel up 7 38,5
+expect state id=page scroll 7
+key Tab
+expect focused role=list
+expect state id=page scroll 10
+expect cost bodies<=1300 bytes<=1360 measures<=203 placements<=15950 renders<=26
 check

@@ -11,4 +11,4 @@ Recent rotations 9                     │
   signing-2026-q2        Katherine │   │
   signing-2026-q1         Margaret │   │
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+q quit

@@ -12,7 +12,7 @@ Actions 8                              █
 ▐Pause  p▌ ▐Resume  u▌ ▐Export  x▌ ▐   █
 ━━━━━━━━━━━━────────────────────────   █
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+q quit
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
 .......................................C
@@ -27,7 +27,7 @@ AAAAAAA.B..............................D
 EFFFFFGGGE.EFFFFFFGGGE.EFFFFFFGGGE.E...D
 DDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCC...D
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HHIIIIICCCHHHIIIIICCCHIIIII
+HIIIII
 ── legend ──
 .  default
 A  bold

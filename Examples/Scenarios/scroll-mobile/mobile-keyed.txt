@@ -11,4 +11,4 @@ Audit trail 24 lines                   │
 09:00  #1  window announced        █   │
 09:01  #2  deploys frozen          │   │
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+q quit

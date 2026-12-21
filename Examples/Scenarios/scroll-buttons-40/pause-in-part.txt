@@ -11,4 +11,4 @@ Audit trail 24 lines                   │
 Actions 8                              █
 e  p▌ ▐Resume  u▌ ▐Export  x▌ ▐Escro   │
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+q quit

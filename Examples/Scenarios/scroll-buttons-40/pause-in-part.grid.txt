@@ -12,7 +12,7 @@ Audit trail 24 lines                   │
 Actions 8                              █
 e  p▌ ▐Resume  u▌ ▐Export  x▌ ▐Escro   │
 ────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+q quit
 ── style ──
 AAAAAAAAAAAA........BBBBBBBBBBBBBBBBBBBB
 ..........................CCCCCCCC.D...D
@@ -27,7 +27,7 @@ AAAAAAAAAAA.BBBBBBBB...................D
 AAAAAAA.B..............................E
 FGGGH.HFFFFFFGGGH.HFFFFFFGGGH.HFFFFF...D
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-IICCCCCDDDIIICCCCCDDDICCCCC
+ICCCCC
 ── legend ──
 .  default
 A  bold
