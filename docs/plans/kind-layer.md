@@ -71,6 +71,8 @@ This plan carries out approach C of [the view-layer report](../research/view-lay
   - [ ] 2.6v A nav or tabs strip that does not fit ends in `More N ˅`
   - [x] 2.6w A button with no fill draws between square brackets — `bd42ad01` and `3d469c58`; one critic round, whose findings were wording on the design page and a doc comment, and the lead read the fix; the gate with `ci:build-test`, `quality:kinds`, `quality:wireframes`, and `docs:lint`. As built: `ButtonPalette.caps` is `nil` where the look's own fill paints nothing, and a button, a button group, and a table's button chips then end in `[` and `]`. No cell's width, hit area, or other look changed.
   - [ ] 2.6x A button's press area can reach the blank rows beside it
+  - [x] 2.6y A clean build prints no compiler warning — `c46b6f51`; the lead read the diff, which changes no behaviour; the gate with `ci:build-test`, `quality:kinds`, and `quality:wireframes`. Two in `PointerRoutingTests` go with 2.6x.
+  - [ ] 2.6z The hosted checks fail on a compiler warning in the project's own code (owner, 2026-12-21)
   - [ ] 2.7 The dashboard demo and its review
 - [ ] 3 A settings form
   - [ ] 3.1 Drawing sheet for the form
