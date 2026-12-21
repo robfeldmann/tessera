@@ -347,3 +347,18 @@ for target in package.targets {
   ])
   target.swiftSettings = settings
 }
+
+// MARK: - 🧱 Main Thread Stack on Windows
+
+// A view graph reconciles one nesting level per pair of stack frames, and a debug build's
+// frames hold the generic view values they pass down, so a demo as deep as the deploy
+// dashboard needs more than a megabyte of the main thread's stack, where the main actor
+// runs. Windows reserves one megabyte for it unless the executable asks for more; macOS and
+// Linux give it eight, which every executable and test bundle here asks for too.
+for target in package.targets where target.type == .executable || target.type == .test {
+  var settings = target.linkerSettings ?? []
+  settings.append(
+    .unsafeFlags(["-Xlinker", "/STACK:8388608"], .when(platforms: [.windows]))
+  )
+  target.linkerSettings = settings
+}
