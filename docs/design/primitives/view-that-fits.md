@@ -284,7 +284,7 @@ Each arrangement choice below is a `ViewThatFits`. The consumer's doc owns its c
 - [Picker title](../kinds/picker.md#title), for the inline row, the segmented control and the radio group, and the same in [MultiPicker](../widgets/multi-picker.md): `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (for the radio group, all chips on one line of a [wrapped Flex](flex.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
 - [Picker descriptions](../kinds/picker.md#menu-with-descriptions), and MultiPicker's, one choice per menu: `ViewThatFits(in: .horizontal) { alignedColumn; ownRows }`. The aligned candidate's ideal is the four prefix cells, the widest label, two cells and the widest description, unwrapped: `4 + 8 + 2 + 23 = 37` for the fixture, which fits 40. The choice belongs inside the menu's scrolling content, so the scroll offset sits above it and survives a switch; Picker's cursor is the Picker's own `NodeState` and is untouched.
 - [LabeledContent](../kinds/kv.md) chooses inline or stacked through `ViewThatFits` too. Its widest-word criterion is the open question below.
-- [Tabs](../kinds/tabs.md#anatomy) uses no `ViewThatFits`: a strip too narrow for its tabs drops whole tabs from the end, never the active one, as a [priority row](priority-row.md) does.
+- [Tabs](../kinds/tabs.md#anatomy) uses no `ViewThatFits`: a strip too narrow for its tabs moves whole tabs from the end into a `More N ˅` tab that opens a menu of them, never the active one.
 
 ## Requirements
 

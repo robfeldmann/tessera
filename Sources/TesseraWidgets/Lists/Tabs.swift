@@ -257,7 +257,7 @@ extension Tabs {
 /// Where a strip puts its tabs.
 package enum TabsStrip {
   /// A tab as placed: its index among the items, `nil` for `More`, its first column and
-  /// its width.
+  /// its width; a tab cut where `More` starts has the width before it.
   package struct Placement: Equatable {
     package var index: Int?
     package var column: Int
@@ -334,21 +334,23 @@ private struct TabsPlan {
       fit = StripFit(shown: items.indices.filter { !held.contains($0) }, hidden: held)
     }
     hidden = fit.hidden
-    for index in fit.shown {
+    let columns = fit.columns(
+      widths: widths, moreWidth: StripMore.width(count: hidden.count),
+      within: width ?? .max)
+    for (index, columns) in zip(fit.shown, columns) {
       placements.append(
-        TabsStrip.Placement(index: index, column: content, width: widths[index]))
-      content += widths[index]
+        TabsStrip.Placement(
+          index: index, column: columns.lowerBound, width: columns.count))
     }
-    guard !hidden.isEmpty else {
+    content = columns.last?.upperBound ?? 0
+    guard !hidden.isEmpty, let moreColumns = columns.last else {
       return
     }
     let chevron = StripMore.chevron(isOpen: !more.isEmpty, charset: charset)
     moreText = "\(StripMore.label) \(hidden.count) \(chevron)"
-    let moreColumn = content
-    let moreWidth = StripMore.width(count: hidden.count)
+    let moreColumn = moreColumns.lowerBound
     placements.append(
-      TabsStrip.Placement(index: nil, column: moreColumn, width: moreWidth))
-    content += moreWidth
+      TabsStrip.Placement(index: nil, column: moreColumn, width: moreColumns.count))
     guard !more.isEmpty else {
       return
     }
@@ -420,7 +422,7 @@ private struct TabsLeaf: Equatable, LeafView {
     } else {
       width = proposal.width ?? natural
     }
-    width = max(width, plan.columns)
+    width = min(max(width, plan.columns), proposal.width ?? .max)
     return TerminalSize(columns: width, rows: rows(in: environment) + plan.menuRowsHeight)
   }
 
@@ -471,6 +473,10 @@ private struct TabsLeaf: Equatable, LeafView {
     let chip = RoleFill.solid(.accent).style(in: roles)
     for placed in plan.placements {
       guard let index = placed.index else {
+        // `More` drawn over the end of a tab cut where it starts.
+        region.write(
+          String(repeating: " ", count: placed.width),
+          at: TerminalPosition(column: placed.column, row: 0), style: Style())
         region.write(
           plan.moreText, at: TerminalPosition(column: placed.column + 1, row: 0),
           style: roles[.secondary])

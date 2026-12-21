@@ -26,11 +26,12 @@ private let sections = [
 /// A nav of the sections whose active item the app owns, and what the nav told it of.
 @MainActor
 private final class SectionsApp: @MainActor Application {
+  var items = sections
   var active: String
   var selected: [String] = []
 
   var body: some View {
-    Nav(sections, active: active)
+    Nav(items, active: active)
       .onSelect { [self] id in
         selected.append(id)
         active = id
@@ -99,6 +100,20 @@ private func graph<App: Application>(for app: App, columns: Int) -> ViewGraph {
 /// The first row `graph` draws, `columns` wide.
 @MainActor
 private func drawn(_ graph: ViewGraph, columns: Int) -> String {
+  drawnRows(graph, columns: columns)[0]
+}
+
+/// Every row `graph` draws, `columns` wide, without the blanks at their ends.
+@MainActor
+private func screen(_ graph: ViewGraph, columns: Int) -> [String] {
+  drawnRows(graph, columns: columns).map { row in
+    String(row.reversed().drop { $0 == " " }.reversed())
+  }
+}
+
+/// Every row `graph` draws, `columns` wide.
+@MainActor
+private func drawnRows(_ graph: ViewGraph, columns: Int) -> [String] {
   var buffer = Buffer(size: TerminalSize(columns: columns, rows: 8))
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in
@@ -106,13 +121,45 @@ private func drawn(_ graph: ViewGraph, columns: Int) -> String {
       graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
     }
   }
-  return String(
-    (0..<columns).map { column -> Character in
-      if case .grapheme(let text)? = buffer.cell(row: 0, column: column)?.content {
-        return text.first ?? " "
-      }
-      return " "
-    })
+  return (0..<8).map { row in
+    String(
+      (0..<columns).map { column -> Character in
+        if case .grapheme(let text)? = buffer.cell(row: row, column: column)?.content {
+          return text.first ?? " "
+        }
+        return " "
+      })
+  }
+}
+
+/// The rule breaches `app` shows at `size` after `events`, where its frames lie outside
+/// what they were offered or outside their parents, and the rows it shows then.
+@MainActor
+private func checked<App: Application>(
+  _ app: @escaping @MainActor () -> App, size: TerminalSize, events: [InputEvent]
+) async throws -> (violations: [String], rows: [String]) {
+  var registry = ApplicationRegistry()
+  registry.register("view", viewports: [.desktop]) { app() }
+  var result: (violations: [String], rows: [String]) = ([], [])
+  try await registry.withHeadlessHost("view", at: .custom(size)) { host in
+    for event in events {
+      try await host.send(event, queued: [])
+    }
+    result = (
+      Checker.run([.frameInsideClip, .measuredWithinProposal], on: host.projection)
+        .map(\.text),
+      host.screenRows
+    )
+  }
+  return result
+}
+
+@MainActor
+@discardableResult
+private func run<App: Application>(
+  _ event: InputEvent, on app: App, in graph: ViewGraph
+) -> EventDisposition {
+  Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
 }
 
 /// What the node of `role` holds for itself, as the projection reads it.
@@ -182,6 +229,51 @@ struct `Strip More item` {
 
     #expect(kept == StripFit(shown: [2], hidden: [0, 1]))
     #expect(none == StripFit(shown: [], hidden: [0, 1, 2]))
+  }
+
+  @Test
+  func `More takes the last cells of a strip too narrow for it and the active item`() {
+    let narrow = StripFit(shown: [2], hidden: [0, 1])
+    let fitting = StripFit(shown: [0, 1], hidden: [2])
+
+    #expect(
+      narrow.columns(widths: [10, 10, 10], moreWidth: 10, within: 15) == [0..<5, 5..<15])
+    #expect(
+      narrow.columns(widths: [10, 10, 10], moreWidth: 10, within: 8) == [0..<0, 0..<10])
+    #expect(
+      fitting.columns(widths: [10, 10, 10], moreWidth: 10, within: 35)
+        == [0..<10, 10..<20, 20..<30])
+  }
+
+  // MARK: Menu
+
+  @Test
+  func `an open More takes a choice of a row or an item and refuses any other id`() {
+    let menu = OwnedMenuModel(
+      groups: [], selectable: ["a", "b", "c"], moreable: ["b", "c"], active: "a")
+    let open = menu.applying(.more(open: true, rows: ["b", "c"]), to: OwnedMenuState())
+      .state
+
+    let gone = menu.applying(.select("gone"), to: open)
+    let shown = menu.applying(.select("a"), to: open)
+
+    #expect(!gone.isHandled)
+    #expect(gone.state == open)
+    #expect(shown.selected == "a")
+    #expect(menu.openGroup(shown.state) == nil)
+  }
+
+  @Test
+  func `an open More lists its items in their new order after the program reorders them`()
+  {
+    let menu = OwnedMenuModel(
+      groups: [], selectable: ["a", "b", "c"], moreable: ["b", "c"], active: "a")
+    let open = menu.applying(.more(open: true, rows: ["b", "c"]), to: OwnedMenuState())
+      .state
+    let reordered = OwnedMenuModel(
+      groups: [], selectable: ["a", "c", "b"], moreable: ["c", "b"], active: "a")
+
+    #expect(reordered.reconciled(open).more == ["c", "b"])
   }
 
   // MARK: Nav
@@ -312,6 +404,76 @@ struct `Strip More item` {
   }
 
   @Test
+  func `a nav too narrow for its active item and More cuts the item before More`()
+    throws
+  {
+    let app = SectionsApp(active: "environments")
+    let graph = graph(for: app, columns: 22)
+
+    #expect(drawn(graph, columns: 22) == "▐Environment More 4 ˅ ")
+    // The press lands on More's drawn cells, past where the whole item would end.
+    run(listClick(column: 14, row: 0), on: app, in: graph)
+    #expect(
+      try held("nav", in: graph)["more"]
+        == .list([
+          .string("general"), .string("hooks"), .string("secrets"), .string("access"),
+        ]))
+  }
+
+  @Test
+  func `an open More stays within a nav narrowed under it`() async throws {
+    let narrowed = try await checked(
+      { SectionsApp() }, size: TerminalSize(columns: 40, rows: 8),
+      events: [
+        listClick(column: 32, row: 0), .resize(TerminalSize(columns: 26, rows: 8)),
+      ])
+
+    #expect(narrowed.violations.isEmpty, "\(narrowed.violations)")
+    #expect(narrowed.rows[2].hasSuffix("│▌ Hooks      │"))
+  }
+
+  @Test
+  func `an open More stays within the nav when the program changes the items under it`()
+    throws
+  {
+    let app = SectionsApp()
+    let graph = graph(for: app, columns: 40)
+    run(listClick(column: 32, row: 0), on: app, in: graph)
+
+    app.active = "hooks"
+    graph.update()
+    graph.layoutIfNeeded()
+    let activated = screen(graph, columns: 40)
+    app.items.append(NavItem("Billing", id: "billing"))
+    graph.update()
+    graph.layoutIfNeeded()
+    let added = screen(graph, columns: 40)
+
+    #expect(
+      try held("nav", in: graph)["more"]
+        == .list([.string("secrets"), .string("access")]))
+    #expect(activated[1].hasSuffix("╮"))
+    #expect(added[1].hasSuffix("╮"))
+  }
+
+  @Test
+  func `0 opens and closes More, and is no key of a nav whose items fit`() throws {
+    let app = SectionsApp()
+    let nav = graph(for: app, columns: 40)
+
+    run(listKey("0"), on: app, in: nav)
+    #expect(
+      try held("nav", in: nav)["more"]
+        == .list([.string("hooks"), .string("secrets"), .string("access")]))
+    run(listKey("0"), on: app, in: nav)
+    #expect(try held("nav", in: nav).isEmpty)
+
+    let wide = SectionsApp()
+    let wideGraph = graph(for: wide, columns: 80)
+    #expect(run(listKey("0"), on: wide, in: wideGraph) == .ignored)
+  }
+
+  @Test
   func `in ASCII More's chevron is a v`() async throws {
     let strip = try await rows(
       1, of: { SectionsApp() }, columns: 40, profile: listProbeASCII)
@@ -357,6 +519,26 @@ struct `Strip More item` {
 
     #expect(app.picked == ["comments"])
     #expect(try held("tabs", in: graph).isEmpty)
+  }
+
+  @Test
+  func `tabs too narrow for the active tab and More cut the tab before More`() throws {
+    let app = ReviewApp(selection: "comments")
+    let graph = graph(for: app, columns: 14)
+
+    #expect(screen(graph, columns: 14).prefix(2) == [" Com More 3 ˅", "━━━━──────────"])
+  }
+
+  @Test
+  func `an open More stays within tabs narrowed under it`() async throws {
+    let narrowed = try await checked(
+      { ReviewApp() }, size: TerminalSize(columns: 30, rows: 8),
+      events: [
+        listClick(column: 22, row: 0), .resize(TerminalSize(columns: 14, rows: 8)),
+      ])
+
+    #expect(narrowed.violations.isEmpty, "\(narrowed.violations)")
+    #expect(narrowed.rows[3].hasSuffix("│▌ Checks   │"))
   }
 
   @Test

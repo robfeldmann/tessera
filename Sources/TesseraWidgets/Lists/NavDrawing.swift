@@ -59,7 +59,8 @@ struct NavPlan {
   }
 
   /// An item as placed: its place in the nav, `nil` for `More`, its cells and the cells it
-  /// takes, padding included.
+  /// takes, padding included; an item cut where `More` starts takes only the cells before
+  /// it, and draws from its first.
   struct Entry {
     var index: Int?
     var columns: Range<Int>
@@ -130,28 +131,26 @@ struct NavPlan {
         within: proposed, moreWidth: StripMore.width(count:))
     }
     hidden = fit.hidden
-    var column = 0
-    for index in fit.shown {
-      let width = Self.width(of: parts[index])
+    let moreParts = Self.moreParts(
+      count: hidden.count, isOpen: isMoreOpen, charset: charset)
+    let columns = fit.columns(
+      widths: parts.map(Self.width(of:)), moreWidth: Self.width(of: moreParts),
+      within: proposed ?? .max)
+    for (index, columns) in zip(fit.shown, columns) {
       entries.append(
         Entry(
-          index: index, columns: column..<column + width, parts: parts[index],
+          index: index, columns: columns, parts: parts[index],
           isActive: nav.isActive(nav.items[index]),
           isGroupOpen: nav.items[index].id == open?.id))
-      column += width
     }
-    if !hidden.isEmpty {
-      let moreParts = Self.moreParts(
-        count: hidden.count, isOpen: isMoreOpen, charset: charset)
-      let width = Self.width(of: moreParts)
+    if !hidden.isEmpty, let columns = columns.last {
       entries.append(
         Entry(
-          index: nil, columns: column..<column + width, parts: moreParts, isActive: false,
+          index: nil, columns: columns, parts: moreParts, isActive: false,
           isGroupOpen: isMoreOpen))
-      column += width
     }
     openEntry = entries.first(where: \.isGroupOpen)
-    var content = column
+    var content = columns.last?.upperBound ?? 0
     if let openEntry {
       if isMoreOpen {
         menuRows = hidden.map { index in
@@ -180,7 +179,8 @@ struct NavPlan {
     switch variant {
     case .pills:
       popoverRow = 1
-      size = TerminalSize(columns: content, rows: 1 + ringHeight)
+      size = TerminalSize(
+        columns: min(content, proposed ?? content), rows: 1 + ringHeight)
     case .links:
       hairlineRow = 1
       popoverRow = 2
@@ -348,6 +348,10 @@ extension NavPlan {
   }
 
   private func drawLink(_ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles) {
+    if entry.index == nil {
+      // `More` drawn over the end of an item cut where it starts.
+      canvas.blank(entry.columns, row: 0, style: Style())
+    }
     var column = entry.columns.lowerBound + 1
     let strong = roles[.primary].merging(Style(attributes: .bold))
     for part in entry.parts {

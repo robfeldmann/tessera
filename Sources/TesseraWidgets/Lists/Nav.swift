@@ -17,16 +17,18 @@ import TesseraTerminalInput
 /// The nav keeps one row. When its items do not all fit, it ends in a `More N ˅` item,
 /// `N` the count of the items it holds: the longest run from the first item that fits
 /// with it shows, the active item always among them in the last place before `More` when
-/// the run leaves it out. A press on `More` opens a menu of the items it holds, in their
-/// order, driven as a group's menu is; choosing one selects it and closes the menu. An
-/// item that is a group is chosen whole from that menu: it becomes active and shows in
-/// the strip, where its own menu opens.
+/// the run leaves it out. Too narrow for the active item and `More`, the nav keeps
+/// `More` whole in its last cells and cuts the active item where `More` starts. A press
+/// on `More` or `0` opens a menu of the items it holds, in their order, driven as a
+/// group's menu is, and `0` closes it again; choosing one selects it and closes the menu.
+/// `0` is no key of a nav whose items all fit. An item that is a group is chosen whole
+/// from that menu: it becomes active and shows in the strip, where its own menu opens.
 ///
 /// The program's `open` opens a group; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
 /// it, and in a `VStack` it would push the content down instead.
-@_spi(Kinds) public struct Nav: InteractiveKind, StatefulView {
+@_spi(Kinds) public struct Nav: InteractiveKind, SizeAwareView {
   package static var role: String { "nav" }
 
   package static var cells: KindCells { .drawn }
@@ -40,6 +42,9 @@ import TesseraTerminalInput
     ]
   }
 
+  /// The digit of `More`.
+  private static let moreDigit = KeyPattern(.character("0"))
+
   /// The items, in order.
   public var items: [NavItem]
   /// The id of the active item.
@@ -51,6 +56,9 @@ import TesseraTerminalInput
 
   private var selected: ((String) -> Void)?
 
+  /// Where the nav was last laid out, which tells the keys the items `More` holds.
+  package var laidOut: LaidOutGeometry?
+
   public var body: some View {
     NavCells(model: model, state: viewState)
   }
@@ -60,16 +68,22 @@ import TesseraTerminalInput
     menu.openGroup(viewState) != nil
   }
 
-  /// The digits of the first nine items while no group is open; while one is, the keys
-  /// that move in its menu, choose a row and close it, its own digit among them.
+  /// The digits of the first nine items, and `0` while `More` holds items, while no group
+  /// is open; while one is, the keys that move in its menu, choose a row and close it, its
+  /// own digit among them.
   package var keyBindings: [KeyDeclaration] {
     guard let open = menu.openGroup(viewState) else {
-      return digitKeys
+      return digitKeys + moreKey
     }
     var declarations = menu.keys(of: open, state: viewState)
     // The group's digit closes it as Esc does; the legend leaves it out, since Esc's entry
     // stands for it.
-    if let position = items.prefix(9).firstIndex(where: { $0.id == open.id }) {
+    if open.isMore {
+      declarations.append(
+        KeyDeclaration(
+          Self.moreDigit, label: "close",
+          event: OwnedMenuEvent.more(open: false, rows: []).described, isListed: false))
+    } else if let position = items.prefix(9).firstIndex(where: { $0.id == open.id }) {
       declarations.append(
         KeyDeclaration(
           Self.digit(position), label: "close",
@@ -97,6 +111,25 @@ import TesseraTerminalInput
       return KeyDeclaration(
         Self.digit(position), label: "section", event: event.described)
     }
+  }
+
+  /// `0`, which opens `More` on the items it holds at the width the nav was laid out at;
+  /// none when every item shows.
+  private var moreKey: [KeyDeclaration] {
+    guard let laidOut else {
+      return []
+    }
+    let plan = hitPlan(
+      width: laidOut.size.columns, state: viewState, charset: laidOut.charset)
+    guard !plan.hidden.isEmpty else {
+      return []
+    }
+    let rows = plan.hidden.map { items[$0].id }
+    return [
+      KeyDeclaration(
+        Self.moreDigit, label: "more",
+        event: OwnedMenuEvent.more(open: true, rows: rows).described)
+    ]
   }
 
   /// Presses and, while a group is open, the pointer's moves and the presses outside.

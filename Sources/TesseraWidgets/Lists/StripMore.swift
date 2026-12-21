@@ -9,9 +9,9 @@ import TesseraTerminalCore
 /// `More` item. An item the strip keeps, its active one, always shows: when it is not in
 /// that run it takes the last place of the run that is not kept, and the item there goes
 /// into `More`, so the hidden items stay in their order. When even the kept items and
-/// `More` do not fit, they show anyway, from the first column, and the frame cuts what
-/// lies past its edge: the active item is the strip's one promise, and `More` keeps the
-/// rest within reach.
+/// `More` do not fit, they show anyway: `More` takes the strip's last cells, whole, and
+/// the kept items are cut where it starts, so the rest stays within reach while the strip
+/// is at least as wide as `More`; narrower than that, the frame cuts `More` too.
 struct StripFit: Equatable {
   /// The indices of the items that show, in order.
   var shown: [Int]
@@ -52,6 +52,28 @@ struct StripFit: Equatable {
       }
     }
     return run(kept.count)
+  }
+}
+
+extension StripFit {
+  /// The columns of the items that show, in order, and then `More`'s when it holds any, of
+  /// items `widths` cells wide in `available` cells with `More` `moreWidth` wide. They run
+  /// on from the first column; when they overrun `available`, `More` takes the last
+  /// `moreWidth` cells, or starts at the first column when it is wider, and the items end
+  /// where it starts, an item past it taking no columns.
+  func columns(widths: [Int], moreWidth: Int, within available: Int) -> [Range<Int>] {
+    var ranges: [Range<Int>] = []
+    var column = 0
+    for index in shown {
+      ranges.append(column..<column + widths[index])
+      column += widths[index]
+    }
+    guard !hidden.isEmpty else {
+      return ranges
+    }
+    let start = column + moreWidth > available ? max(0, available - moreWidth) : column
+    return ranges.map { min($0.lowerBound, start)..<min($0.upperBound, start) }
+      + [start..<start + moreWidth]
   }
 }
 

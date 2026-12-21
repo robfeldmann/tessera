@@ -1,0 +1,23 @@
+── chars ──
+ Fil More 2 ˄
+━━━━──────────
+╭────────────╮
+│▌ Commits 12│
+│  Checks    │
+╰────────────╯
+── style ──
+.AAA.BBBBBBBB
+CCCCDDDDDDDDDD
+DDDDDDDDDDDDDD
+DEFFFFFFFFFGGD
+D............D
+DDDDDDDDDDDDDD
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=accent
+D  fg=border
+E  fg=accent bg=selection.fill
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill

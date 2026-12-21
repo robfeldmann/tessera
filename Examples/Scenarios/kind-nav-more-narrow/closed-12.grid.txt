@@ -1,0 +1,10 @@
+── chars ──
+▐D More 3 ˅
+── style ──
+ABCCCCCCDCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=contrast bg=accent bold
+C  fg=primary bg=surface
+D  fg=secondary bg=surface

@@ -172,7 +172,8 @@ struct OwnedMenuModel: Equatable, Sendable {
   /// `state` with what no longer exists dropped: an open group that is gone, a `More`
   /// menu whose items are all gone or active, or a program that has changed `open` since
   /// a person's choice, hands the choice back to the program; a `More` menu drops the
-  /// items that are gone or active, and a cursor on a row the open group lost starts over.
+  /// items that are gone or active and lists the rest in the items' order, and a cursor on
+  /// a row the open group lost starts over.
   func reconciled(_ state: OwnedMenuState) -> OwnedMenuState {
     var state = state
     if state.hasOpened, state.programOpen != open {
@@ -182,7 +183,7 @@ struct OwnedMenuModel: Equatable, Sendable {
       return OwnedMenuState()
     }
     if !state.more.isEmpty {
-      state.more = state.more.filter(moreable.contains)
+      state.more = moreable.filter(state.more.contains)
       if state.more.isEmpty {
         return OwnedMenuState()
       }
@@ -237,12 +238,14 @@ struct OwnedMenuModel: Equatable, Sendable {
       }
       outcome.state.cursor = id
     case .select(let id):
-      // A choice closes the menu it came from; any choice closes `More`, whose items the
-      // choice reorders.
-      if let group, group.isMore || group.rows.contains(id) {
-        outcome.state = OwnedMenuState(hasOpened: true, open: nil, programOpen: open)
-      } else if !selectable.contains(id) {
+      // Only a row of the open menu or an item is a choice. A choice closes the menu it
+      // came from; any choice closes `More`, whose items the choice reorders.
+      let isRow = group?.rows.contains(id) == true
+      guard isRow || selectable.contains(id) else {
         return unhandled(state)
+      }
+      if let group, group.isMore || isRow {
+        outcome.state = OwnedMenuState(hasOpened: true, open: nil, programOpen: open)
       }
       outcome.selected = id
     }
