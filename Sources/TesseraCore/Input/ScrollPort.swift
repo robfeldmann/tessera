@@ -99,35 +99,56 @@ package protocol _ScrollPortView: _LayoutView {
 /// A view that draws a scroll view's indicator on the edge of the nearest
 /// ``_ScrollEdgeHost`` above it, rather than in cells of its own.
 ///
-/// The view is a child of the scroll view it draws for, and the host draws its edge
-/// through it after the host's other children. Each layout gives a host the first rider
-/// in document order below it with no other host between; a rider placed while the host
-/// already has one draws nothing.
+/// The view is a child of the scroll view it draws for, which places it with no columns
+/// over the rows of its viewport while those rows overflow. Each layout gives a host the
+/// first rider so placed in document order below it, with no other host between. A rider
+/// placed while the host has another reads ``_ScrollEdgeTakenKey`` as `true`, and its
+/// scroll view keeps a column of its own.
 package protocol _ScrollEdgeRider: View {
-  /// Draws the scroll view's indicator along `region`, the host's edge, which is its
-  /// track, as the scroll view is at its last layout.
-  func drawEdge(in region: inout RenderRegion, environment: EnvironmentValues)
+  /// Draws the scroll view's indicator in `column` of `region`, the host's cells, on
+  /// `track`, the rows of the host's edge beside the viewport, as the scroll view is at
+  /// its last layout.
+  func drawEdge(
+    in region: inout RenderRegion, column: Int, track: Range<Int>,
+    environment: EnvironmentValues)
+}
+
+/// A rider of a ``_ScrollEdgeHost`` as the last layout placed it.
+package struct _ScrollEdgeRide {
+  /// The rider, as it is now.
+  package let rider: any _ScrollEdgeRider
+  /// The rows of the rider's viewport, counted from the host's top row.
+  package let rows: Range<Int>
 }
 
 /// A view with an edge that a ``_ScrollEdgeRider`` below it draws a scroll view's
 /// indicator on.
 ///
 /// The graph tells the view's children that they have a host, through
-/// ``EnvironmentValues/hasScrollEdgeHost``, and lends the view ``edgeRider`` before it
+/// ``EnvironmentValues/hasScrollEdgeHost``, and lends the view ``edgeRide`` before it
 /// reads it.
 package protocol _ScrollEdgeHost: View {
-  /// Reads the rider the last layout gave the view, as the rider is now; `nil` while no
-  /// graph holds the view. It answers `nil` when no rider is below the view.
-  var edgeRider: (() -> (any _ScrollEdgeRider)?)? { get set }
+  /// Reads the rider the last layout gave the view; `nil` while no graph holds the view,
+  /// and answers `nil` when the last layout gave it none.
+  var edgeRide: (() -> _ScrollEdgeRide?)? { get set }
 }
+
+/// A view whose children ride no ``_ScrollEdgeHost`` above it, as a ring that is not the
+/// host's stands between them and the host's edge.
+package protocol _ScrollEdgeBarrier: View {}
+
+/// The layout value the graph gives a ``_ScrollEdgeRider``: whether another rider holds
+/// the edge of the nearest host above it in the layout under way.
+package enum _ScrollEdgeTakenKey {}
 
 private enum _HasScrollEdgeHostKey: EnvironmentKey {
   static let defaultValue = false
 }
 
 extension EnvironmentValues {
-  /// Whether a ``_ScrollEdgeHost`` holds the view with no scroll view between them, so a
-  /// scroll view here can draw its indicator on the host's edge.
+  /// Whether a ``_ScrollEdgeHost`` holds the view with no scroll view or
+  /// ``_ScrollEdgeBarrier`` between them, so a scroll view here can draw its indicator on
+  /// the host's edge.
   package var hasScrollEdgeHost: Bool {
     get { self[_HasScrollEdgeHostKey.self] }
     set { self[_HasScrollEdgeHostKey.self] = newValue }

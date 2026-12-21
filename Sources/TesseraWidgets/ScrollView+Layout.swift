@@ -112,10 +112,19 @@ extension ScrollView {
     }
     for subview in all {
       if subview[ScrollEdgeMarkKey.self] {
-        // The mark has no cells; it is placed so that the box around the view draws
-        // through it.
+        // Riding the box's edge, the mark takes no columns and the viewport's rows while
+        // the content overflows them, so the box draws the thumb beside those rows. When
+        // another scroll view holds the edge, it draws in the column it keeps.
+        let keepsColumn = measured.marks.columns > 0
+        let overflows =
+          port.viewportSize.rows > 0 && port.contentSize.rows > port.viewportSize.rows
         subview.place(
-          at: bounds.origin, proposal: ProposedSize(width: 0, height: 0))
+          at: TerminalPosition(
+            column: bounds.origin.column + (keepsColumn ? port.viewportSize.columns : 0),
+            row: bounds.origin.row),
+          proposal: ProposedSize(
+            width: measured.marks.columns,
+            height: overflows || keepsColumn ? port.viewportSize.rows : 0))
         continue
       }
       guard let axis = subview[ScrollMarkAxisKey.self] else {
@@ -179,7 +188,11 @@ extension ScrollView {
     viewport: TerminalSize?
   ) -> Measured {
     let content = subviews.filter(\.isContent)
-    let marksRows = subviews.contains { $0[ScrollMarkAxisKey.self] == .vertical }
+    // A scroll view whose box edge another holds keeps a column as a reserved one does.
+    let marksRows = subviews.contains {
+      $0[ScrollMarkAxisKey.self] == .vertical
+        || ($0[ScrollEdgeMarkKey.self] && $0[_ScrollEdgeTakenKey.self])
+    }
     let marksColumns = subviews.contains { $0[ScrollMarkAxisKey.self] == .horizontal }
     var marks = TerminalSize(columns: 0, rows: 0)
     var measured = Measured(

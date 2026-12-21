@@ -15,10 +15,11 @@ public struct ScrollIndicatorPlacement: Equatable, Hashable, Sendable {
   /// for its content.
   ///
   /// The placement applies when the nearest box above the scroll view holds it with no
-  /// other scroll view between them; otherwise the scroll view draws as
-  /// ``reserved``. The box draws the thumb after its content, on the rows between its
-  /// corners, and draws nothing there while the content fits. A horizontal indicator
-  /// keeps its reserved row.
+  /// other scroll view, and no `border()`, between them; otherwise the scroll view draws
+  /// as ``reserved``. The box draws the thumb with its ring, on the edge rows beside the
+  /// viewport between its corners, and draws nothing there while the content fits. A box
+  /// carries the thumb of one overflowing scroll view; another that overflows under the
+  /// same box draws as ``reserved``. A horizontal indicator keeps its reserved row.
   public static let border = Self(storage: .border)
 
   /// The scroll view takes a column at its trailing edge, and a row at its bottom, for the
@@ -68,9 +69,13 @@ package enum ScrollEdgeMarkKey: LayoutValueKey {
   package static let defaultValue = false
 }
 
-/// The vertical indicator a scroll view draws on the edge of the box around it: a subview
-/// with no cells, through which the box draws the thumb, read from the port of the scroll
-/// view's node as it is when the frame is drawn.
+/// The vertical indicator a scroll view draws on the edge of the box around it, read from
+/// the port of the scroll view's node as it is when the frame is drawn.
+///
+/// While the content overflows, the scroll view places the mark with no columns over the
+/// viewport's rows, and the box draws the thumb through it beside them. When another
+/// scroll view holds the box's edge, the scroll view keeps a column and the mark draws in
+/// it as the reserved indicator does.
 struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRider {
   typealias Body = Never
 
@@ -83,16 +88,24 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    TerminalSize(columns: 0, rows: 0)
+    TerminalSize(columns: max(proposal.width ?? 0, 0), rows: max(proposal.height ?? 0, 0))
   }
 
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
-  ) {}
+  ) {
+    guard region.bounds.size.columns > 0 else {
+      return
+    }
+    ScrollMark(axis: .vertical, port: port)
+      .render(in: &region, state: &state, environment: environment)
+  }
 
-  func drawEdge(in region: inout RenderRegion, environment: EnvironmentValues) {
-    let track = region.bounds.size.rows
-    guard let port = port(), region.bounds.size.columns > 0, track > 0,
+  func drawEdge(
+    in region: inout RenderRegion, column: Int, track: Range<Int>,
+    environment: EnvironmentValues
+  ) {
+    guard !track.isEmpty, let port = port(),
       port.contentSize.rows > port.viewportSize.rows
     else {
       return
@@ -100,11 +113,13 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
     let indicator = ScrollIndicator(
       axis: .vertical, contentExtent: port.contentSize.rows,
       viewportExtent: port.viewportSize.rows, effectiveOffset: port.offset.row)
-    let thumb = indicator.thumb(track: track)
+    let thumb = indicator.thumb(track: track.count)
     for row in thumb.start..<(thumb.start + thumb.length) {
       let mark = indicator.cell(row, of: thumb, in: environment)
       region.write(
-        mark.text, at: TerminalPosition(column: 0, row: row), style: mark.style)
+        mark.text,
+        at: TerminalPosition(column: column, row: track.lowerBound + row),
+        style: mark.style)
     }
   }
 

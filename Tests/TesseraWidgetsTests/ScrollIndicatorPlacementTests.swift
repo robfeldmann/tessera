@@ -91,10 +91,71 @@ private final class PlacementsRead {
 }
 
 @MainActor
-private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
-  let node = try #require(
-    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+private func scrollPortView(
+  in graph: ViewGraph, last: Bool = false
+) throws -> any _ScrollPortView {
+  let scrollViews = graph.diagnostics.nodes.filter {
+    $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+  }
+  let node = try #require(last ? scrollViews.last : scrollViews.first)
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
+}
+
+/// Short numbered rows that never wrap in a box sixteen columns wide.
+private func shortRows(_ count: Int = 20) -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    ForEach(0..<count, id: \.self) {
+      TesseraCore.Text("row \($0)")
+    }
+  }
+}
+
+/// The rows of `lines` that show a thumb in `column`.
+private func thumbRows(_ lines: [String], column: Int) -> [Int] {
+  lines.indices.filter { row in
+    let cells = Array(lines[row])
+    return column < cells.count && cells[column] == "█"
+  }
+}
+
+/// What `content` draws at the top and with its last scroll view moved to the end.
+@MainActor
+private func topAndEnd<Content: View>(
+  _ content: Content, _ size: TerminalSize
+) throws -> [[String]] {
+  let graph = ViewGraph(root: { content }, size: size)
+  graph.layoutIfNeeded()
+  let top = drawn(graph, size)
+  _ = try scrollPortView(in: graph, last: true)
+    .scroll(to: TerminalPosition(column: 0, row: 1_000))
+  graph.layoutIfNeeded()
+  return [top, drawn(graph, size)]
+}
+
+/// Expects the thumb a box sixteen columns wide draws on its border for `body` to take the
+/// rows the reserved indicator takes in the interior's last column, at the top and at the
+/// end, and the two to differ.
+@MainActor
+private func expectBorderThumbOnReservedRows<Body: View>(
+  rows: Int = 9,
+  sourceLocation: SourceLocation = #_sourceLocation,
+  @ViewBuilder _ body: () -> Body
+) throws {
+  let size = TerminalSize(columns: 16, rows: rows)
+  let border = try topAndEnd(
+    Box(title: "Log") { body() }.scrollIndicatorPlacement(.border), size)
+  let reserved = try topAndEnd(Box(title: "Log") { body() }, size)
+  for (border, reserved) in zip(border, reserved) {
+    let rows = thumbRows(reserved, column: 13)
+    #expect(!rows.isEmpty, "\(reserved)", sourceLocation: sourceLocation)
+    #expect(
+      thumbRows(border, column: 15) == rows, "\(border)", sourceLocation: sourceLocation)
+    #expect(
+      thumbRows(border, column: 13).isEmpty, "\(border)", sourceLocation: sourceLocation)
+  }
+  #expect(
+    thumbRows(border[0], column: 15) != thumbRows(border[1], column: 15),
+    sourceLocation: sourceLocation)
 }
 
 // MARK: - Placement
@@ -270,6 +331,114 @@ struct `A scroll indicator on a box border` {
       ╰──────────────╯
       """
     }
+  }
+
+  @Test
+  func `the thumb rides the edge rows beside the viewport, not a header or footer`()
+    throws
+  {
+    try expectBorderThumbOnReservedRows {
+      VStack(alignment: .leading, spacing: 0) {
+        TesseraCore.Text("HEAD")
+        ScrollView { shortRows() }
+        TesseraCore.Text("FOOT")
+      }
+    }
+  }
+
+  @Test
+  func `the thumb rides only the ring rows beside a viewport shorter than the box`()
+    throws
+  {
+    try expectBorderThumbOnReservedRows {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView { shortRows() }.frame(height: 3)
+        Spacer()
+      }
+    }
+  }
+
+  @Test
+  func `the thumb of a two-axis scroll view leaves the horizontal bar's row as ring`()
+    throws
+  {
+    try expectBorderThumbOnReservedRows(rows: 8) {
+      ScrollView([.vertical, .horizontal]) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<20, id: \.self) {
+            TesseraCore.Text("a wide row \($0) past the frame")
+          }
+        }
+      }
+    }
+  }
+
+  @Test
+  func `a scroll view that fits leaves the edge to one that overflows after it`() throws {
+    try expectBorderThumbOnReservedRows(rows: 10) {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView { shortRows(2) }.frame(height: 3)
+        ScrollView { shortRows() }.frame(height: 4)
+      }
+    }
+  }
+
+  @Test
+  func `of two overflowing scroll views in a box the second reserves its own column`() {
+    let size = TerminalSize(columns: 16, rows: 6)
+    let graph = ViewGraph(
+      root: {
+        Box(title: "Log") {
+          HStack(spacing: 0) {
+            ScrollView { shortRows() }
+            ScrollView { shortRows() }
+          }
+        }
+        .scrollIndicatorPlacement(.border)
+      },
+      size: size)
+    graph.layoutIfNeeded()
+    let lines = drawn(graph, size)
+
+    #expect(thumbRows(lines, column: 15) == [1], "\(lines)")
+    #expect(thumbRows(lines, column: 13) == [1], "\(lines)")
+    #expect(lines.allSatisfy { $0.filter { $0 == "█" }.count <= 2 }, "\(lines)")
+  }
+
+  @Test
+  func `a scroll view given no rows draws no thumb on the ring`() {
+    let size = TerminalSize(columns: 16, rows: 6)
+    let graph = ViewGraph(
+      root: {
+        Box(title: "Log") {
+          VStack(alignment: .leading, spacing: 0) {
+            ScrollView { shortRows() }.frame(height: 0)
+            TesseraCore.Text("after")
+          }
+        }
+        .scrollIndicatorPlacement(.border)
+      },
+      size: size)
+    graph.layoutIfNeeded()
+    let lines = drawn(graph, size)
+
+    #expect(lines.allSatisfy { !$0.contains("█") }, "\(lines)")
+  }
+
+  @Test
+  func `a bare border between the scroll view and the box keeps the reserved placement`()
+    throws
+  {
+    let size = TerminalSize(columns: 16, rows: 8)
+    let border = try topAndEnd(
+      Box(title: "Log") { ScrollView { shortRows() }.border() }
+        .scrollIndicatorPlacement(.border),
+      size)
+    let reserved = try topAndEnd(
+      Box(title: "Log") { ScrollView { shortRows() }.border() }, size)
+
+    #expect(border == reserved)
+    #expect(!thumbRows(border[0], column: 12).isEmpty, "\(border[0])")
   }
 
   @Test

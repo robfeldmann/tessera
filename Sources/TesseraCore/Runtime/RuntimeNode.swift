@@ -55,17 +55,18 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
-  /// Whether the node's view is a ``_ScrollEdgeHost``, which the graph lends the reader of
-  /// its rider.
-  package let hostsScrollEdge: Bool
   /// Whether the node's view is a ``_ScrollEdgeRider``, which each layout gives to the
   /// nearest host above it.
   package let ridesScrollEdge: Bool
-  /// For a node that hosts a scroll edge, the node of the rider the last layout gave it.
-  package weak var scrollEdgeRider: RuntimeNode?
+  /// Whether the node's view is a ``_ScrollEdgeBarrier``, through which no rider below
+  /// reaches a host above.
+  package let barsScrollEdge: Bool
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
+  /// the reader the graph lends the view; `nil` for every other node.
+  package let scrollEdgeHosting: ScrollEdgeHosting?
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
   package var scrollOffset = TerminalPosition(column: 0, row: 0)
@@ -95,10 +96,6 @@ package final class RuntimeNode {
   package private(set) lazy var scrollPortReader: () -> ScrollPort? = { [weak self] in
     (self?.view as? any _ScrollPortView)?.port
   }
-  /// Reads the rider of the node's scroll edge as it is now, which the graph lends the
-  /// node's ``_ScrollEdgeHost``.
-  package private(set) lazy var scrollEdgeRiderReader: () -> (any _ScrollEdgeRider)? =
-    { [weak self] in self?.scrollEdgeRider?.view as? any _ScrollEdgeRider }
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?
@@ -133,12 +130,15 @@ package final class RuntimeNode {
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
-    hostsScrollEdge = Content.self is any _ScrollEdgeHost.Type
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
+    barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    scrollEdgeHosting =
+      Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
     self.environment = environment
     self.environmentOverrides = environmentOverrides
     leafStorage = _makeLeafStorageIfNeeded(view)
+    scrollEdgeHosting?.host = self
   }
 
   package func markNeedsLayout() {
@@ -243,4 +243,24 @@ private func _makeLeafStorageIfNeeded<Content: View>(
 
 private func _openLeafStorage<Leaf: LeafView>(_ leaf: Leaf) -> any _LeafStorage {
   ConcreteLeafStorage(leaf)
+}
+
+/// What a node whose view is a ``_ScrollEdgeHost`` keeps of the rider each layout gives
+/// it.
+package final class ScrollEdgeHosting {
+  /// The host's node.
+  package weak var host: RuntimeNode?
+  /// The node of the rider the last layout gave the host, if it gave one.
+  package weak var rider: RuntimeNode?
+  /// Reads the rider and the rows of its viewport from the host's top as the last layout
+  /// placed them, which the graph lends the host's view.
+  package private(set) lazy var reader: () -> _ScrollEdgeRide? = { [weak self] in
+    guard let self, let host, let rider,
+      let view = rider.view as? any _ScrollEdgeRider
+    else {
+      return nil
+    }
+    let top = rider.frame.origin.row - host.frame.origin.row
+    return _ScrollEdgeRide(rider: view, rows: top..<(top + rider.frame.size.rows))
+  }
 }

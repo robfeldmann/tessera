@@ -27,35 +27,6 @@ private struct _BoxGap: Equatable, LeafView {
   }
 }
 
-/// The cells of the ring's right edge between its corners, on which a scroll view inside
-/// the box draws the thumb of its indicator through the box's rider.
-private struct _BoxEdge: Equatable, LeafView {
-  typealias Body = Never
-
-  let rider: () -> (any _ScrollEdgeRider)?
-
-  static func == (lhs: Self, rhs: Self) -> Bool {
-    true
-  }
-
-  func sizeThatFits(
-    _ proposal: ProposedSize,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) -> TerminalSize {
-    TerminalSize(
-      columns: min(max(proposal.width ?? 1, 0), 1), rows: max(proposal.height ?? 0, 0))
-  }
-
-  func render(
-    in region: inout RenderRegion,
-    state: inout Void,
-    environment: EnvironmentValues
-  ) {
-    rider()?.drawEdge(in: &region, environment: environment)
-  }
-}
-
 /// The cells the ring takes from the top edge for a title at one end: the corner, a rule
 /// cell, and the space between the title and the rest of the ring.
 private let _boxTitleChrome = 6
@@ -122,15 +93,15 @@ private struct _BoxTitleRuns: Equatable {
   }
 }
 
-/// Lays out a box's seven children, in the order its body lists them: the ring, the gap in
+/// Lays out a box's six children, in the order its body lists them: the ring, the gap in
 /// the ring for the leading title, the content, the leading title, the gap for the trailing
-/// title, the trailing title, and the right edge a scroll view's thumb rides.
+/// title, and the trailing title.
 private struct _BoxLayout: Equatable, Layout {
   /// The columns of padding inside each side of the ring.
   let padding: Int
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    guard subviews.count == 7 else {
+    guard subviews.count == 6 else {
       return TerminalSize(columns: 0, rows: 0)
     }
     let inset = 2 + 2 * padding
@@ -156,7 +127,7 @@ private struct _BoxLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    guard subviews.count == 7 else {
+    guard subviews.count == 6 else {
       return
     }
     let columns = bounds.size.columns
@@ -186,11 +157,6 @@ private struct _BoxLayout: Equatable, Layout {
     placeTitle(
       gap: subviews[4], title: subviews[5], width: titles.trailing,
       column: origin.column + columns - 3 - titles.trailing, row: origin.row
-    )
-    let edgeRows = columns >= 2 ? max(rows - 2, 0) : 0
-    subviews[6].place(
-      at: TerminalPosition(column: origin.column + columns - 1, row: origin.row + 1),
-      proposal: ProposedSize(width: edgeRows > 0 ? 1 : 0, height: edgeRows)
     )
   }
 
@@ -230,12 +196,12 @@ private struct _BoxLayout: Equatable, Layout {
 /// them top to bottom.
 ///
 /// A scroll view in the box set to `scrollIndicatorPlacement(.border)` draws the thumb of
-/// its vertical indicator on the box's right edge, between its corners, after the box's
-/// content.
+/// its vertical indicator on the box's right edge, on the rows beside its viewport between
+/// the corners, while its content overflows.
 public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
   private let border: BorderStyle
   private let content: Content
-  package var edgeRider: (() -> (any _ScrollEdgeRider)?)?
+  package var edgeRide: (() -> _ScrollEdgeRide?)?
   private var isFocused = false
   private var padding = 1
   private var ringStyle = Style()
@@ -247,7 +213,8 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
-      _BorderRing(style: border, lineStyle: ringStyle, isFocused: isFocused)
+      _BorderRing(
+        style: border, lineStyle: ringStyle, isFocused: isFocused, edge: edgeRide)
       _BoxGap()
       _Stacked {
         content
@@ -267,7 +234,6 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
           .lineLimit(1)
           .truncationMode(.tail)
       }
-      _BoxEdge(rider: edgeRider ?? { nil })
     }
   }
 
