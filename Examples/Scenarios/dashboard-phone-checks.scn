@@ -1,7 +1,7 @@
-# The deploy dashboard's card checks at 40x14 and 40x20, scrolled. The checks take a tap
-# and Tab while any of them is in sight, and while the chosen check is out of sight the
-# list shows the nearest one in sight selected, so `K` scrolling the card up leaves the
-# focus in the checks.
+# The deploy dashboard's card checks at 40x14 and 40x20, scrolled. A tap chooses a check,
+# and scrolling the card never moves the choice or the focus: while the chosen check is out
+# of sight no check in sight shows selected, and `K` scrolling the card up leaves the focus
+# in the checks.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -18,13 +18,13 @@ shot tapped
 
 resize 40x20
 wheel up 8 13,15
-expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
+expect text 19 "│   ✔ Smoke tests              passed  │"
 expect focused role=list
 key ArrowDown
 key ArrowDown
 key ArrowDown
 key K
 expect focused role=list
-expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
+expect text 19 "│   ✔ Smoke tests              passed  │"
 check
 shot after-k

@@ -30,22 +30,6 @@ extension DashboardDemo {
     .keyBinding("K", label: "scroll", priority: 2, isEnabled: isCut) {
       self.page(down: false)
     }
-    // A card's button the card has scrolled away is inert; its key stays the program's.
-    .keyBinding(
-      "p", label: "promote", priority: 0, isEnabled: shortcutHidden(0, "deploys")
-    ) { self.askPromote() }
-    .keyBinding(
-      "R", label: "roll back", priority: 0,
-      isEnabled: shortcutHidden(deployCardRows - 2, "deploys")
-    ) { self.askRollBack() }
-    .keyBinding(
-      "l", label: "logs", priority: 0,
-      isEnabled: shortcutHidden(deployCardRows - 2, "deploys")
-    ) { self.openLogs() }
-    .keyBinding(
-      "S", label: "restart", priority: 0,
-      isEnabled: shortcutHidden(podCardRows - 2, "pods")
-    ) { self.askRestart() }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
@@ -113,10 +97,25 @@ extension DashboardDemo {
     .onAction { id in self.runMenuAction(id) }
   }
 
-  /// Whether the button on `row` of the tab `id`'s card is out of sight, so the program
-  /// takes its key.
-  private func shortcutHidden(_ row: Int, _ id: String) -> Bool {
-    tab == id && confirm == nil && !inSight(row, of: id)
+  /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
+  /// asks for. The program reads how far it scrolls, for Shift-J and Shift-K.
+  private func scrolled(_ id: String, @ViewBuilder _ content: () -> some View)
+    -> some View
+  {
+    ScrollView(
+      offset: Binding(
+        get: { TerminalPosition(column: 0, row: self.scrolls[id, default: 0]) },
+        set: { self.scrolls[id] = $0.row })
+    ) {
+      content()
+    }
+    .scrollIndicators(.hidden)
+    .onScrollGeometryChange(for: Int.self) {
+      $0.maximumOffset.row
+    } action: { _, rows in
+      self.cardMaximum = rows
+    }
+    .frame(minHeight: viewport(of: id), maxHeight: viewport(of: id))
   }
 }
 
@@ -279,23 +278,13 @@ extension DashboardDemo {
         actions(of: current).padding(
           EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0)
         )
-        .inert(!inSight(deployCardRows - 2, of: "deploys"))
       }
     } end: {
       Button("Promote", icon: .rocket) { self.askPromote() }
         .variant(.primary)
         .keyboardShortcut("p")
         .disabled(!canPromote(current.version))
-        .inert(!inSight(0, of: "deploys"))
     }
-  }
-
-  /// The tab's scroll view, `viewport(of:)` rows tall, at the rows the program scrolled
-  /// it to.
-  private func scrolled(_ id: String, @ViewBuilder _ content: () -> some View)
-    -> some View
-  {
-    content().scrolledBy(scroll(of: id), rows: viewport(of: id))
   }
 
   /// The facts the deploy card lists; ``deployCardRows`` counts them.
@@ -332,7 +321,7 @@ extension DashboardDemo {
         }
       }
     } else {
-      List(selection: shownCheck) {
+      List(selection: checkSelection) {
         ForEach(Array(deploy.checks.enumerated()), id: \.offset) { index, check in
           Item(check.name)
             .icon(check.result.icon)
@@ -347,7 +336,6 @@ extension DashboardDemo {
           self.openLogs(of: deploy.checks[index].name)
         }
       }
-      .inert(!checksInSight)
     }
   }
 
@@ -439,7 +427,6 @@ extension DashboardDemo {
     Button("Restart", icon: .repeat) { self.askRestart() }
       .keyboardShortcut("S")
       .disabled(cursorPod == nil)
-      .inert(!inSight(podCardRows - 2, of: "pods"))
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
   }
 
@@ -646,19 +633,6 @@ private struct DashboardAside: Layout {
     subviews[aside].place(
       at: TerminalPosition(column: origin.column + mainWidth + 2, row: origin.row),
       proposal: ProposedSize(width: asideWidth, height: asideRows))
-  }
-}
-
-extension View {
-  /// This view in a scroll view scrolled `offset` rows and `rows` tall: the program sets
-  /// the offset.
-  fileprivate func scrolledBy(_ offset: Int, rows: Int) -> some View {
-    let position = TerminalPosition(column: 0, row: offset)
-    return ScrollView(offset: Binding(get: { position }, set: { _ in })) {
-      self
-    }
-    .scrollIndicators(.hidden)
-    .frame(minHeight: rows, maxHeight: rows)
   }
 }
 

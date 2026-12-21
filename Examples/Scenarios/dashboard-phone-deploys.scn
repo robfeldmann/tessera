@@ -3,7 +3,7 @@
 # first fact. The card is a scroll view: `J` scrolls it down a view less one row and `K`
 # back, and the wheel over the card scrolls it a row a turn, held to what the card holds;
 # the wheel over the table moves the table, not the card. The card's checks are out of
-# sight, so they are inert and Tab finds nothing to move to; scrolled into sight they take
+# sight, so Tab finds nothing to move to; scrolled into sight they take
 # focus by Tab. A confirm takes the dock's two rows, its question on the first and its
 # buttons on the second, at the cost of the card's peek and a table row, and `y` answers
 # it. At 40x20 the card shows seven rows and the legend is still away; at 80x16 the card

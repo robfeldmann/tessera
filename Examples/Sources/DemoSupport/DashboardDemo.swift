@@ -28,14 +28,10 @@ import TesseraHarness
 /// - Page down and page up move the selection of the table, the feed and a tree cut off by
 ///   its height a view of rows, the rows scrolling as far. The wheel scrolls the rows of
 ///   the table, the tree and the feed and leaves the selection where it is.
-/// - The wheel over a card (or Config's section) scrolls it a row, and Shift-J and Shift-K
-///   scroll it a view of rows less one, down and up, whatever has focus (the program); the
-///   View menu lists them, as the legend does where it shows. The card's checks take focus
-///   and a tap only while a row of them is in sight, so Tab never leaves the focus on a row
-///   the card has scrolled away. A scroll never changes the chosen check: while it is out
-///   of sight the list shows the nearest check in sight selected, and scrolling back shows
-///   the chosen one again. Up and Down on the checks, a resize and a confirm or notice
-///   that shrinks the card scroll it to keep the chosen check in sight.
+/// - The wheel over a card (or Config's section) scrolls it a row, and while focus is in
+///   the card the scroll keys page it (the scroll view). Shift-J and Shift-K scroll it a
+///   view of rows less one, down and up, whatever has focus (the program); the View menu
+///   lists them, as the legend does where it shows.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons). The card's Logs button names
@@ -51,7 +47,7 @@ import TesseraHarness
 /// - The program declares `q` to quit, Esc to leave editing and Shift-J and Shift-K to
 ///   scroll the card, each with `keyBinding`, so the legend lists them and a listed key is
 ///   a handled key; Shift-J and Shift-K share one label, so the legend reads them as one
-///   entry, and are on only while the card is cut.
+///   entry, and are on only while the card's scroll view has rows to scroll.
 ///   `q` is off while the Config editor shows, so its edit is not lost by a stray key; Esc
 ///   is on only while the editor shows.
 ///
@@ -86,13 +82,16 @@ final class DashboardDemo: @MainActor Demo {
   static let baseEvents = FeedEvent.base.count
 
   var size = TerminalSize(columns: 80, rows: 24)
-  var tab = "deploys"
+  var tab = "deploys" {
+    // The new tab's scroll view reports its own rows to scroll.
+    didSet { cardMaximum = 0 }
+  }
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
   /// How far the canary of the newest deploy has been promoted.
   var canaryStep = 25
   /// The check the owner chose, which only ``chooseCheck(_:)`` writes; `nil` until one is
-  /// chosen. The list shows ``shownCheck``.
+  /// chosen. A scroll never changes it.
   var checkSelection: String?
   /// What the card's logs show: `deploy`, or a check's name; `nil` while the card shows the
   /// checks.
@@ -113,8 +112,11 @@ final class DashboardDemo: @MainActor Demo {
   var openMenu: String?
   var refreshing = false
   var notice: String?
-  /// How many rows each tab's scroll view is scrolled, by the tab's id.
+  /// The offset each tab's scroll view is asked for, by the tab's id: its binding's value.
   var scrolls: [String: Int] = [:]
+  /// The furthest the shown tab's scroll view scrolls, as it last reported: 0, as an empty
+  /// geometry reads, until it reports rows to scroll.
+  var cardMaximum = 0
   private var quitRequested = false
 
   var isFinished: Bool {
@@ -126,28 +128,8 @@ final class DashboardDemo: @MainActor Demo {
   }
 
   func apply(_ event: InputEvent) {
-    switch event {
-    case .resize(let size):
-      // On a phone a resize is the keyboard coming up: the check in sight stays in sight.
-      let keepCheck = chosenCheckInSight
+    if case .resize(let size) = event {
       self.size = size
-      if keepCheck {
-        revealCheck()
-      }
-    case .mouse(let mouse):
-      // A wheel no view took, over the tab's scroll view: the table, the tree and the
-      // lists take their own.
-      let rows =
-        switch mouse.kind {
-        case .scroll(.down): 1
-        case .scroll(.up): -1
-        default: 0
-        }
-      if rows != 0, scrolls(tab), scrollFrame.contains(mouse.position) {
-        scroll(by: rows)
-      }
-    default:
-      break
     }
   }
 
@@ -198,11 +180,6 @@ extension DashboardDemo {
     2 + (isCompact ? 0 : 1) + facts(of: deploy).count + 1 + 4 + (isCompact ? 0 : 1) + 1
   }
 
-  /// The first row of the checks in the deploy card's content.
-  var checksTop: Int {
-    1 + (isCompact ? 0 : 1) + facts(of: deploy).count + 1
-  }
-
   /// The rows of the pod card, its border's two included: a pod's facts or a group's hint,
   /// a blank row and Restart.
   var podCardRows: Int {
@@ -241,34 +218,9 @@ extension DashboardDemo {
       : max(fit.tabRows - (configPadded ? 4 : 2), 0)
   }
 
-  /// Whether the scroll view of the tab shows less than all it holds.
+  /// Whether the shown tab's scroll view has rows to scroll.
   var isCut: Bool {
-    scrolls(tab) && contentRows(of: tab) > viewport(of: tab)
-  }
-
-  /// Where the tab's scroll view is on the screen, for the wheel: the row the tab's view
-  /// starts on is the chrome's last row plus one, and a card stacks under the view over it
-  /// and the blank row, or sits at the page's right edge.
-  var scrollFrame: Rect {
-    let top = fit.chromeRows
-    let columns = size.columns
-    func card(main: Int) -> Rect {
-      isCompact
-        ? Rect(
-          origin: TerminalPosition(column: 0, row: top + main + (fit.hasGap ? 1 : 0)),
-          size: TerminalSize(columns: columns, rows: viewport(of: tab)))
-        : Rect(
-          origin: TerminalPosition(column: columns - cardWidth, row: top),
-          size: TerminalSize(columns: cardWidth, rows: viewport(of: tab)))
-    }
-    switch tab {
-    case "deploys": return card(main: deployLines)
-    case "pods": return card(main: treeShown)
-    default:
-      return Rect(
-        origin: TerminalPosition(column: 0, row: top + (configPadded ? 4 : 2)),
-        size: TerminalSize(columns: columns, rows: configViewport))
-    }
+    cardMaximum > 0
   }
 
   /// The rows the pod tree draws when every row is in sight: a zone, then while it is open
@@ -322,42 +274,13 @@ extension DashboardDemo {
     }
   }
 
-  /// The rows the scroll view of the tab `id` shows.
+  /// The rows the scroll view of the tab `id` shows: a card's, or Config's facts.
   func viewport(of id: String) -> Int {
     switch id {
     case "deploys": deployCardViewport
     case "pods": podCardViewport
     default: configViewport
     }
-  }
-
-  /// Whether the tab `id` has a scroll view: Activity's feed scrolls itself.
-  func scrolls(_ id: String) -> Bool {
-    id != "activity"
-  }
-
-  /// The rows the scroll view of the tab `id` holds: a card's rows as it is built, or
-  /// Config's facts.
-  func contentRows(of id: String) -> Int {
-    switch id {
-    case "deploys": deployCardRows
-    case "pods": podCardRows
-    default: factRows(of: ConfigSection.section(configSection))
-    }
-  }
-
-  /// The rows the scroll view of the tab `id` is scrolled, held to what its content
-  /// reaches.
-  func scroll(of id: String) -> Int {
-    min(scrolls[id, default: 0], max(contentRows(of: id) - viewport(of: id), 0))
-  }
-
-  /// Whether `row` of the tab's scroll view is in sight. A control the view has scrolled
-  /// away is inert, so Tab never puts the focus where it cannot be seen; the program
-  /// takes its key in its place.
-  func inSight(_ row: Int, of id: String) -> Bool {
-    let shown = row - scroll(of: id)
-    return shown >= 0 && shown < viewport(of: id)
   }
 }
 
@@ -486,37 +409,6 @@ extension DashboardDemo {
     editing && tab == "config"
   }
 
-  /// Whether a row of the card's checks is in sight: the checks take focus and a tap only
-  /// then, so Tab never puts the focus on a row the card has scrolled away.
-  var checksInSight: Bool {
-    deploy.checks.indices.contains { inSight(checksTop + $0, of: "deploys") }
-  }
-
-  /// The index of the chosen check, `nil` until one is chosen.
-  var chosenCheck: Int? {
-    checkSelection.flatMap { Int($0.dropFirst(5)) }
-  }
-
-  /// Whether the card shows its checks and the chosen one is on a row in sight.
-  var chosenCheckInSight: Bool {
-    guard logs == nil, let index = chosenCheck else {
-      return false
-    }
-    return inSight(checksTop + index, of: "deploys")
-  }
-
-  /// The check the list shows selected: the chosen check while it is in sight, else the
-  /// check in sight nearest it, so the focus and Up and Down start from a row on screen
-  /// and scrolling back shows the chosen check again. `nil` until a check is chosen.
-  var shownCheck: String? {
-    guard let chosen = chosenCheck, !chosenCheckInSight else {
-      return checkSelection
-    }
-    let shown = deploy.checks.indices.filter { inSight(checksTop + $0, of: "deploys") }
-    let nearest = shown.min { abs($0 - chosen) < abs($1 - chosen) }
-    return nearest.map { "check\($0)" } ?? checkSelection
-  }
-
   /// Runs `change` as something the owner did: a refresh in flight lands first, and the
   /// last notice goes.
   func act(_ change: () -> Void) {
@@ -524,14 +416,8 @@ extension DashboardDemo {
       refreshing = false
       record(.check, .success, "Refreshed", "checkout-api in production", deploy: nil)
     }
-    let keepCheck = chosenCheckInSight
     notice = nil
     change()
-    // A confirm or a notice takes the dock's rows from the tab: the chosen check, if it
-    // was in sight, stays in sight.
-    if keepCheck {
-      revealCheck()
-    }
   }
 
   func chooseTab(_ id: String) {
@@ -561,40 +447,20 @@ extension DashboardDemo {
     return state == .canary || state == .live
   }
 
-  /// Selects a check and scrolls the card the fewest rows that bring it into sight.
   func chooseCheck(_ id: String) {
-    act {
-      checkSelection = id
-      revealCheck()
-    }
+    act { checkSelection = id }
   }
 
-  /// Scrolls the deploy card the fewest rows that bring the chosen check into sight.
-  func revealCheck() {
-    guard let index = chosenCheck else {
+  /// Scrolls the tab's scroll view a view of rows less one, down or up, from the offset it
+  /// draws and held to what its content reaches. A scroll leaves the notice where it is:
+  /// it changes what shows, not the deploy.
+  func page(down: Bool) {
+    guard isCut else {
       return
     }
-    let row = checksTop + index
-    let top = scroll(of: "deploys")
-    let rows = deployCardViewport
-    if row < top {
-      scrolls["deploys"] = row
-    } else if row >= top + rows {
-      scrolls["deploys"] = row - rows + 1
-    }
-  }
-
-  /// Scrolls the tab's scroll view `rows` rows, held to what its content reaches. A scroll
-  /// leaves the notice where it is: it changes what shows, not the deploy.
-  func scroll(by rows: Int) {
-    scrolls[tab] = max(scroll(of: tab) + rows, 0)
-    scrolls[tab] = scroll(of: tab)
-  }
-
-  /// Scrolls the tab's scroll view a view of rows less one, down or up.
-  func page(down: Bool) {
     let step = max(viewport(of: tab) - 1, 1)
-    scroll(by: down ? step : -step)
+    let drawn = min(scrolls[tab, default: 0], cardMaximum)
+    scrolls[tab] = min(max(drawn + (down ? step : -step), 0), cardMaximum)
   }
 
   /// Shows the logs of the whole deploy, or of one check; the same press again shows the

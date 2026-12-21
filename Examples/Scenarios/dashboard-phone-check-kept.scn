@@ -17,7 +17,7 @@ key Tab
 key ArrowDown
 key ArrowDown
 key ArrowDown
-expect text 19 "│ ▌ ✔ Migrations               passed  │"
+expect text 18 "│ ▌ ✔ Migrations               passed  │"
 key Shift+Tab
 expect focused role=table
 key K
