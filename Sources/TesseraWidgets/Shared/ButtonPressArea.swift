@@ -14,8 +14,8 @@ public enum ButtonPressArea: Equatable, Hashable, Sendable {
   /// A press beside the button presses it only when nothing else takes the press. Text, a
   /// border's edge, a fill or a rule anywhere in the row across the button's width leaves
   /// the press alone; the inside of a border counts as blank. Between two buttons the one
-  /// below the press is pressed, and a disabled one there takes nothing and leaves nothing
-  /// to the other.
+  /// below the press is pressed, and a disabled one there, or one whose row is not blank,
+  /// takes nothing and leaves nothing to the other.
   case adjacentRows
 
   /// The cells the button draws, the default.

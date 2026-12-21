@@ -25,6 +25,13 @@ click 34,17
 click 20,6
 expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
 
+# The text under Back and the tab strip's rule over Promote are drawn: nothing.
+click 5,7
+expect text 7 "│ Cache cart totals                   │"
+click 28,5
+expect text 7 "│ Cache cart totals                   │"
+expect text 29 "[/] view · esc back · q quit"
+
 # A destructive button asks, and a press outside the question only cancels it.
 click 5,17
 expect text "⚠ Roll back v2.14.0?"
@@ -33,7 +40,14 @@ expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
 expect text 29 "[/] view · esc back · q quit"
 check
 
+# The gap between a key and its value, under Back on the pod's card, is blank in a row that is
+# not: nothing.
 key ]
+key Enter
+expect text 7 "│ image     v2.14.0                   │"
+click 8,7
+expect text 7 "│ image     v2.14.0                   │"
+
 key ]
 key ]
 expect text 18 "  [✎ Edit  e]"
