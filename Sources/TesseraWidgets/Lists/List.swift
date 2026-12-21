@@ -102,7 +102,7 @@ import TesseraTerminalInput
 
   /// This list doing `action` with the id of the row that Enter or the pointer activates:
   /// the second press of a double press, or the release of a single press under
-  /// `RowActivation.firstPress` (`rowActivates(on:)`). A row that is not selected is
+  /// ``RowActivation/firstPress`` (`rowActivates(on:)`). A row that is not selected is
   /// selected first, so ``onSelect(_:)`` hears it before `action` does.
   public func onActivate(_ action: @escaping (String) -> Void) -> Self {
     var list = self
@@ -247,7 +247,7 @@ extension List {
     if case .release = pointer.kind {
       // Under `firstPress` the release of a single press on the row it was pressed on
       // activates it.
-      guard pointer.rowActivation == .firstPress, pointer.clickCount == 1,
+      guard pointer.environment.rowActivation == .firstPress, pointer.clickCount == 1,
         pointer.pressPosition.flatMap(row(at:)) == row
       else {
         return nil
@@ -256,7 +256,8 @@ extension List {
     }
     // Only the second press of a double press activates under `secondPress`; any later
     // press of a click only chooses the row it chose.
-    let activates = pointer.clickCount == 2 && pointer.rowActivation == .secondPress
+    let activates =
+      pointer.clickCount == 2 && pointer.environment.rowActivation == .secondPress
     return DescribedEvent(name: activates ? "activate" : "select", value: id)
   }
 

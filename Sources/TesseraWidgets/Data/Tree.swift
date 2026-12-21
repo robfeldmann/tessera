@@ -246,7 +246,7 @@ import TesseraTerminalInput
 
   /// This tree calling `action` with the id of the item without children that a reader
   /// activates: by `Enter` on its row, or by the pointer, on the second press of a double
-  /// press, or on the release of a single press under `RowActivation.firstPress`
+  /// press, or on the release of a single press under ``RowActivation/firstPress``
   /// (`rowActivates(on:)`).
   ///
   /// The cursor comes to the item first, so a program that owns the cursor hears
@@ -341,7 +341,8 @@ import TesseraTerminalInput
     if case .release = pointer.kind {
       // Under `firstPress` the release of a single press on the label it was pressed on
       // activates the row.
-      guard pointer.rowActivation == .firstPress, pointer.clickCount == 1, !isChevron,
+      guard pointer.environment.rowActivation == .firstPress, pointer.clickCount == 1,
+        !isChevron,
         let pressed = pointer.pressPosition.flatMap(target(at:)),
         pressed.row.id == row.id, !pressed.isChevron
       else {
@@ -354,7 +355,7 @@ import TesseraTerminalInput
     }
     // Only the second press of a double press activates under `secondPress`; any later
     // press of a click only moves the cursor where it moved it.
-    if pointer.clickCount == 2, pointer.rowActivation == .secondPress {
+    if pointer.clickCount == 2, pointer.environment.rowActivation == .secondPress {
       return activation.described
     }
     return TreeEvent.cursor(row.id).described

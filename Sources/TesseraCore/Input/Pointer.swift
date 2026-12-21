@@ -62,7 +62,7 @@ package enum PointerTracking: Equatable, Sendable {
 /// The graph hands one to the view's `describedEvent(for:)` for each
 /// view it offers the event to, so a kind works out which of its parts was hit (a row, a
 /// title, a divider) from `position` alone.
-package struct PointerEvent: Equatable, Sendable {
+package struct PointerEvent {
   /// What the pointer did: a press, a drag or a release with its button, a move, or a turn
   /// of the wheel.
   package var kind: MouseEventKind
@@ -91,10 +91,10 @@ package struct PointerEvent: Equatable, Sendable {
   /// view that works out what a cell shows measures it the way it was drawn.
   package var charset: Charset
 
-  /// Which press on a row activates it, as the view's environment says at its last
-  /// update; for a drag or a release, that of the press it follows, so the press alone
-  /// decides what its release does.
-  package var rowActivation: RowActivation
+  /// The view's environment at its last update; for a drag or a release, the environment
+  /// of the view that took the press as it was at the press, so the press alone decides
+  /// what a value read from it means for its release.
+  package var environment: EnvironmentValues
 
   /// Where the press was, relative to the view's top-left cell as the view is now placed:
   /// `position` itself for a press; for a drag or a release, the press it follows; `nil`
@@ -115,7 +115,7 @@ package struct PointerEvent: Equatable, Sendable {
     modifiers: Modifiers = [],
     clickCount: Int = 1,
     charset: Charset,
-    rowActivation: RowActivation = .secondPress,
+    environment: EnvironmentValues = EnvironmentValues(),
     pressPosition: TerminalPosition? = nil
   ) {
     self.kind = kind
@@ -124,7 +124,7 @@ package struct PointerEvent: Equatable, Sendable {
     self.modifiers = modifiers
     self.clickCount = clickCount
     self.charset = charset
-    self.rowActivation = rowActivation
+    self.environment = environment
     if let pressPosition {
       self.pressPosition = pressPosition
     } else if case .press = kind {

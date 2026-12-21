@@ -2712,9 +2712,9 @@ private struct PointerCapture {
   let clickCount: Int
   /// Where the press was, on the screen, which the drags and the release that follow carry.
   let position: TerminalPosition
-  /// Which press on a row activates it, as the taker's environment said at the press,
-  /// which the drags and the release that follow carry.
-  let rowActivation: RowActivation
+  /// The taker's environment as it was at the press, which the drags and the release
+  /// that follow carry, so a value the taker reads from it is the press's.
+  let environment: EnvironmentValues
 
   /// The capture of `mouse`, a press of `button`, by `node` with `clickCount`.
   init(node: RuntimeNode, button: MouseButton, clickCount: Int, press mouse: MouseEvent) {
@@ -2722,7 +2722,7 @@ private struct PointerCapture {
     self.button = button
     self.clickCount = clickCount
     self.position = mouse.position
-    self.rowActivation = node.environment.rowActivation
+    self.environment = node.environment
   }
 }
 
@@ -2832,7 +2832,7 @@ extension ViewGraph {
       modifiers: mouse.modifiers,
       clickCount: clickCount,
       charset: node.environment.charset,
-      rowActivation: capture?.rowActivation ?? node.environment.rowActivation,
+      environment: capture?.environment ?? node.environment,
       pressPosition: capture.map { local($0.position) })
   }
 

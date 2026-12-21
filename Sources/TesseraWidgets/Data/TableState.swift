@@ -343,14 +343,14 @@ enum TableEvent: Equatable, Sendable {
   }
 
   /// The event a release on `target` sends, none when it does nothing: under
-  /// `RowActivation.firstPress`, the release of a single press on a row of a table that
+  /// ``RowActivation/firstPress``, the release of a single press on a row of a table that
   /// is selectable and not picked from activates that row when the press was on it too.
   static func released(
     on target: TableTarget, from pressed: TableTarget?, pointer: PointerEvent,
     table: Table
   ) -> Self? {
     guard case .row(let id) = target, pressed == target, pointer.clickCount == 1,
-      pointer.rowActivation == .firstPress, table.isSelectable, !table.isMulti
+      pointer.environment.rowActivation == .firstPress, table.isSelectable, !table.isMulti
     else {
       return nil
     }
@@ -388,7 +388,7 @@ enum TableEvent: Equatable, Sendable {
           return picking(id, shift: pointer.modifiers.contains(.shift), table, state)
         }
         return chosen
-      case 2 where table.isMulti || pointer.rowActivation == .secondPress:
+      case 2 where table.isMulti || pointer.environment.rowActivation == .secondPress:
         return chosen.map { _ in .activate(id) }
       default:
         return chosen
