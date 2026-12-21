@@ -1,0 +1,50 @@
+# The deploy dashboard at 39x30, on a phone: a tap that lands on the blank row directly above
+# or below a button presses it. The card's Logs button is on row 18 and swaps the checks for
+# the log, its label then reading `Checks`; Config's Edit is on row 18 too and turns to Done.
+# Text, a border and the page around the buttons stay as they are.
+app deploy-dashboard
+size 39x30
+
+key Enter
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+expect hit 27,17 role=button label=Logs
+click 27,17
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+click 27,17
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+click 24,17
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+click 25,17
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Logs  l]        │"
+click 23,19
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+
+# Two rows off, past the group's end, and the card's title row: nothing.
+click 27,20
+click 34,17
+click 20,6
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+
+# A destructive button asks, and a press outside the question only cancels it.
+click 5,17
+expect text "⚠ Roll back v2.14.0?"
+click 25,17
+expect text 18 "│ [↺ Roll back  ⇧ r ┊ Checks  l]      │"
+expect text 29 "[/] view · esc back · q quit"
+check
+
+key ]
+key ]
+key ]
+expect text 18 "  [✎ Edit  e]"
+click 9,17
+expect text 18 "  [✎ Done  e]"
+click 9,17
+expect text 18 "  [✎ Edit  e]"
+click 9,17
+expect text 18 "  [✎ Done  e]"
+click 9,17
+expect text 18 "  [✎ Edit  e]"
+click 8,17
+expect text 18 "  [✎ Done  e]"
+check

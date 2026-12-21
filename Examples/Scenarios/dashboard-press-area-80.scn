@@ -1,0 +1,23 @@
+# The deploy dashboard at 80x24: a button answers on its own cells alone, so a press on the
+# blank row above the card's buttons, or beside Config's Edit, presses nothing.
+app deploy-dashboard
+size 80x24
+
+expect text "┊ Logs  l]"
+expect hit 71,18 role=card
+click 71,18
+click 52,18
+expect text "┊ Logs  l]"
+expect text 23 "↑↓ move · ⇟ page · [/] view · F10 menus · q quit"
+click 71,19
+expect text "┊ Checks  l]"
+
+key ]
+key ]
+key ]
+expect text 18 "  [✎ Edit  e]"
+click 9,17
+click 9,19
+expect text 18 "  [✎ Edit  e]"
+click 9,18
+expect text 18 "  [✎ Done  e]"

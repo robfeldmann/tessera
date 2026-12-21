@@ -46,6 +46,9 @@ extension DashboardDemo {
     }
     .frame(minHeight: .fraction(1))
     .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
+    // A finger on a phone often lands a row off, so there a button answers one row past
+    // its own.
+    .buttonPressArea(isCompact ? .adjacentRows : .drawn)
   }
 
   private var menubar: some View {
