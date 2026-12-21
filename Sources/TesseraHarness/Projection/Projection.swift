@@ -326,7 +326,7 @@ package struct Projection: Encodable, Equatable, Sendable {
     var placements: Int
     var renderedNodes: Int
     var terminalRequirementChanges: Int
-    /// Left out of the JSON while no scroll view waits to tell its program its geometry.
+    /// Left out of the JSON while no scroll geometry waits to be given to its reader.
     var unreportedScrollGeometries: Int?
   }
 

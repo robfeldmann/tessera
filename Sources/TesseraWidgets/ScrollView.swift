@@ -31,7 +31,7 @@ import TesseraTerminalCore
 /// one in its last row. Content that fits draws none and keeps the whole frame.
 /// `scrollIndicators(_:)` chooses whether the view draws them.
 ///
-/// A program reads what the view holds through ``onScrollGeometryChange(_:)``.
+/// A program reads what the view holds through `onScrollGeometryChange(for:of:action:)`.
 public struct ScrollView<Content: View>: View, _ScrollPortView {
   public typealias Body = Never
 
@@ -42,8 +42,6 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
   /// The program's binding, which a move writes through.
   let binding: Binding<TerminalPosition>?
   let content: Content
-  /// What the program runs when the geometry the view was last laid out at changes.
-  var geometryAction: ((ScrollGeometry) -> Void)?
 
   package var nodeOffset: Binding<TerminalPosition>?
   package var nodePort: (() -> ScrollPort?)?
@@ -58,38 +56,5 @@ public struct ScrollView<Content: View>: View, _ScrollPortView {
     self.offset = offset?.wrappedValue
     binding = offset
     self.content = content()
-  }
-
-  /// Runs `action` with the scroll view's geometry after each layout that leaves it
-  /// different from the geometry `action` was last given, the first layout included.
-  ///
-  /// The action runs after layout, never while a view is measured or drawn. What it changes
-  /// of the program shows in the frame that same layout draws: the graph evaluates the
-  /// program's body again and lays out once more before it draws. A program that answers
-  /// each change with one that changes the geometry again is stopped there: the graph lays
-  /// out at most three times before it draws, so the action runs at most twice, and the
-  /// geometry of the third layout is given when something next lays the view out.
-  ///
-  /// A scroll view drawn on a described surface, whose terminal owns the offset, reports
-  /// no geometry.
-  ///
-  /// Calling the modifier again keeps both actions, and runs them in the order they were
-  /// added.
-  ///
-  /// - Parameter action: What the program runs with the new geometry.
-  /// - Returns: The scroll view, reporting its geometry to `action`.
-  public func onScrollGeometryChange(
-    _ action: @escaping (ScrollGeometry) -> Void
-  ) -> Self {
-    var view = self
-    if let earlier = geometryAction {
-      view.geometryAction = { geometry in
-        earlier(geometry)
-        action(geometry)
-      }
-    } else {
-      view.geometryAction = action
-    }
-    return view
   }
 }

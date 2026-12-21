@@ -54,9 +54,10 @@ public struct GraphStatistics: Equatable, Sendable {
   public package(set) var renderedNodes = 0
   public package(set) var focusChanges = 0
   public package(set) var terminalRequirementChanges = 0
-  /// How many scroll views that report their geometry the latest layout left with a
-  /// geometry their program has not been told, because the graph stopped settling at its
-  /// last pass. Each is told when something next lays it out; until then it stays counted.
+  /// How many views that read a scroll view's geometry the latest layout left with a
+  /// geometry they have not been given, because the graph stopped settling at its last
+  /// pass. Each is given it when something next lays the scroll view out; until then it
+  /// stays counted.
   public package(set) var unreportedScrollGeometries = 0
   /// Value-free causes for the work reported by this snapshot.
   public private(set) var invalidationReasons = GraphInvalidationReasons()

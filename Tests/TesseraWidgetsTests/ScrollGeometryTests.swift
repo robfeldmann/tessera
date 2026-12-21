@@ -37,8 +37,8 @@ private final class GeometryModel {
   var toldDescriptions: [String] {
     told.map { geometry in
       "\(geometry.contentSize.columns)x\(geometry.contentSize.rows) "
-        + "\(geometry.viewportSize.columns)x\(geometry.viewportSize.rows) "
-        + "\(geometry.offset.column),\(geometry.offset.row) "
+        + "\(geometry.containerSize.columns)x\(geometry.containerSize.rows) "
+        + "\(geometry.contentOffset.column),\(geometry.contentOffset.row) "
         + "\(geometry.maximumOffset.column),\(geometry.maximumOffset.row)"
     }
   }
@@ -56,12 +56,16 @@ private struct GeometryRoot: View {
     let scroll = ScrollView(model.axes) {
       Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
     }
-    // One expression of one type, so the scroll view keeps its node whether it reports.
-    model.reportsGeometry
-      ? scroll.onScrollGeometryChange { geometry in
+    if model.reportsGeometry {
+      scroll.onScrollGeometryChange(for: ScrollGeometry.self) {
+        $0
+      } action: { _, geometry in
         model.told.append(geometry)
         model.answer(model, geometry)
-      } : scroll
+      }
+    } else {
+      scroll
+    }
   }
 }
 
@@ -140,7 +144,7 @@ func `a layout that leaves the geometry as it was tells the program nothing`() {
 
 @Test
 func
-  `a scroll view given the action after its first layout tells it at the next frame`()
+  `an action given after the first layout is told the geometry at the next frame`()
 {
   let model = GeometryModel(lines: 5)
   model.reportsGeometry = false
@@ -172,10 +176,12 @@ private struct HeadingRoot: View {
       ScrollView(offset: Binding(get: { model.offset }, set: { model.offset = $0 })) {
         Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
       }
-      .onScrollGeometryChange { geometry in
-        model.heading =
-          geometry.maximumOffset.row > 0
-          ? "row \(geometry.offset.row) of \(geometry.maximumOffset.row)" : "all shown"
+      .onScrollGeometryChange(for: String.self) { geometry in
+        geometry.maximumOffset.row > 0
+          ? "row \(geometry.contentOffset.row) of \(geometry.maximumOffset.row)"
+          : "all shown"
+      } action: { _, heading in
+        model.heading = heading
       }
     }
   }
@@ -266,7 +272,7 @@ func
 }
 
 @Test
-func `a scroll view that stops reporting forgets the geometry it last reported`() {
+func `an action taken away and given again is told the geometry again`() {
   let model = GeometryModel(lines: 5)
   let size = TerminalSize(columns: 8, rows: 2)
   let graph = ViewGraph(root: { GeometryRoot(model: model) }, size: size)
@@ -304,7 +310,11 @@ private struct MarkRoot: View {
     ScrollView {
       Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
     }
-    .onScrollGeometryChange { model.told.append($0) }
+    .onScrollGeometryChange(for: ScrollGeometry.self) {
+      $0
+    } action: {
+      model.told.append($1)
+    }
     .scrollIndicators(indicators)
   }
 }
@@ -324,4 +334,236 @@ func `the viewport a program is told leaves out the column the mark takes`() {
 
   #expect(marked.toldDescriptions == ["6x5 7x2 0,0 0,3"])
   #expect(unmarked.toldDescriptions == ["6x5 8x2 0,0 0,3"])
+}
+
+/// What a program was told of whether there is anything to scroll, each change as
+/// `old>new`.
+private final class CanScrollModel {
+  var lines: Int
+  var changes: [String] = []
+
+  init(lines: Int) {
+    self.lines = lines
+  }
+
+  func record(_ old: Bool, _ new: Bool) {
+    changes.append("\(old)>\(new)")
+  }
+}
+
+/// The lines of `count`, one per row.
+private func numberedLines(_ count: Int) -> Text {
+  Text((1...count).map { "line \($0)" }.joined(separator: "\n"))
+}
+
+/// A scroll view of `model`'s lines whose program asks only whether there is anything to
+/// scroll, or the same scroll view with nothing asked.
+private struct CanScrollRoot: View {
+  let model: CanScrollModel
+  let asks: Bool
+
+  var body: some View {
+    let scroll = ScrollView { numberedLines(model.lines) }
+    if asks {
+      scroll.onScrollGeometryChange(for: Bool.self) { geometry in
+        geometry.maximumOffset.row > 0
+      } action: { old, new in
+        model.record(old, new)
+      }
+    } else {
+      scroll.scrollIndicators(.automatic)
+    }
+  }
+}
+
+@Test
+func `the first layout runs the action only when the value differs from that of zero`() {
+  let fits = CanScrollModel(lines: 2)
+  let overflows = CanScrollModel(lines: 5)
+  let size = TerminalSize(columns: 8, rows: 2)
+  let fitting = ViewGraph(root: { CanScrollRoot(model: fits, asks: true) }, size: size)
+  let overflowing = ViewGraph(
+    root: { CanScrollRoot(model: overflows, asks: true) }, size: size)
+
+  _ = withTestFrame(size: size) { fitting.render(into: $0) }
+  _ = withTestFrame(size: size) { overflowing.render(into: $0) }
+
+  #expect(fits.changes.isEmpty)
+  #expect(overflows.changes == ["false>true"])
+}
+
+@Test
+func `a move that leaves the value as it was runs no action`() throws {
+  let model = CanScrollModel(lines: 5)
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(root: { CanScrollRoot(model: model, asks: true) }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 1))
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+  model.lines = 2
+  graph.update()
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.changes == ["false>true", "true>false"])
+}
+
+@Test
+func `a move that leaves the value as it was costs what a move with nothing asked does`()
+  throws
+{
+  let size = TerminalSize(columns: 8, rows: 2)
+  let askedModel = CanScrollModel(lines: 5)
+  let plainModel = CanScrollModel(lines: 5)
+  let asked = ViewGraph(
+    root: { CanScrollRoot(model: askedModel, asks: true) }, size: size)
+  let plain = ViewGraph(
+    root: { CanScrollRoot(model: plainModel, asks: false) }, size: size)
+  _ = withTestFrame(size: size) { asked.render(into: $0) }
+  _ = withTestFrame(size: size) { plain.render(into: $0) }
+
+  for graph in [asked, plain] {
+    _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
+    graph.update()
+    _ = withTestFrame(size: size) { graph.render(into: $0) }
+  }
+
+  #expect(askedModel.changes == ["false>true"])
+  #expect(asked.statistics.bodyEvaluations == plain.statistics.bodyEvaluations)
+  #expect(asked.statistics.measurements == plain.statistics.measurements)
+  #expect(asked.statistics.placements == plain.statistics.placements)
+}
+
+/// What a program was told of each scroll view it reads, as `content container offset`.
+private final class ToldModel {
+  var told: [String] = []
+
+  func record(_ geometry: ScrollGeometry) {
+    told.append(
+      "\(geometry.contentSize.columns)x\(geometry.contentSize.rows) "
+        + "\(geometry.containerSize.columns)x\(geometry.containerSize.rows) "
+        + "\(geometry.contentOffset.column),\(geometry.contentOffset.row)")
+  }
+}
+
+extension View {
+  /// This view telling `model` each geometry of the nearest scroll view it holds.
+  fileprivate func telling(_ model: ToldModel) -> some View {
+    onScrollGeometryChange(for: ScrollGeometry.self) {
+      $0
+    } action: { _, geometry in
+      model.record(geometry)
+    }
+  }
+}
+
+@Test
+func `a view that holds no scroll view never runs its action`() {
+  let model = ToldModel()
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(
+    root: { ScrollView { numberedLines(5).telling(model) } }, size: size)
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.told.isEmpty)
+}
+
+@Test
+func `a view that holds two scroll views side by side reads the first`() {
+  let model = ToldModel()
+  let size = TerminalSize(columns: 8, rows: 4)
+  let graph = ViewGraph(
+    root: {
+      VStack {
+        ScrollView { numberedLines(3) }.frame(height: 2)
+        ScrollView { numberedLines(9) }.frame(height: 2)
+      }
+      .scrollIndicators(.hidden)
+      .telling(model)
+    }, size: size)
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.told == ["6x3 8x2 0,0"])
+}
+
+@Test
+func `a view that holds nested scroll views reads the outer one`() throws {
+  let model = ToldModel()
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView {
+        ScrollView(.horizontal) { Text("a long line of text") }
+      }
+      .scrollIndicators(.hidden)
+      .telling(model)
+    }, size: size)
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  let inner = try #require(
+    graph.diagnostics.nodes.last { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+  let innerView = try #require(graph.view(at: inner.identity) as? any _ScrollPortView)
+  _ = innerView.scroll(to: TerminalPosition(column: 3, row: 0))
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(model.told == ["8x1 8x2 0,0"])
+}
+
+@Test
+func `the action reads the same geometry before and after another modifier`() {
+  let before = ToldModel()
+  let after = ToldModel()
+  let size = TerminalSize(columns: 8, rows: 2)
+  let first = ViewGraph(
+    root: { ScrollView { numberedLines(5) }.scrollIndicators(.hidden).telling(before) },
+    size: size)
+  let second = ViewGraph(
+    root: { ScrollView { numberedLines(5) }.telling(after).scrollIndicators(.hidden) },
+    size: size)
+
+  _ = withTestFrame(size: size) { first.render(into: $0) }
+  _ = withTestFrame(size: size) { second.render(into: $0) }
+
+  #expect(before.told == ["6x5 8x2 0,0"])
+  #expect(after.told == ["6x5 8x2 0,0"])
+}
+
+/// The example of `onScrollGeometryChange(for:of:action:)`, as its documentation writes it.
+private struct DocumentedExample: View {
+  @Binding var offset: TerminalPosition
+  @Binding var canScroll: Bool
+  let rows: Text
+
+  var body: some View {
+    ScrollView(.vertical, offset: $offset) { rows }
+      .scrollIndicators(.hidden)
+      .onScrollGeometryChange(for: Bool.self) { geometry in
+        geometry.maximumOffset.row > 0
+      } action: { _, canScroll in
+        self.canScroll = canScroll
+      }
+  }
+}
+
+@Test
+func `the documented example tells the program whether there is anything to scroll`() {
+  final class Program {
+    var offset = TerminalPosition(column: 0, row: 0)
+    var canScroll = false
+  }
+  let program = Program()
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      DocumentedExample(
+        offset: Binding(get: { program.offset }, set: { program.offset = $0 }),
+        canScroll: Binding(get: { program.canScroll }, set: { program.canScroll = $0 }),
+        rows: numberedLines(5))
+    }, size: size)
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(program.canScroll)
 }

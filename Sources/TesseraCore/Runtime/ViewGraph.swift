@@ -103,9 +103,13 @@ public final class ViewGraph {
   /// The nodes whose ``StatefulView`` state an event changed since the graph last brought
   /// them up to date, oldest first.
   private var stateChangedNodes: [RuntimeNode] = []
-  /// The nodes whose scroll view asks to report its port and whose port the last walk over
-  /// the input targets found different from the one last reported, in document order.
-  private var unreportedScrollPorts: [RuntimeNode] = []
+  /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
+  /// input targets found at a port other than the one last given it, with that port, in
+  /// document order.
+  private var unreportedScrollPorts: [(observer: RuntimeNode, port: ScrollPort)] = []
+  /// The observer nodes the last walk over the input targets gave a scroll view, so a
+  /// later scroll view of the same observer is not its nearest.
+  private var observedScrollPortObservers: Set<ObjectIdentifier> = []
 
   /// Whether the graph routes input to its views. A host whose views draw on a described
   /// surface, where the terminal owns focus and sends a view its events itself, sets it to
@@ -247,11 +251,12 @@ extension ViewGraph {
   ///
   /// When a view reads the keys the visible views declare, as the key legend does, and
   /// what it reads changes with this layout, the graph builds that view's content again
-  /// and lays out again. When a scroll view that reports its port laid out a port other
-  /// than the one it last reported, the graph reports it and evaluates the root again, so
-  /// what the program changed shows in the frame this layout is for, and lays out again.
-  /// It takes up to three passes in all and reports nothing after the last: a port the
-  /// last pass laid out is reported when something next lays the view out, and until then
+  /// and lays out again. When a scroll view that a view observes laid out a port other than
+  /// the one last given that view, the graph gives it the port, and when the program ran
+  /// anything for it, evaluates the root again, so what the program changed shows in the
+  /// frame this layout is for, and lays out again. It takes up to three passes in all and
+  /// reports nothing after the last: a port the last pass laid out is reported when
+  /// something next lays the view out, and until then
   /// ``GraphStatistics/unreportedScrollGeometries`` counts it.
   public func layoutIfNeeded() {
     if !stateChangedNodes.isEmpty {
@@ -1911,24 +1916,28 @@ extension ViewGraph {
     return programChanged || focusMoved || keysChanged
   }
 
-  /// Reports to its scroll view each port the last walk found unreported, then evaluates
-  /// the root again with whatever the program changed, and answers whether that left
-  /// layout pending.
+  /// Gives each observer the port the last walk found unreported, then, when the program
+  /// ran anything for one, evaluates the root again with whatever the program changed, and
+  /// answers whether that left layout pending.
   ///
   /// Every view is laid out and none is measured or drawn while the program runs.
   private func reportScrollPorts() -> Bool {
     guard !unreportedScrollPorts.isEmpty else {
       return false
     }
-    let nodes = unreportedScrollPorts
+    let reports = unreportedScrollPorts
     unreportedScrollPorts.removeAll(keepingCapacity: true)
-    for node in nodes {
-      guard let scroller = node.view as? any _ScrollPortView, let port = scroller.port
-      else {
+    var programRan = false
+    for (node, port) in reports {
+      guard let observer = node.view as? any _ScrollPortObserver else {
         continue
       }
+      let old = node.reportedScrollPort
       node.reportedScrollPort = port
-      scroller.reportPort(port)
+      programRan = observer.observe(from: old, to: port) || programRan
+    }
+    guard programRan else {
+      return false
     }
     rootNode = reconcile(
       node: rootNode,
@@ -1941,19 +1950,23 @@ extension ViewGraph {
     return rootNode.needsLayout
   }
 
-  /// Records `node`, which holds a scroll port, to be reported after this walk when its
-  /// view asks to report its port and the port differs from the one last reported, and
-  /// forgets the reported port of a view that stopped asking. A graph that routes no input
-  /// reports no port: the surface it draws on owns the offset there.
+  /// Gives `node`, which holds a scroll port, to each observer above it that has no scroll
+  /// view yet in this walk, up to the next node out that holds a scroll port, and records
+  /// the port to be reported after the walk to each whose last port differs. A graph that
+  /// routes no input reports no port: the surface it draws on owns the offset there.
   private func noteUnreportedScrollPort(_ node: RuntimeNode) {
-    guard routesInput, let scroller = node.view as? any _ScrollPortView,
-      scroller.reportsPort
-    else {
-      node.reportedScrollPort = nil
+    guard routesInput, let port = (node.view as? any _ScrollPortView)?.port else {
       return
     }
-    if let port = scroller.port, port != node.reportedScrollPort {
-      unreportedScrollPorts.append(node)
+    var ancestor = node.parent
+    while let current = ancestor, !current.holdsScrollPort {
+      if current.view is any _ScrollPortObserver,
+        observedScrollPortObservers.insert(ObjectIdentifier(current)).inserted,
+        port != current.reportedScrollPort
+      {
+        unreportedScrollPorts.append((current, port))
+      }
+      ancestor = current.parent
     }
   }
 
@@ -2362,6 +2375,7 @@ extension ViewGraph {
   private func refreshInputTargets() {
     var targets = InputTargets()
     unreportedScrollPorts.removeAll(keepingCapacity: true)
+    observedScrollPortObservers.removeAll(keepingCapacity: true)
     collectInputTargets(rootNode, into: &targets)
     let nodes = targets.focusable
     focusableNodes = nodes
