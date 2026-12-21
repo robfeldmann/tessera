@@ -27,7 +27,9 @@ Each tab is its label with one blank cell on each side; the tabs abut, so labels
 - `segmented`: one row, as wide as its segments, on the `surface` well. The selected segment is `solid(accent)` and its padding cells draw as the `▐` `▌` [caps](../tokens.md#caps), so the strip keeps its width whichever segment is selected; this is the [segmented control](../tokens.md#text-roles) rule.
 - `underline` (the default): two rows. The labels, then a hairline in `border` across the full width; under the active tab, padding included, the hairline turns to `━` in `accent`. The active label is `primary` and bold, the others `secondary`.
 
-Tabs do not take focus. Choosing a tab replaces the content under the strip, so when that content held focus, focus goes to the view that has it by default: the first on screen that `prefersDefaultFocus()` marks, or else the first that takes focus, which is the new content's own when nothing before it takes focus ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). An `underline` strip declares `[` and `]` while the program reads the pick with `onSelect`, and binds them itself, so the keys are its own and not the program's; so they switch tabs whatever has focus, unless the focused view or its ancestors take them first. A `segmented` strip declares none. A click or a key sends `select` with the tab's id, the active one included; the strip moves when the program sets `active`. A strip too narrow for its tabs drops whole tabs from the end, never the active one, as a [priority row](../primitives/priority-row.md) does; the reference clips them instead.
+Tabs do not take focus. Choosing a tab replaces the content under the strip, so when that content held focus, focus goes to the view that has it by default: the first on screen that `prefersDefaultFocus()` marks, or else the first that takes focus, which is the new content's own when nothing before it takes focus ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). An `underline` strip declares `[` and `]` while the program reads the pick with `onSelect`, and binds them itself, so the keys are its own and not the program's; so they switch tabs whatever has focus, unless the focused view or its ancestors take them first. A `segmented` strip declares none. A click or a key sends `select` with the tab's id, the active one included; the strip moves when the program sets `active`.
+
+The strip keeps one row. When its tabs do not all fit, it ends in a `More N ˅` tab, `N` the count of the tabs it holds, `˄` while its menu is open and `v` and `^` in ASCII; on a segmented strip it is a segment on the well. The tabs that show are the longest run from the first that fits together with `More`; the active tab always shows, and when the run leaves it out it takes the run's last place and the tab there goes into `More`, so `More` holds the tabs it does not show in their order. A click on `More` opens a menu of those tabs under it, the [Nav](nav.md)'s group menu with its ring, cursor, keys and clicks; each row is the tab's label, its spans and their styles kept. Choosing a row sends `select` with the tab's id and closes the menu, and once the program sets `active` the tab shows in the last place before `More`. `More` opens by the pointer alone: `[` and `]` already step through every tab, those `More` holds included, so the keyboard reaches each one without the menu. While the menu is open it takes every key, keeps the tabs it opened on whatever the width, and the strip fits its width again once it closes. When even the active tab and `More` do not fit, both show from the first column and the frame cuts what lies past its edge.
 
 ## States
 
@@ -320,21 +322,29 @@ C  fg=accent -- the selected segment's caps
 
 The strip is no focus stop; it declares its keys, which reach it after the focused view and its ancestors pass them on. It declares them only while the program reads `select` with `onSelect`, as a disabled button declares no key; a strip nobody reads declares none, so the keys go on to the program and the key legend does not list them. The key legend lists the two keys as one entry, `[/] view`.
 
-| Key      | Precondition                                              | Effect                                                        | Consumed |
-| -------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------- |
-| `]`      | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the next tab; from the last, the first     | yes      |
-| `[`      | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the previous tab; from the first, the last | yes      |
-| `[`, `]` | a `segmented` strip                                       | none; a filter's keys are the program's to declare            | no       |
-| Tab      | always                                                    | none; Tab moves focus, which a strip does not take            | no       |
+| Key           | Precondition                                              | Effect                                                                  | Consumed |
+| ------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| `]`           | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the next tab; from the last, the first               | yes      |
+| `[`           | declared: an `underline` strip is visible, `onSelect` set | sends `select` for the previous tab; from the first, the last           | yes      |
+| `[`, `]`      | a `segmented` strip                                       | none; a filter's keys are the program's to declare                      | no       |
+| Tab           | always                                                    | none; Tab moves focus, which a strip does not take                      | no       |
+| ↓, ↑          | `More` open                                               | moves the strip's own cursor over the menu's rows, stopping at the ends | yes      |
+| Enter         | `More` open                                               | sends `select` for the tab under the cursor; closes the menu            | yes      |
+| Esc           | `More` open                                               | closes the menu; no event                                               | yes      |
+| any other key | `More` open                                               | none; the menu stays open                                               | yes      |
 
 ## Mouse table
 
-| Event | Region   | Precondition | Effect                                              | Consumed |
-| ----- | -------- | ------------ | --------------------------------------------------- | -------- |
-| click | Tab      | always       | sends `select` for the tab, the active one included | yes      |
-| click | Segment  | always       | sends `select` for the segment                      | yes      |
-| move  | Tab      | always       | the label turns `primary`; sends nothing            | no       |
-| click | Hairline | always       | none                                                | no       |
+| Event | Region   | Precondition | Effect                                               | Consumed |
+| ----- | -------- | ------------ | ---------------------------------------------------- | -------- |
+| click | Tab      | always       | sends `select` for the tab, the active one included  | yes      |
+| click | Segment  | always       | sends `select` for the segment                       | yes      |
+| move  | Tab      | always       | the label turns `primary`; sends nothing             | no       |
+| click | Hairline | always       | none                                                 | no       |
+| click | More     | always       | opens its menu, or closes it when open; no event     | yes      |
+| move  | Menu row | `More` open  | moves the strip's own cursor to the row; no event    | yes      |
+| click | Menu row | `More` open  | sends `select` for the tab; closes the menu          | yes      |
+| click | Outside  | `More` open  | closes the menu, no event; the click goes no further | yes      |
 
 The `move` row is specified and not yet built: a strip draws no hover and asks for no pointer motion, so a move over a tab changes nothing.
 
@@ -352,11 +362,12 @@ The `move` row is specified and not yet built: a strip draws no hover and asks f
 ## Degradation
 
 - `NO_COLOR`: the active tab keeps its bold label and its `━` against the `─` hairline, so it reads without hue. The selected segment keeps its caps and turns reverse and bold.
-- ASCII: the hairline is `-` and the active underline `=`; the caps are `[` `]`.
+- ASCII: the hairline is `-` and the active underline `=`; the caps are `[` `]`; `More`'s chevrons are `v` and `^`.
 
 ## Open questions
 
 - **Active tab mark.** A `━` under the active tab on the hairline. The alternative is a chip, `solid(accent)` behind the label, which takes no second row but is a second look beside the segmented one.
 - **Wrapping keys.** `]` on the last tab goes to the first. The alternative stops at the ends, as a list's ↓ does.
 - **Keys on a segmented strip.** It declares none, so two strips on a screen never both claim `[` and `]`. The alternative gives it `[` and `]` when it is the only strip visible.
-- **Dropping tabs.** A narrow strip drops whole tabs from the end. The alternative is the reference's clip, which can cut a label in half.
+- **More.** A strip too narrow for its tabs ends in a `More` tab that holds the rest in a menu. The alternatives are dropping tabs without a mark, which hides that they exist; wrapping onto more rows, which moves the content with the width; and a scrolling strip, which hides tabs as dropping does until a person scrolls. The reference clips the strip, which can cut a label in half.
+- **More by key.** `More` opens by the pointer alone, since `[` and `]` reach every tab. The alternative gives it a key, for a segmented strip, whose filter declares no key.
