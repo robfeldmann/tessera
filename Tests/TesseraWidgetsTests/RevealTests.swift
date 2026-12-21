@@ -10,7 +10,7 @@ import Testing
 // MARK: - Fixtures
 
 /// A page that holds, under `lead` lines of text, a list of `rows` rows the program
-/// chooses from, in a scroll view `inner` rows tall when given, and `tail` lines of text
+/// chooses from when `showsList`, in a scroll view `inner` rows tall when given, and `tail` lines of text
 /// under it. A list of one row heads the page when `leadList`. The page scrolls sideways
 /// when `horizontal`, keeps its offset in the program's `offset` when given, and tells
 /// the program the row it is scrolled by when `reports`; a key legend follows it when
@@ -21,6 +21,7 @@ private final class PageApp: @MainActor Application {
   var leadList = false
   var lead = 0
   var rows = 6
+  var showsList = true
   /// The rows the program added above the first of `rows`.
   var added = 0
   /// The most rows the list shows, scrolling its own rows past them.
@@ -82,7 +83,9 @@ private final class PageApp: @MainActor Application {
       if lead > 0 {
         Text(lines(lead))
       }
-      if let inner {
+      if !showsList {
+        EmptyView()
+      } else if let inner {
         ScrollView { list }
           .scrollIndicators(.hidden)
           .frame(height: inner)
@@ -223,6 +226,18 @@ struct `Focus brings what it shows into sight` {
   @Test
   func `a view larger than the viewport shows from its first row`() {
     let app = PageApp()
+    app.lead = 2
+    app.rows = 6
+    let graph = graph(of: app, rows: 3)
+
+    #expect(graph.focusedIdentity == lists(in: graph).last)
+    #expect(scrolls(in: graph) == [2])
+  }
+
+  @Test
+  func `a view larger than the viewport with no chosen row shows from its first row`() {
+    let app = PageApp()
+    app.selection = nil
     app.lead = 2
     app.rows = 6
     let graph = graph(of: app, rows: 3)
@@ -476,6 +491,28 @@ struct `Focus brings what it shows into sight` {
   }
 
   @Test
+  func `a list the program adds in sight after the wheel takes focus`() {
+    let app = PageApp()
+    app.showsList = false
+    app.lead = 1
+    app.rows = 1
+    app.tail = 6
+    let graph = graph(of: app, rows: 3)
+    let empty = graph.focusedIdentity
+    turn(app, graph, .down, at: 10, 0)
+    let shown = scrolls(in: graph)
+
+    app.showsList = true
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(empty == nil)
+    #expect(shown == [1])
+    #expect(scrolls(in: graph) == [1])
+    #expect(graph.focusedIdentity == lists(in: graph).first)
+  }
+
+  @Test
   func `focus returns to the default when the focused list goes, after the wheel`() {
     let app = PageApp()
     app.lead = 2
@@ -495,6 +532,30 @@ struct `Focus brings what it shows into sight` {
     #expect(wheeled == first)
     #expect(graph.focusedIdentity == lists(in: graph).first)
     #expect(graph.focusedIdentity != first)
+  }
+
+  @Test
+  func `default focus on a list partly out of sight is told to the program once`() {
+    let app = PageApp()
+    app.leadList = true
+    app.lead = 3
+    app.rows = 4
+    app.reports = true
+    app.legend = true
+    let graph = graph(of: app, rows: 6)
+    let first = graph.focusedIdentity
+    let told = app.timesTold
+
+    app.leadList = false
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(first != nil)
+    #expect(graph.focusedIdentity == lists(in: graph).first)
+    #expect(scrolls(in: graph) != [0])
+    #expect(app.reportedRow.map { [$0] } == scrolls(in: graph))
+    #expect(app.timesTold - told == 1)
+    #expect(graph.statistics.unreportedScrollGeometries == 0)
   }
 
   @Test

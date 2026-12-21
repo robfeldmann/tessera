@@ -116,10 +116,11 @@ extension View {
   /// evaluates the program's body again and lays out once more before it draws. When no
   /// action runs, the graph does neither. A program that answers each change with one that
   /// changes the value again is stopped there: the graph lays out at most three times
-  /// before it draws, not counting a layout for a change of focus or for a scroll view it
-  /// moves to bring the focused view into sight, which comes before any action runs, so
-  /// the action runs at most twice, and the geometry of the last layout is given when
-  /// something next lays the view out.
+  /// before it draws, so the action runs at most twice, and the geometry of the last
+  /// layout is given when something next lays the view out. Beside those three, a layout
+  /// takes at most two more passes, one for a change of focus and one for a scroll view it
+  /// moves to bring the focused view into sight, and the geometry is not reported until
+  /// the pass that follows them.
   ///
   /// A scroll view drawn on a described surface, whose terminal owns the offset, reports
   /// no geometry.

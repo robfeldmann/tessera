@@ -61,6 +61,16 @@ public final class ViewGraph {
   /// The focusable nodes in document order, as of the last layout pass, the first of each
   /// identity only.
   private var focusableNodes: [RuntimeNode] = []
+  /// Whether the user moved a scroll port since the last walk over the input targets.
+  private var userScrolledSinceWalk = false
+  /// The identities in ``focusableNodes`` when the user first moved a scroll port since
+  /// the last walk over the input targets, which tells from them what the move brought
+  /// into sight.
+  private var focusOrderBeforeUserScroll: Set<NodeIdentity> = []
+  /// The focusable views the user's moving a scroll port brought into the focus order,
+  /// for as long as they stay in it. While nothing has focus, default focus passes over
+  /// them while a port the user moved last holds them.
+  private var scrolledIntoOrder: Set<NodeIdentity> = []
   /// Where in ``focusableNodes`` the focused view would stand while it is out of sight,
   /// so Tab and Shift-Tab move on from it to its neighbours: the number of focusable nodes
   /// before it. `nil` when the focused view is in the order or none is focused.
@@ -220,13 +230,11 @@ extension ViewGraph {
       refreshInputTargets()
       _ = settleFocusMove()
     }
+    // Nothing is revealed here: a change of focus changes the environment of the views it
+    // moves between and a moved chosen row changes its view, so either lays out again,
+    // and the layout reveals.
     if !rootNode.needsLayout {
       _ = settleKeyReaders()
-    }
-    // Focus can move, and a chosen row change, with no layout to follow: the frames of
-    // the last layout still hold, so what to reveal is decided from them.
-    if !rootNode.needsLayout {
-      _ = revealFocus()
     }
   }
 
@@ -1951,11 +1959,16 @@ extension ViewGraph {
   /// and then reports the scroll ports and brings the readers of the declared keys up to
   /// date, and answers whether that left layout pending.
   ///
-  /// When the change of focus or the reveal leaves layout pending, nothing is reported or
-  /// read: the geometry the next pass lays out is the one drawn, and that pass's walk over
-  /// the input targets notes each port again.
+  /// When the change of focus or the reveal leaves layout pending, no port is reported:
+  /// the geometry the next pass lays out is the one drawn, and that pass's walk over the
+  /// input targets notes each port again. The readers of the declared keys are brought up
+  /// to date with the change of focus, which changes the keys, so the two share one pass.
   private func settleAfterLayout() -> Settling {
-    if settleFocusMove() || revealFocus() {
+    if settleFocusMove() {
+      _ = settleKeyReaders()
+      return .deferred
+    }
+    if revealFocus() {
       return .deferred
     }
     let programChanged = reportScrollPorts()
@@ -2317,7 +2330,7 @@ extension ViewGraph {
         // A scroll view that takes its key was moved by the user: the stand-in that
         // routing names is another node.
         if node.holdsScrollPort {
-          node.isScrolledByUser = true
+          noteUserScroll(of: node)
         }
         return
       }
@@ -2432,6 +2445,9 @@ extension ViewGraph {
     collectInputTargets(rootNode, into: &targets)
     let nodes = targets.focusable
     focusableNodes = nodes
+    userScrolledSinceWalk = false
+    focusOrderBeforeUserScroll.removeAll(keepingCapacity: true)
+    scrolledIntoOrder.formIntersection(targets.focusableIdentities)
     // Whether the focused view draws its focus depends on the capture.
     let captureChanged = inputCapturer !== targets.capturer
     defer {
@@ -2615,11 +2631,11 @@ private struct InputTargets {
   var focusable: [RuntimeNode] = []
   /// The first focusable node, in document order, that prefers default focus.
   var preferredFocus: RuntimeNode?
-  /// The first focusable node, in document order, that prefers default focus and that no
-  /// scroll port the user moved last holds.
+  /// The first focusable node, in document order, that prefers default focus and that the
+  /// user's moving a scroll port did not bring into the order.
   var preferredUnscrolled: RuntimeNode?
-  /// The first focusable node, in document order, that no scroll port the user moved
-  /// last holds.
+  /// The first focusable node, in document order, that the user's moving a scroll port
+  /// did not bring into the order.
   var firstUnscrolled: RuntimeNode?
   /// The focused node when it is out of sight but still focusable, with the number of
   /// focusable nodes before it.
@@ -2690,7 +2706,8 @@ extension ViewGraph {
   /// was told. `preferring` says whether the nearest view above `node` that says whether
   /// what it holds prefers default focus says it does, `inert` whether a view above it is
   /// inert, which leaves only the hit targets of its drawn text, and `userScrolled` whether
-  /// a scroll port above it was moved by the user last, which keeps default focus off it.
+  /// a scroll port above it was moved by the user last, which keeps default focus off it
+  /// when that move brought it into the focus order.
   @discardableResult
   private func collectInputTargets(
     _ node: RuntimeNode, into targets: inout InputTargets, preferring: Bool = false,
@@ -2724,13 +2741,19 @@ extension ViewGraph {
         let isFocusable = view.isFocusable
         if isFocusable, targets.focusableIdentities.insert(node.identity).inserted {
           targets.focusable.append(node)
-          if !userScrolled, targets.firstUnscrolled == nil {
+          if userScrolled, userScrolledSinceWalk,
+            !focusOrderBeforeUserScroll.contains(node.identity)
+          {
+            scrolledIntoOrder.insert(node.identity)
+          }
+          let scrolledIn = userScrolled && scrolledIntoOrder.contains(node.identity)
+          if !scrolledIn, targets.firstUnscrolled == nil {
             targets.firstUnscrolled = node
           }
           if preferring, targets.preferredFocus == nil {
             targets.preferredFocus = node
           }
-          if preferring, !userScrolled, targets.preferredUnscrolled == nil {
+          if preferring, !scrolledIn, targets.preferredUnscrolled == nil {
             targets.preferredUnscrolled = node
           }
         }
@@ -3111,6 +3134,16 @@ extension ViewGraph {
       && (node.view as? any _ScrollPortView)?.port?.overflows == true
   }
 
+  /// Records that the user moved the scroll port of `node`, and keeps the focus order as
+  /// it stood before the first such move since the last walk over the input targets.
+  private func noteUserScroll(of node: RuntimeNode) {
+    node.isScrolledByUser = true
+    if !userScrolledSinceWalk {
+      userScrolledSinceWalk = true
+      focusOrderBeforeUserScroll = Set(focusableNodes.lazy.map(\.identity))
+    }
+  }
+
   /// Offers a turn of the wheel along `chain`, innermost first, until one takes it: to
   /// each described view that asks for the wheel, and to each scroll view, which moves
   /// unless it is at the end the turn leads past or its binding refuses the move.
@@ -3124,7 +3157,7 @@ extension ViewGraph {
       if node.holdsScrollPort, let scroller = node.view as? any _ScrollPortView {
         record.path.append(node.identity)
         if scroller.wheel(direction) == .handled {
-          node.isScrolledByUser = true
+          noteUserScroll(of: node)
           record.disposition = .handled
           record.handler = node.identity
         }

@@ -1,15 +1,19 @@
 # The deploy dashboard gives focus by default: at launch to the table of deploys, which the
 # program marks as the view that has focus by default, and after each tab change to the first
 # view on the new tab that takes focus, or back to the table on Deploys. Config has nothing
-# that takes focus, so nothing has it there.
+# that takes focus, so nothing has it there. Giving focus takes one more layout pass, which
+# brings the keys up to date too: the launch places 875 times and the tab change 803, and each
+# placements bound is a quarter above that, below the cost of one more pass.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
 
 expect focused role=table
+expect cost placements<=1090
 check
 key ]
 expect focused role=tree
+expect cost placements<=1000
 check
 key ]
 expect focused role=list
