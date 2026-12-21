@@ -52,7 +52,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 | Look           | Drawing                                    | Why it reads without colour           |
 | -------------- | ------------------------------------------ | ------------------------------------- |
 | `primary`      | `▐Deploy  ⌘ ⏎▌`, a solid fill              | the label is reversed and bold        |
-| `default`      | `▐↻ Refresh  r▌`, a quiet raised fill      | the caps stand; the label is plain    |
+| `default`      | `▐↻ Refresh  r▌`, a quiet raised fill      | brackets around a plain label         |
 | `quiet`        | `More`, the bare label                     | no caps                               |
 | `danger`       | `▐Delete▌`, a tinted fill in `destructive` | as `default`: the verb carries it     |
 | pressed (`on`) | `▐Follow▌`, a tinted fill in `accent`      | the label is reversed, not bold       |
@@ -63,7 +63,7 @@ Every variant is one row, as wide as its content, and never stretches. The label
 
 - **Busy.** The spinner takes the icon's place; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
-- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, with no colour too, where the dim ink is all the cue a fill could add. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
+- **Disabled.** A disabled button has no fill. Where an enabled button has caps of its own, whatever its variant, the disabled one draws `[` and `]` in their place, in every charset and every colour tier, and the brackets, icon, label and key all draw in `disabled`. The brackets are one cell each, as the caps are, so the disabled button is exactly as wide as the enabled one and nothing moves when it enables. Beside an enabled button's chip it reads as an empty slot, where the look has a fill; where it has none, as `default` has none without colour, the two are brackets around a label and dim ink alone tells them apart. A disabled `quiet` button has no caps to replace: its icon, label and key draw bare in `disabled`, as wide as the enabled one. A disabled button in a joined [`Buttons`](buttons.md) group has no caps of its own either, since the group's caps end the group: it is a segment of the group's fill, and its icon, label and key draw in `disabled` on that fill. A button that is both pressed and disabled draws as disabled, in brackets. Its reason, when `disabled` is a string, is its tooltip, shown on hover as `help` is.
 - **Icon.** The icon takes its Unicode glyph from the [icon catalog](../tokens.md#icon-catalog) and one blank cell before the label. An icon with no glyph in the charset draws nothing and takes no cell; an icon-only button whose icon has no glyph draws its `title` (`help`) as its label, so it never draws as empty caps.
 - **Key.** The key draws two cells after the label, in the glyphs of [Kbd](kbd.md), one cell between the keys of a chord (`⌘ ⏎`, `⇧ ⇥`, `esc`) and no keycap fill; a one-letter key draws lower case, as the [keys](../tokens.md#keys) tokens say. A button shows one key; when it declares more, the first is drawn and every one is declared.
 - **Size.** `sm` and `md` draw alike: a button is one row at either size, which is the least a button can be. The reference's sizes differ by 6 px of height and 2 px of padding, less than a cell.
@@ -207,7 +207,7 @@ Without colour the same state keeps the looks apart by attribute and caps (`NO_C
 ```text
 Callouts (80x5, 0-based):
 1. r0 c0-c12   Primary -- reversed and bold, its caps the half blocks in the default foreground
-2. r0 c15-c28  Default -- no fill, so `[` and `]` end the label, the icon and the key dim; the half blocks would stand as bars
+2. r0 c15-c28  Default -- no fill, so `[` and `]` end the label, the icon bold, the key dim; the half blocks would stand as bars
 3. r0 c31-c38  Pressed -- reversed, not bold, with half-block caps in the default foreground
 4. r0 c41-c48  Danger -- as `default`: brackets and a plain label
 5. r0 c51-c58  Disabled -- the same brackets, dim: against `Refresh` it differs in ink alone

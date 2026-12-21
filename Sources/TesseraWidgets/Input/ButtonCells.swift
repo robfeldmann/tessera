@@ -24,8 +24,9 @@ enum ButtonLook: Equatable {
 
 /// The styles a button's cells draw in.
 struct ButtonPalette: Equatable {
-  /// The caps' style, in the fill's colour; `nil` where the look has no fill to end, as a
-  /// disabled button, a look on a page whose `surface` paints no fill, and a quiet one.
+  /// The caps' style, in the fill's colour; `nil` where the look's own fill paints nothing,
+  /// so there is no fill to end: `surface` for `default`, `faint` for pressed and `danger`,
+  /// the disabled looks, which have no fill at all, and `quiet`, which draws no caps.
   var caps: Style?
   /// The brackets' style: the caps of a look with no fill in every charset, and of any
   /// look in ASCII, where they draw in the fill's role.
