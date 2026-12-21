@@ -55,6 +55,14 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
+  /// Whether the node's view is a ``_ScrollEdgeHost``, which the graph lends the reader of
+  /// its rider.
+  package let hostsScrollEdge: Bool
+  /// Whether the node's view is a ``_ScrollEdgeRider``, which each layout gives to the
+  /// nearest host above it.
+  package let ridesScrollEdge: Bool
+  /// For a node that hosts a scroll edge, the node of the rider the last layout gave it.
+  package weak var scrollEdgeRider: RuntimeNode?
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
@@ -87,6 +95,10 @@ package final class RuntimeNode {
   package private(set) lazy var scrollPortReader: () -> ScrollPort? = { [weak self] in
     (self?.view as? any _ScrollPortView)?.port
   }
+  /// Reads the rider of the node's scroll edge as it is now, which the graph lends the
+  /// node's ``_ScrollEdgeHost``.
+  package private(set) lazy var scrollEdgeRiderReader: () -> (any _ScrollEdgeRider)? =
+    { [weak self] in self?.scrollEdgeRider?.view as? any _ScrollEdgeRider }
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
   package var keyReading: (any Equatable)?
@@ -121,6 +133,8 @@ package final class RuntimeNode {
     holdsViewState = Content.self is any StatefulView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
+    hostsScrollEdge = Content.self is any _ScrollEdgeHost.Type
+    ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     isDescribed = Content.self is any DescribedView.Type
     self.environment = environment
     self.environmentOverrides = environmentOverrides

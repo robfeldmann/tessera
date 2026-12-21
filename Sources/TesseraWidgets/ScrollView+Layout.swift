@@ -29,9 +29,15 @@ extension ScrollView {
     environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
+    // A box holds the content only through this view, so a scroll view inside the
+    // content rides no box beyond this one.
+    var contentEnvironment = environment
+    if contentEnvironment.hasScrollEdgeHost {
+      contentEnvironment.hasScrollEdgeHost = false
+    }
     _visitLayoutChildren(
       content,
-      in: environment,
+      in: contentEnvironment,
       environmentOverrides: environmentOverrides,
       visit
     )
@@ -39,7 +45,17 @@ extension ScrollView {
       return
     }
     let reader = nodePort ?? { nil }
-    if axes.contains(.vertical) {
+    if axes.contains(.vertical), environment.hasScrollEdgeHost,
+      environment.scrollIndicatorPlacement == .border
+    {
+      visit(
+        _ViewChild(
+          slot: .explicit("scroll.mark.edge"),
+          view: ScrollEdgeMark(port: reader),
+          environment: environment,
+          environmentOverrides: environmentOverrides
+        ))
+    } else if axes.contains(.vertical) {
       visit(
         _ViewChild(
           slot: .explicit("scroll.mark.rows"),
@@ -76,7 +92,7 @@ extension ScrollView {
     subviews: _LayoutSubviewsProxy
   ) {
     let all = Subviews(subviews)
-    let content = all.filter { $0[ScrollMarkAxisKey.self] == nil }
+    let content = all.filter(\.isContent)
     let measured = resolved(all, proposal: proposal, viewport: bounds.size)
     let port = port(of: measured, in: bounds)
     let translation = port.offset
@@ -95,6 +111,13 @@ extension ScrollView {
       }
     }
     for subview in all {
+      if subview[ScrollEdgeMarkKey.self] {
+        // The mark has no cells; it is placed so that the box around the view draws
+        // through it.
+        subview.place(
+          at: bounds.origin, proposal: ProposedSize(width: 0, height: 0))
+        continue
+      }
       guard let axis = subview[ScrollMarkAxisKey.self] else {
         continue
       }
@@ -155,8 +178,9 @@ extension ScrollView {
     proposal: ProposedSize,
     viewport: TerminalSize?
   ) -> Measured {
-    let content = subviews.filter { $0[ScrollMarkAxisKey.self] == nil }
-    let showsMarks = content.count < subviews.count
+    let content = subviews.filter(\.isContent)
+    let marksRows = subviews.contains { $0[ScrollMarkAxisKey.self] == .vertical }
+    let marksColumns = subviews.contains { $0[ScrollMarkAxisKey.self] == .horizontal }
     var marks = TerminalSize(columns: 0, rows: 0)
     var measured = Measured(
       content: TerminalSize(columns: 0, rows: 0), marks: marks, proposal: proposal)
@@ -164,7 +188,7 @@ extension ScrollView {
       let childProposal = contentProposal(for: proposal, marks: marks)
       let size = measuredContentSize(content, proposal: childProposal)
       measured = Measured(content: size, marks: marks, proposal: childProposal)
-      guard showsMarks else {
+      guard marksRows || marksColumns else {
         break
       }
       let frame =
@@ -174,12 +198,12 @@ extension ScrollView {
           rows: proposal.height ?? size.rows + marks.rows)
       var nextColumns = marks.columns
       var nextRows = marks.rows
-      if axes.contains(.vertical), frame.columns > 1, frame.rows > 0,
+      if marksRows, frame.columns > 1, frame.rows > 0,
         size.rows > frame.rows - marks.rows
       {
         nextColumns = 1
       }
-      if axes.contains(.horizontal), frame.rows > 1, frame.columns > 0,
+      if marksColumns, frame.rows > 1, frame.columns > 0,
         size.columns > frame.columns - marks.columns
       {
         nextRows = 1
@@ -225,5 +249,12 @@ extension ScrollView {
     }
 
     return Int.min
+  }
+}
+
+extension Subviews.Subview {
+  /// Whether the subview is the scroll view's content rather than one of its marks.
+  fileprivate var isContent: Bool {
+    self[ScrollMarkAxisKey.self] == nil && !self[ScrollEdgeMarkKey.self]
   }
 }

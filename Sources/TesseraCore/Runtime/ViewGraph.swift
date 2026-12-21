@@ -554,6 +554,10 @@ extension ViewGraph {
       view = lendingScrollPort(view, of: node)
       node.view = view
     }
+    if node.hostsScrollEdge {
+      view = lendingScrollEdge(view, of: node)
+      node.view = view
+    }
     statistics.nodesCreated += 1
     if view is any _DeclaredKeysReading {
       keyReaders.append(node)
@@ -615,6 +619,9 @@ extension ViewGraph {
     var view = sameType && node.holdsViewState ? adoptingViewState(view, of: node) : view
     if sameType, node.holdsScrollPort {
       view = lendingScrollPort(view, of: node)
+    }
+    if sameType, node.hostsScrollEdge {
+      view = lendingScrollEdge(view, of: node)
     }
     let sameEnvironment = node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged = hasChangedErasedContentType(
@@ -763,6 +770,20 @@ extension ViewGraph {
     scroller.port = (node.view as? any _ScrollPortView)?.port
     guard let typed = scroller as? Content else {
       preconditionFailure("A scroll port view keeps its type when it takes its port.")
+    }
+    return typed
+  }
+
+  /// `view`, a ``_ScrollEdgeHost`` of `node`, holding the reader of `node`'s rider.
+  private func lendingScrollEdge<Content: View>(
+    _ view: Content, of node: RuntimeNode
+  ) -> Content {
+    guard var host = view as? any _ScrollEdgeHost else {
+      preconditionFailure("A node that hosts a scroll edge holds a scroll edge host.")
+    }
+    host.edgeRider = node.scrollEdgeRiderReader
+    guard let typed = host as? Content else {
+      preconditionFailure("A scroll edge host keeps its type when it takes its rider.")
     }
     return typed
   }
@@ -1073,6 +1094,14 @@ extension ViewGraph {
       frame.intersection(clip)
       ?? Rect(column: frame.origin.column, row: frame.origin.row, columns: 0, rows: 0)
     statistics.placements += 1
+    // A host is placed before what it holds, so each layout gives it the first rider
+    // placed below it.
+    if node.hostsScrollEdge {
+      node.scrollEdgeRider = nil
+    }
+    if node.ridesScrollEdge {
+      giveScrollEdge(to: node)
+    }
 
     guard let layout = node.view as? any _LayoutView else {
       let proposal =
@@ -1120,6 +1149,21 @@ extension ViewGraph {
     )
     for list in contents.emptyLists {
       placeEmptyList(list, at: frame.origin, clip: node.clip)
+    }
+  }
+
+  /// Gives `rider` to the nearest scroll edge host above it, unless the host already has a
+  /// rider in this layout.
+  private func giveScrollEdge(to rider: RuntimeNode) {
+    var ancestor = rider.parent
+    while let current = ancestor {
+      if current.hostsScrollEdge {
+        if current.scrollEdgeRider == nil {
+          current.scrollEdgeRider = rider
+        }
+        return
+      }
+      ancestor = current.parent
     }
   }
 
@@ -2566,6 +2610,10 @@ extension ViewGraph {
   private func childEnvironment(
     of view: any View, at node: RuntimeNode, _ environment: EnvironmentValues
   ) -> EnvironmentValues {
+    var environment = environment
+    if node.hostsScrollEdge, !environment.hasScrollEdgeHost {
+      environment.hasScrollEdgeHost = true
+    }
     if let reader = view as? any _DeclaredKeysReading {
       node.keyReading = reader._reading(of: declaredKeySnapshot)
       var inner = environment

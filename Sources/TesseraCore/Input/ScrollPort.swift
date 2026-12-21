@@ -96,6 +96,44 @@ package protocol _ScrollPortView: _LayoutView {
   func wheel(_ direction: MouseScrollDirection) -> EventDisposition
 }
 
+/// A view that draws a scroll view's indicator on the edge of the nearest
+/// ``_ScrollEdgeHost`` above it, rather than in cells of its own.
+///
+/// The view is a child of the scroll view it draws for, and the host draws its edge
+/// through it after the host's other children. Each layout gives a host the first rider
+/// in document order below it with no other host between; a rider placed while the host
+/// already has one draws nothing.
+package protocol _ScrollEdgeRider: View {
+  /// Draws the scroll view's indicator along `region`, the host's edge, which is its
+  /// track, as the scroll view is at its last layout.
+  func drawEdge(in region: inout RenderRegion, environment: EnvironmentValues)
+}
+
+/// A view with an edge that a ``_ScrollEdgeRider`` below it draws a scroll view's
+/// indicator on.
+///
+/// The graph tells the view's children that they have a host, through
+/// ``EnvironmentValues/hasScrollEdgeHost``, and lends the view ``edgeRider`` before it
+/// reads it.
+package protocol _ScrollEdgeHost: View {
+  /// Reads the rider the last layout gave the view, as the rider is now; `nil` while no
+  /// graph holds the view. It answers `nil` when no rider is below the view.
+  var edgeRider: (() -> (any _ScrollEdgeRider)?)? { get set }
+}
+
+private enum _HasScrollEdgeHostKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether a ``_ScrollEdgeHost`` holds the view with no scroll view between them, so a
+  /// scroll view here can draw its indicator on the host's edge.
+  package var hasScrollEdgeHost: Bool {
+    get { self[_HasScrollEdgeHostKey.self] }
+    set { self[_HasScrollEdgeHostKey.self] = newValue }
+  }
+}
+
 /// A view that tells the program the port of the nearest scrolling view it holds.
 ///
 /// After a layout that leaves that view's port different from the last port the graph

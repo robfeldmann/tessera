@@ -1,0 +1,294 @@
+import InlineSnapshotTesting
+import TesseraCore
+import TesseraLayout
+import TesseraTerminalBuffer
+import TesseraTerminalCore
+import TesseraTestSupport
+import Testing
+
+@_spi(Kinds) @testable import TesseraWidgets
+
+// MARK: - Fixtures
+
+/// Numbered rows twelve columns wide, the interior of a box sixteen wide, so a row that
+/// loses a column to a reserved indicator wraps.
+private func numberedRows(_ count: Int = 10) -> some View {
+  VStack(alignment: .leading, spacing: 0) {
+    ForEach(0..<count, id: \.self) {
+      TesseraCore.Text("row \($0) abcdef")
+    }
+  }
+}
+
+/// A box titled Log around a scroll view of `count` rows, with the thumb on its border.
+private func loggedBox(_ count: Int = 10) -> some View {
+  Box(title: "Log") {
+    ScrollView { numberedRows(count) }
+  }
+  .scrollIndicatorPlacement(.border)
+}
+
+/// Counts the measurements of every row that holds it.
+private final class MeasureCounter {
+  var measures = 0
+}
+
+/// A row one line tall as wide as its text, which counts each time it is measured.
+private struct CountedRow: Equatable, LeafView {
+  let text: String
+  let counter: MeasureCounter
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.text == rhs.text && lhs.counter === rhs.counter
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    counter.measures += 1
+    return TerminalSize(columns: text.count, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {
+    region.write(text, at: TerminalPosition(column: 0, row: 0), style: Style())
+  }
+}
+
+/// What `graph` draws, each line's trailing spaces trimmed.
+@MainActor
+private func drawn(_ graph: ViewGraph, _ size: TerminalSize) -> [String] {
+  var buffer = Buffer(size: size)
+  var cursorPosition: TerminalPosition?
+  withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+    withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+      graph.render(into: Frame(buffer: bufferStorage, cursorPosition: cursorStorage))
+    }
+  }
+  return (0..<size.rows).map { row in
+    let line = (0..<size.columns)
+      .map { column -> String in
+        switch buffer[row, column].content {
+        case .grapheme(let grapheme): grapheme
+        case .continuation: ""
+        default: " "
+        }
+      }
+      .joined()
+    return String(line.reversed().drop { $0 == " " }.reversed())
+  }
+}
+
+/// The placements two readers saw, one outside a placement modifier and one inside it.
+private final class PlacementsRead {
+  var outside: ScrollIndicatorPlacement?
+  var inside: ScrollIndicatorPlacement?
+}
+
+@MainActor
+private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
+  let node = try #require(
+    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+  return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
+}
+
+// MARK: - Placement
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `A scroll indicator on a box border` {
+  @Test
+  func `on-border placement rides the edge and reserves no cell`() async throws {
+    let picture = try await drawnPicture(loggedBox(), columns: 16, rows: 6)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      ╭─ Log ────────╮
+      │ row 0 abcdef █
+      │ row 1 abcdef │
+      │ row 2 abcdef │
+      │ row 3 abcdef │
+      ╰──────────────╯
+      ── style ──
+      AA.BBB.AAAAAAAAA
+      A..............C
+      A..............A
+      A..............A
+      A..............A
+      AAAAAAAAAAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=border
+      B  fg=primary bold
+      C  fg=accent
+
+      """
+    }
+  }
+
+  @Test
+  func `box paints the border placement thumb on its ring`() throws {
+    let counter = MeasureCounter()
+    let size = TerminalSize(columns: 14, rows: 6)
+    let graph = ViewGraph(
+      root: {
+        Box(title: "Log") {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+              ForEach(0..<20, id: \.self) {
+                CountedRow(text: "row \($0)", counter: counter)
+              }
+            }
+          }
+        }
+        .scrollIndicatorPlacement(.border)
+      },
+      size: size)
+    graph.layoutIfNeeded()
+    let top = drawn(graph, size)
+    counter.measures = 0
+
+    _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 16))
+    graph.layoutIfNeeded()
+
+    assertInlineSnapshot(of: [top, drawn(graph, size)], as: .dump) {
+      """
+      ▿ 2 elements
+        ▿ 6 elements
+          - "╭─ Log ──────╮"
+          - "│ row 0      █"
+          - "│ row 1      │"
+          - "│ row 2      │"
+          - "│ row 3      │"
+          - "╰────────────╯"
+        ▿ 6 elements
+          - "╭─ Log ──────╮"
+          - "│ row 16     │"
+          - "│ row 17     │"
+          - "│ row 18     │"
+          - "│ row 19     █"
+          - "╰────────────╯"
+
+      """
+    }
+    #expect(counter.measures == 0)
+  }
+
+  @Test
+  func `the border placement draws its thumb in ASCII as the reserved one does`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      loggedBox(), columns: 16, rows: 6, profile: .ascii)
+
+    assertInlineSnapshot(of: picture.text, as: .lines) {
+      """
+      +- Log --------+
+      | row 0 abcdef #
+      | row 1 abcdef |
+      | row 2 abcdef |
+      | row 3 abcdef |
+      +--------------+
+      """
+    }
+  }
+
+  @Test
+  func `a card's ring carries the thumb of a scroll view in its body`() async throws {
+    let picture = try await drawnPicture(
+      Card("Deploys") {
+        ScrollView { numberedRows() }.frame(height: 4)
+      }
+      .scrollIndicatorPlacement(.border),
+      columns: 18, rows: 6)
+
+    assertInlineSnapshot(of: picture.text, as: .lines) {
+      """
+      ╭─ Deploys ──────╮
+      │ row 0 abcdef   █
+      │ row 1 abcdef   │
+      │ row 2 abcdef   │
+      │ row 3 abcdef   │
+      ╰────────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `content that fits paints no thumb and leaves the ring whole`() async throws {
+    let fitting = try await drawnPicture(loggedBox(3), columns: 16, rows: 6)
+    let reserved = try await drawnPicture(
+      Box(title: "Log") { ScrollView { numberedRows(3) } }, columns: 16, rows: 6)
+
+    #expect(fitting.styles == reserved.styles)
+    #expect(!fitting.text.contains("█"))
+  }
+
+  @Test
+  func `border placement without a box ancestor falls back to reserved placement`()
+    async throws
+  {
+    let border = try await drawnPicture(
+      ScrollView { numberedRows() }.scrollIndicatorPlacement(.border),
+      columns: 16, rows: 4)
+    let reserved = try await drawnPicture(
+      ScrollView { numberedRows() }, columns: 16, rows: 4)
+
+    #expect(border.styles == reserved.styles)
+    #expect(border.rows[0].hasSuffix("█"))
+  }
+
+  @Test
+  func `a scroll view in another scroll view's content rides no box beyond it`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Box(title: "Log") {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ScrollView { numberedRows() }.frame(height: 3)
+            numberedRows()
+          }
+        }
+      }
+      .scrollIndicatorPlacement(.border),
+      columns: 16, rows: 6)
+
+    assertInlineSnapshot(of: picture.text, as: .lines) {
+      """
+      ╭─ Log ────────╮
+      │ row 0      █ █
+      │ abcdef     │ │
+      │ row 1      │ │
+      │ row 0 abcdef │
+      ╰──────────────╯
+      """
+    }
+  }
+
+  @Test
+  func `the placement modifier sets its subtree's environment value`() {
+    let read = PlacementsRead()
+    let view = VStack {
+      EnvironmentReader { environment in
+        read.outside = environment.scrollIndicatorPlacement
+        return EmptyView()
+      }
+      EnvironmentReader { environment in
+        read.inside = environment.scrollIndicatorPlacement
+        return EmptyView()
+      }
+      .scrollIndicatorPlacement(.border)
+    }
+    _ = drawnText(view, columns: 4, rows: 1)
+
+    #expect(read.outside == .reserved)
+    #expect(read.inside == .border)
+  }
+}
