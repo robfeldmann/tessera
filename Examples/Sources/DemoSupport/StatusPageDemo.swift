@@ -62,8 +62,8 @@ final class StatusPageDemo: @MainActor Demo {
       ScrollView(offset: Binding(get: { self.offset }, set: { self.scroll = $0.row })) {
         StatusPageContent()
       }
-      .scrollIndicators(.hidden)
       .id("page")
+      .scrollIndicators(.hidden)
       .onScrollGeometryChange(for: StatusPageExtent.self) { geometry in
         StatusPageExtent(
           lastOffset: geometry.maximumOffset.row,

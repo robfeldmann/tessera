@@ -75,7 +75,7 @@ final class LooksDemo: @MainActor Demo {
 
   private let pages: [LooksPage]
   private let picks: LooksPicks
-  private var extent = LooksExtent.empty
+  private var lastOffset = 0
   /// Whether the scroll keys take the last row of the area, which the content decides with
   /// the rows the area has, so the program keeps what the last layout answered.
   private var showsScrollKeys = false
@@ -117,20 +117,17 @@ final class LooksDemo: @MainActor Demo {
           page(pages[index])
         }
       }
-      .scrollIndicators(.hidden)
       .id("page")
-      .onScrollGeometryChange(for: LooksExtent.self) { geometry in
-        LooksExtent(
-          contentRows: geometry.contentSize.rows,
-          viewportRows: geometry.containerSize.rows)
-      } action: { _, extent in
-        self.extent = extent
+      .scrollIndicators(.hidden)
+      .onScrollGeometryChange(for: Int.self) { geometry in
+        geometry.maximumOffset.row
+      } action: { _, lastOffset in
+        self.lastOffset = lastOffset
         // The area is the viewport and the row the keys take while they show, and the keys
-        // show when the content is taller than it.
-        self.showsScrollKeys =
-          extent.contentRows > extent.viewportRows + (self.showsScrollKeys ? 1 : 0)
+        // show when the content is taller than it: by more than that row while they show.
+        self.showsScrollKeys = lastOffset > (self.showsScrollKeys ? 1 : 0)
         // A resize or a mode can have made the page shorter than the offset asked for.
-        self.scroll = min(self.scroll, extent.lastOffset)
+        self.scroll = min(self.scroll, lastOffset)
       }
       if showsScrollKeys {
         scrollKeys
@@ -198,7 +195,7 @@ final class LooksDemo: @MainActor Demo {
   }
 
   private func scrollBy(_ rows: Int) {
-    scroll = min(max(scroll + rows, 0), extent.lastOffset)
+    scroll = min(max(scroll + rows, 0), lastOffset)
   }
 
   private func cycleDrawing() {
@@ -289,7 +286,7 @@ extension LooksDemo {
   private var scrollKeys: some View {
     keys(
       [("j k", "scroll")] + (scroll > 0 ? [("↑", "more")] : [])
-        + (scroll < extent.lastOffset ? [("↓", "more")] : []))
+        + (scroll < lastOffset ? [("↓", "more")] : []))
   }
 
   /// Each question with its pick first, in a column of its own, so a pick sits next to its
@@ -380,23 +377,5 @@ extension LooksDemo {
 
   private func verdict(for page: LooksPage) -> String {
     picks.pick(for: page.id)?.uppercased() ?? "–"
-  }
-}
-
-// MARK: - Scroll extent
-
-/// What the program takes from the page's scroll view: the rows of its content and the rows
-/// of the viewport that shows it. It leaves out the offset, so a turn of the wheel runs
-/// nothing.
-private struct LooksExtent: Equatable {
-  /// An empty geometry's, which is what the program starts from.
-  static let empty = Self(contentRows: 0, viewportRows: 0)
-
-  var contentRows: Int
-  var viewportRows: Int
-
-  /// The greatest offset that still fills the viewport.
-  var lastOffset: Int {
-    max(contentRows - viewportRows, 0)
   }
 }

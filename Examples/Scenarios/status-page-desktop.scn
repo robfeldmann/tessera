@@ -10,6 +10,7 @@ term colors=true theme=dark
 expect text 0 "▤ checkout-api  production, eu-west-1           ▐canary running▌  AL GH  on call"
 expect text "│ commit   a1b9f3e                      ✔ Smoke tests                 ▐passed▌ │"
 expect text "↓ more"
+expect state id=page scroll 0
 check
 shot desktop
 
@@ -20,6 +21,7 @@ shot page
 
 key End
 expect text "▾ Incidents"
+expect state id=page scroll 9
 check
 shot bottom
 
