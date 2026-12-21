@@ -3112,6 +3112,22 @@ extension TableKindTests {
       ])
   }
 
+  @Test
+  func `a press on a disabled button is the table's and reaches no view around it`() {
+    let app = UnreadTableApp(disabledButtonFixture())
+    let graph = ViewGraph(
+      root: { app.body.environment(\.charset, .unicode) },
+      size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    // `legacy`'s disabled `Promote` sits at column 72 of row 4.
+    let pressed = Step.run(
+      app, graph: graph, event: pressing(column: 72, row: 4), isolation: MainActor.shared)
+
+    #expect(pressed == .handled)
+    #expect(app.applied.isEmpty)
+  }
+
   @Test(arguments: [RowActivation.firstPress, .secondPress])
   func
     `a press on a disabled row or the scroll mark's column activates nothing under either value`(
