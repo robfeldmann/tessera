@@ -1,69 +1,53 @@
-# The deploy dashboard's Deploys tab on a phone with its keyboard up, 40x14. The key legend
-# gives way first, so the table keeps four rows and the card under it peeks: its head and
-# first fact. The card is a scroll view: `J` scrolls it down a view less one row and `K`
-# back, and the wheel over the card scrolls it a row a turn, held to what the card holds;
-# the wheel over the table moves the table, not the card. The card's checks are out of
-# sight, so Tab finds nothing to move to; scrolled into sight they take
-# focus by Tab. A confirm takes the dock's two rows, its question on the first and its
-# buttons on the second, at the cost of the card's peek and a table row, and `y` answers
-# it. At 40x20 the card shows seven rows and the legend is still away; at 80x16 the card
-# sits beside the table and the legend is back.
+# The deploy dashboard's Deploys tab on a phone with its keyboard up, 40x14. The table takes
+# the tab alone, the key legend giving way first, and the arrows move through its rows
+# without showing a card. Enter shows the chosen deploy's card as a screen of its own: its
+# head, with Back before the title, stays in sight while its rows scroll under it, `J` a
+# view less one row down and `K` back, and the wheel a row a turn. Esc goes back to the
+# table on the row chosen before, and so does a press on Back. On the card's screen `p`
+# asks in the dock as it does beside the table, and `y` promotes. At 40x20 the legend is
+# back and lists Esc; at 80x16 the card sits beside the table again.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
 
+expect text 6 "  Version  Change           State"
 expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
-expect text 11 "  v2.13.0  Split the cart   ● replaced │"
-expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
-expect text 13 "│ commit  a1b9f3e                      │"
+expect text 13 "  v2.12.8  Add Apple Pay    ● replaced │"
 check
 shot launch
 
-key Tab
-expect focused role=table
-
-key J
-expect text 12 "│ commit  a1b9f3e                      │"
-expect text 13 "│ author  Ada Lovelace                 │"
-key K
-expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
-
-wheel down 3 13,12
-expect text 12 "│ pods    3 of 12 at 25%               │"
-expect state role=table cursor "v2.14.0"
-wheel down 20 13,12
-expect text 12 "│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │"
+key ArrowDown
+expect text "▌ v2.13.2  Fix tax"
+expect text 6 "  Version  Change           State"
+key ArrowUp
+key Enter
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+expect text 7 "│ Cache cart totals                    │"
 expect text 13 "╰──────────────────────────────────────╯"
 check
-shot card-end
-wheel up 20 13,12
-expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
+shot card
 
-wheel down role=table
-expect text 12 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
-wheel up role=table
+key J
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+expect text 8 "│   ✔ Smoke tests              passed  │"
+key K
+expect text 7 "│ Cache cart totals                    │"
+wheel down 20 13,10
+expect text 12 "│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │"
+check
+shot card-end
+wheel up 20 13,10
+expect text 7 "│ Cache cart totals                    │"
+
+key Escape
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+expect focused role=table
+key Enter
+click 6,6
+expect text 6 "  Version  Change           State"
 expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
 
-key J
-key J
-key J
-key J
-key J
-key J
-expect text 12 "│   ✔ Smoke tests              passed  │"
-key Tab
-expect focused role=list
-key ArrowDown
-expect text 12 "│ ▌ ✔ Smoke tests              passed  │"
-key Shift+Tab
-expect focused role=table
-
-key K
-key K
-key K
-key K
-key K
-key K
+key Enter
 key p
 expect text 12 " ⚠ Promote v2.14.0 to 50%?"
 expect text 13 " ❯ ▐Promote  y▌   Cancel  esc"
@@ -71,21 +55,12 @@ check
 shot confirm
 key y
 expect text "▐canary at 50%▌"
-expect text 13 "│ commit  a1b9f3e                      │"
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
 
 resize 40x20
-expect text 12 "  v2.12.9  Bump TLS librar  ● replaced │"
-expect text 13 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
-expect text 19 "│ ▌ ✔ Smoke tests              passed  │"
 check
 shot deploys-20
-key J
-expect text 13 "│                                      │"
-key K
-expect text 13 "╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮"
 
 resize 80x16
-expect text 14 "────────────────────────────────────────────────────────────────────────────────"
-expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
 check
 shot wide-16

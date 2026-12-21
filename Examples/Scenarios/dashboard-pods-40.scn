@@ -1,36 +1,44 @@
-# The Pods tab at 40x30, where the card stacks under the tree: the card follows the cursor
-# by key and by pointer, a group row's card is the hint with Restart disabled, and Restart
-# on a pod replaces the pod, the cursor and the card naming the new one in the same frame.
+# The Pods tab at 40x30, where the tree takes the tab alone and a pod's card is a screen of
+# its own: Enter on a pod shows its card and Esc goes back, the cursor where it was; on a
+# group row Enter folds the group and `S` asks nothing; Restart on a pod's card replaces the
+# pod, the card and, back on the tree, the cursor naming the new one. A click on a row
+# moves the cursor and shows no card: the tree reports no press on the row it is on, so
+# until it does, Enter is the way to a pod's card here (interim).
 app deploy-dashboard
 size 40x30
 term colors=true theme=dark
 
 click role=tab label="Pods 12"
 expect state role=tree cursor "checkout-7d9f-8mzp"
-expect text "╭─ checkout-7d9f-8mzp"
-shot start
 expect focused role=tree
+shot start
+key Enter
+expect text "╭─ ▐‹ Back▌  checkout-7d9f-8mzp"
+key Escape
+expect state role=tree cursor "checkout-7d9f-8mzp"
 key ArrowDown
-expect text "╭─ checkout-6c1e-r5tw"
+key Enter
+expect text "╭─ ▐‹ Back▌  checkout-6c1e-r5tw"
+key Escape
 key ArrowLeft
 expect state role=tree cursor "node-a1"
-expect text "╭─ node-a1"
-expect text "Move to a pod to read it."
 key S
 expect text 29 " ↑↓  move   [/]  view   q  quit"
-shot group-card
-key ArrowRight
-key ArrowRight
-key S
-expect text "Restart  y"
-key Escape
-expect text "╭─ checkout-7d9f-2kq4"
-click role=treeRow label="checkout-7d9f-8mzp"
-expect text "╭─ checkout-7d9f-8mzp"
+key Enter
+expect text "▌ │ ▸   node-a1"
+shot group-folded
+key Enter
+click role=treeRow label="checkout-7d9f-2kq4"
+expect state role=tree cursor "checkout-7d9f-2kq4"
+click role=treeRow label="checkout-7d9f-2kq4"
+expect text "▌ │ │   ● checkout-7d9f-2kq4"
+key ArrowDown
+key Enter
 click role=button label=Restart
 expect text "Restart  y"
 click role=button label=Restart nth=1
+expect text "╭─ ▐‹ Back▌  checkout-7d9f-4nvx"
+click role=button label=Back
 expect state role=tree cursor "checkout-7d9f-4nvx"
-expect text "╭─ checkout-7d9f-4nvx"
 check
 shot restarted

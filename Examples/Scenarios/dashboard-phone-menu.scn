@@ -1,11 +1,13 @@
-# The deploy dashboard's View menu at 40x14, where the legend has given way: it lists the
-# card's scroll keys, J and K, enabled while the card is cut, and choosing one scrolls the
-# card. Help > Keys says where the keys are listed in words that fit 40 columns: the menus,
-# since no legend shows. At 80x16 the legend reads J and K as one entry.
+# The deploy dashboard's View menu at 40x14, where the legend has given way, on a deploy's
+# card shown as a screen of its own: it lists the card's scroll keys, J and K, enabled
+# while the card is cut, and choosing one scrolls the card. Help > Keys says where the keys
+# are listed in words that fit 40 columns: the menus, since no legend shows. At 80x16 the
+# legend reads J and K as one entry.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
 
+key Enter
 key F10
 key ArrowRight
 key ArrowRight
@@ -14,7 +16,7 @@ expect text "Scroll card up"
 check
 shot menu-view
 click role=menuRow label="Scroll card down"
-expect text 12 "│ commit  a1b9f3e                      │"
+expect text 8 "│   ✔ Smoke tests              passed  │"
 
 key F10
 key ArrowLeft

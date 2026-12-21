@@ -8,11 +8,6 @@ acme › checkout-api › production
   ▸   eu-west-1a
 ▌ ▸   eu-west-1b
   ▸   eu-west-1c
-╭─ eu-west-1b ─────────────────────────╮
-│ Move to a pod to read it.            │
-│                                      │
-│ [↻ Restart  ⇧ s]                     │
-╰──────────────────────────────────────╯
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -23,11 +18,6 @@ AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
 ..B
 DJKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..B
-AA.CCCCCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBBBBBBBBBBBBBB............A
-A......................................A
-A.AAAAAAAAAAAAAAAA.....................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  fg=#707070

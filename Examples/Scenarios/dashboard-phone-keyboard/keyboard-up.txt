@@ -10,5 +10,5 @@ acme › checkout-api › production
   v2.13.2  Fix tax roundin  ● live     │
   v2.13.1  Retry payment w  ● reverted │
   v2.13.0  Split the cart   ● replaced │
-│   ✔ Contract tests           passed  │
-│ ▌ ✔ Migrations               passed  │
+  v2.12.9  Bump TLS librar  ● replaced │
+  v2.12.8  Add Apple Pay    ● replaced │

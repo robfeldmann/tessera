@@ -18,15 +18,15 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ checkout-7d9f-4nvx ─────────────────╮
-│ image     v2.14.0                    │
-│ status    ● ready                    │
-│ node      node-a1                    │
-│ age       just now                   │
-│ restarts  0                          │
-│                                      │
-│ ▐↻ Restart  ⇧ s▌                     │
-╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
 ────────────────────────────────────────
  ↑↓  move   [/]  view   q  quit
 ── style ──
@@ -49,15 +49,15 @@ JLMLMLLLNLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ..A.B
 ..B
 
-AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
-A.BBBBB................................A
-A.BBBBBB....KK.........................A
-A.BBBB.................................A
-A.BBB..................................A
-A.BBBBBBBB.............................A
-A......................................A
-A.FGHHHHHHHHIIIIIF.....................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──

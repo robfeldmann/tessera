@@ -5,10 +5,10 @@ acme › checkout-api › production
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
   ▾   eu-west-1a                       █
-  │ ▾   node-a1                        │
-  │ │   ● checkout-7d9f-2kq4           │
+  │ ▾   node-a1                        █
+  │ │   ● checkout-7d9f-2kq4           █
 ▌ │ │   ● checkout-7d9f-8mzp           │
-╭─ checkout-7d9f-8mzp ─────────────────╮
-│ image     v2.14.0                    │
+  │ │   ● checkout-6c1e-r5tw           │
+  │ ▸   node-a2                        │
  ⚠ Restart checkout-7d9f-8mzp?
  ❯ ▐Restart  y▌   Cancel  esc

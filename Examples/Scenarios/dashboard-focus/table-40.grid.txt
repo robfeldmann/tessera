@@ -8,25 +8,25 @@ acme › checkout-api › production
   Version  Change           State
 ────────────────────────────────────────
 ▌ v2.14.0  Cache cart tota  ● canary   █
-  v2.13.2  Fix tax roundin  ● live     │
-  v2.13.1  Retry payment w  ● reverted │
-  v2.13.0  Split the cart   ● replaced │
-  v2.12.9  Bump TLS librar  ● replaced │
-  v2.12.8  Add Apple Pay    ● replaced │
-  v2.12.7  Log slow querie  ● replaced │
-
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
-│ commit  a1b9f3e                      │
-│ author  Ada Lovelace                 │
-│ pods    3 of 12 at 25%               │
-│ next    50% at 14:32                 │
-│                                      │
-│   ✔ Smoke tests              passed  │
-│   ✔ Contract tests           passed  │
-│   ✔ Migrations               passed  │
-│   ◷ Soak, 30 min            running  │
-│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
-╰──────────────────────────────────────╯
+  v2.13.2  Fix tax roundin  ● live     █
+  v2.13.1  Retry payment w  ● reverted █
+  v2.13.0  Split the cart   ● replaced █
+  v2.12.9  Bump TLS librar  ● replaced █
+  v2.12.8  Add Apple Pay    ● replaced █
+  v2.12.7  Log slow querie  ● replaced █
+  v2.12.6  Trim cart paylo  ● reverted █
+  v2.12.5  New Postgres dr  ● replaced │
+  v2.12.4  Rename tax serv  ● replaced │
+  v2.12.3  Index the order  ● replaced │
+  v2.12.2  Drop the old co  ● replaced │
+  v2.12.1  Fix a currency   ● replaced │
+  v2.12.0  Batch inventory  ● replaced │
+  v2.11.9  Upgrade the HTT  ● reverted │
+  v2.11.8  Mask card numbe  ● replaced │
+  v2.11.7  Move sessions t  ● replaced │
+  v2.11.6  Speed up the se  ● replaced │
+  v2.11.5  Fix the empty c  ● replaced │
+  v2.11.4  Add order notes  ● replaced │
 ────────────────────────────────────────
  ↑↓  move   [/]  view   q  quit
 ── style ──
@@ -39,25 +39,25 @@ DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..BBBBBBB..BBBBBB...........BBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 DJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
-............................L..........A
+............................L..........D
+............................M..........D
+............................B..........D
+............................B..........D
+............................B..........D
+............................B..........D
+............................M..........D
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
+............................B..........A
 ............................M..........A
 ............................B..........A
 ............................B..........A
 ............................B..........A
 ............................B..........A
-
-AA.CCCCCCC.AAAAAAAAAAA.DNNEEEEEEENNND.AA
-A.BBBBBB...............................A
-A.BBBBBB...............................A
-A.BBBB.................................A
-A.BBBB.................................A
-A......................................A
-A...L..........................BBBBBB..A
-A...L..........................BBBBBB..A
-A...L..........................BBBBBB..A
-A...O.........................BBBBBBB..A
-A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF.........A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............................B..........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
 ── legend ──
@@ -75,7 +75,3 @@ J  bg=#194242
 K  fg=indexed(14) bg=#194242
 L  fg=indexed(10)
 M  fg=#ff8080
-N  fg=#1e1e1e bg=indexed(14)
-O  fg=#9d9dff
-P  fg=#ff8080 bg=#422e2e
-Q  fg=#707070 bg=#2d2d2d

@@ -1,6 +1,8 @@
-# The deploy dashboard keeps the chosen check in sight and focused when the phone's keyboard
-# comes up: resizing 80x16 to 40x14 with Migrations chosen scrolls the card to it, the
-# checks keep the focus, and Down moves to the next check, not the next deploy.
+# The deploy dashboard when the phone's keyboard comes up: resizing 80x16 to 40x14 with
+# Migrations chosen in the card's checks shows the table alone, focused, since the card is
+# a screen of its own there and the program cannot tell that the checks held the focus.
+# Enter shows the card with Migrations still chosen; `J` brings the checks into sight and
+# Tab gives them the focus, and Down moves to the next check, not the next deploy.
 app deploy-dashboard
 size 80x16
 term colors=true theme=dark
@@ -12,10 +14,14 @@ key ArrowDown
 expect focused role=list
 expect text "│ ▌ ✔ Migrations         passed  │"
 resize 40x14
-expect focused role=list
-expect text "│ ▌ ✔ Migrations               passed  │"
+expect focused role=table
+expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
 check
 shot keyboard-up
+key Enter
+key J
+key Tab
+expect text "│ ▌ ✔ Migrations               passed  │"
 key ArrowDown
 expect text "│ ▌ ◷ Soak, 30 min            running  │"
-expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"

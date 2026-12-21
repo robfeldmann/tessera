@@ -5,18 +5,12 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────
-  Version  Change           State
-────────────────────────────────────────
-▌ v2.14.0  Cache cart tota  ● canary   █
-  v2.13.2  Fix tax roundin  ● live     │
-  v2.13.1  Retry payment w  ● reverted │
-  v2.13.0  Split the cart   ● replaced │
-  v2.12.9  Bump TLS librar  ● replaced │
-│                                      │
+╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
 │   ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
 │ ▌ ✔ Migrations               passed  │
 │   ◷ Soak, 30 min            running  │
+│                                      │
 │ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
 ── style ──
@@ -26,19 +20,13 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..BBBBBBB..BBBBBB...........BBBBB
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
-............................L..........A
-............................M..........A
-............................B..........A
-............................B..........A
+AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
+A...N..........................BBBBBB..A
+A...N..........................BBBBBB..A
+A.DOPOOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
+A...R.........................BBBBBBB..A
 A......................................A
-A...L..........................BBBBBB..A
-A...L..........................BBBBBB..A
-A.BNONNNNNNNNNNNNNNNNNNNNNNNNNNPPPPPPN.A
-A...Q.........................BBBBBBB..A
-A.FRRRRRRRRRRRRRRRRSSSHHHHIIIF.........A
+A.FSSSSSSSSSSSSSSSSTTTHHHHIIIF.........A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
@@ -51,13 +39,14 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#194242
-K  fg=indexed(14) bg=#194242
-L  fg=indexed(10)
-M  fg=#ff8080
-N  bg=#3b3b3b
-O  fg=indexed(10) bg=#3b3b3b
-P  fg=#8b8b8b bg=#3b3b3b
-Q  fg=#9d9dff
-R  fg=#ff8080 bg=#422e2e
-S  fg=#707070 bg=#2d2d2d
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold
+L  bg=#2d2d2d bold
+M  fg=#1e1e1e bg=indexed(14)
+N  fg=indexed(10)
+O  bg=#194242
+P  fg=indexed(10) bg=#194242
+Q  fg=#8b8b8b bg=#194242
+R  fg=#9d9dff
+S  fg=#ff8080 bg=#422e2e
+T  fg=#707070 bg=#2d2d2d

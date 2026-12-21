@@ -5,20 +5,20 @@ acme › checkout-api › production
 ▐canary at 50%▌           ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────
-  Version  Change           State
-────────────────────────────────────────
-▌ v2.14.0  Cache cart tota  ● canary   █
-  v2.13.2  Fix tax roundin  ● live     │
-  v2.13.1  Retry payment w  ● reverted │
-  v2.13.0  Split the cart   ● replaced │
-  v2.12.9  Bump TLS librar  ● replaced │
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
+╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
+│ Cache cart totals                    │
 │ commit  a1b9f3e                      │
 │ author  Ada Lovelace                 │
 │ pods    6 of 12 at 50%               │
 │ next    100% at 15:02                │
 │                                      │
-│ ▌ ✔ Smoke tests              passed  │
+│   ✔ Smoke tests              passed  │
+│   ✔ Contract tests           passed  │
+│   ✔ Migrations               passed  │
+│   ◷ Soak, 30 min            running  │
+╰──────────────────────────────────────╯
+────────────────────────────────────────
+ ↑↓  move   esc  back
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -26,20 +26,20 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEED...........FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..BBBBBBB..BBBBBB...........BBBBB
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-DJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
-............................L..........A
-............................M..........A
-............................B..........A
-............................B..........A
-AA.CCCCCCC.AAAAAAAAAAA.DNNEEEEEEENNND.AA
+AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
+A......................................A
 A.BBBBBB...............................A
 A.BBBBBB...............................A
 A.BBBB.................................A
 A.BBBB.................................A
 A......................................A
-A.BOPOOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
+A...N..........................BBBBBB..A
+A...N..........................BBBBBB..A
+A...N..........................BBBBBB..A
+A...O.........................BBBBBBB..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -51,11 +51,9 @@ F  fg=#2d2d2d
 G  fg=indexed(14) bg=#2d2d2d
 H  bg=#2d2d2d
 I  fg=#8b8b8b bg=#2d2d2d
-J  bg=#194242
-K  fg=indexed(14) bg=#194242
-L  fg=indexed(10)
-M  fg=#ff8080
-N  fg=#1e1e1e bg=indexed(14)
-O  bg=#3b3b3b
-P  fg=indexed(10) bg=#3b3b3b
-Q  fg=#8b8b8b bg=#3b3b3b
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold
+L  bg=#2d2d2d bold
+M  fg=#1e1e1e bg=indexed(14)
+N  fg=indexed(10)
+O  fg=#9d9dff

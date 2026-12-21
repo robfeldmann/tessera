@@ -1,7 +1,8 @@
 # The deploy dashboard resized from 120 columns to 40 and back, with a deploy picked and a
 # change made: the model, not the layout, holds the selected deploy, the tab and the badge,
 # so each survives. At 40 columns the head row splits in two, the table loses its When
-# column and the card stacks under it; back at 120 the card is at the table's side again.
+# column and takes the tab alone, its card a screen of its own that Enter shows; back at 120
+# the card is at the table's side again.
 app deploy-dashboard
 size 120x24
 term colors=true theme=dark
@@ -34,11 +35,12 @@ resize 40x30
 expect focused role=table
 expect state role=table cursor "v2.14.0"
 expect text "▐canary at 50%▌"
-expect text "╭─ v2.14.0"
+expect text "▌ v2.14.0"
 check
 shot narrow
 key ArrowDown
-expect text "╭─ v2.13.2"
+key Enter
+expect text "╭─ ▐‹ Back▌  v2.13.2"
 key ]
 expect text "▾   eu-west-1a"
 check

@@ -7,7 +7,7 @@ acme › checkout-api › production
 ───────────────────────────────━━━━━━━━─
  ◉ General ▐Environments ˅▌ Hooks
 
-Production
+Production                   ▐✎ Edit  e▌
 
   region     eu-west-1
   replicas   12, 3 per zone
@@ -17,7 +17,8 @@ Production
   rollback   error rate over 0.50% for 5
              min
 
-  ▐✎ Edit  e▌
+────────────────────────────────────────
+ [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -27,7 +28,7 @@ DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDA
 HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHH
 
-CCCCCCCCCC
+CCCCCCCCCC...................FGHHHHHIIIF
 
 ..BBBBBB
 ..BBBBBBBB
@@ -37,7 +38,8 @@ CCCCCCCCCC
 ..BBBBBBBB
 
 
-..FGHHHHHIIIF
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

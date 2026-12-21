@@ -15,11 +15,11 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ node-a1 ────────────────────────────╮
-│ Move to a pod to read it.            │
-│                                      │
-│ [↻ Restart  ⇧ s]                     │
-╰──────────────────────────────────────╯
+
+
+
+
+
 
 
 
@@ -46,11 +46,11 @@ DJKJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..A.B
 ..B
 
-AA.CCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBBBBBBBBBBBBBB............A
-A......................................A
-A.AAAAAAAAAAAAAAAA.....................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
 
 
 

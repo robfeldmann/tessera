@@ -7,8 +7,3 @@ acme › checkout-api › production
   ▸   eu-west-1a
 ▌ ▸   eu-west-1b
   ▸   eu-west-1c
-╭─ eu-west-1b ─────────────────────────╮
-│ Move to a pod to read it.            │
-│                                      │
-│ [↻ Restart  ⇧ s]                     │
-╰──────────────────────────────────────╯

@@ -6,9 +6,9 @@ acme › checkout-api › production
 ────────────━━━━━━━━━───────────────────
   ▾   eu-west-1a                       █
   │ ▾   node-a1                        █
-  │ │   ● checkout-7d9f-2kq4           │
-▌ │ │   ● checkout-7d9f-8mzp           │
-  │ │   ● checkout-6c1e-r5tw           │
-╭─ checkout-7d9f-8mzp ─────────────────╮
-│ image     v2.14.0                    │
-│ status    ● ready                    │
+  │ │   ● checkout-7d9f-2kq4           █
+▌ │ │   ● checkout-7d9f-8mzp           █
+  │ │   ● checkout-6c1e-r5tw           █
+  │ ▸   node-a2                        │
+  ▾   eu-west-1b                       │
+  │ ▾   node-b1                        │

@@ -9,6 +9,6 @@ acme › checkout-api › production
 ▌ v2.14.0  Cache cart tota  ● canary   █
   v2.13.2  Fix tax roundin  ● live     │
   v2.13.1  Retry payment w  ● reverted │
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
+  v2.13.0  Split the cart   ● replaced │
  ⚠ Roll back v2.14.0?
    ▐Roll back  y▌ ❯ Cancel  esc

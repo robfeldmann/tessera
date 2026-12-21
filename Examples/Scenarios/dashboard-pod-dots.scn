@@ -3,7 +3,8 @@
 # the cursor row over the selection fill as well as off it, with the pod's name left in
 # `primary`; a group row has no dot; the card's status fact, second after the image, draws
 # its dot in `success` and leaves "ready" in `primary`. At 120, 80 and 40 columns, with the
-# tree focused, as it is from the moment the tab shows.
+# tree focused, as it is from the moment the tab shows; at 40 the card is a screen of its
+# own that Enter shows.
 app deploy-dashboard
 size 120x30
 term colors=true theme=probe
@@ -34,8 +35,11 @@ resize 40x30
 expect cell 8,8 fg=success
 expect cell 9,8 fg=success bg=selection.fill
 expect cell 15,8 fg=success
-expect cell 21,12 fg=success
-expect cell 21,14 fg=primary
-expect text 21 "│ status    ● ready                    │"
 check
 shot dots-40
+key Enter
+expect cell 8,12 fg=success
+expect cell 8,14 fg=primary
+expect text 8 "│ status    ● ready                    │"
+check
+shot card-40

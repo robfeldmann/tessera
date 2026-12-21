@@ -7,12 +7,12 @@ acme › checkout-api › production
 ────────────━━━━━━━━━───────────────────
   ▾   eu-west-1a                       █
   │ ▾   node-a1                        █
-  │ │   ● checkout-7d9f-2kq4           │
-▌ │ │   ● checkout-7d9f-8mzp           │
-  │ │   ● checkout-6c1e-r5tw           │
-╭─ checkout-7d9f-8mzp ─────────────────╮
-│ image     v2.14.0                    │
-│ status    ● ready                    │
+  │ │   ● checkout-7d9f-2kq4           █
+▌ │ │   ● checkout-7d9f-8mzp           █
+  │ │   ● checkout-6c1e-r5tw           █
+  │ ▸   node-a2                        │
+  ▾   eu-west-1b                       │
+  │ ▾   node-b1                        │
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -22,12 +22,12 @@ DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
 ..B....................................D
 ..A.B..................................D
-..A.A...J..............................A
-DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKA
-..A.A...J..............................A
-AA.CCCCCCCCCCCCCCCCCC.AAAAAAAAAAAAAAAAAA
-A.BBBBB................................A
-A.BBBBBB....JJ.........................A
+..A.A...J..............................D
+DKLKLKKKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKD
+..A.A...J..............................D
+..A.B..................................A
+..B....................................A
+..A.B..................................A
 ── legend ──
 .  default
 A  fg=#707070

@@ -6,10 +6,7 @@ acme › checkout-api › production
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────
   ▾   eu-west-1a
-▌ │ ▾   node-a1
-  │ │   ● checkout-7d9f-2kq4
-  │ │   ● checkout-7d9f-8mzp
-  │ │   ● checkout-6c1e-r5tw
+▌ │ ▸   node-a1
   │ ▸   node-a2
   ▾   eu-west-1b
   │ ▾   node-b1
@@ -18,11 +15,14 @@ acme › checkout-api › production
   │ ▸   node-b2
   ▸   eu-west-1c
 
-╭─ node-a1 ────────────────────────────╮
-│ Move to a pod to read it.            │
-│                                      │
-│ [↻ Restart  ⇧ s]                     │
-╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
 
 
 
@@ -38,9 +38,6 @@ DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
 ..B
 DJKJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
-..A.A...M
-..A.A...M
-..A.A...M
 ..A.B
 ..B
 ..A.B
@@ -49,11 +46,14 @@ DJKJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
 ..A.B
 ..B
 
-AA.CCCCCCC.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBBBBBBBBBBBBBB............A
-A......................................A
-A.AAAAAAAAAAAAAAAA.....................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
 
 
 

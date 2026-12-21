@@ -5,14 +5,14 @@ acme › checko╭────────────────────�
 ▐canary runni│▌ ✔ Deploys              │
  Deploys 48  │    Pods                 │
 ━━━━━━━━━━━━─│    Activity             │
-  Version  Ch│    Config               │
-─────────────├─────────────────────────┤
-▌ v2.14.0  Ca│    Scroll card down  ⇧j │
-  v2.13.2  Fi│    Scroll card up    ⇧k │
-  v2.13.1  Re╰─────────────────────────╯
-  v2.13.0  Split the cart   ● replaced │
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
-│ commit  a1b9f3e                      │
+╭─ ▐‹ Back▌  │    Config               │
+│ Cache cart ├─────────────────────────┤
+│ commit  a1b│    Scroll card down  ⇧j │
+│ author  Ada│    Scroll card up    ⇧k │
+│ pods    3 o╰─────────────────────────╯
+│ next    50% at 14:32                 │
+│                                      │
+╰──────────────────────────────────────╯
 ── style ──
 .................ABBBBA
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -20,14 +20,14 @@ DDDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCC
 EFFFFFFFFFFFFCGHGHHHHHHHHHHHHHHHHHHHHHHC
 .IIIIIIIDDD..C.........................C
 EEEEEEEEEEEECC.........................C
-..DDDDDDD..DDC.........................C
+CC.JKBBBBBJ..C.........................C
+C............CCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDDDD.....C......................DD.C
+C.DDDDDD.....C......................DD.C
+C.DDDD.......CCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDD.................................C
+C......................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-DJJJJJJJJJJJJC......................DD.C
-.............C......................DD.C
-.............CCCCCCCCCCCCCCCCCCCCCCCCCCC
-............................D..........C
-CC.IIIIIII.CCCCCCCCCCC.EKKFFFFFFFKKKE.CC
-C.DDDDDD...............................C
 ── legend ──
 .  default
 A  fg=#2d2d2d
@@ -39,5 +39,5 @@ F  fg=#1e1e1e bg=indexed(14) bold
 G  fg=indexed(14) bg=#194242
 H  bg=#194242
 I  bold
-J  bg=#3b3b3b
-K  fg=#1e1e1e bg=indexed(14)
+J  fg=#2d2d2d bold
+K  fg=indexed(14) bg=#2d2d2d bold

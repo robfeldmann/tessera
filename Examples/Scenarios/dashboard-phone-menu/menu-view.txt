@@ -4,11 +4,11 @@ acme › checko╭────────────────────�
 ▐canary runni│▌ ✔ Deploys              │
  Deploys 48  │    Pods                 │
 ━━━━━━━━━━━━─│    Activity             │
-  Version  Ch│    Config               │
-─────────────├─────────────────────────┤
-▌ v2.14.0  Ca│    Scroll card down  ⇧j │
-  v2.13.2  Fi│    Scroll card up    ⇧k │
-  v2.13.1  Re╰─────────────────────────╯
-  v2.13.0  Split the cart   ● replaced │
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
-│ commit  a1b9f3e                      │
+╭─ ▐‹ Back▌  │    Config               │
+│ Cache cart ├─────────────────────────┤
+│ commit  a1b│    Scroll card down  ⇧j │
+│ author  Ada│    Scroll card up    ⇧k │
+│ pods    3 o╰─────────────────────────╯
+│ next    50% at 14:32                 │
+│                                      │
+╰──────────────────────────────────────╯

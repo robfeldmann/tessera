@@ -11,8 +11,8 @@ acme › checkout-api › production
   v2.13.2  Fix tax roundin  ● live     │
   v2.13.1  Retry payment w  ● reverted │
   v2.13.0  Split the cart   ● replaced │
-╭─ v2.14.0 ─────────── ▐⇑ Promote  p▌ ─╮
-│ commit  a1b9f3e                      │
+  v2.12.9  Bump TLS librar  ● replaced │
+  v2.12.8  Add Apple Pay    ● replaced │
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -26,8 +26,8 @@ DJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJD
 ............................L..........A
 ............................M..........A
 ............................B..........A
-AA.CCCCCCC.AAAAAAAAAAA.DNNEEEEEEENNND.AA
-A.BBBBBB...............................A
+............................B..........A
+............................B..........A
 ── legend ──
 .  default
 A  fg=#707070
@@ -43,4 +43,3 @@ J  bg=#194242
 K  fg=indexed(14) bg=#194242
 L  fg=indexed(10)
 M  fg=#ff8080
-N  fg=#1e1e1e bg=indexed(14)

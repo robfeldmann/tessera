@@ -1,5 +1,5 @@
-# Each tab of the deploy dashboard at 40x30 in a dark terminal: the table with the card
-# stacked under it, the pod tree with its card, the feed and the config page.
+# Each tab of the deploy dashboard at 40x30 in a dark terminal: the table and the pod tree,
+# each taking the tab alone, its card a screen of its own, the feed and the config page.
 app deploy-dashboard
 size 40x30
 term colors=true theme=dark

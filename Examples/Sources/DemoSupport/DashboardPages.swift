@@ -210,14 +210,27 @@ extension DashboardDemo {
 
 extension DashboardDemo {
   private var deploysView: some View {
-    DashboardAside(
-      compact: isCompact, asideWidth: cardWidth, stretchAside: true, gap: fit.hasGap
-    ) {
-      deployTable
-      scrolled("deploys") {
-        deployCard.frame(minHeight: deployCardViewport)
-      }
+    CardScreen(
+      asideWidth: cardWidth, stretchAside: true, showsCard: showsCardScreen,
+      back: { self.back() },
+      page: { deployTable },
+      card: { deployCard }
+    )
+    .keyBinding("p", label: "promote", priority: 1, isEnabled: cardKeysOnPage) {
+      self.askPromote()
     }
+    .keyBinding("R", label: "roll back", priority: 1, isEnabled: cardKeysOnPage) {
+      self.askRollBack()
+    }
+    .keyBinding("l", label: "logs", priority: 1, isEnabled: showsPageAlone) {
+      self.showLogs()
+    }
+  }
+
+  /// Whether the narrow page's table holds the card's Promote and Roll back keys, while the
+  /// card is not in sight.
+  private var cardKeysOnPage: Bool {
+    showsPageAlone && (canPromote(selected) || canRollBack(selected))
   }
 
   /// The cells the Change column gets: the table drops a whole column before it shortens
@@ -231,16 +244,16 @@ extension DashboardDemo {
     let state = max(5, (rows.map(\.state.words.count).max() ?? 0) + 2)
     let when = max(4, rows.map(\.when.count).max() ?? 0)
     let others = isCompact ? [version, state] : [version, state, when]
-    let table = isCompact ? size.columns : size.columns - cardWidth - 2
+    let table = size.columns - (cardWidth.map { $0 + 2 } ?? 0)
     // The gutter's two cells, the gap of two cells before each other column, and, while
     // the rows overflow the table's lines under its heads, the scroll mark's column and
     // the blank before it.
-    let mark = rows.count > deployLines - 2 ? 2 : 0
+    let mark = rows.count > fit.tabRows - 2 ? 2 : 0
     return max(table - 2 - others.reduce(0, +) - 2 * others.count - mark, 10)
   }
 
   private var deployTable: some View {
-    Table(
+    let table = Table(
       columns: [
         TableColumn("version", head: "Version", priority: 4, monospaced: true),
         TableColumn("change", head: "Change", priority: 3, grow: 1),
@@ -260,24 +273,24 @@ extension DashboardDemo {
     )
     .selectable()
     .selected(selected)
-    .onSelect { id in self.chooseDeploy(id) }
-    .prefersDefaultFocus()
-    .frame(maxHeight: .lines(deployLines))
+    .onSelect { id in self.pickDeploy(id) }
+    // Enter and a double press show the card only where it is a screen of its own: beside
+    // the table it is in sight, and Enter is not on offer.
+    return (isCompact ? table.onActivate { _ in self.showCard() } : table)
+      .prefersDefaultFocus()
+      .frame(maxHeight: .lines(fit.tabRows))
   }
 
   private var deployCard: some View {
     let current = deploy
-    return Card(current.version) {
+    return card(current.version, scrolling: "deploys", fills: true) {
       Col(alignment: .stretch, spacing: .none) {
-        if !isCompact {
-          TesseraWidgets.Text(current.change)
-        }
+        TesseraWidgets.Text(current.change)
         KV(facts(of: current))
         checksView(of: current).padding(
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
         actions(of: current).padding(
-          EdgeInsets(top: isCompact ? 0 : 1, leading: 0, bottom: 0, trailing: 0)
-        )
+          EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
       }
     } end: {
       Button("Promote", icon: .rocket) { self.askPromote() }
@@ -287,7 +300,7 @@ extension DashboardDemo {
     }
   }
 
-  /// The facts the deploy card lists; ``deployCardRows`` counts them.
+  /// The facts the deploy card lists.
   func facts(of deploy: DashboardDeploy) -> [KVItem] {
     var items = [
       KVItem("commit", [span(deploy.commit, .mono)]),
@@ -371,16 +384,28 @@ extension DashboardDemo {
 // MARK: - Pods
 
 extension DashboardDemo {
-  @ViewBuilder
   private var podsView: some View {
-    DashboardAside(
-      compact: isCompact, asideWidth: cardWidth, stretchAside: false, gap: fit.hasGap
-    ) {
-      podTree
-      scrolled("pods") {
-        podCard
-      }
+    CardScreen(
+      asideWidth: cardWidth, stretchAside: false, showsCard: showsCardScreen,
+      back: { self.back() },
+      page: { podTree },
+      card: { podCard }
+    )
+    // Interim: the tree takes Enter only on a row that folds and reports no press on the
+    // cursor's row, so the program takes Enter on a pod, and a press never shows its card.
+    // Once the tree reports an activation, its `onActivate` shows the card here.
+    .keyBinding("enter", label: "open", priority: 2, isEnabled: podKeysOnPage) {
+      self.showCard()
     }
+    .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
+      self.askRestart()
+    }
+  }
+
+  /// Whether the narrow page's tree holds the pod card's keys, while the card is not in
+  /// sight and the cursor is on a pod.
+  private var podKeysOnPage: Bool {
+    showsPageAlone && cursorPod != nil
   }
 
   private var podTree: some View {
@@ -404,7 +429,7 @@ extension DashboardDemo {
     .cursor(podCursor)
     .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
-    .frame(maxHeight: .lines(treeViewport))
+    .frame(maxHeight: .lines(fit.tabRows))
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
@@ -414,7 +439,7 @@ extension DashboardDemo {
     if let pod = cursorPod {
       podFacts(of: pod)
     } else {
-      Card(Pods.title(ofGroup: podCursor) ?? podCursor) {
+      card(Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
         Col(alignment: .stretch, spacing: .none) {
           TesseraWidgets.Text([span("Move to a pod to read it.", .muted)])
           restartButton
@@ -431,7 +456,7 @@ extension DashboardDemo {
   }
 
   private func podFacts(of pod: String) -> some View {
-    Card(pod) {
+    card(pod, scrolling: "pods") {
       Col(alignment: .stretch, spacing: .none) {
         KV(podFactItems(of: pod))
         restartButton
@@ -568,70 +593,119 @@ extension DashboardDemo {
   }
 }
 
-/// A main view and an aside, the last view: side by side while the page is wide, each as
-/// tall as the page offers, and stacked, the aside under a blank row and the main view
-/// given what the aside leaves, while it is narrow. Both arrangements keep
+// MARK: - The card's screen
+
+extension DashboardDemo {
+  /// A card headed `title`, with `end` at its head's right end, that scrolls in the tab
+  /// `id`'s scroll view. Beside the table the whole card scrolls, as tall as the tab when it
+  /// `fills` it. On the narrow page, where the card is a screen of its own, Back comes
+  /// before the title, and the head stays in sight while the rows under it scroll.
+  @ViewBuilder
+  fileprivate func card<Content: View, End: View>(
+    _ title: String, scrolling id: String, fills: Bool = false,
+    @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End
+  ) -> some View {
+    if isCompact {
+      Card {
+        scrolled(id, content)
+      } header: {
+        Row(alignment: .center, spacing: .sm) {
+          Button("Back", icon: .back) { self.back() }
+          TesseraWidgets.Text(title)
+        }
+      } end: {
+        end()
+      }
+    } else if fills {
+      scrolled(id) {
+        Card(title, content: content, end: end).frame(minHeight: fit.tabRows)
+      }
+    } else {
+      scrolled(id) {
+        Card(title, content: content, end: end)
+      }
+    }
+  }
+
+  fileprivate func card<Content: View>(
+    _ title: String, scrolling id: String, @ViewBuilder content: () -> Content
+  ) -> some View {
+    card(title, scrolling: id, content: content) {}
+  }
+}
+
+/// A page and a card: side by side while the page is wide, `asideWidth` columns given to
+/// the card; on the narrow page, one in the other's place, the card while `showsCard`,
+/// with Esc and its Back going back to the page. The page out of sight stays in the tree,
+/// hidden, so its cursor and its scroll come back with it, and both arrangements keep
 /// every view in the same place of the tree, so a focus and a state survive a resize.
+///
+/// The first draft of the library's screen stack (slice 3.3a), which replaces it.
+private struct CardScreen<Page: View, Card: View>: View {
+  /// The card's width beside the page; `nil` on the narrow page.
+  var asideWidth: Int?
+  /// Wide: whether the card is as tall as the page, not as tall as its content.
+  var stretchAside: Bool
+  /// Narrow: whether the card shows in the page's place.
+  var showsCard: Bool
+  /// Going back from the card to the page.
+  var back: () -> Void
+  @ViewBuilder var page: Page
+  @ViewBuilder var card: Card
+
+  var body: some View {
+    let swaps = asideWidth == nil
+    DashboardAside(asideWidth: asideWidth, stretchAside: stretchAside) {
+      page.hidden(swaps && showsCard)
+      card.hidden(swaps && !showsCard)
+    }
+    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: swaps && showsCard) {
+      back()
+    }
+  }
+}
+
+/// A main view and an aside: side by side, the aside `asideWidth` columns wide, each as
+/// tall as the page offers; with no width, each takes the whole of it, the one hidden
+/// taking none.
 private struct DashboardAside: Layout {
-  var compact: Bool
-  var asideWidth: Int
+  var asideWidth: Int?
   /// Wide: whether the aside is as tall as the page, not as tall as its content.
   var stretchAside: Bool
-  /// Narrow: whether a blank row parts the aside from the main view.
-  var gap: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let width = proposal.width ?? 80
     func rows(_ index: Int, _ width: Int) -> Int {
       subviews[index].sizeThatFits(ProposedSize(width: width, height: nil)).rows
     }
-    let aside = subviews.count - 1
-    let natural: Int
-    if compact {
-      natural = (0..<subviews.count).reduce(gap ? 1 : 0) { $0 + rows($1, width) }
-    } else {
-      let mainWidth = max(width - asideWidth - 2, 0)
-      natural = max(
-        (0..<aside).reduce(0) { $0 + rows($1, mainWidth) }, rows(aside, asideWidth))
-    }
+    let natural =
+      asideWidth.map { aside in max(rows(0, max(width - aside - 2, 0)), rows(1, aside)) }
+      ?? max(rows(0, width), rows(1, width))
     return TerminalSize(columns: width, rows: proposal.height ?? natural)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let width = bounds.size.columns
     let height = bounds.size.rows
-    let origin = bounds.origin
-    let aside = subviews.count - 1
-    if compact {
-      let natural = (0..<subviews.count).map {
-        subviews[$0].sizeThatFits(ProposedSize(width: width, height: nil)).rows
-      }
-      let others = natural.dropFirst().reduce(0, +) + (gap ? 1 : 0)
-      let first = max(min(natural[0], height - others), 0)
-      var row = origin.row
-      for index in 0..<subviews.count {
-        let rows = index == 0 ? first : natural[index]
-        if index == aside, gap {
-          row += 1
-        }
-        subviews[index].place(
-          at: TerminalPosition(column: origin.column, row: row),
-          proposal: ProposedSize(width: width, height: rows))
-        row += rows
+    guard let asideWidth else {
+      for subview in subviews {
+        subview.place(
+          at: bounds.origin,
+          proposal: ProposedSize(width: bounds.size.columns, height: height))
       }
       return
     }
-    let mainWidth = max(width - asideWidth - 2, 0)
+    let mainWidth = max(bounds.size.columns - asideWidth - 2, 0)
     subviews[0].place(
-      at: origin, proposal: ProposedSize(width: mainWidth, height: height))
+      at: bounds.origin, proposal: ProposedSize(width: mainWidth, height: height))
     let asideRows =
       stretchAside
       ? height
       : min(
-        subviews[aside].sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows,
+        subviews[1].sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows,
         height)
-    subviews[aside].place(
-      at: TerminalPosition(column: origin.column + mainWidth + 2, row: origin.row),
+    subviews[1].place(
+      at: TerminalPosition(
+        column: bounds.origin.column + mainWidth + 2, row: bounds.origin.row),
       proposal: ProposedSize(width: asideWidth, height: asideRows))
   }
 }

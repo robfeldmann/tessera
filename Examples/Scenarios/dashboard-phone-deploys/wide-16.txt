@@ -10,7 +10,7 @@ acme › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻
   v2.13.1  Retry paymen  ● reverted  09:15 │  │ pods    6 of 12 at 50%         │
   v2.13.0  Split the ca  ● replaced    Mon │  │ next    100% at 15:02          │
   v2.12.9  Bump TLS lib  ● replaced    Mon │  │                                │
-  v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▌ ✔ Smoke tests        passed  │
+  v2.12.8  Add Apple Pa  ● replaced    Fri │  │   ✔ Smoke tests        passed  │
   v2.12.7  Log slow que  ● replaced    Fri │  │   ✔ Contract tests     passed  │
 ────────────────────────────────────────────────────────────────────────────────
  ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll

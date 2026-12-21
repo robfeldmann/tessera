@@ -1,25 +1,20 @@
 # The deploy dashboard at 40x14 with a check chosen and then scrolled out of sight by `K`
-# alone, no wheel. `J` scrolls the card to its checks, a tap chooses Soak, and `K` three
-# times scrolls the checks away. The chosen check stays Soak and nothing in sight shows
-# selected.
+# alone, no wheel. On the card's own screen `J` scrolls the card to its checks, a tap
+# chooses Soak, and `K` twice scrolls the checks away. The chosen check stays Soak and
+# nothing in sight shows selected.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
 
+key Enter
 key J
 key J
-key J
-key J
-key J
-key J
-key J
-key J
-click 10,13
-expect text 13 "│ ▌ ◷ Soak, 30 min            running  │"
+click 10,10
+expect text 10 "│ ▌ ◷ Soak, 30 min            running  │"
 key K
 key K
-key K
-# `check` warns `selection-visible` here, and the warning is expected: while the chosen
-# check is out of sight nothing in sight is chosen, until the owner decides how a list
-# draws its chosen row scrolled out of sight.
+expect text 7 "│ Cache cart totals                    │"
+# `check` warns `focused-visible` here, and the warning is expected: the checks keep the
+# focus while the chosen check is out of sight and nothing in sight is chosen, until the
+# owner decides how a list draws its chosen row scrolled out of sight.
 check

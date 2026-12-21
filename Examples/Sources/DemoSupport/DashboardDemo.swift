@@ -16,15 +16,19 @@ import TesseraHarness
 ///
 /// The page fits any height from 14 rows, a phone's screen with its keyboard up. The card
 /// of Deploys and Pods, and the section of Config, sit in a scroll view, so a short page
-/// cuts them and a part of them peeks under the table or the tree; see ``PageFit`` for
-/// what gives way, in order, as the height shrinks.
+/// cuts them; see ``PageFit`` for what gives way, in order, as the height shrinks. Under 80
+/// columns the table or the tree takes the tab alone, and a row's card is a screen of its
+/// own: Enter, or a tap on the row already chosen, shows it, with Back on its head, and Esc
+/// or Back goes back to the row chosen before.
 ///
 /// The keys, and the view that owns each:
 ///
 /// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
-///   the tree and the lists; on Deploys the card follows. Right and Left open and close the
-///   pod tree's parents.
+///   the tree and the lists; on Deploys the card beside the table follows. Right and Left
+///   open and close the pod tree's parents.
+/// - Under 80 columns Enter on a deploy or a pod shows its card as a screen of its own, and
+///   Esc goes back (the program).
 /// - Page down and page up move the selection of the table, the feed and a tree cut off by
 ///   its height a view of rows, the rows scrolling as far. The wheel scrolls the rows of
 ///   the table, the tree and the feed and leaves the selection where it is.
@@ -68,7 +72,6 @@ final class DashboardDemo: @MainActor Demo {
     case restart(pod: String)
     case rollBack(version: String)
   }
-
   static let name = "deploy-dashboard"
   static let minimum = TerminalSize(columns: 40, rows: 14)
   static let viewports: [Viewport] = [
@@ -122,6 +125,10 @@ final class DashboardDemo: @MainActor Demo {
   /// The furthest the shown tab's scroll view scrolls, as it last reported: 0, as an empty
   /// geometry reads, until it reports rows to scroll.
   var cardMaximum = 0
+  /// The tabs whose card shows as a screen of its own on the narrow page, from Enter or a
+  /// tap on a row until Back or Esc. Each tab keeps its own through a tab change and a
+  /// resize.
+  var cardScreens: Set<String> = []
   private var quitRequested = false
 
   var isFinished: Bool {
@@ -146,58 +153,32 @@ final class DashboardDemo: @MainActor Demo {
 // MARK: - Sizes
 
 extension DashboardDemo {
-  /// Whether the page is the narrow one: the card stacks under the table and the head row
-  /// splits. The wide page needs 80 columns for its head row.
+  /// Whether the page is the narrow one: a row's card is a screen of its own and the head
+  /// row splits. The wide page needs 80 columns for its head row.
   var isCompact: Bool {
     size.columns < 80
   }
 
   /// The width of the detail card beside the table: 34 columns from 80 to 99, so its
-  /// buttons, `Roll back` and `Checks` with their keys, fit on one row, and 40 from 100.
-  /// Under 80 columns the card stacks under the table at the page's full width.
-  var cardWidth: Int {
-    size.columns >= 100 ? 40 : 34
+  /// buttons, `Roll back` and `Checks` with their keys, fit on one row, and 40 from 100;
+  /// `nil` under 80 columns, where the card takes the page in the table's place.
+  var cardWidth: Int? {
+    isCompact ? nil : size.columns >= 100 ? 40 : 34
+  }
+
+  /// Whether the tab's card shows as a screen of its own in place of its table or tree.
+  var showsCardScreen: Bool {
+    isCompact && cardScreens.contains(tab)
+  }
+
+  /// Whether the tab's table or tree shows with no card: the narrow page before a row's
+  /// card is asked for, where the program takes the card's keys.
+  var showsPageAlone: Bool {
+    isCompact && (tab == "deploys" || tab == "pods") && !cardScreens.contains(tab)
   }
 
   var fit: PageFit {
     PageFit(size: size, dockTaken: confirm != nil || notice != nil)
-  }
-
-  /// The lines the deploys table takes, its heads and the rows in view: beside the card,
-  /// the height of the tab; over it, the rows ``PageFit`` leaves the table. A column gives
-  /// a view at least its content's height, so the table holds all the deploys and scrolls
-  /// them in this many lines.
-  var deployLines: Int {
-    isCompact
-      ? fit.split(fit.tabRows - 2, card: deployCardRows).main + 2 : fit.tabRows
-  }
-
-  /// The rows the deploy card's scroll view shows: under the table, what ``PageFit``
-  /// leaves it; beside the table, the height of the tab.
-  var deployCardViewport: Int {
-    isCompact ? fit.split(fit.tabRows - 2, card: deployCardRows).card : fit.tabRows
-  }
-
-  /// The rows of the deploy card, its border's two included: the change while it is
-  /// beside the table, the facts, a blank row, the four checks or log lines, a blank row
-  /// beside the table, and the buttons. ``deployCard`` is built of the same rows.
-  var deployCardRows: Int {
-    2 + (isCompact ? 0 : 1) + facts(of: deploy).count + 1 + 4 + (isCompact ? 0 : 1) + 1
-  }
-
-  /// The rows of the pod card, its border's two included: a pod's facts or a group's hint,
-  /// a blank row and Restart.
-  var podCardRows: Int {
-    2 + (cursorPod.map { podFactItems(of: $0).count } ?? 1) + 2
-  }
-
-  /// The rows the pod card's scroll view shows: under the tree, what the tree's rows in
-  /// sight and the blank row leave it, so a tree folded shorter than ``PageFit`` gives it
-  /// lets the card move up; beside the tree, the card's height, held to the tab's.
-  var podCardViewport: Int {
-    isCompact
-      ? min(podCardRows, max(fit.tabRows - (fit.hasGap ? 1 : 0) - treeShown, 0))
-      : min(podCardRows, fit.tabRows)
   }
 
   /// Whether Config keeps its blank rows: over the section's title and under it. They stay
@@ -215,6 +196,18 @@ extension DashboardDemo {
     return fit.tabRows >= longest + 6
   }
 
+  /// Whether the shown tab's scroll view is on screen and has rows to scroll. The table's
+  /// or the tree's screen holds no scroll view, whatever the card last reported.
+  var isCut: Bool {
+    cardMaximum > 0 && tab != "activity" && !showsPageAlone
+  }
+
+  /// The rows of the pod card, its border's two included: a pod's facts or a group's hint,
+  /// a blank row and Restart.
+  var podCardRows: Int {
+    2 + (cursorPod.map { podFactItems(of: $0).count } ?? 1) + 2
+  }
+
   /// The rows of Config's facts in sight, under the nav's row and the section's title: all
   /// of them while Edit sits under them.
   var configViewport: Int {
@@ -223,38 +216,20 @@ extension DashboardDemo {
       : max(fit.tabRows - (configPadded ? 4 : 2), 0)
   }
 
-  /// Whether the shown tab's scroll view has rows to scroll.
-  var isCut: Bool {
-    cardMaximum > 0
-  }
-
-  /// The rows the pod tree draws when every row is in sight: a zone, then while it is open
-  /// its nodes, each followed while it is open by its pods.
-  var treeRowCount: Int {
-    Pods.zones.reduce(0) { rows, zone in
-      guard folds.contains(zone.id) else {
-        return rows + 1
-      }
-      return zone.nodes.reduce(rows + 1) { rows, node in
-        rows + 1 + (folds.contains(node.id) ? pods[node.id]?.count ?? 0 : 0)
-      }
-    }
-  }
-
-  /// The rows of the pod tree in sight: over the card, what ``PageFit`` leaves it; beside
-  /// the card, the tab's.
-  var treeViewport: Int {
-    isCompact ? fit.split(fit.tabRows, card: podCardRows).main : fit.tabRows
-  }
-
-  /// The rows the pod tree takes on screen: its viewport, or fewer while its open rows
-  /// are fewer.
-  var treeShown: Int {
-    min(treeViewport, treeRowCount)
-  }
-
   var deploy: DashboardDeploy {
     deploys.first { $0.version == selected } ?? deploys[0]
+  }
+
+  /// The rows the scroll view of the tab `id` shows: the deploy card's, as tall as the tab;
+  /// the pod card's, its own height held to the tab's; or Config's facts. On the narrow
+  /// page a card's scroll view is inside its border, so it shows two rows fewer.
+  func viewport(of id: String) -> Int {
+    let border = isCompact ? 2 : 0
+    switch id {
+    case "deploys": return max(fit.tabRows - border, 0)
+    case "pods": return max(min(podCardRows, fit.tabRows) - border, 0)
+    default: return configViewport
+    }
   }
 
   /// The rows `section`'s facts take at this width: the grid indents them two columns and
@@ -278,28 +253,16 @@ extension DashboardDemo {
       return rows + lines
     }
   }
-
-  /// The rows the scroll view of the tab `id` shows: a card's, or Config's facts.
-  func viewport(of id: String) -> Int {
-    switch id {
-    case "deploys": deployCardViewport
-    case "pods": podCardViewport
-    default: configViewport
-    }
-  }
 }
 
 /// How the page fits its height: which of its rows give way, in order, as it shrinks.
 ///
-/// At 40 columns the table and the card stack, and as the height shrinks: the table keeps
-/// 7 rows while the card shows whole, then gives up its rows to 5 while the card stays
-/// whole; the card is cut to 5 rows (its head and every fact); the legend and the blank
-/// row over the card go together; the card is cut to 2 rows, its head with Promote and
-/// its first fact; the table gives up its rows to 3. The menubar, the breadcrumb (which
-/// names the environment a change acts on) and the badge with Refresh never go. At 80
-/// columns and more the card sits beside the table: the three blank rows of the chrome go
-/// once the card no longer fits whole, and the legend once the table would keep fewer
-/// than 5 rows. A confirm or a notice takes the dock's two rows from the tab.
+/// Under 80 columns a table, a tree or a row's card takes the tab alone: the legend goes
+/// once the tab would keep fewer than 7 rows with it. At 80 columns and more the card sits
+/// beside the table: the three blank rows of the chrome go once the card no longer fits
+/// whole, and the legend once the table would keep fewer than 5 rows. The menubar, the
+/// breadcrumb (which names the environment a change acts on) and the badge with Refresh
+/// never go. A confirm or a notice takes the dock's two rows from the tab.
 struct PageFit {
   var size: TerminalSize
   /// Whether a confirm or a notice holds the dock.
@@ -315,15 +278,9 @@ struct PageFit {
     !isCompact && size.rows >= 24
   }
 
-  /// Whether the dock shows the legend. It goes when the tab would keep fewer rows than
-  /// the table's 5 and the card's head and facts (wide: the table's 5) without it.
+  /// Whether the dock shows the legend: while the tab keeps 7 rows with it.
   var showsLegend: Bool {
-    isCompact ? size.rows >= 21 : size.rows >= 14
-  }
-
-  /// Whether a blank row parts the card from the table over it: with the legend.
-  var hasGap: Bool {
-    isCompact && showsLegend
+    size.rows - chromeRows - 2 >= 7
   }
 
   /// The rows of chrome over the tab's view: the menubar strip, the head and the tabs.
@@ -338,24 +295,6 @@ struct PageFit {
   /// The rows the tab's view gets.
   var tabRows: Int {
     max(size.rows - chromeRows - (isAiry ? 1 : 0) - dockRows, 0)
-  }
-
-  /// How the stacked page parts `rows` between the view over the card and a card of
-  /// `card` rows, the blank row between them taken first: 3 rows over a peek of 2, the
-  /// view up to 5, the card up to 5, the card whole, then the view takes the rest.
-  func split(_ rows: Int, card: Int) -> (main: Int, card: Int) {
-    var left = max(rows - (hasGap ? 1 : 0), 0)
-    func take(_ wanted: Int) -> Int {
-      let taken = min(max(wanted, 0), left)
-      left -= taken
-      return taken
-    }
-    var main = take(3)
-    var shown = take(min(2, card))
-    main += take(2)
-    shown += take(min(5, card) - shown)
-    shown += take(card - shown)
-    return (main + left, shown)
   }
 }
 
@@ -441,6 +380,35 @@ extension DashboardDemo {
     }
   }
 
+  /// A press or a key move that reached the table's row `version`. A move to another row
+  /// chooses it; on the narrow page a press on the row already chosen shows its card.
+  ///
+  /// Interim: the table reports a press on a row and a key's move to it alike, as a
+  /// selection, so the press that shows the card is told apart only by its reaching the
+  /// row already chosen, which no key move does. A double press reports an activation,
+  /// which shows the card too. Once the table reports a single press as an activation,
+  /// this is `chooseDeploy` again and the activation alone shows the card.
+  func pickDeploy(_ version: String) {
+    if isCompact, version == selected {
+      showCard()
+    } else {
+      chooseDeploy(version)
+    }
+  }
+
+  /// Shows the tab's card as a screen of its own, from its top.
+  func showCard() {
+    act {
+      cardScreens.insert(tab)
+      scrolls[tab] = 0
+    }
+  }
+
+  /// Leaves the card's screen for the table or the tree, on the row chosen before.
+  func back() {
+    act { cardScreens.remove(tab) }
+  }
+
   /// Whether the deploy `version` can be promoted: it is the canary.
   func canPromote(_ version: String) -> Bool {
     deploys.first { $0.version == version }?.state == .canary
@@ -478,7 +446,7 @@ extension DashboardDemo {
     act { selectedEvent = id }
   }
 
-  /// Opens the deploy of an event on the Deploys tab.
+  /// Opens the deploy of an event on the Deploys tab; on the narrow page, its card.
   func openDeploy(of eventID: String) {
     guard let index = eventIndex(eventID), let version = event(at: index).deploy else {
       return
@@ -486,6 +454,9 @@ extension DashboardDemo {
     act {
       selectedEvent = eventID
       tab = "deploys"
+      if isCompact {
+        cardScreens.insert("deploys")
+      }
       selected = version
       checkSelection = nil
       logs = nil
@@ -599,28 +570,19 @@ extension DashboardDemo {
     act { confirm = .restart(pod: pod) }
   }
 
-  /// The facts the pod card lists: the zone, the CPU and the memory only beside the tree.
+  /// The facts the pod card lists.
   func podFactItems(of pod: String) -> [KVItem] {
     let home = home(of: pod)
-    var facts = [
+    return [
       KVItem("image", Pods.image(of: pod)),
       KVItem("status", "ready", icon: .enabled, tone: .success),
       KVItem("node", home?.node ?? ""),
-    ]
-    if !isCompact {
-      facts.append(KVItem("zone", home?.zone ?? ""))
-    }
-    facts += [
+      KVItem("zone", home?.zone ?? ""),
       KVItem("age", replaced.contains(pod) ? "just now" : "26m"),
       KVItem("restarts", "\(Pods.restarted[pod, default: 0])"),
+      KVItem("cpu", "310m of 1"),
+      KVItem("memory", "612 MiB of 1 GiB"),
     ]
-    if !isCompact {
-      facts += [
-        KVItem("cpu", "310m of 1"),
-        KVItem("memory", "612 MiB of 1 GiB"),
-      ]
-    }
-    return facts
   }
 
   /// The node and zone a pod is on.
@@ -636,12 +598,18 @@ extension DashboardDemo {
     Pods.zones.lazy.flatMap(\.nodes).first { pods[$0.id]?.contains(pod) == true }?.id
   }
 
-  /// Shows the deploy's logs on the Deploys tab, from wherever the owner is.
+  /// Shows the deploy's logs on the Deploys tab, from wherever the owner is; on the
+  /// narrow page, on the card's screen. The same press again shows the checks, while the
+  /// card is in sight.
   func showLogs() {
     act {
+      let unseen = isCompact && !cardScreens.contains("deploys")
       tab = "deploys"
       confirm = nil
-      logs = logs == nil ? "deploy" : nil
+      if isCompact {
+        cardScreens.insert("deploys")
+      }
+      logs = logs == nil || unseen ? "deploy" : nil
     }
   }
 

@@ -7,24 +7,24 @@ acme > checkout-api > production
   Version  Change           State
 ----------------------------------------
 > v2.14.0  Cache cart tota  * canary   #
-  v2.13.2  Fix tax roundin  * live     |
-  v2.13.1  Retry payment w  * reverted |
-  v2.13.0  Split the cart   * replaced |
-  v2.12.9  Bump TLS librar  * replaced |
-  v2.12.8  Add Apple Pay    * replaced |
-  v2.12.7  Log slow querie  * replaced |
-
-+- v2.14.0 ----------- [^ Promote  p] -+
-| commit  a1b9f3e                      |
-| author  Ada Lovelace                 |
-| pods    6 of 12 at 50%               |
-| next    100% at 15:02                |
-|                                      |
-|   [ok] Smoke tests           passed  |
-|   [ok] Contract tests        passed  |
-|   [ok] Migrations            passed  |
-|   [*] Soak, 30 min          running  |
-| [Roll back  shift-r | Logs  l]       |
-+--------------------------------------+
+  v2.13.2  Fix tax roundin  * live     #
+  v2.13.1  Retry payment w  * reverted #
+  v2.13.0  Split the cart   * replaced #
+  v2.12.9  Bump TLS librar  * replaced #
+  v2.12.8  Add Apple Pay    * replaced #
+  v2.12.7  Log slow querie  * replaced #
+  v2.12.6  Trim cart paylo  * reverted #
+  v2.12.5  New Postgres dr  * replaced |
+  v2.12.4  Rename tax serv  * replaced |
+  v2.12.3  Index the order  * replaced |
+  v2.12.2  Drop the old co  * replaced |
+  v2.12.1  Fix a currency   * replaced |
+  v2.12.0  Batch inventory  * replaced |
+  v2.11.9  Upgrade the HTT  * reverted |
+  v2.11.8  Mask card numbe  * replaced |
+  v2.11.7  Move sessions t  * replaced |
+  v2.11.6  Speed up the se  * replaced |
+  v2.11.5  Fix the empty c  * replaced |
+  v2.11.4  Add order notes  * replaced |
 ----------------------------------------
 up/down move | [/] view | q quit

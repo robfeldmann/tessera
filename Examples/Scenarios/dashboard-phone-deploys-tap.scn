@@ -1,0 +1,30 @@
+# The deploy dashboard's Deploys tab at 40x14 under a thumb. A tap on a row that is not
+# chosen chooses it and shows no card; a tap on the row already chosen shows its card; a
+# double tap on a row not chosen chooses it and shows its card at once. A tap on Back goes
+# back to the table on the row chosen before.
+#
+# Interim: the table reports a tap on a row and a key's move to it alike, as a selection,
+# so the demo tells the tap that shows a card only by its reaching the row already chosen.
+# Once the table reports a single tap as an activation, the first tap on a row shows its
+# card too, and this scenario changes with it.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+click 3,9
+expect state role=table cursor "v2.13.2"
+expect text "▌ v2.13.2  Fix tax"
+check
+shot chosen
+click 3,9
+expect text 6 "╭─ ▐‹ Back▌  v2.13.2 ─ [⇑ Promote  p] ─╮"
+check
+shot tapped
+click role=button label=Back
+expect state role=table cursor "v2.13.2"
+expect focused role=table
+
+double-click 3,10
+expect text 6 "╭─ ▐‹ Back▌  v2.13.1 ─ [⇑ Promote  p] ─╮"
+key Escape
+expect state role=table cursor "v2.13.1"

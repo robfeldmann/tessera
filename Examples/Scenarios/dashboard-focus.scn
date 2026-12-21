@@ -5,7 +5,8 @@
 # is true wherever focus is. The table on Deploys has focus from launch and Tab walks on to
 # the checks; `]` moves on to Pods, where the tree has focus (on a leaf, where the cursor
 # starts, then on a parent), and to Activity, where the feed has it, and Config has nothing
-# to focus.
+# to focus. At 40 columns the card is a screen of its own, so Enter, not Tab, brings the
+# checks, whose legend lists Esc going back.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
@@ -56,10 +57,11 @@ key [
 expect focused role=table
 check
 shot table-40
-key Tab
+key Enter
 expect focused role=list
 check
 shot checks-40
+key Escape
 key ]
 expect focused role=tree
 check

@@ -2,7 +2,9 @@
 # The nav and the section's title keep their rows and the blank rows go, so the facts keep
 # six rows; Edit moves up to the title's row, so it stays in sight while the facts scroll
 # under it. The last fact wraps to a seventh row, which the wheel over the facts or `J`
-# brings into sight. At 40x20 every fact fits, so Edit goes back under them.
+# brings into sight. At 40x20 every fact fits with the key legend under them, which shows
+# wherever the tab keeps seven rows with it, so Edit stays on the title's row; at 40x16 the
+# wrapped row is out of sight again.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -35,10 +37,11 @@ expect text 7 "Production                   ▐✎ Edit  e▌"
 resize 40x20
 expect text 10 "  region     eu-west-1"
 expect text 16 "             min"
-expect text 18 "  ▐✎ Edit  e▌"
+expect text 8 "Production                   ▐✎ Edit  e▌"
+expect text 19 " [/]  view   F10  menus   q  quit"
 check
 shot config-20
 
 resize 40x16
-expect text "             min"
+expect text 13 "  rollback   error rate over 0.50% for 5"
 shot config-16
