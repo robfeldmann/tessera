@@ -406,7 +406,7 @@ struct LaidOutSizeTests {
   @Test
   func `a kind in a horizontal scroll view sees the columns that show`() {
     let seen = Seen()
-    var offset = TerminalPosition(column: 0, row: 0)
+    var offset = TerminalPosition(column: 5, row: 0)
     let graph = ViewGraph(
       root: {
         ScrollView(.horizontal, offset: Binding(get: { offset }, set: { offset = $0 })) {
@@ -414,11 +414,6 @@ struct LaidOutSizeTests {
         }
         .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 8, rows: 6))
-    // Default focus lands on the pager, which is wider than the viewport, so the graph
-    // shows its first column: the program moves the offset once focus has landed.
-    graph.layoutIfNeeded()
-    offset = TerminalPosition(column: 5, row: 0)
-    graph.update()
     graph.layoutIfNeeded()
 
     #expect(state(graph, "size") == .string("20x6"))

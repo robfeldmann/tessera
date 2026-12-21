@@ -179,9 +179,11 @@ package protocol DescribedView: View {
   ///
   /// After a layout the graph moves the scroll ports that hold the focused view to show
   /// this part: when focus lands on the view, after it shows the view; when the part moves,
-  /// unless a turn of the wheel moved it; and when a layout hides it, as a resize can,
-  /// unless the user moved the port last. The graph reads it from the view's current value
-  /// and holds it to the view's frame. By default the view answers `nil`.
+  /// unless a turn of the wheel moved it; and when a layout hides it, as a resize can. A
+  /// port the user moved last, or the program since, stays unless the view moved the part
+  /// on an event it took. A port stays on an axis where the part covers its viewport. The
+  /// graph reads the part from the view's current value and holds it to the view's frame.
+  /// By default the view answers `nil`.
   var revealRect: Rect? { get }
 
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.

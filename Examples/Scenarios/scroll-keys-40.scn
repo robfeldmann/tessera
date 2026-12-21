@@ -94,10 +94,12 @@ check
 
 # End goes to the list's last row, which the page brings into sight. The next End, which the
 # list cannot use, scrolls the page to its end: a scroll key moves nothing else, so the list
-# keeps focus out of sight until a key moves its row.
+# keeps focus out of sight until a key moves its row. The `check` warns `focused-visible`
+# for that list and passes.
 key End
 expect state role=list selectedRow 8
 expect state id=page scroll 10
 key End
 expect state role=list selectedRow 8
 expect state id=page scroll 21
+check

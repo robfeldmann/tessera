@@ -428,14 +428,21 @@ extension Table {
   /// whole table before the first layout, while no row has the cursor, or while the wheel
   /// moved it out of view.
   package var revealRect: Rect? {
-    guard let window = window(viewState), let cursor = viewState.cursor,
-      let index = rows.firstIndex(where: { $0.id == cursor }),
-      (window.first..<window.first + window.count).contains(index)
+    guard let geometry = laidOut, let cursor = viewState.cursor,
+      let index = rows.firstIndex(where: { $0.id == cursor })
     else {
       return nil
     }
-    let line = TableDrawing(self, state: viewState, isFocused: true).headLines
-    return Rect(column: 0, row: line + index - window.first, columns: Int.max, rows: 1)
+    let drawing = TableDrawing(self, state: viewState, isFocused: true)
+    var environment = EnvironmentValues()
+    environment.charset = geometry.charset
+    let window = drawing.window(
+      width: geometry.size.columns, height: geometry.size.rows, in: environment)
+    guard (window.first..<window.first + window.count).contains(index) else {
+      return nil
+    }
+    return Rect(
+      column: 0, row: drawing.headLines + index - window.first, columns: Int.max, rows: 1)
   }
 }
 
