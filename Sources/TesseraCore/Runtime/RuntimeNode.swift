@@ -1,11 +1,13 @@
 import TesseraTerminalCore
 
 package final class RuntimeNode {
-  /// How many proposals a node keeps its measurements at, 48 bytes each, so at most about
-  /// 3 KiB a node. One pass proposes a stack or a text up to a few dozen sizes as its
-  /// container distributes room and asks the same sizes again, so the bound is well above
-  /// that; it keeps a clean node whose parent proposes a new size on each pass, beside a
-  /// sibling that grows, from holding every size it was ever proposed.
+  /// How many measurements a node keeps from earlier layout passes, at 56 bytes each.
+  ///
+  /// A node that holds this many and is measured at a new proposal drops the earliest kept
+  /// measurement the current pass has not taken or read, or, when the pass used every one,
+  /// keeps them all. So a pass never drops a measurement it used, however many sizes deeply
+  /// nested stacks ask one node, and a clean node whose parent proposes a new size on each
+  /// pass, beside a sibling that grows, holds at most this many and one pass's more.
   private static let keptMeasurements = 64
 
   package let identity: NodeIdentity
@@ -20,11 +22,12 @@ package final class RuntimeNode {
   package var leafStorage: (any _LeafStorage)?
   package var proposal: ProposedSize?
   package var measuredSize: TerminalSize?
-  /// What the node measured at each proposal since it was last marked for layout, the
-  /// latest last. Marking a node for layout marks every node above it and forgets what
-  /// each of them measured, so a node that is not marked measures what it held: its view,
-  /// its environment, its state, and everything below it are what they were.
-  private var measurements: [(proposal: ProposedSize, size: TerminalSize)] = []
+  /// What the node measured at each proposal since it was last marked for layout, with
+  /// the last layout pass that took or read it. Marking a node for layout marks every node
+  /// above it and forgets what each of them measured, so a node that is not marked
+  /// measures what it held: its view, its environment, its state, and everything below it
+  /// are what they were.
+  private var measurements: [(proposal: ProposedSize, size: TerminalSize, pass: Int)] = []
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   /// The clip the layout that placed the node asked for, or `nil` when it asked for none
@@ -93,6 +96,11 @@ package final class RuntimeNode {
   /// `nil` when there is none, so the hit test skips a subtree a position misses.
   package var hitBounds: Rect?
 
+  /// How many measurements the node keeps.
+  package var keptMeasurementCount: Int {
+    measurements.count
+  }
+
   package init<Content: View>(
     identity: NodeIdentity,
     slot: _ViewSlot?,
@@ -124,18 +132,25 @@ package final class RuntimeNode {
   }
 
   /// What the node measured at `proposal` since it was last marked for layout, if it was
-  /// measured at it.
-  package func measurement(at proposal: ProposedSize) -> TerminalSize? {
-    measurements.first { $0.proposal == proposal }?.size
+  /// measured at it, recorded as used in layout pass `pass`.
+  package func measurement(at proposal: ProposedSize, pass: Int) -> TerminalSize? {
+    guard let index = measurements.firstIndex(where: { $0.proposal == proposal }) else {
+      return nil
+    }
+    measurements[index].pass = pass
+    return measurements[index].size
   }
 
-  /// Keeps `size` as what the node measures at `proposal`, forgetting the oldest
-  /// measurement when the node holds as many as it keeps.
-  package func remember(_ size: TerminalSize, at proposal: ProposedSize) {
-    if measurements.count == Self.keptMeasurements {
-      measurements.removeFirst()
+  /// Keeps `size` as what the node measures at `proposal`, taken in layout pass `pass`,
+  /// dropping the earliest kept measurement that pass has not used when the node holds as
+  /// many as it keeps.
+  package func remember(_ size: TerminalSize, at proposal: ProposedSize, pass: Int) {
+    if measurements.count >= Self.keptMeasurements,
+      let stale = measurements.firstIndex(where: { $0.pass != pass })
+    {
+      measurements.remove(at: stale)
     }
-    measurements.append((proposal, size))
+    measurements.append((proposal, size, pass))
   }
 
   package func forgetMeasurements() {

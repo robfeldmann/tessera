@@ -39,6 +39,9 @@ public final class ViewGraph {
     environmentOverrides: []
   )
   private var size: TerminalSize
+  /// The number of the layout pass under way, or of the last one, which a node records with
+  /// each measurement it takes or reads.
+  private var layoutPass = 0
   private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
@@ -254,6 +257,7 @@ extension ViewGraph {
     let start = now()
     var settlingPasses = 0
     repeat {
+      layoutPass += 1
       subviewSpreads.removeAll(keepingCapacity: true)
       subviewSpreadVisits = 0
       let proposal = ProposedSize(width: size.columns, height: size.rows)
@@ -394,6 +398,7 @@ extension ViewGraph {
   /// what every node measured, so the next pass measures every node again.
   package func measuredRootSize(proposing proposal: ProposedSize) -> TerminalSize {
     let recorded = statistics
+    layoutPass += 1
     subviewSpreads.removeAll(keepingCapacity: true)
     let measured = measure(rootNode, proposal: proposal)
     subviewSpreads.removeAll(keepingCapacity: true)
@@ -927,7 +932,7 @@ extension ViewGraph {
   /// What `node` measures at `proposal`: what it measured at it before, while neither it
   /// nor anything below it has been marked for layout since, and otherwise measured now.
   private func measure(_ node: RuntimeNode, proposal: ProposedSize) -> TerminalSize {
-    if let cached = node.measurement(at: proposal) {
+    if let cached = node.measurement(at: proposal, pass: layoutPass) {
       node.proposal = proposal
       node.measuredSize = cached
       return cached
@@ -963,7 +968,7 @@ extension ViewGraph {
       measured = TerminalSize(columns: width, rows: height)
     }
 
-    node.remember(measured, at: proposal)
+    node.remember(measured, at: proposal, pass: layoutPass)
     node.measuredSize = measured
     return measured
   }
@@ -1443,6 +1448,16 @@ extension ViewGraph {
   /// The view the node `identity` names holds now, as the graph last brought it up to
   /// date and laid it out, or `nil` when no node has that identity.
   package func view(at identity: NodeIdentity) -> (any View)? {
+    node(at: identity)?.view
+  }
+
+  /// How many measurements the node `identity` names keeps for the next layout pass to
+  /// reuse, or `nil` when no node has that identity.
+  package func keptMeasurementCount(at identity: NodeIdentity) -> Int? {
+    node(at: identity)?.keptMeasurementCount
+  }
+
+  private func node(at identity: NodeIdentity) -> RuntimeNode? {
     func find(in node: RuntimeNode) -> RuntimeNode? {
       if node.identity == identity {
         return node
@@ -1454,7 +1469,7 @@ extension ViewGraph {
       }
       return nil
     }
-    return find(in: rootNode)?.view
+    return find(in: rootNode)
   }
 
   private func collectParts(
