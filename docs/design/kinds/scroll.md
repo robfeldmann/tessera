@@ -510,6 +510,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
 4. **Plan 032 step 12.2 — reveal on focus change (implemented):** move focus into hidden content and the scroll views that hold it bring it into view.
 5. **Plan 032 Phase 14 — collections:** List and Table reuse the indicator geometry and this viewport contract. `ScrollIndicator` remains the established indicator owner; integration does not take that ownership back.
+6. **Border placement (implemented):** `ScrollIndicatorPlacement` and `.scrollIndicatorPlacement(_:)`; under `.border` a vertical scroll view in a Box, or in a card, whose ring is a Box's, reserves no column, and the box paints the `standard` thumb on its right border after its content ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The other presets and `.scrollIndicatorStyle(_:)` are not yet implemented.
 
 ## Requirements
 
