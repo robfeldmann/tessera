@@ -836,7 +836,12 @@ def linux_test(name: str, args: list[str]) -> int:
 set -euo pipefail
 repo_root="$1"
 swift_version="$2"
-shift 2
+warnings_as_errors="$3"
+shift 3
+
+if [[ -n "$warnings_as_errors" ]]; then
+  export TESSERA_WARNINGS_AS_ERRORS="$warnings_as_errors"
+fi
 
 source ~/.local/share/swiftly/env.sh
 export PATH=~/.local/bin:$PATH
@@ -874,6 +879,7 @@ swiftly run "+$swift_version" swift test --scratch-path "$scratch" \
                 "bash",
                 str(ROOT),
                 swift_version,
+                os.environ.get("TESSERA_WARNINGS_AS_ERRORS", ""),
                 *args,
             ],
             check=False,
@@ -1414,9 +1420,16 @@ Remove-Item $archive -Force
 def windows_test(name: str, args: list[str]) -> int:
     windows_boot(name)
     swift_args = ", ".join(ps_quote(arg) for arg in args)
+    warnings_as_errors = os.environ.get("TESSERA_WARNINGS_AS_ERRORS")
+    export = (
+        f"$env:TESSERA_WARNINGS_AS_ERRORS = {ps_quote(warnings_as_errors)}"
+        if warnings_as_errors
+        else ""
+    )
     result = windows_guest(
         name,
         f"""
+{export}
 $checkout = Join-Path $env:USERPROFILE {ps_quote(GUEST_CHECKOUT)}
 & (Join-Path $checkout "scripts\\run-windows-tests.ps1") -RepoPath $checkout `
     -SwiftTestArgs @({swift_args})

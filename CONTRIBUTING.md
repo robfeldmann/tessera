@@ -124,15 +124,18 @@ mise run core:test             # 2. the complete Swift test suite
 mise run quality:lint          # 3. strict format, lint, Markdown, spelling, wireframe, and architecture checks
 ```
 
-Steps 2 and 3 are bundled as `mise run ci:check` if you prefer one command. On macOS, also run `mise run docs:lint` when a change touches `.docc` files, public API doc comments, or reference documentation (DocC validation is macOS-only): `quality:lint` skips the `docc` step, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
+Steps 2 and 3 are bundled as `mise run ci:check` if you prefer one command, which also fails on a [compiler warning](#compiler-warnings). On macOS, also run `mise run docs:lint` when a change touches `.docc` files, public API doc comments, or reference documentation (DocC validation is macOS-only): `quality:lint` skips the `docc` step, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
 
 ### Compiler warnings
 
-A Swift warning in the package or the Examples, tests included, fails CI. The `test` legs, `test (parallel, ubuntu-latest)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:build-test`, which sets the variable, or set it on a command:
+A Swift warning in the package or the Examples, tests included, fails CI. The `test` legs, `test (parallel, ubuntu-latest)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (xcode-27)` and `test (parallel, ubuntu-latest)` report a failure without failing the run, so a warning that only Xcode 27.2 prints does not block a merge.
+
+An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:build-test`, which sets the variable for the package, the Examples, and their tests. `mise run ci:check` sets it for what it compiles, which leaves out the Examples' tests. You can also set it on a command; the VM tasks pass it into their guest, where they build and test the package but not the Examples:
 
 ```sh
 TESSERA_WARNINGS_AS_ERRORS=1 swift build --build-tests --only-use-versions-from-resolved-file
 TESSERA_WARNINGS_AS_ERRORS=1 swift build --build-tests --only-use-versions-from-resolved-file --package-path Examples
+TESSERA_WARNINGS_AS_ERRORS=1 mise run vm:linux-test   # or vm:windows-test
 ```
 
 Some warnings appear only on one platform or toolchain, so a clean macOS build does not rule out a failure on Linux, Windows, or the other [toolchain lane](docs/architecture/toolchain-lanes.md). Warnings from dependencies, the C targets, and the linker do not fail a build, and a package that depends on Tessera by version never sees Tessera's warnings.

@@ -22,6 +22,7 @@ Before 1.0 a deprecation lasts one minor release: SemVer lets a `0.x` minor rele
 - Deprecations are hard: `@available(*, deprecated, …)`, which warns on every platform. Platform-specific soft deprecation (`@available(macOS, deprecated: 9999, …)`) is not used, because Tessera builds on Linux and Windows, where it is ignored.
 - Prefer `renamed:` whenever the replacement is a direct substitution, since it drives Xcode's fix-it. Otherwise `message:` names the replacement in single quotes and links to the migration guide section that covers it.
 - An `unavailable` stub keeps the old signature and forwards to the replacement (a `typealias` where possible), so the fix-it and the documentation stay correct. A deprecated or unavailable declaration that would collide with its replacement in overload resolution takes `@_disfavoredOverload`.
+- A test that still covers a deprecated API carries `@available(*, deprecated)`, which keeps it free of the warning while other uses [fail CI](../../CONTRIBUTING.md#compiler-warnings).
 
 ### Where old API lives
 

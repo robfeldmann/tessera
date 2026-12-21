@@ -351,11 +351,10 @@ for target in package.targets {
 // MARK: - 🚨 Warnings as Errors
 
 // CI's jobs that compile the examples set TESSERA_WARNINGS_AS_ERRORS=1, so a Swift warning
-// in any of these targets, tests included, fails them; without the variable a build only
-// warns (CONTRIBUTING.md).
+// in any target here, tests included, fails them; without the variable a build only warns
+// (CONTRIBUTING.md).
 if Context.environment["TESSERA_WARNINGS_AS_ERRORS"] == "1" {
-  for target in package.targets
-  where AllTesseraExampleTargetNames.contains(target.name) || target.type == .test {
+  for target in package.targets {
     target.swiftSettings = (target.swiftSettings ?? []) + [.treatAllWarnings(as: .error)]
   }
 }
