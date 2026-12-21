@@ -392,22 +392,6 @@ extension DashboardDemo {
     }
   }
 
-  /// A press or a key move that reached the table's row `version`. A move to another row
-  /// chooses it; on the narrow page a press on the row already chosen shows its card.
-  ///
-  /// Interim: the table reports a press on a row and a key's move to it alike, as a
-  /// selection, so the press that shows the card is told apart only by its reaching the
-  /// row already chosen, which no key move does. A double press reports an activation,
-  /// which shows the card too. Once the table reports a single press as an activation,
-  /// this is `chooseDeploy` again and the activation alone shows the card.
-  func pickDeploy(_ version: String) {
-    if isCompact, version == selected {
-      showCard()
-    } else {
-      chooseDeploy(version)
-    }
-  }
-
   /// Shows the tab's card as a screen of its own, from its top.
   func showCard() {
     act {

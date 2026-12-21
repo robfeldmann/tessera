@@ -276,12 +276,20 @@ extension DashboardDemo {
     )
     .selectable()
     .selected(selected)
-    .onSelect { id in self.pickDeploy(id) }
-    // Enter and a double press show the card only where it is a screen of its own: beside
-    // the table it is in sight, and Enter is not on offer.
+    .onSelect { id in self.chooseDeploy(id) }
+    // Enter and a press show the card only where it is a screen of its own: beside the
+    // table it is in sight, and Enter is not on offer. There one tap on a row shows it; the
+    // value is set on the table alone, so the card's checks keep the double press.
     return (isCompact ? table.onActivate { _ in self.showCard() } : table)
+      .rowActivates(on: rowActivation)
       .prefersDefaultFocus()
       .frame(maxHeight: .lines(fit.tabRows))
+  }
+
+  /// Which press on a deploy or a pod shows its card: one tap on the narrow page, where
+  /// the card is a screen of its own; the double press beside it.
+  private var rowActivation: RowActivation {
+    isCompact ? .firstPress : .secondPress
   }
 
   private var deployCard: some View {
@@ -394,12 +402,6 @@ extension DashboardDemo {
       page: { podTree },
       card: { podCard }
     )
-    // Interim: the tree takes Enter only on a row that folds and reports no press on the
-    // cursor's row, so the program takes Enter on a pod, and a press never shows its card.
-    // Once the tree reports an activation, its `onActivate` shows the card here.
-    .keyBinding("enter", label: "open", priority: 2, isEnabled: podKeysOnPage) {
-      self.showCard()
-    }
     .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
       self.askRestart()
     }
@@ -412,7 +414,7 @@ extension DashboardDemo {
   }
 
   private var podTree: some View {
-    Tree(
+    let tree = Tree(
       Pods.zones.map { zone in
         TreeNode(
           zone.name, id: zone.id,
@@ -432,7 +434,12 @@ extension DashboardDemo {
     .cursor(podCursor)
     .onCursor { id in self.moveCursor(to: id) }
     .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
-    .frame(maxHeight: .lines(fit.tabRows))
+    // Every item without children is a pod. Its card shows as a screen of its own only on
+    // the narrow page; beside the tree it is in sight, and a card left set there would show
+    // later, when the window narrows.
+    return (isCompact ? tree.onActivate { _ in self.showCard() } : tree)
+      .rowActivates(on: rowActivation)
+      .frame(maxHeight: .lines(fit.tabRows))
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group

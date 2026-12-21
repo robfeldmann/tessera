@@ -1,10 +1,10 @@
 # The Pods tab at 40x30, where the tree takes the tab alone and a pod's card is a screen of
 # its own: Enter on a pod shows its card and Esc goes back, the cursor where it was; on a
 # group row Enter folds the group and `S` asks nothing; Restart on a pod's card replaces the
-# pod, the card and, back on the tree, the cursor naming the new one. A click on a row
-# moves the cursor, so Enter then shows that pod's card, but the click itself shows none:
-# the tree reports no press on the row it is on, so until it does, Enter is the way to a
-# pod's card here (interim).
+# pod, the card and, back on the tree, the cursor naming the new one. The tree's rows
+# activate on the first press: a tap on a pod shows its card, a tap on a group's name folds
+# the group, and a drag from one pod to another moves the cursor to the first and shows no
+# card.
 app deploy-dashboard
 size 40x30
 term colors=true theme=dark
@@ -28,12 +28,12 @@ expect text 29 " ↑↓  move   [/]  view   q  quit"
 key Enter
 expect text "▌ │ ▸   node-a1"
 shot group-folded
-key Enter
-click role=treeRow label="checkout-7d9f-2kq4"
+click role=treeRow label="node-a1"
+expect text "▌ │ ▾   node-a1"
+drag role=treeRow label="checkout-7d9f-2kq4" to role=treeRow label="checkout-6c1e-r5tw"
 expect state role=tree cursor "checkout-7d9f-2kq4"
-click role=treeRow label="checkout-7d9f-2kq4"
 expect text "▌ │ │   ● checkout-7d9f-2kq4"
-key Enter
+click role=treeRow label="checkout-7d9f-2kq4"
 expect text "╭─ ▐‹ Back▌  checkout-7d9f-2kq4"
 key Escape
 key ArrowDown
