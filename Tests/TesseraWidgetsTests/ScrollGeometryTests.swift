@@ -80,7 +80,7 @@ func `the first layout tells the program the scroll view's geometry`() {
 
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3"])
 }
 
 @Test
@@ -93,7 +93,7 @@ func `a resize tells the program the new viewport`() {
   graph.resize(to: TerminalSize(columns: 8, rows: 4))
   _ = withTestFrame(size: TerminalSize(columns: 8, rows: 4)) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x5 8x4 0,0 0,1"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3", "6x5 7x4 0,0 0,1"])
 }
 
 @Test
@@ -107,7 +107,7 @@ func `a change of content tells the program the new content size`() {
   graph.update()
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x9 8x2 0,0 0,7"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3", "6x9 7x2 0,0 0,7"])
 }
 
 @Test
@@ -120,7 +120,7 @@ func `a move tells the program the new offset`() throws {
   _ = try scrollPortView(in: graph).scroll(to: TerminalPosition(column: 0, row: 2))
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x5 8x2 0,2 0,3"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3", "6x5 7x2 0,2 0,3"])
 }
 
 @Test
@@ -152,7 +152,7 @@ func
   graph.update()
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3"])
 }
 
 /// A program whose heading shows whether there is anything to scroll and pages by its own
@@ -199,8 +199,8 @@ func `what the program does with the geometry shows in the frame of the same ste
   assertInlineSnapshot(of: first, as: .bufferState) {
     """
     r o w   0   o f   1
-    l i n e   1 · · · ·
-    l i n e   2 · · · ·
+    l i n e   1 · · · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    l i n e   2 · · · │{dim}
     """
   }
   assertInlineSnapshot(of: resized, as: .bufferState) {
@@ -225,13 +225,13 @@ func `a program that answers every change with another is told twice in one fram
 
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x6 8x2 0,0 0,4"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3", "6x6 7x2 0,0 0,4"])
   #expect(model.lines == 7)
   #expect(!graph.needsLayout)
   assertInlineSnapshot(of: buffer, as: .bufferState) {
     """
-    l i n e   1 · ·
-    l i n e   2 · ·
+    l i n e   1 · █{fg=ansi(TesseraTerminalANSI.ANSIColor.brightCyan)}
+    l i n e   2 · │{dim}
     """
   }
 }
@@ -260,9 +260,9 @@ func
 
   #expect(stopped == 1)
   #expect(idle == 1)
-  #expect(toldWhileIdle == ["6x5 8x2 0,0 0,3", "6x6 8x2 0,0 0,4"])
+  #expect(toldWhileIdle == ["6x5 7x2 0,0 0,3", "6x6 7x2 0,0 0,4"])
   #expect(graph.statistics.unreportedScrollGeometries == 0)
-  #expect(model.toldDescriptions.last == "6x7 9x2 0,0 0,5")
+  #expect(model.toldDescriptions.last == "6x7 8x2 0,0 0,5")
 }
 
 @Test
@@ -279,7 +279,7 @@ func `a scroll view that stops reporting forgets the geometry it last reported`(
   graph.update()
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.toldDescriptions == ["6x5 8x2 0,0 0,3", "6x5 8x2 0,0 0,3"])
+  #expect(model.toldDescriptions == ["6x5 7x2 0,0 0,3", "6x5 7x2 0,0 0,3"])
 }
 
 @Test
@@ -292,4 +292,36 @@ func `a graph that routes no input reports no geometry`() {
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   #expect(model.told.isEmpty)
+}
+
+/// Five lines in a scroll view two rows tall, which overflows, with its indicators shown
+/// or hidden.
+private struct MarkRoot: View {
+  let model: GeometryModel
+  let indicators: ScrollIndicatorVisibility
+
+  var body: some View {
+    ScrollView {
+      Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
+    }
+    .onScrollGeometryChange { model.told.append($0) }
+    .scrollIndicators(indicators)
+  }
+}
+
+@Test
+func `the viewport a program is told leaves out the column the mark takes`() {
+  let size = TerminalSize(columns: 8, rows: 2)
+  let marked = GeometryModel(lines: 5)
+  let unmarked = GeometryModel(lines: 5)
+  let markedGraph = ViewGraph(
+    root: { MarkRoot(model: marked, indicators: .automatic) }, size: size)
+  let unmarkedGraph = ViewGraph(
+    root: { MarkRoot(model: unmarked, indicators: .hidden) }, size: size)
+
+  _ = withTestFrame(size: size) { markedGraph.render(into: $0) }
+  _ = withTestFrame(size: size) { unmarkedGraph.render(into: $0) }
+
+  #expect(marked.toldDescriptions == ["6x5 7x2 0,0 0,3"])
+  #expect(unmarked.toldDescriptions == ["6x5 8x2 0,0 0,3"])
 }
