@@ -202,6 +202,13 @@ extension DashboardDemo {
     cardMaximum > 0 && tab != "activity" && !showsPageAlone
   }
 
+  /// The rows of the deploy card, its border's two included: the change, the facts, a blank
+  /// row, the four checks or log lines, a blank row and the buttons. ``deployCard`` is
+  /// built of the same rows.
+  var deployCardRows: Int {
+    2 + 1 + facts(of: deploy).count + 1 + 4 + 1 + 1
+  }
+
   /// The rows of the pod card, its border's two included: a pod's facts or a group's hint,
   /// a blank row and Restart.
   var podCardRows: Int {
@@ -220,13 +227,14 @@ extension DashboardDemo {
     deploys.first { $0.version == selected } ?? deploys[0]
   }
 
-  /// The rows the scroll view of the tab `id` shows: the deploy card's, as tall as the tab;
-  /// the pod card's, its own height held to the tab's; or Config's facts. On the narrow
-  /// page a card's scroll view is inside its border, so it shows two rows fewer.
+  /// The rows the scroll view of the tab `id` shows: a card's, its own height held to the
+  /// tab's, the deploy card's the whole tab on the narrow page, where it is the screen; or
+  /// Config's facts. A card's scroll view is inside its border, so it shows two rows fewer.
   func viewport(of id: String) -> Int {
-    let border = isCompact ? 2 : 0
+    let border = 2
     switch id {
-    case "deploys": return max(fit.tabRows - border, 0)
+    case "deploys":
+      return max(min(isCompact ? fit.tabRows : deployCardRows, fit.tabRows) - border, 0)
     case "pods": return max(min(podCardRows, fit.tabRows) - border, 0)
     default: return configViewport
     }
@@ -257,12 +265,12 @@ extension DashboardDemo {
 
 /// How the page fits its height: which of its rows give way, in order, as it shrinks.
 ///
-/// Under 80 columns a table, a tree or a row's card takes the tab alone: the legend goes
-/// once the tab would keep fewer than 7 rows with it. At 80 columns and more the card sits
-/// beside the table: the three blank rows of the chrome go once the card no longer fits
-/// whole, and the legend once the table would keep fewer than 5 rows. The menubar, the
-/// breadcrumb (which names the environment a change acts on) and the badge with Refresh
-/// never go. A confirm or a notice takes the dock's two rows from the tab.
+/// Under 80 columns a table, a tree or a row's card takes the tab alone, and the legend
+/// shows from 21 rows, as it did when the card stacked under the table. At 80 columns and
+/// more the card sits beside the table: the three blank rows of the chrome go once the card
+/// no longer fits whole, and the legend once the table would keep fewer than 5 rows. The
+/// menubar, the breadcrumb (which names the environment a change acts on) and the badge
+/// with Refresh never go. A confirm or a notice takes the dock's two rows from the tab.
 struct PageFit {
   var size: TerminalSize
   /// Whether a confirm or a notice holds the dock.
@@ -278,9 +286,10 @@ struct PageFit {
     !isCompact && size.rows >= 24
   }
 
-  /// Whether the dock shows the legend: while the tab keeps 7 rows with it.
+  /// Whether the dock shows the legend: narrow, from 21 rows; wide, while the table keeps
+  /// 5 rows with it.
   var showsLegend: Bool {
-    size.rows - chromeRows - 2 >= 7
+    isCompact ? size.rows >= 21 : size.rows >= 14
   }
 
   /// The rows of chrome over the tab's view: the menubar strip, the head and the tabs.
@@ -555,11 +564,15 @@ extension DashboardDemo {
     }
   }
 
-  /// The cursor comes to `row`, and a question about the pod it left closes.
+  /// The cursor comes to `row`, and a question about the pod it left closes. A group has no
+  /// card of its own to show, so on a group the narrow page goes back to the tree.
   func moveCursor(to row: String) {
     act {
       podCursor = row
       confirm = nil
+      if cursorPod == nil {
+        cardScreens.remove("pods")
+      }
     }
   }
 

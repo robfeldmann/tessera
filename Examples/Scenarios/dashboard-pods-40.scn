@@ -2,8 +2,9 @@
 # its own: Enter on a pod shows its card and Esc goes back, the cursor where it was; on a
 # group row Enter folds the group and `S` asks nothing; Restart on a pod's card replaces the
 # pod, the card and, back on the tree, the cursor naming the new one. A click on a row
-# moves the cursor and shows no card: the tree reports no press on the row it is on, so
-# until it does, Enter is the way to a pod's card here (interim).
+# moves the cursor, so Enter then shows that pod's card, but the click itself shows none:
+# the tree reports no press on the row it is on, so until it does, Enter is the way to a
+# pod's card here (interim).
 app deploy-dashboard
 size 40x30
 term colors=true theme=dark
@@ -32,6 +33,9 @@ click role=treeRow label="checkout-7d9f-2kq4"
 expect state role=tree cursor "checkout-7d9f-2kq4"
 click role=treeRow label="checkout-7d9f-2kq4"
 expect text "▌ │ │   ● checkout-7d9f-2kq4"
+key Enter
+expect text "╭─ ▐‹ Back▌  checkout-7d9f-2kq4"
+key Escape
 key ArrowDown
 key Enter
 click role=button label=Restart

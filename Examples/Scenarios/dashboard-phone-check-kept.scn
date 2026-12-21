@@ -1,7 +1,10 @@
 # The deploy dashboard on a phone keeps the check the owner chose while the card scrolls.
 # At 40x14, on the card's own screen, the wheel over a card with no check chosen draws no
 # check selected. Migrations, chosen and then scrolled away with `K`, shows selected again
-# after `J`, and Enter opens its log.
+# after `J`. The checks are the only focusable view on the card's screen, so Shift-Tab keeps
+# the focus there; Esc takes it to the table, and the choice is kept while the focus is
+# there: Enter shows the card again from its top, `J` brings Migrations back selected, and
+# Enter opens its log.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -23,5 +26,15 @@ expect text 9 "│ ▌ ✔ Migrations               passed  │"
 expect text 7 "│   ✔ Smoke tests              passed  │"
 check
 shot kept
+key Shift+Tab
+expect focused role=list
+key Escape
+expect focused role=table
+key Enter
+expect text 7 "│ Cache cart totals                    │"
+key J
+expect text "│ ▌ ✔ Migrations               passed  │"
+key Tab
+expect focused role=list
 key Enter
 expect text "Migrations: started"

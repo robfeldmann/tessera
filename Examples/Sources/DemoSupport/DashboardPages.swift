@@ -211,7 +211,7 @@ extension DashboardDemo {
 extension DashboardDemo {
   private var deploysView: some View {
     CardScreen(
-      asideWidth: cardWidth, stretchAside: true, showsCard: showsCardScreen,
+      asideWidth: cardWidth, showsCard: showsCardScreen,
       back: { self.back() },
       page: { deployTable },
       card: { deployCard }
@@ -236,7 +236,7 @@ extension DashboardDemo {
   /// The cells the Change column gets: the table drops a whole column before it shortens
   /// one that grows, so the program cuts the text to what the other columns leave, each
   /// as wide as its widest cell, and the table's scroll mark. Beside the card that is all
-  /// four columns; stacked over the card, Version, Change and State, and the table drops
+  /// four columns; alone on the narrow page, Version, Change and State, and the table drops
   /// When.
   private var changeWidth: Int {
     let rows = deploys
@@ -283,7 +283,7 @@ extension DashboardDemo {
 
   private var deployCard: some View {
     let current = deploy
-    return card(current.version, scrolling: "deploys", fills: true) {
+    return card(current.version, scrolling: "deploys") {
       Col(alignment: .stretch, spacing: .none) {
         TesseraWidgets.Text(current.change)
         KV(facts(of: current))
@@ -386,7 +386,7 @@ extension DashboardDemo {
 extension DashboardDemo {
   private var podsView: some View {
     CardScreen(
-      asideWidth: cardWidth, stretchAside: false, showsCard: showsCardScreen,
+      asideWidth: cardWidth, showsCard: showsCardScreen,
       back: { self.back() },
       page: { podTree },
       card: { podCard }
@@ -596,34 +596,25 @@ extension DashboardDemo {
 // MARK: - The card's screen
 
 extension DashboardDemo {
-  /// A card headed `title`, with `end` at its head's right end, that scrolls in the tab
-  /// `id`'s scroll view. Beside the table the whole card scrolls, as tall as the tab when it
-  /// `fills` it. On the narrow page, where the card is a screen of its own, Back comes
-  /// before the title, and the head stays in sight while the rows under it scroll.
-  @ViewBuilder
+  /// A card headed `title`, with `end` at its head's right end, whose rows scroll in the
+  /// tab `id`'s scroll view under a head that stays in sight. On the narrow page, where the
+  /// card is a screen of its own, Back comes before the title. Both widths build the same
+  /// views, so the card's checks keep their focus and their state across a resize.
   fileprivate func card<Content: View, End: View>(
-    _ title: String, scrolling id: String, fills: Bool = false,
+    _ title: String, scrolling id: String,
     @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End
   ) -> some View {
-    if isCompact {
-      Card {
-        scrolled(id, content)
-      } header: {
-        Row(alignment: .center, spacing: .sm) {
+    Card {
+      scrolled(id, content)
+    } header: {
+      Row(alignment: .center, spacing: .sm) {
+        if isCompact {
           Button("Back", icon: .back) { self.back() }
-          TesseraWidgets.Text(title)
         }
-      } end: {
-        end()
+        TesseraWidgets.Text(title)
       }
-    } else if fills {
-      scrolled(id) {
-        Card(title, content: content, end: end).frame(minHeight: fit.tabRows)
-      }
-    } else {
-      scrolled(id) {
-        Card(title, content: content, end: end)
-      }
+    } end: {
+      end()
     }
   }
 
@@ -644,8 +635,6 @@ extension DashboardDemo {
 private struct CardScreen<Page: View, Card: View>: View {
   /// The card's width beside the page; `nil` on the narrow page.
   var asideWidth: Int?
-  /// Wide: whether the card is as tall as the page, not as tall as its content.
-  var stretchAside: Bool
   /// Narrow: whether the card shows in the page's place.
   var showsCard: Bool
   /// Going back from the card to the page.
@@ -655,23 +644,21 @@ private struct CardScreen<Page: View, Card: View>: View {
 
   var body: some View {
     let swaps = asideWidth == nil
-    DashboardAside(asideWidth: asideWidth, stretchAside: stretchAside) {
+    DashboardAside(asideWidth: asideWidth) {
       page.hidden(swaps && showsCard)
       card.hidden(swaps && !showsCard)
     }
-    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: swaps && showsCard) {
+    .keyBinding("esc", label: "back", priority: 4, isEnabled: swaps && showsCard) {
       back()
     }
   }
 }
 
-/// A main view and an aside: side by side, the aside `asideWidth` columns wide, each as
-/// tall as the page offers; with no width, each takes the whole of it, the one hidden
-/// taking none.
+/// A main view and an aside: side by side, the aside `asideWidth` columns wide, the main
+/// view as tall as the page offers and the aside as tall as its content, held to the
+/// page; with no width, each takes the whole of it, the one hidden taking none.
 private struct DashboardAside: Layout {
   var asideWidth: Int?
-  /// Wide: whether the aside is as tall as the page, not as tall as its content.
-  var stretchAside: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let width = proposal.width ?? 80
@@ -697,12 +684,8 @@ private struct DashboardAside: Layout {
     let mainWidth = max(bounds.size.columns - asideWidth - 2, 0)
     subviews[0].place(
       at: bounds.origin, proposal: ProposedSize(width: mainWidth, height: height))
-    let asideRows =
-      stretchAside
-      ? height
-      : min(
-        subviews[1].sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows,
-        height)
+    let asideRows = min(
+      subviews[1].sizeThatFits(ProposedSize(width: asideWidth, height: nil)).rows, height)
     subviews[1].place(
       at: TerminalPosition(
         column: bounds.origin.column + mainWidth + 2, row: bounds.origin.row),

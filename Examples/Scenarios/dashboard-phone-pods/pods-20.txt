@@ -13,8 +13,3 @@ acme › checkout-api › production
   │ │   ● checkout-6c1e-h8vd
   │ ▸   node-b2
   ▸   eu-west-1c
-
-
-
-────────────────────────────────────────
- ↑↓  move   [/]  view   q  quit

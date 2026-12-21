@@ -17,8 +17,8 @@ acme › checkout-api › production
   ▶ Deploy started  v2.13.1, A…  09:15 │
   ℹ Config changed  canary ste…  08:50 │
   ✔ Deploy finished  v2.13.0, Ka…  Mon │
-────────────────────────────────────────
- ↑↓  move   [/]  view   q  quit
+  ▶ Deploy started  v2.12.9, Gra…  Mon │
+  ✔ Smoke tests passed  v2.12.9,…  Mon │
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -38,8 +38,8 @@ DJKJJJJJJJJJJJJJJJJLLLLLLLJJLLLLLJJHHHJD
 ..D.................BBBBBBBBBBB..BBBBB.A
 ..N.................BBBBBBBBBBB..BBBBB.A
 ..M..................BBBBBBBBBBBB..BBB.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHHHBBBBB..HHHBBBBB
+..D.................BBBBBBBBBBBBB..BBB.A
+..M.....................BBBBBBBBB..BBB.A
 ── legend ──
 .  default
 A  fg=#707070

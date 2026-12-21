@@ -11,10 +11,10 @@ acme › checkout-api › production
 │ pods    6 of 12 at 50%               │
 │ next    100% at 15:02                │
 │                                      │
-│   ✔ Smoke tests              passed  │
+│ ▌ ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
 │   ◷ Soak, 30 min            running  │
+│                                      │
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
 ╰──────────────────────────────────────╯
-────────────────────────────────────────
- ↑↓  move   esc  back

@@ -2,7 +2,8 @@
 # card shown as a screen of its own: it lists the card's scroll keys, J and K, enabled
 # while the card is cut, and choosing one scrolls the card. Help > Keys says where the keys
 # are listed in words that fit 40 columns: the menus, since no legend shows. At 80x16 the
-# legend reads J and K as one entry.
+# card stands beside the table with the checks keeping the focus they took on the card's
+# screen, and the legend reads J and K as one entry.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -27,4 +28,5 @@ shot keys-notice
 
 resize 80x16
 key j
-expect text 15 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+expect focused role=list
+expect text 15 " ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit   J/K  scroll   ⇟  scroll"

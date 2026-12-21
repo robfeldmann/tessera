@@ -2,7 +2,9 @@
 # chooses a check (the wheel brings the checks into sight but not the focus, so Tab gives
 # it them), and scrolling the card never moves the choice or the focus: `K`
 # scrolling the chosen check out of sight leaves the focus in the checks and no check in
-# sight selected.
+# sight selected. The card is built of the same views at every width, so at 80x24, the card
+# beside the table, the checks keep the focus and Soak, and back at 40x14 on the card's
+# screen too.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -23,3 +25,11 @@ expect focused role=list
 expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
 expect text 12 "│   ✔ Smoke tests              passed  │"
 shot after-k
+
+resize 80x24
+expect focused role=list
+expect text "│ ▌ ◷ Soak, 30 min      running  │"
+resize 40x14
+expect focused role=list
+expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+check

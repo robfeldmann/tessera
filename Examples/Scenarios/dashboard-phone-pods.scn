@@ -5,7 +5,8 @@
 # as a screen of its own, Back before the title: `J` scrolls it to Restart, `S` asks in the
 # dock and `y` restarts the pod, the card naming the new one. Esc goes back to the tree on
 # the new pod. Enter on a group folds it, as the arrows do. At 40x20 the tree shows whole,
-# with the legend under it.
+# the legend still away, and declares no page keys; cut off again at 40x14, some rows are
+# off screen and it takes them.
 app deploy-dashboard
 size 40x14
 term colors=true theme=dark
@@ -61,6 +62,12 @@ expect state role=tree cursor "node-a1"
 expect text "▌ │ ▸   node-a1"
 
 resize 40x20
-expect text 18 "────────────────────────────────────────"
+expect state role=tree scroll 0
 check
 shot pods-20
+key PageDown
+expect state role=tree cursor "node-a1"
+resize 40x14
+key PageDown
+expect state role=tree cursor "zone-c"
+expect text "▌ ▸   eu-west-1c                       █"
