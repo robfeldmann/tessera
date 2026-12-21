@@ -18,7 +18,6 @@ shot unchosen
 key Tab
 key ArrowDown
 key ArrowDown
-key ArrowDown
 expect text 9 "│ ▌ ✔ Migrations               passed  │"
 key K
 key J

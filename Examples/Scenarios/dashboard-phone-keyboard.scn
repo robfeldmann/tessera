@@ -10,7 +10,6 @@ term colors=true theme=dark
 key Tab
 key ArrowDown
 key ArrowDown
-key ArrowDown
 expect focused role=list
 expect text "│ ▌ ✔ Migrations         passed  │"
 resize 40x14

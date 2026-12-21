@@ -47,7 +47,6 @@ expect state role=table scroll 0
 
 key Tab
 expect focused role=list
-key ArrowDown
 key Enter
 expect text "Smoke tests: started 14:02"
 expect focused role=table

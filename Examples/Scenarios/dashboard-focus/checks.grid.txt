@@ -13,7 +13,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.13.1  Retry paymen  ● reverted  09:15 █  │ pods    3 of 12 at 25%         │
   v2.13.0  Split the ca  ● replaced    Mon │  │ next    50% at 14:32           │
   v2.12.9  Bump TLS lib  ● replaced    Mon │  │                                │
-  v2.12.8  Add Apple Pa  ● replaced    Fri │  │   ✔ Smoke tests        passed  │
+  v2.12.8  Add Apple Pa  ● replaced    Fri │  │ ▌ ✔ Smoke tests        passed  │
   v2.12.7  Log slow que  ● replaced    Fri │  │   ✔ Contract tests     passed  │
   v2.12.6  Trim cart pa  ● reverted    Thu │  │   ✔ Migrations         passed  │
   v2.12.5  New Postgres  ● replaced    Thu │  │   ◷ Soak, 30 min      running  │
@@ -22,7 +22,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   v2.12.2  Drop the old  ● replaced    Wed │  ╰────────────────────────────────╯
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   [/]  view   F10  menus   q  quit
+ ↑↓  move   ⏎  open   [/]  view   F10  menus   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -38,16 +38,16 @@ BKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..A.BBBBBB.........................A
 .........................N.................D..A.BBBB...........................A
 .........................B.................A..A.BBBB...........................A
 .........................B.................A..A................................A
-.........................B.................A..A...M....................BBBBBB..A
+.........................B.................A..A.DOPOOOOOOOOOOOOOOOOOOOOQQQQQQO.A
 .........................B.................A..A...M....................BBBBBB..A
 .........................N.................A..A...M....................BBBBBB..A
-.........................B.................A..A...O...................BBBBBBB..A
+.........................B.................A..A...R...................BBBBBBB..A
 .........................B.................A..A................................A
-.........................B.................A..A.FPPPPPPPPPPPPPPPPQQQHHHHIIIF...A
+.........................B.................A..A.FSSSSSSSSSSSSSSSSTTTHHHHIIIF...A
 .........................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
+HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070
@@ -64,6 +64,9 @@ K  bg=#3b3b3b
 L  fg=indexed(14) bg=#3b3b3b
 M  fg=indexed(10)
 N  fg=#ff8080
-O  fg=#9d9dff
-P  fg=#ff8080 bg=#422e2e
-Q  fg=#707070 bg=#2d2d2d
+O  bg=#194242
+P  fg=indexed(10) bg=#194242
+Q  fg=#8b8b8b bg=#194242
+R  fg=#9d9dff
+S  fg=#ff8080 bg=#422e2e
+T  fg=#707070 bg=#2d2d2d

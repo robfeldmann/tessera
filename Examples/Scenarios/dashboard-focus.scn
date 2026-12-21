@@ -6,7 +6,8 @@
 # the checks; `]` moves on to Pods, where the tree has focus (on a leaf, where the cursor
 # starts, then on a parent), and to Activity, where the feed has it, and Config has nothing
 # to focus. At 40 columns the card is a screen of its own, so Enter, not Tab, brings the
-# checks, whose legend lists Esc going back.
+# checks, whose legend lists Esc going back. At 80x16 Tab from the table onto the checks of a
+# deploy with none chosen chooses the first, so the bar shows where the focus is.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
@@ -73,3 +74,14 @@ key ]
 expect focused role=list
 check
 shot feed-40
+
+resize 80x16
+key [
+key [
+expect focused role=table
+key ArrowDown
+key Tab
+expect focused role=list
+expect text "▌ ✔ Smoke tests"
+check
+shot checks-16

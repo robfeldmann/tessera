@@ -13,7 +13,7 @@ acme › checkout-api › production  eu-west-1                                 
   v2.13.1  Retry payment webhooks                          ● reverted  09:15 █  │ pods    12 of 12                     │
   v2.13.0  Split the cart                                  ● replaced    Mon │  │ since   11:40                        │
   v2.12.9  Bump TLS library                                ● replaced    Mon │  │                                      │
-  v2.12.8  Add Apple Pay                                   ● replaced    Fri │  │   ✔ Smoke tests              passed  │
+  v2.12.8  Add Apple Pay                                   ● replaced    Fri │  │ ▌ ✔ Smoke tests              passed  │
   v2.12.7  Log slow queries                                ● replaced    Fri │  │   ✔ Contract tests           passed  │
   v2.12.6  Trim cart payloads                              ● reverted    Thu │  │   ✔ Migrations               passed  │
   v2.12.5  New Postgres driver                             ● replaced    Thu │  │   ✔ Soak, 30 min             passed  │
@@ -38,12 +38,12 @@ DJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKJJJJJJJJJJJJJJJJJD..
 ...........................................................L.................D..A.BBBB.................................A
 ...........................................................B.................A..A.BBBBB................................A
 ...........................................................B.................A..A......................................A
-...........................................................B.................A..A...M..........................BBBBBB..A
-...........................................................B.................A..A...M..........................BBBBBB..A
-...........................................................L.................A..A...M..........................BBBBBB..A
-...........................................................B.................A..A...M..........................BBBBBB..A
+...........................................................B.................A..A.BMNMMMMMMMMMMMMMMMMMMMMMMMMMMOOOOOOM.A
+...........................................................B.................A..A...P..........................BBBBBB..A
+...........................................................L.................A..A...P..........................BBBBBB..A
+...........................................................B.................A..A...P..........................BBBBBB..A
 ...........................................................B.................A..A......................................A
-...........................................................B.................A..A.FNNNNNNNNNNNNNNNNOOOHHHHIIIF.........A
+...........................................................B.................A..A.FQQQQQQQQQQQQQQQQRRRHHHHIIIF.........A
 ...........................................................B.................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -62,6 +62,9 @@ I  fg=#8b8b8b bg=#2d2d2d
 J  bg=#194242
 K  fg=indexed(10) bg=#194242
 L  fg=#ff8080
-M  fg=indexed(10)
-N  fg=#ff8080 bg=#422e2e
-O  fg=#707070 bg=#2d2d2d
+M  bg=#3b3b3b
+N  fg=indexed(10) bg=#3b3b3b
+O  fg=#8b8b8b bg=#3b3b3b
+P  fg=indexed(10)
+Q  fg=#ff8080 bg=#422e2e
+R  fg=#707070 bg=#2d2d2d

@@ -17,7 +17,7 @@ expect text "Scroll card up"
 check
 shot menu-view
 click role=menuRow label="Scroll card down"
-expect text 8 "│   ✔ Smoke tests              passed  │"
+expect text 8 "│ ▌ ✔ Smoke tests              passed  │"
 
 key F10
 key ArrowLeft

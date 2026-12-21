@@ -5,7 +5,7 @@ acme › checkout-api › production
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────
 ╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
-│   ✔ Smoke tests              passed  │
+│ ▌ ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
 │   ◷ Soak, 30 min            running  █

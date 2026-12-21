@@ -10,7 +10,6 @@ term colors=true theme=dark
 expect focused role=table
 key Tab
 expect focused role=list
-key ArrowDown
 key Enter
 expect text "Smoke tests: started 14:02"
 expect focused role=table
