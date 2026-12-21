@@ -16,8 +16,11 @@ import Foundation
 /// }
 /// ```
 ///
-/// Each scenario starts a fresh application and a fresh virtual terminal, so scenarios do not
-/// share state. A `shot` statement is checked against its golden file, which lives in a
+/// Each scenario starts a fresh application and a fresh virtual terminal. State an
+/// application keeps outside them, such as a static property, outlives its scenario and
+/// reaches the scenarios after it; `tessera run --repeat 2` catches a scenario that such
+/// state changes, because its second run comes after every other scenario's first.
+/// A `shot` statement is checked against its golden file, which lives in a
 /// directory named like the scenario file, and a golden that differs or is missing fails the
 /// statement unless the runner records.
 public struct ScenarioRunner {
