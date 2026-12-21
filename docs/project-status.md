@@ -61,9 +61,9 @@ The active milestone is the Phase 4 view layer, built as a kind library: one vie
 4. The demo harness, scenarios, checks, and the `tessera` CLI — **done**.
 5. Every kind on screen: the description, the event path, the emitter, and the elements app — _in progress_.
 6. A status page: styles and tones, wrapping, borders, and fitting by priority — _planned_.
-7. A dashboard you drive: focus, key routing, mouse, and column sizing — _planned_.
+7. A dashboard you drive: focus, key routing, mouse, and column sizing — **done**.
 8. A settings form: text editing and a layer above the page — _planned_.
-9. A live log: interactive scrolling, the split's divider, and the clock — _planned_.
+9. A live log: the split's divider, the clock, and the motion kinds — _planned_. (The `ScrollView`'s keys, wheel, indicators, and reveal are built.)
 10. A conversation: documents, images, and the work kinds — _planned_.
 11. The intro app on both surfaces, with live inspection — _planned_.
 

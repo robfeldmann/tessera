@@ -244,7 +244,7 @@ A failure's `verb` is the kind of failure. A statement's own verb (`expect text`
 
 ## Check an app
 
-`check` runs invariant rules over the projection: the app's view graph as of the last completed step, joined to the screen that step drew. It never passes by checking nothing, because every `check` names the rules it ran. `check` alone runs all twelve, `check RULE...` the ones named, and `tessera check NAME [SIZE]` runs all twelve over an app at a size with no input.
+`check` runs invariant rules over the projection: the app's view graph as of the last completed step, joined to the screen that step drew. It never passes by checking nothing, because every `check` names the rules it ran. `check` alone runs all fourteen, `check RULE...` the ones named, and `tessera check NAME [SIZE]` runs all fourteen over an app at a size with no input.
 
 | Rule | Severity | Catches |
 | --- | --- | --- |

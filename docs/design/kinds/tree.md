@@ -480,6 +480,8 @@ The keys reach the tree while it has focus; it takes focus as a single stop. One
 | wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                 | yes      |
 | wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                            | no       |
 
+The `move` row is specified and not yet built (see Left out): a tree draws no hover and asks for no pointer motion, so a move over a row changes nothing.
+
 ## Colour
 
 | Part                    | Role                                                                                      |

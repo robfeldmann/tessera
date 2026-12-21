@@ -271,7 +271,7 @@ Within a major version these stay as they are:
 - **The grammar.** Every statement, header key, `term` option, locator key, key name, and check rule id in this file keeps its syntax and meaning. Additions are additive, and an unknown statement stays a parse error (exit 2), so a scenario that uses a newer statement fails loudly on an older harness. `type=` values are public view type names, and `layout=` values are the names of an app's own `Layout` types; framework-private names (`_LayoutContainer`, `_FrameLayout`, `_PaddingLayout`) are not covered.
 - **The exit codes**: 0 pass, 1 an expectation or check failed, 2 a usage or parse error, 3 a harness error.
 - **The JSON report's fields.** Fields are added, never removed, renamed, or retyped, and consumers ignore fields they do not know.
-- **The commands and flags**: `apps`, `launch`, `run`, `shot`, `tree`, `check`, `replay`, and `help`, with `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`.
+- **The commands and flags**: `apps`, `launch`, `run`, `shot`, `tree`, `hit`, `check`, `coverage`, `replay`, `conform`, and `help`, with `--record`, `--repeat N`, `--timing`, `--json`, and `--pretty`.
 - **The golden file formats.** `NAME.txt` and `NAME.grid.txt` keep their format, so a harness upgrade alone never drifts an app's goldens.
 - **The check rule ids.** A rule added in a minor version runs when named and joins bare `check` only at the next major.
 

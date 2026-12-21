@@ -19,6 +19,8 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | `mise run dev:shot NAME [SIZE]` | `tessera shot NAME [SIZE]` | Print one demo's screen as text. |
 | `mise run dev:tree NAME [SIZE]` | `tessera tree NAME [SIZE]` | Print one demo's node tree. |
 | `mise run dev:check NAME [SIZE]` | `tessera check NAME [SIZE]` | Run every invariant rule over one demo at a size, with no input. |
+| none (no mise task) | `tessera hit NAME X,Y [SIZE]` | Print the view a press at one cell reaches, the chain of views that hold it, and the views the press is offered to, in order. |
+| none (no mise task) | `tessera coverage NAME [SIZE]` | Find the shortest key route to each focusable view (`--key NAME`, `--depth N`, `--states N`, `--launches N`); exit 1 when a view is not reached. |
 | `mise run dev:replay FILE --app NAME` | `tessera replay FILE --app NAME` | Run a recorded trace again against a demo and report what differs. |
 | `mise run quality:conform` | `tessera conform docs/design/kinds docs/design/primitives --pins Tests --pins Examples/Tests --scenarios Examples/Scenarios` | List which wireframe fences of the design pages a scenario or test pins; fails when a page marked `implemented` holds one, when a pin names a missing fence, or when a scenario does not parse. Add `expect wireframe PAGE REF` to a scenario, or call `Wireframe.fence("PAGE", "REF")` in a test (a `package` API of `TesseraHarness`), to pin a fence. |
 | `mise run dev:gallery [KIND...]` | none (`python3 -m gallery.renders`, in `DevTools/`) | Fill the gallery's Current and Previous slots under `.build/tessera/`: each state of each kind drawn from its golden in the working tree and at the merge base (the styled `.grid.txt` when there is one); `python3 scripts/gallery-serve.py` shows them beside the wireframes. |
@@ -35,7 +37,7 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 
 ## Run a demo
 
-`mise run dev:launch counter` opens the counter in your terminal. Each demo quits on `q`, matched by `isQuitKey` in `Examples/Sources/DemoSupport`. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
+`mise run dev:launch counter` opens the counter in your terminal. The demos quit on `q`, declared with `keyBinding` or matched by `isQuitKey` in `Examples/Sources/DemoSupport`; the workspace, which shows the keys it is sent, has no quit key. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
 
 ## Pick between two looks
 
@@ -47,7 +49,7 @@ The replay bench shows what a program said to a terminal as the kind views of Te
 
 ## The scenario corpus
 
-`Examples/Scenarios` holds Tessera's scenarios, `NAME.scn` with its goldens (`NAME.txt` and `NAME.grid.txt` for each `shot`) in `NAME/` beside it. A demo has two scenarios, `NAME-desktop.scn` and `NAME-mobile.scn`, each taking a `shot` at its size. `mise run dev:run Examples/Scenarios --pretty` runs all of it, as CI does on macOS, Linux, and Windows, and `ScenarioCorpusTests` in `Examples/Tests/DemoSupportTests` runs the same files through `ScenarioRunner`. `Examples/Scenarios/README.md` is the grammar's source; the `tessera` skill carries the part an app author needs, so a change to the grammar updates both. A new `shot` needs one run with `--record`, and the goldens it writes are reviewed and committed with the scenario. Assert the numbers the catalog doc gives (its sizing tables and allocation fixtures), not the numbers you saw. The corpus is the examples to copy: `counter-basics.scn` drives input, `expect screen`, and a `shot`.
+`Examples/Scenarios` holds Tessera's scenarios, `NAME.scn` with its goldens (`NAME.txt` and `NAME.grid.txt` for each `shot`) in `NAME/` beside it. A layout-primitive demo has two scenarios, `NAME-desktop.scn` and `NAME-mobile.scn`, each taking a `shot` at its size; a demo that is driven (the dashboard, the scroll demo, the workspace) has one scenario per behaviour and size, such as `dashboard-phone-*.scn`. `mise run dev:run Examples/Scenarios --pretty` runs all of it, as CI does on macOS, Linux, and Windows, and `ScenarioCorpusTests` in `Examples/Tests/DemoSupportTests` runs the same files through `ScenarioRunner`. `Examples/Scenarios/README.md` is the grammar's source; the `tessera` skill carries the part an app author needs, so a change to the grammar updates both. A new `shot` needs one run with `--record`, and the goldens it writes are reviewed and committed with the scenario. Assert the numbers the catalog doc gives (its sizing tables and allocation fixtures), not the numbers you saw. The corpus is the examples to copy: `counter-basics.scn` drives input, `expect screen`, and a `shot`.
 
 ## Snapshot-test a demo
 
@@ -70,9 +72,9 @@ func `the counter counts`() async throws {
 A demo is a small worked application that its component serves, not a specimen sheet: sketch it with the [`tui-design` skill](../tui-design/SKILL.md) before writing it, and review the built demo with the same skill; the same goes for a change to a demo's screen.
 
 1. Write a `final class` conforming to `Demo` in `Examples/Sources/DemoSupport`: a kebab-case `name`, a `minimum` size, `viewports`, and `fixtures` (empty when there are none). None has a default. Name the class so it does not shadow a library view (`TextDemo`, not `Text`).
-2. Handle the quit key in `apply(_:)` with `isQuitKey`, and report it through `isFinished`.
+2. Quit on `q`: declare it with `keyBinding("q", label: "quit")` so the legend lists it, or match it with `isQuitKey` in `apply(_:)`, and report it through `isFinished`.
 3. Register it with one line in `Demos.registry()`.
-4. Add its two scenarios to `Examples/Scenarios` and a snapshot test beside the others.
+4. Add its scenarios to `Examples/Scenarios` (`NAME-desktop.scn` and `NAME-mobile.scn` for a primitive demo) and a snapshot test beside the others.
 
 A demo is interactive, shows every style or variant that can differ, and reads well at 40 columns: no row is wider than the `mobile` viewport. It uses only what the library provides. A root built by a `@ViewBuilder` body is clean after a step that changes nothing, so a demo's draw count shows whether its state changed: an idle step reports `drew: false`.
 

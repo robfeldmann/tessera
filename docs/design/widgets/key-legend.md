@@ -37,9 +37,9 @@ enum LegendPriority {
 }
 ```
 
-The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities.
+The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities. `legendPriority(_:)` and `LegendPriority` are designed and not built; the `priority` argument of `keyBinding`, below, is the built form.
 
-A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. `priority` is a number on the same scale as `legendPriority(_:)`: the larger value is kept longer. The kinds' own entries use the small tiers under the state model, so a program key that ranks among them uses those numbers (`quit` is 4), and the named `LegendPriority` values sit above every tier, so a key that must outlast all the kinds' entries uses one of them. `when` is `.always` unless the program scopes the key to focus.
+A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. `priority` is a number: the larger value is kept longer, and equal values drop as a unit. The kinds' own entries use the small tiers under the state model, so a program key that ranks among them uses those numbers (`quit` is 4). `when` is `.always` unless the program scopes the key to focus.
 
 ```swift
 extension View {

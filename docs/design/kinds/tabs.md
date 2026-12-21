@@ -336,6 +336,8 @@ The strip is no focus stop; it declares its keys, which reach it after the focus
 | move  | Tab      | always       | the label turns `primary`; sends nothing            | no       |
 | click | Hairline | always       | none                                                | no       |
 
+The `move` row is specified and not yet built: a strip draws no hover and asks for no pointer motion, so a move over a tab changes nothing.
+
 ## Colour
 
 | Part                        | Role                              |
