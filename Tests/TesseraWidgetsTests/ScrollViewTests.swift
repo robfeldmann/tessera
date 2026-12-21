@@ -1304,7 +1304,7 @@ func `a column that wraps one more line comes and goes as the text changes`() th
 }
 
 @Test
-func `a move of one row measures a thousand rows at most twice`() throws {
+func `a move of one row measures the scroll view and none of a thousand rows`() throws {
   let size = TerminalSize(columns: 80, rows: 24)
   let graph = ViewGraph(
     root: {
@@ -1317,10 +1317,9 @@ func `a move of one row measures a thousand rows at most twice`() throws {
     size: size)
   graph.layoutIfNeeded()
   let scroller = try scrollPortView(in: graph)
-  let before = graph.statistics.measurements
 
   _ = scroller.scroll(to: TerminalPosition(column: 0, row: 1))
   graph.layoutIfNeeded()
 
-  #expect(graph.statistics.measurements - before <= 5_004)
+  #expect(graph.statistics.measurements == 1)
 }

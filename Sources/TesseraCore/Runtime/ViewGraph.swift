@@ -2,11 +2,6 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-private struct _LayoutMeasurementKey: Hashable {
-  let node: ObjectIdentifier
-  let proposal: ProposedSize
-}
-
 private struct _LayoutPlacement {
   let origin: TerminalPosition
   let proposal: ProposedSize
@@ -44,7 +39,6 @@ public final class ViewGraph {
     environmentOverrides: []
   )
   private var size: TerminalSize
-  private var layoutMeasurements: [_LayoutMeasurementKey: TerminalSize] = [:]
   private var subviewSpreads: [ObjectIdentifier: _SubviewSpread] = [:]
   /// The printed name of each key path an environment override has named, kept because
   /// printing a key path symbolicates its accessors.
@@ -260,7 +254,6 @@ extension ViewGraph {
     let start = now()
     var settlingPasses = 0
     repeat {
-      layoutMeasurements.removeAll(keepingCapacity: true)
       subviewSpreads.removeAll(keepingCapacity: true)
       subviewSpreadVisits = 0
       let proposal = ProposedSize(width: size.columns, height: size.rows)
@@ -397,14 +390,12 @@ extension ViewGraph {
   /// heights and comparing the answers tells a view that fills its proposal from one that
   /// does not.
   ///
-  /// The measurement leaves the statistics as they were and invalidates layout, so the next
-  /// pass measures every node again from scratch.
+  /// The measurement leaves the statistics as they were, invalidates layout, and forgets
+  /// what every node measured, so the next pass measures every node again.
   package func measuredRootSize(proposing proposal: ProposedSize) -> TerminalSize {
     let recorded = statistics
-    layoutMeasurements.removeAll(keepingCapacity: true)
     subviewSpreads.removeAll(keepingCapacity: true)
     let measured = measure(rootNode, proposal: proposal)
-    layoutMeasurements.removeAll(keepingCapacity: true)
     subviewSpreads.removeAll(keepingCapacity: true)
     statistics = recorded
     markSubtreeNeedsLayout(rootNode)
@@ -933,9 +924,10 @@ extension ViewGraph {
     statistics.nodesDestroyed += 1
   }
 
+  /// What `node` measures at `proposal`: what it measured at it before, while neither it
+  /// nor anything below it has been marked for layout since, and otherwise measured now.
   private func measure(_ node: RuntimeNode, proposal: ProposedSize) -> TerminalSize {
-    let key = _LayoutMeasurementKey(node: ObjectIdentifier(node), proposal: proposal)
-    if let cached = layoutMeasurements[key] {
+    if let cached = node.measurement(at: proposal) {
       node.proposal = proposal
       node.measuredSize = cached
       return cached
@@ -971,7 +963,7 @@ extension ViewGraph {
       measured = TerminalSize(columns: width, rows: height)
     }
 
-    layoutMeasurements[key] = measured
+    node.remember(measured, at: proposal)
     node.measuredSize = measured
     return measured
   }
@@ -1411,6 +1403,7 @@ extension ViewGraph {
   private func markSubtreeNeedsLayout(_ node: RuntimeNode) {
     node.needsLayout = true
     node.needsRender = true
+    node.forgetMeasurements()
     for child in node.children {
       markSubtreeNeedsLayout(child)
     }

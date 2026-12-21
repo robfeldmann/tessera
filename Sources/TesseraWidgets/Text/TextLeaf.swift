@@ -8,7 +8,7 @@ import TesseraTerminalCore
 /// them: it draws the keycaps, icons and paths of the spans' forms, breaks a character-wrapped
 /// text itself, keeps each line of an unwrapped text on one row, and takes the primary role
 /// as the style the text inherits where nothing around it set one.
-struct TextLeaf: LeafView {
+struct TextLeaf: Equatable, LeafView {
   /// One piece of the text that core `Text` lays out on its own: a whole wrapped text, or
   /// one line of an unwrapped one, with the rows it may take.
   private struct Block {

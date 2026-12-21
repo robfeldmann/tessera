@@ -1,6 +1,11 @@
 import TesseraTerminalCore
 
 package final class RuntimeNode {
+  /// How many proposals a node keeps its measurements at. A layout proposes a child a few
+  /// sizes in one pass; the bound keeps a node whose parent proposes a new size on each
+  /// pass from holding every size it was ever proposed.
+  private static let keptMeasurements = 8
+
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
   package weak var parent: RuntimeNode?
@@ -13,6 +18,11 @@ package final class RuntimeNode {
   package var leafStorage: (any _LeafStorage)?
   package var proposal: ProposedSize?
   package var measuredSize: TerminalSize?
+  /// What the node measured at each proposal since it was last marked for layout, the
+  /// latest last. Marking a node for layout marks every node above it and forgets what
+  /// each of them measured, so a node that is not marked measures what it held: its view,
+  /// its environment, its state, and everything below it are what they were.
+  private var measurements: [(proposal: ProposedSize, size: TerminalSize)] = []
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   /// The clip the layout that placed the node asked for, or `nil` when it asked for none
@@ -107,7 +117,27 @@ package final class RuntimeNode {
   package func markNeedsLayout() {
     needsLayout = true
     needsRender = true
+    forgetMeasurements()
     parent?.markNeedsLayout()
+  }
+
+  /// What the node measured at `proposal` since it was last marked for layout, if it was
+  /// measured at it.
+  package func measurement(at proposal: ProposedSize) -> TerminalSize? {
+    measurements.first { $0.proposal == proposal }?.size
+  }
+
+  /// Keeps `size` as what the node measures at `proposal`, forgetting the oldest
+  /// measurement when the node holds as many as it keeps.
+  package func remember(_ size: TerminalSize, at proposal: ProposedSize) {
+    if measurements.count == Self.keptMeasurements {
+      measurements.removeFirst()
+    }
+    measurements.append((proposal, size))
+  }
+
+  package func forgetMeasurements() {
+    measurements.removeAll(keepingCapacity: true)
   }
 
   package func markNeedsRender() {
