@@ -538,6 +538,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `the thumb rides the edge rows beside the viewport, not a header or footer` (Placement in a box border; state model: indicator placement)
 - `of two scroll views side by side the one beside the edge rides it` (Placement in a box border; state model: indicator placement)
 - `a scroll view short of the box's right side keeps its own column` (Placement in a box border; state model: indicator placement)
+- `a box sized to its content keeps a second rider's column` (Placement in a box border; state model: indicator placement)
 - `a bare border between the scroll view and the box keeps the reserved placement` (Placement in a box border; state model: indicator placement)
 
 ### Focus

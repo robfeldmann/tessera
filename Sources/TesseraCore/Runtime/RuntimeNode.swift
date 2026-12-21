@@ -67,6 +67,10 @@ package final class RuntimeNode {
   /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
   /// the reader the graph lends the view; `nil` for every other node.
   package let scrollEdgeHosting: ScrollEdgeHosting?
+  /// For a node whose view is a ``_ScrollEdgeRider``, whether it has asked the graph for
+  /// ``_ScrollEdgeTakenKey``, and what the graph last answered.
+  package var asksScrollEdgeTaken = false
+  package var scrollEdgeTaken = false
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
   package var scrollOffset = TerminalPosition(column: 0, row: 0)

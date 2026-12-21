@@ -79,6 +79,9 @@ public final class ViewGraph {
   /// The nodes a walk over the input targets moved focus between, which are brought up to
   /// date in place so they draw their focus in the frame that walk is for.
   private var focusSettlingNodes: [RuntimeNode] = []
+  /// The riders this layout answered otherwise for ``_ScrollEdgeTakenKey`` than the last
+  /// time they asked, which are laid out again, as what measured them went by that answer.
+  private var movedScrollEdgeRiders: [RuntimeNode] = []
   /// What the reveal step found of the focused view after the last layout, which the next
   /// compares with what it finds to tell why it brings a rectangle into sight.
   private var lastReveal: RevealRecord?
@@ -308,10 +311,20 @@ extension ViewGraph {
       let rootFrame = Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
       place(rootNode, in: rootFrame, clip: rootFrame, requestedClip: nil)
       clearLayoutFlags(rootNode)
+      let ridersMoved = !movedScrollEdgeRiders.isEmpty
+      for rider in movedScrollEdgeRiders {
+        rider.markNeedsLayout()
+      }
+      movedScrollEdgeRiders.removeAll(keepingCapacity: true)
       refreshInputTargets()
       settlingPasses += 1
       guard settlingPasses < Self.maximumSettlingPasses else {
         break
+      }
+      // A box sized to its content measured its riders as the last layout gave its edge;
+      // when this one gave it otherwise, the pass is laid out again before anything reads it.
+      if ridersMoved {
+        continue
       }
       let settled = settleAfterLayout()
       // A pass laid out again before any port was reported, for a change of focus or a
@@ -1163,11 +1176,18 @@ extension ViewGraph {
   /// right side of the host's content, or another rider placed first in this layout holds
   /// the host's edge. Measured before it is placed, the rider reads the last layout's.
   private func scrollEdgeTaken(at rider: RuntimeNode) -> Bool {
-    guard let hosting = scrollEdgeHosting(above: rider) else {
-      return false
+    var taken = false
+    if let hosting = scrollEdgeHosting(above: rider) {
+      taken =
+        !reachesScrollEdge(rider, of: hosting)
+        || (hosting.rider != nil && hosting.rider !== rider)
     }
-    return !reachesScrollEdge(rider, of: hosting)
-      || (hosting.rider != nil && hosting.rider !== rider)
+    if rider.asksScrollEdgeTaken, rider.scrollEdgeTaken != taken {
+      movedScrollEdgeRiders.append(rider)
+    }
+    rider.asksScrollEdgeTaken = true
+    rider.scrollEdgeTaken = taken
+    return taken
   }
 
   /// Whether the right side of `rider`'s scroll view is the right side of the content of

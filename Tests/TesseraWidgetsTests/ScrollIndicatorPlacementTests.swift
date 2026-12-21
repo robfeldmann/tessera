@@ -424,6 +424,65 @@ struct `A scroll indicator on a box border` {
   }
 
   @Test
+  func `a box sized to its content keeps a second rider's column`() throws {
+    final class FirstRows {
+      var count = 2
+    }
+    func content(_ first: FirstRows) -> some View {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<first.count, id: \.self) { _ in TesseraCore.Text("aaaa") }
+          }
+        }
+        .frame(height: 3)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<20, id: \.self) { _ in TesseraCore.Text("bbbbb") }
+          }
+        }
+        .frame(height: 3)
+      }
+    }
+    func secondWidth(_ graph: ViewGraph) throws -> Int {
+      let node = try #require(
+        graph.diagnostics.nodes.last {
+          $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        })
+      return node.frame.size.columns
+    }
+    let size = TerminalSize(columns: 16, rows: 10)
+    let first = FirstRows()
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          Box(title: "Log") { content(first) }.scrollIndicatorPlacement(.border)
+          Spacer()
+        }
+      },
+      size: size)
+    graph.layoutIfNeeded()
+    first.count = 20
+    graph.update()
+    graph.layoutIfNeeded()
+    let flipped = try secondWidth(graph)
+    graph.resize(to: TerminalSize(columns: 16, rows: 11))
+    graph.layoutIfNeeded()
+    let reserved = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          Box(title: "Log") { content(first) }
+          Spacer()
+        }
+      },
+      size: size)
+    reserved.layoutIfNeeded()
+
+    #expect(flipped == (try secondWidth(graph)))
+    #expect(flipped == (try secondWidth(reserved)))
+  }
+
+  @Test
   func `a scroll view given no rows draws no thumb on the ring`() {
     let size = TerminalSize(columns: 16, rows: 6)
     let graph = ViewGraph(
