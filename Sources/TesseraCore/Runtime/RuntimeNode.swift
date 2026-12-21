@@ -196,6 +196,17 @@ package final class RuntimeNode {
 /// through to what is drawn beneath it.
 package protocol _BlankLeafView: LeafView {}
 
+/// A leaf view that draws only some of the cells it covers, such as a border's ring, whose
+/// inside it leaves to what is drawn beneath it.
+///
+/// The leaf is still the node under a press on any of its cells, so a press inside an empty
+/// box does not fall through to the page under it. What it draws decides only whether a row
+/// beside a button is blank.
+package protocol _HollowLeafView: LeafView {
+  /// Whether the leaf draws nothing at `position`, a cell of its own, when it fills `size`.
+  func isBlank(at position: TerminalPosition, in size: TerminalSize) -> Bool
+}
+
 package protocol _LeafStorage: AnyObject {
   /// Whether the leaf draws no cells.
   var isBlank: Bool { get }

@@ -25,6 +25,8 @@ private struct Pad<Content: View>: DescribedView {
   var closesMenu = false
   /// Whether every event the view takes acts for the app, as a button's click does.
   var acts = false
+  /// Whether the view takes a press on the blank row beside it, as a button can.
+  var takesNear = false
   let content: Content
 
   var viewDescription: ViewDescription {
@@ -41,6 +43,10 @@ private struct Pad<Content: View>: DescribedView {
 
   var body: some View {
     Slot(content)
+  }
+
+  func takesNearPresses(in environment: EnvironmentValues) -> Bool {
+    takesNear
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -84,12 +90,12 @@ extension Pad where Content == Text {
     _ name: String, told: Told, width: Int,
     interest: PointerInterest = [.presses, .wheel],
     takesFocus: Bool = false, takesEvents: Bool = true, declinesModified: Bool = false,
-    closesMenu: Bool = false, acts: Bool = false
+    closesMenu: Bool = false, acts: Bool = false, takesNear: Bool = false
   ) {
     self.init(
       name: name, told: told, interest: interest, takesFocus: takesFocus,
       takesEvents: takesEvents, declinesModified: declinesModified,
-      closesMenu: closesMenu, acts: acts,
+      closesMenu: closesMenu, acts: acts, takesNear: takesNear,
       content: Text(name + String(repeating: ".", count: max(0, width - name.count))))
   }
 }
@@ -191,6 +197,15 @@ private func name(of event: InputEvent) -> String {
     case .scroll: "scroll"
     }
   return "\(kind)(\(mouse.position.column),\(mouse.position.row))"
+}
+
+/// A one-row pad `width` cells wide that takes a press on the blank row beside it; disabled,
+/// it asks for no presses.
+private func nearPad(
+  _ name: String, told: Told, width: Int = 5, isDisabled: Bool = false
+) -> Pad<Text> {
+  Pad(
+    name, told: told, width: width, interest: isDisabled ? [] : .presses, takesNear: true)
 }
 
 @MainActor
@@ -988,7 +1003,7 @@ struct PointerRoutingTests {
     }
     func click(at milliseconds: Int) {
       for event in [pointer(.press(.left), 1, 0), pointer(.release(.left), 1, 0)] {
-        graph.dispatch(event, at: .milliseconds(milliseconds))
+        _ = graph.dispatch(event, at: .milliseconds(milliseconds))
       }
     }
     func update() {
@@ -1029,7 +1044,7 @@ struct PointerRoutingTests {
 
     for milliseconds in [0, 100] {
       for event in [pointer(.press(.left), 1, 0), pointer(.release(.left), 1, 0)] {
-        graph.dispatch(event, at: .milliseconds(milliseconds))
+        _ = graph.dispatch(event, at: .milliseconds(milliseconds))
       }
       playing.toggle()
       graph.update()
@@ -1040,5 +1055,383 @@ struct PointerRoutingTests {
       told.lines == [
         "play: press 1,0", "play: release 1,0", "pause: press 1,0", "pause: release 1,0",
       ])
+  }
+}
+
+// MARK: - A press beside a view
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Presses on the row beside a view` {
+  @Test
+  func `a press between two views goes to the one below, which holds it to its release`()
+  {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 1) {
+        nearPad("above", told: told)
+        nearPad("below", told: told)
+      }
+    }
+
+    let table = routingTable(
+      [
+        pointer(.press(.left), 1, 1), pointer(.drag(.left), 9, 4),
+        pointer(.release(.left), 1, 0), pointer(.press(.left), 2, 3),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(1,1) handled near below [below] hit []",
+        "drag(9,4) handled captured below [below] hit []",
+        "release(1,0) handled captured below [below] hit [above]",
+        "press(2,3) handled near below [below] hit []",
+      ])
+    #expect(
+      told.lines == [
+        "below: press 1,-1 outside", "below: drag 9,2 outside",
+        "below: release 1,-2 outside", "below: press 2,1 outside",
+      ])
+  }
+
+  @Test
+  func `only a primary press in the view's own columns, one row off, reaches it`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 2) {
+        Text("top")
+        nearPad("pad", told: told)
+        Pad("own", told: told, width: 5)
+      }
+    }
+
+    // `pad` is on row 3, columns 0 to 4: row 1 is two rows off, and column 5 is beside it.
+    let table = routingTable(
+      [
+        pointer(.press(.left), 1, 1), pointer(.press(.left), 5, 2),
+        pointer(.press(.right), 1, 2), pointer(.scroll(.down), 1, 2),
+        pointer(.move, 1, 2), pointer(.press(.left), 4, 2),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(1,1) ignored - - [] hit []", "press(5,2) ignored - - [] hit []",
+        "press(1,2) ignored - - [] hit []", "scroll(1,2) ignored - - [] hit []",
+        "move(1,2) ignored - - [] hit []",
+        "press(4,2) handled near pad [pad] hit []",
+      ])
+  }
+
+  @Test
+  func `a disabled view below takes nothing and leaves nothing to the one above`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 1) {
+        nearPad("above", told: told)
+        nearPad("off", told: told, isDisabled: true)
+      }
+    }
+
+    let table = routingTable([pointer(.press(.left), 1, 1)], in: graph)
+
+    #expect(table == ["press(1,1) ignored - - [] hit []"])
+    #expect(graph.nearPress(at: TerminalPosition(column: 1, row: 1)) == nil)
+  }
+
+  @Test
+  func
+    `an inert view below, or one that takes no such press, leaves it to the one above`()
+  {
+    let told = Told()
+    let inert = makeGraph {
+      VStack(alignment: .leading, spacing: 1) {
+        nearPad("above", told: told)
+        nearPad("inert", told: told).inert()
+      }
+    }
+    let list = makeGraph {
+      VStack(alignment: .leading, spacing: 1) {
+        nearPad("above", told: told)
+        Pad("list", told: told, width: 5)
+      }
+    }
+
+    let press = pointer(.press(.left), 1, 1)
+
+    #expect(
+      routingTable([press], in: inert) == ["press(1,1) handled near above [above] hit []"]
+    )
+    #expect(
+      routingTable([press], in: list) == ["press(1,1) handled near above [above] hit []"])
+  }
+
+  @Test
+  func `the inside of a border is blank and its edge is not`() {
+    let told = Told()
+    let graph = makeGraph(rows: 9) {
+      VStack(alignment: .leading, spacing: 0) {
+        nearPad("roomy", told: told)
+          .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+          .border()
+        nearPad("tight", told: told).border()
+      }
+    }
+
+    // `roomy` is on row 2 of a ring over rows 0 to 4, `tight` on row 6 of one over rows 5
+    // to 7.
+    let table = routingTable(
+      [(2, 1), (2, 3), (2, 0), (2, 5), (2, 7)].map {
+        pointer(.press(.left), $0.0, $0.1)
+      }, in: graph)
+
+    #expect(
+      table == [
+        "press(2,1) handled near roomy [roomy] hit []",
+        "press(2,3) handled near roomy [roomy] hit []",
+        "press(2,0) ignored - - [] hit []",
+        "press(2,5) ignored - - [] hit []",
+        "press(2,7) ignored - - [] hit []",
+      ])
+  }
+
+  @Test
+  func `a press inside an empty border does not reach the page under it`() {
+    let told = Told()
+    let graph = makeGraph {
+      ZStack(alignment: .topLeading) {
+        Pad("page", told: told, width: 12).padding(
+          EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+        Spacer().frame(width: 6, height: 1).border()
+      }
+    }
+
+    let table = routingTable(
+      [pointer(.press(.left), 2, 1), pointer(.press(.left), 9, 1)], in: graph)
+
+    #expect(
+      table == [
+        "press(2,1) ignored - - [] hit []",
+        "press(9,1) handled hit page [page] hit [page]",
+      ])
+  }
+
+  @Test
+  func `text in the row across the view's width keeps the press from it`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(spacing: 5) {
+          Text("k")
+          Text("v")
+        }
+        nearPad("wide", told: told, width: 7)
+        HStack(spacing: 0) {
+          Spacer().frame(width: 5, height: 1)
+          Text("v")
+        }
+        nearPad("slim", told: told)
+      }
+    }
+
+    // `k` and `v` are at columns 0 and 6 of row 0. Row 2 has `v` at column 5, past `slim`
+    // and in line with `wide`: the view below settles the press.
+    let table = routingTable(
+      [
+        pointer(.press(.left), 3, 0), pointer(.press(.left), 0, 0),
+        pointer(.press(.left), 3, 2),
+      ], in: graph)
+
+    #expect(
+      table == [
+        "press(3,0) ignored - - [] hit []", "press(0,0) ignored - - [] hit []",
+        "press(3,2) handled near slim [slim] hit []",
+      ])
+  }
+
+  @Test
+  func `a view below whose row is not blank leaves nothing to the one above`() {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        nearPad("few", told: told, width: 3)
+        HStack(spacing: 0) {
+          Spacer().frame(width: 5, height: 1)
+          Text("v")
+        }
+        nearPad("long", told: told, width: 9)
+      }
+    }
+
+    let table = routingTable([pointer(.press(.left), 1, 1)], in: graph)
+
+    #expect(table == ["press(1,1) ignored - - [] hit []"])
+  }
+
+  @Test
+  func `a view a scroll view clips away is not pressed from the row beside it`() {
+    let told = Told()
+    let graph = makeGraph {
+      ScrollView(offset: .constant(TerminalPosition(column: 0, row: 0))) {
+        VStack(alignment: .leading, spacing: 1) {
+          nearPad("shown", told: told)
+          Text("row")
+          nearPad("clipped", told: told)
+        }
+      }
+      .frame(height: 4)
+    }
+
+    let table = routingTable(
+      [pointer(.press(.left), 1, 3), pointer(.press(.left), 1, 1)], in: graph)
+
+    #expect(
+      table == [
+        "press(1,3) ignored - - [] hit []",
+        "press(1,1) handled near shown [shown] hit []",
+      ])
+  }
+
+  @Test
+  func `the first and the last row of the screen reach the view beside them`() {
+    let told = Told()
+    let graph = makeGraph(rows: 3) {
+      nearPad("pad", told: told)
+        .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+    }
+    let alone = makeGraph(rows: 1) { Spacer() }
+
+    let table = routingTable(
+      [pointer(.press(.left), 1, 0), pointer(.press(.left), 1, 2)], in: graph)
+
+    #expect(
+      table == [
+        "press(1,0) handled near pad [pad] hit []",
+        "press(1,2) handled near pad [pad] hit []",
+      ])
+    #expect(alone.dispatch(pointer(.press(.left), 1, 0)) == .ignored)
+  }
+
+  @Test
+  func `a layer drawn over the view, or over the row beside it, keeps the press from it`()
+  {
+    let told = Told()
+    func graph(coveredRow: Int) -> ViewGraph {
+      makeGraph {
+        ZStack(alignment: .topLeading) {
+          nearPad("pad", told: told).padding(
+            EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
+          Text("over").padding(
+            EdgeInsets(top: coveredRow, leading: 0, bottom: 0, trailing: 0))
+        }
+      }
+    }
+    let press = pointer(.press(.left), 1, 0)
+
+    #expect(
+      routingTable([press], in: graph(coveredRow: 1)) == [
+        "press(1,0) ignored - - [] hit []"
+      ])
+    #expect(
+      routingTable([press], in: graph(coveredRow: 0)) == [
+        "press(1,0) ignored - - [] hit []"
+      ])
+    #expect(
+      routingTable([press], in: graph(coveredRow: 3)) == [
+        "press(1,0) handled near pad [pad] hit []"
+      ])
+  }
+
+  @Test
+  func
+    `a press on a pane's blank row presses the view in it, and one beside it focuses it`()
+    throws
+  {
+    let told = Told()
+    let graph = makeGraph(rows: 8) {
+      VStack(alignment: .leading, spacing: 1) {
+        Pad("first", told: told, width: 5, interest: [], takesFocus: true)
+        Pad(
+          name: "pane", told: told, interest: [], takesFocus: true,
+          content: nearPad("inner", told: told))
+        Pad(
+          name: "tall", told: told, interest: [], takesFocus: true,
+          content: nearPad("deep", told: told)
+            .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0)))
+      }
+    }
+    let order = graph.focusOrder
+    graph.beginStep()
+
+    // `pane` is row 2 alone, so row 1 is outside it; `tall` is rows 4 to 6.
+    let beside = routingTable([pointer(.press(.left), 1, 1)], in: graph)
+    let besideChanges = graph.focusChangesThisStep
+    _ = graph.dispatch(pointer(.release(.left), 1, 1))
+    let inside = routingTable([pointer(.press(.left), 1, 4)], in: graph)
+
+    #expect(labels(order, in: graph) == ["first", "pane", "tall"])
+    #expect(beside == ["press(1,1) handled near inner [inner] hit []"])
+    #expect(
+      besideChanges == [FocusChange(from: order[0], to: order[1], cause: .click)])
+    #expect(inside == ["press(1,4) handled near deep [deep] hit [tall]"])
+    #expect(graph.focusedIdentity == order[2])
+  }
+
+  @Test
+  func
+    `views that ask for the press where it lands, or outside them, are offered it first`()
+  {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        if told.menuOpen {
+          Pad(
+            "menu", told: told, width: 5, interest: [.presses, .outsidePresses],
+            closesMenu: true)
+        } else {
+          Text("menu")
+        }
+        Pad(
+          name: "page", told: told, interest: .presses, takesEvents: told.showsWheel,
+          content: nearPad("pad", told: told)
+            .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0)))
+      }
+    }
+    let press = [pointer(.press(.left), 1, 1)]
+
+    let closing = routingTable(press, in: graph)
+    _ = graph.dispatch(pointer(.release(.left), 1, 1))
+    graph.update()
+    let taken = routingTable(press, in: graph)
+    _ = graph.dispatch(pointer(.release(.left), 1, 1))
+    told.showsWheel = false
+    graph.update()
+    let declined = routingTable(press, in: graph)
+
+    #expect(closing == ["press(1,1) handled outside menu [menu] hit [page]"])
+    #expect(taken == ["press(1,1) handled hit page [page] hit [page]"])
+    #expect(declined == ["press(1,1) handled near pad [page,pad] hit [page]"])
+  }
+
+  @Test
+  func `the graph names the view a press beside it goes to, and the event it sends`()
+    throws
+  {
+    let told = Told()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 1) {
+        Text("title")
+        nearPad("pad", told: told)
+      }
+    }
+    let beside = TerminalPosition(column: 1, row: 1)
+    let pad = try #require(graph.nearPress(at: beside))
+
+    #expect(labels([pad], in: graph) == ["pad"])
+    #expect(
+      graph.pressEvent(at: beside, to: pad)
+        == DescribedEvent(name: "press", value: .string("1,-1 outside")))
+    #expect(graph.hitPath(at: beside).isEmpty)
+    #expect(graph.nearPress(at: TerminalPosition(column: 1, row: 0)) == nil)
+    #expect(told.lines.isEmpty)
   }
 }

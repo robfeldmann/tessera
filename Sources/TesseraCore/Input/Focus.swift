@@ -69,6 +69,10 @@ package enum DispatchStage: Equatable, Sendable {
   case hit
   /// For a key or a paste, the visible view that captures input, which takes every one.
   case inputCapture
+  /// A view on the row directly below or above a primary press on blank cells that no view
+  /// took, which takes presses on the rows beside it: see
+  /// ``DescribedView/takesNearPresses(in:)``.
+  case near
   /// A view that asks for presses outside it, offered a press elsewhere before the views
   /// under the pointer.
   case outside

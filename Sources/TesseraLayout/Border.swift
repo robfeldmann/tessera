@@ -236,6 +236,17 @@ package struct _BorderRing: Equatable, LeafView {
   }
 }
 
+extension _BorderRing: _HollowLeafView {
+  /// The ring draws its edges, or, with no room for a ring, only its top-leading corner.
+  package func isBlank(at position: TerminalPosition, in size: TerminalSize) -> Bool {
+    guard size.columns >= 2, size.rows >= 2 else {
+      return position != TerminalPosition(column: 0, row: 0)
+    }
+    return (1..<(size.columns - 1)).contains(position.column)
+      && (1..<(size.rows - 1)).contains(position.row)
+  }
+}
+
 /// A layout that draws a ring of its own around its content, so a scroll view inside rides
 /// no ``_ScrollEdgeHost`` beyond it.
 package protocol _ScrollEdgeBarrierLayout: Layout {}

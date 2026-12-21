@@ -204,6 +204,18 @@ package protocol DescribedView: View {
   /// arrived in, and sends it once for each arrival. By default the view sends none.
   var focusEvent: DescribedEvent? { get }
 
+  /// Whether a primary press on the blank row directly above or below the view presses it,
+  /// as an app can ask of its buttons, when `environment` is the view's.
+  ///
+  /// The graph looks for such a view only when no view took the press. It looks one row
+  /// below the press first, then one row above, and stops at the innermost view there that
+  /// answers `true` or asks for presses. The press goes to a view that answers `true` when
+  /// every cell of the pressed row across the view's visible width is blank, and carries
+  /// its true position, a row outside the view. A view answers for its enabled form too: a
+  /// disabled one that answers `true` asks for no presses, so it takes none and leaves none
+  /// to a view on the other side. By default the view answers `false`.
+  func takesNearPresses(in environment: EnvironmentValues) -> Bool
+
   /// Takes a described event the view's node was sent, and says whether it did.
   ///
   /// This is the one place a kind changes the app's state: it writes through the app's
@@ -287,6 +299,11 @@ extension DescribedView {
   /// A view that sends nothing when focus arrives.
   package var focusEvent: DescribedEvent? {
     nil
+  }
+
+  /// A view pressed on its own cells alone.
+  package func takesNearPresses(in environment: EnvironmentValues) -> Bool {
+    false
   }
 
   /// A view that takes no event, such as a stack.

@@ -3032,18 +3032,36 @@ extension ViewGraph {
   ///
   /// With `wheel`, a scroll view whose content overflows it is a hit target over its
   /// whole clip, blank cells included, since a turn of the wheel there moves it.
+  ///
+  /// With `passingBlanks`, a leaf that draws nothing at the position, as the ring of a
+  /// border inside its edges, is passed by for what is drawn beneath it.
   private func deepestTarget(
-    at position: TerminalPosition, in node: RuntimeNode, wheel: Bool = false
+    at position: TerminalPosition, in node: RuntimeNode, wheel: Bool = false,
+    passingBlanks: Bool = false
   ) -> RuntimeNode? {
     inputWalkVisits += 1
     for child in node.children.reversed()
     where !child.isHidden && child.hitBounds?.contains(position) == true {
-      if let hit = deepestTarget(at: position, in: child, wheel: wheel) {
+      if let hit = deepestTarget(
+        at: position, in: child, wheel: wheel, passingBlanks: passingBlanks)
+      {
         return hit
       }
     }
     let isTarget = node.isHitTarget || (wheel && takesWheel(node))
-    return isTarget && node.clip.contains(position) ? node : nil
+    guard isTarget, node.clip.contains(position) else {
+      return nil
+    }
+    if passingBlanks, let leaf = node.view as? any _HollowLeafView,
+      leaf.isBlank(
+        at: TerminalPosition(
+          column: position.column - node.frame.origin.column,
+          row: position.row - node.frame.origin.row),
+        in: node.frame.size)
+    {
+      return nil
+    }
+    return node
   }
 
   /// The node under `position` and every node that holds it, innermost first; empty when
@@ -3069,22 +3087,86 @@ extension ViewGraph {
   /// not ask for presses, or it has no event for one there.
   ///
   /// A press there reaches the view when the view is the node under `position` or holds
-  /// it, and neither it nor a view that holds it is inert: an inert view, and every view
-  /// in one, takes no press. Which view routing hands the press to first, and whether
-  /// that view's `receive` takes it, this cannot know: it answers what the view would
-  /// make of the press. The graph lays out first when layout is pending.
+  /// it, or is the view ``nearPress(at:)`` answers, and neither it nor a view that holds it
+  /// is inert: an inert view, and every view in one, takes no press. Which view routing
+  /// hands the press to first, and whether that view's `receive` takes it, this cannot
+  /// know: it answers what the view would make of the press. The graph lays out first when
+  /// layout is pending.
   package func pressEvent(
     at position: TerminalPosition, to identity: NodeIdentity
   ) -> DescribedEvent? {
     layoutIfNeeded()
-    guard let node = hitChain(at: position).first(where: { $0.identity == identity }),
-      let view = node.view as? any DescribedView,
+    var node = hitChain(at: position).first { $0.identity == identity }
+    if node == nil, let near = nearTarget(at: position)?.node, near.identity == identity {
+      node = near
+    }
+    guard let node, let view = node.view as? any DescribedView,
       view.pointerInterest.contains(.presses)
     else {
       return nil
     }
     let press = MouseEvent(kind: .press(.left), position: position)
     return view.describedEvent(for: Self.pointerEvent(press, at: node))
+  }
+
+  /// The view a primary press at `position` goes to from the blank row beside it when no
+  /// other view takes the press; `nil` when there is none, or it is disabled. The graph lays
+  /// out first when layout is pending.
+  package func nearPress(at position: TerminalPosition) -> NodeIdentity? {
+    layoutIfNeeded()
+    guard let node = nearTarget(at: position)?.node,
+      (node.view as? any DescribedView)?.pointerInterest.contains(.presses) == true
+    else {
+      return nil
+    }
+    return node.identity
+  }
+
+  /// The view on the row directly below `position`, or else above it, that takes presses on
+  /// the rows beside it, and the chain it is on, innermost first; `nil` when neither row has
+  /// one, or a cell of the pressed row across the view's visible width is not blank.
+  ///
+  /// On each row the search stops at the innermost view that takes such presses or asks for
+  /// presses of its own. The first found settles it: a disabled one, or one whose row is not
+  /// blank, leaves nothing to the other side. An inert view is on no chain, so it is not
+  /// found.
+  private func nearTarget(
+    at position: TerminalPosition
+  ) -> (node: RuntimeNode, chain: [RuntimeNode])? {
+    for row in [position.row + 1, position.row - 1] {
+      let chain = hitChain(at: TerminalPosition(column: position.column, row: row))
+      for node in chain {
+        guard let view = node.view as? any DescribedView else {
+          continue
+        }
+        if view.takesNearPresses(in: node.environment) {
+          return isRowBlank(position.row, across: node) ? (node, chain) : nil
+        }
+        if view.pointerInterest.contains(.presses) {
+          break
+        }
+      }
+    }
+    return nil
+  }
+
+  /// Whether every cell of the screen's row `row` across the visible width of `node` is
+  /// blank: nothing is drawn there, and what is under it, if anything, holds `node`.
+  private func isRowBlank(_ row: Int, across node: RuntimeNode) -> Bool {
+    let columns = node.clip.origin.column..<node.clip.maxColumn
+    return columns.allSatisfy { column in
+      let position = TerminalPosition(column: column, row: row)
+      guard rootNode.hitBounds?.contains(position) == true,
+        let hit = deepestTarget(at: position, in: rootNode, passingBlanks: true)
+      else {
+        return true
+      }
+      var holder = node.parent
+      while let current = holder, current !== hit {
+        holder = current.parent
+      }
+      return holder != nil
+    }
   }
 
   /// The node under `position` and every node that holds it, innermost first, less an
@@ -3193,7 +3275,8 @@ extension ViewGraph {
   }
 
   /// Routes a press with no press held: to the views that ask for presses outside them,
-  /// then along `chain`; the view that takes it captures what follows, and a primary press
+  /// then along `chain`, then, for a primary press, to the view that takes it from the blank
+  /// row beside it; the view that takes it captures what follows, and a primary press
   /// focuses the view it is meant for. Answers the node of the view that took the press.
   private func routePress(
     _ mouse: MouseEvent, button: MouseButton, clicks: ClickCount,
@@ -3207,7 +3290,16 @@ extension ViewGraph {
         pressEvent: record.describedEvent)
       return taker
     }
-    let taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
+    var chain = chain
+    var taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
+    if taker == nil, button == .left, let near = nearTarget(at: mouse.position) {
+      taker = offer(
+        mouse, clicks: clicks, along: [near.node], asking: .presses, to: &record)
+      if taker != nil {
+        record.stage = .near
+        chain = near.chain
+      }
+    }
     if let taker {
       pointerCapture = PointerCapture(
         node: taker, button: button, clickCount: clicks.count(for: taker),
