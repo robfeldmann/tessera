@@ -105,12 +105,16 @@ private final class CursorApp: @MainActor Application {
   var log: [String] = []
   var isShown = true
   var follows = true
+  /// Which press on a row activates it.
+  var activation = RowActivation.secondPress
+  /// Whether the tree has an activation handler.
+  var activates = false
   let reports: Bool
   let owns: Bool
 
   var body: some View {
     if isShown {
-      tree
+      tree.rowActivates(on: activation)
     }
   }
 
@@ -120,6 +124,9 @@ private final class CursorApp: @MainActor Application {
     }
     if owns {
       tree = tree.cursor(cursor)
+    }
+    if activates {
+      tree = tree.onActivate { id in self.log.append("activate \(id)") }
     }
     if reports {
       tree = tree.onCursor { id in
@@ -180,6 +187,24 @@ private func told(
 ) -> [String] {
   let count = app.log.count
   Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+  return Array(app.log[count...])
+}
+
+/// What the app was told by `times` presses at a cell, each with its release, run as steps
+/// of `graph`: one click when `times` is more than one, apart from any earlier press.
+@MainActor
+private func told(
+  _ app: CursorApp, _ graph: ViewGraph, tapping column: Int, _ row: Int, times: Int = 1
+) -> [String] {
+  let count = app.log.count
+  let position = TerminalPosition(column: column, row: row)
+  for _ in 0..<times {
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      Step.run(
+        app, graph: graph, event: .mouse(MouseEvent(kind: kind, position: position)),
+        time: times > 1 ? .zero : nil, isolation: MainActor.shared)
+    }
+  }
   return Array(app.log[count...])
 }
 
@@ -2065,5 +2090,156 @@ struct TreeScrollTests {
     #expect(try treeNode(byKeys).viewState == treeNode(byEvents).viewState)
     #expect(try reported("cursor", byKeys) == .string("n24"))
     #expect(keyed.log == described.log)
+  }
+}
+
+/// The default nodes as a tree draws them 40 columns wide: `src` on row 0 with its chevron
+/// at columns 2 and 3, `src/main.rs` and `src/lib.rs` on rows 1 and 2, `src/kinds` on row 3
+/// with its chevron at columns 4 and 5, and `Cargo.toml` on row 5.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TreeActivationTests {
+  @Test
+  func
+    `Enter on a leaf activates it when onActivate is set and is not declared otherwise`()
+    throws
+  {
+    let reading = CursorApp(cursor: "src/main.rs")
+    reading.activates = true
+    let readingGraph = try focusedGraph(reading)
+    let unread = CursorApp(cursor: "src/main.rs")
+    let unreadGraph = try focusedGraph(unread)
+
+    #expect(declaredCodes(readingGraph).contains(.enter))
+    #expect(told(reading, readingGraph, by: key(.enter)) == ["activate src/main.rs"])
+    #expect(!declaredCodes(unreadGraph).contains(.enter))
+    #expect(told(unread, unreadGraph, by: key(.enter)).isEmpty)
+  }
+
+  @Test
+  func `Enter on a group folds it and never activates`() throws {
+    let app = CursorApp(cursor: "src")
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, by: key(.enter)) == ["toggle src true"])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func `a press on a chevron folds under both values and never activates`(
+    activation: RowActivation
+  ) throws {
+    let app = CursorApp(cursor: "src")
+    app.activation = activation
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, tapping: 4, 3) == ["cursor src/kinds", "toggle src/kinds false"])
+  }
+
+  @Test
+  func
+    `under firstPress a press on a leaf moves a program-owned cursor once and activates`()
+    throws
+  {
+    let app = CursorApp(cursor: "src")
+    app.activation = .firstPress
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, tapping: 9, 2) == ["cursor src/lib.rs", "activate src/lib.rs"])
+  }
+
+  @Test
+  func
+    `under firstPress a press on the stated cursor's leaf activates without reporting onCursor`()
+    throws
+  {
+    let app = CursorApp(cursor: "src/lib.rs")
+    app.activation = .firstPress
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, tapping: 9, 2) == ["activate src/lib.rs"])
+  }
+
+  @Test
+  func `under firstPress a double press on a leaf activates once`() throws {
+    let app = CursorApp(cursor: "src")
+    app.activation = .firstPress
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, tapping: 9, 2, times: 2)
+        == ["cursor src/lib.rs", "activate src/lib.rs"])
+  }
+
+  @Test
+  func `under secondPress a double press on a leaf activates`() throws {
+    let app = CursorApp(cursor: "src")
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(told(app, graph, tapping: 9, 2) == ["cursor src/lib.rs"])
+    #expect(told(app, graph, tapping: 9, 2).isEmpty)
+    #expect(
+      told(app, graph, tapping: 9, 5, times: 2) == [
+        "cursor Cargo.toml", "activate Cargo.toml",
+      ])
+  }
+
+  @Test
+  func
+    `a press on a group's label folds it on its release under firstPress and on the second press under secondPress`()
+    throws
+  {
+    let first = CursorApp(cursor: "src")
+    first.activation = .firstPress
+    first.activates = true
+    let firstGraph = try focusedGraph(first)
+    let second = CursorApp(cursor: "src")
+    second.activates = true
+    let secondGraph = try focusedGraph(second)
+
+    #expect(told(first, firstGraph, tapping: 7, 0) == ["toggle src true"])
+    #expect(told(second, secondGraph, tapping: 7, 0).isEmpty)
+    #expect(told(second, secondGraph, tapping: 7, 0, times: 2) == ["toggle src true"])
+  }
+
+  @Test
+  func `under firstPress a release on another row activates nothing`() throws {
+    let app = CursorApp(cursor: "src")
+    app.activation = .firstPress
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    let pressed = told(
+      app, graph,
+      by: .mouse(
+        MouseEvent(kind: .press(.left), position: TerminalPosition(column: 9, row: 2))))
+    let released = told(
+      app, graph,
+      by: .mouse(
+        MouseEvent(kind: .release(.left), position: TerminalPosition(column: 9, row: 1))))
+
+    #expect(pressed == ["cursor src/lib.rs"])
+    #expect(released.isEmpty)
+  }
+
+  @Test
+  func `a described activate is refused for a group, a hidden row or an unknown id`() {
+    let state = TreeState()
+
+    #expect(state.applying(.activate("src"), to: defaultNodes).isHandled == false)
+    #expect(
+      state.applying(.activate("src/kinds/data.rs"), to: defaultNodes).isHandled == false)
+    #expect(state.applying(.activate("nope"), to: defaultNodes).isHandled == false)
+    #expect(
+      state.applying(.activate("src/lib.rs"), to: defaultNodes).activated == "src/lib.rs")
+    #expect(
+      TreeEvent(TreeEvent.activate("src/lib.rs").described) == .activate("src/lib.rs"))
   }
 }

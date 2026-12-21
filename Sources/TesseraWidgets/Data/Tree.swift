@@ -60,6 +60,8 @@ import TesseraTerminalInput
 
   private var cursorMoved: ((String) -> Void)?
 
+  private var activateAction: ((String) -> Void)?
+
   /// The id of the item the cursor is on, as the program states it, when it owns the
   /// cursor.
   private var cursor: String?
@@ -156,6 +158,9 @@ import TesseraTerminalInput
         .character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2,
         isListed: false)
     }
+    if !row.isParent, activateAction != nil {
+      key(.enter, "open", .activate(row.id), 2)
+    }
     if moves, !(row.isParent && row.isOpen), let parent = row.parent {
       key(.left, "out", .cursor(parent), 2)
     }
@@ -239,6 +244,21 @@ import TesseraTerminalInput
     return copy
   }
 
+  /// This tree calling `action` with the id of the item without children that a reader
+  /// activates: by `Enter` on its row, or by the pointer, on the second press of a double
+  /// press, or on the release of a single press under ``RowActivation/firstPress``
+  /// (`rowActivates(on:)`).
+  ///
+  /// The cursor comes to the item first, so a program that owns the cursor hears
+  /// ``onCursor(_:)`` before `action` when it states another row. An item with children
+  /// never activates: the same presses fold or unfold it. `Enter` on an item without
+  /// children is declared only where this is set.
+  public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
+    var copy = self
+    copy.activateAction = action
+    return copy
+  }
+
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     var parts: [DescribedPart] = []
@@ -284,7 +304,7 @@ import TesseraTerminalInput
       nodes: nodes, state: viewState, source: source, isFocused: true)
     let window = drawing.window(height: pointer.size.rows)
     switch pointer.kind {
-    case .press(.left):
+    case .press(.left), .release(.left), .release(nil):
       break
     case .scroll(let direction):
       guard window.overflows else {
@@ -299,18 +319,43 @@ import TesseraTerminalInput
       return nil
     }
     let rows = TreeRow.visible(of: nodes, open: viewState.open)
-    let line = pointer.position.row
-    guard (0..<window.count).contains(line),
-      pointer.position.column < drawing.rowsWidth(pointer.size.columns, in: window)
-    else {
+    let width = drawing.rowsWidth(pointer.size.columns, in: window)
+    // The row drawn at a cell, and whether the cell is its chevron.
+    func target(at position: TerminalPosition) -> (row: TreeRow, isChevron: Bool)? {
+      guard (0..<window.count).contains(position.row), position.column < width else {
+        return nil
+      }
+      let row = rows[window.first + position.row]
+      let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth
+      let isChevron =
+        row.isParent && (chevron..<chevron + TreeDrawing.indent).contains(position.column)
+      return (row, isChevron)
+    }
+    guard let (row, isChevron) = target(at: pointer.position) else {
       return nil
     }
-    let row = rows[window.first + line]
-    let chevron = TreeDrawing.gutter + TreeDrawing.indent * row.depth
-    if row.isParent,
-      (chevron..<chevron + TreeDrawing.indent).contains(pointer.position.column)
-    {
+    // What activating the row does: an item with children folds or unfolds, as `Enter`
+    // does there.
+    let activation =
+      row.isParent ? TreeEvent.fold(row.id, collapsed: row.isOpen) : .activate(row.id)
+    if case .release = pointer.kind {
+      // Under `firstPress` the release of a single press on the label it was pressed on
+      // activates the row.
+      guard pointer.rowActivation == .firstPress, pointer.clickCount == 1, !isChevron,
+        let pressed = pointer.pressPosition.flatMap(target(at:)),
+        pressed.row.id == row.id, !pressed.isChevron
+      else {
+        return nil
+      }
+      return activation.described
+    }
+    if isChevron {
       return TreeEvent.fold(row.id, collapsed: row.isOpen).described
+    }
+    // Only the second press of a double press activates under `secondPress`; any later
+    // press of a click only moves the cursor where it moved it.
+    if pointer.clickCount == 2, pointer.rowActivation == .secondPress {
+      return activation.described
     }
     return TreeEvent.cursor(row.id).described
   }
@@ -406,6 +451,9 @@ import TesseraTerminalInput
     if let toggled = outcome.toggled {
       toggle?(toggled.key, toggled.collapsed)
     }
+    if let activated = outcome.activated {
+      activateAction?(activated)
+    }
     return .handled
   }
 
@@ -428,10 +476,10 @@ import TesseraTerminalInput
     }
     // A cursor the program owns is still where it was until the program states the row the
     // event asks for, so the rows reveal the row it names: where a move, a page, or a fold
-    // that shows its row puts the cursor.
+    // that shows its row, or an activation, puts the cursor.
     var target = state.shownCursor(for: source, in: nodes)
     switch event {
-    case .cursor(let id), .page(let id, _): target = id
+    case .activate(let id), .cursor(let id), .page(let id, _): target = id
     case .fold(let id, _) where before.contains { $0.id == id }: target = id
     case .fold, .scroll, .stay: break
     }
@@ -618,6 +666,16 @@ package struct TreeState: Equatable, Sendable {
       return handled()
     case .scroll, .stay:
       return TreeOutcome(state: state, isHandled: false)
+    case .activate(let id):
+      // Only a row that shows and has no children activates; the cursor comes to it
+      // first.
+      guard rows.contains(where: { $0.id == id }), !TreeRow.isParent(id, in: nodes) else {
+        return TreeOutcome(state: state, isHandled: false)
+      }
+      rest(on: id, isMove: true)
+      var outcome = handled()
+      outcome.activated = id
+      return outcome
     case .fold(let id, let collapsed):
       guard TreeRow.isParent(id, in: nodes) else {
         return TreeOutcome(state: state, isHandled: false)
@@ -652,11 +710,13 @@ enum TreeCursorSource: Equatable, Sendable {
 }
 
 /// What an event did to a tree: the state it left, the row the program is to put its
-/// cursor on, the fold it reports, and whether the tree took the event.
+/// cursor on, the fold it reports, the row it activates, and whether the tree took the
+/// event.
 struct TreeOutcome: Equatable, Sendable {
   var state: TreeState
   var moved: String?
   var toggled: TreeToggle?
+  var activated: String?
   var isHandled: Bool
 
   init(
@@ -677,6 +737,9 @@ struct TreeToggle: Equatable, Sendable {
 
 /// What a key or the pointer asks of a tree.
 enum TreeEvent: Equatable, Sendable {
+  /// An item without children activated, the cursor brought to it first.
+  case activate(String)
+
   /// The cursor to the row of an item.
   case cursor(String)
 
@@ -694,11 +757,12 @@ enum TreeEvent: Equatable, Sendable {
   /// A move that goes nowhere, which the tree leaves to the views around it.
   case stay
 
-  /// The event as it describes: a cursor move names its row, a fold is the reference's
-  /// `toggle` with the item's id as `key` and `collapsed`, a page names its row and how
-  /// far the rows scroll, and a scroll how many rows.
+  /// The event as it describes: an activation and a cursor move name their row, a fold is
+  /// the reference's `toggle` with the item's id as `key` and `collapsed`, a page names its
+  /// row and how far the rows scroll, and a scroll how many rows.
   var described: DescribedEvent {
     switch self {
+    case .activate(let id): DescribedEvent(name: "activate", value: .string(id))
     case .cursor(let id): DescribedEvent(name: "cursor", value: .string(id))
     case .page(let id, let rows):
       DescribedEvent(
@@ -715,6 +779,7 @@ enum TreeEvent: Equatable, Sendable {
   /// The tree event `event` describes, none for an event the tree does not take.
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
+    case ("activate", .string(let id)?): self = .activate(id)
     case ("cursor", .string(let id)?): self = .cursor(id)
     case ("scroll", .integer(let rows)?): self = .scroll(rows)
     case ("move", .name("stay")?): self = .stay
