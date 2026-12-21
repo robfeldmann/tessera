@@ -117,7 +117,7 @@ local docc = new Step {
 // One run for the whole package whatever files matched, as for iwe; it reads the manifests
 // through SwiftPM, so it drops SDKROOT as the docc step does.
 local targetImports = new Step {
-    glob = List("**/*.swift")
+    glob = swiftFiles
     check = "env -u SDKROOT python3 scripts/check-target-imports.py"
 }
 

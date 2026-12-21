@@ -2,7 +2,7 @@
 #MISE description="Verify the manifest's view-layer target graph, frame-region ownership, and application isolation"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
-python3 -m unittest scripts/test_check_package_boundaries.py
+python3 -m unittest scripts/test_check_package_boundaries.py scripts/test_check_target_imports.py
 swift package --only-use-versions-from-resolved-file describe --type json |
   python3 scripts/check-package-boundaries.py
 swift build --only-use-versions-from-resolved-file --target TesseraTerminalBuffer
