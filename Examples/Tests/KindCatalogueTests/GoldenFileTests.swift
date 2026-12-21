@@ -33,8 +33,9 @@ struct GoldenFileTests {
         return nil
       }
       var isDirectory: ObjCBool = false
-      manager.fileExists(atPath: "\(directory)/\(subpath)", isDirectory: &isDirectory)
-      return isDirectory.boolValue ? nil : components.joined(separator: "/")
+      let exists = manager.fileExists(
+        atPath: "\(directory)/\(subpath)", isDirectory: &isDirectory)
+      return exists && isDirectory.boolValue ? nil : components.joined(separator: "/")
     }
   }
 
