@@ -85,6 +85,9 @@ jobs:
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
     runs-on: macos-26
     timeout-minutes: 15
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,6 +128,9 @@ jobs:
     # scratch (it keeps no SwiftPM cache; see the step that removes it) and runs tests about
     # five times slower than a Mac laptop, a macOS runner about four, and Linux about three.
     timeout-minutes: ${{ matrix.timeout-minutes }}
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     strategy:
       # Cancel sibling OS jobs on first failure to save hosted minutes.
       fail-fast: true
@@ -190,9 +196,9 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
-            swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
+            swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
 
       - name: Remove restored Windows build tree
         if: needs.ci-gate.outputs.vouch-only != 'true' && runner.os == 'Windows'
@@ -229,7 +235,7 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
 
       - name: Test
         if: needs.ci-gate.outputs.vouch-only != 'true'
@@ -270,6 +276,9 @@ jobs:
     # The job takes 6 to 9 minutes even when the cache key matches exactly: the cache is
     # saved before the test targets build, so every run compiles for 3 to 5 minutes.
     timeout-minutes: 15
+    env:
+      # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
+      TESSERA_WARNINGS_AS_ERRORS: "1"
     steps:
       - name: Skip for trust-only change
         if: needs.ci-gate.outputs.vouch-only == 'true'
@@ -292,9 +301,9 @@ jobs:
         with:
           path: .build
           # prettier-ignore
-          key: swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
+          key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
-            swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
+            swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
 
       # Unbounded, swift-testing starts every test at once and the main actor runs them
       # one by one, so a test's one-minute time limit ran out while it waited for the main
@@ -396,6 +405,9 @@ jobs:
       # from Xcode on a Mac (`mise run linux:build` locally needs swiftly's toolchain).
       - name: Build the library targets for x86_64 and aarch64 musl
         if: needs.ci-gate.outputs.vouch-only != 'true'
+        env:
+          # A Swift warning in the library targets fails the build (CONTRIBUTING.md).
+          TESSERA_WARNINGS_AS_ERRORS: "1"
         run: scripts/build-static-linux.sh
 
       # The bundle's musl variants: link the version consumer statically and run it.

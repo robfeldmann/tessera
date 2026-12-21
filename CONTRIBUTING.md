@@ -126,6 +126,17 @@ mise run quality:lint          # 3. strict format, lint, Markdown, spelling, wir
 
 Steps 2 and 3 are bundled as `mise run ci:check` if you prefer one command. On macOS, also run `mise run docs:lint` when a change touches `.docc` files, public API doc comments, or reference documentation (DocC validation is macOS-only): `quality:lint` skips the `docc` step, and CI's Documentation workflow runs it. After editing Markdown, validate it with `hk check <path>`.
 
+### Compiler warnings
+
+A Swift warning in the package or the Examples, tests included, fails CI. The `test` legs, `test (parallel, ubuntu-latest)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:build-test`, which sets the variable, or set it on a command:
+
+```sh
+TESSERA_WARNINGS_AS_ERRORS=1 swift build --build-tests --only-use-versions-from-resolved-file
+TESSERA_WARNINGS_AS_ERRORS=1 swift build --build-tests --only-use-versions-from-resolved-file --package-path Examples
+```
+
+Some warnings appear only on one platform or toolchain, so a clean macOS build does not rule out a failure on Linux, Windows, or the other [toolchain lane](docs/architecture/toolchain-lanes.md). Warnings from dependencies, the C targets, and the linker do not fail a build, and a package that depends on Tessera by version never sees Tessera's warnings.
+
 The file-level checks are hk steps declared once in `hk.pkl`, each with the files it applies to: `swiftlint` and `swift-format` (Swift sources and tests of the package, the Examples package, and the DevTools package, and the manifests), `prettier` (YAML, JSON, and the few script and stylesheet files), `rumdl` (Markdown), `iwe` (the `docs/` workspace in `iwe normalize` form: its check compares the whole workspace with an unscoped normalize of a copy and validates links and anchors, and its fix writes only the pages it is given), `codespell` (every text file), and `docc` (DocC catalogs, macOS only, one `mise run docs:lint` for however many files changed). The pre-commit hook runs them on the staged files, `hk check` on the changed files, `hk check --staged` on the staged files, and `hk check --all` on every file; `mise run quality:lint` and CI run that last form, without the `docc` step, beside the repository-wide checks (wireframes, architecture, the docs check's tests, plans hub, release notes, vouch, TOML). `mise run setup:hooks` installs the hook so that it runs `mise x -- hk run pre-commit` in your checkout: the tools resolve from its trusted `mise.toml` whether or not mise is activated in the shell that commits. Where mise is not activated, run `mise exec -- hk check` for the same checks by hand.
 
 Only `mise run quality:format` (which runs `hk fix --all`, spelling corrections included) and `hk fix` mutate files — review their diffs. Committing everything the formatter touches is fine, including formatter-only changes. Hooks run non-mutating checks only and never autoformat. The `iwe` step's fix writes only the pages under `docs/` it is given, each in the form its check expects, and refuses an unscoped run, so a page you did not edit is never rewritten; `scripts/check-iwe.py --fix docs/<page>.md…` is the same command by hand.

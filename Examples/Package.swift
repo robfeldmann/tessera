@@ -348,6 +348,18 @@ for target in package.targets {
   target.swiftSettings = settings
 }
 
+// MARK: - 🚨 Warnings as Errors
+
+// CI's jobs that compile the examples set TESSERA_WARNINGS_AS_ERRORS=1, so a Swift warning
+// in any of these targets, tests included, fails them; without the variable a build only
+// warns (CONTRIBUTING.md).
+if Context.environment["TESSERA_WARNINGS_AS_ERRORS"] == "1" {
+  for target in package.targets
+  where AllTesseraExampleTargetNames.contains(target.name) || target.type == .test {
+    target.swiftSettings = (target.swiftSettings ?? []) + [.treatAllWarnings(as: .error)]
+  }
+}
+
 // MARK: - 🧱 Main Thread Stack on Windows
 
 // A view graph reconciles one nesting level per pair of stack frames, and a debug build's

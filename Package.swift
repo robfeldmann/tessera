@@ -780,3 +780,16 @@ for target in package.targets {
   ])
   target.swiftSettings = settings
 }
+
+// MARK: - 🚨 Warnings as Errors
+
+// CI's jobs that compile this package's own code set TESSERA_WARNINGS_AS_ERRORS=1, so a
+// Swift warning in any of its targets, tests included, fails them; without the variable a
+// build only warns (CONTRIBUTING.md). A package that depends on Tessera by version never
+// sees the warnings or this setting's effect: SwiftPM suppresses a dependency's warnings.
+if Context.environment["TESSERA_WARNINGS_AS_ERRORS"] == "1" {
+  for target in package.targets
+  where AllTesseraTargetNames.contains(target.name) || target.type == .test {
+    target.swiftSettings = (target.swiftSettings ?? []) + [.treatAllWarnings(as: .error)]
+  }
+}
