@@ -10,9 +10,18 @@ enum TypeName {
   /// Every name a node reports for one reflected type, from one pass over its generic
   /// arguments, which in a reflected view type nest every view below it.
   struct Names {
+    /// `VStack` for `TesseraLayout.VStack<TesseraCore.TupleView<…>>`.
     var short: String
+    /// The module that declares the type.
     var module: String
+    /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`
+    /// for any other type.
     var layout: String?
+    /// Whether the type is one of the library's view lists, which layout looks through.
+    ///
+    /// The module-qualified name decides, before it is shortened: a view of an app's own
+    /// that happens to be called `ForEach` or `TupleView` is a composite with one child, not
+    /// a list.
     var isViewList: Bool
 
     init(_ reflected: String) {
@@ -38,11 +47,8 @@ enum TypeName {
 
   /// The module that declares the type: `TesseraLayout` for `TesseraLayout.VStack<…>`, and
   /// `App` for a type `App` nests in an extension of another module's type, which reflects
-  /// as `(extension in App):Lib.Outer.ZStack`.
-  static func module(_ reflected: String) -> String {
-    module(reflected, genericFree: genericFree(reflected))
-  }
-
+  /// as `(extension in App):Lib.Outer.ZStack`. `free` is the reflected name without its
+  /// generic arguments.
   private static func module(_ reflected: String, genericFree free: String) -> String {
     let extensionPrefix = "(extension in "
     if reflected.hasPrefix(extensionPrefix) {
@@ -51,23 +57,9 @@ enum TypeName {
     return String(free.prefix { $0 != "." })
   }
 
-  /// Whether the reflected type is one of the library's view lists, which layout looks through.
-  ///
-  /// The module-qualified name decides, before it is shortened: a view of an app's own that
-  /// happens to be called `ForEach` or `TupleView` is a composite with one child, not a list.
-  static func isViewList(_ reflected: String) -> Bool {
-    viewLists.contains(genericFree(reflected))
-  }
-
   /// Whether the reflected type is the library's `Text`, whose label is the text it shows.
   static func isText(_ reflected: String) -> Bool {
     reflected == "TesseraCore.Text"
-  }
-
-  /// The short name of the algorithm of a `_LayoutContainer<Algorithm, Content>`, or `nil`
-  /// for any other type.
-  static func layout(of reflected: String) -> String? {
-    short(reflected) == "_LayoutContainer" ? algorithm(of: reflected) : nil
   }
 
   /// The short name of a generic type's first argument. The brackets, parentheses, and

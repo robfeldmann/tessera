@@ -40,12 +40,12 @@ struct TypeNameTests {
     ]
 
     expectNoDifference(
-      reflected.map(TypeName.module),
+      reflected.map { TypeName.Names($0).module },
       ["TesseraLayout", "TesseraLayout", "MyApp", "MyApp"]
     )
-    #expect(TypeName.short(reflected[3]) == "ZStack")
+    #expect(TypeName.Names(reflected[3]).short == "ZStack")
     let nested = String(reflecting: Spacer.ZStack.self)
-    #expect(TypeName.module(nested) == "TesseraHarnessTests")
+    #expect(TypeName.Names(nested).module == "TesseraHarnessTests")
   }
 
   @Test
@@ -58,9 +58,9 @@ struct TypeNameTests {
       + "_PaddingLayout, TesseraCore.ModifiedContent<TesseraCore.Text, Int>>"
     let custom = "TesseraCore._LayoutContainer<MyApp.Stagger<Int>, TesseraCore.Text>"
 
-    #expect(TypeName.short(frame) == "_LayoutContainer")
+    #expect(TypeName.Names(frame).short == "_LayoutContainer")
     expectNoDifference(
-      [frame, padding, custom].map(TypeName.layout(of:)),
+      [frame, padding, custom].map { TypeName.Names($0).layout },
       ["_FrameLayout", "_PaddingLayout", "Stagger"])
   }
 
@@ -71,7 +71,7 @@ struct TypeNameTests {
       "TesseraCore._LayoutContainer",
     ]
 
-    expectNoDifference(reflected.map(TypeName.layout(of:)), [nil, nil, nil])
+    expectNoDifference(reflected.map { TypeName.Names($0).layout }, [nil, nil, nil])
   }
 
   @Test
@@ -83,7 +83,8 @@ struct TypeNameTests {
       "TesseraCore.EmptyView", "Swift.Optional<TesseraCore.Text>",
     ]
 
-    expectNoDifference(lists.map(TypeName.isViewList), Array(repeating: true, count: 5))
+    expectNoDifference(
+      lists.map { TypeName.Names($0).isViewList }, Array(repeating: true, count: 5))
   }
 
   @Test
@@ -93,7 +94,8 @@ struct TypeNameTests {
       "MyApp.Outer.EmptyView", "ForEach",
     ]
 
-    expectNoDifference(views.map(TypeName.isViewList), Array(repeating: false, count: 5))
+    expectNoDifference(
+      views.map { TypeName.Names($0).isViewList }, Array(repeating: false, count: 5))
   }
 
   @Test
@@ -103,6 +105,7 @@ struct TypeNameTests {
       "Swift.Array<TesseraCore.ForEach<Int, Int>>",
     ]
 
-    expectNoDifference(views.map(TypeName.isViewList), Array(repeating: false, count: 3))
+    expectNoDifference(
+      views.map { TypeName.Names($0).isViewList }, Array(repeating: false, count: 3))
   }
 }
