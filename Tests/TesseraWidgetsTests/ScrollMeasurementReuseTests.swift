@@ -212,24 +212,43 @@ struct `A layout measures again what changed` {
   }
 
   @Test
-  func `a resize measures again`() throws {
+  func `a resize forgets what every node measured at the old size`() {
+    // Resizing back to the first size proposes every row what it was first proposed, so a
+    // row that still held that measurement would answer it without being measured.
+    let model = PageModel()
+    model.rows = 10
+    let graph = ViewGraph(
+      root: { ScrollView { countedRows(model) } },
+      size: TerminalSize(columns: 80, rows: 4))
+    graph.layoutIfNeeded()
+    graph.resize(to: TerminalSize(columns: 60, rows: 4))
+    graph.layoutIfNeeded()
+    model.counter.measures = 0
+
+    graph.resize(to: TerminalSize(columns: 80, rows: 4))
+    graph.layoutIfNeeded()
+
+    #expect(model.counter.measures >= 10)
+  }
+
+  @Test
+  func `an update that changes no text marks nothing for layout`() {
     let model = PageModel()
     let graph = ViewGraph(
       root: {
         ScrollView {
-          Text(model.paragraph)
+          VStack(alignment: .leading, spacing: 0) {
+            Text("one")
+            Text(model.paragraph)
+          }
         }
-        .scrollIndicators(.hidden)
       },
-      size: TerminalSize(columns: 8, rows: 2))
-    graph.layoutIfNeeded()
-    let wide = try port(of: graph).contentSize
-
-    graph.resize(to: TerminalSize(columns: 5, rows: 2))
+      size: TerminalSize(columns: 20, rows: 4))
     graph.layoutIfNeeded()
 
-    #expect(wide == TerminalSize(columns: 8, rows: 1))
-    #expect(try port(of: graph).contentSize == TerminalSize(columns: 5, rows: 2))
+    graph.update()
+
+    #expect(!graph.needsLayout)
   }
 
   @Test

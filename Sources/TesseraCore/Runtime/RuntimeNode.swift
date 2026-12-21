@@ -1,10 +1,12 @@
 import TesseraTerminalCore
 
 package final class RuntimeNode {
-  /// How many proposals a node keeps its measurements at. A layout proposes a child a few
-  /// sizes in one pass; the bound keeps a node whose parent proposes a new size on each
-  /// pass from holding every size it was ever proposed.
-  private static let keptMeasurements = 8
+  /// How many proposals a node keeps its measurements at, 48 bytes each, so at most about
+  /// 3 KiB a node. One pass proposes a stack or a text up to a few dozen sizes as its
+  /// container distributes room and asks the same sizes again, so the bound is well above
+  /// that; it keeps a clean node whose parent proposes a new size on each pass, beside a
+  /// sibling that grows, from holding every size it was ever proposed.
+  private static let keptMeasurements = 64
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?

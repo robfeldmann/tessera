@@ -6,6 +6,11 @@
 app stacks
 size desktop
 
+# The first layout measures 876 times: a node answers a proposal it was already asked in the
+# pass without measuring again, though the stacks ask their children over a dozen sizes. The
+# bound is a quarter above that.
+expect cost measures<=1095
+
 expect text 2 "A B C spacing 1"
 expect node type=HStack nth=0 frame 0,2,15x1
 expect node role=row nth=0 frame 0,2,15x1
