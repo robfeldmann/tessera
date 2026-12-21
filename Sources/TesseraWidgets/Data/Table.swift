@@ -192,7 +192,7 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the id of the row a reader activates, by `Enter` or
   /// the pointer: the second press of a double press, or, on a selectable table that is
-  /// not ``multi(_:)``, the release of a single press under ``RowActivation/firstPress``
+  /// not ``multi(_:)``, the release of a single press under `RowActivation.firstPress`
   /// (`rowActivates(on:)`). A row that is not selected is selected first, so
   /// ``onSelect(_:)`` hears it before `action` does.
   public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {

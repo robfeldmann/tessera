@@ -576,15 +576,15 @@ The keys reach the list while it has focus. One view has focus whenever any view
 
 ## Mouse table
 
-| Event        | Region           | Precondition                     | Effect                                                         | Consumed |
-| ------------ | ---------------- | -------------------------------- | -------------------------------------------------------------- | -------- |
-| click        | Row              | the row is enabled               | focuses the list and sends `select` for the row                | yes      |
-| double-click | Row              | the row is enabled               | sends `select`, then `activate` for the row                    | yes      |
-| click        | Disabled row     | always                           | none                                                           | no       |
-| wheel-down   | Rows             | the list is capped and overflows | scrolls the list three rows down, clamped; the selection stays | yes      |
-| wheel-up     | Rows             | the list is capped and overflows | scrolls the list three rows up, clamped; the selection stays   | yes      |
-| move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing              | no       |
-| click        | Scroll indicator | always                           | none; the indicator only shows the offset                      | no       |
+| Event        | Region           | Precondition                     | Effect                                                                                                                                                                                        | Consumed |
+| ------------ | ---------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | Row              | the row is enabled               | focuses the list and sends `select` for the row when it is not the `selection`; under [`.firstPress`](../guide.md#activating-a-row), its release on the same row then sends `activate` for it | yes      |
+| double-click | Row              | the row is enabled               | sends `select`, then `activate` for the row; under `.firstPress` its second click does nothing; a third click or later does nothing                                                           | yes      |
+| click        | Disabled row     | always                           | none                                                                                                                                                                                          | no       |
+| wheel-down   | Rows             | the list is capped and overflows | scrolls the list three rows down, clamped; the selection stays                                                                                                                                | yes      |
+| wheel-up     | Rows             | the list is capped and overflows | scrolls the list three rows up, clamped; the selection stays                                                                                                                                  | yes      |
+| move         | Row              | the row is enabled               | the `hover` fill under the pointer; sends nothing                                                                                                                                             | no       |
+| click        | Scroll indicator | always                           | none; the indicator only shows the offset                                                                                                                                                     | no       |
 
 The `move` row is specified and not yet built: a list draws no hover and asks for no pointer motion, so a move over a row changes nothing.
 
@@ -614,3 +614,4 @@ The `move` row is specified and not yet built: a list draws no hover and asks fo
 - **Empty line.** Drawn at the label column of a row. The alternative centres it in the list's width, as an empty state does.
 - **Scroll indicator gap.** One blank cell between the rows and the indicator. The alternative puts the indicator against the value, which gives the row one more cell.
 - **Wheel step.** Three rows a notch. The alternative is one row, which is slow in a long list.
+- **Activating on the release.** Under `.firstPress` a row activates on the release of the press, on the row pressed, so a drag off the row cancels it (owner to weigh). The alternative activates on the press itself, as a button does, and a swipe sent as a press, a drag and a release then activates the row under the touch.

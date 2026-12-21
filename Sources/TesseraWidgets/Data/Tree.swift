@@ -246,7 +246,7 @@ import TesseraTerminalInput
 
   /// This tree calling `action` with the id of the item without children that a reader
   /// activates: by `Enter` on its row, or by the pointer, on the second press of a double
-  /// press, or on the release of a single press under ``RowActivation/firstPress``
+  /// press, or on the release of a single press under `RowActivation.firstPress`
   /// (`rowActivates(on:)`).
   ///
   /// The cursor comes to the item first, so a program that owns the cursor hears

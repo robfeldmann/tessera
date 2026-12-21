@@ -113,6 +113,25 @@ A [`Table`](kinds/table.md) sizes its columns, hides the least important ones wh
 - A duration is text (`4m 12s`), drawn again as it grows.
 - Long paths are cut in the middle, with the whole value one gesture away.
 
+## Activating a row
+
+A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](kinds/tree.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list and tree inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
+
+| Value          | A press                                                       | Its release                                                           | The second press of a click | A third or later press |
+| -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ---------------------- |
+| `.secondPress` | chooses the row; on the row already chosen it reports nothing | nothing                                                               | activates the row           | nothing                |
+| `.firstPress`  | chooses the row                                               | activates the row when it lands on the row pressed; elsewhere nothing | nothing                     | nothing                |
+
+- `.secondPress` is the default. Use `.firstPress` where a row's detail is a screen of its own, as on a phone-sized terminal, so one tap opens it; beside a detail that is already in sight, keep the double press.
+- Activating a row that is not chosen chooses it first: the program hears `select` (or `cursor`), then `activate`, in one update. Choosing reports only a row other than the one the program states.
+- A drag off the row, or a release that never comes, activates nothing; the row stays chosen. A double press under `.firstPress` activates once.
+- The keys and the wheel only choose or scroll under either value, and Enter activates.
+- A press that continues a click whose view is no longer under it reaches no view. The second press of a double press that opened a row's screen therefore presses nothing on that screen.
+- Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
+- A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
+- On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
+- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate.
+
 ## The four states
 
 Design each one; none is an afterthought.

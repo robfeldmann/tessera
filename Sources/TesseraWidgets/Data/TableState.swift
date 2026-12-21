@@ -343,7 +343,7 @@ enum TableEvent: Equatable, Sendable {
   }
 
   /// The event a release on `target` sends, none when it does nothing: under
-  /// ``RowActivation/firstPress``, the release of a single press on a row of a table that
+  /// `RowActivation.firstPress`, the release of a single press on a row of a table that
   /// is selectable and not picked from activates that row when the press was on it too.
   static func released(
     on target: TableTarget, from pressed: TableTarget?, pointer: PointerEvent,

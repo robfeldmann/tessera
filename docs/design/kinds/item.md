@@ -286,13 +286,13 @@ An item handles no keys and is no focus stop. Its hint shows a key; the program 
 
 ## Mouse table
 
-| Event        | Region       | Precondition            | Effect                                            | Consumed |
-| ------------ | ------------ | ----------------------- | ------------------------------------------------- | -------- |
-| click        | Row          | enabled, in a list      | the list sends `select` with the item's id        | yes      |
-| double-click | Row          | enabled, in a list      | the list sends `select`, then `activate`          | yes      |
-| click        | Row          | enabled, outside a list | sends `select` with the item's own id             | yes      |
-| click        | Disabled row | always                  | none                                              | no       |
-| move         | Row          | enabled                 | the `hover` fill under the pointer; sends nothing | no       |
+| Event        | Region       | Precondition            | Effect                                                                                                                                         | Consumed |
+| ------------ | ------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click        | Row          | enabled, in a list      | the list sends `select` with the item's id; under [`.firstPress`](../guide.md#activating-a-row), its release on the item then sends `activate` | yes      |
+| double-click | Row          | enabled, in a list      | the list sends `select`, then `activate`; under `.firstPress` the list activates on the first click alone                                      | yes      |
+| click        | Row          | enabled, outside a list | sends `select` with the item's own id                                                                                                          | yes      |
+| click        | Disabled row | always                  | none                                                                                                                                           | no       |
+| move         | Row          | enabled                 | the `hover` fill under the pointer; sends nothing                                                                                              | no       |
 
 ## Colour
 
