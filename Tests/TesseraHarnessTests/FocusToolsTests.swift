@@ -458,7 +458,7 @@ struct FocusRuleTests {
 
   private func run(_ rule: CheckRule, _ projection: Projection) -> [String] {
     Checker.run([rule], on: projection).map {
-      "\($0.node ?? "-"): \($0.detail)"
+      "\($0.node): \($0.detail)"
     }
   }
 

@@ -265,9 +265,7 @@ struct ConformanceTests {
   @Test
   func `the JSON form always has the id and status keys`() throws {
     let repository = try Repository()
-    let page = try repository.write(
-      "docs/design/kinds/plain.md", "```wireframe 4x1\nx\n```\n")
-    _ = page
+    try repository.write("docs/design/kinds/plain.md", "```wireframe 4x1\nx\n```\n")
 
     let json = HarnessCLI.encode(
       repository.report(

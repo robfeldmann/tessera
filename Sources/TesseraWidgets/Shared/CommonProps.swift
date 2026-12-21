@@ -251,7 +251,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   func _hasSameEnvironmentOverride(as other: any _EquatableEnvironmentModifier) -> Bool {
     keyPath == other.environmentOverrideKeyPath
-      && other._isEnvironmentOverrideValueEqual(to: value)
+      && other._isEnvironmentOverrideValueEqual(to: value as Any)
   }
 
   func _isEnvironmentOverrideValueEqual(to other: Any) -> Bool {

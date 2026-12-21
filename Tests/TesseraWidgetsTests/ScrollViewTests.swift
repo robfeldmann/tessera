@@ -826,9 +826,9 @@ func `a left turn moves a scroll view one column back`() {
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   let atStart = graph.dispatch(turn(.left, at: 0, 0))
-  graph.dispatch(turn(.right, at: 0, 0))
+  _ = graph.dispatch(turn(.right, at: 0, 0))
   graph.layoutIfNeeded()
-  graph.dispatch(turn(.right, at: 0, 0))
+  _ = graph.dispatch(turn(.right, at: 0, 0))
   graph.layoutIfNeeded()
   let left = graph.dispatch(turn(.left, at: 0, 0))
   graph.layoutIfNeeded()

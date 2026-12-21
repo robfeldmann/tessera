@@ -61,11 +61,11 @@ struct TableProp: Sendable {
 
 /// One kind of a reference page as its page lists it: its name, its props, its named
 /// slots, and the common props its table repeats.
-struct KindTableRow: CustomTestStringConvertible {
+struct KindTableRow: CustomTestStringConvertible, Sendable {
   /// The kind's name in the reference.
   let reference: String
   /// The kind's view.
-  let kind: any KindView.Type
+  let kind: any (KindView & SendableMetatype).Type
   /// The kind's own props, in the order the reference lists them.
   let props: [TableProp]
   /// The kind's named slots, each reference name beside the kind's, such as `head` beside
@@ -79,7 +79,7 @@ struct KindTableRow: CustomTestStringConvertible {
 
   init(
     _ reference: String,
-    _ kind: any KindView.Type,
+    _ kind: any (KindView & SendableMetatype).Type,
     props: [TableProp] = [],
     slots: [String: String] = [:],
     common: Set<String> = []

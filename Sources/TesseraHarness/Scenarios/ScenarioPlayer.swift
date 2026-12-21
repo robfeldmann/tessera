@@ -508,13 +508,16 @@ enum ScenarioPlayer {
     fail: (_ message: String, _ actual: String) -> Void
   ) -> (path: String, role: String, identity: NodeIdentity)? {
     let projection = host.projection
-    switch locator.resolve(in: projection) { $0.props != nil && $0.owner == nil } {
+    func isDescribed(_ node: Projection.Node) -> Bool {
+      node.props != nil && node.owner == nil
+    }
+    switch locator.resolve(in: projection, where: isDescribed) {
     case .none:
       if let nth = locator.nth {
         var unnumbered = locator
         unnumbered.nth = nil
         let described: [Projection.Node]
-        switch unnumbered.resolve(in: projection) { $0.props != nil && $0.owner == nil } {
+        switch unnumbered.resolve(in: projection, where: isDescribed) {
         case .none: described = []
         case .node(let node): described = [node]
         case .ambiguous(let matches): described = matches

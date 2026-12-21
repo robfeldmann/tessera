@@ -423,6 +423,15 @@ struct `A scroll indicator on a box border` {
     #expect(border.rows[1].contains("█"))
   }
 
+  /// The columns of the last scroll view in `graph`.
+  private func lastScrollViewWidth(_ graph: ViewGraph) throws -> Int {
+    let node = try #require(
+      graph.diagnostics.nodes.last {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+      })
+    return node.frame.size.columns
+  }
+
   @Test
   func `a box sized to its content keeps a second rider's column`() throws {
     final class FirstRows {
@@ -444,13 +453,6 @@ struct `A scroll indicator on a box border` {
         .frame(height: 3)
       }
     }
-    func secondWidth(_ graph: ViewGraph) throws -> Int {
-      let node = try #require(
-        graph.diagnostics.nodes.last {
-          $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
-        })
-      return node.frame.size.columns
-    }
     let size = TerminalSize(columns: 16, rows: 10)
     let first = FirstRows()
     let graph = ViewGraph(
@@ -465,7 +467,7 @@ struct `A scroll indicator on a box border` {
     first.count = 20
     graph.update()
     graph.layoutIfNeeded()
-    let flipped = try secondWidth(graph)
+    let flipped = try lastScrollViewWidth(graph)
     graph.resize(to: TerminalSize(columns: 16, rows: 11))
     graph.layoutIfNeeded()
     let reserved = ViewGraph(
@@ -478,8 +480,8 @@ struct `A scroll indicator on a box border` {
       size: size)
     reserved.layoutIfNeeded()
 
-    #expect(flipped == (try secondWidth(graph)))
-    #expect(flipped == (try secondWidth(reserved)))
+    #expect(flipped == (try lastScrollViewWidth(graph)))
+    #expect(flipped == (try lastScrollViewWidth(reserved)))
   }
 
   @Test

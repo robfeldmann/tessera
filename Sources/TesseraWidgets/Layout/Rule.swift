@@ -219,7 +219,7 @@ import TesseraTerminalCore
   private func pinParts(tone: Tone?) -> some View {
     KindStack(
       .horizontal,
-      spacing: .none,
+      spacing: Spacing.none,
       alignment: nil,
       justification: nil,
       wraps: false,

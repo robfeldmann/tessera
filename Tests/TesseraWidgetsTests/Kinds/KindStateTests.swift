@@ -279,8 +279,8 @@ struct KindStateTests {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
     let inside = labels()
-    graph.dispatch(key(.down))
-    graph.dispatch(key(.down))
+    _ = graph.dispatch(key(.down))
+    _ = graph.dispatch(key(.down))
     let atBottom = labels()
 
     #expect(atTop == ["down", "pick"])
