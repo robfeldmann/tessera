@@ -3,4 +3,7 @@
 #USAGE arg "[args]..." help="Extra swift test arguments" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+# As many tests at a time as there are cores, as CI runs them: unbounded, every test starts
+# at once and waits its turn on the main actor inside its own time limit.
+export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH="${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-$(getconf _NPROCESSORS_ONLN)}"
 swift test --only-use-versions-from-resolved-file --parallel "$@"

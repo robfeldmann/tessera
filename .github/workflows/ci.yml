@@ -286,9 +286,15 @@ jobs:
           restore-keys: |
             swiftpm-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-
 
+      # Unbounded, swift-testing starts every test at once and the main actor runs them
+      # one by one, so a test's one-minute time limit ran out while it waited for the main
+      # actor behind the rest of the suite. Running as many tests at a time as the runner
+      # has cores keeps tests concurrent and the limits measuring the tests themselves.
       - name: Test in parallel
         if: needs.ci-gate.outputs.vouch-only != 'true'
-        run: swift test --only-use-versions-from-resolved-file --parallel
+        run: |
+          SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH="$(nproc)" \
+            swift test --only-use-versions-from-resolved-file --parallel
 
   version-consumer:
     name: version consumer (${{ matrix.os }})
