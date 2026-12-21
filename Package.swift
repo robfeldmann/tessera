@@ -287,6 +287,7 @@ package.targets.append(contentsOf: [
   .target(
     name: "TesseraCore",
     dependencies: [
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInput,
@@ -318,6 +319,8 @@ package.targets.append(contentsOf: [
       TesseraCore,
       TesseraRuntime,
       TesseraTerminal,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTerminalInMemory,
       TesseraTerminalInput,
@@ -336,6 +339,7 @@ package.targets.append(contentsOf: [
       TesseraLayout,
       TesseraRuntime,
       TesseraTerminal,
+      TesseraTerminalANSI,
       TesseraTerminalCore,
       TesseraTerminalInMemory,
       TesseraTerminalInput,
@@ -353,7 +357,9 @@ package.targets.append(contentsOf: [
   .target(
     name: "TesseraLayout",
     dependencies: [
-      TesseraCore
+      TesseraCore,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
     ]
   ),
   .testTarget(
@@ -382,7 +388,11 @@ package.targets.append(contentsOf: [
   .testTarget(
     name: "TesseraRuntimeTests",
     dependencies: [
-      Tessera
+      Tessera,
+      TesseraCore,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
     ]
   ),
 ])
@@ -408,7 +418,11 @@ package.targets.append(contentsOf: [
     dependencies: [
       CustomDump,
       TesseraTerminal,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
       TesseraTerminalIO,
+      TesseraTerminalInput,
       TesseraTerminalTestSupport,
     ]
   ),
@@ -422,6 +436,7 @@ let TesseraTerminalANSITestDependencies: [Target.Dependency] = [
   SnapshotTesting,
   SnapshotTestingCustomDump,
   TesseraTerminalANSI,
+  TesseraTerminalCore,
   TesseraTerminalSnapshotSupport,
 ]
 
@@ -456,7 +471,9 @@ package.targets.append(contentsOf: [
       InlineSnapshotTesting,
       SnapshotTesting,
       SnapshotTestingCustomDump,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
+      TesseraTerminalCore,
       TesseraTerminalTestSupport,
     ]
   ),
@@ -515,6 +532,7 @@ package.targets.append(contentsOf: [
       InlineSnapshotTesting,
       SnapshotTesting,
       SnapshotTestingCustomDump,
+      TesseraTerminalCore,
       TesseraTerminalInput,
       TesseraTerminalSnapshotSupport,
     ]
@@ -542,7 +560,10 @@ package.targets.append(contentsOf: [
       SnapshotTesting,
       SnapshotTestingCustomDump,
       SystemPackage,
+      TesseraTerminalANSI,
+      TesseraTerminalCore,
       TesseraTerminalIO,
+      TesseraTerminalInput,
       TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,
     ]
@@ -567,6 +588,9 @@ package.targets.append(contentsOf: [
       InlineSnapshotTesting,
       SnapshotTesting,
       SnapshotTestingCustomDump,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
       TesseraTerminalRendering,
       TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,
@@ -598,8 +622,10 @@ package.targets.append(contentsOf: [
     name: "TesseraTerminalSnapshotSupportTests",
     dependencies: [
       TesseraTerminal,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
+      TesseraTerminalIO,
       TesseraTerminalSnapshotSupport,
       TesseraTerminalTestSupport,
     ]
@@ -620,6 +646,7 @@ package.targets.append(
     dependencies: [
       CustomDump,
       SnapshotTesting,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalInMemory,
       TesseraTerminalSnapshotSupport,
@@ -712,6 +739,10 @@ package.targets.append(contentsOf: [
     dependencies: [
       TesseraCore,
       TesseraLayout,
+      TesseraTerminalANSI,
+      TesseraTerminalBuffer,
+      TesseraTerminalCore,
+      TesseraTerminalInput,
     ]
   ),
   .testTarget(
