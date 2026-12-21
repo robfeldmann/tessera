@@ -344,13 +344,13 @@ import TesseraTerminalInput
     return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
   }
 
-  /// Activating a row and pressing a button act for the app; choosing, picking and
-  /// sorting do not.
+  /// Activating a row acts for the app; choosing, picking, sorting and the buttons do
+  /// not, as a ``Button`` does not.
   package func activates(by event: DescribedEvent) -> Bool {
-    switch TableEvent(event) {
-    case .action?, .activate?, .barAction?: true
-    default: false
+    if case .activate? = TableEvent(event) {
+      return true
     }
+    return false
   }
 
   package func reconcile(_ state: inout TableState, isFocused: Bool) {

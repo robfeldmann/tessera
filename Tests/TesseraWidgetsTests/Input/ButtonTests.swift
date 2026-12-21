@@ -983,23 +983,22 @@ struct `Button looks` {
   }
 }
 
-/// A page with `Open`, which shows a page with `Back` on the same cell, and `Back`, which
-/// shows the first page again.
+/// `Play`, which shows `Pause` on the same cell, and `Pause`, which shows `Play` again.
 @MainActor
-private final class PagesApp: @MainActor Application {
-  var isOpen = false
+private final class PlayerApp: @MainActor Application {
+  var isPlaying = false
   var log: [String] = []
 
   var body: some View {
-    if isOpen {
-      Button("Back") {
-        self.log.append("back")
-        self.isOpen = false
+    if isPlaying {
+      Button("Pause") {
+        self.log.append("pause")
+        self.isPlaying = false
       }
     } else {
-      Button("Open") {
-        self.log.append("open")
-        self.isOpen = true
+      Button("Play") {
+        self.log.append("play")
+        self.isPlaying = true
       }
     }
   }
@@ -1009,23 +1008,23 @@ private final class PagesApp: @MainActor Application {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Button pages` {
+struct `Button replaced at its cell` {
   @Test
-  func `a double press on a button that shows another page under it acts once`() {
-    let app = PagesApp()
+  func `a quick second press reaches the button that replaced the first and it acts`() {
+    let app = PlayerApp()
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 1))
     graph.layoutIfNeeded()
 
-    for _ in 0..<2 {
+    for milliseconds in [0, 300] {
       for kind in [MouseEventKind.press(.left), .release(.left)] {
         Step.run(
           app, graph: graph,
           event: .mouse(
             MouseEvent(kind: kind, position: TerminalPosition(column: 2, row: 0))),
-          time: .zero, isolation: MainActor.shared)
+          time: .milliseconds(milliseconds), isolation: MainActor.shared)
       }
     }
 
-    #expect(app.log == ["open"])
+    #expect(app.log == ["play", "pause"])
   }
 }

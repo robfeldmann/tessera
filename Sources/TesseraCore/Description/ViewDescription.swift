@@ -221,8 +221,9 @@ package protocol DescribedView: View {
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent?
 
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
-  /// button's click, a row's activation or a chosen menu item does, rather than choosing,
-  /// moving or folding something in the view.
+  /// row's activation or a chosen menu item does, rather than choosing, moving or folding
+  /// something in the view. A button's click does not: a button that replaces itself on
+  /// its cell takes a quick second press, as in AppKit and browsers.
   ///
   /// An act can put a different view under the pointer, as a card opened over a row or a
   /// page changed by a menu does. After one, a later press of the same click on that cell
