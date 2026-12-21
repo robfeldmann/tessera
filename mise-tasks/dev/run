@@ -3,7 +3,7 @@
 #USAGE arg "[path]" help="A .scn file or a directory of them, such as Examples/Scenarios; without one, shows the help" var=#true
 #USAGE complete "path" type="path:scn"
 #USAGE flag "--record" help="Write the goldens that shot statements compare against, and list what changed"
-#USAGE flag "--repeat <n>" help="Run each scenario N times and fail a run that differs from the first"
+#USAGE flag "--repeat <n>" help="Run the scenarios N times, a whole pass at a time, and fail a scenario whose run differs from its first"
 #USAGE flag "--timing" help="Add the wall-clock seconds of each run to the report"
 #USAGE flag "--trace <dir>" help="Write each scenario's trace, one JSON line per step, under this directory"
 #USAGE flag "--svg <dir>" help="Write the picture of each shot as SVG under this directory"

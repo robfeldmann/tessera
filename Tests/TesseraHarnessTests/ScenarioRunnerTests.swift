@@ -31,6 +31,28 @@ private final class TickApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A flag an app raises when it is built and another app shows, so a scenario of the first
+/// leaks into every later scenario of the second.
+@MainActor
+private enum Flag {
+  static var raised = false
+}
+
+/// Shows whether ``Flag`` is raised.
+private final class FlagApp: Application {
+  private let raised: Bool
+
+  var body: some View {
+    Text("Raised: \(raised)")
+  }
+
+  init(raised: Bool) {
+    self.raised = raised
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let stackScenario = """
   app stack
   size 40x10
@@ -46,6 +68,11 @@ struct ScenarioRunnerFileTests {
     registry.register("tick", viewports: [.desktop]) {
       Builds.count += 1
       return TickApp(run: Builds.count)
+    }
+    registry.register("flag", viewports: [.desktop]) { FlagApp(raised: Flag.raised) }
+    registry.register("raise", viewports: [.desktop]) {
+      Flag.raised = true
+      return FlagApp(raised: true)
     }
     return registry
   }
@@ -3313,6 +3340,28 @@ struct ScenarioRunnerFileTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `repeat runs every scenario before any runs again, so a leak between them fails`()
+    async throws
+  {
+    let scratch = try ScratchDirectory()
+    try scratch.write("a.scn", "app flag\nsize 20x2\nexpect text 0 \"Raised: false\"")
+    try scratch.write("b.scn", "app raise\nsize 20x2")
+    Flag.raised = false
+    var repeating = runner()
+    repeating.repetitions = 2
+
+    let reports = await repeating.run(scratch.path)
+
+    #expect(
+      reports.map(\.scenario) == [scratch.appending("a.scn"), scratch.appending("b.scn")])
+    #expect(
+      reports[0].failures.map(\.message) == [
+        "run 2 of 2 differs from run 1: it has 1 failures where run 1 has 0"
+      ])
+    #expect(reports[1].passed)
   }
 
   @Test

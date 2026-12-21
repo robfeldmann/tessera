@@ -179,7 +179,10 @@ struct RunCommand: HarnessCommand {
   @Option(
     name: .customLong("repeat"),
     help: ArgumentHelp(
-      "Run each scenario N times, and fail a run whose report differs from the first.",
+      """
+      Run the scenarios N times, each pass over all of them before the next, and fail a \
+      scenario whose run differs from its first.
+      """,
       valueName: "n"))
   var repetitions = 1
 
