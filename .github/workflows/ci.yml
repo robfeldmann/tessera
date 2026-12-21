@@ -267,7 +267,9 @@ jobs:
     # Non-required: it guards the parallel-safety rule in CONTRIBUTING.md (plan 034 Step
     # 9.8) and reports without blocking a merge.
     continue-on-error: true
-    timeout-minutes: 10
+    # The job takes 6 to 9 minutes even when the cache key matches exactly: the cache is
+    # saved before the test targets build, so every run compiles for 3 to 5 minutes.
+    timeout-minutes: 15
     steps:
       - name: Skip for trust-only change
         if: needs.ci-gate.outputs.vouch-only == 'true'
