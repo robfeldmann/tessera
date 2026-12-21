@@ -16,7 +16,9 @@
 #   Tab, page to 10              1,035 bodies  162 measures  12,737 placements  17 renders  1,081 bytes
 #
 # where the same Tab with the list in sight takes 145 measures and 8,488 placements, and each
-# measures bound below is a quarter above the measure.
+# measures bound below is a quarter above the measure. One more layout pass on the Tab would
+# add about 17 measures, which its measures bound lets through, and 4,239 placements, which
+# its placements bound does not: that bound is the one that catches a fourth pass.
 app scroll/1000-rows
 size 40x14
 term colors=true theme=dark
