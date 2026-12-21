@@ -29,17 +29,20 @@ private final class SectionsApp: @MainActor Application {
   var items = sections
   var active: String
   var selected: [String] = []
+  var variant: NavVariant?
 
   var body: some View {
-    Nav(items, active: active)
+    let nav = Nav(items, active: active)
       .onSelect { [self] id in
         selected.append(id)
         active = id
       }
+    return variant.map(nav.variant) ?? nav
   }
 
-  init(active: String = "general") {
+  init(active: String = "general", variant: NavVariant? = nil) {
     self.active = active
+    self.variant = variant
   }
 
   func apply(_ event: InputEvent) {}
@@ -59,18 +62,20 @@ private let reviewTabs = [
 private final class ReviewApp: @MainActor Application {
   var selection: String
   var picked: [String] = []
+  var variant = TabsVariant.underline
 
   var body: some View {
     Tabs(reviewTabs, selection: selection)
-      .variant(.underline)
+      .variant(variant)
       .onSelect { [self] id in
         picked.append(id)
         selection = id
       }
   }
 
-  init(selection: String = "files") {
+  init(selection: String = "files", variant: TabsVariant = .underline) {
     self.selection = selection
+    self.variant = variant
   }
 
   func apply(_ event: InputEvent) {}
@@ -473,6 +478,30 @@ struct `Strip More item` {
     #expect(run(listKey("0"), on: wide, in: wideGraph) == .ignored)
   }
 
+  @Test(arguments: [NavVariant.links, .pills], ["0", "2"] as [Character])
+  func `an open menu of a nav narrowed to one column draws without colour`(
+    variant: NavVariant, key: Character
+  ) async throws {
+    let narrowed = try await checked(
+      { SectionsApp(variant: variant) }, size: TerminalSize(columns: 40, rows: 8),
+      events: [listKey(key), .resize(TerminalSize(columns: 1, rows: 8))])
+
+    #expect(narrowed.rows.count == 8)
+  }
+
+  @Test
+  func `an open menu narrower than its labels cuts them inside its ring`() async throws {
+    let narrowed = try await checked(
+      { SectionsApp() }, size: TerminalSize(columns: 40, rows: 8),
+      events: [listKey("0"), .resize(TerminalSize(columns: 10, rows: 8))])
+
+    #expect(
+      narrowed.rows.prefix(6).map { String($0.suffix(10)) } == [
+        " More 3 ˄", "╭────────╮", "│▌ Hooks │", "│  Secr… │", "│  Acce… │",
+        "╰────────╯",
+      ])
+  }
+
   @Test
   func `in ASCII More's chevron is a v`() async throws {
     let strip = try await rows(
@@ -539,6 +568,27 @@ struct `Strip More item` {
 
     #expect(narrowed.violations.isEmpty, "\(narrowed.violations)")
     #expect(narrowed.rows[3].hasSuffix("│▌ Checks   │"))
+  }
+
+  @Test
+  func `an open More of tabs narrowed to one column draws without colour`()
+    async throws
+  {
+    let narrowed = try await checked(
+      { ReviewApp() }, size: TerminalSize(columns: 30, rows: 8),
+      events: [
+        listClick(column: 22, row: 0), .resize(TerminalSize(columns: 1, rows: 8)),
+      ])
+
+    #expect(narrowed.rows.count == 8)
+  }
+
+  @Test
+  func `a segment cut to one cell keeps its leading cap`() throws {
+    let app = ReviewApp(selection: "comments", variant: .segmented)
+    let graph = graph(for: app, columns: 11)
+
+    #expect(drawn(graph, columns: 11) == "▐ More 3 ˅ ")
   }
 
   @Test

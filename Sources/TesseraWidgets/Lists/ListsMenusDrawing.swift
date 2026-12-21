@@ -259,17 +259,26 @@ struct Popover: Equatable {
       var onFill = Style()
       if line.isCurrent {
         let reversed = fill.attributes.contains(.reverse)
-        canvas.blank(
-          (reversed ? inner + 1 : inner)..<(inner + innerWidth), row: y, style: fill)
-        canvas.put(
-          bar, column: inner, row: y,
-          style: reversed ? roles[.accent] : roles[.accent].merging(fill))
+        let end = inner + innerWidth
+        canvas.blank((reversed ? min(inner + 1, end) : inner)..<end, row: y, style: fill)
+        if innerWidth > 0 {
+          canvas.put(
+            bar, column: inner, row: y,
+            style: reversed ? roles[.accent] : roles[.accent].merging(fill))
+        }
         onFill = fill
       }
       var x = inner + Self.gutter
-      for piece in line.left {
-        canvas.put(piece.text, column: x, row: y, style: piece.style.merging(onFill))
+      var room =
+        innerWidth - Self.gutter - 1
+        - (line.rightWidth > 0 ? line.rightWidth + 2 : 0)
+      for piece in line.left where room > 0 {
+        let text =
+          piece.width > room
+          ? CellText.cut(piece.text, to: room, mark: charset.cutMark) : piece.text
+        canvas.put(text, column: x, row: y, style: piece.style.merging(onFill))
         x += piece.width
+        room -= piece.width
       }
       x = inner + innerWidth - 1 - line.rightWidth
       for piece in line.right {

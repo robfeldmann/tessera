@@ -544,10 +544,12 @@ private struct TabsLeaf: Equatable, LeafView {
       region.write(
         capText(caps.leading, style: capStyle).content, at: position,
         style: capStyle ?? solid)
-      region.write(
-        capText(caps.trailing, style: capStyle).content,
-        at: TerminalPosition(column: placed.column + placed.width - 1, row: 0),
-        style: capStyle ?? solid)
+      if placed.width > 1 {
+        region.write(
+          capText(caps.trailing, style: capStyle).content,
+          at: TerminalPosition(column: placed.column + placed.width - 1, row: 0),
+          style: capStyle ?? solid)
+      }
       writeLabel(
         index, at: placed.column + 1, base: solid, flat: true, roles: roles,
         charset: environment.charset, in: &region)

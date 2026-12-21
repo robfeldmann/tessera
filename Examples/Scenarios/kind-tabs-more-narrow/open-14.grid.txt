@@ -2,14 +2,14 @@
  Fil More 2 ˄
 ━━━━──────────
 ╭────────────╮
-│▌ Commits 12│
+│▌ Commits … │
 │  Checks    │
 ╰────────────╯
 ── style ──
 .AAA.BBBBBBBB
 CCCCDDDDDDDDDD
 DDDDDDDDDDDDDD
-DEFFFFFFFFFGGD
+DEFFFFFFFFFGFD
 D............D
 DDDDDDDDDDDDDD
 ── legend ──
