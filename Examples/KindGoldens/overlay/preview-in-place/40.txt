@@ -3,5 +3,5 @@
 ╎✘                                     ╎
 ╎This can't be undone.                 ╎
 ╎foot:                                 ╎
-╎              Cancel  esc  ▐Delete  ⏎▌╎
+╎              Cancel  esc  [Delete  ⏎]╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘

@@ -1,8 +1,8 @@
 ── chars ──
-▐↶ Undo ┊ ↷ Redo▌
-▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+[↶ Undo ┊ ↷ Redo]
+[Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
 ▐⇑ Deploy ┊ ˅▌
-▐ Find  ◉  ⋯ ▌
+[ Find  ◉  ⋯ ]
 ── style ──
 .A.....BBBA
 .....BBB.......BBBBBBBBBBBBA

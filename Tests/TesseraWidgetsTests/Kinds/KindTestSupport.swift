@@ -510,6 +510,7 @@ enum PictureProfile {
   case dark
   case dark16
   case light
+  case light16
   case noColor
   case roles
   case unicode
@@ -520,6 +521,7 @@ enum PictureProfile {
     case .dark: TerminalProfile(colors: .truecolor, theme: .dark)
     case .dark16: TerminalProfile(colors: .ansi16, theme: .dark)
     case .light: TerminalProfile(colors: .truecolor, theme: .light)
+    case .light16: TerminalProfile(colors: .ansi16, theme: .light)
     case .noColor: TerminalProfile(colors: .none)
     case .roles, .unicode: TerminalProfile(colors: .truecolor, theme: .probe)
     }

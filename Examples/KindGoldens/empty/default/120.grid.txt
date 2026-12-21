@@ -10,7 +10,7 @@
 │ Nothing matches “acme”                                                                                    Clear  esc │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-⚠ Offline  Could not reach acme-api                                                                            ▐↻ Retry▌
+⚠ Offline  Could not reach acme-api                                                                            [↻ Retry]
 
                                                            ⚠
 

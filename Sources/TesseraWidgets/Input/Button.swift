@@ -228,7 +228,7 @@ extension Button {
   /// On a fill that reverse video paints, as every fill is with no colour, a chip that
   /// reverse video paints draws without it, between brackets: reversed again, the chip
   /// would draw as the fill does. A button in a group draws so too, and the group's caps
-  /// are the brackets.
+  /// are the brackets. A button with no fill of its own draws between brackets as well.
   private func cells(in environment: EnvironmentValues) -> ButtonCells {
     let group = environment.buttonGroup
     var palette = ButtonPalette.make(look, group: group, roles: environment.styleRoles)
@@ -236,8 +236,7 @@ extension Button {
     if unreverses {
       palette = palette.unreversed()
     }
-    let runs = runs(
-      in: environment, palette: palette, bracketed: unreverses || look.bracketsCaps)
+    let runs = runs(in: environment, palette: palette, bracketed: unreverses)
     guard let group, group.shape == .joined, !group.isFirst else {
       return ButtonCells(runs: runs, clearsReverse: unreverses)
     }
@@ -263,8 +262,7 @@ extension Button {
       let pad = ButtonRun(text: " ", style: palette.label)
       body = [pad] + body + [pad]
     }
-    let caps = CapShape.squared.caps(in: bracketed ? .ascii : charset)
-    let style = caps.inFill ? palette.caps : palette.bracket
+    let (caps, style) = palette.ends(in: charset, bracketed: bracketed)
     return [ButtonRun(text: caps.leading, style: style)] + body
       + [ButtonRun(text: caps.trailing, style: style)]
   }

@@ -1,9 +1,9 @@
 ── chars ──
-▐↶ Undo ┊ ↷ Redo▌    ▐← ┊ Today ┊ →▌    ▐Keep ┊ Discard ┊ Commit ┊ ⠋ Saving▌
+[↶ Undo ┊ ↷ Redo]    [← ┊ Today ┊ →]    [Keep ┊ Discard ┊ Commit ┊ ⠋ Saving]
 
-▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 
-▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic ┊ ⟨ Mono▌
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic ┊ ⟨ Mono]
 ── style ──
 .A.....BBBA...........ABBB.....BBBA..........BBB.......BBBBBBBBBBBBA
 

@@ -1,9 +1,9 @@
 ── chars ──
-▐Deploy  ⌘ ⏎▌  ▐↻ Refresh  r▌  ▐Follow▌  ▐Delete▌  [Cancel]
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
 
-▐Approve▌  ▐↻ Retry▌  ▐⠋ Saving▌  [Publish]  ▐⋯▌  ▐Filter▌
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
 
-▐⠋ Deploying▌  ▐↻ Rerun▌
+▐⠋ Deploying▌  [↻ Rerun]
 ── style ──
 .AAAAAAAAAAA....B........CCC....DDDDDD.............CCCCCCCC
 

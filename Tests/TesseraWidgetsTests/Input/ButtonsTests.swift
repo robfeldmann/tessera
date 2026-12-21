@@ -263,7 +263,7 @@ struct `Buttons looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐⇑ Deploy ┊ ˅▌  ▐Run ┊ Stop ┊ Kill▌
+      ▐⇑ Deploy ┊ ˅▌  [Run ┊ Stop ┊ Kill]
       ── style ──
       .AAAAAAAAAAAA.......BBBCCCCBBBBBBB
       ── legend ──
@@ -301,7 +301,7 @@ struct `Buttons looks` {
       """
       ── chars ──
       ────────────────────────────────────────
-       [Deploy ┊ Stage]  ▐Run ┊ Stop▌
+       [Deploy ┊ Stage]  [Run ┊ Stop]
       ── style ──
       AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       BCCCCCCCCCCCCCCCCBBBBBBDDDBBBBBBBBBBBBBB

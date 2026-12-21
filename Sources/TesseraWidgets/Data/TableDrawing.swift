@@ -688,9 +688,7 @@ struct TableDrawing: Equatable, Sendable {
       runs.append(ButtonRun(text: keys, style: palette.key))
     }
     if look.drawsCaps {
-      let caps = CapShape.squared.caps(
-        in: look.bracketsCaps ? .ascii : environment.charset)
-      let style = caps.inFill ? palette.caps : palette.bracket
+      let (caps, style) = palette.ends(in: environment.charset)
       runs =
         [ButtonRun(text: caps.leading, style: style)] + runs
         + [ButtonRun(text: caps.trailing, style: style)]

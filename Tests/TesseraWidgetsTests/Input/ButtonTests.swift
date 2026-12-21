@@ -750,7 +750,7 @@ struct `Button looks` {
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
-      ▐Deploy▌  ▐Refresh▌  More  ▐Delete▌  ▐Follow▌  [Cancel]
+      ▐Deploy▌  [Refresh]  More  [Delete]  ▐Follow▌  [Cancel]
       ── style ──
       .AAAAAA...............................BBBBBB...CCCCCCCC
       ── legend ──
@@ -761,6 +761,84 @@ struct `Button looks` {
 
       """
     }
+  }
+
+  @Test
+  func `no colour draws a default and a danger button between brackets in their own ink`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Delete").variant(.danger)
+        Button("Cancel").disabled()
+        Button("More").variant(.quiet)
+      }, columns: 40, rows: 1, profile: .noColor)
+
+    assertInlineSnapshot(of: picture.styles, as: .lines) {
+      """
+      ── chars ──
+      [↻ Refresh  r]  [Delete]  [Cancel]  More
+      ── style ──
+      .A........BBB.............BBBBBBBB
+      ── legend ──
+      .  default
+      A  bold
+      B  dim
+
+      """
+    }
+  }
+
+  @Test
+  func `no colour draws an enabled button and a disabled one apart by dim alone`()
+    async throws
+  {
+    let enabled = try await drawnPicture(
+      Button("Cancel"), columns: 20, rows: 1, profile: .noColor)
+    let disabled = try await drawnPicture(
+      Button("Cancel").disabled(), columns: 20, rows: 1, profile: .noColor)
+
+    #expect(enabled.rows == ["[Cancel]"])
+    #expect(disabled.rows == enabled.rows)
+    #expect(enabled.styles.contains("A  dim") == false)
+    #expect(disabled.styles.contains("A  dim"))
+  }
+
+  @Test
+  func `a button with no fill draws brackets, and a filled one keeps its caps`()
+    async throws
+  {
+    let light = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Delete").variant(.danger)
+        Button("Follow").pressed()
+        Button("Deploy").variant(.primary)
+        Button("More").variant(.quiet)
+      }, columns: 60, rows: 1, profile: .light16)
+    let dark = try await drawnPicture(
+      Row(spacing: .sm) {
+        Button("Refresh", icon: .repeat).keyboardShortcut("r")
+        Button("Delete").variant(.danger)
+        Button("Follow").pressed()
+      }, columns: 60, rows: 1, profile: .dark16)
+
+    #expect(light.rows == ["[↻ Refresh  r]  [Delete]  [Follow]  ▐Deploy▌  More"])
+    #expect(dark.rows == ["▐↻ Refresh  r▌  ▐Delete▌  ▐Follow▌"])
+  }
+
+  @Test
+  func `no colour draws a button group between brackets and keeps its divider`()
+    async throws
+  {
+    let picture = try await drawnPicture(
+      Buttons {
+        Button("Roll back", icon: .history).keyboardShortcut("R")
+        Button("Logs").keyboardShortcut("l")
+      }, columns: 40, rows: 1, profile: .noColor)
+
+    #expect(picture.rows == ["[↺ Roll back  ⇧ r ┊ Logs  l]"])
   }
 
   @Test

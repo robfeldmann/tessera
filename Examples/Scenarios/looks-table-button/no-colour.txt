@@ -13,9 +13,9 @@ queue                                                                    [Retry]
 B · alternative
 Service                                                                   Action
 ────────────────────────────────────────────────────────────────────────────────
-api                                                                       ▐Open▌
+api                                                                       [Open]
 web                                                                     ▐Deploy▌
-db                                                                      ▐Delete▌
+db                                                                      [Delete]
 cache                                                                    Promote
 queue                                                                    [Retry]
 ────────────────────────────────────────────────────────────────────────────────

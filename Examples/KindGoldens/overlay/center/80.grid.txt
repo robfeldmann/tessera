@@ -5,7 +5,7 @@ Notes: 3 selected
 ╎✘                                                                             ╎
 ╎This can't be undone.                                                         ╎
 ╎foot:                                                                         ╎
-╎                                                      Cancel  esc  ▐Delete  ⏎▌╎
+╎                                                      Cancel  esc  [Delete  ⏎]╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 

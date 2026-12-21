@@ -10,7 +10,7 @@
 ╰──────────────────────────────────────╯
 
 ⚠ Offline  Could not reach acme-api
-                               ▐↻ Retry▌
+                               [↻ Retry]
 
                    ⚠
 

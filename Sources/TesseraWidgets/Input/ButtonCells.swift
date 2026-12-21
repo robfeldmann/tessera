@@ -3,10 +3,9 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// How a button looks once its state is settled: a disabled button draws disabled, between
-/// brackets unless it is quiet or in a group, a pressed one draws pressed, and any other
-/// draws its variant; a solid `danger` button draws as a `primary` one does, in
-/// `destructive`.
+/// How a button looks once its state is settled: a disabled button draws disabled, a
+/// pressed one draws pressed, and any other draws its variant; a solid `danger` button
+/// draws as a `primary` one does, in `destructive`.
 enum ButtonLook: Equatable {
   case danger
   case disabled
@@ -21,19 +20,15 @@ enum ButtonLook: Equatable {
   var drawsCaps: Bool {
     self != .quiet && self != .disabledQuiet
   }
-
-  /// Whether the caps are the ASCII brackets in every charset: a disabled button has no
-  /// fill to end, so it draws `[` and `]` as wide as the half blocks of the enabled one.
-  var bracketsCaps: Bool {
-    self == .disabled
-  }
 }
 
 /// The styles a button's cells draw in.
 struct ButtonPalette: Equatable {
-  /// The caps' style, in the fill's colour.
-  var caps: Style
-  /// The caps' style in ASCII, where the brackets draw in the fill's role.
+  /// The caps' style, in the fill's colour; `nil` where the look has no fill to end, as a
+  /// disabled button, a look on a page whose `surface` paints no fill, and a quiet one.
+  var caps: Style?
+  /// The brackets' style: the caps of a look with no fill in every charset, and of any
+  /// look in ASCII, where they draw in the fill's role.
   var bracket: Style
   /// The label.
   var label: Style
@@ -64,7 +59,7 @@ struct ButtonPalette: Equatable {
     case .quiet where group == nil:
       let label = roles[.primary]
       palette = Self(
-        caps: Style(), bracket: label, label: label, icon: roles[.accent],
+        caps: nil, bracket: label, label: label, icon: roles[.accent],
         key: roles[.secondary], gap: label, divider: standard.divider)
     case .quiet:
       palette = standard
@@ -77,30 +72,24 @@ struct ButtonPalette: Equatable {
         tint = roles[.destructive].merging(surface)
       }
       palette = Self(
-        caps: faint.chipCaps ?? Style(), bracket: tint, label: tint, icon: tint,
-        key: tint,
+        caps: faint.chipCaps, bracket: tint, label: tint, icon: tint, key: tint,
         gap: tint, divider: standard.divider)
     case .pressed:
       let faint = roles.faint(.accent)
       palette = Self(
-        caps: faint.chipCaps ?? Style(), bracket: faint, label: faint, icon: faint,
+        caps: faint.chipCaps, bracket: faint, label: faint, icon: faint,
         key: faint, gap: faint, divider: standard.divider)
     case .disabled where group != nil, .disabledQuiet where group != nil:
       let dim = roles[.disabled].merging(surface)
       palette = Self(
-        caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
+        caps: nil, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
         divider: standard.divider)
-    case .disabledQuiet:
-      let dim = roles[.disabled]
-      palette = Self(
-        caps: Style(), bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
-        divider: standard.divider)
-    case .disabled:
+    case .disabled, .disabledQuiet:
       // No fill, so no half blocks: the brackets and everything between them draw in the
       // one dim ink.
       let dim = roles[.disabled]
       palette = Self(
-        caps: dim, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
+        caps: nil, bracket: dim, label: dim, icon: dim, key: dim, gap: dim,
         divider: standard.divider)
     }
     if let group {
@@ -118,14 +107,14 @@ struct ButtonPalette: Equatable {
       plain.attributes.remove(.bold)
     }
     return Self(
-      caps: solid.chipCaps ?? Style(), bracket: roles[role], label: solid, icon: plain,
+      caps: solid.chipCaps, bracket: roles[role], label: solid, icon: plain,
       key: plain, gap: plain, divider: plain)
   }
 
   private static func standardPalette(roles: StyleRoles, surface: Style) -> Self {
     let label = roles[.primary].merging(surface)
     return Self(
-      caps: surface.chipCaps ?? Style(), bracket: label, label: label,
+      caps: surface.chipCaps, bracket: label, label: label,
       icon: roles[.accent].merging(surface), key: roles[.secondary].merging(surface),
       gap: label, divider: dividerStyle(roles))
   }
@@ -162,8 +151,20 @@ struct ButtonPalette: Equatable {
       return style
     }
     return Self(
-      caps: plain(caps), bracket: plain(label), label: plain(label), icon: plain(icon),
-      key: plain(key), gap: plain(gap), divider: plain(divider))
+      caps: caps.map(plain), bracket: plain(label), label: plain(label),
+      icon: plain(icon), key: plain(key), gap: plain(gap), divider: plain(divider))
+  }
+
+  /// The ends of a chip in this palette in `charset`, and the style they draw in: the half
+  /// blocks in the fill's colour, or the square brackets where there is no fill to end,
+  /// in every charset, as wide as the half blocks. With `bracketed` they are the brackets
+  /// whatever the fill, for a chip drawn without the reverse video of the fill under it.
+  func ends(in charset: Charset, bracketed: Bool = false) -> (caps: Caps, style: Style) {
+    if !bracketed, let caps {
+      let shape = CapShape.squared.caps(in: charset)
+      return (shape, shape.inFill ? caps : bracket)
+    }
+    return (CapShape.squared.caps(in: .ascii), bracket)
   }
 }
 

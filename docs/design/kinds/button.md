@@ -194,6 +194,25 @@ Callouts (40x5, 0-based):
 3. r4          The third row fits
 ```
 
+Without colour the same state keeps the looks apart by attribute and caps (`NO_COLOR`, `colors=none`):
+
+```wireframe 80x5 id=default-no-color-80
+▐Deploy  ⌘ ⏎▌  [↻ Refresh  r]  ▐Follow▌  [Delete]  [Cancel]
+
+[Approve]  [↻ Retry]  [⠋ Saving]  [Publish]  [⋯]  ▐Filter▌
+
+▐⠋ Deploying▌  [↻ Rerun]
+```
+
+```text
+Callouts (80x5, 0-based):
+1. r0 c0-c12   Primary -- reversed and bold, its caps the half blocks in the default foreground
+2. r0 c15-c28  Default -- no fill, so `[` and `]` end the label, the icon and the key dim; the half blocks would stand as bars
+3. r0 c31-c38  Pressed -- reversed, not bold, with half-block caps in the default foreground
+4. r0 c41-c48  Danger -- as `default`: brackets and a plain label
+5. r0 c51-c58  Disabled -- the same brackets, dim: against `Refresh` it differs in ink alone
+```
+
 ### busy
 
 A compact primary `Save`, before it is pressed.
@@ -294,7 +313,7 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 | Look                 | Caps                 | Label                             | Icon and spinner        | Key                      | `NO_COLOR`                                        |
 | -------------------- | -------------------- | --------------------------------- | ----------------------- | ------------------------ | ------------------------------------------------- |
 | `primary`            | `accent`             | `solid(accent)`: `contrast`, bold | `contrast` on `accent`  | `contrast` on `accent`   | reverse and bold; caps in the default foreground  |
-| `default`            | `surface`            | `primary` on `surface`            | `accent` on `surface`   | `secondary` on `surface` | no fill: caps and label plain, key dim            |
+| `default`            | `surface`            | `primary` on `surface`            | `accent` on `surface`   | `secondary` on `surface` | no fill: brackets and label plain, key dim        |
 | `quiet`              | none                 | `primary`                         | `accent`                | `secondary`              | plain label, key dim                              |
 | `danger`             | `faint(destructive)` | `faint(destructive)`              | `destructive`           | `destructive`            | as `default`                                      |
 | pressed              | `faint(accent)`      | `faint(accent)`                   | `accent`                | `accent`                 | reverse, not bold; caps in the default foreground |
@@ -306,14 +325,14 @@ The look is set by the variant, then by `on`, `disabled` and the pointer, in tha
 The `hovered` look is specified and not yet built, as the mouse table says.
 
 - `danger` without colour draws as `default` rather than as `faint`'s reverse video, which would read as pressed; the verb on the button is the warning.
-- `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) it falls back to its caps around a plain label, as the [key legend's keycaps](../tokens.md#composite-styles) do.
+- `default` is the reference's neutral chip: the keycap's `surface` fill, not an accent tint. Where `surface` has no fill (`NO_COLOR`, the light `slots` tier) its caps are `[` and `]` in the label's ink around a plain label, one cell each as the half blocks are, and as the ASCII look draws them, since half blocks with no fill under them stand as bars at each end of the label. The [key legend's keycaps](../tokens.md#composite-styles) give way there too, to the plain look. The same holds for any look whose fill is absent: `danger` and pressed in the light `slots` tier, where `faint` paints none, draw brackets in their own ink.
 - `quiet` is `primary`, not the reference's quieter text, so that without colour a quiet button stays apart from a disabled one.
-- A disabled button has no fill, so there is no chip for caps to end: the brackets are `disabled` ink like the rest, never half blocks in a fill colour, which would draw as grey bars beside an unfilled label. A group member has a fill under it, the group's, and draws `disabled` on that fill.
+- A disabled button has no fill, so there is no chip for caps to end: the brackets are `disabled` ink like the rest, never half blocks in a fill colour, which would draw as grey bars beside an unfilled label. Where `default` has no fill either, enabled against disabled is dim alone: both are brackets around a label, and only the ink differs. A group member has a fill under it, the group's, and draws `disabled` on that fill.
 - A busy button keeps its variant's look.
 
 ## Degradation
 
-- **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` caps around a plain label, `quiet` a plain label, and disabled dim in brackets. Primary against default is reverse against caps; enabled against disabled is plain or reversed against dim, and a chip's caps against brackets. On a fill that reverse video paints, as every fill is without colour, such as a [confirm](../widgets/confirm.md)'s row, a button whose label is reversed, `primary`, a solid `danger` or pressed, draws without reverse video and between brackets instead of caps, its label kept bold where it was, since reversed again it would draw as the fill does. A primary [Buttons](buttons.md) group on such a fill draws the same way, its two caps the brackets; a quiet button has no chip and stays a plain label.
+- **`NO_COLOR`.** The looks stay apart by attribute alone: `primary` reversed and bold, pressed reversed, `default` and `danger` between brackets around a plain label, `quiet` a plain label, and disabled dim in the same brackets. Primary against default is reverse against brackets; enabled against disabled is plain or reversed against dim alone. On a fill that reverse video paints, as every fill is without colour, such as a [confirm](../widgets/confirm.md)'s row, a button whose label is reversed, `primary`, a solid `danger` or pressed, draws without reverse video and between brackets instead of caps, its label kept bold where it was, since reversed again it would draw as the fill does. A primary [Buttons](buttons.md) group on such a fill draws the same way, its two caps the brackets; a quiet button has no chip and stays a plain label.
 - **ASCII.** The caps become `[` and `]` in the caps' roles, and the fill stays where colour allows. The spinner is the `line` set (`|`), icons take their ASCII forms or none (`repeat` has none, so `Refresh` and `Retry` lose it), and keys take Kbd's ASCII words, a chord's words joined by a hyphen (`cmd-enter`). Without colour too, the attributes of `NO_COLOR` tell the looks apart and the brackets mark every button but a quiet one, a reversed button on a fill that reverse video paints among them, unreversed as `NO_COLOR` draws it. The widths change, so the default state at 40 columns clips sooner:
 
 ```wireframe 40x5 id=default-ascii-40

@@ -1,5 +1,5 @@
-▐↶ Undo▌    ▐←▌    ▐Keep ┊ Discard▌
+[↶ Undo]    [←]    [Keep ┊ Discard]
 
-▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
+▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 
-▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic▌
+[ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic]

@@ -4,7 +4,7 @@ search
 ┌╌ overlay · Restart acme-api? ╌╌╌╌╌╌╌╌┐
 ╎Running requests end.                 ╎
 ╎foot:                                 ╎
-╎             Cancel  esc  ▐Restart  ⏎▌╎
+╎             Cancel  esc  [Restart  ⏎]╎
 └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ── style ──
 

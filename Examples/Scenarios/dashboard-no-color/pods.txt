@@ -1,6 +1,6 @@
  Service  Deploy  View  Help
 ────────────────────────────────────────────────────────────────────────────────
-acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌
+acme › checkout-api › production  eu-west-1     ▐canary running▌  [↻ Refresh  r]
 
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
@@ -15,7 +15,7 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   │ ▾   node-b1                               │ cpu       310m of 1            │
   │ │   ● checkout-7d9f-q2lx                  │ memory    612 MiB of 1 GiB     │
   │ │   ● checkout-6c1e-h8vd                  │                                │
-  │ ▸   node-b2                               │ ▐↻ Restart  ⇧ s▌               │
+  │ ▸   node-b2                               │ [↻ Restart  ⇧ s]               │
   ▸   eu-west-1c                              ╰────────────────────────────────╯
 
 

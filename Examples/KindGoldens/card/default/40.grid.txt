@@ -1,5 +1,5 @@
 ── chars ──
-╭─ ▤ Services ── ▐↻ Refresh  r▌  More ─╮
+╭─ ▤ Services ── [↻ Refresh  r]  More ─╮
 │ queue, mailer, cache and 15 more     │
 ╰──────────────────────────────────────╯
 

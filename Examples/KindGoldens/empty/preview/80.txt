@@ -14,7 +14,7 @@
 ╎                                      ▯                                       ╎
 ╎                                                                              ╎
 ╎                              No environment yet                              ╎
-╎                      Drop a .env file here, or ▐Create▌                      ╎
+╎                      Drop a .env file here, or [Create]                      ╎
 ╎                                                                              ╎
 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 
@@ -23,4 +23,4 @@
                            Could not load deployments
                       The API said 503 Service Unavailable
 
-                                  ▐Try again▌
+                                  [Try again]
