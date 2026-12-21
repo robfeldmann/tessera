@@ -1159,6 +1159,37 @@ extension ViewGraph {
     }
   }
 
+  /// Whether `rider`'s scroll view keeps a column of its own: its right side is not the
+  /// right side of the host's content, or another rider placed first in this layout holds
+  /// the host's edge. Measured before it is placed, the rider reads the last layout's.
+  private func scrollEdgeTaken(at rider: RuntimeNode) -> Bool {
+    guard let hosting = scrollEdgeHosting(above: rider) else {
+      return false
+    }
+    return !reachesScrollEdge(rider, of: hosting)
+      || (hosting.rider != nil && hosting.rider !== rider)
+  }
+
+  /// Whether the right side of `rider`'s scroll view is the right side of the content of
+  /// the host `hosting` keeps, as the two were last placed; before either is, it is taken
+  /// to be, as a lone scroll view's is.
+  private func reachesScrollEdge(
+    _ rider: RuntimeNode, of hosting: ScrollEdgeHosting
+  ) -> Bool {
+    var ancestor = rider.parent
+    while let current = ancestor, !current.holdsScrollPort {
+      ancestor = current.parent
+    }
+    guard let scroller = ancestor, let host = hosting.host,
+      let view = host.view as? any _ScrollEdgeHost,
+      scroller.frame.size.columns > 0, host.frame.size.columns > 0
+    else {
+      return true
+    }
+    return scroller.frame.origin.column + scroller.frame.size.columns
+      == host.frame.origin.column + host.frame.size.columns - view.edgeInset
+  }
+
   /// What the nearest scroll edge host above `rider` keeps of its rider, or `nil` when a
   /// barrier stands between them or no host is above.
   private func scrollEdgeHosting(above rider: RuntimeNode) -> ScrollEdgeHosting? {
@@ -1499,9 +1530,7 @@ extension ViewGraph {
 
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
-      // Another rider placed first in this layout holds the host's edge.
-      let rider = scrollEdgeHosting(above: node)?.rider
-      return rider != nil && rider !== node
+      return scrollEdgeTaken(at: node)
     }
     if let provider = node.view as? any _LayoutValueProvider,
       let value = provider._layoutValue(for: key)

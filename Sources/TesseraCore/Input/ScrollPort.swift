@@ -102,8 +102,9 @@ package protocol _ScrollPortView: _LayoutView {
 /// The view is a child of the scroll view it draws for, which places it with no columns
 /// over the rows of its viewport while those rows overflow. Each layout gives a host the
 /// first rider so placed in document order below it, with no other host between. A rider
-/// placed while the host has another reads ``_ScrollEdgeTakenKey`` as `true`, and its
-/// scroll view keeps a column of its own.
+/// placed while the host has another, or whose scroll view's right side is not the right
+/// side of the host's content, reads ``_ScrollEdgeTakenKey`` as `true`, and its scroll
+/// view keeps a column of its own.
 package protocol _ScrollEdgeRider: View {
   /// Draws the scroll view's indicator in `column` of `region`, the host's cells, on
   /// `track`, the rows of the host's edge beside the viewport, as the scroll view is at
@@ -131,14 +132,17 @@ package protocol _ScrollEdgeHost: View {
   /// Reads the rider the last layout gave the view; `nil` while no graph holds the view,
   /// and answers `nil` when the last layout gave it none.
   var edgeRide: (() -> _ScrollEdgeRide?)? { get set }
+  /// The columns between the right side of the view's content and its own right side.
+  var edgeInset: Int { get }
 }
 
 /// A view whose children ride no ``_ScrollEdgeHost`` above it, as a ring that is not the
 /// host's stands between them and the host's edge.
 package protocol _ScrollEdgeBarrier: View {}
 
-/// The layout value the graph gives a ``_ScrollEdgeRider``: whether another rider holds
-/// the edge of the nearest host above it in the layout under way.
+/// The layout value the graph gives a ``_ScrollEdgeRider``: whether its scroll view keeps
+/// a column of its own, as it does when it falls short of the right side of the nearest
+/// host's content or another rider holds that host's edge in the layout under way.
 package enum _ScrollEdgeTakenKey {}
 
 private enum _HasScrollEdgeHostKey: EnvironmentKey {

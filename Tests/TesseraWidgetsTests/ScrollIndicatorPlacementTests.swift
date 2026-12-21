@@ -384,7 +384,7 @@ struct `A scroll indicator on a box border` {
   }
 
   @Test
-  func `of two overflowing scroll views in a box the second reserves its own column`() {
+  func `of two scroll views side by side the one beside the edge rides it`() {
     let size = TerminalSize(columns: 16, rows: 6)
     let graph = ViewGraph(
       root: {
@@ -401,8 +401,26 @@ struct `A scroll indicator on a box border` {
     let lines = drawn(graph, size)
 
     #expect(thumbRows(lines, column: 15) == [1], "\(lines)")
-    #expect(thumbRows(lines, column: 13) == [1], "\(lines)")
-    #expect(lines.allSatisfy { $0.filter { $0 == "█" }.count <= 2 }, "\(lines)")
+    #expect(thumbRows(lines, column: 7) == [1], "\(lines)")
+    #expect(thumbRows(lines, column: 13).isEmpty, "\(lines)")
+  }
+
+  @Test
+  func `a scroll view short of the box's right side keeps its own column`() async throws {
+    func list() -> some View {
+      Box(title: "Log") {
+        HStack(spacing: 1) {
+          ScrollView { shortRows() }.frame(width: 6)
+          TesseraCore.Text("detail pane")
+        }
+      }
+    }
+    let border = try await drawnPicture(
+      list().scrollIndicatorPlacement(.border), columns: 20, rows: 6)
+    let reserved = try await drawnPicture(list(), columns: 20, rows: 6)
+
+    #expect(border.styles == reserved.styles)
+    #expect(border.rows[1].contains("█"))
   }
 
   @Test

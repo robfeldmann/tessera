@@ -187,7 +187,7 @@ B  fg=accent
 
 ### Placement in a box border
 
-When a ScrollView fills a bordered Box and `.scrollIndicatorPlacement(.border)` is set, the thumb replaces part of the box's right border instead of taking a column of its own, as lazygit does. The border line is the track, so the preset's track glyph does not paint and no cell is reserved; Box paints the thumb on its ring, which lies outside the ScrollView's region ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The placement applies only when the ScrollView's nearest ancestor is a bordered Box; otherwise the default placement from Anatomy applies. Owner decision, omp2 review, 2026-10. Each box names its preset in its title and shows the thumb in the top band at rows 2-4 and in the bottom band at rows 10-12.
+When a ScrollView fills a bordered Box and `.scrollIndicatorPlacement(.border)` is set, the thumb replaces part of the box's right border instead of taking a column of its own, as lazygit does. The border line is the track, so the preset's track glyph does not paint and no cell is reserved; Box paints the thumb on its ring, which lies outside the ScrollView's region ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The placement applies only when the ScrollView's nearest ancestor is a bordered Box and the ScrollView's right side is the right side of the box's content; otherwise the default placement from Anatomy applies, so a list beside a detail pane, or the left of two lists side by side, keeps its own column. Owner decision, omp2 review, 2026-10. Each box names its preset in its title and shows the thumb in the top band at rows 2-4 and in the bottom band at rows 10-12.
 
 ```wireframe 40x16
 ┌─ standard ───────┐┌─ thin ───────────┐
@@ -510,7 +510,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
 4. **Plan 032 step 12.2 — reveal on focus change (implemented):** move focus into hidden content and the scroll views that hold it bring it into view.
 5. **Plan 032 Phase 14 — collections:** List and Table reuse the indicator geometry and this viewport contract. `ScrollIndicator` remains the established indicator owner; integration does not take that ownership back.
-6. **Border placement (implemented):** `ScrollIndicatorPlacement` and `.scrollIndicatorPlacement(_:)`; under `.border` an overflowing vertical scroll view in a bordered Box, or in a card, whose ring is a Box's, reserves no column, and the box paints the `standard` thumb on its right border beside the viewport's rows, the whole edge between the corners when the scroll view fills the box. A second overflowing scroll view under the same box, and one behind a bare `.border()`, keeps a reserved column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The other presets and `.scrollIndicatorStyle(_:)` are not yet implemented.
+6. **Border placement (implemented):** `ScrollIndicatorPlacement` and `.scrollIndicatorPlacement(_:)`; under `.border` an overflowing vertical scroll view in a bordered Box, or in a card, whose ring is a Box's, reserves no column, and the box paints the `standard` thumb on its right border beside the viewport's rows, the whole edge between the corners when the scroll view fills the box. A scroll view short of the box's right side, a second overflowing scroll view under the same box, and one behind a bare `.border()` keep a reserved column ([ScrollIndicator](../primitives/scroll-indicator.md#parent-contract-and-absence-states)). The other presets and `.scrollIndicatorStyle(_:)` are not yet implemented.
 
 ## Requirements
 
@@ -536,7 +536,8 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `on-border placement rides the edge and reserves no cell` (Indicator styles: placement; state model: indicator placement)
 - `border placement without a box ancestor falls back to reserved placement` (Indicator styles: placement; state model: indicator placement)
 - `the thumb rides the edge rows beside the viewport, not a header or footer` (Placement in a box border; state model: indicator placement)
-- `of two overflowing scroll views in a box the second reserves its own column` (Placement in a box border; state model: indicator placement)
+- `of two scroll views side by side the one beside the edge rides it` (Placement in a box border; state model: indicator placement)
+- `a scroll view short of the box's right side keeps its own column` (Placement in a box border; state model: indicator placement)
 - `a bare border between the scroll view and the box keeps the reserved placement` (Placement in a box border; state model: indicator placement)
 
 ### Focus

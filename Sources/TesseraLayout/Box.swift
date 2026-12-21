@@ -208,6 +208,10 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost {
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
+  package var edgeInset: Int {
+    1 + padding
+  }
+
   public var body: some View {
     let layout = _BoxLayout(padding: padding)
     // Each slot is one subview whatever it holds: a title that is empty or a list would
