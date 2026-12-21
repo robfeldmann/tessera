@@ -7,7 +7,7 @@ acme › checkout-api › production
 ╭─ ▐‹ Back▌  checkout-7d9f-8mzp ───────╮
 │ age       26m                        │
 │ restarts  0                          │
-│ cpu       310m of 1                  │
+│ cpu       310m of 1                  █
 │ memory    612 MiB of 1 GiB           │
 ╰──────────────────────────────────────╯
  ⚠ Restart checkout-7d9f-8mzp?

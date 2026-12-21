@@ -4,10 +4,10 @@ acme › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
  Deploys 48  Pods 12  Activity  Config
 ────────────━━━━━━━━━───────────────────────────────────────────────────────────
   ▾   eu-west-1a                           █  ╭─ checkout-7d9f-2kq4 ───────────╮
-  │ ▾   node-a1                            █  │ image     v2.14.0              │
-▌ │ │   ● checkout-7d9f-2kq4               █  │ status    ● ready              │
-  │ │   ● checkout-7d9f-8mzp               █  │ node      node-a1              │
-  │ │   ● checkout-6c1e-r5tw               █  │ zone      eu-west-1a           │
+  │ ▾   node-a1                            █  │ image     v2.14.0              █
+▌ │ │   ● checkout-7d9f-2kq4               █  │ status    ● ready              █
+  │ │   ● checkout-7d9f-8mzp               █  │ node      node-a1              █
+  │ │   ● checkout-6c1e-r5tw               █  │ zone      eu-west-1a           █
   │ ▸   node-a2                            █  │ age       26m                  │
   ▾   eu-west-1b                           │  │ restarts  0                    │
   │ ▾   node-b1                            │  │ cpu       310m of 1            │

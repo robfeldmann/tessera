@@ -8,7 +8,7 @@ acme › checkout-api › production
 │   ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
-│   ◷ Soak, 30 min            running  │
-│                                      │
-│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+│   ◷ Soak, 30 min            running  █
+│                                      █
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         █
 ╰──────────────────────────────────────╯

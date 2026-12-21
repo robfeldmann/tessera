@@ -98,10 +98,12 @@ extension DashboardDemo {
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
-  /// asks for. The program reads how far it scrolls, for Shift-J and Shift-K.
-  private func scrolled(_ id: String, @ViewBuilder _ content: () -> some View)
-    -> some View
-  {
+  /// asks for. The program reads how far it scrolls, for Shift-J and Shift-K. Given
+  /// `marksBorder`, the view draws its thumb on the right edge of the box around it while
+  /// its rows overflow; otherwise it draws no indicator.
+  private func scrolled(
+    _ id: String, marksBorder: Bool = false, @ViewBuilder _ content: () -> some View
+  ) -> some View {
     ScrollView(
       offset: Binding(
         get: { TerminalPosition(column: 0, row: self.scrolls[id, default: 0]) },
@@ -109,7 +111,8 @@ extension DashboardDemo {
     ) {
       content()
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicators(marksBorder ? .automatic : .hidden)
+    .scrollIndicatorPlacement(.border)
     .onScrollGeometryChange(for: Int.self) {
       $0.maximumOffset.row
     } action: { _, rows in
@@ -597,7 +600,7 @@ extension DashboardDemo {
     @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End
   ) -> some View {
     Card {
-      scrolled(id, content)
+      scrolled(id, marksBorder: true, content)
     } header: {
       Row(alignment: .center, spacing: .sm) {
         if isCompact {

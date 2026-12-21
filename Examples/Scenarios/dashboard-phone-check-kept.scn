@@ -12,7 +12,7 @@ term colors=true theme=dark
 key Enter
 wheel down 8 13,12
 expect text 9 "│   ✔ Migrations               passed  │"
-expect text 10 "│   ◷ Soak, 30 min            running  │"
+expect text 10 "│   ◷ Soak, 30 min            running  █"
 shot unchosen
 
 key Tab
@@ -31,9 +31,9 @@ expect focused role=list
 key Escape
 expect focused role=table
 key Enter
-expect text 7 "│ Cache cart totals                    │"
+expect text 7 "│ Cache cart totals                    █"
 key J
-expect text "│ ▌ ✔ Migrations               passed  │"
+expect text "│ ▌ ✔ Migrations               passed  █"
 key Tab
 expect focused role=list
 key Enter

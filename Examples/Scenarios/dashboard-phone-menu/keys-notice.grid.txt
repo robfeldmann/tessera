@@ -8,7 +8,7 @@ acme › checkout-api › production
 ╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
 │   ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
-│   ✔ Migrations               passed  │
+│   ✔ Migrations               passed  █
 │   ◷ Soak, 30 min            running  │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
@@ -23,7 +23,7 @@ DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
 A...N..........................BBBBBB..A
 A...N..........................BBBBBB..A
-A...N..........................BBBBBB..A
+A...N..........................BBBBBB..D
 A...O.........................BBBBBBB..A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

@@ -5,9 +5,9 @@ acme › checkout-api › production
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────
 ╭─ ▐‹ Back▌  v2.13.2 ─ [⇑ Promote  p] ─╮
-│ Fix tax rounding                     │
-│ commit  5c0e7d2                      │
-│ author  Grace Hopper                 │
+│ Fix tax rounding                     █
+│ commit  5c0e7d2                      █
+│ author  Grace Hopper                 █
 │ pods    12 of 12                     │
 │ since   11:40                        │
 │                                      │

@@ -6,9 +6,9 @@ acme › checkout-api › production
  Deploys 48  Pods 12  Activity  Config
 ━━━━━━━━━━━━────────────────────────────
 ╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
-│ Cache cart totals                    │
-│ commit  a1b9f3e                      │
-│ author  Ada Lovelace                 │
+│ Cache cart totals                    █
+│ commit  a1b9f3e                      █
+│ author  Ada Lovelace                 █
 │ pods    3 of 12 at 25%               │
 │ next    50% at 14:32                 │
 │                                      │
@@ -21,9 +21,9 @@ DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
-A......................................A
-A.BBBBBB...............................A
-A.BBBBBB...............................A
+A......................................D
+A.BBBBBB...............................D
+A.BBBBBB...............................D
 A.BBBB.................................A
 A.BBBB.................................A
 A......................................A

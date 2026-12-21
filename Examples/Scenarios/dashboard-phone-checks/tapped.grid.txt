@@ -9,9 +9,9 @@ acme › checkout-api › production
 │   ✔ Smoke tests              passed  │
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
-│ ▌ ◷ Soak, 30 min            running  │
-│                                      │
-│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         │
+│ ▌ ◷ Soak, 30 min            running  █
+│                                      █
+│ ▐↺ Roll back  ⇧ r ┊ Logs  l▌         █
 ╰──────────────────────────────────────╯
 ── style ──
 
@@ -24,9 +24,9 @@ AA.JKLLLLLJ..CCCCCCC.A.DMMEEEEEEEMMMD.AA
 A...N..........................BBBBBB..A
 A...N..........................BBBBBB..A
 A...N..........................BBBBBB..A
-A.DOPOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQO.A
-A......................................A
-A.FRRRRRRRRRRRRRRRRSSSHHHHIIIF.........A
+A.DOPOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQO.D
+A......................................D
+A.FRRRRRRRRRRRRRRRRSSSHHHHIIIF.........D
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

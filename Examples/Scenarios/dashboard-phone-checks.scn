@@ -12,11 +12,11 @@ term colors=true theme=dark
 key Enter
 wheel down 8 13,12
 expect text 9 "│   ✔ Migrations               passed  │"
-expect text 10 "│   ◷ Soak, 30 min            running  │"
+expect text 10 "│   ◷ Soak, 30 min            running  █"
 key Tab
 expect focused role=list
 click 10,10
-expect text 10 "│ ▌ ◷ Soak, 30 min            running  │"
+expect text 10 "│ ▌ ◷ Soak, 30 min            running  █"
 check
 shot tapped
 

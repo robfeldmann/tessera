@@ -21,7 +21,7 @@ shot keyboard-up
 key Enter
 key J
 key Tab
-expect text "│ ▌ ✔ Migrations               passed  │"
+expect text "│ ▌ ✔ Migrations               passed  █"
 key ArrowDown
-expect text "│ ▌ ◷ Soak, 30 min            running  │"
+expect text "│ ▌ ◷ Soak, 30 min            running  █"
 expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"

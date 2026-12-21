@@ -11,10 +11,10 @@ key Enter
 key J
 key J
 click 10,10
-expect text 10 "│ ▌ ◷ Soak, 30 min            running  │"
+expect text 10 "│ ▌ ◷ Soak, 30 min            running  █"
 key K
 key K
-expect text 7 "│ Cache cart totals                    │"
+expect text 7 "│ Cache cart totals                    █"
 # `check` warns `focused-visible` here, and the warning is expected: the checks keep the
 # focus while the chosen check is out of sight and nothing in sight is chosen, until the
 # owner decides how a list draws its chosen row scrolled out of sight.

@@ -39,12 +39,12 @@ expect state role=tree cursor "checkout-7d9f-8mzp"
 
 key Enter
 expect text 6 "╭─ ▐‹ Back▌  checkout-7d9f-8mzp ───────╮"
-expect text 8 "│ status    ● ready                    │"
+expect text 8 "│ status    ● ready                    █"
 check
 shot card
 key J
 key J
-expect text 12 "│ ▐↻ Restart  ⇧ s▌                     │"
+expect text 12 "│ ▐↻ Restart  ⇧ s▌                     █"
 key S
 expect text 12 " ⚠ Restart checkout-7d9f-8mzp?"
 expect text 13 " ❯ ▐Restart  y▌   Cancel  esc"
