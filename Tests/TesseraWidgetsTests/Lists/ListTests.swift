@@ -1271,6 +1271,52 @@ struct `List kind` {
   }
 
   @Test
+  func
+    `under firstPress a release after the wheel brought another row under it activates nothing`()
+  {
+    let app = ActivationApp(activation: .firstPress)
+    app.ids = (0..<10).map { "r\($0)" }
+    app.selection = "r0"
+    app.lines = 3
+    let graph = makeGraph(for: app, rows: 3)
+
+    app.press(column: 3, row: 1, in: graph)
+    Step.run(app, graph: graph, event: wheel(.down), isolation: MainActor.shared)
+    app.release(column: 3, row: 1, in: graph)
+
+    #expect(app.log == ["select r1"])
+  }
+
+  @Test
+  func
+    `under firstPress a release after the press's onSelect added a row above activates nothing`()
+  {
+    let app = ActivationApp(activation: .firstPress)
+    app.insertsOnSelect = true
+    let graph = makeGraph(for: app, rows: 4)
+
+    app.press(column: 3, row: 1, in: graph)
+    app.release(column: 3, row: 1, in: graph)
+
+    #expect(app.log == ["select b"])
+  }
+
+  @Test
+  func `under firstPress a release after a resize moved the list activates nothing`() {
+    let app = ActivationApp(activation: .firstPress)
+    app.header = "one two three four"
+    let graph = makeGraph(for: app, columns: 20, rows: 5)
+
+    // The header takes row 0 at 20 columns, and rows 0 and 1 at 10, so `b` moves from
+    // row 2 to row 3.
+    app.press(column: 3, row: 2, in: graph)
+    graph.resize(to: TerminalSize(columns: 10, rows: 5))
+    app.release(column: 3, row: 2, in: graph)
+
+    #expect(app.log == ["select b"])
+  }
+
+  @Test
   func `rowActivates set on an ancestor reaches a list nested inside a card`() {
     let app = ActivationApp(activation: .firstPress, inCard: true)
     let graph = makeGraph(for: app, rows: 5)
@@ -1291,8 +1337,20 @@ private final class ActivationApp: @MainActor Application {
   var log: [String] = []
   let inCard: Bool
 
+  /// The rows' ids, top to bottom.
+  var ids = ["a", "b", "c"]
+  /// The most rows the list shows at once.
+  var lines = 10
+  /// Whether choosing a row puts a new row at the top.
+  var insertsOnSelect = false
+  /// Text drawn above the list.
+  var header: String?
+
   var body: some View {
     Col {
+      if let header {
+        Text(header)
+      }
       if inCard {
         Card("Checks") { list }
       } else {
@@ -1304,13 +1362,17 @@ private final class ActivationApp: @MainActor Application {
 
   private var list: some View {
     List(selection: selection) {
-      Item("row a").id("a")
-      Item("row b").id("b")
-      Item("row c").id("c")
+      ForEach(ids, id: \.self) { id in
+        Item("row \(id)").id(id)
+      }
     }
+    .max(.lines(lines))
     .onSelect { id in
       self.log.append("select \(id)")
       self.selection = id
+      if self.insertsOnSelect {
+        self.ids.insert("new", at: 0)
+      }
     }
     .onActivate { self.log.append("activate \($0)") }
   }
@@ -1338,5 +1400,22 @@ private final class ActivationApp: @MainActor Application {
           kind: .release(.left), position: TerminalPosition(column: column, row: row))),
       time: time, isolation: MainActor.shared)
     return pressed
+  }
+
+  /// A press of the left button at a cell.
+  func press(column: Int, row: Int, in graph: ViewGraph) {
+    Step.run(
+      self, graph: graph, event: listClick(column: column, row: row),
+      isolation: MainActor.shared)
+  }
+
+  /// A release of the left button at a cell.
+  func release(column: Int, row: Int, in graph: ViewGraph) {
+    Step.run(
+      self, graph: graph,
+      event: .mouse(
+        MouseEvent(
+          kind: .release(.left), position: TerminalPosition(column: column, row: row))),
+      isolation: MainActor.shared)
   }
 }

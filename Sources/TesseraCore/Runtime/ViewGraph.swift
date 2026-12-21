@@ -2710,18 +2710,22 @@ private struct PointerCapture {
   let button: MouseButton
   /// The click count of the press, which the drags and the release that follow carry.
   let clickCount: Int
-  /// Where the press was, on the screen, which the drags and the release that follow carry.
-  let position: TerminalPosition
+  /// The described event the press sent the taker, which the drags and the release that
+  /// follow carry, so the taker knows what was pressed whatever has moved since.
+  let pressEvent: DescribedEvent?
   /// The taker's environment as it was at the press, which the drags and the release
   /// that follow carry, so a value the taker reads from it is the press's.
   let environment: EnvironmentValues
 
-  /// The capture of `mouse`, a press of `button`, by `node` with `clickCount`.
-  init(node: RuntimeNode, button: MouseButton, clickCount: Int, press mouse: MouseEvent) {
+  /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
+  /// `pressEvent`.
+  init(
+    node: RuntimeNode, button: MouseButton, clickCount: Int, pressEvent: DescribedEvent?
+  ) {
     self.node = node
     self.button = button
     self.clickCount = clickCount
-    self.position = mouse.position
+    self.pressEvent = pressEvent
     self.environment = node.environment
   }
 }
@@ -2833,7 +2837,7 @@ extension ViewGraph {
       clickCount: clickCount,
       charset: node.environment.charset,
       environment: capture?.environment ?? node.environment,
-      pressPosition: capture.map { local($0.position) })
+      pressEvent: capture?.pressEvent)
   }
 
   /// Collects the input targets at and below `node` into `targets`, in document order,
@@ -3125,13 +3129,15 @@ extension ViewGraph {
       mouse, clicks: clicks, skipping: chain, asking: .outsidePresses, to: &record)
     {
       pointerCapture = PointerCapture(
-        node: taker, button: button, clickCount: clicks.count(for: taker), press: mouse)
+        node: taker, button: button, clickCount: clicks.count(for: taker),
+        pressEvent: record.describedEvent)
       return taker
     }
     let taker = offer(mouse, clicks: clicks, along: chain, asking: .presses, to: &record)
     if let taker {
       pointerCapture = PointerCapture(
-        node: taker, button: button, clickCount: clicks.count(for: taker), press: mouse)
+        node: taker, button: button, clickCount: clicks.count(for: taker),
+        pressEvent: record.describedEvent)
     }
     focusOnPress(button: button, taker: taker, along: chain, to: &record)
     return taker

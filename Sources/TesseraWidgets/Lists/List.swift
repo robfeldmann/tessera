@@ -245,10 +245,10 @@ extension List {
     }
     let id = DescriptionValue.string(rows[row].id)
     if case .release = pointer.kind {
-      // Under `firstPress` the release of a single press on the row it was pressed on
-      // activates it.
+      // Under `firstPress` the release of a single press on the row it chose activates
+      // it: the row under the release is the one the press named, whatever moved since.
       guard pointer.environment.rowActivation == .firstPress, pointer.clickCount == 1,
-        pointer.pressPosition.flatMap(row(at:)) == row
+        pointer.pressEvent == DescribedEvent(name: "select", value: id)
       else {
         return nil
       }

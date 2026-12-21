@@ -29,6 +29,10 @@ private final class TableApp: @MainActor Application {
   var hasPicked = false
   var sort: TableSort??
   var log: [String] = []
+  /// Whether the next row the table selects puts a new row at the top.
+  var insertsOnSelect = false
+  /// Whether a new row sits at the top.
+  var hasNewRow = false
   let looks: KindLooks
 
   var body: some View {
@@ -45,6 +49,9 @@ private final class TableApp: @MainActor Application {
   /// `table` with the program's state in place of what it was built with.
   private func applied(_ table: Table) -> Table {
     var table = table
+    if hasNewRow {
+      table.rows.insert(TableRow("new", cells: ["name": "new"]), at: 0)
+    }
     if let selected {
       table = table.selected(selected)
     }
@@ -63,6 +70,10 @@ private final class TableApp: @MainActor Application {
       .onSelect { id in
         self.log.append("select \(id)")
         self.selected = id
+        if self.insertsOnSelect {
+          self.insertsOnSelect = false
+          self.hasNewRow = true
+        }
       }
       .onActivate { id in
         self.log.append("activate \(id)")
@@ -2906,9 +2917,10 @@ private func releasing(column: Int, row: Int) -> InputEvent {
 @MainActor
 private func heard(
   _ make: @escaping @MainActor () -> Table, under activation: RowActivation,
-  rows: Int = 10, _ steps: [InputEvent]...
+  rows: Int = 10, insertsOnSelect: Bool = false, _ steps: [InputEvent]...
 ) -> [[String]] {
   let app = TableApp(make)
+  app.insertsOnSelect = insertsOnSelect
   let graph = ViewGraph(
     root: { app.body.rowActivates(on: activation).environment(\.charset, .unicode) },
     size: TerminalSize(columns: 80, rows: rows))
@@ -3001,6 +3013,35 @@ extension TableKindTests {
       tap(column: 12, row: 4) + tap(column: 12, row: 4) + tap(column: 12, row: 4))
 
     #expect(log == [["select legacy", "activate legacy"]])
+  }
+
+  @Test
+  func
+    `under firstPress a release after the wheel brought another row under it activates nothing`()
+  {
+    // `pagedFixture` overflows ten rows; `r03` sits on row 4.
+    let log = heard(
+      { pagedFixture() }, under: .firstPress,
+      [
+        pressing(column: 12, row: 4),
+        .mouse(
+          MouseEvent(kind: .scroll(.down), position: TerminalPosition(column: 12, row: 4))
+        ),
+        releasing(column: 12, row: 4),
+      ])
+
+    #expect(log == [["select r03"]])
+  }
+
+  @Test
+  func
+    `under firstPress a release after the press's onSelect added a row above activates nothing`()
+  {
+    let log = heard(
+      pickFixture, under: .firstPress, insertsOnSelect: true,
+      [pressing(column: 12, row: 4), releasing(column: 12, row: 4)])
+
+    #expect(log == [["select legacy"]])
   }
 
   @Test

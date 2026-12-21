@@ -339,12 +339,11 @@ import TesseraTerminalInput
     let activation =
       row.isParent ? TreeEvent.fold(row.id, collapsed: row.isOpen) : .activate(row.id)
     if case .release = pointer.kind {
-      // Under `firstPress` the release of a single press on the label it was pressed on
-      // activates the row.
+      // Under `firstPress` the release of a single press on a label activates its row
+      // when the press moved the cursor to that row, whatever moved since; a press on a
+      // chevron folds and so never names a row.
       guard pointer.environment.rowActivation == .firstPress, pointer.clickCount == 1,
-        !isChevron,
-        let pressed = pointer.pressPosition.flatMap(target(at:)),
-        pressed.row.id == row.id, !pressed.isChevron
+        !isChevron, pointer.pressEvent == TreeEvent.cursor(row.id).described
       else {
         return nil
       }

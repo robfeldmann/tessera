@@ -339,9 +339,7 @@ import TesseraTerminalInput
       return nil
     }
     if case .release = pointer.kind {
-      return TableEvent.released(
-        on: hit, from: pointer.pressPosition.flatMap(target(at:)), pointer: pointer,
-        table: self)?.described
+      return TableEvent.released(on: hit, pointer: pointer)?.described
     }
     return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
   }

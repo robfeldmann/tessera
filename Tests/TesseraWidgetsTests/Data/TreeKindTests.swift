@@ -109,6 +109,8 @@ private final class CursorApp: @MainActor Application {
   var activation = RowActivation.secondPress
   /// Whether the tree has an activation handler.
   var activates = false
+  /// Whether the next cursor the tree reports puts a new row at the top.
+  var insertsOnCursor = false
   let reports: Bool
   let owns: Bool
 
@@ -131,6 +133,10 @@ private final class CursorApp: @MainActor Application {
     if reports {
       tree = tree.onCursor { id in
         self.log.append("cursor \(id)")
+        if self.insertsOnCursor {
+          self.insertsOnCursor = false
+          self.nodes.insert(TreeNode("new", id: "new"), at: 0)
+        }
         if self.follows {
           self.cursor = id
         }
@@ -188,6 +194,12 @@ private func told(
   let count = app.log.count
   Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
   return Array(app.log[count...])
+}
+
+/// A mouse event of `kind` at a cell.
+private func pointerInput(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> InputEvent
+{
+  .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
 }
 
 /// What the app was told by `times` presses at a cell, each with its release, run as steps
@@ -2227,6 +2239,42 @@ struct TreeActivationTests {
 
     #expect(pressed == ["cursor src/lib.rs"])
     #expect(released.isEmpty)
+  }
+
+  @Test
+  func
+    `under firstPress a release after the wheel brought another row under it activates nothing`()
+    throws
+  {
+    let app = CursorApp((0..<12).map { TreeNode("f\($0)", id: "f\($0)") }, cursor: "f0")
+    app.activation = .firstPress
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    let told =
+      told(app, graph, by: pointerInput(.press(.left), 7, 1))
+      + told(app, graph, by: pointerInput(.scroll(.down), 7, 1))
+      + told(app, graph, by: pointerInput(.release(.left), 7, 1))
+
+    #expect(told == ["cursor f1"])
+  }
+
+  @Test
+  func
+    `under firstPress a release after the press's onCursor added a row above activates nothing`()
+    throws
+  {
+    let app = CursorApp(cursor: "src")
+    app.activation = .firstPress
+    app.activates = true
+    app.insertsOnCursor = true
+    let graph = try focusedGraph(app)
+
+    let told =
+      told(app, graph, by: pointerInput(.press(.left), 9, 2))
+      + told(app, graph, by: pointerInput(.release(.left), 9, 2))
+
+    #expect(told == ["cursor src/lib.rs"])
   }
 
   @Test

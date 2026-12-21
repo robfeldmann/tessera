@@ -96,18 +96,18 @@ package struct PointerEvent {
   /// what a value read from it means for its release.
   package var environment: EnvironmentValues
 
-  /// Where the press was, relative to the view's top-left cell as the view is now placed:
-  /// `position` itself for a press; for a drag or a release, the press it follows; `nil`
-  /// for a move or a turn of the wheel.
-  package var pressPosition: TerminalPosition?
+  /// For a drag or a release, the described event the press it follows sent the view, so
+  /// the view knows what was pressed whatever has moved under the pointer since: a row
+  /// the wheel scrolled, a row the press's own handler added above, a resize. `nil` for a
+  /// press, a move or a turn of the wheel.
+  package var pressEvent: DescribedEvent?
 
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
   }
 
-  /// An event of `kind` at `position` in a view of `size`; a press is where its own press
-  /// was unless `pressPosition` says otherwise.
+  /// An event of `kind` at `position` in a view of `size`.
   package init(
     kind: MouseEventKind,
     position: TerminalPosition,
@@ -116,7 +116,7 @@ package struct PointerEvent {
     clickCount: Int = 1,
     charset: Charset,
     environment: EnvironmentValues = EnvironmentValues(),
-    pressPosition: TerminalPosition? = nil
+    pressEvent: DescribedEvent? = nil
   ) {
     self.kind = kind
     self.position = position
@@ -125,12 +125,6 @@ package struct PointerEvent {
     self.clickCount = clickCount
     self.charset = charset
     self.environment = environment
-    if let pressPosition {
-      self.pressPosition = pressPosition
-    } else if case .press = kind {
-      self.pressPosition = position
-    } else {
-      self.pressPosition = nil
-    }
+    self.pressEvent = pressEvent
   }
 }
