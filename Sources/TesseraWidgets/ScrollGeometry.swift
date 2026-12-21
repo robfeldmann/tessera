@@ -22,6 +22,9 @@ public struct ScrollGeometry: Equatable, Sendable {
 
   /// The largest offset that still fills the container: `max(content - container, 0)` on
   /// each axis the view scrolls, and zero on an axis it does not.
+  ///
+  /// A geometry made with ``init(contentOffset:contentSize:containerSize:)`` scrolls both
+  /// axes, so its maximum is `max(content - container, 0)` on each.
   public let maximumOffset: TerminalPosition
 
   /// The part of the content the container shows, in the content's cells.
@@ -29,8 +32,34 @@ public struct ScrollGeometry: Equatable, Sendable {
     Rect(origin: contentOffset, size: containerSize)
   }
 
-  /// The geometry of `port`, or the zero geometry when there is none, which is what an
-  /// action's old value is made from at the first layout.
+  /// A geometry of content of `contentSize` drawn at `contentOffset` in a container of
+  /// `containerSize`, whose ``maximumOffset`` is `max(content - container, 0)` on each
+  /// axis.
+  ///
+  /// Make one to check what a program's transform makes of a geometry without laying out
+  /// a scroll view:
+  ///
+  /// ```swift
+  /// let geometry = ScrollGeometry(
+  ///   contentOffset: TerminalPosition(column: 0, row: 0),
+  ///   contentSize: TerminalSize(columns: 20, rows: 40),
+  ///   containerSize: TerminalSize(columns: 20, rows: 10))
+  /// geometry.maximumOffset.row  // 30
+  /// ```
+  public init(
+    contentOffset: TerminalPosition, contentSize: TerminalSize,
+    containerSize: TerminalSize
+  ) {
+    self.contentOffset = contentOffset
+    self.contentSize = contentSize
+    self.containerSize = containerSize
+    maximumOffset = TerminalPosition(
+      column: max(contentSize.columns - containerSize.columns, 0),
+      row: max(contentSize.rows - containerSize.rows, 0))
+  }
+
+  /// The geometry of `port`, or the empty geometry, of zero sizes and offsets, when there
+  /// is none.
   init(_ port: ScrollPort?) {
     let zero = TerminalPosition(column: 0, row: 0)
     contentOffset = port?.offset ?? zero
@@ -60,9 +89,22 @@ extension View {
   ///   }
   /// ```
   ///
-  /// At the first layout the old value is made from a geometry of zero sizes and offsets,
-  /// so `action` runs then only when the value of the first geometry differs from that of
-  /// zero.
+  /// At the first layout the old value is made from an empty geometry, of zero sizes and
+  /// offsets, so `action` first runs when the value of the first geometry differs from
+  /// the value of an empty one. Start the program's state from the value of an empty
+  /// geometry, then, not from a guess. The case to watch is a value that holds for an
+  /// empty geometry, such as whether everything fits:
+  ///
+  /// ```swift
+  /// .onScrollGeometryChange(for: Bool.self) { geometry in
+  ///   geometry.maximumOffset.row == 0
+  /// } action: { _, fits in
+  ///   self.fits = fits
+  /// }
+  /// ```
+  ///
+  /// An empty geometry fits, so when the content fits at the first layout the value is
+  /// `true` before and after and `action` does not run: `fits` must start `true`.
   ///
   /// The nearest scroll view is the first in document order that no other scroll view in
   /// this view holds. A scroll view another holds is never this view's, and a view that
@@ -109,13 +151,22 @@ struct ScrollGeometryObserver<Content: View, Value: Equatable>: _ScrollPortObser
   var action: (Value, Value) -> Void
 
   func observe(from old: ScrollPort?, to new: ScrollPort) -> Bool {
-    let oldValue = transform(ScrollGeometry(old))
     let newValue = transform(ScrollGeometry(new))
-    guard oldValue != newValue else {
+    guard let oldValue = oldValue(from: old, to: newValue) else {
       return false
     }
     action(oldValue, newValue)
     return true
+  }
+
+  /// The old value `action` runs with when the geometry moves from `old` to one whose
+  /// value is `newValue`, or `nil` when it does not run.
+  ///
+  /// Before the first layout, when there is no `old`, the old value is that of the empty
+  /// geometry, so the action first runs when the first value differs from it.
+  private func oldValue(from old: ScrollPort?, to newValue: Value) -> Value? {
+    let oldValue = transform(ScrollGeometry(old))
+    return oldValue != newValue ? oldValue : nil
   }
 
   func _visitChildren(

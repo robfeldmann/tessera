@@ -567,3 +567,51 @@ func `the documented example tells the program whether there is anything to scro
 
   #expect(program.canScroll)
 }
+
+@Test
+func `two readers of one scroll view are both told, the inner first`() {
+  final class Log {
+    var told: [String] = []
+  }
+  let log = Log()
+  let size = TerminalSize(columns: 8, rows: 2)
+  let graph = ViewGraph(
+    root: {
+      ScrollView { numberedLines(5) }
+        .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Int.self) {
+          $0.maximumOffset.row
+        } action: {
+          log.told.append("inner \($1)")
+        }
+        .onScrollGeometryChange(for: Int.self) {
+          $0.contentSize.rows
+        } action: {
+          log.told.append("outer \($1)")
+        }
+    }, size: size)
+
+  _ = withTestFrame(size: size) { graph.render(into: $0) }
+
+  #expect(log.told == ["inner 3", "outer 5"])
+}
+
+@Test
+func `a geometry made by a program has the maximum a scroll view reports`() throws {
+  for (lines, size) in [
+    (20, TerminalSize(columns: 5, rows: 3)), (2, TerminalSize(columns: 12, rows: 6)),
+  ] {
+    let model = GeometryModel(lines: lines)
+    model.axes = [.horizontal, .vertical]
+    let graph = ViewGraph(
+      root: { GeometryRoot(model: model).scrollIndicators(.hidden) }, size: size)
+    _ = withTestFrame(size: size) { graph.render(into: $0) }
+    let reported = try #require(model.told.last)
+
+    let made = ScrollGeometry(
+      contentOffset: reported.contentOffset, contentSize: reported.contentSize,
+      containerSize: reported.containerSize)
+
+    #expect(made.maximumOffset == reported.maximumOffset)
+  }
+}
