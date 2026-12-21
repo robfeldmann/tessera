@@ -921,4 +921,50 @@ struct PointerRoutingTests {
     }
     #expect(told.lines.isEmpty)
   }
+
+  @Test(arguments: [false, true])
+  func
+    `the second press of a double press reaches no view once the first press hid its taker`(
+      removesRow: Bool
+    )
+  {
+    let told = Told()
+    var showsCard = false
+    let graph = makeGraph {
+      ZStack(alignment: .topLeading) {
+        if !(removesRow && showsCard) {
+          Pad("row", told: told, width: 5)
+        }
+        if showsCard {
+          Pad("card", told: told, width: 5)
+        }
+      }
+    }
+    func click(at milliseconds: Int) -> [String] {
+      let time = Duration.milliseconds(milliseconds)
+      return [pointer(.press(.left), 1, 0), pointer(.release(.left), 1, 0)].map { event in
+        let disposition = graph.dispatch(event, at: time)
+        return "\(name(of: event)) \(disposition)"
+      }
+    }
+
+    // The first press opens a card over the row, as a tap that shows a row's card does.
+    _ = click(at: 0)
+    showsCard = true
+    graph.update()
+    graph.layoutIfNeeded()
+    let continued = click(at: 100) + click(at: 200)
+    let fresh = click(at: 2_000)
+
+    #expect(
+      continued == [
+        "press(1,0) ignored", "release(1,0) ignored", "press(1,0) ignored",
+        "release(1,0) ignored",
+      ])
+    #expect(fresh == ["press(1,0) handled", "release(1,0) handled"])
+    #expect(
+      told.lines == [
+        "row: press 1,0", "row: release 1,0", "card: press 1,0", "card: release 1,0",
+      ])
+  }
 }

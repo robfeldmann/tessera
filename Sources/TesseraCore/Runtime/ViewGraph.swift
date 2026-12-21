@@ -2737,6 +2737,9 @@ private struct PressRecord {
   weak var taker: RuntimeNode?
   /// The click count the taker received.
   let clickCount: Int
+  /// Whether the taker was under the press, rather than a view that takes presses outside
+  /// it.
+  let wasUnder: Bool
 }
 
 /// The click count a press gives each view offered it: one more than the press it
@@ -3064,13 +3067,26 @@ extension ViewGraph {
       } else {
         // A press of the button that holds the capture means its release was lost.
         pointerCapture = nil
+        if let continued, let time, continued.wasUnder,
+          !chain.contains(where: { $0 === continued.taker })
+        {
+          // The press continues a click whose taker is no longer under it, as when the
+          // first press of a double press opened a screen over the row: what is under it
+          // now was not pressed, so the press reaches no view, and a later press of the
+          // same click neither.
+          lastPress = PressRecord(
+            button: button, position: mouse.position, time: time, taker: continued.taker,
+            clickCount: continued.clickCount + 1, wasUnder: true)
+          return record
+        }
         taker = routePress(
           mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record)
       }
       if let time, let taker {
         lastPress = PressRecord(
           button: button, position: mouse.position, time: time, taker: taker,
-          clickCount: (clicks ?? .single).count(for: taker))
+          clickCount: (clicks ?? .single).count(for: taker),
+          wasUnder: chain.contains { $0 === taker })
       } else {
         lastPress = nil
       }
