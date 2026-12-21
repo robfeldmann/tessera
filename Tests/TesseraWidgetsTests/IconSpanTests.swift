@@ -625,10 +625,14 @@ private func kindRows(
     let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
     let tabs: @MainActor @Sendable () -> Tabs = {
       Tabs(
-        [TabsItem(first, id: "a"), TabsItem("Logs", id: "b"), TabsItem("More", id: "c")],
+        [
+          TabsItem(first, id: "a"), TabsItem("Logs", id: "b"),
+          TabsItem("Changelog", id: "c"),
+        ],
         selection: "a")
     }
-    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6
+    // The two tabs and `More 1 ˅`, ten cells.
+    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
     let fits = try await drawnRows(tabs, glyphs: glyphs, columns: both, rows: 2)
     let short = try await drawnRows(tabs, glyphs: glyphs, columns: both - 1, rows: 2)
     #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")

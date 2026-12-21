@@ -13,19 +13,24 @@ struct NavModel: Equatable, Sendable {
 }
 
 extension NavModel {
-  /// The menu the nav opens by itself: each group's sub-items, and every item, which a
-  /// click on an item or a digit on a group selects.
+  /// The menu the nav opens by itself: each group's sub-items, every item, which a click
+  /// on an item or a digit on a group selects, and the items `More` may hold, every one
+  /// but the active one.
   var menu: OwnedMenuModel {
     OwnedMenuModel(
       groups: items.filter { !$0.items.isEmpty }
         .map { OwnedMenuModel.Group(id: $0.id, rows: $0.items.map(\.id)) },
       selectable: items.map(\.id),
+      moreable: items.filter { !isActive($0) }.map(\.id),
       open: open, active: active)
   }
 
-  /// The group whose menu is showing in `state`.
+  /// The group whose menu is showing in `state`, `nil` while none is or `More`'s is.
   func openItem(_ state: OwnedMenuState) -> NavItem? {
-    menu.openGroup(state).flatMap { group in items.first { $0.id == group.id } }
+    guard let group = menu.openGroup(state), !group.isMore else {
+      return nil
+    }
+    return items.first { $0.id == group.id }
   }
 
   /// Whether `item` is the active one: it is `active`, or it holds the active sub-item.
@@ -53,10 +58,10 @@ struct NavPlan {
     var text: String
   }
 
-  /// An item as placed: its place in the nav, its cells and the cells it takes, padding
-  /// included.
+  /// An item as placed: its place in the nav, `nil` for `More`, its cells and the cells it
+  /// takes, padding included.
   struct Entry {
-    var index: Int
+    var index: Int?
     var columns: Range<Int>
     var parts: [Part]
     var isActive: Bool
@@ -69,6 +74,8 @@ struct NavPlan {
     case group(String)
     /// An item that is no group.
     case item(String)
+    /// The `More` item.
+    case more
     /// The row of the open menu with this id.
     case row(String)
     /// The open menu's ring or a cell inside it that is no row.
@@ -79,8 +86,12 @@ struct NavPlan {
 
   var variant: NavVariant
   var entries: [Entry] = []
-  /// The open group's item, among `entries`.
+  /// The indices of the items `More` holds, in order; empty when every item shows.
+  var hidden: [Int] = []
+  /// The open group's item or `More`, among `entries`.
   var openEntry: Entry?
+  /// The rows of the open menu, in order.
+  var menuRows: [StripMenuRow] = []
   /// The open menu's ring, where its top-left cell is.
   var popover: Popover?
   var popoverColumn = 0
@@ -94,43 +105,75 @@ struct NavPlan {
     charset: Charset
   ) {
     variant = nav.variant ?? .pills
+    let menu = nav.menu
+    let openGroup = menu.openGroup(state)
     let open = nav.openItem(state)
-    var placed: [(index: Int, parts: [Part], isActive: Bool, isKept: Bool)] = []
-    for (index, item) in nav.items.enumerated() {
-      let isOpen = item.id == open?.id
-      let parts = Self.parts(of: item, isOpen: isOpen, charset: charset)
-      let isActive = nav.isActive(item)
-      placed.append((index, parts, isActive, isActive || isOpen))
+    let isMoreOpen = openGroup?.isMore == true
+    let parts = nav.items.map { item in
+      Self.parts(of: item, isOpen: item.id == open?.id, charset: charset)
     }
-    func total() -> Int {
-      placed.reduce(0) { $0 + Self.width(of: $1.parts) }
+    let fit: StripFit
+    if let openGroup, openGroup.isMore {
+      // An open `More` keeps the items it opened on, so its menu and its keys stay what
+      // the person pressed whatever the width does until it closes.
+      let held = openGroup.rows.compactMap { id in nav.items.firstIndex { $0.id == id } }
+      fit = StripFit(
+        shown: nav.items.indices.filter { !held.contains($0) }, hidden: held)
+    } else {
+      // The active item and the open group show: an open group in `More` would hold the
+      // keys with no menu drawn.
+      fit = StripFit.fitting(
+        widths: parts.map(Self.width(of:)),
+        kept: nav.items.indices.filter { index in
+          nav.isActive(nav.items[index]) || nav.items[index].id == open?.id
+        },
+        within: proposed, moreWidth: StripMore.width(count:))
     }
-    // The active item and the open group stay: an open group dropped would hold the keys
-    // with no menu drawn.
-    while let proposed, total() > proposed,
-      let drop = placed.lastIndex(where: { !$0.isKept })
-    {
-      placed.remove(at: drop)
-    }
+    hidden = fit.hidden
     var column = 0
-    for entry in placed {
-      let width = Self.width(of: entry.parts)
+    for index in fit.shown {
+      let width = Self.width(of: parts[index])
       entries.append(
         Entry(
-          index: entry.index, columns: column..<column + width, parts: entry.parts,
-          isActive: entry.isActive,
-          isGroupOpen: open.map { $0.id == nav.items[entry.index].id } ?? false))
+          index: index, columns: column..<column + width, parts: parts[index],
+          isActive: nav.isActive(nav.items[index]),
+          isGroupOpen: nav.items[index].id == open?.id))
+      column += width
+    }
+    if !hidden.isEmpty {
+      let moreParts = Self.moreParts(
+        count: hidden.count, isOpen: isMoreOpen, charset: charset)
+      let width = Self.width(of: moreParts)
+      entries.append(
+        Entry(
+          index: nil, columns: column..<column + width, parts: moreParts, isActive: false,
+          isGroupOpen: isMoreOpen))
       column += width
     }
     openEntry = entries.first(where: \.isGroupOpen)
     var content = column
-    if let open, let openEntry {
-      let ring = Self.ring(
-        of: open, cursor: nav.menu.activeRow(in: open, state: state), limit: proposed,
-        roles: roles, charset: charset)
+    if let openEntry {
+      if isMoreOpen {
+        menuRows = hidden.map { index in
+          let item = nav.items[index]
+          return StripMenuRow(
+            id: item.id, icon: item.icon,
+            label: [PopoverText(item.label ?? item.id, Style())],
+            detail: item.count?.drawnText)
+        }
+      } else if let open {
+        menuRows = open.items.map { sub in
+          StripMenuRow(
+            id: sub.id, icon: sub.icon,
+            label: [PopoverText(sub.label ?? sub.id, Style())],
+            detail: sub.detail?.drawnText)
+        }
+      }
+      let ring = Popover.stripMenu(
+        menuRows, cursor: menu.activeRow(state), limit: proposed, roles: roles,
+        charset: charset)
       popover = ring
-      let limit = proposed ?? max(content, openEntry.columns.lowerBound + ring.width)
-      popoverColumn = min(openEntry.columns.lowerBound, max(limit - ring.width, 0))
+      popoverColumn = ring.column(under: openEntry.columns.lowerBound, limit: proposed)
       content = max(content, popoverColumn + ring.width)
     }
     let ringHeight = popover?.height ?? 0
@@ -164,89 +207,36 @@ struct NavPlan {
     parts.append(Part(kind: .label, text: item.label ?? item.id))
     if !item.items.isEmpty {
       parts.append(Part(kind: .gap, text: " "))
-      let chevron = Self.chevron(isOpen: isOpen, charset: charset)
+      let chevron = StripMore.chevron(isOpen: isOpen, charset: charset)
       parts.append(Part(kind: .chevron, text: chevron))
     }
     if let count = item.count {
       parts.append(Part(kind: .gap, text: " "))
-      switch count {
-      case .number(let number): parts.append(Part(kind: .count, text: "\(number)"))
-      case .text(let text): parts.append(Part(kind: .count, text: text))
-      }
+      parts.append(Part(kind: .count, text: count.drawnText))
     }
     return parts
   }
 
-  /// The mark of a group: it points down when its menu is closed and up when it is open.
-  private static func chevron(isOpen: Bool, charset: Charset) -> String {
-    switch (isOpen, charset == .ascii) {
-    case (false, false): "˅"
-    case (true, false): "˄"
-    case (false, true): "v"
-    case (true, true): "^"
-    }
-  }
-
-  /// The ring of `group`'s sub-items: icon, label, and the detail at the right edge, cut to
-  /// what `limit` cells leave.
-  private static func ring(
-    of group: NavItem, cursor: String?, limit: Int?, roles: StyleRoles, charset: Charset
-  ) -> Popover {
-    var rows: [PopoverRow] = []
-    for subitem in group.items {
-      let isCurrent = subitem.id == cursor
-      var row = PopoverRow(isCurrent: isCurrent)
-      if let icon = subitem.icon {
-        let glyph = icon.glyph(in: charset)
-        if !glyph.isNone {
-          row.left.append(
-            PopoverText(glyph.text, isCurrent ? roles[.accent] : roles[icon.defaultRole]))
-          if !glyph.endsInGap {
-            row.left.append(PopoverText(" ", Style()))
-          }
-        }
-      }
-      row.left.append(PopoverText(subitem.label ?? subitem.id, Style()))
-      if let detail = subitem.detail {
-        let text: String
-        switch detail {
-        case .number(let number): text = "\(number)"
-        case .text(let string): text = string
-        }
-        row.right = [PopoverText(text, roles[.secondary])]
-      }
-      rows.append(row)
-    }
-    let natural = Popover.naturalInnerWidth(of: rows)
-    guard let limit, limit - 2 < natural else {
-      return Popover(rows: rows, innerWidth: natural)
-    }
-    let inner = max(limit - 2, 0)
-    let left = rows.map(\.leftWidth).max() ?? 0
-    let room = inner - Popover.gutter - left - 2 - 1
-    for index in rows.indices where !rows[index].right.isEmpty {
-      guard room > 0, let detail = rows[index].right.first else {
-        rows[index].right = []
-        continue
-      }
-      rows[index].right = [
-        PopoverText(
-          CellText.cut(detail.text, to: room, mark: charset.cutMark), detail.style)
-      ]
-    }
-    return Popover(rows: rows, innerWidth: inner)
+  /// The parts of `More` holding `count` items: its label, the count, and its chevron.
+  private static func moreParts(count: Int, isOpen: Bool, charset: Charset) -> [Part] {
+    [
+      Part(kind: .label, text: StripMore.label),
+      Part(kind: .gap, text: " "),
+      Part(kind: .count, text: String(count)),
+      Part(kind: .gap, text: " "),
+      Part(kind: .chevron, text: StripMore.chevron(isOpen: isOpen, charset: charset)),
+    ]
   }
 }
 
 extension OwnedMenuModel {
-  /// The id of the row the cursor is on in `group`, by `state`.
-  func activeRow(in group: NavItem, state: OwnedMenuState) -> String? {
-    guard let owned = groups.first(where: { $0.id == group.id }),
-      let index = cursorIndex(in: owned, state: state)
+  /// The id of the row the cursor is on in the open group, by `state`.
+  func activeRow(_ state: OwnedMenuState) -> String? {
+    guard let group = openGroup(state), let index = cursorIndex(in: group, state: state)
     else {
       return nil
     }
-    return owned.rows[index]
+    return group.rows[index]
   }
 }
 
@@ -258,10 +248,13 @@ extension NavPlan {
     if row == 0,
       let entry = entries.first(where: { $0.columns.contains(column) })
     {
-      let item = nav.items[entry.index]
+      guard let index = entry.index else {
+        return .more
+      }
+      let item = nav.items[index]
       return item.items.isEmpty ? .item(item.id) : .group(item.id)
     }
-    guard let popover, let open = openEntry else {
+    guard let popover, openEntry != nil else {
       return .none
     }
     let line = row - popoverRow - 1
@@ -271,7 +264,7 @@ extension NavPlan {
       return popover.covers(column: column, row: row, origin: (popoverColumn, popoverRow))
         ? .menu : .none
     }
-    return .row(nav.items[open.index].items[line].id)
+    return .row(menuRows[line].id)
   }
 }
 

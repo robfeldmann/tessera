@@ -14,6 +14,14 @@ import TesseraTerminalInput
 /// as an open menubar menu does: ↑ and ↓ move its cursor, which starts on the active
 /// sub-item and stops at the ends, Enter chooses the row, and Esc closes it.
 ///
+/// The nav keeps one row. When its items do not all fit, it ends in a `More N ˅` item,
+/// `N` the count of the items it holds: the longest run from the first item that fits
+/// with it shows, the active item always among them in the last place before `More` when
+/// the run leaves it out. A press on `More` opens a menu of the items it holds, in their
+/// order, driven as a group's menu is; choosing one selects it and closes the menu. An
+/// item that is a group is chosen whole from that menu: it becomes active and shows in
+/// the strip, where its own menu opens.
+///
 /// The program's `open` opens a group; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
 /// Put the nav in a `ZStack` over the content: an open group is drawn over what is below
@@ -58,23 +66,7 @@ import TesseraTerminalInput
     guard let open = menu.openGroup(viewState) else {
       return digitKeys
     }
-    var declarations = [
-      KeyDeclaration(
-        KeyPattern(.up), label: "move", event: OwnedMenuEvent.move(.previous).described,
-        priority: 2),
-      KeyDeclaration(
-        KeyPattern(.down), label: "move", event: OwnedMenuEvent.move(.next).described,
-        priority: 2),
-      KeyDeclaration(
-        KeyPattern(.escape), label: "close",
-        event: OwnedMenuEvent.toggle(open.id, open: false).described, priority: 3),
-    ]
-    if let row = menu.cursorIndex(in: open, state: viewState) {
-      declarations.append(
-        KeyDeclaration(
-          KeyPattern(.enter), label: "choose",
-          event: OwnedMenuEvent.select(open.rows[row]).described, priority: 4))
-    }
+    var declarations = menu.keys(of: open, state: viewState)
     // The group's digit closes it as Esc does; the legend leaves it out, since Esc's entry
     // stands for it.
     if let position = items.prefix(9).firstIndex(where: { $0.id == open.id }) {
@@ -113,15 +105,18 @@ import TesseraTerminalInput
       ? .presses : [.presses, .motion, .outsidePresses]
   }
 
-  /// What the nav keeps for itself, the open group a person chose and its cursor; the graph
-  /// holds it per node.
+  /// What the nav keeps for itself, the open group a person chose, the items an open
+  /// `More` holds, and the cursor; the graph holds it per node.
   package var viewState = OwnedMenuState()
 
   package var stateDescription: [String: DescriptionValue] {
     guard let group = menu.openGroup(viewState) else {
       return [:]
     }
-    var described: [String: DescriptionValue] = ["open": .string(group.id)]
+    var described: [String: DescriptionValue] =
+      group.isMore
+      ? ["more": .list(group.rows.map(DescriptionValue.string))]
+      : ["open": .string(group.id)]
     if let row = menu.cursorIndex(in: group, state: viewState) {
       described["cursor"] = .string(group.rows[row])
     }
@@ -170,27 +165,40 @@ import TesseraTerminalInput
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     let plan = hitPlan(width: size.columns, state: viewState, charset: charset)
-    var parts = plan.entries.map { entry in
-      let item = model.items[entry.index]
+    var parts = plan.entries.compactMap { entry -> DescribedPart? in
+      guard
+        let rect = StripMore.shownRect(
+          column: entry.columns.lowerBound, width: entry.columns.count,
+          within: size.columns)
+      else {
+        return nil
+      }
+      guard let index = entry.index else {
+        return DescribedPart(
+          role: "navPill", label: StripMore.label, rect: rect,
+          props: [
+            "count": .integer(plan.hidden.count), "more": .bool(true),
+            "open": .bool(entry.isGroupOpen),
+          ])
+      }
+      let item = model.items[index]
       return DescribedPart(
-        role: "navPill", label: item.label ?? item.id,
-        rect: Rect(
-          column: entry.columns.lowerBound, row: 0, columns: entry.columns.count, rows: 1),
+        role: "navPill", label: item.label ?? item.id, rect: rect,
         props: [
           "id": .string(item.id), "active": .bool(entry.isActive),
           "open": .bool(entry.isGroupOpen),
         ])
     }
-    if let popover = plan.popover, let open = plan.openEntry {
-      for (line, sub) in model.items[open.index].items.enumerated()
+    if let popover = plan.popover {
+      for (line, row) in plan.menuRows.enumerated()
       where popover.rows.indices.contains(line) {
         parts.append(
           DescribedPart(
-            role: "navItem", label: sub.label ?? sub.id,
+            role: "navItem", label: row.label.map(\.text).joined(),
             rect: Rect(
               column: plan.popoverColumn + 1, row: plan.popoverRow + 1 + line,
               columns: popover.innerWidth, rows: 1),
-            props: ["id": .string(sub.id), "active": .bool(sub.id == model.active)]))
+            props: ["id": .string(row.id), "active": .bool(row.id == model.active)]))
       }
     }
     return parts
@@ -205,19 +213,25 @@ import TesseraTerminalInput
       ? plan.hit(
         column: pointer.position.column, row: pointer.position.row, nav: model)
       : .none
-    let openID = menu.openGroup(state)?.id
+    let openGroup = menu.openGroup(state)
+    let openID = openGroup.flatMap { $0.isMore ? nil : $0.id }
     let event: OwnedMenuEvent?
     switch (pointer.kind, hit) {
     case (.press(.left), .group(let id)):
       event = .toggle(id, open: openID != id)
+    case (.press(.left), .more):
+      event =
+        openGroup?.isMore == true
+        ? .more(open: false, rows: [])
+        : .more(open: true, rows: plan.hidden.map { model.items[$0].id })
     case (.press(.left), .item(let id)), (.press(.left), .row(let id)):
       event = .select(id)
     case (.move, .row(let id)):
       event = .point(id)
     case (.press(.left), .menu):
       event = .consume
-    case (.press(.left), .none) where openID != nil:
-      event = openID.map { .toggle($0, open: false) }
+    case (.press(.left), .none) where openGroup != nil:
+      event = openGroup.map(OwnedMenuModel.closing)
     default:
       event = nil
     }

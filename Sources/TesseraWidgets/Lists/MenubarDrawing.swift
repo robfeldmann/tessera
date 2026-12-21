@@ -116,6 +116,8 @@ extension MenubarModel {
     switch event {
     case .consume:
       break
+    case .more:
+      outcome.isHandled = false
     case .toggle(let id, let isOpen):
       guard menus.contains(where: { $0.id == id }) else {
         outcome.isHandled = false

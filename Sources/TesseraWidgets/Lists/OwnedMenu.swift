@@ -6,6 +6,9 @@ enum OwnedMenuEvent: Equatable, Sendable {
   /// A press that lands on the menu but on nothing it can act on, or a key that does
   /// nothing where it is pressed: taken, and nothing changes.
   case consume
+  /// The menu of a strip's `More` item opens on the items with these ids, the ones the
+  /// strip had no room for where it was pressed, or closes when `open` is false.
+  case more(open: Bool, rows: [String])
   /// The cursor steps.
   case move(MenuCursor.Step)
   /// The cursor goes to the row with this id.
@@ -29,6 +32,13 @@ enum OwnedMenuEvent: Equatable, Sendable {
     case .toggle(let id, let open):
       DescribedEvent(
         name: "toggle", value: .record(["key": .string(id), "open": .bool(open)]))
+    case .more(let open, let rows):
+      DescribedEvent(
+        name: "more",
+        value: .record(
+          rows.isEmpty
+            ? ["open": .bool(open)]
+            : ["open": .bool(open), "rows": .list(rows.map(DescriptionValue.string))]))
     }
   }
 
@@ -52,6 +62,20 @@ enum OwnedMenuEvent: Equatable, Sendable {
         return nil
       }
       self = .toggle(id, open: open)
+    case ("more", .record(let fields)?):
+      guard case .bool(let open)? = fields["open"] else {
+        return nil
+      }
+      var rows: [String] = []
+      if case .list(let values)? = fields["rows"] {
+        for value in values {
+          guard case .string(let id) = value else {
+            return nil
+          }
+          rows.append(id)
+        }
+      }
+      self = .more(open: open, rows: rows)
     default:
       return nil
     }
@@ -84,6 +108,8 @@ package struct OwnedMenuState: Equatable, Sendable {
   package var hasOpened = false
   /// The id of the open group, after a person's change.
   package var open: String?
+  /// The ids of the items the open `More` menu holds, empty while it is closed.
+  package var more: [String]
   /// The id of the row the cursor is on in the open group.
   package var cursor: String?
   /// The group the program had open when a person last changed it: the program's `open`
@@ -91,11 +117,12 @@ package struct OwnedMenuState: Equatable, Sendable {
   package var programOpen: String?
 
   package init(
-    hasOpened: Bool = false, open: String? = nil, cursor: String? = nil,
-    programOpen: String? = nil
+    hasOpened: Bool = false, open: String? = nil, more: [String] = [],
+    cursor: String? = nil, programOpen: String? = nil
   ) {
     self.hasOpened = hasOpened
     self.open = open
+    self.more = more
     self.cursor = cursor
     self.programOpen = programOpen
   }
@@ -109,17 +136,24 @@ struct OwnedMenuOutcome: Equatable, Sendable {
 }
 
 /// The menu a kind opens by itself: its groups with the ids of their rows, the ids it
-/// selects without a menu, the group the program has open and the row it points at.
+/// selects without a menu, the ids its `More` item may hold, the group the program has
+/// open and the row it points at.
 struct OwnedMenuModel: Equatable, Sendable {
   /// A group with the ids of the rows of its menu, in order.
   struct Group: Equatable, Sendable {
+    /// The group's id, empty for the `More` menu, which is no item.
     var id: String
     var rows: [String]
+    /// Whether the group is the `More` menu, whose rows a person's press named.
+    var isMore = false
   }
 
   var groups: [Group]
   /// The ids of the items selected without a menu, by a click or a key.
   var selectable: [String]
+  /// The ids of the items a `More` menu may hold: every item but the active one, which
+  /// always shows in the strip.
+  var moreable: [String] = []
   /// The id of the group the program has open.
   var open: String?
   /// The id of the row the cursor starts on.
@@ -128,13 +162,17 @@ struct OwnedMenuModel: Equatable, Sendable {
   /// The group showing in `state`: the person's, once there is one, else the program's. A
   /// group with no rows has no menu to show.
   func openGroup(_ state: OwnedMenuState) -> Group? {
+    if state.hasOpened, !state.more.isEmpty {
+      return Group(id: "", rows: state.more, isMore: true)
+    }
     let id = state.hasOpened ? state.open : open
     return id.flatMap { id in groups.first { $0.id == id && !$0.rows.isEmpty } }
   }
 
-  /// `state` with what no longer exists dropped: an open group that is gone, or a program
-  /// that has changed `open` since a person's choice, hands the choice back to the
-  /// program; a cursor on a row the open group lost starts over.
+  /// `state` with what no longer exists dropped: an open group that is gone, a `More`
+  /// menu whose items are all gone or active, or a program that has changed `open` since
+  /// a person's choice, hands the choice back to the program; a `More` menu drops the
+  /// items that are gone or active, and a cursor on a row the open group lost starts over.
   func reconciled(_ state: OwnedMenuState) -> OwnedMenuState {
     var state = state
     if state.hasOpened, state.programOpen != open {
@@ -142,6 +180,12 @@ struct OwnedMenuModel: Equatable, Sendable {
     }
     if state.hasOpened, let id = state.open, !groups.contains(where: { $0.id == id }) {
       return OwnedMenuState()
+    }
+    if !state.more.isEmpty {
+      state.more = state.more.filter(moreable.contains)
+      if state.more.isEmpty {
+        return OwnedMenuState()
+      }
     }
     if let cursor = state.cursor, openGroup(state)?.rows.contains(cursor) != true {
       state.cursor = nil
@@ -166,11 +210,20 @@ struct OwnedMenuModel: Equatable, Sendable {
     case .consume:
       break
     case .toggle(let id, let isOpen):
-      guard groups.contains(where: { $0.id == id }), isOpen || group?.id == id else {
+      guard groups.contains(where: { $0.id == id }),
+        isOpen || (group?.id == id && group?.isMore == false)
+      else {
         return unhandled(state)
       }
       outcome.state = OwnedMenuState(
         hasOpened: true, open: isOpen ? id : nil, programOpen: open)
+    case .more(let isOpen, let rows):
+      let held = rows.filter(moreable.contains)
+      guard isOpen ? !held.isEmpty : group?.isMore == true else {
+        return unhandled(state)
+      }
+      outcome.state = OwnedMenuState(
+        hasOpened: true, more: isOpen ? held : [], programOpen: open)
     case .move(let step):
       guard let group else {
         return unhandled(state)
@@ -184,7 +237,9 @@ struct OwnedMenuModel: Equatable, Sendable {
       }
       outcome.state.cursor = id
     case .select(let id):
-      if let group, group.rows.contains(id) {
+      // A choice closes the menu it came from; any choice closes `More`, whose items the
+      // choice reorders.
+      if let group, group.isMore || group.rows.contains(id) {
         outcome.state = OwnedMenuState(hasOpened: true, open: nil, programOpen: open)
       } else if !selectable.contains(id) {
         return unhandled(state)

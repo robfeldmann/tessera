@@ -74,6 +74,7 @@ struct DescribedPartsTests {
       tab Commits 7,0 9x1 @11,0 -> select "commits"
       12 columns
       tab Files 0,0 7x1 @3,0 -> select "files"
+      tab More 7,0 5x1 @9,0 -> more {open: true, rows: ["commits"]}
       """
     }
   }

@@ -214,7 +214,7 @@ struct `Nav kind` {
     let picture = try await drawnPicture(
       state("pills-step-1"), columns: 40, rows: 1, profile: .noColor)
 
-    #expect(picture.rows[0] == " ◉ Overview  Deploys ˅ ▐Usage new▌")
+    #expect(picture.rows[0] == " ◉ Overview ▐Usage new▌ More 2 ˅")
     #expect(picture.styles.contains("reverse"))
   }
 
@@ -341,7 +341,7 @@ struct `Nav kind` {
     let app = NavApp()
     app.open = nil
     app.active = "overview"
-    // At 24 columns the nav draws only Overview and Deploys.
+    // At 24 columns the nav draws only Overview and `More 3`.
     let graph = makeGraph(for: app, columns: 24)
 
     Step.run(app, graph: graph, event: digit(3), isolation: MainActor.shared)
@@ -716,16 +716,17 @@ struct `Nav kind` {
   // MARK: Layout
 
   @Test
-  func `a nav too narrow drops whole items from the end but never the active one`() {
+  func `a nav too narrow ends in More and keeps the active item even past its width`() {
     let model = NavModel(
       items: NavFixtures.pillItems, active: "overview", open: nil, variant: .pills)
     let plan = NavPlan(
       model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
 
-    #expect(plan.entries.map(\.index) == [0, 1])
+    #expect(plan.entries.map(\.index) == [0, nil])
+    #expect(plan.hidden == [1, 2, 3])
     let narrow = NavPlan(
       model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode)
-    #expect(narrow.entries.map(\.index) == [0])
+    #expect(narrow.entries.map(\.index) == [0, nil])
   }
 
   @Test
@@ -735,7 +736,7 @@ struct `Nav kind` {
     let plan = NavPlan(
       model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode)
 
-    #expect(plan.entries.map(\.index) == [1, 3])
+    #expect(plan.entries.map(\.index) == [1, 3, nil])
     #expect(plan.openEntry?.index == 1)
     #expect(plan.popover != nil)
   }

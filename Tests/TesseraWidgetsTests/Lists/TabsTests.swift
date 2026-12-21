@@ -187,24 +187,15 @@ struct `Tabs kind` {
   // MARK: Narrow strips
 
   @Test
-  func `a narrow strip drops tabs from the end and never the active one`() {
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: 0, within: 19) == [0, 1])
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: 0, within: 18) == [0])
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: 2, within: 15) == [0, 2])
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: 2, within: 3) == [2])
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: nil, within: 20) == [0, 1])
-    #expect(TabsStrip.kept(widths: [7, 12, 8], active: 1, within: 99) == [0, 1, 2])
-  }
-
-  @Test
-  func `a strip too narrow for its tabs draws the tabs that stay whole`() async throws {
+  func `a strip too narrow for its tabs draws the active tab whole and More`()
+    async throws
+  {
     let screen = try await listScreen(
       of: { TabsApp(selection: "checks") }, columns: 20, rows: 2)
     let rows = screen.textRows
 
-    #expect(rows[0].hasPrefix(" Files  Checks"))
-    #expect(!rows[0].contains("Commits"))
-    #expect(rows[1].hasPrefix("───────━━━━━━━━"))
+    #expect(rows[0].hasPrefix(" Checks  More 2 ˅"))
+    #expect(rows[1].hasPrefix("━━━━━━━━──────"))
   }
 
   // MARK: Keys and described events end in equal models
