@@ -92,7 +92,7 @@ cd Examples
 swift test --only-use-versions-from-resolved-file --filter CoverageTests
 swift test --only-use-versions-from-resolved-file --filter GoldenTests
 swift test --only-use-versions-from-resolved-file --filter GoldenFileTests
-swift test --only-use-versions-from-resolved-file --filter ScenarioCorpusTests
+swift run --only-use-versions-from-resolved-file tessera run --repeat 2 Scenarios/elements-<page>.scn
 mise exec -- hk check <the files you added>
 ```
 
