@@ -619,6 +619,29 @@ struct `Menubar kind` {
   }
 
   @Test
+  func
+    `a double press on a row that closes the menu acts once and the view beneath hears nothing`()
+  {
+    let app = BarApp()
+    app.open = "file"
+    let probe = PressProbe()
+    // `New terminal` is at row 3; the probe lies beneath it.
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          probe.view(from: 3)
+          app.body
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    doublePress(app, in: graph, column: 4, row: 3)
+
+    #expect(app.acted == ["new"])
+    #expect(probe.heard == 0)
+  }
+
+  @Test
   func `moving over another title opens it while a menu is open`() {
     let app = BarApp()
     app.open = "file"

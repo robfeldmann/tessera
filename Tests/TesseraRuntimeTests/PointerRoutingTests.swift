@@ -975,6 +975,45 @@ struct PointerRoutingTests {
   }
 
   @Test
+  func `a press reaches no view once a taker that acted earlier in the click has gone`() {
+    let told = Told()
+    var acts = true
+    var showsCard = false
+    let graph = makeGraph {
+      if showsCard {
+        Pad("card", told: told, width: 5)
+      } else {
+        Pad("row", told: told, width: 5, acts: acts)
+      }
+    }
+    func click(at milliseconds: Int) {
+      for event in [pointer(.press(.left), 1, 0), pointer(.release(.left), 1, 0)] {
+        graph.dispatch(event, at: .milliseconds(milliseconds))
+      }
+    }
+    func update() {
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+
+    // The first press acts, the second takes the row without acting, and only then does
+    // the card the first press asked for come over the row.
+    click(at: 0)
+    acts = false
+    update()
+    click(at: 100)
+    showsCard = true
+    update()
+    click(at: 200)
+
+    #expect(
+      told.lines == [
+        "row: press 1,0", "row: release 1,0", "row: press 1,0 x2",
+        "row: release 1,0 x2",
+      ])
+  }
+
+  @Test
   func
     `a press reaches the view that replaced its taker as a single press when the taker did not act`()
   {

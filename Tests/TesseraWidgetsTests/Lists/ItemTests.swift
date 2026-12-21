@@ -121,6 +121,25 @@ struct `Item kind` {
   }
 
   @Test
+  func `a double press on an item whose select shows a card over it selects once`() {
+    let app = ClickApp()
+    let probe = PressProbe()
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          app.body
+          probe.view(from: 0, when: app.selected > 0)
+        }
+      }, size: TerminalSize(columns: 80, rows: 2))
+    graph.layoutIfNeeded()
+
+    doublePress(app, in: graph, column: 3, row: 0)
+
+    #expect(app.selected == 1)
+    #expect(probe.heard == 0)
+  }
+
+  @Test
   func `a click on an item in a list selects it through the list and not the item`() {
     let app = ListedClickApp()
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 20, rows: 2))

@@ -2190,6 +2190,29 @@ struct TreeActivationTests {
   }
 
   @Test
+  func
+    `under firstPress a double press on a leaf that shows a card over it opens it once`()
+  {
+    let app = CursorApp(cursor: "src")
+    app.activation = .firstPress
+    app.activates = true
+    let probe = PressProbe()
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          app.body
+          probe.view(from: 2, when: app.log.contains("activate src/lib.rs"))
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    doublePress(app, in: graph, column: 9, row: 2)
+
+    #expect(app.log == ["cursor src/lib.rs", "activate src/lib.rs"])
+    #expect(probe.heard == 0)
+  }
+
+  @Test
   func `under secondPress a double press on a leaf activates`() throws {
     let app = CursorApp(cursor: "src")
     app.activates = true

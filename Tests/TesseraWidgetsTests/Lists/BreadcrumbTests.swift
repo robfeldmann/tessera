@@ -421,6 +421,30 @@ struct `Breadcrumb kind` {
   }
 
   @Test
+  func
+    `a double press on a row that closes the fold acts once and the view beneath hears nothing`()
+  {
+    let app = BreadcrumbApp()
+    let probe = PressProbe()
+    // The open fold holds `k8s` at row 3; the probe lies beneath it.
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          probe.view(from: 3)
+          app.body
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    Step.run(
+      app, graph: graph, event: click(column: 8, row: 0), isolation: MainActor.shared)
+    doublePress(app, in: graph, column: 10, row: 3, at: .seconds(10))
+
+    #expect(app.selected == ["k8s"])
+    #expect(probe.heard == 0)
+  }
+
+  @Test
   func `a click on the current crumb, and one outside the open fold, select nothing`()
     throws
   {

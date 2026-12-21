@@ -2976,6 +2976,27 @@ extension TableKindTests {
 
   @Test
   func
+    `under firstPress a double press on a row that shows a card over it opens it once`()
+  {
+    let app = TableApp(pickFixture)
+    let probe = PressProbe()
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          app.body.rowActivates(on: .firstPress).environment(\.charset, .unicode)
+          probe.view(from: 4, when: app.log.contains("activate legacy"))
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    doublePress(app, in: graph, column: 12, row: 4)
+
+    #expect(app.log == ["select legacy", "activate legacy"])
+    #expect(probe.heard == 0)
+  }
+
+  @Test
+  func
     `under firstPress a release on another row activates nothing and leaves the pressed row chosen`()
   {
     let app = TableApp(pickFixture)

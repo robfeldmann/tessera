@@ -522,6 +522,28 @@ struct `Nav kind` {
   }
 
   @Test
+  func
+    `a double press on a row that closes the group acts once and the view beneath hears nothing`()
+  {
+    let app = NavApp()
+    let probe = PressProbe()
+    // `Hooks` is at row 5; the probe lies beneath it.
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          probe.view(from: 5)
+          app.body
+        }
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    doublePress(app, in: graph, column: 20, row: 5)
+
+    #expect(app.selected == ["hooks"])
+    #expect(probe.heard == 0)
+  }
+
+  @Test
   func `a click on a group, a move over a row and a click outside select nothing`() {
     let app = NavApp()
     app.open = nil
