@@ -91,19 +91,32 @@ package struct PointerEvent: Equatable, Sendable {
   /// view that works out what a cell shows measures it the way it was drawn.
   package var charset: Charset
 
+  /// Which press on a row activates it, as the view's environment says at its last
+  /// update; for a drag or a release, that of the press it follows, so the press alone
+  /// decides what its release does.
+  package var rowActivation: RowActivation
+
+  /// Where the press was, relative to the view's top-left cell as the view is now placed:
+  /// `position` itself for a press; for a drag or a release, the press it follows; `nil`
+  /// for a move or a turn of the wheel.
+  package var pressPosition: TerminalPosition?
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
   }
 
-  /// An event of `kind` at `position` in a view of `size`.
+  /// An event of `kind` at `position` in a view of `size`; a press is where its own press
+  /// was unless `pressPosition` says otherwise.
   package init(
     kind: MouseEventKind,
     position: TerminalPosition,
     size: TerminalSize,
     modifiers: Modifiers = [],
     clickCount: Int = 1,
-    charset: Charset
+    charset: Charset,
+    rowActivation: RowActivation = .secondPress,
+    pressPosition: TerminalPosition? = nil
   ) {
     self.kind = kind
     self.position = position
@@ -111,5 +124,13 @@ package struct PointerEvent: Equatable, Sendable {
     self.modifiers = modifiers
     self.clickCount = clickCount
     self.charset = charset
+    self.rowActivation = rowActivation
+    if let pressPosition {
+      self.pressPosition = pressPosition
+    } else if case .press = kind {
+      self.pressPosition = position
+    } else {
+      self.pressPosition = nil
+    }
   }
 }

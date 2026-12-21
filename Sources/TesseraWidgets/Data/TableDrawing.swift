@@ -377,7 +377,8 @@ struct TableDrawing: Equatable, Sendable {
           if !isChip {
             line = line.recolored(roles[.disabled])
           }
-        } else if case .button(let button) = cell.content, !button.disabled {
+        } else if case .button = cell.content {
+          // A disabled button keeps its cells, so a press on it reaches no row.
           let start = layout.starts[position] + placed.lead
           frame.hits.append(
             TableHit(

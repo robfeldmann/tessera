@@ -1190,4 +1190,153 @@ struct `List kind` {
     #expect(!screen.textRows.joined().contains("▌"))
     #expect(app.selection == "nope")
   }
+
+  // MARK: Which press activates a row
+
+  @Test
+  func `under firstPress a press on a row not chosen reports select then activate`() {
+    let app = ActivationApp(activation: .firstPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    let pressed = app.tap(column: 3, row: 1, in: graph)
+
+    #expect(pressed == ["select b"])
+    #expect(app.log == ["select b", "activate b"])
+  }
+
+  @Test
+  func `under firstPress a press on the chosen row reports only activate`() {
+    let app = ActivationApp(activation: .firstPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    _ = app.tap(column: 3, row: 0, in: graph)
+
+    #expect(app.log == ["activate a"])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func `a described activate for a row not chosen selects it then activates it`(
+    activation: RowActivation
+  ) throws {
+    let app = ActivationApp(activation: activation)
+    let graph = makeGraph(for: app, rows: 3)
+
+    _ = try Step.deliver(
+      DescribedEvent(name: "activate", value: .string("c")),
+      to: listNode(in: graph).identity, graph: graph, isolation: MainActor.shared)
+
+    #expect(app.log == ["select c", "activate c"])
+  }
+
+  @Test
+  func `a described select never activates under firstPress`() throws {
+    let app = ActivationApp(activation: .firstPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    _ = try Step.deliver(
+      DescribedEvent(name: "select", value: .string("b")),
+      to: listNode(in: graph).identity, graph: graph, isolation: MainActor.shared)
+
+    #expect(app.log == ["select b"])
+  }
+
+  @Test
+  func
+    `the activation value is read at each press, so changing it between frames needs no reset`()
+  {
+    let app = ActivationApp(activation: .secondPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    _ = app.tap(column: 3, row: 1, in: graph)
+    app.activation = .firstPress
+    graph.update()
+    _ = app.tap(column: 3, row: 2, in: graph)
+    app.activation = .secondPress
+    graph.update()
+    _ = app.tap(column: 3, row: 0, in: graph)
+
+    #expect(app.log == ["select b", "select c", "activate c", "select a"])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func `a triple press on a row activates it once`(activation: RowActivation) {
+    let app = ActivationApp(activation: activation)
+    let graph = makeGraph(for: app, rows: 3)
+
+    for _ in 0..<3 {
+      _ = app.tap(column: 3, row: 1, in: graph, time: .zero)
+    }
+
+    #expect(app.log == ["select b", "activate b"])
+  }
+
+  @Test
+  func `rowActivates set on an ancestor reaches a list nested inside a card`() {
+    let app = ActivationApp(activation: .firstPress, inCard: true)
+    let graph = makeGraph(for: app, rows: 5)
+
+    // The card's head takes row 0 and its ring column 0, so `b` sits on row 2.
+    _ = app.tap(column: 4, row: 2, in: graph)
+
+    #expect(app.log == ["select b", "activate b"])
+  }
+}
+
+/// Three rows under a `rowActivates(on:)`, in a card when `inCard`, with one log of what
+/// the list reported in order.
+@MainActor
+private final class ActivationApp: @MainActor Application {
+  var selection: String? = "a"
+  var activation: RowActivation
+  var log: [String] = []
+  let inCard: Bool
+
+  var body: some View {
+    Col {
+      if inCard {
+        Card("Checks") { list }
+      } else {
+        list
+      }
+    }
+    .rowActivates(on: activation)
+  }
+
+  private var list: some View {
+    List(selection: selection) {
+      Item("row a").id("a")
+      Item("row b").id("b")
+      Item("row c").id("c")
+    }
+    .onSelect { id in
+      self.log.append("select \(id)")
+      self.selection = id
+    }
+    .onActivate { self.log.append("activate \($0)") }
+  }
+
+  init(activation: RowActivation, inCard: Bool = false) {
+    self.activation = activation
+    self.inCard = inCard
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  /// A press at a cell and its release at `time`, apart from any earlier press when it is
+  /// `nil`; what the program heard by the press alone.
+  func tap(column: Int, row: Int, in graph: ViewGraph, time: Duration? = nil) -> [String]
+  {
+    let start = log.count
+    Step.run(
+      self, graph: graph, event: listClick(column: column, row: row), time: time,
+      isolation: MainActor.shared)
+    let pressed = Array(log[start...])
+    Step.run(
+      self, graph: graph,
+      event: .mouse(
+        MouseEvent(
+          kind: .release(.left), position: TerminalPosition(column: column, row: row))),
+      time: time, isolation: MainActor.shared)
+    return pressed
+  }
 }

@@ -183,15 +183,18 @@ import TesseraTerminalInput
   }
 
   /// This table calling `action` with the id of the row a reader selects, by a click or a
-  /// move.
+  /// move, when it is not the row already selected.
   public func onSelect(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.handlers.selection = action
     return copy
   }
 
-  /// This table calling `action` with the id of the row a reader activates, by `Enter` or a
-  /// double click.
+  /// This table calling `action` with the id of the row a reader activates, by `Enter` or
+  /// the pointer: the second press of a double press, or, on a selectable table that is
+  /// not ``multi(_:)``, the release of a single press under ``RowActivation/firstPress``
+  /// (`rowActivates(on:)`). A row that is not selected is selected first, so
+  /// ``onSelect(_:)`` hears it before `action` does.
   public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.handlers.activation = action
@@ -299,7 +302,7 @@ import TesseraTerminalInput
     environment.charset = pointer.charset
     let drawing = TableDrawing(self, state: state, isFocused: true)
     switch pointer.kind {
-    case .press(.left):
+    case .press(.left), .release(.left), .release(nil):
       break
     case .scroll(let direction):
       guard
@@ -319,20 +322,28 @@ import TesseraTerminalInput
     }
     let frame = drawing.frame(
       width: pointer.size.columns, height: pointer.size.rows, in: environment)
-    let hits = frame.hits.filter {
-      $0.row == pointer.position.row && $0.columns.contains(pointer.position.column)
-    }
-    let specific = hits.first { hit in
-      if case .row = hit.target {
-        return false
+    // The target at a cell: a button, a head or the bar before the row it lies on.
+    func target(at position: TerminalPosition) -> TableTarget? {
+      let hits = frame.hits.filter {
+        $0.row == position.row && $0.columns.contains(position.column)
       }
-      return true
+      let specific = hits.first { hit in
+        if case .row = hit.target {
+          return false
+        }
+        return true
+      }
+      return (specific ?? hits.first)?.target
     }
-    guard let hit = specific ?? hits.first else {
+    guard let hit = target(at: pointer.position) else {
       return nil
     }
-    return TableEvent.pressed(hit.target, pointer: pointer, table: self, state: state)?
-      .described
+    if case .release = pointer.kind {
+      return TableEvent.released(
+        on: hit, from: pointer.pressPosition.flatMap(target(at:)), pointer: pointer,
+        table: self)?.described
+    }
+    return TableEvent.pressed(hit, pointer: pointer, table: self, state: state)?.described
   }
 
   package func reconcile(_ state: inout TableState, isFocused: Bool) {

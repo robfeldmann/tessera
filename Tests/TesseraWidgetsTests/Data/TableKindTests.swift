@@ -2877,3 +2877,188 @@ private func previewHotkeysFixture() -> Table {
   )
 
 }
+
+/// A press of the left button at a cell, and its release.
+private func tap(column: Int, row: Int) -> [InputEvent] {
+  let position = TerminalPosition(column: column, row: row)
+  return [
+    .mouse(MouseEvent(kind: .press(.left), position: position)),
+    .mouse(MouseEvent(kind: .release(.left), position: position)),
+  ]
+}
+
+/// A press of the left button at a cell.
+private func pressing(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .press(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+/// A release of the left button at a cell.
+private func releasing(column: Int, row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .release(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+/// What the program heard from the table `make` builds under `activation`, after each
+/// group of `steps`. Every event of a group comes at the same moment, so presses on one
+/// cell in a group make one click; groups are too far apart to continue one.
+@MainActor
+private func heard(
+  _ make: @escaping @MainActor () -> Table, under activation: RowActivation,
+  rows: Int = 10, _ steps: [InputEvent]...
+) -> [[String]] {
+  let app = TableApp(make)
+  let graph = ViewGraph(
+    root: { app.body.rowActivates(on: activation).environment(\.charset, .unicode) },
+    size: TerminalSize(columns: 80, rows: rows))
+  graph.layoutIfNeeded()
+  var heard: [[String]] = []
+  for (index, step) in steps.enumerated() {
+    let before = app.log.count
+    for event in step {
+      Step.run(
+        app, graph: graph, event: event, time: .seconds(index * 10),
+        isolation: MainActor.shared)
+    }
+    heard.append(Array(app.log[before...]))
+  }
+  return heard
+}
+
+/// `pickFixture` with `legacy`'s `Promote` button disabled.
+private func disabledButtonFixture() -> Table {
+  var table = pickFixture()
+  table.rows[2] = TableRow(
+    "legacy",
+    cells: [
+      "name": "legacy", "act": .button(TableButton("Promote", act: "promote").disabled()),
+    ])
+  return table
+}
+
+extension TableKindTests {
+  // `pickFixture` selects `billing`; `api-gateway`, `billing`, `legacy` and the disabled
+  // `worker` sit on rows 2 to 5 of a table 80 columns wide.
+
+  @Test
+  func `a press on a row of a selectable table reports select only when the row changes`()
+  {
+    let log = heard(
+      pickFixture, under: .secondPress, tap(column: 12, row: 3), tap(column: 12, row: 4),
+      tap(column: 12, row: 4))
+
+    #expect(log == [[], ["select legacy"], []])
+  }
+
+  @Test
+  func
+    `under firstPress a press chooses a row and its release activates it, select before activate`()
+  {
+    let log = heard(
+      pickFixture, under: .firstPress, [pressing(column: 12, row: 4)],
+      [releasing(column: 12, row: 4)])
+
+    #expect(log == [["select legacy"], ["activate legacy"]])
+  }
+
+  @Test
+  func
+    `under firstPress a release on another row activates nothing and leaves the pressed row chosen`()
+  {
+    let app = TableApp(pickFixture)
+    let graph = ViewGraph(
+      root: { app.body.rowActivates(on: .firstPress).environment(\.charset, .unicode) },
+      size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    for event in [pressing(column: 12, row: 4), releasing(column: 12, row: 2)] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(app.log == ["select legacy"])
+    #expect(app.selected == "legacy")
+  }
+
+  @Test
+  func `under firstPress a double press activates once`() {
+    let log = heard(
+      pickFixture, under: .firstPress, tap(column: 12, row: 4) + tap(column: 12, row: 4))
+
+    #expect(log == [["select legacy", "activate legacy"]])
+  }
+
+  @Test
+  func `under secondPress a press on the chosen row activates nothing`() {
+    let log = heard(pickFixture, under: .secondPress, tap(column: 12, row: 3))
+
+    #expect(log == [[]])
+  }
+
+  @Test
+  func `under secondPress a triple press activates once`() {
+    let log = heard(
+      pickFixture, under: .secondPress,
+      tap(column: 12, row: 4) + tap(column: 12, row: 4) + tap(column: 12, row: 4))
+
+    #expect(log == [["select legacy", "activate legacy"]])
+  }
+
+  @Test
+  func `under firstPress a press on a multi table picks the row and activates nothing`() {
+    // `bulkFixture` picks `billing` and `web`; `api` sits on row 4.
+    let log = heard(bulkFixture, under: .firstPress, tap(column: 12, row: 4))
+
+    #expect(log == [["change billing,web,api"]])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func
+    `a press on a button cell, a bar button, Clear or a head never activates under either value`(
+      activation: RowActivation
+    )
+  {
+    // Each target pressed twice as one click: `billing`'s `Promote` button, the head,
+    // `legacy`'s disabled `Promote`.
+    let picked = heard(
+      pickFixture, under: activation, tap(column: 72, row: 3) + tap(column: 72, row: 3),
+      tap(column: 12, row: 0) + tap(column: 12, row: 0))
+    let disabled = heard(
+      disabledButtonFixture, under: activation,
+      tap(column: 72, row: 4) + tap(column: 72, row: 4))
+    // `Restart` and `Clear` on the bar's row, which `Clear` takes away, and the sortable
+    // `Service` head.
+    let bulk = heard(
+      bulkFixture, under: activation, rows: 8,
+      tap(column: 42, row: 7) + tap(column: 42, row: 7),
+      tap(column: 71, row: 7) + tap(column: 71, row: 7),
+      tap(column: 12, row: 0) + tap(column: 12, row: 0))
+
+    #expect(
+      picked == [["action promote billing", "action promote billing"], []])
+    #expect(disabled == [[]])
+    #expect(
+      bulk == [
+        ["action restart billing,web", "action restart billing,web"],
+        ["change "],
+        ["sort name ascending", "sort name descending"],
+      ])
+  }
+
+  @Test(arguments: [RowActivation.firstPress, .secondPress])
+  func
+    `a press on a disabled row or the scroll mark's column activates nothing under either value`(
+      activation: RowActivation
+    )
+  {
+    let worker = heard(
+      pickFixture, under: activation, tap(column: 12, row: 5) + tap(column: 12, row: 5))
+    // `pagedFixture` overflows ten rows, so column 79 holds its scroll mark; `r03` sits on
+    // row 4.
+    let mark = heard(
+      { pagedFixture() }, under: activation,
+      tap(column: 79, row: 4) + tap(column: 79, row: 4))
+
+    #expect(worker == [[]])
+    #expect(mark == [[]])
+  }
+}

@@ -92,15 +92,18 @@ import TesseraTerminalInput
     setting(\.isVirtual, virtual)
   }
 
-  /// This list doing `action` with the id of the row a key or a click selects.
+  /// This list doing `action` with the id of the row a key or a click selects, when it is
+  /// not the row already selected.
   public func onSelect(_ action: @escaping (String) -> Void) -> Self {
     var list = self
     list.selectAction = action
     return list
   }
 
-  /// This list doing `action` with the id of the row that Enter or a double click
-  /// activates.
+  /// This list doing `action` with the id of the row that Enter or the pointer activates:
+  /// the second press of a double press, or the release of a single press under
+  /// ``RowActivation/firstPress`` (`rowActivates(on:)`). A row that is not selected is
+  /// selected first, so ``onSelect(_:)`` hears it before `action` does.
   public func onActivate(_ action: @escaping (String) -> Void) -> Self {
     var list = self
     list.activateAction = action
@@ -221,21 +224,40 @@ extension List {
       return DescribedEvent(name: "scroll", value: .integer(ListScroll.wheelRows))
     case .scroll(.up) where overflows:
       return DescribedEvent(name: "scroll", value: .integer(-ListScroll.wheelRows))
-    case .press(.left):
+    case .press(.left), .release(.left), .release(nil):
       break
     default:
       return nil
     }
-    let row = viewState.scroll.offset + pointer.position.row
-    guard rows.indices.contains(row), rows[row].isEnabled, pointer.position.row >= 0,
-      pointer.position.column >= 0,
-      pointer.position.column < pointer.size.columns - (overflows ? 1 : 0)
-    else {
+    // The enabled row drawn at a cell, outside the scroll mark's column.
+    func row(at position: TerminalPosition) -> Int? {
+      let row = viewState.scroll.offset + position.row
+      guard rows.indices.contains(row), rows[row].isEnabled, position.row >= 0,
+        position.column >= 0,
+        position.column < pointer.size.columns - (overflows ? 1 : 0)
+      else {
+        return nil
+      }
+      return row
+    }
+    guard let row = row(at: pointer.position) else {
       return nil
     }
-    return DescribedEvent(
-      name: pointer.clickCount >= 2 ? "activate" : "select",
-      value: .string(rows[row].id))
+    let id = DescriptionValue.string(rows[row].id)
+    if case .release = pointer.kind {
+      // Under `firstPress` the release of a single press on the row it was pressed on
+      // activates it.
+      guard pointer.rowActivation == .firstPress, pointer.clickCount == 1,
+        pointer.pressPosition.flatMap(row(at:)) == row
+      else {
+        return nil
+      }
+      return DescribedEvent(name: "activate", value: id)
+    }
+    // Only the second press of a double press activates under `secondPress`; any later
+    // press of a click only chooses the row it chose.
+    let activates = pointer.clickCount == 2 && pointer.rowActivation == .secondPress
+    return DescribedEvent(name: activates ? "activate" : "select", value: id)
   }
 
   package func reconcile(_ state: inout ListState, isFocused: Bool) {
@@ -315,6 +337,10 @@ extension List {
       }
       return .handled
     case "activate":
+      // A row that is not chosen is chosen first.
+      if id != selection {
+        selectAction?(id)
+      }
       activateAction?(id)
       return .handled
     default:

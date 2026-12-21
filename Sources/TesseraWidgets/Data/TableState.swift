@@ -115,7 +115,7 @@ package struct TableState: Equatable, Sendable {
       }
       state.cursor = id
       state.anchor = id
-      return handled([.select(id)])
+      return handled(table.selected == id ? [] : [.select(id)])
     case .cursor(let id):
       guard !table.isSelectable, table.isMulti, table.enabledRow(id) != nil else {
         return refused
@@ -126,7 +126,14 @@ package struct TableState: Equatable, Sendable {
       guard table.takesFocus, table.enabledRow(id) != nil else {
         return refused
       }
-      return handled([.activate(id)])
+      // A row that is not chosen is chosen first.
+      var reports: [TableReport] = []
+      if table.isSelectable, table.selected != id {
+        state.anchor = id
+        reports.append(.select(id))
+      }
+      state.cursor = id
+      return handled(reports + [.activate(id)])
     case .change(let ids, let row):
       guard table.isMulti else {
         return refused
@@ -335,6 +342,21 @@ enum TableEvent: Equatable, Sendable {
     button.act ?? Act("click")
   }
 
+  /// The event a release on `target` sends, none when it does nothing: under
+  /// ``RowActivation/firstPress``, the release of a single press on a row of a table that
+  /// is selectable and not picked from activates that row when the press was on it too.
+  static func released(
+    on target: TableTarget, from pressed: TableTarget?, pointer: PointerEvent,
+    table: Table
+  ) -> Self? {
+    guard case .row(let id) = target, pressed == target, pointer.clickCount == 1,
+      pointer.rowActivation == .firstPress, table.isSelectable, !table.isMulti
+    else {
+      return nil
+    }
+    return .activate(id)
+  }
+
   /// The event a press on `target` sends, none when the press does nothing.
   static func pressed(
     _ target: TableTarget, pointer: PointerEvent, table: Table, state: TableState
@@ -346,7 +368,9 @@ enum TableEvent: Equatable, Sendable {
         ? .descending : .ascending
       return .sort(TableSort(column, direction))
     case .button(let row, let column):
-      guard case .button(let button)? = table.row(row)?.cells[column]?.content else {
+      guard case .button(let button)? = table.row(row)?.cells[column]?.content,
+        !button.disabled
+      else {
         return nil
       }
       return .action(act(of: button), item: row)
@@ -355,13 +379,20 @@ enum TableEvent: Equatable, Sendable {
     case .clear:
       return .change([], row: nil)
     case .row(let id):
-      if pointer.clickCount >= 2, table.takesFocus {
-        return .activate(id)
+      // The row as chosen, which is all a later press of a click does.
+      let chosen: Self? =
+        table.isSelectable ? .select(id) : table.isMulti ? .cursor(id) : nil
+      switch pointer.clickCount {
+      case 1:
+        if table.isMulti {
+          return picking(id, shift: pointer.modifiers.contains(.shift), table, state)
+        }
+        return chosen
+      case 2 where table.isMulti || pointer.rowActivation == .secondPress:
+        return chosen.map { _ in .activate(id) }
+      default:
+        return chosen
       }
-      if table.isMulti {
-        return picking(id, shift: pointer.modifiers.contains(.shift), table, state)
-      }
-      return table.isSelectable ? .select(id) : nil
     }
   }
 
