@@ -105,7 +105,7 @@ package struct TableState: Equatable, Sendable {
     let refused = TableOutcome(state: state, reports: [], isHandled: false)
 
     switch event {
-    case .hold, .stay, .scroll:
+    case .consume, .stay, .scroll:
       return handled()
     case .page(let id, _):
       return applying(table.isSelectable ? .select(id) : .cursor(id), to: table)
@@ -204,11 +204,11 @@ enum TableEvent: Equatable, Sendable {
   case barAction(Act, picks: [String])
   /// The picks, and the row that was picked or unpicked to make them, none for a clear.
   case change([String], row: String?)
-  /// The cursor of a table that is not selectable to a row.
-  case cursor(String)
   /// A press on a disabled button: nothing changes, and the table keeps the press from
   /// the views around it.
-  case hold
+  case consume
+  /// The cursor of a table that is not selectable to a row.
+  case cursor(String)
   /// A page key: the cursor or the selection to a row, and the rows scrolled the same
   /// number of rows, down or, when negative, up.
   case page(String, rows: Int)
@@ -244,10 +244,10 @@ enum TableEvent: Equatable, Sendable {
             "value": .list(ids.map(DescriptionValue.string)),
             "row": row.map(DescriptionValue.string),
           ].compactMapValues { $0 }))
+    case .consume:
+      DescribedEvent(name: "consume")
     case .cursor(let id):
       DescribedEvent(name: "cursor", value: .string(id))
-    case .hold:
-      DescribedEvent(name: "hold")
     case .page(let id, let rows):
       DescribedEvent(
         name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
@@ -274,7 +274,7 @@ enum TableEvent: Equatable, Sendable {
     case .action(_, let item): item
     case .activate(let id), .cursor(let id), .page(let id, _), .select(let id): id
     case .change(_, let row): row
-    case .barAction, .hold, .scroll, .sort, .stay: nil
+    case .barAction, .consume, .scroll, .sort, .stay: nil
     }
   }
 
@@ -283,8 +283,8 @@ enum TableEvent: Equatable, Sendable {
     switch (event.name, event.value) {
     case ("move", .name("stay")?):
       self = .stay
-    case ("hold", nil):
-      self = .hold
+    case ("consume", nil):
+      self = .consume
     case ("select", .string(let id)?):
       self = .select(id)
     case ("cursor", .string(let id)?):
@@ -377,7 +377,7 @@ enum TableEvent: Equatable, Sendable {
       guard case .button(let button)? = table.row(row)?.cells[column]?.content else {
         return nil
       }
-      return button.disabled ? .hold : .action(act(of: button), item: row)
+      return button.disabled ? .consume : .action(act(of: button), item: row)
     case .bar(let index):
       return .barAction(act(of: table.bar[index]), picks: table.pickedIDs)
     case .clear:

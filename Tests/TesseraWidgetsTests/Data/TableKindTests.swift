@@ -3134,7 +3134,9 @@ extension TableKindTests {
   }
 
   @Test
-  func `a press on a disabled button is the table's and reaches no view around it`() {
+  func `a press on a disabled button is the table's and reaches no view around it`()
+    throws
+  {
     let app = UnreadTableApp(disabledButtonFixture())
     let graph = ViewGraph(
       root: { app.body.environment(\.charset, .unicode) },
@@ -3144,9 +3146,15 @@ extension TableKindTests {
     // `legacy`'s disabled `Promote` sits at column 72 of row 4.
     let pressed = Step.run(
       app, graph: graph, event: pressing(column: 72, row: 4), isolation: MainActor.shared)
+    let table = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.role == "table" })
+    let event = graph.pressEvent(
+      at: TerminalPosition(column: 72, row: 4), to: table.identity)
 
     #expect(pressed == .handled)
     #expect(app.applied.isEmpty)
+    // The name the presses-have-keys check passes over, as it does a menu's own press.
+    #expect(event?.name == "consume")
   }
 
   @Test(arguments: [RowActivation.firstPress, .secondPress])
