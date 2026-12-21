@@ -1,0 +1,18 @@
+# The Pods tab at 80x16, where the first pod's card is cut beside the tree. Home moves the
+# cursor to the group eu-west-1a, whose card fits: the legend offers no J/K, `J` scrolls
+# nothing, and back on a pod its card shows from its top. The pod's card and the group's
+# are one card with one scroll view, so its reader reports the group's shorter rows.
+app deploy-dashboard
+size 80x16
+term colors=true theme=dark
+
+key ]
+key Home
+expect text 15 " ↑↓  move   ⇟  page   →←  open   [/]  view   F10  menus   q  quit"
+key J
+key ArrowDown
+key ArrowDown
+expect state role=tree cursor "checkout-7d9f-2kq4"
+expect state type=ScrollView scroll 0
+check
+shot pod-from-top

@@ -32,4 +32,8 @@ expect text "│ ▌ ◷ Soak, 30 min      running  │"
 resize 40x14
 expect focused role=list
 expect text 6 "╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮"
+# `check` warns `selection-visible` here, and that warning is expected: the list keeps the
+# focus and Soak, which the card's scroll draws outside the list's clip. It waits on the
+# owner's decision on how a list draws its chosen row scrolled out of sight, as in
+# dashboard-phone-check-out-of-sight.
 check

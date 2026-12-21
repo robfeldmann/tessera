@@ -28,7 +28,7 @@ acme › checkout-api › production
 │                                      │
 ╰──────────────────────────────────────╯
 ────────────────────────────────────────
- ↑↓  move
+ ↑↓  move   esc  back
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -59,7 +59,7 @@ A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB
+HHHHBBBBB..HHHHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

@@ -433,17 +433,18 @@ extension DashboardDemo {
   }
 
   /// The card of the row the cursor is on: the pod's facts and Restart, or, on a group
-  /// row, the group's name over a hint and a Restart that waits for a pod.
-  @ViewBuilder
+  /// row, the group's name over a hint and a Restart that waits for a pod. Both are one
+  /// card, so one scroll view, whose reader reports the group's shorter rows too.
   private var podCard: some View {
-    if let pod = cursorPod {
-      podFacts(of: pod)
-    } else {
-      card(Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
-        Col(alignment: .stretch, spacing: .none) {
+    let pod = cursorPod
+    return card(pod ?? Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
+      Col(alignment: .stretch, spacing: .none) {
+        if let pod {
+          KV(podFactItems(of: pod))
+        } else {
           TesseraWidgets.Text([span("Move to a pod to read it.", .muted)])
-          restartButton
         }
+        restartButton
       }
     }
   }
@@ -453,15 +454,6 @@ extension DashboardDemo {
       .keyboardShortcut("S")
       .disabled(cursorPod == nil)
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-  }
-
-  private func podFacts(of pod: String) -> some View {
-    card(pod, scrolling: "pods") {
-      Col(alignment: .stretch, spacing: .none) {
-        KV(podFactItems(of: pod))
-        restartButton
-      }
-    }
   }
 }
 
@@ -648,7 +640,7 @@ private struct CardScreen<Page: View, Card: View>: View {
       page.hidden(swaps && showsCard)
       card.hidden(swaps && !showsCard)
     }
-    .keyBinding("esc", label: "back", priority: 4, isEnabled: swaps && showsCard) {
+    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: swaps && showsCard) {
       back()
     }
   }
