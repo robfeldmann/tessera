@@ -11,10 +11,26 @@ from typing import Any, TextIO
 
 ALLOWED_DIRECT_DEPENDENCIES: dict[str, frozenset[str]] = {
     "TesseraCore": frozenset(
-        {"TesseraTerminalBuffer", "TesseraTerminalCore", "TesseraTerminalInput"}
+        {
+            "TesseraTerminalANSI",
+            "TesseraTerminalBuffer",
+            "TesseraTerminalCore",
+            "TesseraTerminalInput",
+        }
     ),
-    "TesseraLayout": frozenset({"TesseraCore"}),
-    "TesseraWidgets": frozenset({"TesseraCore", "TesseraLayout"}),
+    "TesseraLayout": frozenset(
+        {"TesseraCore", "TesseraTerminalBuffer", "TesseraTerminalCore"}
+    ),
+    "TesseraWidgets": frozenset(
+        {
+            "TesseraCore",
+            "TesseraLayout",
+            "TesseraTerminalANSI",
+            "TesseraTerminalBuffer",
+            "TesseraTerminalCore",
+            "TesseraTerminalInput",
+        }
+    ),
     "TesseraRuntime": frozenset({"TesseraCore", "TesseraTerminalInput"}),
     "Tessera": frozenset(
         {
@@ -30,6 +46,8 @@ ALLOWED_DIRECT_DEPENDENCIES: dict[str, frozenset[str]] = {
             "TesseraCore",
             "TesseraRuntime",
             "TesseraTerminal",
+            "TesseraTerminalANSI",
+            "TesseraTerminalBuffer",
             "TesseraTerminalCore",
             "TesseraTerminalInMemory",
             "TesseraTerminalInput",

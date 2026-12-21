@@ -680,7 +680,8 @@ package.targets.append(contentsOf: [
   .target(
     name: "KindCatalogueStates",
     dependencies: [
-      Tessera
+      Tessera,
+      TesseraWidgets,
     ],
     path: "Examples/Sources/KindCatalogue"
   ),
@@ -691,6 +692,7 @@ package.targets.append(contentsOf: [
     dependencies: [
       TernWire,
       Tessera,
+      TesseraWidgets,
     ],
     path: "Examples/Sources/ReplayBench"
   ),

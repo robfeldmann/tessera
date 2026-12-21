@@ -113,6 +113,14 @@ local docc = new Step {
     check = "env -u SDKROOT mise run docs:lint"
 }
 
+// Every target declares the package modules its sources import (`scripts/check-target-imports.py`).
+// One run for the whole package whatever files matched, as for iwe; it reads the manifests
+// through SwiftPM, so it drops SDKROOT as the docc step does.
+local targetImports = new Step {
+    glob = List("**/*.swift")
+    check = "env -u SDKROOT python3 scripts/check-target-imports.py"
+}
+
 // `hk fix` runs a step that has no `fix` as a check, so the fix hook leaves DocC out:
 // formatting never builds the documentation.
 local formatSteps = new Mapping<String, Step | Group> {
@@ -127,6 +135,7 @@ local formatSteps = new Mapping<String, Step | Group> {
 local repositorySteps = new Mapping<String, Step | Group> {
     ...formatSteps
     ["docc"] = docc
+    ["target-imports"] = targetImports
 }
 
 hooks {
