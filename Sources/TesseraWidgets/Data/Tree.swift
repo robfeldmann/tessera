@@ -442,6 +442,25 @@ import TesseraTerminalInput
   }
 }
 
+extension Tree {
+  /// The cursor's row, the width of the tree, while it is in view at the last layout; the
+  /// whole tree before the first layout, while no row has the cursor, or while the wheel
+  /// moved it out of view.
+  package var revealRect: Rect? {
+    let state = settled(viewState)
+    guard let window = window(state),
+      let cursor = state.shownCursor(for: source, in: nodes),
+      let index = TreeRow.visible(of: nodes, open: state.open).firstIndex(where: {
+        $0.id == cursor
+      }),
+      (window.first..<window.first + window.count).contains(index)
+    else {
+      return nil
+    }
+    return Rect(column: 0, row: index - window.first, columns: Int.max, rows: 1)
+  }
+}
+
 // MARK: - State
 
 /// A visible row of a tree.

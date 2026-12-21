@@ -1620,11 +1620,13 @@ extension TableKindTests {
     let atFirstRow = step(.home)
     let aboveIt = step(.up)
 
-    #expect(toLastRow.row == "r30" && toLastRow.offset == 0)
-    #expect(belowIt.row == "r30" && belowIt.offset == 1)
+    // The table shows every row, so each move of the cursor brings its row into sight:
+    // End scrolls the page to its end, and Down there has nowhere further to go.
+    #expect(toLastRow.row == "r30" && toLastRow.offset == 26)
+    #expect(belowIt.row == "r30" && belowIt.offset == 26)
     #expect(legendAtEnd.contains("move"))
-    #expect(belowItAgain.row == "r30" && belowItAgain.offset == 2)
-    #expect(backUp.row == "r29" && backUp.offset == 2)
+    #expect(belowItAgain.row == "r30" && belowItAgain.offset == 26)
+    #expect(backUp.row == "r29" && backUp.offset == 26)
     #expect(atFirstRow.row == "r01" && atFirstRow.offset == 2)
     #expect(aboveIt.row == "r01" && aboveIt.offset == 1)
   }

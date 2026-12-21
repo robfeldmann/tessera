@@ -1781,7 +1781,9 @@ struct TreeScrollTests {
     #expect(pastLastRow.cursor == .string("n06") && pastLastRow.outer == .integer(1))
     #expect(legendAtEnd.contains("move"))
     #expect(backUp.cursor == .string("n05") && backUp.outer == .integer(1))
-    #expect(atFirstRow.cursor == .string("n02") && atFirstRow.outer == .integer(1))
+    // Home puts the cursor on the tree's top line, under the page's first row, which
+    // brings it back.
+    #expect(atFirstRow.cursor == .string("n02") && atFirstRow.outer == .integer(0))
     #expect(pastFirstRow.cursor == .string("n01") && pastFirstRow.outer == .integer(0))
   }
 

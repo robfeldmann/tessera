@@ -424,6 +424,22 @@ import TesseraTerminalInput
 }
 
 extension Table {
+  /// The cursor's row, the width of the table, while it is in view at the last layout; the
+  /// whole table before the first layout, while no row has the cursor, or while the wheel
+  /// moved it out of view.
+  package var revealRect: Rect? {
+    guard let window = window(viewState), let cursor = viewState.cursor,
+      let index = rows.firstIndex(where: { $0.id == cursor }),
+      (window.first..<window.first + window.count).contains(index)
+    else {
+      return nil
+    }
+    let line = TableDrawing(self, state: viewState, isFocused: true).headLines
+    return Rect(column: 0, row: line + index - window.first, columns: Int.max, rows: 1)
+  }
+}
+
+extension Table {
   /// `scroll` after `event` moves the cursor from `previous` to `cursor`, with `window` in
   /// view: a page scrolled as many rows as it moves the cursor when the cursor was in view,
   /// then moved the least distance that shows the row the event acts on, or the cursor for

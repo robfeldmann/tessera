@@ -50,7 +50,7 @@ A `ScrollView` takes no focus: Tab passes it by and it has no focus appearance o
 
 The offset binding is both the app's programmatic-scroll input and the recipient of keyboard and wheel scroll changes. Without a binding the viewport's node keeps the offset, starting at the origin, and keeps it while the app's body is evaluated again (key D4); with one, the binding is its one owner. Either way the node holds the port of the last layout (the offset drawn, the content size, and the viewport size), which tools read as the `scroll`, `content`, and `viewport` state keys in rows, the same three suffixed `Columns` when the viewport scrolls columns, and `wheeled`. The scroll view's keys are the library's fallback and come after every key the program declares: a program that wants Page Down for itself declares it with `keyBinding`, which wins, is listed in the key legend, and hands the key back to the scroll view while it is disabled. A program that handles keys only in `Application.apply` is invisible to the graph, so an overflowing scroll view takes them first; declare those keys with `keyBinding`. A scroll view whose offset binding refuses every write still declares its keys, and a key that moves nothing goes on. Its effective enabled state gates all of this, so a disabled viewport does not consume scroll keys. Disabled-axis components render and behave as zero. A binding value outside the newly measured range is effectively clamped for layout and rendering, but passive reconciliation does not write a corrective value into app state; the next user scroll begins from that effective value.
 
-> Deferred: reveal on focus change lands in plan 032 step 12.2. Drag scrolling is not planned: indicators are output-only (key F2).
+> Drag scrolling is not planned: indicators are output-only (key F2).
 
 ## Prior art
 
@@ -421,7 +421,13 @@ These keys are the program's keys of a ScrollView whose content overflows an axi
 
 A button in the content keeps its `keyboardShortcut` while the viewport has scrolled it wholly out of sight: the key presses it, and the key legend lists the key, since the button's own keycap is not on screen. The graph offers it such a key after every visible view, so a visible view that declares the same key takes it first, and before every key the program declares with `keyBinding`. It never takes a key a scroll view that holds it declares, which is each key that moves the view (arrows, Page Up, Page Down, Home, End) while the content overflows an axis the view scrolls: the scroll view keeps the key, so Page Down moves the view rather than pressing a button the user cannot see, and the button takes the key once it is in sight. At the end of the content the scroll view still declares Page Down; it moves nothing and leaves the key to the program, and the button scrolled away stays silent. The button takes no focus and no click while out of sight, as the clip gives, and a hidden, inert, or disabled button declares no key, in sight or not. A button group scrolled away keeps the keys of its buttons, each once, and a card's head and body buttons keep theirs, as the card's own buttons. Only buttons keep keys: a confirmation, a menu bar, a nav, or tabs scrolled away take none of theirs, nor do the buttons inside a confirmation or a status bar. A button the content clips by any other means than a viewport keeps no key, such as one under a zero-height frame, past a box's border, or past a folded card's preview; a button in a nested scroll view keeps its key once.
 
-Reveal on focus change (key D4; plan 032 step 12.2): when focus moves to a view inside the content whose frame is not wholly visible, ScrollView applies the [reveal rule](#rows-and-variable-height-content) to that frame on each enabled axis and writes the result through the controlled offset. It scrolls the fewest cells that show the whole frame, and a frame larger than the viewport aligns its leading edge. Without a controlled offset nothing moves. This is omp2's `chase` of a focused descendant.
+Reveal on focus change (key D4; plan 032 step 12.2): after a layout the graph brings a rectangle into sight by moving each scroll view that holds it, innermost first, the fewest cells that show it on each axis the view scrolls, or to its leading edge when it is larger than the viewport; then it places the tree again, measuring nothing. The rectangle is the focused view's `revealRect`, in the view's own coordinates (the chosen row of a `List`, a `Table`, or a `Tree`), or its whole frame when it gives none. A move goes through the offset binding when the program gives one, and otherwise to the offset the scroll view keeps itself. The graph reveals in three cases:
+
+1. Focus lands on a view that does not show whole, by Tab, a click, the program, or default focus: the view's frame comes into sight first, then its rectangle.
+2. The focused view's rectangle moves, as when a key moves the chosen row. A turn of the wheel that moves the rows of the view itself reveals nothing.
+3. A layout hides a rectangle that showed at the last one, as a resize or a dock does. A scroll view the user moved last stays where it is, and so does one whose offset the program set through its binding since then.
+
+A scroll by the user, with the wheel or a scroll view's keys, reveals nothing and moves focus nowhere: a focused view scrolled out of sight keeps focus, and a key that moves its row brings the row back into sight (case 2), so Down on a list the page's End carried away shows the list again. Default focus passes over a view held by a scroll view the user moved last, so a list the user scrolls into sight takes focus from Tab or a click and not from the scroll; while every focusable view on screen is such a view, no view has focus and the scroll view keeps the keys.
 
 ## Focus appearance
 
@@ -502,7 +508,7 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 1. **Slice 2 — public viewport and programmatic-offset foundation (implemented):** the public viewport with its axes and optional `offset` binding, layout measurement with `nil` enabled-axis proposals and the content viewport's extent on a non-scrolling axis (re-measured after an indicator reservation), translated clipping, effective clamping after content/resize/app updates, and static no-overflow/overflow buffer snapshots. The foundation owns proportional one-cell indicator output. There is no focus or pointer behavior yet. Wrapped content follows once Text wraps in plan 032 step 9.2.
 2. **Plan 032 step 9.4 — ScrollIndicator cutover:** replace the foundation's indicator output with the shared `ScrollIndicator`; delete the original renderer so the primitive owns thumb rounding, track/thumb glyph output, presets, placement, and output-only presentation.
 3. **Plan 032 step 12.1 — keyboard and wheel:** under the Slice 4 and Slice 5 contracts, add the key table's one-cell, page, and home/end moves, and the mouse table's wheel rows, with boundary bubbling on both. Request mouse capability only while the widget is live. Indicators remain output-only. This is the first interactive vertical, horizontal, and two-axis viewport.
-4. **Plan 032 step 12.2 — reveal on focus change:** move focus into hidden content and the viewport scrolls it into view through its binding.
+4. **Plan 032 step 12.2 — reveal on focus change (implemented):** move focus into hidden content and the scroll views that hold it bring it into view.
 5. **Plan 032 Phase 14 — collections:** List and Table reuse the indicator geometry and this viewport contract. `ScrollIndicator` remains the established indicator owner; integration does not take that ownership back.
 
 ## Requirements
@@ -566,8 +572,12 @@ The semantic environment roles are complete `Style` values named `primary`, `sec
 - `a turn at either end of a scroll view passes to the scroll view that holds it` (mouse table: boundary wheel rows)
 - `a turn a scroll view's program refuses passes to the scroll view that holds it` (mouse table: wheel rows)
 - `a list at its last row passes a turn to the scroll view that holds it` (mouse table preamble)
-- `focus moving into hidden content reveals it through the offset binding` (key table: reveal on focus change; rows and variable-height content: reveal)
-- `focus reveal moves nothing without a controlled offset` (Key table: reveal on focus change)
+- `focus that lands on a view partly out of sight moves the page to show it whole` (key table: reveal on focus change, case 1)
+- `a view larger than the viewport shows from its first row` (key table: reveal on focus change)
+- `a move of the chosen row brings it into sight through two scroll views at once` (key table: reveal on focus change, case 2)
+- `a resize that hides the focused view moves the page to show it again` (key table: reveal on focus change, case 3)
+- `a resize after the wheel moved the page leaves the focused view out of sight` (key table: reveal on focus change, case 3)
+- `default focus passes over a list the user scrolled into sight` (key table: reveal on focus change)
 - `scroll view ignores shift-wheel and signed wheel deltas` (Mouse table)
 - `the next user movement writes from the effective value of an out-of-range controlled offset` (state model: controlled offset)
 - `a button scrolled out of sight fires on its key once and is listed` (key table: buttons scrolled out of sight)

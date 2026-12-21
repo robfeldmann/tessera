@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// A list of `item` rows, one of them selected (`list`). Selecting a row names its id;
@@ -117,6 +118,20 @@ extension List {
     case .fraction(let fraction): Swift.max(Int(Double(Self.windowRows) * fraction), 1)
     case nil: nil
     }
+  }
+
+  /// The chosen row, the width of the list, while it is in view; the whole list while no
+  /// row is chosen or the wheel moved the chosen one out of view.
+  package var revealRect: Rect? {
+    let rows = viewState.rows
+    guard let index = selectedIndex(in: rows) else {
+      return nil
+    }
+    let line = index - viewState.scroll.offset
+    guard (0..<visibleRows(of: rows.count)).contains(line) else {
+      return nil
+    }
+    return Rect(column: 0, row: line, columns: Int.max, rows: 1)
   }
 
   private func visibleRows(of count: Int) -> Int {

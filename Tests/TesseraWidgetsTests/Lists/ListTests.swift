@@ -990,7 +990,8 @@ struct `List kind` {
     #expect(pastLastRow.0 == "r6" && pastLastRow.1 == .integer(1))
     #expect(legendAtEnd.contains("move"))
     #expect(backUp.0 == "r5" && backUp.1 == .integer(1))
-    #expect(atFirstRow.0 == "r1" && atFirstRow.1 == .integer(1))
+    // The list's top line sits under the page's first row: choosing `r1` brings it back.
+    #expect(atFirstRow.0 == "r1" && atFirstRow.1 == .integer(0))
     #expect(pastFirstRow.0 == "r1" && pastFirstRow.1 == .integer(0))
   }
 

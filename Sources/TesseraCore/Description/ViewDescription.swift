@@ -147,7 +147,7 @@ package protocol DescribedView: View {
   /// view and before the program's key bindings, and take no key a scroll view that holds
   /// them declares. A view that takes focus is offered its keys only while it is focused or holds
   /// the focused view; while any view on screen takes focus, one has it, from the first
-  /// layout on.
+  /// layout on, unless every such view is held by a scroll view the user moved last.
   var declaredKeys: [KeyDeclaration] { get }
 
   /// Whether the view takes every key and paste while it is visible, as an open menu does.
@@ -173,6 +173,16 @@ package protocol DescribedView: View {
   /// answers for what it holds whether or not it is in sight, so a scroll view inside such
   /// a view keeps no button's keys. By default the view does not keep them.
   var keepsKeysWhileScrolledAway: Bool { get }
+
+  /// The part of the view to bring into sight while it is focused, in its own coordinates,
+  /// such as a list's chosen row; `nil` for its whole frame.
+  ///
+  /// After a layout the graph moves the scroll ports that hold the focused view to show
+  /// this part: when focus lands on the view, after it shows the view; when the part moves,
+  /// unless a turn of the wheel moved it; and when a layout hides it, as a resize can,
+  /// unless the user moved the port last. The graph reads it from the view's current value
+  /// and holds it to the view's frame. By default the view answers `nil`.
+  var revealRect: Rect? { get }
 
   /// The pointer input the view asks for: presses, motion, the wheel, presses outside it.
   ///
@@ -231,6 +241,11 @@ extension DescribedView {
   /// A view that lists no key while it is scrolled out of sight.
   package var keepsKeysWhileScrolledAway: Bool {
     false
+  }
+
+  /// A view brought into sight whole.
+  package var revealRect: Rect? {
+    nil
   }
 
   /// A view that declares no key.

@@ -17,14 +17,16 @@ package struct FocusChange: Equatable, Sendable {
     case click
     /// No view had focus and a view that takes focus is on screen, as at launch, so the
     /// graph gave focus to the view that has it by default: the first view in the focus
-    /// order that prefers default focus, or else the first view in the focus order.
+    /// order that prefers default focus, or else the first view in the focus order. A view
+    /// held by a scroll view the user moved last is passed over, so a view the user scrolls
+    /// into sight takes focus only from Tab or a click.
     case defaultFocus
     /// A call to ``ViewGraph/focus(_:)`` or ``ViewGraph/advanceFocus(_:)``.
     case programmatic
     /// The focused view stopped taking focus: it was removed, hidden, disabled, made inert,
     /// or given no room. Focus went to the view that has it by default, as for
-    /// ``defaultFocus``, or to none when no view on screen takes focus. A focused view
-    /// scrolled out of sight keeps focus.
+    /// ``defaultFocus``, or to none when no such view is on screen. A focused view scrolled
+    /// out of sight keeps focus.
     case removed
     /// Tab or Shift-Tab.
     case tab
