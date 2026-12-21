@@ -1,0 +1,16 @@
+# The deploy dashboard's card at 80x16 sits beside the table, cut by the height, so `J` and
+# `K` scroll it and the legend lists them. A confirm asked and cancelled leaves the tab and
+# the card as they were: the legend still lists `J/K  scroll` and `J` still scrolls the card.
+app deploy-dashboard
+size 80x16
+term colors=true theme=dark
+
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+key p
+expect text "Promote v2.14.0"
+key Escape
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+expect state type=ScrollView scroll 0
+key J
+expect state type=ScrollView scroll 5
+check

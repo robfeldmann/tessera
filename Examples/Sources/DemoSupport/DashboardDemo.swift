@@ -83,8 +83,13 @@ final class DashboardDemo: @MainActor Demo {
 
   var size = TerminalSize(columns: 80, rows: 24)
   var tab = "deploys" {
-    // The new tab's scroll view reports its own rows to scroll.
-    didSet { cardMaximum = 0 }
+    // The new tab's scroll view reports its own rows to scroll; the same tab's has
+    // nothing new to report.
+    didSet {
+      if tab != oldValue {
+        cardMaximum = 0
+      }
+    }
   }
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
