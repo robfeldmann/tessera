@@ -1106,3 +1106,99 @@ struct `Button replaced at its cell` {
     #expect(app.log == ["play", "pause"])
   }
 }
+
+// MARK: - The press area
+
+/// Two buttons with a blank row above, between and below them, which count their presses.
+private struct SpacedButtons: View {
+  final class Counts {
+    var upper = 0
+    var lower = 0
+  }
+
+  let counts: Counts
+  var isLowerDisabled = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Button("Upper") { [counts] in counts.upper += 1 }
+      Button("Lower") { [counts] in counts.lower += 1 }.variant(.danger)
+        .disabled(isLowerDisabled)
+    }
+    .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+  }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `Button press area` {
+  /// Presses column 2 of rows 0 to 4 of `root`, `Upper` being on row 1 and `Lower` on row 3,
+  /// and answers what each did.
+  private func pressRows<Root: View>(@ViewBuilder _ root: @escaping () -> Root)
+    -> [EventDisposition]
+  {
+    let graph = ViewGraph(root: root, size: TerminalSize(columns: 20, rows: 5))
+    graph.layoutIfNeeded()
+    return (0..<5).map { graph.dispatch(click(column: 2, row: $0)) }
+  }
+
+  @Test
+  func `a button is pressed on its own row alone unless its area says otherwise`() {
+    let counts = SpacedButtons.Counts()
+
+    let unset = pressRows { SpacedButtons(counts: counts) }
+    let drawn = pressRows { SpacedButtons(counts: counts).buttonPressArea(.drawn) }
+
+    #expect(unset == [.ignored, .handled, .ignored, .handled, .ignored])
+    #expect(drawn == unset)
+    #expect([counts.upper, counts.lower] == [2, 2])
+  }
+
+  @Test
+  func
+    `with adjacent rows a press beside a button presses it, the lower one between two`()
+  {
+    let counts = SpacedButtons.Counts()
+
+    let pressed = pressRows {
+      SpacedButtons(counts: counts).buttonPressArea(.adjacentRows)
+    }
+
+    #expect(pressed == [.handled, .handled, .handled, .handled, .handled])
+    #expect([counts.upper, counts.lower] == [2, 3])
+  }
+
+  @Test
+  func `a disabled button takes no press beside it and leaves none to the one above`() {
+    let counts = SpacedButtons.Counts()
+
+    let pressed = pressRows {
+      SpacedButtons(counts: counts, isLowerDisabled: true)
+        .buttonPressArea(.adjacentRows)
+    }
+
+    #expect(pressed == [.handled, .handled, .ignored, .ignored, .ignored])
+    #expect([counts.upper, counts.lower] == [2, 0])
+  }
+
+  @Test
+  func `a button reads the nearest press area above it`() {
+    let counts = SpacedButtons.Counts()
+
+    let inner = pressRows {
+      SpacedButtons(counts: counts).buttonPressArea(.drawn)
+        .buttonPressArea(.adjacentRows)
+    }
+    let single = pressRows {
+      VStack(alignment: .leading, spacing: 1) {
+        Button("Upper") {}
+        Button("Lower") {}.buttonPressArea(.adjacentRows)
+      }
+      .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+      .buttonPressArea(.drawn)
+    }
+
+    #expect(inner == [.ignored, .handled, .ignored, .handled, .ignored])
+    #expect(single == [.ignored, .handled, .handled, .handled, .handled])
+  }
+}

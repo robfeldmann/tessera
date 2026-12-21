@@ -458,6 +458,35 @@ struct `Buttons interaction` {
   }
 
   @Test
+  func `a press on the row beside a group presses the button in its column, a cap none`()
+    async throws
+  {
+    let app = GroupApp()
+    let graph = ViewGraph(
+      root: {
+        app.body
+          .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
+          .buttonPressArea(.adjacentRows)
+      },
+      size: TerminalSize(columns: 60, rows: 3))
+    graph.layoutIfNeeded()
+    let undo = try await column(of: "Undo")
+    let redo = try await column(of: "Redo")
+    let clear = try await column(of: "Clear")
+
+    // The divider at `redo - 2` is part of `Redo`.
+    let sent = run(
+      [
+        click(column: 0, row: 0), click(column: undo, row: 0),
+        click(column: redo - 2, row: 2), click(column: clear, row: 2),
+        click(column: clear + 1, row: 0),
+      ], on: app, in: graph)
+
+    #expect(sent == [.ignored, .handled, .handled, .handled, .handled])
+    #expect(app.counts == [1, 1, 2])
+  }
+
+  @Test
   func `a group takes no focus and Tab reaches the app`() {
     let app = GroupApp()
     let graph = makeGraph(for: app)

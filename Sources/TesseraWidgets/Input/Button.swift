@@ -7,7 +7,9 @@ import TesseraTerminalInput
 /// A button is one row as wide as its content, caps included, and never narrows: a row
 /// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
 /// wherever focus is, and a click on it sends the same `click`; its `action` runs when
-/// that arrives, unless the button is disabled or busy, which send nothing. A busy button
+/// that arrives, unless the button is disabled or busy, which send nothing. With
+/// `buttonPressArea(_:)` a click on the blank row directly above or below it is a click on
+/// the button too. A busy button
 /// shows the spinner in its icon's place, or its key's, or ahead of its label.
 @_spi(Kinds) public struct Button: InteractiveKind {
   package static var role: String { "button" }
@@ -148,6 +150,12 @@ extension Button {
 
   package var pointerEvents: PointerInterest {
     .presses
+  }
+
+  /// Whether the button takes a press on the blank row beside it, which `environment` alone
+  /// decides: a disabled button answers as it would enabled.
+  package func takesNearPresses(in environment: EnvironmentValues) -> Bool {
+    environment.buttonPressArea == .adjacentRows
   }
 
   /// The key the button binds, labelled in the key legend by its title, or, for an icon

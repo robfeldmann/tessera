@@ -132,6 +132,21 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md) or a [`Tree`](ki
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
 - A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate.
 
+## Pressing a button from the row beside it
+
+A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tabs, nav items, menu titles, rows and a table's row buttons answer on their own cells.
+
+| Value           | A press on the button | A press on the blank row directly above or below it |
+| --------------- | --------------------- | --------------------------------------------------- |
+| `.drawn`        | presses it            | nothing, as on any blank cell                       |
+| `.adjacentRows` | presses it            | presses it, when nothing else takes the press       |
+
+- `.drawn` is the default. Use `.adjacentRows` where the screen is read on a phone, by the same condition as `.firstPress` rows; the setting changes no drawing and no layout.
+- The row counts as blank only when every cell across the button's visible width is: no text, border edge, fill or rule. The inside of a border and the padding around the button are blank. So the gap between a key and its value, or the space beside other text in line with the button, presses nothing.
+- A view that takes the press where it lands comes first, and so does an open menu or a confirm: a press outside one only closes it.
+- Between two buttons, one directly below the press and one directly above, the lower one takes it. A disabled one there takes nothing and leaves nothing to the other. An `inert()` one is passed over.
+- The press acts at once and holds to its release, as one on the button does, and moves focus as one there does. A `danger` button takes such a press as any other does, so one that needs asking asks in a [`Confirm`](widgets/confirm.md). A confirm's own buttons have its question or its rule above them, so no press beside them reaches them.
+
 ## The four states
 
 Design each one; none is an afterthought.

@@ -43,6 +43,7 @@ Callouts (14x1, 0-based):
 3. r0 c1       Icon -- `repeat` from the [icon catalog](../tokens.md#icon-catalog), one blank cell before the label
 4. r0 c3-c9    Label -- the text, a verb in sentence case
 5. r0 c12      Key -- the declared key, two cells after the label; the button binds it
+6. c0-c13      Beside -- the blank row directly above r0 and the one directly below it, which draw nothing of the button and take a click for it where the app asks
 ```
 
 ### Shape
@@ -298,9 +299,14 @@ The button binds the key it declares and sends the described event `click` (`{ev
 | click | Button | not disabled and not busy | sends `click`, the same as the key                                                                                       | yes      |
 | click | Button | busy                      | none; the click is taken                                                                                                 | yes      |
 | click | Button | disabled                  | none; the click falls through to the views behind                                                                        | no       |
+| click | Beside | not disabled and not busy | sends `click`, when nothing else takes the press                                                                         | yes      |
+| click | Beside | busy                      | none; the click is taken, when nothing else takes it                                                                     | yes      |
+| click | Beside | disabled                  | none; no other button takes the click                                                                                    | no       |
 | move  | Button | not disabled and not busy | the graph makes the button its hover target: the label underlines and the tooltip (`help`, or the disabled reason) shows | no       |
 
 The `move` row is specified and not yet built: the graph has no hover target, so a button draws no hover look and shows no tooltip, and a move over it changes nothing.
+
+_Beside_ is the row directly above and the row directly below the button, in the button's columns, where every cell of that row across the button's visible width is blank. It takes a click only under `buttonPressArea(.adjacentRows)`, set on the button or on any view that holds it; the default, `.drawn`, leaves the button its own cells. [Pressing a button from the row beside it](../guide.md#pressing-a-button-from-the-row-beside-it) says when to set it and what comes first.
 
 A click never moves focus: the keys stay where they were.
 

@@ -670,6 +670,37 @@ struct `Menubar kind` {
   }
 
   @Test
+  func `a press beside a button outside an open menu only closes the menu`() {
+    let app = BarApp()
+    app.open = "edit"
+    var presses = 0
+    let graph = ViewGraph(
+      root: {
+        ZStack(alignment: .topLeading) {
+          Button("Save") { presses += 1 }
+            .padding(EdgeInsets(top: 9, leading: 40, bottom: 0, trailing: 0))
+          app.body
+        }
+        .buttonPressArea(.adjacentRows)
+      }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    func press() {
+      for kind in [MouseEventKind.press(.left), .release(.left)] {
+        let mouse = MouseEvent(
+          kind: kind, position: TerminalPosition(column: 42, row: 8))
+        Step.run(app, graph: graph, event: .mouse(mouse), isolation: MainActor.shared)
+      }
+    }
+
+    press()
+    #expect(app.open == nil)
+    #expect(presses == 0)
+
+    press()
+    #expect(presses == 1)
+  }
+
+  @Test
   func `a press on the ring, a separator or a disabled row is taken and changes nothing`()
     throws
   {

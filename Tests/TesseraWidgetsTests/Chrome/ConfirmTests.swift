@@ -286,6 +286,26 @@ struct `Confirm kind` {
     #expect(app.selection == "alpha")
   }
 
+  @Test(arguments: [30, 60])
+  func `a press above the buttons presses neither where buttons take adjacent rows`(
+    columns: Int
+  ) throws {
+    let app = AskingApp()
+    let graph = ViewGraph(
+      root: { app.body.buttonPressArea(.adjacentRows) },
+      size: TerminalSize(columns: columns, rows: 7))
+    graph.layoutIfNeeded()
+    let row = try button("Roll back", in: graph).row
+
+    // The row above holds the question at 30 columns and the rule at 60.
+    for column in 0..<columns {
+      send(click(column: column, row: row - 1), to: app, graph: graph)
+      send(release(column: column, row: row - 1), to: app, graph: graph)
+    }
+
+    #expect(app.answers.isEmpty)
+  }
+
   @Test
   func `a new question places the highlight again`() {
     let confirm = Confirm("Restart pod?", action: "Restart")
