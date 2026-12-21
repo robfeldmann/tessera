@@ -5,7 +5,7 @@ acme › checkout-api › production
 ▐canary running▌          ▐↻ Refresh  r▌
  Deploys 48  Pods 12  Activity  Config
 ───────────────────────────────━━━━━━━━─
- ◉ General ▐Environments ˅▌ Hooks
+ ◉ General ▐Environments ˅▌ More 3 ˅
 Production                   ▐✎ Edit  e▌
   region     eu-west-1
   replicas   12, 3 per zone
@@ -21,7 +21,7 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
 .BBBBBBBBBB..BBBBBBB..BBBBBBBB..CCCCCC
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDDDDDDDA
-HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHH
+HGHHHHHHHHHDEEEEEEEEEEEEEEDHHHHHHIHHH
 CCCCCCCCCC...................FGHHHHHIIIF
 ..BBBBBB
 ..BBBBBBBB

@@ -2,9 +2,9 @@
 # that no other scenario pins. `[` on the first tab goes round to the last and `]` on the last
 # goes round to the first, while the table holds focus on Deploys and while nothing does on
 # Config, whose views take none. On Config `1`, `4` and `5` pick General, Secrets and Access at
-# 80x24. At 40x30 the nav has room for three pills and `4` and `5` still act: the active
-# pill takes the place of Hooks, so `Secrets` and `Access` are cut when they are not
-# active, and the legend leaves out the section keys.
+# 80x24. At 40x30 the nav has room for two pills and `More 3 ˅`, and `4` and `5` still act:
+# the active pill takes the place of Environments, which goes into `More` with the rest,
+# and the legend leaves out the section keys.
 app deploy-dashboard
 size 80x24
 term colors=true theme=dark
@@ -44,23 +44,23 @@ check
 shot general-80
 
 resize 40x30
-expect text 6 "▐◉ General▌ Environments ˅  Hooks"
+expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"
 expect text 29 " [/]  view   F10  menus   q  quit"
 check
 shot general-40
 key 4
-expect text 6 " ◉ General  Environments ˅ ▐Secrets 2▌"
+expect text 6 " ◉ General ▐Secrets 2▌ More 3 ˅"
 expect text 8 "Secrets"
 expect text 10 "  PAYMENT_KEY   set 12 days ago"
 check
 shot secrets-40
 key 5
-expect text 6 " ◉ General  Environments ˅ ▐Access▌"
+expect text 6 " ◉ General ▐Access▌ More 3 ˅"
 expect text 8 "Access"
 expect text 10 "  deployers  Payments, Platform"
 expect text 29 " [/]  view   F10  menus   q  quit"
 check
 shot access-40
 key 1
-expect text 6 "▐◉ General▌ Environments ˅  Hooks"
+expect text 6 "▐◉ General▌ Environments ˅  More 3 ˅"
 expect text 8 "General"

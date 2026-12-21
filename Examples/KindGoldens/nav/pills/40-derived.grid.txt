@@ -1,5 +1,5 @@
 ── chars ──
- ◉ Overview ▐Deploys ˄▌ Usage new
+ ◉ Overview ▐Deploys ˄▌ More 2 ˅
 ╭──────────────────────────────────────╮
 │▌ ⇑ Production    Live in each region │
 │  ↺ History       Full history, undos │
@@ -7,7 +7,7 @@
 │  ϟ Hooks       Smoke tests before a… │
 ╰──────────────────────────────────────╯
 ── style ──
-ABAAAAAAAAAACDDDDDDDDDCAAAAAAAEEEA
+ABAAAAAAAAAACDDDDDDDDDCAAAAAAEAAA
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 FGHGHHHHHHHHHHHHHHHIIIIIIIIIIIIIIIIIIIHF
 F..C...............JJJJJJJJJJJJJJJJJJJ.F

@@ -1,5 +1,5 @@
 ── chars ──
- ◉ Overview  Deploys ˄  Usage
+ ◉ Overview  Deploys ˄  Usage  More 2 ˅
 ────────────━━━━━━━━━━━─────────────────
 ╭──────────────────────────────────────╮
 │▌ ⇑ Production    Live in each region │
@@ -8,7 +8,7 @@
 │  ϟ Hooks       Smoke tests before a… │
 ╰──────────────────────────────────────╯
 ── style ──
-.A...........BBBBBBBBC
+.A...........BBBBBBBBC..............C.C
 DDDDDDDDDDDDAAAAAAAAAAADDDDDDDDDDDDDDDDD
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 DEFEFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGFD

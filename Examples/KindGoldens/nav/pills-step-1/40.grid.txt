@@ -1,8 +1,9 @@
 ── chars ──
- ◉ Overview  Deploys ˅ ▐Usage new▌
+ ◉ Overview ▐Usage new▌ More 2 ˅
 ── style ──
-.A......................BBBBBBBBB
+.A...........BBBBBBBBB.......C
 ── legend ──
 .  default
 A  bold
 B  bold reverse
+C  dim

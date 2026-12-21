@@ -1,5 +1,5 @@
 ── chars ──
- o Overview  Deploys ^  Usage
+ o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
 |> ^ Production    Live in each region |
@@ -8,7 +8,7 @@
 |  ! Hooks       Smoke tests before a~ |
 +--------------------------------------+
 ── style ──
-.A...........AAAAAAAAB
+.A...........AAAAAAAAB..............B.B
 BBBBBBBBBBBBAAAAAAAAAAABBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BACDCCCCCCCCCCCCCCCEEEEEEEEEEEEEEEEEEECB

@@ -1,12 +1,12 @@
 ── chars ──
- o Overview  Deploys v [Usage new]
+ o Overview [Usage new] More 2 v
 
- o Overview  Deploys v  Usage new
+ o Overview  Deploys v  More 2 v
 ------------===========-----------------
 ── style ──
-.A......................BBBBBBBBB
+.A...........BBBBBBBBB.......C
 
-.A...........AAAAAAAAC........CCC
+.A...........AAAAAAAAC.......C.C
 CCCCCCCCCCCCAAAAAAAAAAACCCCCCCCCCCCCCCCC
 ── legend ──
 .  default

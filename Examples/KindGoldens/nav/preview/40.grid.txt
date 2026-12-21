@@ -1,12 +1,12 @@
 ── chars ──
- ◉ Overview  Deploys ˅ ▐Usage new▌
+ ◉ Overview ▐Usage new▌ More 2 ˅
 
- ◉ Overview  Deploys ˅  Usage new
+ ◉ Overview  Deploys ˅  More 2 ˅
 ────────────━━━━━━━━━━━─────────────────
 ── style ──
-.A......................BBBBBBBBB
+.A...........BBBBBBBBB.......C
 
-.A...........AAAAAAAAC........CCC
+.A...........AAAAAAAAC.......C.C
 CCCCCCCCCCCCAAAAAAAAAAACCCCCCCCCCCCCCCCC
 ── legend ──
 .  default

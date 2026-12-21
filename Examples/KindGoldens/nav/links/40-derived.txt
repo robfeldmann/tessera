@@ -1,4 +1,4 @@
- ◉ Overview  Deploys ˄  Usage
+ ◉ Overview  Deploys ˄  Usage  More 2 ˅
 ────────────━━━━━━━━━━━─────────────────
 ╭──────────────────────────────────────╮
 │▌ ⇑ Production    Live in each region │

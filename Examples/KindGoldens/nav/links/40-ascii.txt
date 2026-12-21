@@ -1,4 +1,4 @@
- o Overview  Deploys ^  Usage
+ o Overview  Deploys ^  Usage  More 2 v
 ------------===========-----------------
 +--------------------------------------+
 |> ^ Production    Live in each region |

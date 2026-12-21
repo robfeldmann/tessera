@@ -1,0 +1,14 @@
+ Service  Deploy  View  Help
+────────────────────────────────────────
+acme › checkout-api › production
+▐canary running▌          ▐↻ Refresh  r▌
+ Deploys 48  Pods 12  Activity  Config
+───────────────────────────────━━━━━━━━─
+ ◉ General ▐Environments ˅▌ More 3 ˄
+Production               ╭─────────────╮
+  region     eu-west-1   │▌ Hooks      │
+  replicas   12, 3 per zo│  Secrets  2 │
+  canary     25%, 50%, 10│  Access     │
+  soak       30 min per s╰─────────────╯
+  approvers  Ada Lovelace, Grace Hopper
+  rollback   error rate over 0.50% for 5

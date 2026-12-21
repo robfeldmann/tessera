@@ -1,4 +1,4 @@
- ◉ Overview ▐Deploys ˄▌ Usage new
+ ◉ Overview ▐Deploys ˄▌ More 2 ˅
 ╭──────────────────────────────────────╮
 │▌ ⇑ Production    Live in each region │
 │  ↺ History       Full history, undos │

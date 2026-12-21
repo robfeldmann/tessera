@@ -8,7 +8,7 @@ size 40x14
 term colors=true theme=dark
 
 key [
-expect text 6 " ◉ General ▐Environments ˅▌ Hooks"
+expect text 6 " ◉ General ▐Environments ˅▌ More 3 ˅"
 expect text 7 "Production                   ▐✎ Edit  e▌"
 expect text 8 "  region     eu-west-1"
 expect text 13 "  rollback   error rate over 0.50% for 5"

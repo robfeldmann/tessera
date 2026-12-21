@@ -1,4 +1,4 @@
- o Overview [Deploys ^] Usage new
+ o Overview [Deploys ^] More 2 v
 +--------------------------------------+
 |> ^ Production    Live in each region |
 |  History         Full history, undos |
