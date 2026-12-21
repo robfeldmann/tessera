@@ -1271,6 +1271,17 @@ struct `List kind` {
   }
 
   @Test
+  func `under firstPress a release on another row activates nothing`() {
+    let app = ActivationApp(activation: .firstPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    app.press(column: 3, row: 1, in: graph)
+    app.release(column: 3, row: 2, in: graph)
+
+    #expect(app.log == ["select b"])
+  }
+
+  @Test
   func
     `under firstPress a release after the wheel brought another row under it activates nothing`()
   {
@@ -1314,6 +1325,23 @@ struct `List kind` {
     app.release(column: 3, row: 2, in: graph)
 
     #expect(app.log == ["select b"])
+  }
+
+  @Test
+  func `the press alone decides whether its release activates`() {
+    let app = ActivationApp(activation: .firstPress)
+    let graph = makeGraph(for: app, rows: 3)
+
+    app.press(column: 3, row: 1, in: graph)
+    app.activation = .secondPress
+    graph.update()
+    app.release(column: 3, row: 1, in: graph)
+    app.press(column: 3, row: 2, in: graph)
+    app.activation = .firstPress
+    graph.update()
+    app.release(column: 3, row: 2, in: graph)
+
+    #expect(app.log == ["select b", "activate b", "select c"])
   }
 
   @Test

@@ -2278,6 +2278,17 @@ struct TreeActivationTests {
   }
 
   @Test
+  func `under secondPress a triple press on a leaf activates once`() throws {
+    let app = CursorApp(cursor: "src")
+    app.activates = true
+    let graph = try focusedGraph(app)
+
+    #expect(
+      told(app, graph, tapping: 9, 2, times: 3)
+        == ["cursor src/lib.rs", "activate src/lib.rs"])
+  }
+
+  @Test
   func `a described activate is refused for a group, a hidden row or an unknown id`() {
     let state = TreeState()
 

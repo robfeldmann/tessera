@@ -3045,6 +3045,33 @@ extension TableKindTests {
   }
 
   @Test
+  func
+    `under firstPress a table both selectable and multi picks the row and activates nothing`()
+  {
+    // `bulkFixture` picks `billing` and `web`; `api` sits on row 4.
+    let log = heard(
+      { bulkFixture().selectable() }, under: .firstPress, tap(column: 12, row: 4))
+
+    #expect(log == [["change billing,web,api", "select api"]])
+  }
+
+  @Test
+  func `a described activate on a row not selected selects it, then activates it`() throws
+  {
+    let app = TableApp(pickFixture)
+    let graph = ViewGraph(
+      root: { app.body.environment(\.charset, .unicode) },
+      size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+
+    try Step.deliver(
+      TableEvent.activate("legacy").described, to: tableNode(graph).identity,
+      graph: graph, isolation: MainActor.shared)
+
+    #expect(app.log == ["select legacy", "activate legacy"])
+  }
+
+  @Test
   func `under firstPress a press on a multi table picks the row and activates nothing`() {
     // `bulkFixture` picks `billing` and `web`; `api` sits on row 4.
     let log = heard(bulkFixture, under: .firstPress, tap(column: 12, row: 4))
