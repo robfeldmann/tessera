@@ -24,13 +24,17 @@ expect text 11 "━━━━━━━━━━━━─────────�
 shot marks
 
 # A screen with room for the whole page draws no mark for it, and a screen of 14 rows brings
-# it back.
+# it back. With the whole page in sight, nothing the user scrolled is hidden, so the list takes
+# focus, and the smaller screen moves the page to keep it in sight.
 key Home
 expect state id=page scroll 0
 check
 resize 80x40
 expect state id=page viewport 37
 expect text 1 "[ ] 1 Announce the window"
+expect focused role=list
 resize 40x14
 expect state id=page viewport 11
-expect text 1 "[ ] 1 Announce the window              █"
+expect state id=page scroll 7
+expect text 1 "                                       │"
+expect text 11 "▌ signing-2026-q4              Ada █   │"
