@@ -150,6 +150,14 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   private let palette: ProbePalette?
   private let drawsNoColor: Bool
 
+  /// The projections taken since the last step, without press events and with them, kept
+  /// only when the graph had nothing left to lay out or draw: taking one then changes
+  /// nothing, so the next read until a step would build the same value again.
+  private var projections: [Bool: Projection] = [:]
+
+  /// The names of every reflected type a projection has named.
+  private var knownTypeNames: [String: TypeName.Names] = [:]
+
   var size: TerminalSize {
     driver.size
   }
@@ -291,6 +299,7 @@ final class HeadlessHost<App: Application>: ScenarioHost {
     _ event: InputEvent, at time: Duration?, queued: [InputEvent],
     queuedAt times: [Duration]
   ) async throws {
+    defer { projections.removeAll() }
     for case .resize(let newSize) in [event] + queued {
       await device.resize(to: newSize)
       try terminal.resize(newSize)
@@ -301,15 +310,31 @@ final class HeadlessHost<App: Application>: ScenarioHost {
   func deliver(_ event: DescribedEvent, to identity: NodeIdentity) async throws
     -> EventDisposition
   {
-    try await driver.deliver(event, to: identity)
+    defer { projections.removeAll() }
+    return try await driver.deliver(event, to: identity)
   }
 
   func focus(_ identity: NodeIdentity) async throws -> Bool {
-    try await driver.focus(identity)
+    defer { projections.removeAll() }
+    return try await driver.focus(identity)
   }
 
   /// The projection, with each press's event and every declared key when `pressesParts`.
+  ///
+  /// Building one lays the graph out when layout is pending, which a later projection would
+  /// show, so one is kept for the next read only when no node was left to lay out or draw.
   private func projection(pressesParts: Bool) -> Projection {
+    if let kept = projections[pressesParts] {
+      return kept
+    }
+    let projection = buildProjection(pressesParts: pressesParts)
+    if projection.nodes.allSatisfy({ !$0.needsLayout && !$0.needsRender }) {
+      projections[pressesParts] = projection
+    }
+    return projection
+  }
+
+  private func buildProjection(pressesParts: Bool) -> Projection {
     let graph = driver.graph
     return Projection(
       diagnostics: graph.diagnostics, screen: screen,
@@ -317,6 +342,17 @@ final class HeadlessHost<App: Application>: ScenarioHost {
       legend: Projection.LegendKey.listed(by: graph),
       declarations: pressesParts ? Projection.Declaration.declared(by: graph) : [],
       describedParts: graph.describedParts(),
-      pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil)
+      pressEvent: pressesParts ? { graph.pressEvent(at: $0, to: $1) } : nil,
+      typeNames: typeNames(of:))
+  }
+
+  /// The names of a reflected type, which the same node reports on every step.
+  private func typeNames(of reflected: String) -> TypeName.Names {
+    if let known = knownTypeNames[reflected] {
+      return known
+    }
+    let names = TypeName.Names(reflected)
+    knownTypeNames[reflected] = names
+    return names
   }
 }

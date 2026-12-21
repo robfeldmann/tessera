@@ -389,17 +389,21 @@ package struct Projection: Encodable, Equatable, Sendable {
 
   /// Projects `diagnostics` and the screen drawn by the same pass, with `focus`, `legend`
   /// and `declarations` as the graph answers them, and, when `pressEvent` is given, each
-  /// press's event as it answers it for a cell and the view it is sent to.
+  /// press's event as it answers it for a cell and the view it is sent to. `typeNames`
+  /// names each node's reflected type.
   init(
     diagnostics: GraphDiagnostics, screen grid: ScreenGrid, pass: Int,
     focus: Focus = Focus(), legend: [LegendKey] = [], declarations: [Declaration] = [],
     describedParts: [NodeIdentity: [DescribedPart]] = [:],
-    pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil
+    pressEvent: ((TerminalPosition, NodeIdentity) -> DescribedEvent?)? = nil,
+    typeNames: (String) -> TypeName.Names = TypeName.Names.init
   ) {
     let depths = Self.depths(of: diagnostics.nodes)
     let orders = Self.paintOrders(of: diagnostics.nodes)
     var nodes = diagnostics.nodes.enumerated().map { index, node in
-      Node(node, depth: depths[index], paintOrder: orders[index])
+      Node(
+        node, names: typeNames(node.viewType), depth: depths[index],
+        paintOrder: orders[index])
     }
     for (index, node) in diagnostics.nodes.enumerated()
     where pressEvent != nil && node.pointerInterest.contains(.presses)
@@ -493,16 +497,16 @@ package struct Projection: Encodable, Equatable, Sendable {
 }
 
 extension Projection.Node {
-  init(_ node: NodeDiagnostics, depth: Int, paintOrder: Int) {
+  init(_ node: NodeDiagnostics, names: TypeName.Names, depth: Int, paintOrder: Int) {
     path = node.identity.description
     parent = node.parentIdentity?.description
     children = node.childIdentities.map(\.description)
     self.depth = depth
     self.paintOrder = paintOrder
-    type = TypeName.short(node.viewType)
-    module = TypeName.module(node.viewType)
-    layout = TypeName.layout(of: node.viewType)
-    isList = TypeName.isViewList(node.viewType)
+    type = names.short
+    module = names.module
+    layout = names.layout
+    isList = names.isViewList
     proposal = node.proposal.map {
       Projection.Proposal(width: $0.width, height: $0.height)
     }
