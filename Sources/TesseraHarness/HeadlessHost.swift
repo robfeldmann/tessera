@@ -74,6 +74,15 @@ package protocol ScenarioHost: AnyObject {
   /// The nodes a press at `position` reaches, innermost first; empty when it reaches none.
   func hitPath(at position: TerminalPosition) -> [NodeIdentity]
 
+  /// The view a primary press at `position` presses from the blank row beside it when no
+  /// other view takes the press, or `nil` when there is none.
+  func nearPress(at position: TerminalPosition) -> NodeIdentity?
+
+  /// The described event a primary press at `position` would send to the view `identity`
+  /// names, or `nil` when it would send none.
+  func pressEvent(at position: TerminalPosition, to identity: NodeIdentity)
+    -> DescribedEvent?
+
   /// Delivers `event`, then each event of `queued` as though it had been waiting behind
   /// it, and returns once the one frame drawn for them is committed.
   ///
@@ -293,6 +302,16 @@ final class HeadlessHost<App: Application>: ScenarioHost {
 
   func hitPath(at position: TerminalPosition) -> [NodeIdentity] {
     driver.graph.hitPath(at: position)
+  }
+
+  func nearPress(at position: TerminalPosition) -> NodeIdentity? {
+    driver.graph.nearPress(at: position)
+  }
+
+  func pressEvent(at position: TerminalPosition, to identity: NodeIdentity)
+    -> DescribedEvent?
+  {
+    driver.graph.pressEvent(at: position, to: identity)
   }
 
   func send(

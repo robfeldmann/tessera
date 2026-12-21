@@ -38,6 +38,8 @@ private struct Pad: DescribedView {
   var interest: PointerInterest = [.presses, .wheel]
   var takesFocus = false
   var closesMenu = false
+  /// Whether the pad takes a press on the blank row beside it, as a button can.
+  var takesNear = false
 
   var viewDescription: ViewDescription {
     ViewDescription(role: "pad", label: name)
@@ -53,6 +55,10 @@ private struct Pad: DescribedView {
 
   var body: some View {
     Text(name + String(repeating: ".", count: max(0, width - name.count)))
+  }
+
+  func takesNearPresses(in environment: EnvironmentValues) -> Bool {
+    takesNear
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -312,6 +318,36 @@ private final class HoverApp: Application {
   }
 }
 
+/// A pad pressed from the blank rows beside it, in a border, over a menu that opens with
+/// `m` and asks for presses outside it.
+private final class NearApp: Application {
+  let told: Told
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 0) {
+        Spacer().frame(width: 5, height: 1)
+        Pad(name: "save", told: told, takesNear: true)
+        Spacer().frame(width: 5, height: 1)
+      }
+      .border()
+      if told.showsPad {
+        Pad(name: "menu", told: told, interest: [.presses, .outsidePresses])
+      }
+    }
+  }
+
+  init(told: Told) {
+    self.told = told
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event, key.code == .character("m") {
+      told.showsPad = true
+    }
+  }
+}
+
 @MainActor
 private func registry(_ told: Told) -> ApplicationRegistry {
   var registry = ApplicationRegistry()
@@ -324,13 +360,14 @@ private func registry(_ told: Told) -> ApplicationRegistry {
   registry.register("drag", viewports: [.desktop]) { DragApp(told: told) }
   registry.register("menu", viewports: [.desktop]) { MenuApp(told: told) }
   registry.register("tracked", viewports: [.desktop]) { TrackedApp(told: told) }
+  registry.register("near", viewports: [.desktop]) { NearApp(told: told) }
   registry.register("hover", viewports: [.desktop]) { HoverApp(told: told) }
   return registry
 }
 
 private let apps = [
   "pads", "covered", "partly", "clipped", "menus", "list", "drag", "menu", "tracked",
-  "hover",
+  "hover", "near",
 ]
 
 private func parse(_ source: String) throws -> Scenario {
@@ -922,6 +959,80 @@ struct PointerHitTests {
     }
     expectNoDifference(failures(report), "")
     expectNoDifference(told.withoutReleases, ["second: press 1,1 outside"])
+  }
+
+  @Test
+  func `hit offers a press last to the button beside the cell and says it reaches it`()
+    async
+  {
+    let beside = await run("hit", "near", "2,1", "20x6", "--pretty")
+    let json = await run("hit", "near", "2,1", "20x6")
+
+    assertInlineSnapshot(of: beside.stdout, as: .lines) {
+      """
+      hit near at 2,1 on 20x6
+      reaches: root/index(0)/index(0)/index(1)/index(1) (Pad, role pad) label "save" asks presses, wheel (near)
+      chain, innermost first:
+        root/index(0)/index(0)/index(0) (_BorderRing, role borderRing)
+        root/index(0)/index(0) (_LayoutContainer, role borderLayout)
+        root/index(0) (VStack, role col)
+        root (TupleView)
+      offered a press, in order:
+        root/index(0)/index(0)/index(1)/index(1) (Pad, role pad) label "save" asks presses, wheel (near)
+
+      """
+    }
+    assertInlineSnapshot(of: json.stdout, as: .lines) {
+      """
+      {"app":"near","chain":[{"asks":[],"path":"root/index(0)/index(0)/index(0)","role":"borderRing","type":"_BorderRing"},{"asks":[],"path":"root/index(0)/index(0)","role":"borderLayout","type":"_LayoutContainer"},{"asks":[],"path":"root/index(0)","role":"col","type":"VStack"},{"asks":[],"path":"root","type":"TupleView"}],"command":"hit","exitCode":0,"offered":[{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"}],"position":"2,1","reaches":{"asks":["presses","wheel"],"label":"save","near":true,"path":"root/index(0)/index(0)/index(1)/index(1)","role":"pad","type":"Pad"},"size":"20x6"}
+
+      """
+    }
+  }
+
+  @Test
+  func `expect hit agrees with a click beside a button, and with a menu open over it`()
+    async throws
+  {
+    let told = Told()
+
+    let report = try await play(
+      """
+      app near
+      size 20x6
+      expect hit 2,1 label=save
+      click 2,1
+      expect hit 2,0 label=save
+      key m
+      expect hit 2,1 label=save
+      click 2,1
+      """, told: told)
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      5 expect hit: a press at 2,0 reaches `root/index(0)`, not `root/index(0)/index(0)/index(1)/index(1)`
+      7 expect hit: a press at 2,1 reaches `root/index(0)`, not `root/index(0)/index(0)/index(1)/index(1)`
+      """
+    }
+    expectNoDifference(
+      told.withoutReleases, ["save: press 1,-1 outside", "menu: press 2,-4 outside"])
+    expectNoDifference(
+      report.trace.compactMap(\.dispatch).flatMap(\.self).map(\.stage),
+      ["near", "captured", nil, "outside", "captured"])
+  }
+
+  @Test
+  func
+    `a selector whose centre is a blank row beside a button names what holds that cell`()
+    async throws
+  {
+    let report = try await play("app near\nsize 20x6\nclick layout=_FrameLayout nth=0\n")
+
+    assertInlineSnapshot(of: failures(report), as: .lines) {
+      """
+      3 click: no press reaches `root/index(0)/index(0)/index(1)/index(0)` (_LayoutContainer): at 3,1, its centre, `root/index(0)` (VStack) covers it
+      """
+    }
   }
 
   private func run(_ arguments: String...) async -> CommandOutput {

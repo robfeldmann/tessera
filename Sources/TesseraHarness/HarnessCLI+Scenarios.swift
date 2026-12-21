@@ -141,7 +141,7 @@ struct RunCommand: HarnessCommand {
       `expect focused \
       SEL` (or `none`), `expect cost NAME<=N...`, `expect cell ROW,COL WORD...`, `expect wireframe PATH REF [at SEL]`, \
       `expect hit X,Y SEL` (a press at the cell reaches the innermost described view SEL \
-      selects), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
+      selects, or the button SEL selects from the blank row beside it), `expect state SEL KEY VALUE` (the node SEL selects holds the state KEY of \
       its view with VALUE, written as `tree` prints it), \
       `expect mouse-tracking none|buttons|motion` (the pointer reporting the \
       views on screen ask the terminal for), and `check [RULE...]`. A statement outside this list is a parse error.
@@ -412,12 +412,16 @@ struct HitCommand: HarnessCommand {
       at the cell X,Y (column, then row) would reach: the innermost described view under \
       the cell, the chain of views that hold it, innermost first, and the views the press \
       is offered to, in order: first the visible views that ask for presses outside themselves, the last in \
-      document order first, then the views on the chain that ask for presses. Each view \
+      document order first, then the views on the chain that ask for presses, then, marked \
+      `near`, a button that takes the press from the blank row directly above or below it, \
+      where the application asks for that. That button is what the press reaches when no \
+      other view takes it. Each view \
       shows its identity path, type, role, label, and the pointer input it asks for \
       (presses, motion, wheel, outside-presses, outside-wheel). A cell on no view \
       reaches nothing. The JSON form is {"app", "command": "hit", "exitCode", "size", \
       "position", "reaches", \
-      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}. \
+      "chain", "offered"}, where each view is {"path", "type", "role", "label", "asks"}, \
+      and a button beside the cell has "near": true. \
       A cell outside the screen is a usage error (exit 2); other errors are those of \
       `shot`. A scenario's `expect hit` statement checks the same reading after its input.
       """)

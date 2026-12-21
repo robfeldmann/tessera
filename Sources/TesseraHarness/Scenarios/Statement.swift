@@ -88,7 +88,7 @@ package enum Statement: Equatable, Sendable {
   case expectFocused(Locator?)
 
   /// `expect hit X,Y SEL`: a press at the cell reaches the view the locator selects, the
-  /// innermost described view under the cell.
+  /// innermost described view under the cell or the button pressed from the row beside it.
   case expectHit(column: Int, row: Int, Locator)
 
   /// `expect mouse-tracking none|buttons|motion`: the pointer reporting the application has

@@ -15,6 +15,10 @@ struct HitReading: Encodable, Equatable, Sendable {
     /// `outside-presses`, `outside-wheel`.
     var asks: [String]
 
+    /// `true` for a button pressed from the blank row beside it, which does not hold the
+    /// cell; absent for every other view.
+    var near: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
     /// The view as a failure names it: its path, type, and label.
     var named: String {
       "`\(path)` (\(type)\(label.map { " \"\($0)\"" } ?? ""))"
@@ -28,6 +32,9 @@ struct HitReading: Encodable, Equatable, Sendable {
       }
       if !asks.isEmpty {
         parts.append("asks \(asks.joined(separator: ", "))")
+      }
+      if near == true {
+        parts.append("(near)")
       }
       return parts.joined(separator: " ")
     }
@@ -43,13 +50,20 @@ struct HitReading: Encodable, Equatable, Sendable {
   /// The views the graph offers a press at the cell, in the order it offers them: first the
   /// visible views that ask for presses outside themselves and are not on the chain, the
   /// last in document order first; then the views on the chain that ask for presses,
-  /// innermost first. A view that takes the press ends the offer, so a later one is only
+  /// innermost first; then, marked ``Entry/near``, the button that takes the press from the
+  /// blank row beside it. A view that takes the press ends the offer, so a later one is only
   /// offered what an earlier one did not take.
   var offered: [Entry]
 
-  /// The view a press reaches: the innermost view on the chain that the projection
-  /// describes, as it does every kind, or the innermost view when none is described.
+  /// The view a press reaches: ``under``, or the button that takes the press from the blank
+  /// row beside it when no other view takes the press. A view on the chain takes it when it
+  /// has an event for a press at the cell, and a view that asks for presses outside itself
+  /// is held to take every one.
   var reaches: Entry?
+
+  /// The view the cell belongs to: the innermost view on the chain that the projection
+  /// describes, as it does every kind, or the innermost view when none is described.
+  var under: Entry?
 
   /// Reads what a press at `position` reaches in `host`.
   @MainActor
@@ -76,7 +90,8 @@ struct HitReading: Encodable, Equatable, Sendable {
         asks: names.filter { asked.contains($0.0) }.map(\.1))
     }
 
-    let paths = host.hitPath(at: position).map(\.description)
+    let hit = host.hitPath(at: position)
+    let paths = hit.map(\.description)
     let onChain = Set(paths)
     // The graph offers a press to the views that ask for presses outside themselves in
     // reverse document order, and skips a hidden view and everything under it. This reads
@@ -90,9 +105,14 @@ struct HitReading: Encodable, Equatable, Sendable {
     let presses = paths.filter { interest[$0]?.contains(.presses) == true }.map(entry)
     let described = Set(projection.nodes.filter { $0.props != nil }.map(\.path))
     let chain = paths.map(entry)
+    let under = chain.first { described.contains($0.path) } ?? chain.first
+    var near = host.nearPress(at: position).map { entry($0.description) }
+    near?.near = true
+    let isTaken =
+      !outside.isEmpty || hit.contains { host.pressEvent(at: position, to: $0) != nil }
     return Self(
       column: position.column, row: position.row, chain: chain,
-      offered: outside + presses,
-      reaches: chain.first { described.contains($0.path) } ?? chain.first)
+      offered: outside + presses + (near.map { [$0] } ?? []),
+      reaches: isTaken ? under : near ?? under, under: under)
   }
 }

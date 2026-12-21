@@ -213,14 +213,15 @@ extension ScenarioPlayer {
   private static func covering(
     _ position: TerminalPosition, named cell: String, host: any ScenarioHost
   ) -> String {
-    guard let top = HitReading.read(at: position, in: host).reaches else {
+    guard let top = HitReading.read(at: position, in: host).under else {
       return "nothing is hit at \(position.column),\(position.row)"
     }
     return "at \(position.column),\(position.row), \(cell), \(top.named) covers it"
   }
 
-  /// Why a press at `column`,`row` does not reach the view `locator` selects as the
-  /// innermost described view there, or `nil` when it does.
+  /// Why a press at `column`,`row` does not reach the view `locator` selects, as the
+  /// innermost described view there or as the button it presses from the row beside it, or
+  /// `nil` when it does.
   static func hitDifference(
     column: Int, row: Int, locator: Locator, host: any ScenarioHost
   ) -> (message: String, actual: String)? {
