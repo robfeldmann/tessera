@@ -893,26 +893,31 @@ func `colour re-runs queue behind the round in flight and coalesce`() async thro
   )
   let generationEmissions = await recorder.count
 
-  func rerun() -> Task<Void, any Error> {
-    Task {
-      try await coordinator.rerunColorRound(
-        scope: .all,
-        timeout: .seconds(60),
-        sleep: { _ in try await suspendUntilCancelled() },
-        emit: { await recorder.append($0) }
-      )
-    }
+  @Sendable func rerun() async throws {
+    try await coordinator.rerunColorRound(
+      scope: .all,
+      timeout: .seconds(60),
+      sleep: { _ in try await suspendUntilCancelled() },
+      emit: { await recorder.append($0) }
+    )
   }
 
-  let first = rerun()
-  await recorder.waitForCount(generationEmissions + 1)
-  let requests = [rerun(), rerun(), rerun()]
-  await coordinator.observe(.primaryDeviceAttributes([1, 2]))
-  try await first.value
-  await recorder.waitForCount(generationEmissions + 2)
-  await coordinator.observe(.primaryDeviceAttributes([1, 2]))
-  for request in requests {
-    try await request.value
+  try await withThrowingTaskGroup { group in
+    group.addTask { try await rerun() }
+    await recorder.waitForCount(generationEmissions + 1)
+    for _ in 0..<3 {
+      group.addTask { try await rerun() }
+    }
+    // Whichever request reaches the coordinator first queues behind the round in flight;
+    // the other two coalesce into it and return at once. Waiting for those two puts all
+    // three in before the round ends, however the requests are scheduled.
+    try await group.next()
+    try await group.next()
+    await coordinator.observe(.primaryDeviceAttributes([1, 2]))
+    try await group.next()
+    await recorder.waitForCount(generationEmissions + 2)
+    await coordinator.observe(.primaryDeviceAttributes([1, 2]))
+    try await group.waitForAll()
   }
 
   let emissions = await recorder.values.suffix(2)
