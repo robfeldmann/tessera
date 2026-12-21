@@ -89,6 +89,10 @@ package struct PointerEvent {
 
   /// The charset the view was drawn in, which sets the width of glyphs and keycaps, so a
   /// view that works out what a cell shows measures it the way it was drawn.
+  ///
+  /// This is the charset of the view's last update even during a capture, where
+  /// ``environment`` is the press's: a drag or a release is hit against what the view
+  /// shows now, as ``position`` and ``size`` are.
   package var charset: Charset
 
   /// The view's environment at its last update; for a drag or a release, the environment
