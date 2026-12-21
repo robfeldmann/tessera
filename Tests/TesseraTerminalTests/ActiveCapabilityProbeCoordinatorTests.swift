@@ -905,6 +905,7 @@ func `colour re-runs queue behind the round in flight and coalesce`() async thro
   try await withThrowingTaskGroup { group in
     group.addTask { try await rerun() }
     await recorder.waitForCount(generationEmissions + 1)
+    #expect(await recorder.count == generationEmissions + 1)
     for _ in 0..<3 {
       group.addTask { try await rerun() }
     }
@@ -916,6 +917,7 @@ func `colour re-runs queue behind the round in flight and coalesce`() async thro
     await coordinator.observe(.primaryDeviceAttributes([1, 2]))
     try await group.next()
     await recorder.waitForCount(generationEmissions + 2)
+    #expect(await recorder.count == generationEmissions + 2)
     await coordinator.observe(.primaryDeviceAttributes([1, 2]))
     try await group.waitForAll()
   }
@@ -1165,7 +1167,9 @@ private actor SleepCallCounter {
 }
 
 private actor ProbeEmissionRecorder {
-  private var countWaiters: [(Int, CheckedContinuation<Void, Never>)] = []
+  private var countWaiters:
+    [(id: Int, count: Int, continuation: CheckedContinuation<Void, Never>)] = []
+  private var nextWaiterID = 0
   private(set) var values: [[UInt8]] = []
 
   var count: Int {
@@ -1174,20 +1178,39 @@ private actor ProbeEmissionRecorder {
 
   func append(_ bytes: [UInt8]) {
     values.append(bytes)
-    let ready = countWaiters.filter { values.count >= $0.0 }
-    countWaiters.removeAll { values.count >= $0.0 }
-    for (_, continuation) in ready {
-      continuation.resume()
+    let ready = countWaiters.filter { values.count >= $0.count }
+    countWaiters.removeAll { values.count >= $0.count }
+    for waiter in ready {
+      waiter.continuation.resume()
     }
   }
 
+  /// Returns once `count` emissions are recorded, or once the waiting task is cancelled, so
+  /// a test's time limit ends a wait for an emission that never comes.
   func waitForCount(_ count: Int) async {
     guard values.count < count else {
       return
     }
-    await withCheckedContinuation { continuation in
-      countWaiters.append((count, continuation))
+    let id = nextWaiterID
+    nextWaiterID += 1
+    await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        if Task.isCancelled {
+          continuation.resume()
+        } else {
+          countWaiters.append((id, count, continuation))
+        }
+      }
+    } onCancel: {
+      Task { await self.endWait(id) }
     }
+  }
+
+  private func endWait(_ id: Int) {
+    guard let index = countWaiters.firstIndex(where: { $0.id == id }) else {
+      return
+    }
+    countWaiters.remove(at: index).continuation.resume()
   }
 }
 
