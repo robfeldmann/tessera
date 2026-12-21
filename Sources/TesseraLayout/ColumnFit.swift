@@ -27,9 +27,10 @@ package struct ColumnFitColumn: Equatable, Sendable {
 /// each share rounded down, and the last of them takes what rounding leaves. When the kept
 /// columns still overflow, the growing columns give up width first, each down to
 /// ``growLeast`` at most, in proportion to its width above that; the cells that do not
-/// divide evenly come off the last of them. Because the fit test already counted them
-/// at that width, this always makes several kept columns fit; only the last column
-/// standing can still overflow, and it narrows to the available width.
+/// divide evenly come off one each, from the last growing column backwards. Because the
+/// fit test already counted them at that width, this always makes several kept columns
+/// fit; only the last column standing can still overflow, and it narrows to the available
+/// width.
 ///
 /// Edge cases:
 /// - No columns resolve to no widths and a total of 0.

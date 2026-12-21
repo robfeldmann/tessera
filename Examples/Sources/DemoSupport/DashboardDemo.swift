@@ -18,8 +18,8 @@ import TesseraHarness
 /// of Deploys and Pods, and the section of Config, sit in a scroll view, so a short page
 /// cuts them; see ``PageFit`` for what gives way, in order, as the height shrinks. Under 80
 /// columns the table or the tree takes the tab alone, and a row's card is a screen of its
-/// own: Enter, or a tap on the row already chosen, shows it, with Back on its head, and Esc
-/// or Back goes back to the row chosen before.
+/// own: Enter shows it, and on Deploys so does a tap on the row already chosen, with Back
+/// on its head, and Esc or Back goes back to the row chosen before.
 ///
 /// The keys, and the view that owns each:
 ///
@@ -27,8 +27,8 @@ import TesseraHarness
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
 ///   the tree and the lists; on Deploys the card beside the table follows. Right and Left
 ///   open and close the pod tree's parents.
-/// - Under 80 columns Enter on a deploy or a pod shows its card as a screen of its own, and
-///   Esc goes back (the program).
+/// - Under 80 columns Enter on a deploy shows its card as a screen of its own (the table),
+///   Enter on a pod does (the program), and Esc goes back (the program).
 /// - Page down and page up move the selection of the table, the feed and a tree cut off by
 ///   its height a view of rows, the rows scrolling as far. The wheel scrolls the rows of
 ///   the table, the tree and the feed and leaves the selection where it is.
@@ -38,9 +38,10 @@ import TesseraHarness
 ///   lists them, as the legend does where it shows.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
 ///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
-///   the pod, `e` edits the config section (the buttons). The card's Logs button names
-///   what a press shows next: `Logs` over the checks, `Checks` over a log. Promote, Roll
-///   back and Restart
+///   the pod, `e` edits the config section (the buttons); under 80 columns, where the
+///   card's buttons are off the page, the program declares `p`, Shift-R, `l` and Shift-S
+///   itself, so the legend lists them. The card's Logs button names what a press shows
+///   next: `Logs` over the checks, `Checks` over a log. Promote, Roll back and Restart
 ///   ask first in a confirm in the dock, which takes every key while it shows: `y`
 ///   confirms, Esc cancels, Left, Right, Tab and Shift-Tab move its highlight, Enter
 ///   presses the highlighted button, and no other key but Ctrl-C reaches the page (the
@@ -48,10 +49,12 @@ import TesseraHarness
 /// - F10 opens the menubar (the menubar). On Config `1` to `5` pick the section, and `2`
 ///   pressed again on Environments opens its group, whose open menu takes ↑, ↓, Enter and
 ///   Esc and holds every other key (the nav).
-/// - The program declares `q` to quit, Esc to leave editing and Shift-J and Shift-K to
-///   scroll the card, each with `keyBinding`, so the legend lists them and a listed key is
-///   a handled key; Shift-J and Shift-K share one label, so the legend reads them as one
-///   entry, and are on only while the card's scroll view has rows to scroll.
+/// - The program declares `q` to quit, Esc to cancel the Config edit, Shift-J and Shift-K
+///   to scroll the card, and under 80 columns Esc to go back from a card, Enter to open a
+///   pod, and `p`, Shift-R, `l` and Shift-S, each with `keyBinding`, so the legend lists
+///   them and a listed key is a handled key; Shift-J and Shift-K share one label, so the
+///   legend reads them as one entry, and are on only while the card's scroll view has rows
+///   to scroll.
 ///   `q` is off while the Config editor shows, so its edit is not lost by a stray key; Esc
 ///   is on only while the editor shows.
 ///

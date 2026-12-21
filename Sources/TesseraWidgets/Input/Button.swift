@@ -179,8 +179,9 @@ extension Button {
     return press()
   }
 
-  /// A click or its key: the action runs unless the button is busy or disabled; either way
-  /// the press is taken.
+  /// A click or its key: the action runs unless the button is busy, which takes the press
+  /// and runs nothing. A disabled button declares no key, and a click on it, or a call
+  /// here, answers `.ignored`.
   func press() -> EventDisposition {
     guard disabled == nil else {
       return .ignored

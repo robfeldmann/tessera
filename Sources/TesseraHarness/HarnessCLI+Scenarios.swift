@@ -196,8 +196,11 @@ struct RunCommand: HarnessCommand {
       """
       Write each scenario's trace under DIR, as DIR/PATH.trace.jsonl, one JSON record per \
       step: the event, why the frame was drawn (`reasons`), the nodes and rows that \
-      changed, and what the step cost. Read it to learn why a redraw happened. The trace \
-      is not promised to stay as it is.
+      changed, and what the step cost, with `dispatch` (which view took each key, paste, \
+      or pointer event, and at which stage), `focus` (each move of focus and why), and \
+      `state` (what a view's own state changed). Read it to learn why a redraw happened, \
+      which view took an event, or why focus moved. The trace is not promised to stay as \
+      it is.
       """,
       valueName: "dir"))
   var trace: String?

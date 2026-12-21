@@ -23,8 +23,9 @@ private struct _SubviewWrapper {
 
 /// An explicit, synchronous runtime tree reconciled from declarative view values.
 public final class ViewGraph {
-  /// How many layout passes one ``layoutIfNeeded()`` takes at most while the readers of
-  /// the declared keys, and the programs told their scroll views' ports, settle.
+  /// How many counted layout passes one ``layoutIfNeeded()`` takes at most while the
+  /// readers of the declared keys, and the programs told their scroll views' ports,
+  /// settle; a pass laid out again for a change of focus or for a reveal is not counted.
   private static let maximumSettlingPasses = 3
 
   private let makeRoot: () -> any View
@@ -402,8 +403,10 @@ extension ViewGraph {
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
   /// A resize and every other event are never routed and answer `.ignored`. The graph
-  /// changes no state of its own beyond focus and the held press; a view that takes an
-  /// event changes the app's state, which the next ``update()`` brings into the graph.
+  /// changes no state of its own beyond focus, the held press, the last press it counts
+  /// clicks by, whether the focused view took the event (which decides how the next layout
+  /// reveals it), and the record of the last dispatch; a view that takes an event
+  /// changes the app's state, which the next ``update()`` brings into the graph.
   ///
   /// The event carries no time, so every press counts as a single click.
   public func dispatch(_ event: InputEvent) -> EventDisposition {
