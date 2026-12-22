@@ -20,16 +20,21 @@ private struct PointerCapture {
   /// user turns to the keyboard, as
   /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
   var holdsReveal = true
+  /// For a press that reached the taker from a label, the node that holds the labels and
+  /// the taker.
+  let labelled: RuntimeNode?
 
   /// The capture of a press of `button` by `node` with `clickCount`, which sent the node
   /// `pressEvent`.
   init(
-    node: RuntimeNode, button: MouseButton, clickCount: Int, pressEvent: DescribedEvent?
+    node: RuntimeNode, button: MouseButton, clickCount: Int, pressEvent: DescribedEvent?,
+    labelled: RuntimeNode? = nil
   ) {
     self.node = node
     self.button = button
     self.clickCount = clickCount
     self.pressEvent = pressEvent
+    self.labelled = labelled
     self.environment = node.environment
   }
 }
@@ -513,10 +518,15 @@ extension PointerRouter {
       guard let capture else {
         return record
       }
+      // A drag of a press on a label started on no cell of the view, so it moves nothing.
+      if capture.labelled != nil, case .drag = mouse.kind {
+        return record
+      }
       var isOnPressedView = false
       if case .release = mouse.kind {
-        isOnPressedView = pressReaches(
-          capture.node, at: mouse.position, along: chain, on: surface)
+        isOnPressedView =
+          (chain.first.map { isLabel($0, under: capture.labelled) } ?? false)
+          || pressReaches(capture.node, at: mouse.position, along: chain, on: surface)
       }
       offerCaptured(
         mouse, clickCount: capture.clickCount, following: true,
@@ -564,7 +574,7 @@ extension PointerRouter {
   }
 
   /// Routes a press with no press held: to the views that ask for presses outside them,
-  /// then along `chain`, then, for a primary press, to the view that takes it from the blank
+  /// then, for a primary press on a label, to what it labels, then along `chain`, then, for a primary press, to the view that takes it from the blank
   /// row beside it; the view that takes it captures what follows, and a primary press
   /// focuses the view it is meant for. Answers the node of the view that took the press.
   private func routePress(
@@ -579,6 +589,14 @@ extension PointerRouter {
       capture = PointerCapture(
         node: taker, button: button, clickCount: clicks.count(for: taker),
         pressEvent: record.describedEvent)
+      return taker
+    }
+    if button == .left, let label = chain.first, isLabel(label, under: label.parent),
+      let labelled = label.parent,
+      let taker = pressLabelled(
+        mouse, clicks: clicks, holder: labelled, under: labelled, to: &record,
+        receive: receive)
+    {
       return taker
     }
     var chain = chain
@@ -626,6 +644,59 @@ extension PointerRouter {
     record.describedEvent = declined.event
     record.path.append(owner.identity)
     return declined.node
+  }
+
+  /// Whether `node` is a label held by `holder`.
+  private func isLabel(_ node: RuntimeNode, under holder: RuntimeNode?) -> Bool {
+    holder != nil && node.parent === holder && node.view is any _PressLabelView
+  }
+
+  /// Offers the primary press `mouse`, on a label `holder` holds, to the views under
+  /// `node` in document order, as ``_PressLabelView`` says; answers the node of the view
+  /// that took the press or that the press is for the focus of, `nil` when there is none.
+  private func pressLabelled(
+    _ mouse: MouseEvent, clicks: ClickCount, holder: RuntimeNode, under node: RuntimeNode,
+    to record: inout DispatchRecord, receive: EventReceiver
+  ) -> RuntimeNode? {
+    for child in node.children
+    where !child.isHidden && (child.view as? any _InertView)?.isInert != true {
+      if let view = child.view as? any DescribedView, !child.clip.isEmpty {
+        if view.pointerInterest.contains(.presses) {
+          record.path.append(child.identity)
+          var press = mouse
+          press.position = child.frame.origin
+          let count = clicks.count(for: child)
+          let pointer = Self.pointerEvent(
+            press, at: child, clickCount: count, isFromLabel: true)
+          if let described = view.describedEvent(for: pointer),
+            receive(described, child, view) == .handled
+          {
+            record.disposition = .handled
+            record.handler = child.identity
+            record.stage = .label
+            record.describedEvent = described
+            capture = PointerCapture(
+              node: child, button: .left, clickCount: count, pressEvent: described,
+              labelled: holder)
+            focusOnPress(
+              button: .left, taker: child,
+              along: Array(sequence(first: child, next: \.parent)), to: &record)
+            return child
+          }
+        } else if focus.isInOrder(child) {
+          focusOnPress(
+            button: .left, taker: nil,
+            along: Array(sequence(first: child, next: \.parent)), to: &record)
+          return child
+        }
+      }
+      if let taker = pressLabelled(
+        mouse, clicks: clicks, holder: holder, under: child, to: &record, receive: receive
+      ) {
+        return taker
+      }
+    }
+    return nil
   }
 
   /// Focuses the innermost focusable view on `chain` with the cause `click` after a
@@ -810,11 +881,13 @@ extension PointerRouter {
 
 extension PointerRouter {
   /// `mouse` as the view at `node` meets it: its position relative to the node's frame,
-  /// and for a drag or a release, the press it follows from `capture`, and for a release,
-  /// whether a press there would go to the node's view, `isOnPressedView`.
+  /// for a drag or a release, the press it follows from `capture`, for a release, whether
+  /// a press there would go to the node's view, `isOnPressedView`, and for a press from a
+  /// label, `isFromLabel`.
   private static func pointerEvent(
     _ mouse: MouseEvent, at node: RuntimeNode, clickCount: Int = 1,
-    following capture: PointerCapture? = nil, isOnPressedView: Bool = false
+    following capture: PointerCapture? = nil, isOnPressedView: Bool = false,
+    isFromLabel: Bool = false
   ) -> PointerEvent {
     func local(_ position: TerminalPosition) -> TerminalPosition {
       TerminalPosition(
@@ -830,7 +903,8 @@ extension PointerRouter {
       charset: node.environment.charset,
       environment: capture?.environment ?? node.environment,
       pressEvent: capture?.pressEvent,
-      isOnPressedView: isOnPressedView)
+      isOnPressedView: isOnPressedView,
+      isFromLabel: isFromLabel || capture?.labelled != nil)
   }
 }
 

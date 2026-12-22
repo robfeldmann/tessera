@@ -66,6 +66,16 @@ package enum PointerTracking: Equatable, Sendable {
   }
 }
 
+/// A view that labels what its parent holds beside it, as a field's label and note do.
+///
+/// A primary press on it goes to the first view under its parent, in document order, that
+/// takes it, by the rules of a press on that view: one that asks for presses is sent the
+/// press at its first cell with ``PointerEvent/isFromLabel`` set, holds the capture and
+/// takes the focus, and a focusable one that asks for none takes the focus. A view out of
+/// sight, hidden or inert is passed by, as no press reaches it. The release counts as on the
+/// pressed view over any label under that parent too, and the drags between reach no view.
+package protocol _PressLabelView {}
+
 /// A pointer event as one described view meets it: what happened, and where, in the view's
 /// own cells.
 ///
@@ -123,6 +133,12 @@ package struct PointerEvent {
   /// ``isInside``. `false` for every other event.
   package var isOnPressedView: Bool
 
+  /// Whether the press, or for a release the press it follows, landed on a
+  /// ``_PressLabelView`` rather than on the view. The press's position is then the view's
+  /// first cell, which the user did not point at: a view where the place says something
+  /// takes such a press for the focus and changes nothing by it.
+  package var isFromLabel: Bool
+
   /// Whether `position` falls on the view.
   package var isInside: Bool {
     (0..<size.columns).contains(position.column) && (0..<size.rows).contains(position.row)
@@ -138,7 +154,8 @@ package struct PointerEvent {
     charset: Charset,
     environment: EnvironmentValues = EnvironmentValues(),
     pressEvent: DescribedEvent? = nil,
-    isOnPressedView: Bool = false
+    isOnPressedView: Bool = false,
+    isFromLabel: Bool = false
   ) {
     self.kind = kind
     self.position = position
@@ -149,5 +166,6 @@ package struct PointerEvent {
     self.environment = environment
     self.pressEvent = pressEvent
     self.isOnPressedView = isOnPressedView
+    self.isFromLabel = isFromLabel
   }
 }

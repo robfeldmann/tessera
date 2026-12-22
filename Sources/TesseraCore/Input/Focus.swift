@@ -86,6 +86,8 @@ package enum DispatchStage: Equatable, Sendable {
   case hover
   /// For a key or a paste, the visible view that captures input, which takes every one.
   case inputCapture
+  /// A view a primary press on its label reached: see ``_PressLabelView``.
+  case label
   /// An open layer, which kept an event no view in it took from the page and the program;
   /// or the owner of a layer, which was sent the event that closes it, or took an event a
   /// view of the layer made and nothing in the layer took.
