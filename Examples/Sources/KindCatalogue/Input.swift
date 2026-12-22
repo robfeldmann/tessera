@@ -370,6 +370,44 @@ extension InputPage {
   }
 }
 
+// MARK: - A driven input
+
+extension InputPage {
+  /// A search field whose text the program owns, over the text it holds and the last one it
+  /// was sent: Enter and the button at the field's end send it, and the mark in the field
+  /// clears it. The button under them is on the letter `q`, which a person typing does not
+  /// press.
+  @MainActor
+  package final class DrivenInput: Application {
+    private var text = ""
+    private var sent = ""
+    private var quits = 0
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        Input(Binding(get: { self.text }, set: { self.text = $0 }))
+          .icon(.search).clear().placeholder("Search rows")
+          .buttons([EditorButton("send", text: "Send").variant(.primary)])
+          .onSubmit { self.sent = self.text }
+          .onAction { act in
+            switch act.name {
+            case "clear": self.text = ""
+            case "send": self.sent = self.text
+            default: break
+            }
+          }
+        Text("text: \(text)")
+        Text("sent: \(sent)")
+        Button("Quit \(quits)") { self.quits += 1 }.keyboardShortcut("q")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+  }
+}
+
 // MARK: - Otp
 
 extension InputPage {

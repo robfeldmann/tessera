@@ -1,0 +1,36 @@
+# A text typed, moved in, selected, pasted into and sent by keys alone. A letter with a
+# combining mark is one character, as a joined emoji is, and a wide character is two cells;
+# the letter `q` goes to the text and not to the button that has it as its key.
+app kinds/input/driven
+size 40x4
+term colors=true theme=probe
+
+expect focused role=input
+type "café"
+expect state role=input cursor 4
+type " 日本qq"
+expect text 1 "text: café 日本qq"
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+expect state role=input anchor 9
+shot selected
+paste "👨‍👩‍👧"
+expect text 1 "text: café 日本👨‍👩‍👧"
+expect state role=input cursor 8
+key ArrowLeft
+key Backspace
+expect text 1 "text: café 日👨‍👩‍👧"
+type "本"
+key Home
+key Shift+End
+key ArrowLeft
+expect state role=input cursor 0
+key Alt+ArrowRight
+type "s"
+key Enter
+expect text 1 "text: cafés 日本👨‍👩‍👧"
+expect text 2 "sent: cafés 日本👨‍👩‍👧"
+expect text 3 "▐Quit 0  q▌"
+expect state role=input cursor 5
+check
+shot sent

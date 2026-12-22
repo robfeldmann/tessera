@@ -1,0 +1,31 @@
+# The text of `kind-input-keys` made with the pointer: a press puts the caret before the
+# character under it, either cell of a wide one included, the mark in the field clears the
+# text, and the button at its end sends it.
+app kinds/input/driven
+size 40x4
+term colors=true theme=probe
+
+paste "wrong"
+click role=control label=clear
+expect text 1 "text:"
+paste "café 日👨‍👩‍👧"
+expect state role=input cursor 7
+click 6,0
+expect state role=input cursor 5
+click 7,0
+expect state role=input cursor 5
+click 8,0
+expect state role=input cursor 6
+type "本"
+click 0,0
+expect state role=input cursor 0
+click 5,0
+expect state role=input cursor 4
+type "s"
+click label=Send
+expect text 1 "text: cafés 日本👨‍👩‍👧"
+expect text 2 "sent: cafés 日本👨‍👩‍👧"
+expect text 3 "▐Quit 0  q▌"
+expect state role=input cursor 5
+check
+shot sent

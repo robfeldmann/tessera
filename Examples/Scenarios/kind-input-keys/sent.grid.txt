@@ -1,0 +1,20 @@
+── chars ──
+┃cafés 日本👨‍👩‍👧                  ⊗┃ ▐Send▌
+text: cafés 日本👨‍👩‍👧
+sent: cafés 日本👨‍👩‍👧
+▐Quit 0  q▌
+── style ──
+ABBBBBBBBBBBB.................CCA.DEEEED
+BBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBB
+FGGGGGGHHHF
+── legend ──
+.  default
+A  fg=focus bold
+B  fg=primary
+C  fg=secondary
+D  fg=accent
+E  fg=contrast bg=accent bold
+F  fg=surface
+G  fg=primary bg=surface
+H  fg=secondary bg=surface
