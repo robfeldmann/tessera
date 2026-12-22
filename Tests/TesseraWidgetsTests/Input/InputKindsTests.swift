@@ -455,7 +455,7 @@ struct `Input kinds` {
 
   @Test
   func `the Input page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(InputKinds.kinds) == 2)
+    #expect(fallbackCount(InputKinds.kinds) == 1)
   }
 
   @Test

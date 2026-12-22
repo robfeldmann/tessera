@@ -60,6 +60,8 @@ import TesseraTerminalInput
   private var monthAction: ((String) -> Void)?
 
   package var viewState = CalendarState()
+  /// The weeks a date field's short layer shows; `nil` shows the whole month.
+  var window: CalendarWindow?
 
   package var takesFocus: Bool {
     changeAction != nil
@@ -70,10 +72,19 @@ import TesseraTerminalInput
   }
 
   public var body: some View {
+    leaf
+  }
+
+  /// The calendar's drawing.
+  var leaf: CalendarLeaf {
     CalendarLeaf(
       days: days(viewState), month: viewState.month, variant: variant,
       weekStart: firstWeekday, presets: presets, preset: preset, note: note,
-      isReadOnly: changeAction == nil)
+      isReadOnly: changeAction == nil, weeks: weeks)
+  }
+
+  private var weeks: Range<Int> {
+    window?.weeks ?? 0..<CalendarMonth.gridWeeks
   }
 
   /// A calendar whose selection is `selection`.
@@ -195,7 +206,7 @@ extension CalendarView {
   }
 
   /// The weekday a week starts on, 0 for Monday.
-  private var firstWeekday: Int {
+  var firstWeekday: Int {
     weekStart == .sun ? 6 : 0
   }
 
@@ -224,7 +235,7 @@ extension CalendarView {
       .clamped(earliest: CalendarDay(earliest), latest: CalendarDay(latest))
   }
 
-  private func days(_ state: CalendarState) -> CalendarDays {
+  func days(_ state: CalendarState) -> CalendarDays {
     var days = CalendarDays()
     days.today = CalendarDay(today)
     days.earliest = CalendarDay(earliest)
@@ -470,12 +481,12 @@ extension CalendarView {
     // than one with a row to a week has two.
     let oneRow = CalendarLayout(
       variant: variant, presets: presets, note: note, tallWeeks: false,
-      width: size.columns)
+      width: size.columns, weeks: weeks)
     let layout =
-      size.rows > oneRow.size.rows
+      window?.tallWeeks ?? (size.rows > oneRow.size.rows)
       ? CalendarLayout(
         variant: variant, presets: presets, note: note, tallWeeks: true,
-        width: size.columns)
+        width: size.columns, weeks: weeks)
       : oneRow
     let days = days(viewState)
     let isReadOnly = changeAction == nil
@@ -505,7 +516,7 @@ extension CalendarView {
       }
     }
     for (index, day) in days.grid.enumerated() {
-      guard let day else {
+      guard let day, layout.shows(index) else {
         continue
       }
       let position = layout.position(ofDay: index)
@@ -577,7 +588,7 @@ extension CalendarView {
     CalendarLayout(
       variant: variant, presets: presets, note: note,
       tallWeeks: pointer.environment.kindLooks.calendarWeek == .twoRows,
-      width: pointer.size.columns)
+      width: pointer.size.columns, weeks: weeks)
   }
 
   /// The index on the grid of the day at `position` that can be picked.

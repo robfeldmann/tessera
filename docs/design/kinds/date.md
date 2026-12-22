@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: date
 swift: DateView
 page: Input
 group: choices
 milestone: 3
-cells: fallback
+cells: drawn
 described: true
 props:
 - cursor
@@ -769,7 +769,7 @@ t  fg=primary underline -- today
 
 ### Over a form
 
-A settings form with the calendar of its third field up. Every label is right-aligned in 12 cells and every control starts at the 15th column.
+A settings form with the calendar of its third field up. Every label is right-aligned in 12 cells and every control starts at the 15th column. The third field takes no day before October 6, 2026.
 
 ```wireframe 80x17 id=form-80
 Settings  acme-api
@@ -1407,20 +1407,22 @@ ffffffff..dddddddd
 ......................................d
 
 .....fffffff..f.....................df
-
-............fffffff.ffff.........d...d
-............dd..dd..dd..dd..dd..dd..dd
-.........................d...d...d...d
-.............d
-............tt
-
-...........................fAA
+..........dddddddddddddddddddddddddddddd
+..........d.fffffff.ffff.........d...d.d
+..........d.dd..dd..dd..dd..dd..dd..dd.d
+..........d..............d...d...d...d.d
+..........d..d.........................d
+..........d.tt.........................d
+..........d............................d
+..........d................fAA.........d
+..........d............................d
+..........dddddddddddddddddddddddddddddd
 
 
 ── legend ──
 .  default
 A  reverse bold -- a chosen day
-d  dim -- `▾`, a weekday, a step, the note, a day outside the limits, disabled
+d  dim -- `▾`, a weekday, a step, the note, a day outside the limits, disabled, the ring of the layer
 f  bold -- a title, the label and edges of the field with focus, the cursor
 t  underline -- today
 ```

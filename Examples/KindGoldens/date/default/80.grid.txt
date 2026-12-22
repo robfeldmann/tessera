@@ -1,15 +1,19 @@
 ── chars ──
-┌╌ dateView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+│Oct 30, 2026         ▾│
 
-┌╌ dateView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+│Start day            ▾│
 
-┌╌ dateView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+│Oct 19 – 30, 2026    ▾│
 
-┌╌ dateView ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌┘
+│Choose days          ▾│
 ── style ──
+......................A
+
+.AAAAA.AAA............A
+
+......................A
+
+.AAAAAA.AAAA..........A
 ── legend ──
 .  default
+A  dim

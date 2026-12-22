@@ -95,10 +95,10 @@ extension InputPage {
       KindState("calendar", "week", contentCharacters: "·…") { calendarWeek() },
       KindState("calendar", "preview", contentCharacters: "–·") { calendarPreview() },
 
-      KindState("date", "default") { date() },
-      KindState("date", "open") { dateOpen(step: 0) },
-      KindState("date", "open-step-1") { dateOpen(step: 1) },
-      KindState("date", "preview") { datePreview() },
+      KindState("date", "default") { date().inert() },
+      KindState("date", "open", rows: 12) { dateOpen(step: 0).inert() },
+      KindState("date", "open-step-1") { dateOpen(step: 1).inert() },
+      KindState("date", "preview", rows: 17) { datePreview().inert() },
 
       KindState("slider", "default") { slider().inert() },
       KindState("slider", "accent") { sliderAccent().inert() },
@@ -885,65 +885,117 @@ extension InputPage {
 // MARK: - Date
 
 extension InputPage {
+  /// `view` with a handler that keeps nothing: a field with none is read-only, and shows
+  /// its value alone.
+  private static func changeable(_ view: DateView) -> DateView {
+    view.onChange { _ in }
+  }
+
   /// The section `date`: a day, a placeholder with limits, a range, and an empty range.
   @ViewBuilder
   private static func date() -> some View {
     Col(spacing: .md) {
-      DateView(.day("2026-10-30")).today("2026-10-12")
-      DateView()
-        .placeholder("Start day")
-        .earliest("2026-10-06")
-        .weekStart(.sun)
-        .cursor("2026-10-07")
-      DateView(.range("2026-10-19", "2026-10-30")).range()
-      DateView().range().placeholder("Choose days")
+      changeable(DateView(.day("2026-10-30")).today("2026-10-12"))
+      changeable(
+        DateView()
+          .placeholder("Start day")
+          .earliest("2026-10-06")
+          .weekStart(.sun)
+          .cursor("2026-10-07"))
+      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateView().range().placeholder("Choose days"))
     }
   }
 
-  /// The section `date open`: both fields open under their calendars, then closed on the
-  /// chosen days.
+  /// The section `date open`: a day's field under its calendar, which covers the field of
+  /// a range waiting for its end, then both closed on the chosen days.
   @ViewBuilder
   private static func dateOpen(step: Int) -> some View {
     Col(spacing: .md) {
-      if step == 0 {
+      changeable(
         DateView(.day("2026-10-30"))
-          .open()
+          .open(step == 0)
           .month("2026-10")
           .latest("2026-10-31")
           .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
-          .note("Due on Friday")
-        DateView(.range("2026-10-19", nil))
-          .range()
-          .open()
-          .month("2026-10")
-          .earliest("2026-10-06")
-          .latest("2026-10-27")
-          .weekStart(.mon)
-      } else {
-        DateView(.day("2026-10-30"))
-          .open(false)
-          .month("2026-10")
-          .latest("2026-10-31")
-          .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
-          .note("Due on Friday")
-        DateView(.range("2026-10-19", "2026-10-27"))
+          .note("Due on Friday"))
+      changeable(
+        DateView(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
           .range()
           .open(false)
           .month("2026-10")
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.mon)
-      }
+          .weekStart(.mon))
     }
   }
 
   /// The preview `date`: closed with a day, with a range, with a placeholder, and open.
   @ViewBuilder
   private static func datePreview() -> some View {
-    DateView(.day("2026-10-30"))
-    DateView(.range("2026-10-19", "2026-10-30")).range()
-    DateView().placeholder("Start date")
-    DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10")
+    Col(spacing: .md) {
+      changeable(DateView(.day("2026-10-30")))
+      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateView().placeholder("Start date"))
+      changeable(
+        DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
+    }
+  }
+}
+
+// MARK: - Date, driven
+
+extension InputPage {
+  /// A day's field above a range's, with the program owning each value and keeping neither
+  /// calendar's `open`. It refuses a day before today, and three rows tell what it holds and
+  /// what the fields told it.
+  @MainActor
+  package final class DrivenDates: Application {
+    private static let today = "2026-10-12"
+
+    private var day = CalendarValue.day("2026-10-30")
+    private var days = CalendarValue.range("2026-10-19", "2026-10-30")
+    private var shown = false
+    private var refused: String?
+
+    package var body: some View {
+      VStack(alignment: .leading, spacing: 0) {
+        DateView(day)
+          .today(Self.today)
+          .latest("2026-10-31")
+          .onToggle { self.shown = !$0 }
+          .onChange {
+            guard case .day(let picked) = $0 else {
+              return
+            }
+            guard picked >= Self.today else {
+              self.refused = picked
+              return
+            }
+            self.day = $0
+          }
+        DateView(days)
+          .range()
+          .today(Self.today)
+          .onToggle { self.shown = !$0 }
+          .onChange { self.days = $0 }
+        Text(held(day))
+        Text(held(days))
+        Text("calendar: \(shown ? "shown" : "closed")")
+        Text("refused: \(refused ?? "none")")
+      }
+    }
+
+    package init() {}
+
+    package func apply(_ event: InputEvent) {}
+
+    private func held(_ value: CalendarValue) -> String {
+      switch value {
+      case .day(let day): day
+      case .range(let first, let last): "\(first) to \(last ?? "none")"
+      }
+    }
   }
 }
 
@@ -1468,7 +1520,7 @@ extension InputPage {
       }
       .error("Quota allows 2 replicas")
       Field("Due", variant: .grid) {
-        DateView(.day("2026-10-30"))
+        changeable(DateView(.day("2026-10-30")))
       }
     }
   }

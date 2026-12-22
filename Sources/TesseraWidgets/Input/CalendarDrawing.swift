@@ -85,14 +85,19 @@ struct CalendarLayout: Equatable {
   let presetColumns: Int
   /// The note, wrapped, on the rows under the days.
   let note: [String]
+  /// The weeks of the grid that are drawn; a month's six unless a short window scrolls
+  /// them.
+  let weeks: Range<Int>
 
   init(
     variant: CalendarVariant?,
     presets: [CalendarPreset],
     note: String?,
     tallWeeks: Bool,
-    width proposal: Int?
+    width proposal: Int?,
+    weeks: Range<Int> = 0..<CalendarMonth.gridWeeks
   ) {
+    self.weeks = weeks
     let isWeek = variant == .week
     presetCount = isWeek ? presets.count : 0
     presetColumns =
@@ -106,7 +111,7 @@ struct CalendarLayout: Equatable {
     titleRow = isStacked ? presetCount + 1 : 0
     gridRow = titleRow + 2
     rowStride = !isWeek && tallWeeks ? 2 : 1
-    gridRows = isWeek ? 1 : (CalendarMonth.gridWeeks - 1) * rowStride + 1
+    gridRows = isWeek ? 1 : (weeks.count - 1) * rowStride + 1
     hasSteps = !isWeek
 
     let base = gridColumn + Self.weekColumns
@@ -130,11 +135,16 @@ struct CalendarLayout: Equatable {
     CalendarMonth.gridWeeks * 7 + row
   }
 
+  /// Whether the week of the day at `index` of the grid is drawn.
+  func shows(_ index: Int) -> Bool {
+    weeks.contains(index / 7)
+  }
+
   /// The first cell of the day at `index` of the grid.
   func position(ofDay index: Int) -> TerminalPosition {
     TerminalPosition(
       column: gridColumn + index % 7 * Self.dayColumns,
-      row: gridRow + index / 7 * rowStride)
+      row: gridRow + (index / 7 - weeks.lowerBound) * rowStride)
   }
 
   /// The index of the grid's cell at `position`. A blank row under a week is that week's.
@@ -144,7 +154,7 @@ struct CalendarLayout: Equatable {
     guard (0..<Self.weekColumns).contains(column), (0..<gridRows).contains(row) else {
       return nil
     }
-    return row / rowStride * 7 + column / Self.dayColumns
+    return (row / rowStride + weeks.lowerBound) * 7 + column / Self.dayColumns
   }
 
   /// The first cell of the step `offset` months away, -1 or 1.
@@ -251,6 +261,8 @@ struct CalendarLeaf: Equatable, LeafView {
   var note: String?
   /// Whether the calendar takes no input, so its cursor is the program's and always drawn.
   var isReadOnly = false
+  /// The weeks drawn.
+  var weeks = 0..<CalendarMonth.gridWeeks
 
   private static func mark(_ tone: Tone?, in charset: Charset) -> String {
     let plain = charset == .ascii ? "*" : "•"
@@ -295,7 +307,7 @@ struct CalendarLeaf: Equatable, LeafView {
     // A read-only calendar asks for no movements, so what an outer view hovers is not its.
     let hovered = isReadOnly ? nil : environment.hoveredPart
     for (index, day) in days.grid.enumerated() {
-      if let day {
+      if let day, layout.shows(index) {
         draw(
           day, at: layout.position(ofDay: index), isUnderPointer: index == hovered,
           environment: environment, in: &region)
@@ -303,18 +315,19 @@ struct CalendarLeaf: Equatable, LeafView {
     }
 
     for (index, line) in layout.note.enumerated() {
-      writeWords(
+      region.writeWords(
         line,
         at: TerminalPosition(
           column: layout.gridColumn + 1, row: layout.gridRow + layout.gridRows + index),
-        style: roles[.secondary], in: &region)
+        style: roles[.secondary])
     }
   }
 
   private func layout(width: Int?, environment: EnvironmentValues) -> CalendarLayout {
     CalendarLayout(
       variant: variant, presets: presets, note: note,
-      tallWeeks: environment.kindLooks.calendarWeek == .twoRows, width: width)
+      tallWeeks: environment.kindLooks.calendarWeek == .twoRows, width: width,
+      weeks: weeks)
   }
 
   private func drawPresets(
@@ -353,8 +366,7 @@ struct CalendarLeaf: Equatable, LeafView {
       if item.id == preset || isHovered {
         region.write(label, at: TerminalPosition(column: 1, row: row), style: style)
       } else {
-        writeWords(
-          label, at: TerminalPosition(column: 1, row: row), style: style, in: &region)
+        region.writeWords(label, at: TerminalPosition(column: 1, row: row), style: style)
       }
     }
   }
@@ -370,9 +382,9 @@ struct CalendarLeaf: Equatable, LeafView {
       ? days.span.map { CalendarText.title(of: $0, ascii: isAscii) }
       : month.map { "\($0.name) \($0.year)" }
     if let title {
-      writeWords(
+      region.writeWords(
         title, at: TerminalPosition(column: layout.gridColumn + 1, row: layout.titleRow),
-        style: roles[.primary].merging(Style(attributes: .bold)), in: &region)
+        style: roles[.primary].merging(Style(attributes: .bold)))
     }
     guard layout.hasSteps, let month else {
       return
@@ -491,16 +503,18 @@ struct CalendarLeaf: Equatable, LeafView {
     write(digits, 3 - digits.count, style)
   }
 
-  private func writeWords(
-    _ text: String, at position: TerminalPosition, style: Style,
-    in region: inout RenderRegion
+}
+
+extension FrameRegion {
+  /// Writes `text` word by word, so the cells between two words keep what is behind them.
+  mutating func writeWords(
+    _ text: String, at position: TerminalPosition, style: Style
   ) {
     var column = position.column
     for word in text.split(separator: " ", omittingEmptySubsequences: false) {
       if !word.isEmpty {
         let word = String(word)
-        region.write(
-          word, at: TerminalPosition(column: column, row: position.row), style: style)
+        write(word, at: TerminalPosition(column: column, row: position.row), style: style)
         column += cellWidth(of: word)
       }
       column += 1
