@@ -407,6 +407,12 @@ package enum _IsFocusedKey: EnvironmentKey {
 /// answer changes, so none while focus moves between two views it holds.
 package protocol _FocusWithinView: View {}
 
+/// A view brought into sight whole when focus lands on a view it holds, as a field is for
+/// its control, so its label and what it says of the value are read with it. A view taller
+/// than its scroll port shows its first row, unless the focused view, or the part of it
+/// that ``DescribedView/revealRect`` names, would then be out of sight.
+package protocol _RevealsWhole: View {}
+
 package enum _IsFocusWithinKey: EnvironmentKey {
   package static var defaultValue: Bool { false }
 }

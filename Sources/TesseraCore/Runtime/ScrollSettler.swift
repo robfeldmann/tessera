@@ -100,7 +100,8 @@ extension ScrollSettler {
   /// the view from being brought into sight.
   ///
   /// The step moves the scroll ports that hold the rectangle when focus has just landed
-  /// on the view, first to show the view and then its rectangle; when the rectangle moved
+  /// on the view, first to show the nearest ``_RevealsWhole`` view that holds it, when
+  /// one does, then to show the view and then its rectangle; when the rectangle moved
   /// within the view, unless a turn of the wheel moved it, through every port when the
   /// view moved it on an event it took and else through the ports that neither the user
   /// moved last nor the program moved since; and when the rectangle showed at the last
@@ -186,8 +187,19 @@ extension ScrollSettler {
       }
     } else {
       focusTookInput = false
-      if rect != nil {
+      let whole = Self.viewRevealedWhole(around: node)
+      if rect != nil || whole != nil {
         moves.removeAll()
+        // Each rectangle moves the ports only as far as it needs from where the one before
+        // left them, so what comes later wins when a port cannot show both.
+        if let whole {
+          reveal(whole.frame, of: whole, keeping: [], into: &moves)
+          // A view taller than its port shows its first row, where its label is.
+          let top = Rect(
+            origin: whole.frame.origin,
+            size: TerminalSize(columns: whole.frame.size.columns, rows: 1))
+          reveal(top, of: whole, keeping: [], into: &moves)
+        }
         reveal(frame, of: node, keeping: [], into: &moves)
         reveal(target, of: node, keeping: [], into: &moves)
       }
@@ -333,6 +345,15 @@ extension ScrollSettler {
       ancestor = above.parent
     }
     return TerminalPosition(column: column, row: row)
+  }
+
+  /// The nearest ``_RevealsWhole`` view that holds `node`.
+  private static func viewRevealedWhole(around node: RuntimeNode) -> RuntimeNode? {
+    var ancestor = node.parent
+    while let current = ancestor, !(current.view is any _RevealsWhole) {
+      ancestor = current.parent
+    }
+    return ancestor
   }
 
   /// How far a port's offset moves on one axis so that `span` shows in `viewport`: not at
